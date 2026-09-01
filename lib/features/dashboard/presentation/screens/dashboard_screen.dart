@@ -1,9 +1,7 @@
-import 'dart:convert';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:sensors_plus/sensors_plus.dart';
 import 'package:zero_smoke/core/providers/haptic_provider.dart';
 import 'package:zero_smoke/core/widgets/custom_error_boundary.dart';
@@ -12,7 +10,6 @@ import 'package:zero_smoke/features/dashboard/presentation/providers/milestone_p
 import 'package:zero_smoke/features/dashboard/presentation/providers/focus_provider.dart';
 import 'package:zero_smoke/features/dashboard/presentation/providers/theme_provider.dart';
 import 'package:zero_smoke/features/dashboard/presentation/widgets/precision_ticker.dart';
-import 'package:zero_smoke/features/sharing/presentation/widgets/share_story_widget.dart';
 import 'package:zero_smoke/core/ui/animations/breathing_circle.dart';
 import 'package:zero_smoke/core/widgets/shimmer_loading.dart';
 import 'package:zero_smoke/core/widgets/custom_app_bar.dart';
@@ -28,7 +25,6 @@ class DashboardScreen extends ConsumerStatefulWidget {
 class _DashboardScreenState extends ConsumerState<DashboardScreen> with TickerProviderStateMixin {
   late final AnimationController _appearanceController;
   late final ScrollController _scrollController;
-  String? _dailyQuote;
   StreamSubscription? _accelerometerSubscription;
 
   @override
@@ -40,7 +36,6 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> with TickerPr
       duration: const Duration(milliseconds: 1000),
     )..forward();
 
-    _loadDailyQuote();
     _initFocusSensor();
     _playMasterWelcomeHaptic();
   }
@@ -66,26 +61,6 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> with TickerPr
         }
       }
     });
-  }
-
-  Future<void> _loadDailyQuote() async {
-    try {
-      final String jsonString = await rootBundle.loadString('assets/quotes.json');
-      final List<dynamic> quotes = jsonDecode(jsonString);
-      if (quotes.isNotEmpty) {
-        // 365 gün için farklı söz seçimi logic'i
-        final int dayOfYear = DateTime.now().difference(DateTime(DateTime.now().year)).inDays;
-        final int index = dayOfYear % quotes.length;
-        
-        if (!mounted) return;
-        final String languageCode = Localizations.localeOf(context).languageCode;
-        setState(() {
-          _dailyQuote = quotes[index][languageCode] ?? quotes[index]['en'];
-        });
-      }
-    } catch (e) {
-      debugPrint("Quote load error: $e");
-    }
   }
 
   @override
@@ -194,10 +169,6 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> with TickerPr
                                 totalVolumeSeconds: metrics.totalVolumeDuration.inSeconds - metrics.duration.inSeconds,
                               ),
                             ),
-                            if (_dailyQuote != null) ...[
-                              const SizedBox(height: 16),
-                              _buildAnimatedItem(2, _buildQuoteCard(metrics)),
-                            ],
                             const SizedBox(height: 24),
                           ],
                         ),
@@ -218,125 +189,6 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> with TickerPr
     );
   }
 
-  Widget _buildQuoteCard(QuitStats metrics) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.05),
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: Colors.white.withOpacity(0.1)),
-      ),
-      child: Stack(
-        children: [
-          Column(
-            children: [
-              Icon(Icons.format_quote_rounded, color: Colors.amberAccent.withOpacity(0.5), size: 32),
-              const SizedBox(height: 12),
-              Text(
-                _dailyQuote!,
-                textAlign: TextAlign.center,
-                style: GoogleFonts.plusJakartaSans(
-                  color: Colors.white.withOpacity(0.9),
-                  fontSize: 15,
-                  fontStyle: FontStyle.italic,
-                  fontWeight: FontWeight.w500,
-                  height: 1.5,
-                ),
-              ),
-            ],
-          ),
-          Positioned(
-            right: 0,
-            top: 0,
-            child: IconButton(
-              icon: const Icon(Icons.share_rounded, color: Colors.white54, size: 20),
-              onPressed: () {
-                HapticFeedback.mediumImpact();
-                _showShareDialog(metrics);
-              },
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  void _showShareDialog(QuitStats metrics) {
-    String selectedUrl = ShareBackgroundPicker.backgrounds["Dağ"]!;
-    
-    // Format life regained for display
-    String lifeStr;
-    if (metrics.lifeRegainedMinutes >= 1440) {
-      lifeStr = "${(metrics.lifeRegainedMinutes / 1440).toStringAsFixed(1)} Gün";
-    } else if (metrics.lifeRegainedMinutes >= 60) {
-      lifeStr = "${(metrics.lifeRegainedMinutes / 60).toStringAsFixed(1)} Saat";
-    } else {
-      lifeStr = "${metrics.lifeRegainedMinutes.toInt()} Dakika";
-    }
-
-    showDialog(
-      context: context,
-      builder: (context) => StatefulBuilder(
-        builder: (context, setDialogState) => Dialog(
-          backgroundColor: Colors.transparent,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              ShareStoryWidget(
-                quote: _dailyQuote!, 
-                backgroundUrl: selectedUrl,
-                lifeRegained: lifeStr,
-              ),
-              const SizedBox(height: 20),
-              Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: Colors.black87,
-                  borderRadius: BorderRadius.circular(24),
-                ),
-                child: Column(
-                  children: [
-                    ShareBackgroundPicker(
-                      currentUrl: selectedUrl,
-                      onSelected: (url) {
-                        setDialogState(() => selectedUrl = url);
-                      },
-                    ),
-                    const SizedBox(height: 16),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                      children: [
-                        TextButton(
-                          onPressed: () => Navigator.pop(context),
-                          child: const Text("İptal", style: TextStyle(color: Colors.white70)),
-                        ),
-                        ElevatedButton.icon(
-                          onPressed: () {
-                            // In real app: save to gallery or share via social
-                            Navigator.pop(context);
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(content: Text("Paylaşım hazır!")),
-                            );
-                          },
-                          icon: const Icon(Icons.share),
-                          label: const Text("Paylaş"),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.amberAccent,
-                            foregroundColor: Colors.black,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
 
   Widget _buildLoadingSkeleton(ThemeData theme) {
     return const SingleChildScrollView(

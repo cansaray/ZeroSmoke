@@ -23,6 +23,8 @@ import '../widgets/modern_bottom_bar.dart';
 import '../widgets/breathing_exercise_overlay.dart';
 import '../providers/stats_provider.dart';
 
+import '../providers/willpower_provider.dart';
+
 class MainNavigationScreen extends ConsumerStatefulWidget {
   const MainNavigationScreen({super.key});
 
@@ -328,6 +330,8 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> wit
                           ),
                           children: [
                             const SizedBox(height: 10), // Small top padding
+                            _buildWillpowerBadge(ref),
+                            const SizedBox(height: 16),
                             _buildEliteDrawerItem(
                               context,
                               icon: Icons.grid_view_rounded,
@@ -336,6 +340,24 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> wit
                               selectedIndex: selectedIndex,
                               theme: theme,
                               isMaster: isMaster,
+                            ),
+                            _buildEliteDrawerItem(
+                              context,
+                              icon: Icons.info_rounded,
+                              label: "UYGULAMA HAKKINDA",
+                              index: -1,
+                              selectedIndex: selectedIndex,
+                              theme: theme,
+                              isMaster: isMaster,
+                              onTap: () async {
+                                Navigator.pop(context);
+                                await about.loadLibrary();
+                                if (!context.mounted) return;
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(builder: (context) => about.AboutScreen()),
+                                );
+                              },
                             ),
                             _buildEliteDrawerItem(
                               context,
@@ -375,24 +397,6 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> wit
                               onTap: () {
                                 Navigator.pop(context);
                                 _showCertificatesModal(context);
-                              },
-                            ),
-                            _buildEliteDrawerItem(
-                              context,
-                              icon: Icons.info_rounded,
-                              label: "UYGULAMA HAKKINDA",
-                              index: -1,
-                              selectedIndex: selectedIndex,
-                              theme: theme,
-                              isMaster: isMaster,
-                              onTap: () async {
-                                Navigator.pop(context);
-                                await about.loadLibrary();
-                                if (!context.mounted) return;
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(builder: (context) => about.AboutScreen()),
-                                );
                               },
                             ),
                             _buildEliteDrawerItem(
@@ -520,6 +524,65 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> wit
         ],
       ),
     );
+  }
+
+  Widget _buildWillpowerBadge(WidgetRef ref) {
+    final points = ref.watch(willpowerPointsNotifierProvider);
+    final String levelName = _getWillpowerLevel(points);
+    final double progress = (points % 100) / 100;
+
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white.withOpacity(0.05),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: Colors.white.withOpacity(0.1)),
+      ),
+      child: Column(
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                levelName.toUpperCase(),
+                style: GoogleFonts.plusJakartaSans(
+                  color: Colors.amberAccent,
+                  fontWeight: FontWeight.w900,
+                  fontSize: 12,
+                  letterSpacing: 1,
+                ),
+              ),
+              Text(
+                "$points P",
+                style: GoogleFonts.plusJakartaSans(
+                  color: Colors.white70,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 10,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(4),
+            child: LinearProgressIndicator(
+              value: progress,
+              backgroundColor: Colors.white10,
+              color: Colors.amberAccent,
+              minHeight: 6,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  String _getWillpowerLevel(int points) {
+    if (points >= 1000) return "Efsane";
+    if (points >= 500) return "Usta";
+    if (points >= 250) return "Sadık";
+    if (points >= 100) return "Savaşçı";
+    return "Çırak";
   }
 
 

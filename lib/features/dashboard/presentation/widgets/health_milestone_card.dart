@@ -11,6 +11,7 @@ import '../providers/stats_provider.dart';
 import '../../../sharing/presentation/widgets/share_story_widget.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/providers/haptic_provider.dart';
+import '../providers/willpower_provider.dart';
 
 import 'package:confetti/confetti.dart';
 
@@ -18,12 +19,16 @@ class HealthMilestoneCard extends ConsumerStatefulWidget {
   final HealthMilestone milestone;
   final double progress;
   final VoidCallback onTap;
+  final bool initiallyExpanded;
+  final bool isFocus;
 
   const HealthMilestoneCard({
     super.key,
     required this.milestone,
     required this.progress,
     required this.onTap,
+    this.initiallyExpanded = false,
+    this.isFocus = false,
   });
 
   @override
@@ -39,6 +44,7 @@ class _HealthMilestoneCardState extends ConsumerState<HealthMilestoneCard> with 
   @override
   void initState() {
     super.initState();
+    _isExpanded = widget.initiallyExpanded;
     _glowController = AnimationController(
       vsync: this,
       duration: const Duration(seconds: 3),
@@ -65,6 +71,10 @@ class _HealthMilestoneCardState extends ConsumerState<HealthMilestoneCard> with 
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final bool isAchieved = widget.progress == 1.0;
+    final Color statusColor = isAchieved 
+        ? Colors.greenAccent 
+        : (widget.isFocus ? Colors.blueAccent : Colors.redAccent);
+    
     final double scrollOffset = ScrollOffsetProvider.of(context);
     final perfState = ref.watch(performanceProvider);
     final double blurSigma = (10 + (_isExpanded ? 5 : 0)) * perfState.blurFactor;
@@ -103,14 +113,10 @@ class _HealthMilestoneCardState extends ConsumerState<HealthMilestoneCard> with 
                     curve: Curves.easeInOutQuart,
                     padding: const EdgeInsets.all(24),
                     decoration: BoxDecoration(
-                      color: isAchieved 
-                          ? colorScheme.primary.withValues(alpha: 0.15) 
-                          : Colors.white.withValues(alpha: 0.05),
+                      color: statusColor.withOpacity(0.08),
                       borderRadius: BorderRadius.circular(28),
                       border: Border.all(
-                        color: isAchieved 
-                            ? colorScheme.primary.withValues(alpha: 0.3) 
-                            : Colors.white.withValues(alpha: 0.1),
+                        color: statusColor.withOpacity(0.2),
                       ),
                     ),
                     child: Column(
@@ -118,9 +124,9 @@ class _HealthMilestoneCardState extends ConsumerState<HealthMilestoneCard> with 
                       children: [
                         Row(
                           children: <Widget>[
-                            _buildIconStack(colorScheme, isAchieved),
+                            _buildIconStack(colorScheme, isAchieved, statusColor),
                             const SizedBox(width: 16),
-                            Expanded(child: _buildHeaderContent(theme, colorScheme, isAchieved)),
+                            Expanded(child: _buildHeaderContent(theme, colorScheme, isAchieved, statusColor)),
                             Icon(
                               _isExpanded ? Icons.keyboard_arrow_up_rounded : Icons.keyboard_arrow_down_rounded,
                               color: Colors.white24,
@@ -134,7 +140,7 @@ class _HealthMilestoneCardState extends ConsumerState<HealthMilestoneCard> with 
                             children: [
                               Padding(
                                 padding: const EdgeInsets.only(top: 20),
-                                child: _buildExpandedContent(theme, colorScheme, isAchieved),
+                                child: _buildExpandedContent(theme, colorScheme, isAchieved, statusColor),
                               ),
                               if (isAchieved)
                                 Positioned(
@@ -175,26 +181,36 @@ class _HealthMilestoneCardState extends ConsumerState<HealthMilestoneCard> with 
         _showShareDialog();
       },
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
         decoration: BoxDecoration(
           color: Colors.orange,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(16),
           boxShadow: [
             BoxShadow(
-              color: Colors.orange.withOpacity(0.3),
-              blurRadius: 8,
-              offset: const Offset(0, 4),
+              color: Colors.orange.withOpacity(0.4),
+              blurRadius: 12,
+              offset: const Offset(0, 6),
             ),
           ],
+          gradient: const LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [Colors.orangeAccent, Colors.deepOrange],
+          ),
         ),
         child: const Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.auto_awesome_mosaic_rounded, size: 14, color: Colors.white),
-            SizedBox(width: 6),
+            Icon(Icons.auto_awesome_rounded, size: 16, color: Colors.white),
+            SizedBox(width: 8),
             Text(
-              "PAYLAŞ",
-              style: TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold, letterSpacing: 0.5),
+              "BAŞARIYI PAYLAŞ",
+              style: TextStyle(
+                color: Colors.white, 
+                fontSize: 11, 
+                fontWeight: FontWeight.w900, 
+                letterSpacing: 0.5,
+              ),
             ),
           ],
         ),
@@ -202,7 +218,7 @@ class _HealthMilestoneCardState extends ConsumerState<HealthMilestoneCard> with 
     );
   }
 
-  Widget _buildIconStack(ColorScheme colorScheme, bool isAchieved) {
+  Widget _buildIconStack(ColorScheme colorScheme, bool isAchieved, Color statusColor) {
     return Stack(
       alignment: Alignment.center,
       children: [
@@ -211,7 +227,7 @@ class _HealthMilestoneCardState extends ConsumerState<HealthMilestoneCard> with 
             child: CustomPaint(
               painter: RadialParticlePainter(
                 animation: _particleController,
-                color: colorScheme.primary,
+                color: statusColor,
               ),
               child: const SizedBox(width: 44, height: 44),
             ),
@@ -219,14 +235,12 @@ class _HealthMilestoneCardState extends ConsumerState<HealthMilestoneCard> with 
         Container(
           padding: const EdgeInsets.all(10),
           decoration: BoxDecoration(
-            color: isAchieved 
-                ? colorScheme.primary.withValues(alpha: 0.2) 
-                : Colors.white.withValues(alpha: 0.1),
+            color: statusColor.withOpacity(0.1),
             shape: BoxShape.circle,
           ),
           child: Icon(
             widget.milestone.icon,
-            color: isAchieved ? colorScheme.primary : Colors.white.withValues(alpha: 0.4),
+            color: isAchieved ? statusColor : Colors.white.withOpacity(0.4),
             size: 20,
           ),
         ),
@@ -234,7 +248,7 @@ class _HealthMilestoneCardState extends ConsumerState<HealthMilestoneCard> with 
     );
   }
 
-  Widget _buildHeaderContent(ThemeData theme, ColorScheme colorScheme, bool isAchieved) {
+  Widget _buildHeaderContent(ThemeData theme, ColorScheme colorScheme, bool isAchieved, Color statusColor) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -251,7 +265,7 @@ class _HealthMilestoneCardState extends ConsumerState<HealthMilestoneCard> with 
         Text(
           widget.milestone.timeText,
           style: theme.textTheme.labelSmall?.copyWith(
-            color: isAchieved ? colorScheme.primary : Colors.white.withValues(alpha: 0.4),
+            color: isAchieved ? statusColor : Colors.white.withOpacity(0.4),
             fontWeight: FontWeight.bold,
           ),
         ),
@@ -260,7 +274,7 @@ class _HealthMilestoneCardState extends ConsumerState<HealthMilestoneCard> with 
   }
 
 
-  Widget _buildExpandedContent(ThemeData theme, ColorScheme colorScheme, bool isAchieved) {
+  Widget _buildExpandedContent(ThemeData theme, ColorScheme colorScheme, bool isAchieved, Color statusColor) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -270,19 +284,19 @@ class _HealthMilestoneCardState extends ConsumerState<HealthMilestoneCard> with 
             Text(
               "${(widget.progress * 100).toInt()}%",
               style: theme.textTheme.titleLarge?.copyWith(
-                color: isAchieved ? colorScheme.primary : Colors.white.withValues(alpha: 0.8),
+                color: isAchieved ? statusColor : Colors.white.withOpacity(0.8),
                 fontWeight: FontWeight.w900,
               ),
             ),
             const SizedBox(width: 12),
-            Expanded(child: _buildProgressBar(colorScheme)),
+            Expanded(child: _buildProgressBar(colorScheme, statusColor)),
           ],
         ),
         const SizedBox(height: 16),
         Text(
           widget.milestone.description,
           style: theme.textTheme.bodyMedium?.copyWith(
-            color: Colors.white.withValues(alpha: 0.7),
+            color: Colors.white.withOpacity(0.7),
             height: 1.5,
             fontSize: 13,
           ),
@@ -296,6 +310,14 @@ class _HealthMilestoneCardState extends ConsumerState<HealthMilestoneCard> with 
     if (metrics == null) return;
 
     ref.read(hapticProvider).medium();
+
+    // Award Willpower Points for sharing
+    ref.read(willpowerPointsNotifierProvider.notifier).addPoints(
+      WillpowerCategory.sharing, 
+      15, 
+      "${widget.milestone.title} başarısı paylaşıldı"
+    );
+
     final colorScheme = Theme.of(context).colorScheme;
 
     String selectedUrl = "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?q=80&w=1920&auto=format&fit=crop";
@@ -382,7 +404,7 @@ class _HealthMilestoneCardState extends ConsumerState<HealthMilestoneCard> with 
     );
   }
 
-  Widget _buildProgressBar(ColorScheme colorScheme) {
+  Widget _buildProgressBar(ColorScheme colorScheme, Color statusColor) {
     return LayoutBuilder(
       builder: (context, constraints) {
         return Stack(
@@ -391,7 +413,7 @@ class _HealthMilestoneCardState extends ConsumerState<HealthMilestoneCard> with 
               height: 8,
               width: constraints.maxWidth,
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.1),
+                color: Colors.white.withOpacity(0.1),
                 borderRadius: BorderRadius.circular(4),
               ),
             ),
@@ -404,12 +426,12 @@ class _HealthMilestoneCardState extends ConsumerState<HealthMilestoneCard> with 
                   height: 8,
                   width: constraints.maxWidth * widget.progress,
                   decoration: BoxDecoration(
-                    color: colorScheme.primary,
+                    color: statusColor,
                     borderRadius: BorderRadius.circular(4),
                     boxShadow: <BoxShadow>[
                       if (widget.progress > 0)
                         BoxShadow(
-                          color: colorScheme.primary.withValues(alpha: 0.4),
+                          color: statusColor.withOpacity(0.4),
                           blurRadius: 8,
                           offset: const Offset(0, 2),
                         ),
@@ -426,9 +448,9 @@ class _HealthMilestoneCardState extends ConsumerState<HealthMilestoneCard> with 
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                       colors: [
-                        colorScheme.primary.withValues(alpha: 0.8),
+                        statusColor.withOpacity(0.8),
                         Colors.white,
-                        colorScheme.primary.withValues(alpha: 0.8),
+                        statusColor.withOpacity(0.8),
                       ],
                       stops: [
                         (_glowController.value - 0.2).clamp(0.0, 1.0),
