@@ -237,7 +237,7 @@ class _AchievementCardState extends State<AchievementCard> with TickerProviderSt
         if (widget.isUnlocked)
           RepaintBoundary(
             child: CustomPaint(
-              painter: ParticlePainter(
+              painter: RadialParticlePainter(
                 animation: _particleController,
                 color: tierColor,
               ),

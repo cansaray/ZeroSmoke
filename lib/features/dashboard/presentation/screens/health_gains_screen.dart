@@ -1,6 +1,8 @@
+import 'dart:async';
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:sensors_plus/sensors_plus.dart';
 import '../providers/stats_provider.dart';
 import '../../../../core/widgets/custom_app_bar.dart';
 import '../../models/health_milestone.dart';
@@ -35,6 +37,17 @@ class HealthGainsScreen extends ConsumerStatefulWidget {
 class _HealthGainsScreenState extends ConsumerState<HealthGainsScreen> with TickerProviderStateMixin {
   late final AnimationController _appearanceController;
   double _scrollOffset = 0.0;
+  double _parallaxOffset = 0.0;
+  StreamSubscription? _accelerometerSubscription;
+  late final Timer _imageTimer;
+  int _currentImageIndex = 0;
+
+  final List<String> _headerImages = [
+    "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?q=80&w=1920&auto=format&fit=crop", // Mountain
+    "https://images.unsplash.com/photo-1501854140801-50d01698950b?q=80&w=1920&auto=format&fit=crop", // Nature
+    "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?q=80&w=1920&auto=format&fit=crop", // Forest
+    "https://images.unsplash.com/photo-1506744038136-46273834b3fb?q=80&w=1920&auto=format&fit=crop", // Landscape
+  ];
 
   @override
   void initState() {
@@ -43,11 +56,28 @@ class _HealthGainsScreenState extends ConsumerState<HealthGainsScreen> with Tick
       vsync: this,
       duration: const Duration(milliseconds: 1000),
     )..forward();
+
+    _accelerometerSubscription = accelerometerEventStream().listen((event) {
+      if (!mounted) return;
+      setState(() {
+        _parallaxOffset = (event.x * 3).clamp(-15.0, 15.0);
+      });
+    });
+
+    _imageTimer = Timer.periodic(const Duration(seconds: 10), (timer) {
+      if (mounted) {
+        setState(() {
+          _currentImageIndex = (_currentImageIndex + 1) % _headerImages.length;
+        });
+      }
+    });
   }
 
   @override
   void dispose() {
+    _imageTimer.cancel();
     _appearanceController.dispose();
+    _accelerometerSubscription?.cancel();
     super.dispose();
   }
 
@@ -68,14 +98,7 @@ class _HealthGainsScreenState extends ConsumerState<HealthGainsScreen> with Tick
 
     return Scaffold(
       backgroundColor: Colors.black.withValues(alpha: 0.3),
-      appBar: CustomAppBar(
-        title: "BİYOLOJİK İYİLEŞME",
-        titleStyle: theme.textTheme.titleMedium?.copyWith(
-          fontWeight: FontWeight.w900,
-          letterSpacing: 1.5,
-          color: Colors.white,
-        ),
-      ),
+      extendBodyBehindAppBar: true,
       body: Stack(
         children: [
           Positioned.fill(
@@ -107,7 +130,7 @@ class _HealthGainsScreenState extends ConsumerState<HealthGainsScreen> with Tick
                   scrollOffset: _scrollOffset,
                   child: ListView.builder(
                     key: const PageStorageKey('health_gains_list'),
-                    padding: const EdgeInsets.fromLTRB(20, 10, 20, 140),
+                    padding: const EdgeInsets.fromLTRB(20, 230, 20, 140),
                     physics: const BouncingScrollPhysics(),
                     itemCount: milestones.length,
                     itemBuilder: (BuildContext context, int index) {
@@ -128,7 +151,7 @@ class _HealthGainsScreenState extends ConsumerState<HealthGainsScreen> with Tick
               );
             },
             loading: () => ListView.builder(
-              padding: const EdgeInsets.fromLTRB(20, 10, 20, 140),
+              padding: const EdgeInsets.fromLTRB(20, 230, 20, 140),
               physics: const NeverScrollableScrollPhysics(),
               itemCount: 5,
               itemBuilder: (context, index) => Padding(
@@ -137,6 +160,75 @@ class _HealthGainsScreenState extends ConsumerState<HealthGainsScreen> with Tick
               ),
             ),
             error: (Object e, StackTrace s) => Center(child: Text("Hata: $e", style: TextStyle(color: colorScheme.error))),
+          ),
+
+          // Pinned Image (Zirve Resmi) - Header Image
+          Positioned(
+            top: kToolbarHeight + 15, // CustomAppBar height
+            left: -20,
+            right: -20,
+            height: 140,
+            child: Transform.translate(
+              offset: Offset(_parallaxOffset, 0),
+              child: Container(
+                decoration: BoxDecoration(
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.5),
+                      blurRadius: 20,
+                      offset: const Offset(0, 10),
+                    ),
+                  ],
+                ),
+                child: ClipRRect(
+                  child: Stack(
+                    children: [
+                      AnimatedSwitcher(
+                        duration: const Duration(seconds: 2),
+                        child: Image.network(
+                          _headerImages[_currentImageIndex],
+                          key: ValueKey<int>(_currentImageIndex),
+                          width: double.infinity,
+                          height: 140,
+                          fit: BoxFit.cover,
+                          color: Colors.black.withOpacity(0.2),
+                          colorBlendMode: BlendMode.darken,
+                        ),
+                      ),
+                    Positioned.fill(
+                      child: Container(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [
+                              Colors.transparent,
+                              Colors.black.withOpacity(0.4),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          ),
+
+          // AppBar (Pinned on top of Image)
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            child: CustomAppBar(
+              title: "BİYOLOJİK İYİLEŞME",
+              titleStyle: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w900,
+                letterSpacing: 1.5,
+                color: Colors.white,
+              ),
+            ),
           ),
         ],
       ),

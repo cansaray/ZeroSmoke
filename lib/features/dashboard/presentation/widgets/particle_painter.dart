@@ -1,12 +1,12 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
 
-class ParticlePainter extends CustomPainter {
+class RadialParticlePainter extends CustomPainter {
   final Animation<double> animation;
   final Color color;
   final Random random = Random();
 
-  ParticlePainter({required this.animation, required this.color}) : super(repaint: animation);
+  RadialParticlePainter({required this.animation, required this.color}) : super(repaint: animation);
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -30,5 +30,5 @@ class ParticlePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant ParticlePainter oldDelegate) => true;
+  bool shouldRepaint(covariant RadialParticlePainter oldDelegate) => true;
 }

@@ -454,7 +454,7 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> with Ti
       builder: (context, child) {
         return CustomPaint(
           size: Size.infinite,
-          painter: ParticlePainter(
+          painter: SettingsBackgroundParticlePainter(
             progress: _particleController.value,
             color: activeColor.withOpacity(0.1),
             count: particleCount,
@@ -858,13 +858,13 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> with Ti
   }
 }
 
-class ParticlePainter extends CustomPainter {
+class SettingsBackgroundParticlePainter extends CustomPainter {
   final double progress;
   final Color color;
   final int count;
   final List<Offset> offsets;
 
-  ParticlePainter({required this.progress, required this.color, this.count = 20})
+  SettingsBackgroundParticlePainter({required this.progress, required this.color, this.count = 20})
       : offsets = List.generate(count, (i) {
           final x = (i * 0.23) % 1.0;
           final y = (i * 0.37) % 1.0;
@@ -885,5 +885,5 @@ class ParticlePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant ParticlePainter oldDelegate) => true;
+  bool shouldRepaint(covariant SettingsBackgroundParticlePainter oldDelegate) => true;
 }
