@@ -18,7 +18,7 @@ class RadialParticlePainter extends CustomPainter {
       final double radius = progress * 40;
       final double opacity = 1.0 - progress;
       
-      paint.color = color.withValues(alpha: opacity);
+      paint.color = color.withOpacity(opacity);
       
       final Offset offset = Offset(
         size.width / 2 + cos(angle) * radius,

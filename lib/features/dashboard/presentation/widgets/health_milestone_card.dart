@@ -38,6 +38,7 @@ class HealthMilestoneCard extends ConsumerStatefulWidget {
 class _HealthMilestoneCardState extends ConsumerState<HealthMilestoneCard> with TickerProviderStateMixin {
   late AnimationController _glowController;
   late AnimationController _particleController;
+  late AnimationController _rippleController;
   late ConfettiController _confettiController;
   bool _isExpanded = false;
 
@@ -55,6 +56,11 @@ class _HealthMilestoneCardState extends ConsumerState<HealthMilestoneCard> with 
       duration: const Duration(seconds: 2),
     )..repeat();
 
+    _rippleController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1000),
+    );
+
     _confettiController = ConfettiController(duration: const Duration(seconds: 2));
   }
 
@@ -62,6 +68,7 @@ class _HealthMilestoneCardState extends ConsumerState<HealthMilestoneCard> with 
   void dispose() {
     _glowController.dispose();
     _particleController.dispose();
+    _rippleController.dispose();
     _confettiController.dispose();
     super.dispose();
   }
@@ -118,6 +125,18 @@ class _HealthMilestoneCardState extends ConsumerState<HealthMilestoneCard> with 
                       border: Border.all(
                         color: statusColor.withOpacity(0.2),
                       ),
+                      gradient: isAchieved 
+                          ? LinearGradient(
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                              colors: [
+                                Colors.white.withOpacity(0.05),
+                                Colors.amber.withOpacity(0.12),
+                                Colors.white.withOpacity(0.05),
+                              ],
+                              stops: const [0.0, 0.5, 1.0],
+                            )
+                          : null,
                     ),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
@@ -127,37 +146,19 @@ class _HealthMilestoneCardState extends ConsumerState<HealthMilestoneCard> with 
                             _buildIconStack(colorScheme, isAchieved, statusColor),
                             const SizedBox(width: 16),
                             Expanded(child: _buildHeaderContent(theme, colorScheme, isAchieved, statusColor)),
+                            const SizedBox(width: 8),
                             Icon(
                               _isExpanded ? Icons.keyboard_arrow_up_rounded : Icons.keyboard_arrow_down_rounded,
                               color: Colors.white24,
+                              size: 20,
                             ),
                           ],
                         ),
                         AnimatedCrossFade(
                           firstChild: const SizedBox(height: 0, width: double.infinity),
-                          secondChild: Stack(
-                            clipBehavior: Clip.none,
-                            children: [
-                              Padding(
-                                padding: const EdgeInsets.only(top: 20),
-                                child: _buildExpandedContent(theme, colorScheme, isAchieved, statusColor),
-                              ),
-                              if (isAchieved)
-                                Positioned(
-                                  right: 0,
-                                  bottom: -10,
-                                  child: _buildModernMiniShareButton(colorScheme),
-                                ),
-                              Align(
-                                child: ConfettiWidget(
-                                  confettiController: _confettiController,
-                                  blastDirectionality: BlastDirectionality.explosive,
-                                  colors: const [Colors.orange, Colors.amber, Colors.white],
-                                  numberOfParticles: 15,
-                                  gravity: 0.1,
-                                ),
-                              ),
-                            ],
+                          secondChild: Padding(
+                            padding: const EdgeInsets.only(top: 20),
+                            child: _buildExpandedContent(theme, colorScheme, isAchieved, statusColor),
                           ),
                           crossFadeState: _isExpanded ? CrossFadeState.showSecond : CrossFadeState.showFirst,
                           duration: const Duration(milliseconds: 300),
@@ -174,46 +175,156 @@ class _HealthMilestoneCardState extends ConsumerState<HealthMilestoneCard> with 
     );
   }
 
+  void _showSpeedDialMenu() {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      builder: (context) => Container(
+        padding: const EdgeInsets.all(24),
+        decoration: BoxDecoration(
+          color: Colors.black.withOpacity(0.9),
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
+          border: Border.all(color: Colors.white10),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text(
+              "HIZLI PAYLAŞ",
+              style: TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.bold, letterSpacing: 1),
+            ),
+            const SizedBox(height: 24),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: [
+                _buildSpeedDialItem(
+                  icon: Icons.copy_rounded,
+                  label: "Kopyala",
+                  color: Colors.amberAccent,
+                  onTap: () => _handleQuickCopy(),
+                ),
+                _buildSpeedDialItem(
+                  icon: Icons.chat_bubble_outline_rounded,
+                  label: "WhatsApp",
+                  color: const Color(0xFF25D366),
+                  onTap: () => _handleQuickShare("WhatsApp"),
+                ),
+                _buildSpeedDialItem(
+                  icon: Icons.camera_alt_outlined,
+                  label: "Instagram",
+                  color: const Color(0xFFE4405F),
+                  onTap: () => _handleQuickShare("Instagram"),
+                ),
+                _buildSpeedDialItem(
+                  icon: Icons.close_rounded,
+                  label: "X",
+                  color: Colors.white,
+                  onTap: () => _handleQuickShare("X"),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _handleQuickCopy() {
+    Navigator.pop(context);
+    HapticFeedback.mediumImpact();
+    
+    final text = "${widget.milestone.title}: ${widget.milestone.description}\nSüre: ${widget.milestone.timeText} #ZeroSmoke";
+    Clipboard.setData(ClipboardData(text: text));
+
+    ref.read(willpowerPointsNotifierProvider.notifier).addPoints(
+      WillpowerCategory.sharing, 
+      5, 
+      "Metin kopyalandı"
+    );
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text("Başarı metni panoya kopyalandı!")),
+    );
+  }
+
+  Widget _buildSpeedDialItem({required IconData icon, required String label, required Color color, required VoidCallback onTap}) {
+    return Column(
+      children: [
+        GestureDetector(
+          onTap: onTap,
+          child: Container(
+            width: 60,
+            height: 60,
+            decoration: BoxDecoration(
+              color: color.withOpacity(0.1),
+              shape: BoxShape.circle,
+              border: Border.all(color: color.withOpacity(0.3)),
+            ),
+            child: Icon(icon, color: color, size: 28),
+          ),
+        ),
+        const SizedBox(height: 8),
+        Text(label, style: const TextStyle(color: Colors.white54, fontSize: 10)),
+      ],
+    );
+  }
+
+  void _handleQuickShare(String platform) {
+    Navigator.pop(context);
+    HapticFeedback.mediumImpact();
+    
+    // Award points
+    ref.read(willpowerPointsNotifierProvider.notifier).addPoints(
+      WillpowerCategory.sharing, 
+      10, 
+      "$platform hızlı paylaşımı"
+    );
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text("$platform ile paylaşılıyor...")),
+    );
+    
+    _showShareDialog();
+  }
+
   Widget _buildModernMiniShareButton(ColorScheme colorScheme) {
     return GestureDetector(
       onTap: () {
         HapticFeedback.mediumImpact();
+        _rippleController.forward(from: 0.0);
         _showShareDialog();
       },
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-        decoration: BoxDecoration(
-          color: Colors.orange,
-          borderRadius: BorderRadius.circular(16),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.orange.withOpacity(0.4),
-              blurRadius: 12,
-              offset: const Offset(0, 6),
-            ),
-          ],
-          gradient: const LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [Colors.orangeAccent, Colors.deepOrange],
+      onLongPress: () {
+        HapticFeedback.heavyImpact();
+        _rippleController.forward(from: 0.0);
+        _showSpeedDialMenu();
+      },
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          AnimatedBuilder(
+            animation: _rippleController,
+            builder: (context, child) {
+              return Container(
+                width: 30 * _rippleController.value,
+                height: 30 * _rippleController.value,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: Colors.orange.withOpacity(1.0 - _rippleController.value),
+                    width: 2,
+                  ),
+                ),
+              );
+            },
           ),
-        ),
-        child: const Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.auto_awesome_rounded, size: 16, color: Colors.white),
-            SizedBox(width: 8),
-            Text(
-              "BAŞARIYI PAYLAŞ",
-              style: TextStyle(
-                color: Colors.white, 
-                fontSize: 11, 
-                fontWeight: FontWeight.w900, 
-                letterSpacing: 0.5,
-              ),
-            ),
-          ],
-        ),
+          Icon(
+            Icons.share_outlined, 
+            size: 14, 
+            color: Colors.orange.withOpacity(0.8),
+          ),
+        ],
       ),
     );
   }
@@ -239,7 +350,7 @@ class _HealthMilestoneCardState extends ConsumerState<HealthMilestoneCard> with 
             shape: BoxShape.circle,
           ),
           child: Icon(
-            widget.milestone.icon,
+            isAchieved ? Icons.air_rounded : widget.milestone.icon,
             color: isAchieved ? statusColor : Colors.white.withOpacity(0.4),
             size: 20,
           ),
@@ -262,12 +373,20 @@ class _HealthMilestoneCardState extends ConsumerState<HealthMilestoneCard> with 
           ),
         ),
         const SizedBox(height: 2),
-        Text(
-          widget.milestone.timeText,
-          style: theme.textTheme.labelSmall?.copyWith(
-            color: isAchieved ? statusColor : Colors.white.withOpacity(0.4),
-            fontWeight: FontWeight.bold,
-          ),
+        Row(
+          children: [
+            Text(
+              widget.milestone.timeText,
+              style: theme.textTheme.labelSmall?.copyWith(
+                color: isAchieved ? statusColor : Colors.white.withOpacity(0.4),
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            if (isAchieved) ...[
+              const SizedBox(width: 12),
+              _buildModernMiniShareButton(colorScheme),
+            ],
+          ],
         ),
       ],
     );
@@ -318,6 +437,9 @@ class _HealthMilestoneCardState extends ConsumerState<HealthMilestoneCard> with 
       "${widget.milestone.title} başarısı paylaşıldı"
     );
 
+    final points = ref.read(willpowerPointsNotifierProvider);
+    final String levelName = _getWillpowerLevel(points);
+
     final colorScheme = Theme.of(context).colorScheme;
 
     String selectedUrl = "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?q=80&w=1920&auto=format&fit=crop";
@@ -335,6 +457,7 @@ class _HealthMilestoneCardState extends ConsumerState<HealthMilestoneCard> with 
                 quote: "${widget.milestone.title} iyileşmesi tamamlandı! 🚭", 
                 backgroundUrl: selectedUrl,
                 lifeRegained: widget.milestone.timeText,
+                willpowerLevel: levelName,
               ),
               const SizedBox(height: 20),
               Container(
@@ -402,6 +525,14 @@ class _HealthMilestoneCardState extends ConsumerState<HealthMilestoneCard> with 
         ),
       ),
     );
+  }
+
+  String _getWillpowerLevel(int points) {
+    if (points >= 1000) return "Efsane";
+    if (points >= 500) return "Usta";
+    if (points >= 250) return "Sadık";
+    if (points >= 100) return "Savaşçı";
+    return "Çırak";
   }
 
   Widget _buildProgressBar(ColorScheme colorScheme, Color statusColor) {

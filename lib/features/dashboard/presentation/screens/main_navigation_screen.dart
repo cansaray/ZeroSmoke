@@ -175,9 +175,9 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> wit
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
                     colors: <Color>[
-                      Colors.black.withValues(alpha: 0.5),
+                      Colors.black.withOpacity(0.5),
                       Colors.transparent,
-                      isMaster ? const Color(0xFF1A1A0D).withOpacity(0.8) : Colors.black.withValues(alpha: 0.85),
+                      isMaster ? const Color(0xFF1A1A0D).withOpacity(0.8) : Colors.black.withOpacity(0.85),
                     ],
                   ),
                 ),
@@ -227,7 +227,7 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> wit
                           begin: Alignment.topCenter,
                           end: Alignment.bottomCenter,
                           colors: <Color>[
-                            Colors.black.withValues(alpha: 0.7),
+                            Colors.black.withOpacity(0.7),
                             Colors.transparent,
                           ],
                         ),
@@ -620,7 +620,7 @@ class _CertificatesModal extends ConsumerWidget {
             width: 40,
             height: 4,
             decoration: BoxDecoration(
-              color: theme.colorScheme.onSurface.withValues(alpha: 0.1),
+              color: theme.colorScheme.onSurface.withOpacity(0.1),
               borderRadius: BorderRadius.circular(2),
             ),
           ),
@@ -676,7 +676,7 @@ class _CertificatesModal extends ConsumerWidget {
                               cert.description,
                               style: TextStyle(
                                 fontSize: 12,
-                                color: isUnlocked ? theme.colorScheme.onSurface.withValues(alpha: 0.6) : Colors.white10,
+                                color: isUnlocked ? theme.colorScheme.onSurface.withOpacity(0.6) : Colors.white10,
                               ),
                             ),
                           ],
@@ -692,7 +692,7 @@ class _CertificatesModal extends ConsumerWidget {
                       else
                         Text(
                           "${cert.requiredDays} GÜN",
-                          style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Colors.orangeAccent.withValues(alpha: 0.5)),
+                          style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Colors.orangeAccent.withOpacity(0.5)),
                         ),
                     ],
                   ),

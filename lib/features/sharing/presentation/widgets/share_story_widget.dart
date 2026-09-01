@@ -1,23 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:qr_flutter/qr_flutter.dart';
 
 class ShareStoryWidget extends StatelessWidget {
   final String quote;
   final String backgroundUrl;
   final String? lifeRegained;
+  final String willpowerLevel;
   
   const ShareStoryWidget({
     super.key, 
     required this.quote, 
     required this.backgroundUrl,
     this.lifeRegained,
+    this.willpowerLevel = "Çırak",
   });
-
-  String _generateAchievementCode() {
-    final now = DateTime.now();
-    return "ZS-${now.year}${now.day}-${quote.length}";
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -41,52 +37,50 @@ class ShareStoryWidget extends StatelessWidget {
             colors: [Colors.black.withOpacity(0.1), Colors.black.withOpacity(0.8)],
           ),
         ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
+        child: Stack(
           children: [
-            const Icon(Icons.auto_awesome_rounded, color: Colors.amberAccent, size: 40),
-            const SizedBox(height: 16),
-            Text(
-              quote,
-              textAlign: TextAlign.center,
-              style: GoogleFonts.plusJakartaSans(
-                color: Colors.white,
-                fontSize: 18,
-                fontWeight: FontWeight.w600,
-                height: 1.4,
-              ),
-            ),
-            if (lifeRegained != null) ...[
-              const SizedBox(height: 20),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                decoration: BoxDecoration(
-                  color: Colors.amberAccent.withOpacity(0.2),
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: Colors.amberAccent.withOpacity(0.5)),
-                ),
-                child: Text(
-                  "+$lifeRegained Hayat Kazanıldı",
-                  style: GoogleFonts.plusJakartaSans(
-                    color: Colors.amberAccent,
-                    fontSize: 14,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
-            ],
-            const SizedBox(height: 24),
-            Row(
+            Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
+                const Icon(Icons.auto_awesome_rounded, color: Colors.amberAccent, size: 40),
+                const SizedBox(height: 16),
+                Text(
+                  quote,
+                  textAlign: TextAlign.center,
+                  style: GoogleFonts.plusJakartaSans(
+                    color: Colors.white,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w600,
+                    height: 1.4,
+                  ),
+                ),
+                if (lifeRegained != null) ...[
+                  const SizedBox(height: 20),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                    decoration: BoxDecoration(
+                      color: Colors.amberAccent.withOpacity(0.2),
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(color: Colors.amberAccent.withOpacity(0.5)),
+                    ),
+                    child: Text(
+                      "+$lifeRegained Hayat Kazanıldı",
+                      style: GoogleFonts.plusJakartaSans(
+                        color: Colors.amberAccent,
+                        fontSize: 14,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                ],
+                const SizedBox(height: 24),
                 Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       "ZeroSmoke",
                       style: GoogleFonts.plusJakartaSans(
                         color: Colors.white,
-                        fontSize: 14,
+                        fontSize: 16,
                         fontWeight: FontWeight.w900,
                         letterSpacing: 1.2,
                       ),
@@ -95,15 +89,18 @@ class ShareStoryWidget extends StatelessWidget {
                       "Özgürlüğüne Kavuş",
                       style: GoogleFonts.plusJakartaSans(
                         color: Colors.white70,
-                        fontSize: 10,
+                        fontSize: 11,
                         letterSpacing: 1.0,
                       ),
                     ),
                   ],
                 ),
-                const Spacer(),
-                _buildDynamicQR(),
               ],
+            ),
+            Positioned(
+              top: -10,
+              right: -10,
+              child: _buildWillpowerSeal(),
             ),
           ],
         ),
@@ -111,20 +108,40 @@ class ShareStoryWidget extends StatelessWidget {
     );
   }
 
-  Widget _buildDynamicQR() {
-    return Container(
-      padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(10),
-      ),
-      child: QrImageView(
-        data: "https://zerosmoke.app/verify?code=${_generateAchievementCode()}",
-        size: 50.0,
-        gapless: false,
-        eyeStyle: const QrEyeStyle(),
-        dataModuleStyle: const QrDataModuleStyle(
-          dataModuleShape: QrDataModuleShape.circle,
+  Widget _buildWillpowerSeal() {
+    return Transform.rotate(
+      angle: -0.2,
+      child: Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          border: Border.all(color: Colors.amberAccent.withOpacity(0.5), width: 2),
+          color: Colors.black.withOpacity(0.5),
+          boxShadow: [
+            BoxShadow(color: Colors.amberAccent.withOpacity(0.2), blurRadius: 10),
+          ],
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.verified_rounded, color: Colors.amberAccent, size: 14),
+            Text(
+              willpowerLevel.toUpperCase(),
+              style: GoogleFonts.plusJakartaSans(
+                color: Colors.amberAccent,
+                fontSize: 8,
+                fontWeight: FontWeight.w900,
+              ),
+            ),
+            Text(
+              "MÜHÜR",
+              style: GoogleFonts.plusJakartaSans(
+                color: Colors.white38,
+                fontSize: 6,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ],
         ),
       ),
     );
