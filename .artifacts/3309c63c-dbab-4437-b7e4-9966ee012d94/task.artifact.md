@@ -1,0 +1,12 @@
+- [x] DashboardScreen hiyerarşisini ve 'No-Scroll' yapısını uygula
+- [x] Çift Satırlı Kare Kutucuk Düzenini Uygula
+- [x] Akış Efektli Büyük Kum Saati Ekle
+- [x] Zaman Birimleri Animasyonlarını Ekle
+- [x] "Yeşil & Beyaz" Temasını Uygula
+- [x] Gelişmiş Cam Efekti (Glassmorphism) Uygula
+- [x] 3D Derinlik Efektlerini Uygula
+    - [x] `TimeUnitBox` bileşenine 3D hacim ve gölge ekle
+    - [x] Ana zaman kartına 3D yükselti efekti ekle
+    - [x] `MotivationCard` bileşenine 3D derinlik ekle
+    - [x] `MetricCard` bileşenine 3D derinlik ekle
+- [x] Değişiklikleri doğrula ve görsel bütünlüğü kontrol et

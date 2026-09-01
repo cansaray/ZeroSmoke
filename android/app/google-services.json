@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "993504018478",
+    "project_id": "zerosmoke-33629",
+    "storage_bucket": "zerosmoke-33629.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:993504018478:android:b91e97eb16bf4a754c1fbf",
+        "android_client_info": {
+          "package_name": "com.zerosmoke.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAeLwolfOFPawJARgeuKzZEKCsuMgCKX8M"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -1,0 +1,124 @@
+import 'package:flutter/material.dart';
+
+class HealthMilestone {
+  final Duration duration;
+  final String title;
+  final String description;
+  final String timeText; // Eklendi: "20 dakika", "15 yıl" gibi
+  final IconData icon;
+
+  HealthMilestone({
+    required this.duration,
+    required this.title,
+    required this.description,
+    required this.timeText,
+    required this.icon,
+  });
+
+  double getProgress(Duration quitDuration) {
+    return (quitDuration.inSeconds / duration.inSeconds).clamp(0.0, 1.0);
+  }
+
+  bool isAchieved(Duration quitDuration) => getProgress(quitDuration) == 1.0;
+}
+
+final List<HealthMilestone> milestones = <HealthMilestone>[
+  HealthMilestone(
+    duration: const Duration(minutes: 20),
+    title: "Nabız ve Kan Basıncı",
+    description: "Kalp atış hızınız ve kan basıncınız normale döner. El ve ayaklar ısınmaya başlar.",
+    timeText: "20 Dakika",
+    icon: Icons.favorite_outline,
+  ),
+  HealthMilestone(
+    duration: const Duration(hours: 8),
+    title: "Oksijen Seviyesi",
+    description: "Kandaki karbonmonoksit seviyesi normale döner, oksijen seviyesi yükselir.",
+    timeText: "8 Saat",
+    icon: Icons.air_outlined,
+  ),
+  HealthMilestone(
+    duration: const Duration(hours: 48),
+    title: "Tat ve Koku Duyusu",
+    description: "Sinir uçları onarılmaya başlar. Tat alma ve koku duyularınız keskinleşir.",
+    timeText: "48 Saat",
+    icon: Icons.restaurant_outlined,
+  ),
+  HealthMilestone(
+    duration: const Duration(hours: 72),
+    title: "Bronşlar Rahatlar",
+    description: "Bronşiyol tüpler gevşer, nefes almak kolaylaşır ve enerji seviyesi artar.",
+    timeText: "72 Saat",
+    icon: Icons.flash_on_outlined,
+  ),
+  HealthMilestone(
+    duration: const Duration(days: 14),
+    title: "Dolaşım ve Akciğer",
+    description: "Dolaşım sistemi iyileşir. Akciğer fonksiyonları %30'a kadar artış gösterir.",
+    timeText: "2 Hafta",
+    icon: Icons.directions_run_outlined,
+  ),
+  HealthMilestone(
+    duration: const Duration(days: 30),
+    title: "Fiziksel Kapasite",
+    description: "Cildiniz daha sağlıklı görünür. Egzersiz sırasında nefes daralması azalır.",
+    timeText: "1 Ay",
+    icon: Icons.accessibility_new_outlined,
+  ),
+  HealthMilestone(
+    duration: const Duration(days: 90),
+    title: "Akciğer Onarımı",
+    description: "Akciğerler temizlenmeye başlar. Enfeksiyon riski belirgin şekilde düşer.",
+    timeText: "3 Ay",
+    icon: Icons.healing_outlined,
+  ),
+  HealthMilestone(
+    duration: const Duration(days: 180),
+    title: "Silia Yenilenmesi",
+    description: "Akciğerlerdeki temizleyici tüyler (silia) tamamen iyileşir ve mukusu atar.",
+    timeText: "6 Ay",
+    icon: Icons.auto_mode_outlined,
+  ),
+  HealthMilestone(
+    duration: const Duration(days: 365),
+    title: "Kalp Hastalığı Riski",
+    description: "Koroner kalp hastalığı riski, sigara içen birine göre yarı yarıya azalır.",
+    timeText: "1 Yıl",
+    icon: Icons.favorite_rounded,
+  ),
+  HealthMilestone(
+    duration: const Duration(days: 1095),
+    title: "Kalp Krizi Riski",
+    description: "Kalp krizi geçirme riskiniz, içmeyen birininkiyle neredeyse eşitlenir.",
+    timeText: "3 Yıl",
+    icon: Icons.monitor_heart_outlined,
+  ),
+  HealthMilestone(
+    duration: const Duration(days: 1825),
+    title: "Felç Riski",
+    description: "Felç riski azalır, 5-15 yıl içinde hiç içmemiş birinin seviyesine iner.",
+    timeText: "5 Yıl",
+    icon: Icons.psychology_outlined,
+  ),
+  HealthMilestone(
+    duration: const Duration(days: 2920),
+    title: "Gırtlak ve Yemek Borusu",
+    description: "Gırtlak ve yemek borusu kanseri riski yarı yarıya azalır.",
+    timeText: "8 Yıl",
+    icon: Icons.shield_outlined,
+  ),
+  HealthMilestone(
+    duration: const Duration(days: 3650),
+    title: "Akciğer Kanseri Riski",
+    description: "Akciğer kanseri ölüm riski yarıya iner. Ağız ve boğaz kanseri riski azalır.",
+    timeText: "10 Yıl",
+    icon: Icons.health_and_safety_outlined,
+  ),
+  HealthMilestone(
+    duration: const Duration(days: 5475),
+    title: "Tam İyileşme",
+    description: "Koroner kalp hastalığı riski, hiç sigara içmemiş bir kişinin seviyesine iner.",
+    timeText: "15 Yıl",
+    icon: Icons.verified_user_outlined,
+  ),
+];

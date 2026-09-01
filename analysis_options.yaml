@@ -1,0 +1,55 @@
+# This file configures the analyzer, which statically analyzes Dart code to
+# check for errors, warnings, and lints.
+#
+# The issues identified by the analyzer are surfaced in the UI of Dart-enabled
+# IDEs (https://dart.dev/tools#ides-and-editors). The analyzer can also be
+# invoked from the command line by running `flutter analyze`.
+
+# The following line activates a set of recommended lints for Flutter apps,
+# packages, and plugins designed to encourage good coding practices.
+include: package:flutter_lints/flutter.yaml
+
+analyzer:
+  plugins:
+    - custom_lint
+  exclude:
+    - "**/*.g.dart"
+    - "**/*.freezed.dart"
+  errors:
+    deprecated_member_use: ignore
+    # Pipeline-based severity optimization
+    always_specify_types: ignore
+    prefer_final_locals: ignore
+    unawaited_futures: ignore
+
+architecture_linter:
+  layers:
+    - name: Presentation
+      path: "lib/features/.*/presentation"
+    - name: Domain
+      path: "lib/features/.*/domain"
+    - name: Data
+      path: "lib/features/.*/data"
+    - name: Infrastructure
+      path: "lib/core/database"
+  
+  rules:
+    - from: Presentation
+      cannot_import: [Data, Infrastructure]
+    - from: Domain
+      cannot_import: [Presentation, Data, Infrastructure]
+
+linter:
+  rules:
+    - prefer_final_locals
+    - prefer_final_in_for_each
+    - prefer_const_constructors
+    - prefer_const_literals_to_create_immutables
+    - avoid_redundant_argument_values
+    - sort_child_properties_last
+
+
+
+
+# Additional information about this file can be found at
+# https://dart.dev/guides/language/analysis-options

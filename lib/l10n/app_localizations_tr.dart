@@ -1,0 +1,339 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Turkish (`tr`).
+class AppLocalizationsTr extends AppLocalizations {
+  AppLocalizationsTr([String locale = 'tr']) : super(locale);
+
+  @override
+  String get appTitle => 'ZeroSmoke';
+
+  @override
+  String get onboardingTitle => 'Yeni Bir Başlangıç';
+
+  @override
+  String get onboardingSubtitle =>
+      'Özgürlüğe giden bu yolda, her nefeste daha güçlü bir \'siz\' için buradayız. Sağlıklı, uzun ve sınırsız potansiyelinizle dolu yeni bir hayata ilk adımınızı atın.';
+
+  @override
+  String get quitDateLabel => 'Bırakma Tarihiniz';
+
+  @override
+  String get dailyConsumptionLabel => 'Günlük Tüketim';
+
+  @override
+  String get packSizeLabel => 'Paket Adedi';
+
+  @override
+  String get packPriceLabel => 'Paket Fiyatı';
+
+  @override
+  String get minutesPerCigaretteLabel => 'İçim Süresi';
+
+  @override
+  String get startJourneyButton => 'Yolculuğa Başla';
+
+  @override
+  String get settingsTitle => 'Genel Ayarlar';
+
+  @override
+  String get languageLabel => 'Dil';
+
+  @override
+  String get fontLabel => 'Yazı Tipi';
+
+  @override
+  String get navPanel => 'PANEL';
+
+  @override
+  String get navHealth => 'SAĞLIK';
+
+  @override
+  String get onboardingQuitDateHint =>
+      'Bu anlamlı yolculuğa tam olarak ne zaman başladınız?';
+
+  @override
+  String get onboardingConsumptionHint =>
+      'Günde ortalama kaç sigara tükettiğinizi yazar mısınız?';
+
+  @override
+  String get onboardingPackSizeHint => 'Pakette kaç adet sigara bulunuyor?';
+
+  @override
+  String get onboardingYearsHint =>
+      'Kaç yıldır sigara kullandığınızı belirtebilir misiniz?';
+
+  @override
+  String get onboardingPriceHint => 'Bir paket sigaranın güncel fiyatı nedir?';
+
+  @override
+  String get navStats => 'İSTATİSTİK';
+
+  @override
+  String get navAchievements => 'BAŞARI';
+
+  @override
+  String get navSettings => 'AYAR';
+
+  @override
+  String get tourTitle => 'İNTERAKTİF TUR';
+
+  @override
+  String get tourSubtitle =>
+      'Uygulamayı keşfetmek için kısa bir tura çıkalım mı?';
+
+  @override
+  String get tourStart => 'TURA BAŞLA';
+
+  @override
+  String get tourSkip => 'ATLA';
+
+  @override
+  String get onboardingSectionStrategy => 'STRATEJİ';
+
+  @override
+  String get onboardingSectionMetrics => 'TÜKETİM ÖLÇÜMLERİ';
+
+  @override
+  String get onboardingSectionEconomics => 'EKONOMİ';
+
+  @override
+  String get onboardingSectionReward => 'ÖDÜL SİSTEMİ (HAYAL SANDIĞI)';
+
+  @override
+  String get yearsSmokedLabel => 'Bağımlılık Süresi (Yıl)';
+
+  @override
+  String get dreamGoalLabel => 'Hayalin (Örn: iPhone 16)';
+
+  @override
+  String get dreamCostLabel => 'Hedef Fiyat (₺)';
+
+  @override
+  String get requiredField => 'Gerekli';
+
+  @override
+  String dashboardTotalVolume(String days) {
+    return 'TOPLAM HACİM: $days GÜN';
+  }
+
+  @override
+  String get dashboardBiologicalRecovery => 'BİYOLOJİK İYİLEŞME';
+
+  @override
+  String get showcaseSettings =>
+      'Uygulama ayarlarını buradan yönetebilirsiniz.';
+
+  @override
+  String get showcaseStreak =>
+      'Sigarasız geçen sürenizi anlık olarak takip edin.';
+
+  @override
+  String get showcaseUrge =>
+      'Canın sigara istediğinde bu butona basarak destek alabilirsin.';
+
+  @override
+  String get streakTitle => 'SERİ SÜRESİ';
+
+  @override
+  String get yearUnit => 'YIL';
+
+  @override
+  String get monthUnit => 'AY';
+
+  @override
+  String get weekUnit => 'HF';
+
+  @override
+  String get dayUnit => 'GÜN';
+
+  @override
+  String get hourShort => 's';
+
+  @override
+  String get minuteShort => 'dk';
+
+  @override
+  String get secondShort => 'sn';
+
+  @override
+  String get deficitTitle => 'GEÇMİŞ BİLANÇO';
+
+  @override
+  String get burntMoney => 'YAKILAN PARA';
+
+  @override
+  String get savingsTitle => 'MADDİ KAZANÇ';
+
+  @override
+  String get errorPrefix => 'Hata';
+
+  @override
+  String get dreamGoalDefault => 'iPhone 16';
+
+  @override
+  String errorSavingData(String error) {
+    return 'Veri kaydedilirken hata oluştu: $error';
+  }
+
+  @override
+  String get healthBloodPressure => 'Kan Basıncı';
+
+  @override
+  String get healthOxygenLevel => 'Oksijen Seviyesi';
+
+  @override
+  String get healthTasteSmell => 'Tat ve Koku Duyusu';
+
+  @override
+  String get healthLungCapacity => 'Akciğer Kapasitesi';
+
+  @override
+  String get achievementsTitle => 'Başarımlar';
+
+  @override
+  String daysCount(String count) {
+    return '$count Gün';
+  }
+
+  @override
+  String get achievement_title_first_day => 'İlk Adım';
+
+  @override
+  String get achievement_desc_first_day => 'Sigarasız geçen ilk 24 saat!';
+
+  @override
+  String get achievement_title_three_days => 'Kararlı';
+
+  @override
+  String get achievement_desc_three_days =>
+      '3 gündür temizsin. Vücudun oksijene alışıyor.';
+
+  @override
+  String get achievement_title_one_week => 'Filizlenme';
+
+  @override
+  String get achievement_desc_one_week =>
+      'Tam 1 hafta! İraden artık kök salmaya başladı.';
+
+  @override
+  String get achievement_title_one_month => 'Demir İrade';
+
+  @override
+  String get achievement_desc_one_month =>
+      '1 aydır içmiyorsun. Zihinsel gücün göz dolduruyor.';
+
+  @override
+  String get achievement_title_two_months => 'Nefes Özgürlüğü';
+
+  @override
+  String get achievement_desc_two_months =>
+      '2 ay! Akciğer kapasiten belirgin şekilde arttı.';
+
+  @override
+  String get achievement_title_three_months => 'Zihinsel Dönüşüm';
+
+  @override
+  String get achievement_desc_three_months =>
+      '3 ay! Kendine yaptığın yatırım ve zihinsel berraklığın harika bir noktada.';
+
+  @override
+  String get achievement_title_six_months => 'Yarı Yol';
+
+  @override
+  String get achievement_desc_six_months =>
+      '6 ay! Artık sigara içmek senin için çok uzak bir anı.';
+
+  @override
+  String get achievement_title_nine_months => 'Yenilenme';
+
+  @override
+  String get achievement_desc_nine_months =>
+      '9 ay! Vücudun kendini neredeyse tamamen yeniledi.';
+
+  @override
+  String get achievement_title_one_year => 'Altın Yıl';
+
+  @override
+  String get achievement_desc_one_year =>
+      'Tam 1 yıl! Hayatında yepyeni bir sayfa açtın.';
+
+  @override
+  String get achievement_title_two_years => 'İrade Ustası';
+
+  @override
+  String get achievement_desc_two_years =>
+      '2 yıl! Sarsılmaz bir karakter ve disiplin inşa ettiniz.';
+
+  @override
+  String get achievement_title_three_years => 'Potansiyelini Keşfet';
+
+  @override
+  String get achievement_desc_three_years =>
+      '3 yıl! Sınırlarını aştın, artık bambaşka bir seviyedesin.';
+
+  @override
+  String get achievement_title_five_years => 'Ömürlük Özgürlük';
+
+  @override
+  String get achievement_desc_five_years =>
+      '5 yıl! Artık risklerin sigara içmeyenlerle neredeyse aynı.';
+
+  @override
+  String get achievement_title_ten_years => 'Efsane';
+
+  @override
+  String get achievement_desc_ten_years =>
+      '10 yıl! Sen artık bu mücadelenin efsanesisin.';
+
+  @override
+  String get achievement_title_fifteen_years => 'Sarsılmaz Miras';
+
+  @override
+  String get achievement_desc_fifteen_years =>
+      '15 yıl! Başarın gelecek nesiller için sönmeyecek bir ışık ve ilham kaynağı.';
+
+  @override
+  String get login => 'Giriş Yap';
+
+  @override
+  String get signUp => 'Kayıt Ol';
+
+  @override
+  String get welcomeBackSubtitle =>
+      'Tekrar hoş geldin, lütfen hesabına giriş yap';
+
+  @override
+  String get signUpSubtitle =>
+      'ZeroSmoke\'a katılmak için yeni bir hesap oluştur';
+
+  @override
+  String get emailHint => 'Kullanıcı Adı / E-posta';
+
+  @override
+  String get passwordHint => 'Şifre';
+
+  @override
+  String get rememberMe => 'Beni hatırla';
+
+  @override
+  String get orContinueWith => 'veya şunla devam et';
+
+  @override
+  String get signInWithGoogle => 'Google ile giriş yap';
+
+  @override
+  String get dontHaveAccount => 'Hesabın yok mu? ';
+
+  @override
+  String get alreadyHaveAccount => 'Zaten bir hesabın var mı? ';
+
+  @override
+  String get signupText => 'Kayıt Ol';
+
+  @override
+  String get createdBy => 'ZeroSmoke tarafından oluşturuldu';
+}

@@ -1,0 +1,146 @@
+package com.example.zerosmoke
+
+import android.os.Build
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.EmojiEvents
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Speed
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import com.example.zerosmoke.features.achievements.AchievementsScreen
+import com.example.zerosmoke.features.dashboard.DashboardScreen
+import com.example.zerosmoke.features.dashboard.DashboardStats
+import com.example.zerosmoke.features.health.HealthScreen
+import com.example.zerosmoke.features.onboarding.OnboardingScreen
+import com.example.zerosmoke.features.settings.SettingsScreen
+import com.example.zerosmoke.ui.MainViewModel
+import com.google.accompanist.permissions.ExperimentalPermissionsApi
+import com.google.accompanist.permissions.isGranted
+import com.google.accompanist.permissions.rememberPermissionState
+import java.util.concurrent.TimeUnit
+
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+
+        // 1. Bildirim Kanalını ve WorkManager Motorunu başlat
+        com.example.zerosmoke.core.notification.NotificationHelper(applicationContext)
+        val workRequest = androidx.work.PeriodicWorkRequestBuilder<com.example.zerosmoke.core.notification.HealthCheckWorker>(
+            15,
+            TimeUnit.MINUTES,
+        ).build()
+        androidx.work.WorkManager.getInstance(applicationContext).enqueueUniquePeriodicWork(
+            "ZeroSmokeHealthTicker",
+            androidx.work.ExistingPeriodicWorkPolicy.KEEP,
+            workRequest,
+        )
+
+        setContent {
+            // ViewModel'i Jetpack Compose Lifecycle'ına bağlıyoruz
+            val viewModel: MainViewModel = androidx.lifecycle.viewmodel.compose.viewModel()
+            val isSetupComplete by viewModel.isSetupComplete.collectAsState(initial = null)
+
+            if (isSetupComplete != null) {
+                MainScreen(viewModel, startFromDashboard = isSetupComplete == true)
+            }
+        }
+    }
+}
+
+sealed class Screen(val route: String, val title: String, val icon: ImageVector) {
+    data object Onboarding : Screen("onboarding", "Giriş", Icons.Default.Speed)
+    data object Dashboard : Screen("dashboard", "Özet", Icons.Default.Speed)
+    data object Health : Screen("health", "Sağlık", Icons.Default.Favorite)
+    data object Achievements : Screen("achievements", "Kazanımlar", Icons.Default.EmojiEvents)
+    data object Settings : Screen("settings", "Ayarlar", Icons.Default.Settings)
+}
+
+@OptIn(ExperimentalPermissionsApi::class)
+@Composable
+fun MainScreen(viewModel: MainViewModel, startFromDashboard: Boolean) {
+    val navController = rememberNavController()
+    val items = listOf(Screen.Dashboard, Screen.Health, Screen.Achievements, Screen.Settings)
+    val navBackStackEntry by navController.currentBackStackEntryAsState()
+    val currentRoute = navBackStackEntry?.destination?.route
+    val showBottomBar = currentRoute != Screen.Onboarding.route
+
+    // Android 13 (API 33) ve üzeri için çalışma zamanı bildirim izni kontrolü
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        val permissionState = rememberPermissionState(permission = android.Manifest.permission.POST_NOTIFICATIONS)
+
+        // Kullanıcı Onboarding'i geçip ana sekmelere ulaştığında izin tetiklenir
+        LaunchedEffect(showBottomBar) {
+            if (showBottomBar && !permissionState.status.isGranted) {
+                permissionState.launchPermissionRequest()
+            }
+        }
+    }
+
+    Scaffold(
+        bottomBar = {
+            if (showBottomBar) {
+                NavigationBar {
+                    items.forEach { screen ->
+                        NavigationBarItem(
+                            icon = { Icon(screen.icon, contentDescription = screen.title) },
+                            label = { Text(screen.title) },
+                            selected = currentRoute == screen.route,
+                            onClick = {
+                                if (currentRoute != screen.route) {
+                                    navController.navigate(screen.route) {
+                                        popUpTo(navController.graph.startDestinationId) { saveState = true }
+                                        launchSingleTop = true
+                                        restoreState = true
+                                    }
+                                }
+                            },
+                        )
+                    }
+                }
+            }
+        },
+    ) { innerPadding ->
+        NavHost(
+            navController = navController,
+            startDestination = if (startFromDashboard) Screen.Dashboard.route else Screen.Onboarding.route,
+            modifier = Modifier.padding(innerPadding),
+        ) {
+            composable(Screen.Onboarding.route) {
+                OnboardingScreen(
+                    onSetupComplete = { count, price, timestamp ->
+                        viewModel.saveSettings(count, price, timestamp)
+                        navController.navigate(Screen.Dashboard.route) {
+                            popUpTo(Screen.Onboarding.route) { inclusive = true }
+                        }
+                    },
+                )
+            }
+            composable(Screen.Dashboard.route) {
+                val stats by viewModel.dashboardStats.collectAsState()
+                stats?.let { DashboardScreen(stats = it) }
+            }
+            composable(Screen.Health.route) {
+                val quitTimestamp by viewModel.quitTimestamp.collectAsState(initial = System.currentTimeMillis())
+                HealthScreen(quitTimestamp = quitTimestamp)
+            }
+            composable(Screen.Achievements.route) {
+                val quitTimestamp by viewModel.quitTimestamp.collectAsState(initial = System.currentTimeMillis())
+                AchievementsScreen(quitTimestamp = quitTimestamp)
+            }
+            composable(Screen.Settings.route) {
+                SettingsScreen()
+            }
+        }
+    }
+}

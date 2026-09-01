@@ -1,0 +1,7 @@
+- `[/]` Add Firebase dependencies to `pubspec.yaml`
+- `[ ]` Update `TreeModel` and `SettingsModel` with Firestore serialization and `lastModified`
+- `[ ]` Create `UserModel` for Firestore-specific data
+- `[ ]` Implement `AuthService` for anonymous sign-in
+- `[ ]` Implement `FirestoreService` for cloud operations
+- `[ ]` Implement `SyncService` for Isar-Firestore synchronization
+- `[ ]` Initialize Firebase in `main.dart`

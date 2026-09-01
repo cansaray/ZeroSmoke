@@ -1,0 +1,335 @@
+import 'dart:ui';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:google_fonts/google_fonts.dart';
+import '../widgets/financial_counter.dart';
+import '../widgets/deficit_engine_card.dart';
+import '../providers/stats_provider.dart';
+import '../providers/crisis_log_provider.dart';
+import '../../domain/models/urge_log.dart';
+import '../../../../core/widgets/custom_app_bar.dart';
+import 'package:intl/intl.dart';
+
+class StatsDetailScreen extends ConsumerStatefulWidget {
+  const StatsDetailScreen({super.key});
+
+  @override
+  ConsumerState<StatsDetailScreen> createState() => _StatsDetailScreenState();
+}
+
+class _StatsDetailScreenState extends ConsumerState<StatsDetailScreen> with TickerProviderStateMixin {
+  late final AnimationController _appearanceController;
+  late final ScrollController _scrollController;
+  double _scrollOffset = 0.0;
+
+  @override
+  void initState() {
+    super.initState();
+    _appearanceController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1000),
+    )..forward();
+    
+    _scrollController = ScrollController()..addListener(() {
+      if (mounted) {
+        setState(() {
+          _scrollOffset = _scrollController.offset;
+        });
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _appearanceController.dispose();
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final AsyncValue<QuitStats> metricsAsync = ref.watch(quitStatsProvider);
+    final AsyncValue<List<UrgeLog>> logsAsync = ref.watch(crisisLogNotifierProvider);
+    final ThemeData theme = Theme.of(context);
+    final ColorScheme colorScheme = theme.colorScheme;
+
+    return Scaffold(
+      backgroundColor: Colors.black.withValues(alpha: 0.3),
+      appBar: CustomAppBar(
+        title: "GELİŞMİŞ ANALİZ",
+        titleStyle: GoogleFonts.plusJakartaSans(
+          fontWeight: FontWeight.w900,
+          letterSpacing: 1.5,
+          color: Colors.white,
+          fontSize: 14,
+        ),
+      ),
+      body: Stack(
+        children: [
+          // Glassmorphism Arka Plan
+          Positioned.fill(
+            child: BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+              child: Container(color: Colors.transparent),
+            ),
+          ),
+          metricsAsync.when(
+            data: (QuitStats metrics) => NotificationListener<ScrollNotification>(
+              onNotification: (notification) {
+                if (notification is ScrollEndNotification && notification.metrics.atEdge) {
+                  HapticFeedback.lightImpact();
+                }
+                return true;
+              },
+              child: SingleChildScrollView(
+                controller: _scrollController,
+                physics: const BouncingScrollPhysics(),
+                padding: const EdgeInsets.fromLTRB(20, 10, 20, 120),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    _buildAnimatedItem(0, 
+                      Opacity(
+                        opacity: (1 - (_scrollOffset / 300)).clamp(0.0, 1.0),
+                        child: Transform.scale(
+                          scale: (1 - (_scrollOffset / 1000)).clamp(0.9, 1.0),
+                          child: Row(
+                            children: <Widget>[
+                              Expanded(
+                                child: DeficitEngineCard(amount: metrics.historicalLoss),
+                              ),
+                              const SizedBox(width: 16),
+                              Expanded(
+                                child: FinancialCounter(amount: metrics.savedMoney),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 32),
+                    _buildAnimatedItem(3, 
+                      Row(
+                        children: <Widget>[
+                          Container(
+                            width: 4,
+                            height: 16,
+                            decoration: BoxDecoration(
+                              color: colorScheme.primary,
+                              borderRadius: BorderRadius.circular(2),
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Text(
+                            "GEÇMİŞ KRİZLER",
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 12,
+                              color: Colors.white.withValues(alpha: 0.4),
+                              fontWeight: FontWeight.w900,
+                              letterSpacing: 2.0,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    logsAsync.when(
+                      data: (logs) => logs.isEmpty 
+                        ? _buildAnimatedItem(4, _buildEmptyLogPlaceholder(theme))
+                        : ListView.builder(
+                            shrinkWrap: true,
+                            physics: const NeverScrollableScrollPhysics(),
+                            itemCount: logs.length,
+                            itemBuilder: (context, index) => _buildAnimatedItem(
+                              index + 4, 
+                              _buildLogCard(logs[index], theme),
+                            ),
+                          ),
+                      loading: () => const Center(child: CircularProgressIndicator()),
+                      error: (e, s) => const SizedBox.shrink(),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            loading: () => const Center(child: CircularProgressIndicator()),
+            error: (Object e, StackTrace s) => Center(child: Text("Hata: $e", style: const TextStyle(color: Colors.white))),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildAnimatedItem(int index, Widget child) {
+    return AnimatedBuilder(
+      animation: _appearanceController,
+      builder: (BuildContext context, _) {
+        final double start = index * 0.1;
+        final double end = start + 0.5;
+        final CurvedAnimation curve = CurvedAnimation(
+          parent: _appearanceController,
+          curve: Interval(start.clamp(0.0, 1.0), end.clamp(0.0, 1.0), curve: Curves.easeOutQuart),
+        );
+
+        return Opacity(
+          opacity: curve.value,
+          child: Transform.translate(
+            offset: Offset(0, 20 * (1 - curve.value)),
+            child: child,
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildLogCard(UrgeLog log, ThemeData theme) {
+    final dateStr = DateFormat('dd MMM, HH:mm').format(log.timestamp);
+    
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.05),
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.05)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                dateStr.toUpperCase(),
+                style: GoogleFonts.plusJakartaSans(
+                  color: Colors.white38,
+                  fontSize: 10,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: 1,
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: BoxDecoration(
+                  color: Colors.redAccent.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Text(
+                  "ŞİDDET: ${log.intensity}",
+                  style: const TextStyle(color: Colors.redAccent, fontSize: 10, fontWeight: FontWeight.bold),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          if (log.trigger != null)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Text(
+                "#${log.trigger}",
+                style: const TextStyle(color: Colors.amberAccent, fontSize: 12, fontWeight: FontWeight.w600),
+              ),
+            ),
+          if (log.notes != null && log.notes!.isNotEmpty)
+            Text(
+              log.notes!,
+              style: const TextStyle(color: Colors.white, fontSize: 14, height: 1.4),
+            ),
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              _buildMetaTag(Icons.psychology_outlined, log.sentiment ?? "Neutral"),
+              const SizedBox(width: 8),
+              _buildMetaTag(Icons.wb_sunny_outlined, log.weather ?? "Güneşli"),
+              const SizedBox(width: 8),
+              _buildMetaTag(Icons.location_on_outlined, log.location ?? "Ev"),
+            ],
+          ),
+          if (log.hrv != null || log.heartRate != null) ...[
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                if (log.hrv != null)
+                  _buildBioTag(Icons.monitor_heart_outlined, "${log.hrv!.toStringAsFixed(0)} ms HRV", Colors.cyanAccent),
+                if (log.heartRate != null) ...[
+                  const SizedBox(width: 8),
+                  _buildBioTag(Icons.favorite_outline_rounded, "${log.heartRate} BPM", Colors.pinkAccent),
+                ],
+              ],
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildBioTag(IconData icon, String label, Color color) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.05),
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: color.withValues(alpha: 0.1)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 12, color: color.withValues(alpha: 0.7)),
+          const SizedBox(width: 4),
+          Text(label, style: TextStyle(color: color.withValues(alpha: 0.7), fontSize: 10, fontWeight: FontWeight.bold)),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildMetaTag(IconData icon, String label) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.03),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 12, color: Colors.white24),
+          const SizedBox(width: 4),
+          Text(label, style: const TextStyle(color: Colors.white24, fontSize: 10)),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildEmptyLogPlaceholder(ThemeData theme) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(32),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+        child: Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(48),
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.05),
+            borderRadius: BorderRadius.circular(32),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.05)),
+          ),
+          child: Column(
+            children: <Widget>[
+              Icon(Icons.history_toggle_off_rounded, color: Colors.white.withValues(alpha: 0.1), size: 56),
+              const SizedBox(height: 20),
+              Text(
+                "Henüz kriz logu bulunmuyor.",
+                style: GoogleFonts.plusJakartaSans(
+                  color: Colors.white.withValues(alpha: 0.3),
+                  fontWeight: FontWeight.w600,
+                  fontSize: 14,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
