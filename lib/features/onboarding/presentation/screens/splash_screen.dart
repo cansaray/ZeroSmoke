@@ -117,14 +117,10 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
                       ).createShader(bounds),
-                      child: Text(
-                        ":(:",
-                        style: GoogleFonts.plusJakartaSans(
-                          fontSize: 100, // Increased from 80
-                          fontWeight: FontWeight.bold,
-                          color: Colors.white,
-                          letterSpacing: 4,
-                        ),
+                      child: const Icon(
+                        Icons.air_rounded,
+                        size: 100,
+                        color: Colors.white,
                       ),
                     ),
                   ),

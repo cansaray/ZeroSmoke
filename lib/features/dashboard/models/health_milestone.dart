@@ -31,11 +31,32 @@ final List<HealthMilestone> milestones = <HealthMilestone>[
     icon: Icons.favorite_outline,
   ),
   HealthMilestone(
+    duration: const Duration(hours: 1),
+    title: "Kan Dolaşımı",
+    description: "Kan dolaşımınız iyileşmeye başlar ve vücut ısınız normale döner.",
+    timeText: "1 Saat",
+    icon: Icons.timer_outlined,
+  ),
+  HealthMilestone(
+    duration: const Duration(hours: 3),
+    title: "Karbonmonoksit Düşüşü",
+    description: "Kandaki karbonmonoksit seviyesi azalmaya başlar, oksijen taşınımı iyileşir.",
+    timeText: "3 Saat",
+    icon: Icons.trending_down_rounded,
+  ),
+  HealthMilestone(
     duration: const Duration(hours: 8),
     title: "Oksijen Seviyesi",
     description: "Kandaki karbonmonoksit seviyesi normale döner, oksijen seviyesi yükselir.",
     timeText: "8 Saat",
     icon: Icons.air_outlined,
+  ),
+  HealthMilestone(
+    duration: const Duration(days: 1),
+    title: "Kalp Krizi Riski",
+    description: "Kalp krizi geçirme riski azalmaya başlar. Vücudunuz nikotinden tamamen temizlenir.",
+    timeText: "24 Saat",
+    icon: Icons.favorite_rounded,
   ),
   HealthMilestone(
     duration: const Duration(hours: 48),
@@ -50,6 +71,13 @@ final List<HealthMilestone> milestones = <HealthMilestone>[
     description: "Bronşiyol tüpler gevşer, nefes almak kolaylaşır ve enerji seviyesi artar.",
     timeText: "72 Saat",
     icon: Icons.flash_on_outlined,
+  ),
+  HealthMilestone(
+    duration: const Duration(days: 7),
+    title: "Zihinsel Berraklık",
+    description: "Yoksunluk belirtileri azalmaya başlar, zihinsel odaklanma ve enerji artışı görülür.",
+    timeText: "1 Hafta",
+    icon: Icons.psychology_rounded,
   ),
   HealthMilestone(
     duration: const Duration(days: 14),

@@ -330,14 +330,10 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
                         ).createShader(bounds),
-                        child: Text(
-                          ":(:",
-                          style: GoogleFonts.plusJakartaSans(
-                            fontSize: 80, // Increased from 64
-                            fontWeight: FontWeight.w900,
-                            color: Colors.white,
-                            letterSpacing: -4,
-                          ),
+                        child: const Icon(
+                          Icons.air_rounded,
+                          size: 80,
+                          color: Colors.white,
                         ),
                       );
                     },

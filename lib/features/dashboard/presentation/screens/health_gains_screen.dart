@@ -4,12 +4,14 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sensors_plus/sensors_plus.dart';
-import 'package:google_fonts/google_fonts.dart';
+
 import '../providers/stats_provider.dart';
-import '../../../../core/widgets/custom_app_bar.dart';
+
 import '../../models/health_milestone.dart';
 import 'package:flutter/services.dart';
+import 'package:confetti/confetti.dart';
 import '../widgets/health_milestone_card.dart';
+import '../widgets/health_gains_header.dart';
 import '../../../../core/widgets/shimmer_widget.dart';
 
 class ScrollOffsetProvider extends InheritedWidget {
@@ -42,6 +44,7 @@ class _HealthGainsScreenState extends ConsumerState<HealthGainsScreen> with Tick
   double _parallaxOffset = 0.0;
   StreamSubscription? _accelerometerSubscription;
   bool _hasScrolledToProgress = false;
+  late final ConfettiController _confettiController;
   late final int _randomImageIndex;
   late final int _randomQuoteIndex;
 
@@ -55,26 +58,16 @@ class _HealthGainsScreenState extends ConsumerState<HealthGainsScreen> with Tick
   ];
 
   final List<Map<String, dynamic>> _motivationalQuotes = [
-    {"text": "DİSİPLİN, CANININ İSTEMEDİĞİ ANLARDA BİLE YAPMAN GEREKENİ YAPABİLME GÜCÜDÜR.", "style": "classic"},
-    {"text": "KENDİ SINIRLARINI ZORLAMAYAN BİR ZİHİN, ASLA GERÇEK KAPASİTESİNİ ÖĞRENEMEZ.", "style": "modern"},
-    {"text": "HAYATININ KONTROLÜNÜ ELİNE ALMAK İSTİYORSAN, MAZERET ÜRETMEYİ BIRAKMALISIN.", "style": "bold"},
-    {"text": "KENDİNE VERDİĞİN SÖZLERİ TUTMAK, ÖZGÜVENİN EN SAĞLAM TEMELİDİR.", "style": "classic"},
-    {"text": "ERTELEMEK, GELECEKTEKİ POTANSİYELİNDEN ÇALINMIŞ EN BÜYÜK BORÇTUR.", "style": "modern"},
-    {"text": "BİR GÜN DEĞİL, BİRİNCİ GÜN OLSUN; UYGULAYANLAR YAŞAR.", "style": "energetic"},
-    {"text": "SİGARAYI BIRAKMAK BİR FEDAKARLIK DEĞİL; ÖZGÜRLÜĞÜNÜ GERİ KAZANMAKTIR.", "style": "classic"},
-    {"text": "İÇMEDİĞİN HER AN, İRADENİ ÇELİKLEŞTİRİYOR.", "style": "bold"},
-    {"text": "HAYATINI DUMANIN ARKASINA SAKLANARAK DEĞİL, TEMİZ BİR ZİHİNLE YAŞA.", "style": "modern"},
-    {"text": "SEN BİR PAKETE BAĞIMLI OLACAK KADAR ZAYIF DEĞİLSİN.", "style": "bold"},
-    {"text": "BİR TANEDEN BİR ŞEY OLMAZ CÜMLESİ BAĞIMLILIĞIN EN BÜYÜK TUZAĞIDIR.", "style": "energetic"},
-    {"text": "VÜCUDUN SENİN TEK GERÇEK EVİNDİR; ONU BİR TAPINAK GİBİ KORU.", "style": "classic"},
-    {"text": "KONTROL EDEBİLDİKLERİNE ODAKLAN, KONTROL EDEMEDİKLERİNİ SERBEST BIRAK.", "style": "modern"},
-    {"text": "ZORLUKLAR BİR ENGEL DEĞİL; ÜZERİNDE YÜRÜMEN GEREKEN YOLUN TA KENDİSİDİR.", "style": "bold"},
-    {"text": "SİGARAYI BIRAKMAK SADECE SAĞLIK DEĞİL, DEVASA BİR NAKİT AKIŞI DEVRİMİDİR.", "style": "energetic"},
-    {"text": "BÜTÇENİ YÖNETEMİYORSAN, HAYATININ HİÇBİR ALANINDA TAM DİSİPLİN SAĞLAYAMAZSIN.", "style": "classic"},
-    {"text": "YAPABİLECEĞİNE İNANDIĞIN AN, YOLUN YARISINI ÇOKTAN GEÇMİŞSİNDİR.", "style": "bold"},
-    {"text": "ZİRVEYE TIRMANMAK ZORDUR AMA MANZARA SADECE ORADAN MUHTEŞEMDİR.", "style": "classic"},
-    {"text": "ASLA PES ETMEYEN BİR İNSANI MAĞLUP ETMEK İMKANSIZDIR.", "style": "bold"},
-    {"text": "HER NEFES ALIŞ YENİ BİR ŞANSTIR; O NEFESİ HEDEFLERİNLE DOLDUR.", "style": "energetic"},
+    {"text": "*DİSİPLİN*, canının istemediği anlarda bile yapman gerekeni yapabilme *GÜCÜDÜR*.", "style": "classic", "highlightColor": Colors.orangeAccent},
+    {"text": "Kendi *SINIRLARINI* zorlamayan bir zihin, asla gerçek *KAPASİTESİNİ* öğrenemez.", "style": "modern", "highlightColor": Colors.cyanAccent},
+    {"text": "Hayatının *KONTROLÜNÜ* eline almak istiyorsan, *MAZERET* üretmeyi bırakmalısın.", "style": "bold", "highlightColor": Colors.redAccent},
+    {"text": "Kendine verdiğin *SÖZLERİ* tutmak, *ÖZGÜVENİN* en sağlam temelidir.", "style": "classic", "highlightColor": Colors.greenAccent},
+    {"text": "*ERTELEMEK*, gelecekteki potansiyelinden çalınmış en büyük *BORÇTUR*.", "style": "modern", "highlightColor": Colors.amberAccent},
+    {"text": "Bir gün değil, *BİRİNCİ GÜN* olsun; uygulayanlar *YAŞAR*.", "style": "classic", "highlightColor": Colors.blueAccent},
+    {"text": "Sigarayı bırakmak bir fedakarlık değil; *ÖZGÜRLÜĞÜNÜ* geri kazanmaktır.", "style": "bold", "highlightColor": Colors.purpleAccent},
+    {"text": "İçmediğin *HER AN*, iradeni *ÇELİKLEŞTİRİYOR*.", "style": "modern", "highlightColor": Colors.orangeAccent},
+    {"text": "Negatif bir *ZİHİN* sana asla *POZİTİF* bir hayat vermez.", "style": "bold", "highlightColor": Colors.greenAccent},
+    {"text": "Sen bir pakete *BAĞIMLI* olacak kadar *ZAYIF* değilsin.", "style": "classic", "highlightColor": Colors.redAccent},
   ];
 
   @override
@@ -90,6 +83,8 @@ class _HealthGainsScreenState extends ConsumerState<HealthGainsScreen> with Tick
       vsync: this,
       duration: const Duration(milliseconds: 1000),
     )..forward();
+
+    _confettiController = ConfettiController(duration: const Duration(seconds: 2));
 
     try {
       _accelerometerSubscription = accelerometerEventStream().listen(
@@ -110,6 +105,7 @@ class _HealthGainsScreenState extends ConsumerState<HealthGainsScreen> with Tick
   void dispose() {
     _appearanceController.dispose();
     _scrollController.dispose();
+    _confettiController.dispose();
     _accelerometerSubscription?.cancel();
     super.dispose();
   }
@@ -163,19 +159,45 @@ class _HealthGainsScreenState extends ConsumerState<HealthGainsScreen> with Tick
                 }
               }
 
+              // Kartları ilerlemeye göre sırala: Önce tamamlananlar (arkada kalacaklar), sonra aktif olanlar
               final List<int> sortedIndices = List.generate(milestones.length, (i) => i);
-              
+              sortedIndices.sort((a, b) {
+                final pA = progressValues[a];
+                final pB = progressValues[b];
+                // 100% olanlar en başa (üstte/arkada kalacak şekilde)
+                if (pA == 1.0 && pB < 1.0) return -1;
+                if (pA < 1.0 && pB == 1.0) return 1;
+                // Kalanları kronolojik sırada tut
+                return a.compareTo(b);
+              });
+
               int completedCount = 0;
+              double totalProgress = 0;
               for (final p in progressValues) {
                 if (p >= 1.0) completedCount++;
+                totalProgress += p;
+              }
+              final double avgProgress = totalProgress / milestones.length;
+
+              // Odaklanılacak kartın (en yakın tamamlanacak olan) yeni listedeki indeksi
+              final int currentFocusIndexInSorted = sortedIndices.indexOf(focusIndex);
+
+              // Konfeti Tetikleyici
+              if (avgProgress >= 0.25 && avgProgress < 0.26 || 
+                  avgProgress >= 0.50 && avgProgress < 0.51 || 
+                  avgProgress >= 0.75 && avgProgress < 0.76 || 
+                  avgProgress >= 1.0) {
+                _confettiController.play();
               }
 
               if (!_hasScrolledToProgress) {
                 WidgetsBinding.instance.addPostFrameCallback((_) {
                   if (!mounted) return;
-                  if (_scrollController.hasClients && completedCount > 0) {
+                  if (_scrollController.hasClients && currentFocusIndexInSorted != -1) {
                     _hasScrolledToProgress = true;
-                    final double jumpOffset = (completedCount * 105.0).clamp(0.0, _scrollController.position.maxScrollExtent);
+                    // Kart yüksekliği (88 + 16 margin) yaklaşık 104px. 
+                    // Tamamlanan kartları tam olarak header'ın (251px) arkasına itecek offset.
+                    final double jumpOffset = (currentFocusIndexInSorted * 104.0).clamp(0.0, _scrollController.position.maxScrollExtent);
                     _scrollController.jumpTo(jumpOffset);
                   }
                 });
@@ -192,30 +214,49 @@ class _HealthGainsScreenState extends ConsumerState<HealthGainsScreen> with Tick
                 },
                 child: ScrollOffsetProvider(
                   scrollOffset: _scrollOffset,
-                  child: ListView.builder(
+                  child: CustomScrollView(
                     controller: _scrollController,
                     key: const PageStorageKey('health_gains_list'),
-                    padding: const EdgeInsets.fromLTRB(20, 260, 20, 140), // Increased for taller header
                     physics: const BouncingScrollPhysics(),
-                    itemCount: milestones.length,
-                    itemBuilder: (BuildContext context, int index) {
-                      final int milestoneIndex = sortedIndices[index];
-                      final HealthMilestone milestone = milestones[milestoneIndex];
-                      final double progress = progressValues[milestoneIndex];
-                      final bool isFocus = milestoneIndex == focusIndex;
-                      
-                      return _buildAnimatedItem(
-                        index, 
-                        HealthMilestoneCard(
-                          key: ValueKey(milestone.title),
-                          milestone: milestone,
-                          progress: progress,
-                          onTap: () => _showMilestoneDetails(milestone, progress, theme),
-                          initiallyExpanded: isFocus,
-                          isFocus: isFocus,
+                    slivers: [
+                      SliverPersistentHeader(
+                        pinned: true,
+                        delegate: HealthGainsHeader(
+                          imageUrl: _headerImages[_randomImageIndex],
+                          quote: _motivationalQuotes[_randomQuoteIndex],
+                          parallaxOffset: _parallaxOffset,
+                          completedCount: completedCount,
+                          avgProgress: avgProgress,
+                          onStatsTap: () => _showHealthReport(completedCount, avgProgress, theme),
                         ),
-                      );
-                    },
+                      ),
+                      SliverPadding(
+                        padding: const EdgeInsets.fromLTRB(20, 16, 20, 140),
+                        sliver: SliverList(
+                          delegate: SliverChildBuilderDelegate(
+                            (context, index) {
+                              final int milestoneIndex = sortedIndices[index];
+                              final HealthMilestone milestone = milestones[milestoneIndex];
+                              final double progress = progressValues[milestoneIndex];
+                              final bool isFocus = milestoneIndex == focusIndex;
+
+                              return _buildAnimatedItem(
+                                index,
+                                HealthMilestoneCard(
+                                  key: ValueKey(milestone.title),
+                                  milestone: milestone,
+                                  progress: progress,
+                                  onTap: () => _showMilestoneDetails(milestone, progress, theme),
+                                  initiallyExpanded: isFocus,
+                                  isFocus: isFocus,
+                                ),
+                              );
+                            },
+                            childCount: milestones.length,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               );
@@ -231,170 +272,18 @@ class _HealthGainsScreenState extends ConsumerState<HealthGainsScreen> with Tick
             ),
             error: (Object e, StackTrace s) => Center(child: Text("Hata: $e", style: TextStyle(color: colorScheme.error))),
           ),
-
-          // Pinned Image (Zirve Resmi) - Header Image or Quote Poster
-          Positioned(
-            top: kToolbarHeight + 15,
-            left: -20,
-            right: -20,
-            height: 180, // Increased height to cover cards better
-            child: Transform.translate(
-              offset: Offset(_parallaxOffset, 0),
-              child: Container(
-                decoration: BoxDecoration(
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.5),
-                      blurRadius: 30,
-                      offset: const Offset(0, 15),
-                    ),
-                  ],
-                ),
-                child: ClipRRect(
-                  child: _buildCombinedHeader(),
-                ),
-              ),
-            ),
-          ),
-
-          // AppBar (Pinned on top of Image)
-          Positioned(
-            top: 0,
-            left: 0,
-            right: 0,
-            child: CustomAppBar(
-              title: "BİYOLOJİK İYİLEŞME",
-              titleStyle: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w900,
-                letterSpacing: 1.5,
-                color: Colors.white,
+          IgnorePointer(
+            child: Align(
+              child: ConfettiWidget(
+                confettiController: _confettiController,
+                colors: const [Colors.greenAccent, Colors.white, Colors.blueAccent],
+                numberOfParticles: 30,
               ),
             ),
           ),
         ],
       ),
     );
-  }
-
-  Widget _buildCombinedHeader() {
-    if (_motivationalQuotes.isEmpty || _headerImages.isEmpty) return const SizedBox.shrink();
-    
-    final quote = _motivationalQuotes[_randomQuoteIndex];
-    return Stack(
-      children: [
-        // Background Image
-        Image.network(
-          _headerImages[_randomImageIndex],
-          width: double.infinity,
-          height: 180,
-          fit: BoxFit.cover,
-          errorBuilder: (context, error, stackTrace) => Container(color: Colors.grey[900]),
-        ),
-        // Time-based Filter & Vignette
-        Positioned.fill(
-          child: _buildTimeBasedVignette(),
-        ),
-        // Dark Overlay for readability - Opaque at bottom to clip cards
-        Positioned.fill(
-          child: Container(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                stops: const [0.0, 0.6, 1.0],
-                colors: [
-                  Colors.black.withOpacity(0.1),
-                  Colors.black.withOpacity(0.4),
-                  Colors.black, // Fully opaque at bottom to consume cards
-                ],
-              ),
-            ),
-          ),
-        ),
-        // Slogan Text with Parallax Shadow and Dynamic Styling
-        Align(
-          alignment: Alignment.bottomCenter,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(30, 0, 30, 30), // Pushed down from topbar, spacing from bottom
-            child: Transform.translate(
-              offset: Offset(_parallaxOffset * 0.5, 0),
-              child: Text(
-                quote["text"]?.toString() ?? "",
-                textAlign: TextAlign.center,
-                maxLines: 3,
-                overflow: TextOverflow.visible,
-                style: _getDynamicSloganStyle(quote, _parallaxOffset),
-              ),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildTimeBasedVignette() {
-    final hour = DateTime.now().hour;
-    Color vignetteColor;
-    if (hour >= 5 && hour < 8) {
-      vignetteColor = Colors.orange.withOpacity(0.15); // Morning mist/glow
-    } else if (hour >= 18 && hour < 21) {
-      vignetteColor = Colors.deepOrange.withOpacity(0.2); // Evening sunset
-    } else if (hour >= 21 || hour < 5) {
-      vignetteColor = Colors.indigo.withOpacity(0.25); // Night depth
-    } else {
-      vignetteColor = Colors.transparent;
-    }
-
-    return Container(
-      decoration: BoxDecoration(
-        gradient: RadialGradient(
-          colors: [
-            vignetteColor,
-            Colors.black.withOpacity(0.4),
-          ],
-        ),
-      ),
-    );
-  }
-
-  TextStyle _getDynamicSloganStyle(Map<String, dynamic> quote, double parallax) {
-    final style = quote["style"] as String? ?? "classic";
-    
-    switch (style) {
-      case "modern":
-        return GoogleFonts.plusJakartaSans(
-          fontSize: 20,
-          fontWeight: FontWeight.w800,
-          color: Colors.white,
-          letterSpacing: 0.2,
-          height: 1.2,
-          shadows: [Shadow(color: Colors.black45, blurRadius: 8, offset: Offset(parallax, 2))],
-        );
-      case "bold":
-        return GoogleFonts.montserrat(
-          fontSize: 22,
-          fontWeight: FontWeight.w900,
-          color: Colors.white,
-          height: 1.1,
-          shadows: [Shadow(blurRadius: 12, offset: Offset(parallax * 1.2, 4))],
-        );
-      case "energetic":
-        return GoogleFonts.bangers(
-          fontSize: 28,
-          color: Colors.orangeAccent,
-          letterSpacing: 1,
-          shadows: [Shadow(color: Colors.black.withOpacity(0.5), blurRadius: 6, offset: Offset(parallax, 3))],
-        );
-      default:
-        return GoogleFonts.bebasNeue(
-          fontSize: 26,
-          letterSpacing: 1.2,
-          color: Colors.white,
-          shadows: [
-            Shadow(color: Colors.black.withOpacity(0.8), blurRadius: 10, offset: Offset(parallax * 0.8, 4)),
-          ],
-        );
-    }
   }
 
   Widget _buildAnimatedItem(int index, Widget child) {
@@ -416,6 +305,63 @@ class _HealthGainsScreenState extends ConsumerState<HealthGainsScreen> with Tick
           ),
         );
       },
+    );
+  }
+
+  void _showHealthReport(int completed, double avgProgress, ThemeData theme) {
+    HapticFeedback.heavyImpact();
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      builder: (context) => Container(
+        padding: const EdgeInsets.all(32),
+        decoration: BoxDecoration(
+          color: theme.colorScheme.surface,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
+          border: Border.all(color: Colors.white10),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text(
+              "SAĞLIK KARNESİ",
+              style: TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.bold, letterSpacing: 2),
+            ),
+            const SizedBox(height: 32),
+            _buildReportRow(Icons.check_circle_outline, "Tamamlanan Kazanım", "$completed"),
+            const SizedBox(height: 16),
+            _buildReportRow(Icons.bolt_rounded, "Genel İyileşme", "%${(avgProgress * 100).toInt()}"),
+            const SizedBox(height: 16),
+            _buildReportRow(Icons.favorite_border_rounded, "Durum", avgProgress > 0.5 ? "Mükemmel" : "Gelişiyor"),
+            const SizedBox(height: 40),
+            ElevatedButton(
+              onPressed: () => Navigator.pop(context),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: theme.colorScheme.primary.withOpacity(0.1),
+                foregroundColor: theme.colorScheme.primary,
+                minimumSize: const Size(double.infinity, 56),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                  side: BorderSide(color: theme.colorScheme.primary.withOpacity(0.3)),
+                ),
+              ),
+              child: const Text("KAPAT"),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildReportRow(IconData icon, String label, String value) {
+    return Row(
+      children: [
+        Icon(icon, color: Colors.white24, size: 20),
+        const SizedBox(width: 16),
+        Text(label, style: const TextStyle(color: Colors.white60, fontSize: 14)),
+        const Spacer(),
+        Text(value, style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
+      ],
     );
   }
 

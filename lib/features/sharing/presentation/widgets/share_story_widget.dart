@@ -42,7 +42,7 @@ class ShareStoryWidget extends StatelessWidget {
             Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const Icon(Icons.auto_awesome_rounded, color: Colors.amberAccent, size: 40),
+                const Icon(Icons.air_rounded, color: Colors.amberAccent, size: 40),
                 const SizedBox(height: 16),
                 Text(
                   quote,

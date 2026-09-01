@@ -18,6 +18,7 @@ class CustomAppBar extends ConsumerStatefulWidget implements PreferredSizeWidget
   final List<Widget>? actions;
   final bool centerTitle;
   final TextStyle? titleStyle;
+  final TextStyle? subtitleStyle;
   final bool showLogo;
   final ScrollController? scrollController;
 
@@ -28,6 +29,7 @@ class CustomAppBar extends ConsumerStatefulWidget implements PreferredSizeWidget
     this.actions,
     this.centerTitle = false,
     this.titleStyle,
+    this.subtitleStyle,
     this.showLogo = false,
     this.scrollController,
   });
@@ -301,15 +303,14 @@ class _CustomAppBarState extends ConsumerState<CustomAppBar> with TickerProvider
                             ),
                             child: Transform.scale(
                               scale: _glowAnimation.value,
-                              child: child,
+                              child: const Icon(
+                                Icons.air_rounded, // Fresh air / Freedom icon
+                                color: Colors.white,
+                                size: 20,
+                              ),
                             ),
                           );
                         },
-                        child: const Icon(
-                          Icons.air_rounded, // Fresh air / Freedom icon
-                          color: Colors.white,
-                          size: 20,
-                        ),
                       ),
                       ),
                     ),
@@ -322,19 +323,22 @@ class _CustomAppBarState extends ConsumerState<CustomAppBar> with TickerProvider
                       Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          ShaderMask(
-                            shaderCallback: (bounds) => LinearGradient(
-                              colors: _getTitleGradient(days),
-                            ).createShader(bounds),
-                            child: Text(
-                              widget.title,
-                              style: widget.titleStyle ??
-                                  GoogleFonts.plusJakartaSans(
-                                    fontWeight: FontWeight.w900,
-                                    fontSize: 19,
-                                    color: Colors.white,
-                                    letterSpacing: 0.5,
-                                  ),
+                          Flexible(
+                            child: ShaderMask(
+                              shaderCallback: (bounds) => LinearGradient(
+                                colors: _getTitleGradient(days),
+                              ).createShader(bounds),
+                              child: Text(
+                                widget.title,
+                                overflow: TextOverflow.ellipsis,
+                                style: widget.titleStyle ??
+                                    GoogleFonts.plusJakartaSans(
+                                      fontWeight: FontWeight.w900,
+                                      fontSize: 19,
+                                      color: Colors.white,
+                                      letterSpacing: 0.5,
+                                    ),
+                              ),
                             ),
                           ),
                           if (widget.showLogo) ...[
@@ -348,14 +352,28 @@ class _CustomAppBarState extends ConsumerState<CustomAppBar> with TickerProvider
                           ],
                         ],
                       ),
-                      Text(
-                        _getSmartSubtitle(stats, isCrisis),
-                        style: GoogleFonts.plusJakartaSans(
-                          fontSize: 11,
-                          color: isCrisis ? Colors.orangeAccent : Colors.white60,
-                          fontWeight: isCrisis ? FontWeight.bold : FontWeight.w500,
+                      if (_getSmartSubtitle(stats, isCrisis).isNotEmpty)
+                        Container(
+                          margin: const EdgeInsets.only(top: 4),
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                          decoration: BoxDecoration(
+                            color: isCrisis ? Colors.orangeAccent.withOpacity(0.15) : Colors.white.withOpacity(0.08),
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(
+                              color: isCrisis ? Colors.orangeAccent.withOpacity(0.3) : Colors.white10,
+                              width: 0.5,
+                            ),
+                          ),
+                          child: Text(
+                            _getSmartSubtitle(stats, isCrisis),
+                            style: widget.subtitleStyle ?? GoogleFonts.plusJakartaSans(
+                              fontSize: 9,
+                              color: isCrisis ? Colors.orangeAccent : Colors.white70,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: 0.5,
+                            ),
+                          ),
                         ),
-                      ),
                     ],
                   ),
                 ],
