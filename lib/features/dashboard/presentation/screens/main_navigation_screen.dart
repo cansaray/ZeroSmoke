@@ -11,7 +11,6 @@ import 'health_gains_screen.dart';
 import 'stats_detail_screen.dart';
 import '../../../achievements/presentation/screens/achievements_screen.dart';
 import '../../../settings/presentation/screens/settings_screen.dart';
-import '../../../settings/presentation/screens/edit_settings_screen.dart';
 import '../../../settings/presentation/screens/about_screen.dart' deferred as about;
 import '../../../../core/navigation/navigation_provider.dart';
 import '../../../../core/theme/theme_provider.dart' as core_theme;
@@ -149,20 +148,22 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> wit
         },
         child: Stack(
           children: <Widget>[
-            AnimatedPositioned(
-              duration: const Duration(milliseconds: 1200),
-              curve: Curves.easeOutCubic,
-              left: -40.0 - (selectedIndex * 20.0),
-              right: -40.0 + (selectedIndex * 20.0),
-              top: 0,
-              bottom: 0,
-              child: ref.watch(core_theme.themeProvider).currentTheme.backgroundImageUrl != null
-                  ? Image.network(
-                      ref.watch(core_theme.themeProvider).currentTheme.backgroundImageUrl!,
-                      fit: BoxFit.cover,
-                      errorBuilder: (context, error, stackTrace) => Container(color: theme.scaffoldBackgroundColor),
-                    )
-                  : Container(color: theme.scaffoldBackgroundColor),
+            RepaintBoundary(
+              child: AnimatedPositioned(
+                duration: const Duration(milliseconds: 1200),
+                curve: Curves.easeOutCubic,
+                left: -40.0 - (selectedIndex * 20.0),
+                right: -40.0 + (selectedIndex * 20.0),
+                top: 0,
+                bottom: 0,
+                child: ref.watch(core_theme.themeProvider).currentTheme.backgroundImageUrl != null
+                    ? Image.network(
+                        ref.watch(core_theme.themeProvider).currentTheme.backgroundImageUrl!,
+                        fit: BoxFit.cover,
+                        errorBuilder: (context, error, stackTrace) => Container(color: theme.scaffoldBackgroundColor),
+                      )
+                    : Container(color: theme.scaffoldBackgroundColor),
+              ),
             ),
             
             Positioned.fill(
@@ -172,9 +173,24 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> wit
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
                     colors: <Color>[
-                      Colors.black.withValues(alpha: 0.4),
+                      Colors.black.withValues(alpha: 0.5),
                       Colors.transparent,
-                      isMaster ? const Color(0xFF1A1A0D).withOpacity(0.8) : Colors.black.withValues(alpha: 0.8),
+                      isMaster ? const Color(0xFF1A1A0D).withOpacity(0.8) : Colors.black.withValues(alpha: 0.85),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            
+            // Glassmorphism Netliği için Vignette Efekti
+            Positioned.fill(
+              child: Container(
+                decoration: BoxDecoration(
+                  gradient: RadialGradient(
+                    radius: 1.2,
+                    colors: [
+                      Colors.transparent,
+                      Colors.black.withOpacity(0.3),
                     ],
                   ),
                 ),
@@ -387,13 +403,6 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> wit
                               selectedIndex: selectedIndex,
                               theme: theme,
                               isMaster: isMaster,
-                              onTap: () {
-                                Navigator.pop(context);
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(builder: (context) => const EditSettingsScreen()),
-                                );
-                              },
                             ),
                           ],
                         ),
