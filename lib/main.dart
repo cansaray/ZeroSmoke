@@ -31,6 +31,8 @@ import 'package:zero_smoke/core/services/wallpaper_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
+import 'package:zero_smoke/core/services/notification_service.dart';
+
 @pragma('vm:entry-point')
 void callbackDispatcher() {
   Workmanager().executeTask((String task, Map<String, dynamic>? inputData) async {
@@ -121,6 +123,9 @@ void main() async {
   
   // Initialize Firebase
   await Firebase.initializeApp();
+
+  // Initialize Notifications
+  await NotificationService.initialize();
 
   // Initialize SharedPreferences
   final SharedPreferences prefs = await SharedPreferences.getInstance();

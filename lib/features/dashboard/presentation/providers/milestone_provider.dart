@@ -1,8 +1,29 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'stats_provider.dart';
+import '../../models/health_milestone.dart';
+import '../../../../core/services/notification_service.dart';
 
 final milestonePulseProvider = StateProvider<bool>((ref) => false);
 
 final milestoneObserverProvider = Provider<void>((ref) {
-  // This provider is used to initialize global milestone logic if needed
-  return;
+  ref.listen(quitStatsProvider, (previous, next) {
+    if (next.hasValue && previous?.hasValue == true) {
+      final prevStats = previous!.value!;
+      final nextStats = next.value!;
+      
+      for (final milestone in milestones) {
+        final prevProgress = milestone.getProgress(prevStats.duration);
+        final nextProgress = milestone.getProgress(nextStats.duration);
+        
+        if (nextProgress >= 1.0 && prevProgress < 1.0) {
+          NotificationService.showNotification(
+            id: milestone.hashCode,
+            title: "Tebrikler! 🎉",
+            body: "${milestone.title} iyileşmesi tamamlandı. Sağlıklı bir yaşama bir adım daha yaklaştın!",
+          );
+          ref.read(milestonePulseProvider.notifier).state = true;
+        }
+      }
+    }
+  });
 });

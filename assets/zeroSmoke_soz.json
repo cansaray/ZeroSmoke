@@ -625,8 +625,758 @@
     "text": "1000 adetlik bu motivasyon havuzu, senin 365 günlük yolculuğunda her gün taze bir fikir sunmak için tasarlandı."
   },
   {
-    "id": "...",
-    "category": "...",
-    "text": "[... 1000 adete kadar bu sistematik ve zengin içeriklerle artarak devam eden devasa JSON veri dizisi sisteme tam entegre edilebilir ...]"
+    "id": 126,
+    "category": "kisiselgelisim",
+    "text": "Disiplin, canının istemediği anlarda bile yapman gerekeni yapabilme gücüdür."
+  },
+  {
+    "id": 127,
+    "category": "kisiselgelisim",
+    "text": "Motivasyon bir kıvılcımdır; ancak sürekliliği sağlayan ve hedefe ulaştıran tek güç disiplindir."
+  },
+  {
+    "id": 128,
+    "category": "kisiselgelisim",
+    "text": "Kendi sınırlarını zorlamayan bir zihin, asla gerçek kapasitesini öğrenemez."
+  },
+  {
+    "id": 129,
+    "category": "kisiselgelisim",
+    "text": "Başarı, her gün tekrarlanan küçük ve önemsiz görünen doğru tercihlerin toplamıdır."
+  },
+  {
+    "id": 130,
+    "category": "kisiselgelisim",
+    "text": "Hayatının kontrolünü eline almak istiyorsan, mazeret üretmeyi tamamen bırakmalısın."
+  },
+  {
+    "id": 131,
+    "category": "kisiselgelisim",
+    "text": "Kendine verdiğin sözleri tutmak, özgüvenin en sağlam ve sarsılmaz temelidir."
+  },
+  {
+    "id": 132,
+    "category": "kisiselgelisim",
+    "text": "Ertelemek, gelecekteki potansiyelinden ve zamanından çalınmış en büyük borçtur."
+  },
+  {
+    "id": 133,
+    "category": "kisiselgelisim",
+    "text": "Her gün %1 daha iyi olmak, yılın sonunda seni 37 kat daha ileriye taşır."
+  },
+  {
+    "id": 134,
+    "category": "kisiselgelisim",
+    "text": "Kendini başkalarıyla değil, yalnızca dünkü halinle kıyasla."
+  },
+  {
+    "id": 135,
+    "category": "kisiselgelisim",
+    "text": "Hedeflerin büyük olsun, ancak adımların küçük ve tutarlı olsun."
+  },
+  {
+    "id": 136,
+    "category": "kisiselgelisim",
+    "text": "Bir gün değil, birinci gün olsun; erteleyenler geleceği sadece hayal eder, uygulayanlar yaşar."
+  },
+  {
+    "id": 137,
+    "category": "kisiselgelisim",
+    "text": "Karakter, kimsenin seni izlemediği anlarda sergilediğin davranışlar bütünüdür."
+  },
+  {
+    "id": 138,
+    "category": "kisiselgelisim",
+    "text": "Büyük zaferler, sessizce verilen binlerce küçük mücadelenin sonucudur."
+  },
+  {
+    "id": 139,
+    "category": "kisiselgelisim",
+    "text": "Öz saygı, kendine duyduğun güvenin ve verdiğin sözlerin meyvesidir."
+  },
+  {
+    "id": 140,
+    "category": "motivasyon",
+    "text": "Sigara bir zevk ya da rahatlama aracı değil; sadece kendi yarattığı yoksunluk krizini geçici dindiren bir yanılsamadır."
+  },
+  {
+    "id": 141,
+    "category": "motivasyon",
+    "text": "Nikotin canavarı zihnine fısıldadığında hatırla: O kriz isteği sadece 3-5 dakika sürer ve geçer."
+  },
+  {
+    "id": 142,
+    "category": "motivasyon",
+    "text": "Bir tek nefesten bile uzak dur; bağımlılık zinciri tek bir zayıf halkayla yeniden bağlanır."
+  },
+  {
+    "id": 143,
+    "category": "motivasyon",
+    "text": "Sigarayı bırakmak bir fedakarlık değil; özgürlüğünü, sağlığını ve enerjini geri kazanmaktır."
+  },
+  {
+    "id": 144,
+    "category": "motivasyon",
+    "text": "Canın sigara istediğinde derin bir nefes al ve hatırla: Ciğerlerin artık iyileşme sürecinde."
+  },
+  {
+    "id": 145,
+    "category": "motivasyon",
+    "text": "İçmediğin her an, iradeni çelikleştiriyor ve bağımlılık zincirini bir halka daha zayıflatıyorsun."
+  },
+  {
+    "id": 146,
+    "category": "motivasyon",
+    "text": "Sigara içmek stresi azaltmaz; stresin asıl kaynağı, vücudun nikotin istemesiyle oluşan biyolojik gerilimdir."
+  },
+  {
+    "id": 147,
+    "category": "motivasyon",
+    "text": "Hayatını dumanın arkasına saklanarak değil, berrak ve temiz bir zihinle yaşa."
+  },
+  {
+    "id": 148,
+    "category": "motivasyon",
+    "text": "Pes etmek kolaydır; gerçek güç, o kriz anında dik durup \"Hayır, ben bu değilim\" diyebilmektir."
+  },
+  {
+    "id": 149,
+    "category": "motivasyon",
+    "text": "Sen bir pakete ve içindeki zehirli otlara bağımlı olacak kadar zayıf değilsin."
+  },
+  {
+    "id": 150,
+    "category": "motivasyon",
+    "text": "Yoksunluk hissi bir ceza değil; vücudunun zehirlerden arındığının en somut kanıtıdır."
+  },
+  {
+    "id": 151,
+    "category": "motivasyon",
+    "text": "Sigarayı bırakmak için \"mükemmel anı\" bekleme; o an, derin bir nefes alıp bıraktığın andır."
+  },
+  {
+    "id": 152,
+    "category": "motivasyon",
+    "text": "Gelecekteki kendine borçlusun: Sağlıklı kalpler, temiz akciğerler ve bağımsız bir zihin."
+  },
+  {
+    "id": 153,
+    "category": "motivasyon",
+    "text": "Çocuklarına veya sevdiklerine bırakabileceğin en güzel miras, duman kokmayan temiz bir yaşamdır."
+  },
+  {
+    "id": 154,
+    "category": "motivasyon",
+    "text": "Bir sigarayı yakmamak sadece bir anlık karar meselesidir; bunu her an yeniden seçebilirsin."
+  },
+  {
+    "id": 155,
+    "category": "motivasyon",
+    "text": "Dumanı içine çekmek sorunlarını çözmez; yalnızca sorunlarına yenilerini ekler."
+  },
+  {
+    "id": 156,
+    "category": "motivasyon",
+    "text": "Sigara krizleri bir dalga gibidir; üzerinden atlamayı öğrenirsen kıyıya güvenle ulaşırsın."
+  },
+  {
+    "id": 157,
+    "category": "motivasyon",
+    "text": "Kendi ellerinle bedenini zehirlemeyi bıraktığın gün, kendine olan gerçek saygın başlar."
+  },
+  {
+    "id": 158,
+    "category": "motivasyon",
+    "text": "Nikotinsiz geçen her 24 saat, vücudunun yeniden doğuşu ve zihninin mutlak zaferidir."
+  },
+  {
+    "id": 159,
+    "category": "motivasyon",
+    "text": "Sen tütün şirketlerinin kâr marjı değilsin; kendi bedeninin ve hayatının tek yöneticisisin."
+  },
+  {
+    "id": 160,
+    "category": "motivasyon",
+    "text": "\"Bir taneden bir şey olmaz\" cümlesi bağımlılığın en büyük tuzağıdır; o bir tane asla bir tane kalmaz."
+  },
+  {
+    "id": 161,
+    "category": "motivasyon",
+    "text": "Kriz anında elini ve zihnini meşgul et: Bir bardak soğuk su iç, kısa egzersiz yap veya yürüyüşe çık."
+  },
+  {
+    "id": 162,
+    "category": "motivasyon",
+    "text": "Sigaraya verdiğin parayla sevdiklerine unutulmaz anılar, kendine ise yeni beceriler satın alabilirsin."
+  },
+  {
+    "id": 163,
+    "category": "motivasyon",
+    "text": "Elbiselerinden, saçlarından ve nefesinden yayılan temiz kokunun özgüvenini hisset."
+  },
+  {
+    "id": 164,
+    "category": "motivasyon",
+    "text": "Dumanı üflediğinde kaybolan sadece duman değildir; paran, nefesin ve ömrünün dakikalarıdır."
+  },
+  {
+    "id": 165,
+    "category": "motivasyon",
+    "text": "Bedenin sana emanettir; emanete ihanet etmeyi bırak ve onu koru."
+  },
+  {
+    "id": 166,
+    "category": "motivasyon",
+    "text": "İrade bir kas gibidir; sigara arzusuna direndikçe güçlenir ve yenilmez olur."
+  },
+  {
+    "id": 167,
+    "category": "motivasyon",
+    "text": "Canın her sigara istediğinde bir kronometre tut; 3 dakikanın sonunda isteğin nasıl söndüğünü izle."
+  },
+  {
+    "id": 168,
+    "category": "motivasyon",
+    "text": "Sigara seni sakinleştirmez; sadece bir sonraki kriz gelene kadar seni rehin tutar."
+  },
+  {
+    "id": 169,
+    "category": "motivasyon",
+    "text": "Bağımsızlık, hiçbir kimyasala mecbur olmadan derin bir nefes alabilmektir."
+  },
+  {
+    "id": 170,
+    "category": "bilgi",
+    "text": "Sigara dumanında 7.000'den fazla kimyasal madde bulunur ve bunların en az 70'i doğrudan kanserojendir."
+  },
+  {
+    "id": 171,
+    "category": "bilgi",
+    "text": "Sigara içen bir insanın akciğerlerine her yıl ortalama 1 su bardağı dolusu katran yapışır."
+  },
+  {
+    "id": 172,
+    "category": "bilgi",
+    "text": "Sigara dumanındaki karbonmonoksit gazı, arabaların egzoz gazıyla aynı kimyasaldır ve kanda oksijenin yerini alır."
+  },
+  {
+    "id": 173,
+    "category": "bilgi",
+    "text": "Tütün dumanında böcek ilacı (nikotin), fare zehiri (arsenik), çakmak gazı (bütan) ve roket yakıtı (metanol) bileşenleri yer alır."
+  },
+  {
+    "id": 174,
+    "category": "bilgi",
+    "text": "Sigarayı bıraktıktan sonraki İLK 20 DAKİKADA kalp atış hızı ve kan basıncı normale döner."
+  },
+  {
+    "id": 175,
+    "category": "bilgi",
+    "text": "Sigarasız 8. SAATTE kandaki karbonmonoksit seviyesi yarıya iner ve oksijen seviyesi normale döner."
+  },
+  {
+    "id": 176,
+    "category": "bilgi",
+    "text": "Sigarasız 24. SAATTE kalp krizi riski belirgin bir şekilde düşmeye başlar."
+  },
+  {
+    "id": 177,
+    "category": "bilgi",
+    "text": "Sigarasız 48. SAATTE nikotin vücuttan tamamen atılır, tat ve koku alma reseptörleri yeniden canlanır."
+  },
+  {
+    "id": 178,
+    "category": "bilgi",
+    "text": "Sigarasız 72. SAATTE bronş tüpleri gevşemeye başlar, nefes almak gözle görülür şekilde kolaylaşır ve akciğer kapasitesi artar."
+  },
+  {
+    "id": 179,
+    "category": "bilgi",
+    "text": "Sigarasız 2-12 HAFTADA kan dolaşımı ciddi şekilde iyileşir ve akciğer fonksiyonları %30'a varan oranda artar."
+  },
+  {
+    "id": 180,
+    "category": "bilgi",
+    "text": "Sigarasız 1-9 AYDA öksürük krizleri, nefes darlığı ve hırıltı kaybolur; akciğer siliaları temizlenir."
+  },
+  {
+    "id": 181,
+    "category": "bilgi",
+    "text": "Sigarasız 1. YILDA koroner kalp hastalığı riski, bir sigara içicisine kıyasla %50 oranında azalır."
+  },
+  {
+    "id": 182,
+    "category": "bilgi",
+    "text": "Sigarasız 5. YILDA inme (felç) riski, sigara içmeyen bir insanın seviyesine geriler; ağız ve boğaz kanseri riski yarıya iner."
+  },
+  {
+    "id": 183,
+    "category": "bilgi",
+    "text": "Sigarasız 10. YILDA akciğer kanserinden ölme riski, içen birine göre yarı yarıya düşer; pankreas kanseri riski azalır."
+  },
+  {
+    "id": 184,
+    "category": "bilgi",
+    "text": "Sigarasız 15. YILDA kalp hastalığı riski, hayatı boyunca hiç sigara içmemiş bir insanla tamamen eşitlenir."
+  },
+  {
+    "id": 185,
+    "category": "bilgi",
+    "text": "Her bir tek sigara, insan ömrünü biyolojik olarak ortalama 11 dakika kısaltır."
+  },
+  {
+    "id": 186,
+    "category": "bilgi",
+    "text": "Günde 1 paket sigara içen biri, 10 yılda küçük bir serveti kül eder."
+  },
+  {
+    "id": 187,
+    "category": "bilgi",
+    "text": "Sigara tüketimi damarları daraltarak cildin erken yaşlanmasına, matlaşmasına ve kolajen kaybına neden olur."
+  },
+  {
+    "id": 188,
+    "category": "bilgi",
+    "text": "Sigara diş minelerini sarartır, diş eti hastalıklarına ve kalıcı kronik ağız kokusuna zemin hazırlar."
+  },
+  {
+    "id": 189,
+    "category": "bilgi",
+    "text": "Sigara tüketimi kas dokularına giden oksijeni ve besin maddelerini bloke ederek antrenman performansını baltalar."
+  },
+  {
+    "id": 190,
+    "category": "bilgi",
+    "text": "Pasif içicilik yılda yüz binlerce insanın erken ölümüne sebep olan ölümcül bir hava kirliliğidir."
+  },
+  {
+    "id": 191,
+    "category": "bilgi",
+    "text": "Sigara içen erkeklerde testosteron seviyesi ve sperm kalitesi düşer; kadınlarda ise erken menopoz riski artar."
+  },
+  {
+    "id": 192,
+    "category": "bilgi",
+    "text": "Sigara içmek kemik yoğunluğunu azaltır ve ileri yaşlarda kırık ile osteoporoz riskini ikiye katlar."
+  },
+  {
+    "id": 193,
+    "category": "bilgi",
+    "text": "Sigara dumanı göz merceğine zarar vererek katarakt ve sarı nokta hastalığı riskini katlar."
+  },
+  {
+    "id": 194,
+    "category": "bilgi",
+    "text": "Vücudun iyileşme kapasitesi mucizevidir; yaşınız kaç olursa olsun sigarayı bıraktığınız an doku onarımı başlar."
+  },
+  {
+    "id": 195,
+    "category": "motivasyon",
+    "text": "Yapabileceğine inandığın an, yolun yarısını çoktan geçmişsindir."
+  },
+  {
+    "id": 196,
+    "category": "motivasyon",
+    "text": "Acı geçicidir, vazgeçmenin pişmanlığı ise ömür boyu sürer."
+  },
+  {
+    "id": 197,
+    "category": "motivasyon",
+    "text": "En büyük rakibin aynaya baktığında gördüğün kişidir; onu her gün mağlup et."
+  },
+  {
+    "id": 198,
+    "category": "motivasyon",
+    "text": "Zihnini sustur ve bedenine ne kadar güçlü olduğunu göster."
+  },
+  {
+    "id": 199,
+    "category": "motivasyon",
+    "text": "Küçük adımlar, büyük bahanelerden daima daha üstündür."
+  },
+  {
+    "id": 200,
+    "category": "motivasyon",
+    "text": "Hayat beklemez; harekete geçmek için en iyi zaman tam olarak şu andır."
+  },
+  {
+    "id": 201,
+    "category": "motivasyon",
+    "text": "Rüzgarın yönünü değiştiremezsin ama yelkenlerini hedefine göre ayarlayabilirsin."
+  },
+  {
+    "id": 202,
+    "category": "motivasyon",
+    "text": "Zirveye tırmanmak zordur ama manzara sadece oradan muazzam görünür."
+  },
+  {
+    "id": 203,
+    "category": "motivasyon",
+    "text": "Bir hedefi olmayan gemiye hiçbir rüzgar yardım edemez; hedefini netleştir."
+  },
+  {
+    "id": 204,
+    "category": "motivasyon",
+    "text": "Başkalarının ne düşündüğünü umursamayı bıraktığın gün, gerçek özgürlüğün başlar."
+  },
+  {
+    "id": 205,
+    "category": "motivasyon",
+    "text": "Güçlü olmak bir seçenek değil, bazen sahip olduğun tek seçenektir."
+  },
+  {
+    "id": 206,
+    "category": "motivasyon",
+    "text": "Korkularının üzerine yürüdüğün an, onların aslında birer gölgeden ibaret olduğunu görürsün."
+  },
+  {
+    "id": 207,
+    "category": "motivasyon",
+    "text": "Kendine inan; çünkü sen kendine inanmazsan kimse senin için buna inanmayacaktır."
+  },
+  {
+    "id": 208,
+    "category": "motivasyon",
+    "text": "Sabır, hiçbir şey yapmadan beklemek değil; sonuca ulaşana kadar mücadeleyi bırakmamaktır."
+  },
+  {
+    "id": 209,
+    "category": "motivasyon",
+    "text": "Başarısızlık bir durak olabilir, ancak son istasyon asla değildir."
+  },
+  {
+    "id": 210,
+    "category": "motivasyon",
+    "text": "Her fırtına hayatını mahvetmek için gelmez; bazıları önündeki engelli yolları temizlemek için gelir."
+  },
+  {
+    "id": 211,
+    "category": "motivasyon",
+    "text": "Hayal etmek başlangıçtır, planlamak stratejidir, eyleme geçmek ise zaferdir."
+  },
+  {
+    "id": 212,
+    "category": "motivasyon",
+    "text": "Kendi ışığına güvenen biri, başkalarının parıltısından asla rahatsız olmaz."
+  },
+  {
+    "id": 213,
+    "category": "motivasyon",
+    "text": "Zor zamanlar güçlü insanları, güçlü insanlar ise güzel günleri yaratır."
+  },
+  {
+    "id": 214,
+    "category": "motivasyon",
+    "text": "Bedenin zihninin öğrencisidir; zihnini güçlendirirsen bedenin her engeli aşar."
+  },
+  {
+    "id": 215,
+    "category": "motivasyon",
+    "text": "Hayat seni sınadığında geri çekilme; ona ne kadar dayanıklı olduğunu kanıtla."
+  },
+  {
+    "id": 216,
+    "category": "motivasyon",
+    "text": "Her gün yeni bir başlangıçtır; dünkü hataların bugünkü kararlarını yönetmesine izin verme."
+  },
+  {
+    "id": 217,
+    "category": "motivasyon",
+    "text": "Asla pes etmeyen bir insanı mağlup etmek imkansızdır."
+  },
+  {
+    "id": 218,
+    "category": "motivasyon",
+    "text": "Potansiyel, kullanılmadığı sürece sadece boşa harcanmış bir hayaldir."
+  },
+  {
+    "id": 219,
+    "category": "motivasyon",
+    "text": "Kendine meydan oku; çünkü kendini yenebildiğin gün dünyayı da fethedebilirsin."
+  },
+  {
+    "id": 220,
+    "category": "motivasyon",
+    "text": "Gerçek güç, kontrolü kaybetmek kolayken sakin ve kararlı kalabilmektir."
+  },
+  {
+    "id": 221,
+    "category": "motivasyon",
+    "text": "Küçük ilerlemeleri kutla; dağlar tek bir kazmayla değil, sabırlı adımlarla aşılır."
+  },
+  {
+    "id": 222,
+    "category": "motivasyon",
+    "text": "Karanlıktan şikayet edeceğine bir kibrit yak; eylem daima sızlanmaktan üstündür."
+  },
+  {
+    "id": 223,
+    "category": "motivasyon",
+    "text": "Zihnini bir bahçe gibi düşün; olumsuz düşünce otlarını temizle, yerine hedeflerinin tohumlarını ek."
+  },
+  {
+    "id": 224,
+    "category": "motivasyon",
+    "text": "Bir şeyi gerçekten istersen bir yolunu bulursun; istemezsen bir bahane bulursun."
+  },
+  {
+    "id": 225,
+    "category": "motivasyon",
+    "text": "Kendini sevmek, bedenine ve zihnine iyi bakmakla başlar; zararlı olan her şeye kapıyı kapat."
+  },
+  {
+    "id": 226,
+    "category": "motivasyon",
+    "text": "Hayatın kalitesi, sorduğun soruların ve aldığın kararların kalitesiyle doğru orantılıdır."
+  },
+  {
+    "id": 227,
+    "category": "motivasyon",
+    "text": "Bugün başladığın şey, bir yıl sonra sana \"İyi ki vazgeçmemişim\" dedirtecek tek şeydir."
+  },
+  {
+    "id": 228,
+    "category": "motivasyon",
+    "text": "En karanlık an, şafağın sökmesinden hemen önceki andır; diren."
+  },
+  {
+    "id": 229,
+    "category": "motivasyon",
+    "text": "Asla geri adım atma; geri adım attığın tek an, daha uzağa zıplamak için gerildiğin an olsun."
+  },
+  {
+    "id": 230,
+    "category": "motivasyon",
+    "text": "Hayatın sana sunduğu kartları sen seçemezsin ama oyunu nasıl oynayacağını sen belirlersin."
+  },
+  {
+    "id": 231,
+    "category": "motivasyon",
+    "text": "Bir insanın değeri, zorluklarla karşılaştığında takındığı tavırla ölçülür."
+  },
+  {
+    "id": 232,
+    "category": "motivasyon",
+    "text": "Düşünmek iyidir, planlamak harikadır ama sadece yapanlar kazanır."
+  },
+  {
+    "id": 233,
+    "category": "motivasyon",
+    "text": "Başarısızlıktan korkma; asıl korkman gereken şey, 1 yıl sonra bugünle aynı noktada kalmaktır."
+  },
+  {
+    "id": 234,
+    "category": "motivasyon",
+    "text": "Kendine koyduğun kuralları çiğneme; çünkü kendi disiplinini bozan insan dünyada hiçbir şeyi yönetemez."
+  },
+  {
+    "id": 235,
+    "category": "motivasyon",
+    "text": "Her nefes alış yeni bir şanstır; o nefesi dumanla değil, hedeflerinle doldur."
+  },
+  {
+    "id": 236,
+    "category": "motivasyon",
+    "text": "Kendine acımayı bırak; hayat kimseye borçlu değildir, hak ettiğini mücadele ederek alırsın."
+  },
+  {
+    "id": 237,
+    "category": "motivasyon",
+    "text": "Sabrın sonu selamet değil, bilgelik ve sarsılmaz bir güçtür."
+  },
+  {
+    "id": 238,
+    "category": "motivasyon",
+    "text": "Ne zaman pes etmeyi düşünürsen, neden başladığını hatırla."
+  },
+  {
+    "id": 239,
+    "category": "motivasyon",
+    "text": "Küçük zaferler büyük savaşları kazandırır; bugünkü görevini eksiksiz yap."
+  },
+  {
+    "id": 240,
+    "category": "motivasyon",
+    "text": "Zihnindeki fırtınaları dindirecek tek şey harekete geçmektir."
+  },
+  {
+    "id": 241,
+    "category": "motivasyon",
+    "text": "Güçlükler karakteri parlatır; elmas baskı altında oluşur."
+  },
+  {
+    "id": 242,
+    "category": "motivasyon",
+    "text": "Her zorluğun arkasında gizlenmiş bir güç ve fırsat vardır; onu bul ve kullan."
+  },
+  {
+    "id": 243,
+    "category": "motivasyon",
+    "text": "Kendini kanıtlamak zorunda olduğun tek kişi, sabah aynaya baktığın kişidir."
+  },
+  {
+    "id": 244,
+    "category": "motivasyon",
+    "text": "Hayat erteleyenlerin değil, cesurca adım atanların hikayesini yazar."
+  },
+  {
+    "id": 245,
+    "category": "motivasyon",
+    "text": "Gelişim sancılıdır, pişmanlık ise öldürücüdür; seçim senin."
+  },
+  {
+    "id": 246,
+    "category": "motivasyon",
+    "text": "Zihnini güçlendir; beden zihnin emrettiği her şeyi yerine getirir."
+  },
+  {
+    "id": 247,
+    "category": "motivasyon",
+    "text": "Kendi standartlarını belirle ve onların altına asla inme."
+  },
+  {
+    "id": 248,
+    "category": "motivasyon",
+    "text": "Şüphe duyarsan kaybedersin; kararlı ol ve sonuna kadar git."
+  },
+  {
+    "id": 249,
+    "category": "motivasyon",
+    "text": "Her yeni gün, hayatının en iyi versiyonunu inşa etmek için verilmiş temiz bir sayfadır."
+  },
+  {
+    "id": 250,
+    "category": "motivasyon",
+    "text": "Şimdi başla; çünkü mükemmel zaman asla gelmeyecek, zamanı mükemmel kılan senin eylemindir."
+  },
+  {
+    "id": 251,
+    "category": "motivasyon",
+    "text": "İmkansız denen şeyler, sadece inançsız insanların koyduğu sınırlardır."
+  },
+  {
+    "id": 252,
+    "category": "motivasyon",
+    "text": "Sadece sonuca değil, o sonuca giden yolda döktüğün her damla tere aşık ol."
+  },
+  {
+    "id": 253,
+    "category": "motivasyon",
+    "text": "Gelecek, bugün ne yaptığına göre şekillenir; yarın ne yapmayı planladığına göre değil."
+  },
+  {
+    "id": 254,
+    "category": "motivasyon",
+    "text": "Korkuların üzerine gitmek özgürlüğün tek anahtarıdır."
+  },
+  {
+    "id": 255,
+    "category": "motivasyon",
+    "text": "Bir insanın karakteri, en büyük kriz anında verdiği kararlarla mühürlenir."
+  },
+  {
+    "id": 256,
+    "category": "motivasyon",
+    "text": "Bahaneler sadece zayıfları teselli eder; güçlüler sadece sonuçlara bakar."
+  },
+  {
+    "id": 257,
+    "category": "motivasyon",
+    "text": "Sessizlik içinde inşa edilen başarı, en gürültülü alkışı alır."
+  },
+  {
+    "id": 258,
+    "category": "motivasyon",
+    "text": "Zihnindeki sınırları kaldır; beden zaten zihnin izin verdiği yere kadar koşar."
+  },
+  {
+    "id": 259,
+    "category": "motivasyon",
+    "text": "Bugün pes edersen, yarın dün pes ettiğin için pişman olacaksın."
+  },
+  {
+    "id": 260,
+    "category": "motivasyon",
+    "text": "Güçlü insanlar bahanelerin arkasına saklanmaz; onlar yolu açanlardır."
+  },
+  {
+    "id": 261,
+    "category": "motivasyon",
+    "text": "Her fırtınadan sonra gökyüzü temizlenir; direncin seni aydınlığa taşır."
+  },
+  {
+    "id": 262,
+    "category": "motivasyon",
+    "text": "İradeni kontrol et; yoksa dünya seni kendi kurallarıyla yönetir."
+  },
+  {
+    "id": 263,
+    "category": "motivasyon",
+    "text": "Sıradan olmak kolaydır; sıradışı olmak her gün fazladan bir adım atmayı gerektirir."
+  },
+  {
+    "id": 264,
+    "category": "motivasyon",
+    "text": "Hiçbir engel, kararlı bir zihnin önünde sonsuza kadar duramaz."
+  },
+  {
+    "id": 265,
+    "category": "motivasyon",
+    "text": "Kendi yolunu çiz; başkalarının izinden gidenler sadece onların gittiği yere varır."
+  },
+  {
+    "id": 266,
+    "category": "motivasyon",
+    "text": "Bugün gösterdiğin irade, yarın yaşayacağın gururun temel taşıdır."
+  },
+  {
+    "id": 267,
+    "category": "motivasyon",
+    "text": "Zirve kalabalık değildir; çünkü oraya giden yol fedakarlık ve yalnız mücadeleyle doludur."
+  },
+  {
+    "id": 268,
+    "category": "motivasyon",
+    "text": "Bedenine saygı duy, zihnini besle ve ruhunu disipline et."
+  },
+  {
+    "id": 269,
+    "category": "motivasyon",
+    "text": "Şimdi derin bir nefes al, hedefine odaklan ve durmadan ilerle!"
+  },
+  {
+    "id": 270,
+    "category": "motivasyon",
+    "text": "Kendini affet ama disiplini asla elden bırakma; dün dünde kaldı."
+  },
+  {
+    "id": 271,
+    "category": "motivasyon",
+    "text": "Zayıflık bir kader değil, sadece vazgeçenlerin sığındığı bir tercihtir."
+  },
+  {
+    "id": 272,
+    "category": "motivasyon",
+    "text": "Zor olanı seç; çünkü kolay olan yolda sadece kalabalıklar yürür."
+  },
+  {
+    "id": 273,
+    "category": "motivasyon",
+    "text": "Asla arkana bakma; gideceğin yer geçmişte değil, tam önündedir."
+  },
+  {
+    "id": 274,
+    "category": "motivasyon",
+    "text": "Kendine olan inancını hiçbir fırtınanın yıkmasına izin verme."
+  },
+  {
+    "id": 275,
+    "category": "motivasyon",
+    "text": "Zihnini sustur, bedenini çalıştır ve hedefini fethet."
+  },
+  {
+    "id": 276,
+    "category": "motivasyon",
+    "text": "Başarı bir varış çizgisi değil; her gün yeniden başlayan bir disiplin maratonudur."
   }
 ]

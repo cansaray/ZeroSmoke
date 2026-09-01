@@ -101,37 +101,44 @@ class HealthGainsHeader extends SliverPersistentHeaderDelegate {
     final Color highlightColor = quote["highlightColor"] ?? Colors.greenAccent;
     
     final List<String> parts = text.split('*');
-    final List<TextSpan> spans = [];
 
     final baseStyle = _getSloganBaseStyle(styleKey, parallax);
 
-    for (int i = 0; i < parts.length; i++) {
-      if (i % 2 == 1) {
-        // Vurgulu kısım: Daha kalın, renkli ve gerekirse daha büyük
-        spans.add(TextSpan(
-          text: parts[i],
-          style: baseStyle.copyWith(
-            color: highlightColor,
-            fontWeight: FontWeight.w900,
-            shadows: [
-              Shadow(color: highlightColor.withOpacity(0.5), blurRadius: 15),
-              ...baseStyle.shadows ?? [],
-            ],
-          ),
-        ));
-      } else {
-        // Normal kısım
-        spans.add(TextSpan(text: parts[i]));
-      }
-    }
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final double fontSizeMultiplier = text.length > 50 ? 0.75 : (text.length > 30 ? 0.85 : 1.0);
+        final TextStyle responsiveBaseStyle = baseStyle.copyWith(
+          fontSize: baseStyle.fontSize! * fontSizeMultiplier,
+        );
 
-    return RichText(
-      textAlign: TextAlign.center,
-      maxLines: 3,
-      text: TextSpan(
-        children: spans,
-        style: baseStyle,
-      ),
+        return RichText(
+          textAlign: TextAlign.center,
+          maxLines: 3,
+          overflow: TextOverflow.visible,
+          text: TextSpan(
+            style: responsiveBaseStyle,
+            children: parts.asMap().entries.map((entry) {
+              final int i = entry.key;
+              final String part = entry.value;
+              if (i % 2 == 1) {
+                return TextSpan(
+                  text: part,
+                  style: responsiveBaseStyle.copyWith(
+                    color: highlightColor,
+                    fontWeight: FontWeight.w900,
+                    shadows: [
+                      Shadow(color: highlightColor.withOpacity(0.5), blurRadius: 15),
+                      ...responsiveBaseStyle.shadows ?? [],
+                    ],
+                  ),
+                );
+              } else {
+                return TextSpan(text: part);
+              }
+            }).toList(),
+          ),
+        );
+      },
     );
   }
 

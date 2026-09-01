@@ -149,38 +149,6 @@ class _CustomAppBarState extends ConsumerState<CustomAppBar> with TickerProvider
     );
   }
 
-  Widget _buildLiveCounter() {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-      decoration: BoxDecoration(
-        color: Colors.redAccent.withOpacity(0.1),
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: 4,
-            height: 4,
-            decoration: const BoxDecoration(
-              color: Colors.redAccent,
-              shape: BoxShape.circle,
-            ),
-          ),
-          const SizedBox(width: 4),
-          Text(
-            "1,248 Aktif",
-            style: GoogleFonts.plusJakartaSans(
-              fontSize: 8,
-              fontWeight: FontWeight.bold,
-              color: Colors.redAccent,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
   Widget _buildStreakBadge(int streak) {
     Color streakColor;
     if (streak >= 100) {
@@ -344,7 +312,6 @@ class _CustomAppBarState extends ConsumerState<CustomAppBar> with TickerProvider
                           if (widget.showLogo) ...[
                             const SizedBox(width: 8),
                             if (days >= 7) _buildAchievementBadge(days)!,
-                            if (days < 7) _buildLiveCounter(),
                             if (streak >= 3) ...[
                               const SizedBox(width: 8),
                               _buildStreakBadge(streak),
