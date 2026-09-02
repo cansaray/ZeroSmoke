@@ -14,7 +14,6 @@ class ModernBottomBar extends ConsumerWidget {
   final bool isMaster;
   final Animation<double> hideAnimation;
 
-  // Gelişim Önerisi 1: Matematiksel Layout Sabitleri
   static const double _buttonSize = 86.0;
   static const double _buttonRadius = _buttonSize / 2;
 
@@ -38,7 +37,6 @@ class ModernBottomBar extends ConsumerWidget {
     final double bottomMargin = (bottomPadding > 0 ? bottomPadding + 10 : 32.0);
     final double dynamicHeight = (62 + (pixelRatio * 2)).clamp(66.0, 78.0);
 
-    // Boşluk kalmaması için tam çakışan dikey konum
     final double sosBottomPosition = bottomMargin + dynamicHeight - _buttonRadius;
 
     return SizeTransition(
@@ -47,11 +45,11 @@ class ModernBottomBar extends ConsumerWidget {
       child: FadeTransition(
         opacity: hideAnimation,
         child: SizedBox(
-          height: dynamicHeight + bottomMargin + 60, // Kırpılmayı önlemek için yükseklik artırıldı
+          height: dynamicHeight + bottomMargin + 60,
           child: Stack(
             alignment: Alignment.bottomCenter,
             clipBehavior: Clip.none,
-            children: [
+            children: <Widget>[
               Container(
                 margin: EdgeInsets.fromLTRB(horizontalMargin, 0, horizontalMargin, bottomMargin),
                 height: dynamicHeight,
@@ -87,7 +85,7 @@ class ModernBottomBar extends ConsumerWidget {
               ),
               Positioned(
                 bottom: sosBottomPosition, 
-                child: const GlassSphereSOSButton(),
+                child: GlassSphereSOSButton(primaryColor: primaryColor),
               ),
             ],
           ),
@@ -107,7 +105,7 @@ class ModernBottomBar extends ConsumerWidget {
         primaryColor: primaryColor,
         isMaster: isMaster,
         onTap: () {
-          HapticFeedback.selectionClick();
+          HapticFeedback.mediumImpact();
           ref.read(navigationIndexProvider.notifier).state = index;
         },
       ),
@@ -146,35 +144,47 @@ class _NavItemWithStateState extends State<_NavItemWithState> {
     return GestureDetector(
       onTapDown: (_) {
         setState(() => _isDown = true);
-        HapticFeedback.lightImpact();
+        HapticFeedback.mediumImpact();
       },
       onTapUp: (_) => setState(() => _isDown = false),
       onTapCancel: () => setState(() => _isDown = false),
       onTap: widget.onTap,
       child: AnimatedScale(
-        scale: _isDown ? 0.85 : 1.0,
+        scale: _isDown ? 0.88 : 1.0,
         duration: const Duration(milliseconds: 150),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: <Widget>[
-            Icon(
-              widget.icon,
-              size: 26,
-              color: widget.isSelected ? Colors.white : Colors.white.withOpacity(0.3),
-            ),
-            const SizedBox(height: 6),
-            AnimatedContainer(
-              duration: const Duration(milliseconds: 400),
-              curve: Curves.easeOutBack,
-              height: 3,
-              width: widget.isSelected ? 12 : 4,
-              decoration: BoxDecoration(
-                color: widget.isSelected ? widget.primaryColor : Colors.white.withOpacity(0.1),
-                borderRadius: BorderRadius.circular(2),
+        child: Center(
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 300),
+            curve: Curves.easeOutCubic,
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+            decoration: BoxDecoration(
+              color: widget.isSelected
+                  ? widget.primaryColor.withValues(alpha: 0.20)
+                  : Colors.transparent,
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(
+                color: widget.isSelected
+                    ? widget.primaryColor.withValues(alpha: 0.50)
+                    : Colors.transparent,
               ),
+              boxShadow: widget.isSelected
+                  ? <BoxShadow>[
+                      BoxShadow(
+                        color: widget.primaryColor.withValues(alpha: 0.35),
+                        blurRadius: 12,
+                        spreadRadius: 1,
+                      ),
+                    ]
+                  : null,
             ),
-          ],
+            child: Icon(
+              widget.icon,
+              size: widget.isSelected ? 25 : 22,
+              color: widget.isSelected
+                  ? Colors.white
+                  : Colors.white.withValues(alpha: 0.45),
+            ),
+          ),
         ),
       ),
     );
@@ -190,21 +200,24 @@ class GlassmorphismPainter extends CustomPainter {
   GlassmorphismPainter({
     required this.primaryColor,
     this.hasNotch = false,
-    this.notchRadius = 43, // 86/2 = 43
+    this.notchRadius = 43,
     this.isPressed = false,
   });
 
   @override
   void paint(Canvas canvas, Size size) {
     const double radius = 32;
+
+    // Dynamic Border Shader linked to primaryColor and translucency
     final Paint borderPaint = Paint()
       ..shader = LinearGradient(
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
-        colors: [
-          Colors.white.withOpacity(0.25),
-          Colors.white.withOpacity(0.05),
-          Colors.white.withOpacity(0.25),
+        colors: <Color>[
+          Colors.white.withValues(alpha: 0.35),
+          primaryColor.withValues(alpha: 0.45),
+          Colors.white.withValues(alpha: 0.15),
+          primaryColor.withValues(alpha: 0.35),
         ],
       ).createShader(Rect.fromLTWH(0, 0, size.width, size.height))
       ..style = PaintingStyle.stroke
@@ -213,14 +226,14 @@ class GlassmorphismPainter extends CustomPainter {
     final Path path = Path();
     if (hasNotch) {
       final double centerX = size.width / 2;
-      const double smoothCorner = 12.0; // Daha sıkı sarmalama için köşe yumuşatması azaltıldı
+      const double smoothCorner = 12.0;
 
       path.moveTo(0, radius);
       path.quadraticBezierTo(0, 0, radius, 0);
       path.lineTo(centerX - notchRadius - smoothCorner, 0);
       path.quadraticBezierTo(centerX - notchRadius, 0, centerX - notchRadius, smoothCorner * 0.2);
       
-      // Dairesel Çentik
+      // Notch
       path.arcToPoint(
         Offset(centerX + notchRadius, smoothCorner * 0.2),
         radius: Radius.circular(notchRadius),
@@ -241,10 +254,9 @@ class GlassmorphismPainter extends CustomPainter {
 
     canvas.drawPath(path, borderPaint);
 
-    // Gelişim Önerisi 3: Notch İç Kenar Gölgesi (Visual Depth)
     if (hasNotch) {
       final Paint notchShadowPaint = Paint()
-        ..color = Colors.black.withOpacity(0.4)
+        ..color = Colors.black.withValues(alpha: 0.4)
         ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8)
         ..style = PaintingStyle.stroke
         ..strokeWidth = 2;
@@ -261,11 +273,15 @@ class GlassmorphismPainter extends CustomPainter {
     }
 
     if (isPressed && hasNotch) {
-      final Paint shadowPaint = Paint()..color = Colors.black.withOpacity(0.3)..maskFilter = const MaskFilter.blur(BlurStyle.inner, 10);
+      final Paint shadowPaint = Paint()
+        ..color = Colors.black.withValues(alpha: 0.3)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.inner, 10);
       canvas.drawPath(path, shadowPaint);
     }
 
-    final Paint fillPaint = Paint()..color = Colors.white.withOpacity(0.03)..style = PaintingStyle.fill;
+    final Paint fillPaint = Paint()
+      ..color = Colors.white.withValues(alpha: 0.03)
+      ..style = PaintingStyle.fill;
     canvas.drawPath(path, fillPaint);
 
     final math.Random random = math.Random(42);
@@ -273,17 +289,26 @@ class GlassmorphismPainter extends CustomPainter {
     canvas.save();
     canvas.clipPath(path);
     for (int i = 0; i < 300; i++) {
-      noisePaint.color = Colors.white.withOpacity(random.nextDouble() * 0.04);
+      noisePaint.color = Colors.white.withValues(alpha: random.nextDouble() * 0.04);
       canvas.drawRect(Rect.fromLTWH(random.nextDouble() * size.width, random.nextDouble() * size.height, 1, 1), noisePaint);
     }
     canvas.restore();
 
     final Paint glarePaint = Paint()
-      ..shader = RadialGradient(center: const Alignment(-0.5, -0.5), colors: [Colors.white.withOpacity(0.08), Colors.transparent]).createShader(Rect.fromLTWH(0, 0, size.width, size.height))
+      ..shader = RadialGradient(
+        center: const Alignment(-0.5, -0.5),
+        colors: <Color>[
+          Colors.white.withValues(alpha: 0.08),
+          Colors.transparent,
+        ],
+      ).createShader(Rect.fromLTWH(0, 0, size.width, size.height))
       ..blendMode = BlendMode.overlay;
     canvas.drawPath(path, glarePaint);
   }
 
   @override
-  bool shouldRepaint(covariant GlassmorphismPainter oldDelegate) => oldDelegate.isPressed != isPressed || oldDelegate.notchRadius != notchRadius;
+  bool shouldRepaint(covariant GlassmorphismPainter oldDelegate) =>
+      oldDelegate.isPressed != isPressed ||
+      oldDelegate.notchRadius != notchRadius ||
+      oldDelegate.primaryColor != primaryColor;
 }

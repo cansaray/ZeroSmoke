@@ -471,54 +471,77 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
           ),
         );
       case 6:
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Text(
-              "Her şey hazır! Özgürlüğüne giden bu yolda yanındayız.",
-              style: GoogleFonts.plusJakartaSans(
-                fontSize: 22,
-                fontWeight: FontWeight.w800,
-                color: textColor,
-                height: 1.3,
+        return ClipRRect(
+          borderRadius: BorderRadius.circular(28),
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 18.0, sigmaY: 18.0),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 28),
+              decoration: BoxDecoration(
+                color: glassFill,
+                borderRadius: BorderRadius.circular(28),
+                border: Border.all(
+                  color: glassBorderColor,
+                  width: 0.8,
+                ),
+                boxShadow: <BoxShadow>[
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.12),
+                    blurRadius: 20,
+                    offset: const Offset(0, 8),
+                  ),
+                ],
               ),
-            ),
-            const SizedBox(height: 48),
-            Center(
               child: Column(
                 children: <Widget>[
                   TweenAnimationBuilder<double>(
-                    tween: Tween(begin: 0.0, end: 1.0),
+                    tween: Tween<double>(begin: 0.0, end: 1.0),
                     duration: const Duration(milliseconds: 1500),
+                    curve: Curves.easeOutCubic,
                     builder: (BuildContext context, double value, Widget? child) {
-                      return ShaderMask(
-                        shaderCallback: (Rect bounds) => LinearGradient(
-                          colors: <Color>[textColor, accentColor],
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                        ).createShader(bounds),
-                        child: Icon(
-                          Icons.air_rounded,
-                          size: 80,
-                          color: textColor,
+                      return Transform.scale(
+                        scale: 0.88 + (value * 0.12),
+                        child: ShaderMask(
+                          shaderCallback: (Rect bounds) => LinearGradient(
+                            colors: <Color>[textColor, accentColor],
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                          ).createShader(bounds),
+                          child: Icon(
+                            Icons.air_rounded,
+                            size: 76,
+                            color: textColor,
+                          ),
                         ),
                       );
                     },
                   ),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: 18),
                   Text(
-                    "Karar Senin...",
+                    "Dumanı Dağıt, Renkleri Yaşa.",
+                    textAlign: TextAlign.center,
                     style: GoogleFonts.plusJakartaSans(
-                      fontSize: 28,
-                      fontWeight: FontWeight.w700,
+                      fontSize: 22,
+                      fontWeight: FontWeight.w800,
                       color: accentColor,
-                      fontStyle: FontStyle.italic,
+                      letterSpacing: 0.4,
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    "Gri alışkanlıkları geride bırak; artık dumanı dağıtma, iradeni çelikleştirme ve yaşamın canlı renklerini yeniden keşfetme zamanı. Özgürlüğe giden bu yolda irade ve sabır ile yazacağın bu hikayede ilk zaferini kazanmaya hazırsın.",
+                    textAlign: TextAlign.center,
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w500,
+                      color: subtitleColor,
+                      height: 1.55,
                     ),
                   ),
                 ],
               ),
             ),
-          ],
+          ),
         );
       default:
         return const SizedBox.shrink();
@@ -715,62 +738,78 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
     bool isMaster,
   ) {
     final bool isLastStep = _currentStep == _totalSteps - 1;
+    final List<Color> buttonGradient = isMaster
+        ? <Color>[Colors.amberAccent, Colors.orangeAccent]
+        : <Color>[const Color(0xFFB5C92B), const Color(0xFF38B273)];
     
     return GestureDetector(
       onTap: _isLoading ? null : _nextStep,
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(20),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 300),
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: isMaster
-                    ? <Color>[Colors.amberAccent, Colors.orangeAccent]
-                    : <Color>[const Color(0xFF00E5FF), const Color(0xFF00B0FF)],
-              ),
-              borderRadius: BorderRadius.circular(20),
-              boxShadow: <BoxShadow>[
-                BoxShadow(
-                  color: accentColor.withOpacity(0.35),
-                  blurRadius: 14,
-                  offset: const Offset(0, 4),
+      child: TweenAnimationBuilder<double>(
+        tween: Tween<double>(begin: 0.0, end: 1.0),
+        duration: const Duration(milliseconds: 1500),
+        curve: Curves.easeOutCubic,
+        builder: (BuildContext context, double value, Widget? child) {
+          final double pulseGlow = isLastStep
+              ? 0.35 + (value * 0.20)
+              : 0.35;
+
+          return ClipRRect(
+            borderRadius: BorderRadius.circular(22),
+            child: BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 300),
+                padding: EdgeInsets.symmetric(
+                  horizontal: isLastStep ? 26 : 24,
+                  vertical: isLastStep ? 16 : 14,
                 ),
-              ],
-            ),
-            child: _isLoading
-                ? const SizedBox(
-                    height: 20,
-                    width: 20,
-                    child: CircularProgressIndicator(color: Color(0xFF0D1B2A), strokeWidth: 2.5),
-                  )
-                : Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: <Widget>[
-                      Flexible(
-                        child: Text(
-                          isLastStep ? l10n.startJourneyButton.toUpperCase() : "İLERLE",
-                          overflow: TextOverflow.ellipsis,
-                          style: GoogleFonts.plusJakartaSans(
-                            color: const Color(0xFF0D1B2A),
-                            fontWeight: FontWeight.w900,
-                            fontSize: 15,
-                            letterSpacing: 1.0,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Icon(
-                        isLastStep ? Icons.rocket_launch_rounded : Icons.arrow_forward_ios_rounded,
-                        color: const Color(0xFF0D1B2A),
-                        size: 16,
-                      ),
-                    ],
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: buttonGradient,
                   ),
-          ),
-        ),
+                  borderRadius: BorderRadius.circular(22),
+                  boxShadow: <BoxShadow>[
+                    BoxShadow(
+                      color: accentColor.withValues(alpha: pulseGlow),
+                      blurRadius: isLastStep ? 20 : 14,
+                      spreadRadius: isLastStep ? 2 : 0,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
+                ),
+                child: _isLoading
+                    ? const SizedBox(
+                        height: 20,
+                        width: 20,
+                        child: CircularProgressIndicator(color: Color(0xFF0D1B2A), strokeWidth: 2.5),
+                      )
+                    : Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: <Widget>[
+                          Flexible(
+                            child: Text(
+                              isLastStep ? "Dumanı Dağıt, Başla" : "İLERLE",
+                              overflow: TextOverflow.ellipsis,
+                              style: GoogleFonts.plusJakartaSans(
+                                color: const Color(0xFF0D1B2A),
+                                fontWeight: FontWeight.w900,
+                                fontSize: isLastStep ? 16 : 15,
+                                letterSpacing: 0.6,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Icon(
+                            isLastStep ? Icons.rocket_launch_rounded : Icons.arrow_forward_ios_rounded,
+                            color: const Color(0xFF0D1B2A),
+                            size: 18,
+                          ),
+                        ],
+                      ),
+              ),
+            ),
+          );
+        },
       ),
     );
   }
@@ -1066,16 +1105,17 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
           Text(
             "Yeni Bir Başlangıç,\nYeni Bir Yolculuk",
             style: GoogleFonts.plusJakartaSans(
-              fontSize: 34,
-              fontWeight: FontWeight.bold,
+              fontSize: 32,
+              fontWeight: FontWeight.w900,
               color: textColor,
-              height: 1.1,
+              height: 1.15,
+              letterSpacing: -0.5,
             ),
           ),
           const SizedBox(height: 12),
           Container(
             width: 60,
-            height: 6,
+            height: 5,
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(3),
               gradient: LinearGradient(
@@ -1083,15 +1123,6 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
                     ? <Color>[Colors.amberAccent, Colors.orangeAccent]
                     : <Color>[const Color(0xFFB5C92B), const Color(0xFF38B273)],
               ),
-            ),
-          ),
-          const SizedBox(height: 24),
-          Text(
-            "Artık hazırsın. Kendi hikayeni yazmaya ve özgürlüğünü geri almaya sadece bir adım uzaktasın.",
-            style: GoogleFonts.plusJakartaSans(
-              fontSize: 17,
-              color: textColor.withOpacity(0.9),
-              height: 1.5,
             ),
           ),
         ],

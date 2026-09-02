@@ -73,7 +73,7 @@ class _UrgeButtonState extends ConsumerState<UrgeButton> with SingleTickerProvid
       onTapDown: (_) {
         setState(() => _isPressed = true);
         ref.read(sosPressedProvider.notifier).state = true;
-        haptics.medium();
+        haptics.heavy();
       },
       onTapUp: (_) {
         setState(() => _isPressed = false);
