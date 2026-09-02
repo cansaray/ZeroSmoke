@@ -3,7 +3,6 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_staggered_animations/flutter_staggered_animations.dart';
 import 'package:sensors_plus/sensors_plus.dart';
 import 'package:vibration/vibration.dart';
 import 'dashboard_screen.dart';
@@ -214,161 +213,140 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> wit
     }
   }
 
+  Future<void> _handleAboutTap(BuildContext context) async {
+    Navigator.pop(context);
+    await about.loadLibrary();
+    if (!context.mounted) return;
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => about.AboutScreen()),
+    );
+  }
+
+  void _handleCertificatesTap(BuildContext context) {
+    Navigator.pop(context);
+    _showCertificatesModal(context);
+  }
+
+  static const List<_DrawerMenuItem> _menuItems = <_DrawerMenuItem>[
+    _DrawerMenuItem(
+      icon: Icons.grid_view_rounded,
+      label: "DASHBOARD",
+      index: 0,
+    ),
+    _DrawerMenuItem(
+      icon: Icons.info_rounded,
+      label: "UYGULAMA HAKKINDA",
+      index: -1,
+    ),
+    _DrawerMenuItem(
+      icon: Icons.favorite_rounded,
+      label: "BİYOLOJİK VERİ",
+      index: 1,
+    ),
+    _DrawerMenuItem(
+      icon: Icons.military_tech_rounded,
+      label: "BAŞARILARIM",
+      index: 3,
+    ),
+    _DrawerMenuItem(
+      icon: Icons.insights_rounded,
+      label: "İSTATİSTİKLER",
+      index: 4,
+    ),
+    _DrawerMenuItem(
+      icon: Icons.card_membership_rounded,
+      label: "SERTİFİKALAR",
+      index: -1,
+    ),
+    _DrawerMenuItem(
+      icon: Icons.settings_rounded,
+      label: "AYARLAR",
+      index: 5,
+    ),
+  ];
+
   Widget _buildEndDrawer(BuildContext context, ThemeData theme, AppLocalizations l10n, int selectedIndex, bool isMaster) {
-    return Container(
-      margin: const EdgeInsets.fromLTRB(0, 40, 16, 40),
-      width: MediaQuery.of(context).size.width * 0.78, // Slightly narrower for elegance
-        child: TweenAnimationBuilder<double>(
-          duration: const Duration(milliseconds: 500),
-          curve: Curves.easeOutExpo, // More fluid and premium feel
-          tween: Tween(begin: 0.0, end: 1.0),
-          builder: (context, value, child) {
-            return Transform.translate(
-              offset: Offset(40 * (1 - value), 0), // Subtle slide from right
-              child: Opacity(
-                opacity: value,
-                child: ClipRRect(
-                  borderRadius: const BorderRadius.horizontal(left: Radius.circular(40)),
-                  child: BackdropFilter(
-                    filter: ImageFilter.blur(
-                      sigmaX: 20, 
-                      sigmaY: 20,
+    final int hour = DateTime.now().hour;
+    // Compute global luminance condition: Daytime (06:00 - 18:00) vs Night/Evening
+    final bool isLightGlobal = hour >= 6 && hour < 18;
+
+    // Glassmorphic background color based on global luminance:
+    // Colors.black.withOpacity(0.25) when background luminance is high (light),
+    // Colors.white.withOpacity(0.10) when background luminance is low (dark).
+    final Color drawerBgColor = isLightGlobal
+        ? Colors.black.withOpacity(0.25)
+        : Colors.white.withOpacity(0.10);
+
+    final Color glassBorderColor = Colors.white.withOpacity(0.15);
+    const Color textColor = Colors.white;
+    final Color subtextColor = Colors.white.withOpacity(0.65);
+
+    return RepaintBoundary(
+      child: Drawer(
+        elevation: 0,
+        shadowColor: Colors.transparent,
+        surfaceTintColor: Colors.transparent,
+        backgroundColor: Colors.transparent,
+        width: MediaQuery.of(context).size.width * 0.78,
+        child: SafeArea(
+          child: Container(
+            margin: const EdgeInsets.fromLTRB(0, 16, 12, 16),
+            child: ClipRRect(
+              borderRadius: const BorderRadius.horizontal(
+                left: Radius.circular(32),
+                right: Radius.circular(16),
+              ),
+              child: BackdropFilter(
+                filter: ImageFilter.blur(sigmaX: 15.0, sigmaY: 15.0),
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: drawerBgColor,
+                    borderRadius: const BorderRadius.horizontal(
+                      left: Radius.circular(32),
+                      right: Radius.circular(16),
                     ),
-                    child: child!,
+                    border: Border.all(
+                      color: glassBorderColor,
+                      width: 0.8,
+                    ),
+                  ),
+                  child: ListView.builder(
+                    padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 20),
+                    physics: const BouncingScrollPhysics(),
+                    addAutomaticKeepAlives: false,
+                    itemCount: _menuItems.length + 1,
+                    itemBuilder: (context, index) {
+                      if (index == 0) {
+                        return Padding(
+                          padding: const EdgeInsets.only(bottom: 20),
+                          child: _buildProfileAndRankHeader(
+                            context: context,
+                            theme: theme,
+                            isMaster: isMaster,
+                            ref: ref,
+                            textColor: textColor,
+                            subtextColor: subtextColor,
+                            glassBorderColor: glassBorderColor,
+                          ),
+                        );
+                      }
+                      final item = _menuItems[index - 1];
+                      return _buildEliteDrawerItem(
+                        context,
+                        item: item,
+                        selectedIndex: selectedIndex,
+                        theme: theme,
+                        isMaster: isMaster,
+                        textColor: textColor,
+                        glassBorderColor: glassBorderColor,
+                      );
+                    },
                   ),
                 ),
               ),
-            );
-          },
-          child: Container(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  Colors.white.withOpacity(0.08),
-                  Colors.white.withOpacity(0.02),
-                ],
-              ),
-              borderRadius: const BorderRadius.horizontal(left: Radius.circular(40)),
-              border: Border.all(
-                color: Colors.white.withOpacity(0.12),
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withOpacity(0.3),
-                  blurRadius: 30,
-                  spreadRadius: 5,
-                ),
-              ],
             ),
-            child: SafeArea(
-              bottom: false,
-              child: AnimationLimiter(
-                child: Column(
-                  children: <Widget>[
-                    _buildEliteHeader(theme, isMaster),
-                    Expanded(
-                      child: ListView(
-                        padding: const EdgeInsets.symmetric(horizontal: 20),
-                        physics: const BouncingScrollPhysics(),
-                        children: AnimationConfiguration.toStaggeredList(
-                          duration: const Duration(milliseconds: 400),
-                          childAnimationBuilder: (widget) => FadeInAnimation(
-                            child: SlideAnimation(
-                              horizontalOffset: 30.0,
-                              curve: Curves.easeOutCubic,
-                              child: widget,
-                            ),
-                          ),
-                          children: [
-                            const SizedBox(height: 10), // Small top padding
-                            _buildWillpowerBadge(ref),
-                            const SizedBox(height: 16),
-                            _buildEliteDrawerItem(
-                              context,
-                              icon: Icons.grid_view_rounded,
-                              label: "DASHBOARD",
-                              index: 0,
-                              selectedIndex: selectedIndex,
-                              theme: theme,
-                              isMaster: isMaster,
-                            ),
-                            _buildEliteDrawerItem(
-                              context,
-                              icon: Icons.info_rounded,
-                              label: "UYGULAMA HAKKINDA",
-                              index: -1,
-                              selectedIndex: selectedIndex,
-                              theme: theme,
-                              isMaster: isMaster,
-                              onTap: () async {
-                                Navigator.pop(context);
-                                await about.loadLibrary();
-                                if (!context.mounted) return;
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(builder: (context) => about.AboutScreen()),
-                                );
-                              },
-                            ),
-                            _buildEliteDrawerItem(
-                              context,
-                              icon: Icons.favorite_rounded,
-                              label: "BİYOLOJİK VERİ",
-                              index: 1,
-                              selectedIndex: selectedIndex,
-                              theme: theme,
-                              isMaster: isMaster,
-                            ),
-                            _buildEliteDrawerItem(
-                              context,
-                              icon: Icons.military_tech_rounded,
-                              label: "BAŞARILARIM",
-                              index: 3,
-                              selectedIndex: selectedIndex,
-                              theme: theme,
-                              isMaster: isMaster,
-                            ),
-                            _buildEliteDrawerItem(
-                              context,
-                              icon: Icons.insights_rounded,
-                              label: "İSTATİSTİKLER",
-                              index: 4,
-                              selectedIndex: selectedIndex,
-                              theme: theme,
-                              isMaster: isMaster,
-                            ),
-                            _buildEliteDrawerItem(
-                              context,
-                              icon: Icons.card_membership_rounded,
-                              label: "SERTİFİKALAR",
-                              index: -1,
-                              selectedIndex: selectedIndex,
-                              theme: theme,
-                              isMaster: isMaster,
-                              onTap: () {
-                                Navigator.pop(context);
-                                _showCertificatesModal(context);
-                              },
-                            ),
-                            _buildEliteDrawerItem(
-                              context,
-                              icon: Icons.settings_rounded,
-                              label: "AYARLAR",
-                              index: 5,
-                              selectedIndex: selectedIndex,
-                              theme: theme,
-                              isMaster: isMaster,
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
+          ),
         ),
       ),
     );
@@ -376,30 +354,31 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> wit
 
   Widget _buildEliteDrawerItem(
     BuildContext context, {
-    required IconData icon,
-    required String label,
-    required int index,
+    required _DrawerMenuItem item,
     required int selectedIndex,
     required ThemeData theme,
-    bool isMaster = false,
-    VoidCallback? onTap,
+    required bool isMaster,
+    required Color textColor,
+    required Color glassBorderColor,
   }) {
-    final bool isSelected = index == selectedIndex;
-    final activeColor = isMaster ? Colors.amberAccent : const Color(0xFF00E5FF);
+    final bool isSelected = item.index == selectedIndex;
+    final Color activeColor = isMaster ? Colors.amberAccent : const Color(0xFF00E5FF);
 
     return Container(
-      margin: const EdgeInsets.only(bottom: 12),
+      margin: const EdgeInsets.only(bottom: 10),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(18),
-        gradient: isSelected ? LinearGradient(
-          colors: [
-            activeColor.withOpacity(0.2),
-            activeColor.withOpacity(0.05),
-          ],
-        ) : null,
-        color: isSelected ? null : Colors.white.withOpacity(0.02),
+        gradient: isSelected
+            ? LinearGradient(
+                colors: [
+                  activeColor.withOpacity(0.25),
+                  activeColor.withOpacity(0.08),
+                ],
+              )
+            : null,
+        color: isSelected ? null : Colors.white.withOpacity(0.03),
         border: Border.all(
-          color: isSelected ? activeColor.withOpacity(0.3) : Colors.white.withOpacity(0.05),
+          color: isSelected ? activeColor.withOpacity(0.5) : glassBorderColor,
           width: 0.8,
         ),
       ),
@@ -407,25 +386,29 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> wit
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
         leading: Icon(
-          icon,
-          color: isSelected ? activeColor : Colors.white.withOpacity(0.4),
+          item.icon,
+          color: isSelected ? activeColor : textColor.withOpacity(0.55),
           size: 22,
         ),
         title: Text(
-          label,
+          item.label,
           style: GoogleFonts.plusJakartaSans(
-            fontWeight: isSelected ? FontWeight.w800 : FontWeight.w500,
-            color: isSelected ? Colors.white : Colors.white.withOpacity(0.5),
+            fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
+            color: isSelected ? Colors.white : textColor.withOpacity(0.75),
             fontSize: 13,
-            letterSpacing: 0.3,
+            letterSpacing: 0.4,
           ),
         ),
-        onTap: () {
-          HapticFeedback.mediumImpact(); // Stronger feedback for selection
-          if (onTap != null) {
-            onTap();
-          } else {
-            ref.read(navigationIndexProvider.notifier).state = index;
+        onTap: () async {
+          HapticFeedback.mediumImpact();
+          if (item.index == -1) {
+            if (item.label == "UYGULAMA HAKKINDA") {
+              await _handleAboutTap(context);
+            } else if (item.label == "SERTİFİKALAR") {
+              _handleCertificatesTap(context);
+            }
+          } else if (item.index >= 0) {
+            ref.read(navigationIndexProvider.notifier).state = item.index;
             Navigator.pop(context);
           }
         },
@@ -433,96 +416,123 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> wit
     );
   }
 
-  Widget _buildEliteHeader(ThemeData theme, bool isMaster) {
-    return Container(
-      padding: const EdgeInsets.fromLTRB(24, 32, 24, 20),
-      child: Column(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(3),
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              border: Border.all(
-                color: isMaster ? Colors.amber.withOpacity(0.5) : theme.colorScheme.primary.withOpacity(0.3),
-              ),
-            ),
-            child: CircleAvatar(
-              radius: 28,
-              backgroundColor: Colors.white.withOpacity(0.05),
-              child: Icon(
-                isMaster ? Icons.workspace_premium_rounded : Icons.air_rounded,
-                color: isMaster ? Colors.amberAccent : theme.colorScheme.primary,
-              ),
-            ),
-          ),
-          const SizedBox(height: 14),
-          Text(
-            isMaster ? "Özgürlüğün Ustası" : "ZeroSmoke",
-            style: GoogleFonts.plusJakartaSans(
-              fontSize: 16,
-              fontWeight: FontWeight.w800,
-              color: isMaster ? Colors.amberAccent : Colors.white,
-              letterSpacing: 0.5,
-            ),
-          ),
-          if (!isMaster)
-            Text(
-              "Yolculuğun Başladı",
-              style: GoogleFonts.plusJakartaSans(
-                fontSize: 10,
-                color: Colors.white38,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildWillpowerBadge(WidgetRef ref) {
+  Widget _buildProfileAndRankHeader({
+    required BuildContext context,
+    required ThemeData theme,
+    required bool isMaster,
+    required WidgetRef ref,
+    required Color textColor,
+    required Color subtextColor,
+    required Color glassBorderColor,
+  }) {
     final points = ref.watch(willpowerPointsNotifierProvider);
     final String levelName = _getWillpowerLevel(points);
     final double progress = (points % 100) / 100;
 
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.05),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Colors.white.withOpacity(0.1)),
+        color: Colors.white.withOpacity(0.06),
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: glassBorderColor, width: 0.8),
       ),
       child: Column(
         children: [
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                levelName.toUpperCase(),
-                style: GoogleFonts.plusJakartaSans(
-                  color: Colors.amberAccent,
-                  fontWeight: FontWeight.w900,
-                  fontSize: 12,
-                  letterSpacing: 1,
+              Container(
+                padding: const EdgeInsets.all(2.5),
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: isMaster ? Colors.amberAccent.withOpacity(0.6) : theme.colorScheme.primary.withOpacity(0.4),
+                    width: 1.2,
+                  ),
+                ),
+                child: CircleAvatar(
+                  radius: 24,
+                  backgroundColor: Colors.white.withOpacity(0.08),
+                  child: Icon(
+                    isMaster ? Icons.workspace_premium_rounded : Icons.air_rounded,
+                    color: isMaster ? Colors.amberAccent : theme.colorScheme.primary,
+                    size: 24,
+                  ),
                 ),
               ),
-              Text(
-                "$points P",
-                style: GoogleFonts.plusJakartaSans(
-                  color: Colors.white70,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 10,
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      isMaster ? "Özgürlüğün Ustası" : "ZeroSmoke",
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w800,
+                        color: isMaster ? Colors.amberAccent : textColor,
+                        letterSpacing: 0.4,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      isMaster ? "Efsanevi Yolculuk" : "Yolculuğun Başladı",
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 11,
+                        color: subtextColor,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 12),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(4),
-            child: LinearProgressIndicator(
-              value: progress,
-              backgroundColor: Colors.white10,
-              color: Colors.amberAccent,
-              minHeight: 6,
+          const SizedBox(height: 16),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            decoration: BoxDecoration(
+              color: Colors.black.withOpacity(0.20),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(
+                color: Colors.white.withOpacity(0.08),
+                width: 0.8,
+              ),
+            ),
+            child: Column(
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      levelName.toUpperCase(),
+                      style: GoogleFonts.plusJakartaSans(
+                        color: Colors.amberAccent,
+                        fontWeight: FontWeight.w900,
+                        fontSize: 12,
+                        letterSpacing: 1.2,
+                      ),
+                    ),
+                    Text(
+                      "$points P",
+                      style: GoogleFonts.plusJakartaSans(
+                        color: textColor,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 11,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(4),
+                  child: LinearProgressIndicator(
+                    value: progress,
+                    backgroundColor: Colors.white10,
+                    color: Colors.amberAccent,
+                    minHeight: 6,
+                  ),
+                ),
+              ],
             ),
           ),
         ],
@@ -658,3 +668,16 @@ class _CertificatesModal extends ConsumerWidget {
     );
   }
 }
+
+class _DrawerMenuItem {
+  final IconData icon;
+  final String label;
+  final int index;
+
+  const _DrawerMenuItem({
+    required this.icon,
+    required this.label,
+    required this.index,
+  });
+}
+
