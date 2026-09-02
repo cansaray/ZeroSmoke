@@ -167,59 +167,62 @@ class _AchievementCardState extends State<AchievementCard> with TickerProviderSt
             child: ClipRRect(
               borderRadius: BorderRadius.circular(28),
               child: BackdropFilter(
-                filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+                filter: ImageFilter.blur(sigmaX: 12.0, sigmaY: 12.0),
                 child: Container(
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
                     color: widget.isUnlocked 
-                        ? tierColor.withValues(alpha: 0.15) 
-                        : Colors.white.withValues(alpha: 0.05),
+                        ? tierColor.withOpacity(0.15) 
+                        : Colors.white.withOpacity(0.08),
                     borderRadius: BorderRadius.circular(28),
                     border: Border.all(
                       color: widget.isUnlocked 
-                          ? tierColor.withValues(alpha: 0.3) 
-                          : Colors.white.withValues(alpha: 0.1),
-                      width: 1.5,
+                          ? tierColor.withOpacity(0.35) 
+                          : Colors.white.withOpacity(0.20),
+                      width: 0.5,
                     ),
                   ),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: <Widget>[
-                      _buildIconSection(tierColor),
-                      const SizedBox(height: 12),
-                      Expanded(
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Text(
-                              _getLocalizedTitle().toUpperCase(),
-                              textAlign: TextAlign.center,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: theme.textTheme.labelLarge?.copyWith(
-                                fontWeight: FontWeight.w900,
-                                fontSize: 11,
-                                color: widget.isUnlocked ? Colors.white : Colors.white.withValues(alpha: 0.4),
-                                letterSpacing: 0.5,
+                  child: Opacity(
+                    opacity: widget.isUnlocked ? 1.0 : 0.4,
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: <Widget>[
+                        _buildIconSection(tierColor),
+                        const SizedBox(height: 12),
+                        Expanded(
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Text(
+                                _getLocalizedTitle().toUpperCase(),
+                                textAlign: TextAlign.center,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: theme.textTheme.labelLarge?.copyWith(
+                                  fontWeight: FontWeight.w900,
+                                  fontSize: 11,
+                                  color: Colors.white,
+                                  letterSpacing: 0.5,
+                                ),
                               ),
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              _getLocalizedDesc(),
-                              textAlign: TextAlign.center,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                fontSize: 9,
-                                color: Colors.white.withValues(alpha: widget.isUnlocked ? 0.6 : 0.2),
+                              const SizedBox(height: 4),
+                              Text(
+                                _getLocalizedDesc(),
+                                textAlign: TextAlign.center,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  fontSize: 9.5,
+                                  color: Colors.white.withOpacity(0.85),
+                                ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 12),
-                      _buildStatusIndicator(theme, tierColor),
-                    ],
+                        const SizedBox(height: 12),
+                        _buildStatusIndicator(theme, tierColor),
+                      ],
+                    ),
                   ),
                 ),
               ),

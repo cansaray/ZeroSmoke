@@ -1,9 +1,7 @@
-import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:sensors_plus/sensors_plus.dart';
 
 import '../providers/stats_provider.dart';
 
@@ -41,43 +39,13 @@ class _HealthGainsScreenState extends ConsumerState<HealthGainsScreen> with Tick
   late final AnimationController _appearanceController;
   late final ScrollController _scrollController;
   double _scrollOffset = 0.0;
-  double _parallaxOffset = 0.0;
-  StreamSubscription? _accelerometerSubscription;
   bool _hasScrolledToProgress = false;
   late final ConfettiController _confettiController;
-  late final int _randomImageIndex;
-  late final int _randomQuoteIndex;
-
-  final List<String> _headerImages = [
-    "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?q=80&w=1920&auto=format&fit=crop", // Mountain
-    "https://images.unsplash.com/photo-1501854140801-50d01698950b?q=80&w=1920&auto=format&fit=crop", // Nature
-    "https://images.unsplash.com/photo-1490730141103-6cac27aaab94?q=80&w=1920&auto=format&fit=crop", // Person at sunset
-    "https://images.unsplash.com/photo-1491555103944-7c647fd857e6?q=80&w=1920&auto=format&fit=crop", // Person on peak
-    "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?q=80&w=1920&auto=format&fit=crop", // Forest
-    "https://images.unsplash.com/photo-1506744038136-46273834b3fb?q=80&w=1920&auto=format&fit=crop", // Landscape
-  ];
-
-  final List<Map<String, dynamic>> _motivationalQuotes = [
-    {"text": "*DİSİPLİN*, canının istemediği anlarda bile yapman gerekeni yapabilme *GÜCÜDÜR*.", "style": "classic", "highlightColor": Colors.orangeAccent},
-    {"text": "Kendi *SINIRLARINI* zorlamayan bir zihin, asla gerçek *KAPASİTESİNİ* öğrenemez.", "style": "modern", "highlightColor": Colors.cyanAccent},
-    {"text": "Hayatının *KONTROLÜNÜ* eline almak istiyorsan, *MAZERET* üretmeyi bırakmalısın.", "style": "bold", "highlightColor": Colors.redAccent},
-    {"text": "Kendine verdiğin *SÖZLERİ* tutmak, *ÖZGÜVENİN* en sağlam temelidir.", "style": "classic", "highlightColor": Colors.greenAccent},
-    {"text": "*ERTELEMEK*, gelecekteki potansiyelinden çalınmış en büyük *BORÇTUR*.", "style": "modern", "highlightColor": Colors.amberAccent},
-    {"text": "Bir gün değil, *BİRİNCİ GÜN* olsun; uygulayanlar *YAŞAR*.", "style": "classic", "highlightColor": Colors.blueAccent},
-    {"text": "Sigarayı bırakmak bir fedakarlık değil; *ÖZGÜRLÜĞÜNÜ* geri kazanmaktır.", "style": "bold", "highlightColor": Colors.purpleAccent},
-    {"text": "İçmediğin *HER AN*, iradeni *ÇELİKLEŞTİRİYOR*.", "style": "modern", "highlightColor": Colors.orangeAccent},
-    {"text": "Negatif bir *ZİHİN* sana asla *POZİTİF* bir hayat vermez.", "style": "bold", "highlightColor": Colors.greenAccent},
-    {"text": "Sen bir pakete *BAĞIMLI* olacak kadar *ZAYIF* değilsin.", "style": "classic", "highlightColor": Colors.redAccent},
-  ];
 
   @override
   void initState() {
     super.initState();
     _scrollController = ScrollController();
-    
-    final random = math.Random();
-    _randomImageIndex = _headerImages.isEmpty ? 0 : random.nextInt(_headerImages.length);
-    _randomQuoteIndex = _motivationalQuotes.isEmpty ? 0 : random.nextInt(_motivationalQuotes.length);
 
     _appearanceController = AnimationController(
       vsync: this,
@@ -85,20 +53,6 @@ class _HealthGainsScreenState extends ConsumerState<HealthGainsScreen> with Tick
     )..forward();
 
     _confettiController = ConfettiController(duration: const Duration(seconds: 2));
-
-    try {
-      _accelerometerSubscription = accelerometerEventStream().listen(
-        (event) {
-          if (!mounted) return;
-          setState(() {
-            _parallaxOffset = (event.x * 3).clamp(-15.0, 15.0);
-          });
-        },
-        onError: (error) => debugPrint("Accelerometer error: $error"),
-      );
-    } catch (e) {
-      debugPrint("Could not initialize accelerometer: $e");
-    }
   }
 
   @override
@@ -106,7 +60,6 @@ class _HealthGainsScreenState extends ConsumerState<HealthGainsScreen> with Tick
     _appearanceController.dispose();
     _scrollController.dispose();
     _confettiController.dispose();
-    _accelerometerSubscription?.cancel();
     super.dispose();
   }
 
@@ -210,9 +163,6 @@ class _HealthGainsScreenState extends ConsumerState<HealthGainsScreen> with Tick
                       SliverPersistentHeader(
                         pinned: true,
                         delegate: HealthGainsHeader(
-                          imageUrl: _headerImages[_randomImageIndex],
-                          quote: _motivationalQuotes[_randomQuoteIndex],
-                          parallaxOffset: _parallaxOffset,
                           completedCount: completedCount,
                           avgProgress: avgProgress,
                           onStatsTap: () => _showHealthReport(completedCount, avgProgress, theme),

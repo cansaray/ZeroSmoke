@@ -84,7 +84,7 @@ class _HealthMilestoneCardState extends ConsumerState<HealthMilestoneCard> with 
     
     final double scrollOffset = ScrollOffsetProvider.of(context);
     final perfState = ref.watch(performanceProvider);
-    final double blurSigma = (10 + (_isExpanded ? 5 : 0)) * perfState.blurFactor;
+    final double blurSigma = 15.0 * perfState.blurFactor;
 
     // Perspective (Tilt) calculation based on scroll offset from InheritedWidget
     final double tilt = (scrollOffset * 0.0001).clamp(-0.02, 0.02);
@@ -120,19 +120,22 @@ class _HealthMilestoneCardState extends ConsumerState<HealthMilestoneCard> with 
                     curve: Curves.easeInOutQuart,
                     padding: const EdgeInsets.all(24),
                     decoration: BoxDecoration(
-                      color: statusColor.withOpacity(0.08),
+                      color: isAchieved 
+                          ? Colors.white.withOpacity(0.12)
+                          : Colors.white.withOpacity(0.08),
                       borderRadius: BorderRadius.circular(28),
                       border: Border.all(
-                        color: statusColor.withOpacity(0.2),
+                        color: Colors.white.withOpacity(0.2),
+                        width: 0.5,
                       ),
                       gradient: isAchieved 
                           ? LinearGradient(
                               begin: Alignment.topLeft,
                               end: Alignment.bottomRight,
                               colors: [
-                                Colors.white.withOpacity(0.05),
-                                Colors.amber.withOpacity(0.12),
-                                Colors.white.withOpacity(0.05),
+                                Colors.white.withOpacity(0.08),
+                                Colors.amber.withOpacity(0.15),
+                                Colors.white.withOpacity(0.08),
                               ],
                               stops: const [0.0, 0.5, 1.0],
                             )
