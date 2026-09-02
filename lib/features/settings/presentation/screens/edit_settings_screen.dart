@@ -239,10 +239,10 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> with Ti
           _buildGlobalBackground(isMaster, theme),
 
           // Dynamic Background Elements
-          if (!perfState.isLiteMode) _buildDynamicBackground(isMaster, activeColor),
+          _buildDynamicBackground(isMaster, activeColor),
           
           // Particle System
-          if (!perfState.isLiteMode) _buildParticleSystem(activeColor),
+          _buildParticleSystem(activeColor),
           
           // Global Blur
           Positioned.fill(
@@ -390,13 +390,13 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> with Ti
             ),
             child: Container(
               decoration: BoxDecoration(
-                color: activeColor.withOpacity(perfState.isLiteMode ? opacity * 2 : opacity),
+                color: activeColor.withOpacity(opacity),
                 borderRadius: BorderRadius.circular(28),
                 border: Border.all(
                   color: Color.lerp(
                     activeColor.withOpacity(opacity * 2),
                     activeColor.withOpacity(0.6),
-                    perfState.isLiteMode ? 0 : _borderPulseController.value,
+                    _borderPulseController.value,
                   )!,
                   width: 1.5,
                 ),
@@ -404,7 +404,7 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> with Ti
               child: Stack(
                 children: [
                   child,
-                  if (!perfState.isLiteMode) _buildReflectionStreak(),
+                  _buildReflectionStreak(),
                 ],
               ),
             ),

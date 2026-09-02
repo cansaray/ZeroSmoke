@@ -3,11 +3,13 @@ import 'dart:math';
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../features/settings/presentation/providers/slogan_settings_provider.dart';
 
 /// A global wrapper widget that provides a dynamic time-based HSL gradient background,
 /// a dynamic top slogan container with luminance-based text contrast, and a Z-Index Stack layout.
-class DynamicBackgroundWrapper extends StatefulWidget {
+class DynamicBackgroundWrapper extends ConsumerStatefulWidget {
   final Widget child;
 
   const DynamicBackgroundWrapper({
@@ -16,10 +18,10 @@ class DynamicBackgroundWrapper extends StatefulWidget {
   });
 
   @override
-  State<DynamicBackgroundWrapper> createState() => _DynamicBackgroundWrapperState();
+  ConsumerState<DynamicBackgroundWrapper> createState() => _DynamicBackgroundWrapperState();
 }
 
-class _DynamicBackgroundWrapperState extends State<DynamicBackgroundWrapper> {
+class _DynamicBackgroundWrapperState extends ConsumerState<DynamicBackgroundWrapper> {
   late double _hueShift;
   late List<Color> _gradientColors;
   late Color _primaryColor;
@@ -154,6 +156,8 @@ class _DynamicBackgroundWrapperState extends State<DynamicBackgroundWrapper> {
 
   @override
   Widget build(BuildContext context) {
+    final bool isSloganEnabled = ref.watch(sloganSettingsProvider).isSloganEnabled;
+
     // 3. Dynamic Slogan & Luminance Control:
     // computeLuminance() check on the current background gradient's primary color:
     // if luminance > 0.5, set text color to dark; if < 0.5, set text to white for maximum contrast.
@@ -165,7 +169,7 @@ class _DynamicBackgroundWrapperState extends State<DynamicBackgroundWrapper> {
 
     // 4. Z-Index / Stack Layout:
     // Z-Index 0: The dynamic gradient background.
-    // Z-Index 1: The dynamic slogan container at the top.
+    // Z-Index 1: The dynamic slogan container at the top (if enabled).
     // Z-Index 2: The scrollable content (ListView/CustomScrollView).
     return Stack(
       children: [
@@ -184,55 +188,56 @@ class _DynamicBackgroundWrapperState extends State<DynamicBackgroundWrapper> {
           ),
         ),
 
-        // Z-Index 1: The dynamic slogan container at the top
-        Positioned(
-          top: 0,
-          left: 0,
-          right: 0,
-          child: SafeArea(
-            bottom: false,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(20),
-                child: BackdropFilter(
-                  filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                    decoration: BoxDecoration(
-                      color: bannerBg,
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(
-                        color: bannerBorder,
-                        width: 0.8,
+        // Z-Index 1: The dynamic slogan container at the top (if enabled)
+        if (isSloganEnabled)
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            child: SafeArea(
+              bottom: false,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(20),
+                  child: BackdropFilter(
+                    filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                      decoration: BoxDecoration(
+                        color: bannerBg,
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(
+                          color: bannerBorder,
+                          width: 0.8,
+                        ),
                       ),
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(
-                          Icons.auto_awesome_rounded,
-                          size: 16,
-                          color: sloganTextColor.withOpacity(0.85),
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            _sloganText,
-                            textAlign: TextAlign.center,
-                            style: _getSloganTextStyle(sloganTextColor),
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(
+                            Icons.auto_awesome_rounded,
+                            size: 16,
+                            color: sloganTextColor.withOpacity(0.85),
                           ),
-                        ),
-                      ],
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              _sloganText,
+                              textAlign: TextAlign.center,
+                              style: _getSloganTextStyle(sloganTextColor),
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),
               ),
             ),
           ),
-        ),
 
         // Z-Index 2: The scrollable content
         Positioned.fill(

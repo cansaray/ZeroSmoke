@@ -37,29 +37,13 @@ class CustomDecorations {
     double blur = 15.0,
     double borderRadius = 24.0,
     BoxDecoration? decoration,
-    double performanceFactor = 1.0, // 0.0 (kapalı) ile 1.0 (tam kalite) arası
+    double performanceFactor = 1.0,
   }) {
     final effectiveBlur = blur * performanceFactor;
-    
-    // GPU Optimization: Lite Mode (performanceFactor == 0) durumunda blur yerine 
-    // daha opak bir statik renk katmanı kullan.
-    final isLiteMode = performanceFactor <= 0;
-    
     final content = Container(
-      decoration: decoration?.copyWith(
-        color: isLiteMode 
-            ? (decoration.color?.withOpacity(0.85) ?? Colors.black87) 
-            : decoration.color,
-      ),
+      decoration: decoration,
       child: child,
     );
-
-    if (isLiteMode) {
-      return ClipRRect(
-        borderRadius: BorderRadius.circular(borderRadius),
-        child: content,
-      );
-    }
 
     return ClipRRect(
       borderRadius: BorderRadius.circular(borderRadius),

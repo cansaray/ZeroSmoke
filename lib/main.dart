@@ -9,24 +9,15 @@ import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:workmanager/workmanager.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import 'package:zero_smoke/core/models/quote.dart';
-import 'package:zero_smoke/features/dashboard/domain/models/user_stats.dart';
-import 'package:zero_smoke/features/wallpaper/services/wallpaper_generator_service.dart';
-
 
 import 'package:zero_smoke/l10n/app_localizations.dart';
 import 'package:zero_smoke/core/localization/locale_provider.dart';
 import 'package:zero_smoke/core/theme/theme_provider.dart';
-import 'package:zero_smoke/core/theme/app_theme.dart';
-import 'package:zero_smoke/core/database/isar_service.dart';
 import 'package:zero_smoke/features/auth/presentation/screens/auth_wrapper.dart';
 import 'package:zero_smoke/core/services/preferences_service.dart';
 import 'package:zero_smoke/core/services/remote_config_service.dart';
 
-import 'package:zero_smoke/features/wallpaper/providers/wallpaper_provider.dart';
 import 'package:zero_smoke/features/dashboard/presentation/providers/milestone_provider.dart';
-import 'package:zero_smoke/core/services/quote_service.dart';
-import 'package:zero_smoke/core/services/wallpaper_service.dart';
 
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -41,38 +32,6 @@ void callbackDispatcher() {
       await Firebase.initializeApp();
       final ProviderContainer container = ProviderContainer();
       await container.read(remoteConfigServiceProvider).initialize();
-      
-      if (task == "wallpaper_update") {
-        final IsarService isar = container.read(isarServiceProvider);
-        final UserStats? stats = await isar.getUserStats();
-        final bool isCrisis = stats != null && <int>[3, 7, 21].contains(DateTime.now().difference(stats.quitDate).inDays);
-
-        final QuoteService quoteService = container.read(quoteServiceProvider);
-        final AppThemeModel theme = isCrisis ? AppTheme.themes['crisis']! : container.read(themeProvider).currentTheme;
-        final WallpaperGeneratorService generator = container.read(wallpaperGeneratorServiceProvider);
-        
-        // Load settings for background task
-        final SharedPreferences prefs = await SharedPreferences.getInstance();
-        final bool applyToLock = prefs.getBool('wallpaper_apply_lock') ?? true;
-        final bool applyToHome = prefs.getBool('wallpaper_apply_home') ?? false;
-        final int templateIndex = prefs.getInt('wallpaper_template_index') ?? 2;
-
-        final Quote? quote = await quoteService.getRandomQuote(isCrisis: isCrisis);
-        if (quote != null) {
-          final Uint8List bytes = await generator.generateWallpaperBytes(
-            quote: quote.text,
-            theme: theme,
-            templateIndex: templateIndex,
-          );
-          
-          await WallpaperService.setWallpaper(
-            bytes,
-            applyToLockScreen: applyToLock,
-            applyToHomeScreen: applyToHome,
-          );
-        }
-      }
-      
       return Future.value(true);
     } catch (e) {
       debugPrint("Background task error: $e");

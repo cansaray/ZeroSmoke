@@ -19,7 +19,6 @@ class AppAssets {
   static const IconData navSettings = Icons.settings_outlined;
   static const IconData navProfile = Icons.person_outline_rounded;
   static const IconData navSpotter = Icons.people_outline_rounded;
-  static const IconData navWallpaper = Icons.auto_awesome_rounded;
   
   // Elite Seviye Dekorasyon Ikonları
   static const IconData verifiedUser = Icons.verified_user_rounded;
