@@ -65,16 +65,7 @@ class _StatsDetailScreenState extends ConsumerState<StatsDetailScreen> with Tick
           fontSize: 14,
         ),
       ),
-      body: Stack(
-        children: [
-          // Glassmorphism Arka Plan
-          Positioned.fill(
-            child: BackdropFilter(
-              filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
-              child: Container(color: Colors.transparent),
-            ),
-          ),
-          metricsAsync.when(
+      body: metricsAsync.when(
             data: (QuitStats metrics) => NotificationListener<ScrollNotification>(
               onNotification: (notification) {
                 if (notification is ScrollEndNotification && notification.metrics.atEdge) {
@@ -156,8 +147,6 @@ class _StatsDetailScreenState extends ConsumerState<StatsDetailScreen> with Tick
             loading: () => const Center(child: CircularProgressIndicator()),
             error: (Object e, StackTrace s) => Center(child: Text("Hata: $e", style: const TextStyle(color: Colors.white))),
           ),
-        ],
-      ),
     );
   }
 
@@ -188,78 +177,86 @@ class _StatsDetailScreenState extends ConsumerState<StatsDetailScreen> with Tick
     
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.05),
+      child: ClipRRect(
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.05)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                dateStr.toUpperCase(),
-                style: GoogleFonts.plusJakartaSans(
-                  color: Colors.white38,
-                  fontSize: 10,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: 1,
-                ),
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                decoration: BoxDecoration(
-                  color: Colors.redAccent.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Text(
-                  "ŞİDDET: ${log.intensity}",
-                  style: const TextStyle(color: Colors.redAccent, fontSize: 10, fontWeight: FontWeight.bold),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          if (log.trigger != null)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: Text(
-                "#${log.trigger}",
-                style: const TextStyle(color: Colors.amberAccent, fontSize: 12, fontWeight: FontWeight.w600),
-              ),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 12.0, sigmaY: 12.0),
+          child: Container(
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              color: Colors.white.withOpacity(0.08),
+              borderRadius: BorderRadius.circular(24),
+              border: Border.all(color: Colors.white.withOpacity(0.2), width: 0.5),
             ),
-          if (log.notes != null && log.notes!.isNotEmpty)
-            Text(
-              log.notes!,
-              style: const TextStyle(color: Colors.white, fontSize: 14, height: 1.4),
-            ),
-          const SizedBox(height: 16),
-          Row(
-            children: [
-              _buildMetaTag(Icons.psychology_outlined, log.sentiment ?? "Neutral"),
-              const SizedBox(width: 8),
-              _buildMetaTag(Icons.wb_sunny_outlined, log.weather ?? "Güneşli"),
-              const SizedBox(width: 8),
-              _buildMetaTag(Icons.location_on_outlined, log.location ?? "Ev"),
-            ],
-          ),
-          if (log.hrv != null || log.heartRate != null) ...[
-            const SizedBox(height: 12),
-            Row(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                if (log.hrv != null)
-                  _buildBioTag(Icons.monitor_heart_outlined, "${log.hrv!.toStringAsFixed(0)} ms HRV", Colors.cyanAccent),
-                if (log.heartRate != null) ...[
-                  const SizedBox(width: 8),
-                  _buildBioTag(Icons.favorite_outline_rounded, "${log.heartRate} BPM", Colors.pinkAccent),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      dateStr.toUpperCase(),
+                      style: GoogleFonts.plusJakartaSans(
+                        color: Colors.white70,
+                        fontSize: 10,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 1,
+                      ),
+                    ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: Colors.redAccent.withOpacity(0.15),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Text(
+                        "ŞİDDET: ${log.intensity}",
+                        style: const TextStyle(color: Colors.redAccent, fontSize: 10, fontWeight: FontWeight.bold),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                if (log.trigger != null)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: Text(
+                      "#${log.trigger}",
+                      style: const TextStyle(color: Colors.amberAccent, fontSize: 12, fontWeight: FontWeight.w600),
+                    ),
+                  ),
+                if (log.notes != null && log.notes!.isNotEmpty)
+                  Text(
+                    log.notes!,
+                    style: const TextStyle(color: Colors.white, fontSize: 14, height: 1.4),
+                  ),
+                const SizedBox(height: 16),
+                Row(
+                  children: [
+                    _buildMetaTag(Icons.psychology_outlined, log.sentiment ?? "Neutral"),
+                    const SizedBox(width: 8),
+                    _buildMetaTag(Icons.wb_sunny_outlined, log.weather ?? "Güneşli"),
+                    const SizedBox(width: 8),
+                    _buildMetaTag(Icons.location_on_outlined, log.location ?? "Ev"),
+                  ],
+                ),
+                if (log.hrv != null || log.heartRate != null) ...[
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      if (log.hrv != null)
+                        _buildBioTag(Icons.monitor_heart_outlined, "${log.hrv!.toStringAsFixed(0)} ms HRV", Colors.cyanAccent),
+                      if (log.heartRate != null) ...[
+                        const SizedBox(width: 8),
+                        _buildBioTag(Icons.favorite_outline_rounded, "${log.heartRate} BPM", Colors.pinkAccent),
+                      ],
+                    ],
+                  ),
                 ],
               ],
             ),
-          ],
-        ],
+          ),
+        ),
       ),
     );
   }
@@ -305,24 +302,24 @@ class _StatsDetailScreenState extends ConsumerState<StatsDetailScreen> with Tick
     return ClipRRect(
       borderRadius: BorderRadius.circular(32),
       child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+        filter: ImageFilter.blur(sigmaX: 12.0, sigmaY: 12.0),
         child: Container(
           width: double.infinity,
           padding: const EdgeInsets.all(48),
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.05),
+            color: Colors.white.withOpacity(0.08),
             borderRadius: BorderRadius.circular(32),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.05)),
+            border: Border.all(color: Colors.white.withOpacity(0.2), width: 0.5),
           ),
           child: Column(
             children: <Widget>[
-              Icon(Icons.history_toggle_off_rounded, color: Colors.white.withValues(alpha: 0.1), size: 56),
+              Icon(Icons.history_toggle_off_rounded, color: Colors.white.withOpacity(0.6), size: 56),
               const SizedBox(height: 20),
               Text(
                 "Henüz kriz logu bulunmuyor.",
                 style: GoogleFonts.plusJakartaSans(
-                  color: Colors.white.withValues(alpha: 0.3),
-                  fontWeight: FontWeight.w600,
+                  color: Colors.white,
+                  fontWeight: FontWeight.w700,
                   fontSize: 14,
                 ),
               ),

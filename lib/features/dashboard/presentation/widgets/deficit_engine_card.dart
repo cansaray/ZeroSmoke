@@ -55,20 +55,21 @@ class _DeficitEngineCardState extends State<DeficitEngineCard> with SingleTicker
     return ClipRRect(
       borderRadius: BorderRadius.circular(28),
       child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+        filter: ImageFilter.blur(sigmaX: 12.0, sigmaY: 12.0),
         child: Container(
           padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
+            color: Colors.white.withOpacity(0.08),
+            borderRadius: BorderRadius.circular(28),
+            border: Border.all(color: Colors.white.withOpacity(0.2), width: 0.5),
             gradient: LinearGradient(
               colors: [
-                lossColor.withValues(alpha: 0.15),
-                lossColor.withValues(alpha: 0.05),
+                lossColor.withOpacity(0.18),
+                lossColor.withOpacity(0.06),
               ],
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
             ),
-            borderRadius: BorderRadius.circular(28),
-            border: Border.all(color: lossColor.withValues(alpha: 0.2)),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,

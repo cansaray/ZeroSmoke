@@ -55,20 +55,21 @@ class _FinancialCounterState extends State<FinancialCounter> with SingleTickerPr
     return ClipRRect(
       borderRadius: BorderRadius.circular(28),
       child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+        filter: ImageFilter.blur(sigmaX: 12.0, sigmaY: 12.0),
         child: Container(
           padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
+            color: Colors.white.withOpacity(0.08),
+            borderRadius: BorderRadius.circular(28),
+            border: Border.all(color: Colors.white.withOpacity(0.2), width: 0.5),
             gradient: LinearGradient(
               colors: [
-                profitColor.withValues(alpha: 0.15),
-                profitColor.withValues(alpha: 0.05),
+                profitColor.withOpacity(0.18),
+                profitColor.withOpacity(0.06),
               ],
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
             ),
-            borderRadius: BorderRadius.circular(28),
-            border: Border.all(color: profitColor.withValues(alpha: 0.2)),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
