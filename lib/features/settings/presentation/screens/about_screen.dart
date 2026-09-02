@@ -1,3 +1,4 @@
+import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/widgets/custom_app_bar.dart';
@@ -7,134 +8,209 @@ class AboutScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final int hour = DateTime.now().hour;
+    final bool isLightGlobal = hour >= 6 && hour < 18;
+
+    final Color glassCardBg = isLightGlobal
+        ? Colors.black.withOpacity(0.15)
+        : Colors.white.withOpacity(0.08);
+
+    final Color glassBorderColor = Colors.white.withOpacity(0.15);
+    const Color textColor = Colors.white;
+    const Color primaryAccent = Color(0xFF00E5FF);
+
     return Scaffold(
       backgroundColor: Colors.transparent,
       appBar: const CustomAppBar(title: "Uygulama Hakkında"),
       extendBodyBehindAppBar: true,
-      body: Container(
-        width: double.infinity,
-        color: Colors.transparent,
-        child: SafeArea(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              children: <Widget>[
-                const SizedBox(height: 20),
-                // App Logo Placeholder
-                Container(
-                  width: 100,
-                  height: 100,
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    shape: BoxShape.circle,
-                    boxShadow: <BoxShadow>[
-                      BoxShadow(
-                        color: Colors.green.withAlpha(20),
-                        blurRadius: 20,
-                        spreadRadius: 5,
+      body: CustomScrollView(
+        physics: const BouncingScrollPhysics(),
+        slivers: [
+          SliverSafeArea(
+            sliver: SliverPadding(
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+              sliver: SliverList(
+                delegate: SliverChildListDelegate([
+                  const SizedBox(height: 10),
+                  // App Logo & Title Header
+                  Center(
+                    child: Column(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(20),
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: Colors.white.withOpacity(0.08),
+                            border: Border.all(
+                              color: Colors.white.withOpacity(0.20),
+                              width: 1.2,
+                            ),
+                            boxShadow: [
+                              BoxShadow(
+                                color: primaryAccent.withOpacity(0.25),
+                                blurRadius: 30,
+                                spreadRadius: 2,
+                              ),
+                            ],
+                          ),
+                          child: const Icon(
+                            Icons.air_rounded,
+                            size: 48,
+                            color: Colors.white,
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        Text(
+                          "Zero Smoke",
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 26,
+                            fontWeight: FontWeight.w900,
+                            color: Colors.white,
+                            letterSpacing: 0.6,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withOpacity(0.08),
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(
+                              color: Colors.white.withOpacity(0.12),
+                              width: 0.8,
+                            ),
+                          ),
+                          child: Text(
+                            "Versiyon 1.0.0",
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: Colors.white.withOpacity(0.80),
+                              letterSpacing: 0.3,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 32),
+                  _buildGlassInfoCard(
+                    title: "Geliştirici",
+                    content: "Kadir CANSARAY",
+                    icon: Icons.code_rounded,
+                    glassCardBg: glassCardBg,
+                    glassBorderColor: glassBorderColor,
+                    textColor: textColor,
+                    iconColor: primaryAccent,
+                  ),
+                  const SizedBox(height: 16),
+                  _buildGlassInfoCard(
+                    title: "Hakkında",
+                    content: "Zero Smoke; dumanı dağıtıp yaşamın canlı renklerini yeniden keşfetmen, iradeni çelikleştirip sağlığını ve bütçeni koruman için tasarlanmış yenilikçi bir dijital performans ve disiplin asistanıdır.",
+                    icon: Icons.description_outlined,
+                    glassCardBg: glassCardBg,
+                    glassBorderColor: glassBorderColor,
+                    textColor: textColor,
+                    iconColor: const Color(0xFFFFD700),
+                  ),
+                  const SizedBox(height: 16),
+                  _buildGlassInfoCard(
+                    title: "Vizyon",
+                    content: "Gri alışkanlıkları geride bırakarak; daha temiz bir nefes, canlı renklerle dolu uzun bir yaşam ve irade dolu özgür bir gelecek inşa etmek.",
+                    icon: Icons.auto_awesome_rounded,
+                    glassCardBg: glassCardBg,
+                    glassBorderColor: glassBorderColor,
+                    textColor: textColor,
+                    iconColor: const Color(0xFF69F0AE),
+                  ),
+                  const SizedBox(height: 36),
+                  Center(
+                    child: Text(
+                      "© 2026 Zero Smoke. Tüm hakları saklıdır.",
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
+                        color: Colors.white.withOpacity(0.50),
+                        letterSpacing: 0.3,
                       ),
-                    ],
+                      textAlign: TextAlign.center,
+                    ),
                   ),
-                  child: const Icon(Icons.eco, size: 60, color: Colors.green),
-                ),
-                const SizedBox(height: 24),
-                Text(
-                  "Zero Smoke",
-                  style: GoogleFonts.poppins(
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.green.shade900,
-                  ),
-                ),
-                Text(
-                  "Versiyon 1.0.0",
-                  style: GoogleFonts.poppins(
-                    fontSize: 14,
-                    color: Colors.grey.shade600,
-                  ),
-                ),
-                const SizedBox(height: 40),
-                _buildInfoSection(
-                  title: "Geliştirici",
-                  content: "Kadir CANSARAY",
-                  icon: Icons.person_outline,
-                ),
-                const SizedBox(height: 16),
-                _buildInfoSection(
-                  title: "Hakkında",
-                  content: "Zero Smoke, sigarayı bırakma yolculuğunda sana eşlik eden dijital bir orman asistanıdır. Bıraktığın her sigara ile kendi ağacını büyütebilir, sağlığındaki ve bütçendeki iyileşmeleri canlı olarak takip edebilirsin.",
-                  icon: Icons.description_outlined,
-                ),
-                const SizedBox(height: 16),
-                _buildInfoSection(
-                  title: "Vizyon",
-                  content: "Daha temiz bir nefes, daha yeşil bir gelecek ve özgür bir yaşam.",
-                  icon: Icons.auto_awesome_outlined,
-                ),
-                const SizedBox(height: 40),
-                const Divider(),
-                const SizedBox(height: 20),
-                Text(
-                  "© 2026 Zero Smoke. Tüm hakları saklıdır.",
-                  style: GoogleFonts.poppins(
-                    fontSize: 12,
-                    color: Colors.grey.shade500,
-                  ),
-                  textAlign: TextAlign.center,
-                ),
-              ],
+                  const SizedBox(height: 24),
+                ]),
+              ),
             ),
           ),
-        ),
+        ],
       ),
     );
   }
 
-  Widget _buildInfoSection({
+  Widget _buildGlassInfoCard({
     required String title,
     required String content,
     required IconData icon,
+    required Color glassCardBg,
+    required Color glassBorderColor,
+    required Color textColor,
+    required Color iconColor,
   }) {
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(24),
-        boxShadow: <BoxShadow>[
-          BoxShadow(
-            color: Colors.black.withAlpha(5),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(24),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 12.0, sigmaY: 12.0),
+        child: Container(
+          padding: const EdgeInsets.all(22),
+          decoration: BoxDecoration(
+            color: glassCardBg,
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(
+              color: glassBorderColor,
+              width: 0.8,
+            ),
           ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Row(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              Icon(icon, color: Colors.green.shade700, size: 20),
-              const SizedBox(width: 12),
+              Row(
+                children: <Widget>[
+                  Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: iconColor.withOpacity(0.15),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                        color: iconColor.withOpacity(0.3),
+                        width: 0.5,
+                      ),
+                    ),
+                    child: Icon(icon, color: iconColor, size: 20),
+                  ),
+                  const SizedBox(width: 14),
+                  Text(
+                    title,
+                    style: GoogleFonts.plusJakartaSans(
+                      fontWeight: FontWeight.w800,
+                      fontSize: 16,
+                      color: textColor,
+                      letterSpacing: 0.3,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 14),
               Text(
-                title,
-                style: GoogleFonts.poppins(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 15,
-                  color: Colors.green.shade900,
+                content,
+                style: GoogleFonts.plusJakartaSans(
+                  fontSize: 14,
+                  color: textColor.withOpacity(0.85),
+                  height: 1.6,
+                  fontWeight: FontWeight.w500,
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 12),
-          Text(
-            content,
-            style: GoogleFonts.poppins(
-              fontSize: 14,
-              color: Colors.black87,
-              height: 1.5,
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }

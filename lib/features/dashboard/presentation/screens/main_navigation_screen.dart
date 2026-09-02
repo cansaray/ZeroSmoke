@@ -18,6 +18,8 @@ import 'package:google_fonts/google_fonts.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../core/widgets/custom_error_boundary.dart';
 import '../../../achievements/domain/models/certificate_model.dart';
+import '../../../achievements/presentation/providers/certificate_provider.dart';
+import '../../../auth/providers/auth_provider.dart';
 import '../widgets/modern_bottom_bar.dart';
 import '../widgets/breathing_exercise_overlay.dart';
 import '../providers/stats_provider.dart';
@@ -568,102 +570,226 @@ class _CertificatesModal extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final stats = ref.watch(quitStatsProvider).value;
     final currentDays = stats?.days ?? 0;
-    final theme = Theme.of(context);
+
+    final int hour = DateTime.now().hour;
+    final bool isLightGlobal = hour >= 6 && hour < 18;
+
+    final Color glassModalBg = isLightGlobal
+        ? Colors.black.withOpacity(0.35)
+        : Colors.black.withOpacity(0.45);
+
+    final Color glassCardBg = isLightGlobal
+        ? Colors.black.withOpacity(0.20)
+        : Colors.white.withOpacity(0.08);
+
+    final Color glassBorderColor = Colors.white.withOpacity(0.15);
+    const Color textColor = Colors.white;
+    final Color subtextColor = Colors.white.withOpacity(0.70);
 
     return Container(
-      height: MediaQuery.of(context).size.height * 0.8,
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surface,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
+      height: MediaQuery.of(context).size.height * 0.82,
+      decoration: const BoxDecoration(
+        color: Colors.transparent,
       ),
-      child: Column(
-        children: [
-          const SizedBox(height: 12),
-          Container(
-            width: 40,
-            height: 4,
+      child: ClipRRect(
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(36)),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 16.0, sigmaY: 16.0),
+          child: Container(
             decoration: BoxDecoration(
-              color: theme.colorScheme.onSurface.withOpacity(0.1),
-              borderRadius: BorderRadius.circular(2),
+              color: glassModalBg,
+              borderRadius: const BorderRadius.vertical(top: Radius.circular(36)),
+              border: Border.all(
+                color: glassBorderColor,
+                width: 0.8,
+              ),
             ),
-          ),
-          const SizedBox(height: 24),
-          Text(
-            "SERTİFİKALARIM",
-            style: GoogleFonts.plusJakartaSans(
-              fontSize: 20,
-              fontWeight: FontWeight.w900,
-              letterSpacing: 1,
-            ),
-          ),
-          const SizedBox(height: 24),
-          Expanded(
-            child: ListView.builder(
-              padding: const EdgeInsets.symmetric(horizontal: 24),
-              itemCount: allCertificates.length,
-              itemBuilder: (context, index) {
-                final cert = allCertificates[index];
-                final bool isUnlocked = cert.isUnlocked(currentDays);
-                
-                return Container(
-                  margin: const EdgeInsets.only(bottom: 16),
-                  padding: const EdgeInsets.all(20),
+            child: Column(
+              children: [
+                const SizedBox(height: 12),
+                Container(
+                  width: 44,
+                  height: 4,
                   decoration: BoxDecoration(
-                    color: isUnlocked ? theme.colorScheme.primary.withValues(alpha: 0.05) : Colors.black12,
-                    borderRadius: BorderRadius.circular(24),
+                    color: Colors.white.withOpacity(0.30),
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+                const SizedBox(height: 20),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Icon(Icons.military_tech_rounded, color: Colors.amberAccent, size: 24),
+                    const SizedBox(width: 8),
+                    Text(
+                      "SERTİFİKALARIM",
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w900,
+                        color: textColor,
+                        letterSpacing: 1.2,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                Expanded(
+                  child: ListView.builder(
+                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                    physics: const BouncingScrollPhysics(),
+                    addAutomaticKeepAlives: false,
+                    itemCount: allCertificates.length,
+                    itemBuilder: (context, index) {
+                      final cert = allCertificates[index];
+                      final bool isUnlocked = cert.isUnlocked(currentDays);
+
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: 14),
+                        child: _buildGlassCertificateCard(
+                          context: context,
+                          ref: ref,
+                          cert: cert,
+                          isUnlocked: isUnlocked,
+                          stats: stats,
+                          glassCardBg: glassCardBg,
+                          glassBorderColor: glassBorderColor,
+                          textColor: textColor,
+                          subtextColor: subtextColor,
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildGlassCertificateCard({
+    required BuildContext context,
+    required WidgetRef ref,
+    required Certificate cert,
+    required bool isUnlocked,
+    required QuitStats? stats,
+    required Color glassCardBg,
+    required Color glassBorderColor,
+    required Color textColor,
+    required Color subtextColor,
+  }) {
+    final double contentOpacity = isUnlocked ? 1.0 : 0.4;
+    final Color badgeColor = isUnlocked ? Colors.amberAccent : Colors.white38;
+
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(24),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 12.0, sigmaY: 12.0),
+        child: Container(
+          padding: const EdgeInsets.all(20),
+          decoration: BoxDecoration(
+            color: isUnlocked ? glassCardBg : Colors.black.withOpacity(0.12),
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(
+              color: isUnlocked
+                  ? Colors.amberAccent.withOpacity(0.4)
+                  : glassBorderColor.withOpacity(0.5),
+              width: 0.8,
+            ),
+          ),
+          child: Opacity(
+            opacity: contentOpacity,
+            child: Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: isUnlocked
+                        ? Colors.amberAccent.withOpacity(0.15)
+                        : Colors.white.withOpacity(0.05),
                     border: Border.all(
-                      color: isUnlocked ? theme.colorScheme.primary.withValues(alpha: 0.3) : Colors.white10,
+                      color: isUnlocked
+                          ? Colors.amberAccent.withOpacity(0.4)
+                          : Colors.white10,
+                      width: 0.8,
                     ),
                   ),
-                  child: Row(
+                  child: Icon(
+                    cert.icon,
+                    size: 28,
+                    color: badgeColor,
+                  ),
+                ),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Icon(
-                        cert.icon,
-                        size: 32,
-                        color: isUnlocked ? theme.colorScheme.primary : Colors.white24,
-                      ),
-                      const SizedBox(width: 16),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              cert.title,
-                              style: GoogleFonts.plusJakartaSans(
-                                fontWeight: FontWeight.bold,
-                                color: isUnlocked ? theme.colorScheme.onSurface : Colors.white24,
-                              ),
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              cert.description,
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: isUnlocked ? theme.colorScheme.onSurface.withOpacity(0.6) : Colors.white10,
-                              ),
-                            ),
-                          ],
+                      Text(
+                        cert.title,
+                        style: GoogleFonts.plusJakartaSans(
+                          fontWeight: FontWeight.w800,
+                          fontSize: 14,
+                          color: textColor,
+                          letterSpacing: 0.5,
                         ),
                       ),
-                      if (isUnlocked)
-                        IconButton(
-                          icon: const Icon(Icons.download_rounded),
-                          onPressed: () {
-                            HapticFeedback.mediumImpact();
-                          },
-                        )
-                      else
-                        Text(
-                          "${cert.requiredDays} GÜN",
-                          style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Colors.orangeAccent.withOpacity(0.5)),
+                      const SizedBox(height: 4),
+                      Text(
+                        cert.description,
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 12,
+                          color: subtextColor,
+                          height: 1.4,
+                          fontWeight: FontWeight.w500,
                         ),
+                      ),
                     ],
                   ),
-                );
-              },
+                ),
+                const SizedBox(width: 12),
+                if (isUnlocked)
+                  IconButton(
+                    icon: const Icon(Icons.download_rounded, color: Colors.amberAccent),
+                    onPressed: () {
+                      HapticFeedback.mediumImpact();
+                      if (stats != null) {
+                        final user = ref.read(currentUserProvider);
+                        ref.read(certificateNotifierProvider.notifier).generate(
+                              userName: user?.displayName ?? "Özgür Ruh",
+                              startDate: stats.startDate,
+                              daysReached: cert.requiredDays,
+                            );
+                      }
+                    },
+                  )
+                else
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withOpacity(0.08),
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(
+                        color: Colors.white.withOpacity(0.12),
+                        width: 0.5,
+                      ),
+                    ),
+                    child: Text(
+                      "${cert.requiredDays} GÜN",
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 10,
+                        fontWeight: FontWeight.w800,
+                        color: Colors.amberAccent.withOpacity(0.70),
+                        letterSpacing: 0.5,
+                      ),
+                    ),
+                  ),
+              ],
             ),
           ),
-        ],
+        ),
       ),
     );
   }

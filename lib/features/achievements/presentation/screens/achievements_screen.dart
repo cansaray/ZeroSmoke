@@ -199,7 +199,7 @@ class _AchievementsScreenState extends ConsumerState<AchievementsScreen> with Ti
               ),
               const SizedBox(height: 12),
               Text(
-                "100 günlük disiplinli yolculuğun sonunda bu onuru hak ettin.",
+                "100 günlük disiplinli yolculuk sonunda dumanı dağıtıp canlı renkleri kucakladın.",
                 textAlign: TextAlign.center,
                 style: TextStyle(color: Colors.white.withValues(alpha: 0.6), fontSize: 14, height: 1.5),
               ),
