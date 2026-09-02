@@ -7,6 +7,7 @@ import '../widgets/financial_counter.dart';
 import '../widgets/deficit_engine_card.dart';
 import '../providers/stats_provider.dart';
 import '../providers/crisis_log_provider.dart';
+import '../providers/willpower_score_provider.dart';
 import '../../domain/models/urge_log.dart';
 import '../../../../core/widgets/custom_app_bar.dart';
 import 'package:intl/intl.dart';
@@ -30,7 +31,7 @@ class _StatsDetailScreenState extends ConsumerState<StatsDetailScreen> with Tick
       vsync: this,
       duration: const Duration(milliseconds: 1000),
     )..forward();
-    
+
     _scrollController = ScrollController()..addListener(() {
       if (mounted) {
         setState(() {
@@ -51,8 +52,10 @@ class _StatsDetailScreenState extends ConsumerState<StatsDetailScreen> with Tick
   Widget build(BuildContext context) {
     final AsyncValue<QuitStats> metricsAsync = ref.watch(quitStatsProvider);
     final AsyncValue<List<UrgeLog>> logsAsync = ref.watch(crisisLogNotifierProvider);
+    final WillpowerScoreData willpowerData = ref.watch(willpowerScoreProvider);
     final ThemeData theme = Theme.of(context);
     final ColorScheme colorScheme = theme.colorScheme;
+    const Color activeColor = Color(0xFF00E5FF);
 
     return Scaffold(
       backgroundColor: Colors.transparent,
@@ -66,87 +69,334 @@ class _StatsDetailScreenState extends ConsumerState<StatsDetailScreen> with Tick
         ),
       ),
       body: metricsAsync.when(
-            data: (QuitStats metrics) => NotificationListener<ScrollNotification>(
-              onNotification: (notification) {
-                if (notification is ScrollEndNotification && notification.metrics.atEdge) {
-                  HapticFeedback.lightImpact();
-                }
-                return true;
-              },
-              child: SingleChildScrollView(
-                controller: _scrollController,
-                physics: const BouncingScrollPhysics(),
-                padding: const EdgeInsets.fromLTRB(20, 10, 20, 120),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    _buildAnimatedItem(0, 
-                      Opacity(
-                        opacity: (1 - (_scrollOffset / 300)).clamp(0.0, 1.0),
-                        child: Transform.scale(
-                          scale: (1 - (_scrollOffset / 1000)).clamp(0.9, 1.0),
-                          child: Row(
-                            children: <Widget>[
-                              Expanded(
-                                child: DeficitEngineCard(amount: metrics.historicalLoss),
-                              ),
-                              const SizedBox(width: 16),
-                              Expanded(
-                                child: FinancialCounter(amount: metrics.savedMoney),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 32),
-                    _buildAnimatedItem(3, 
-                      Row(
+        data: (QuitStats metrics) => NotificationListener<ScrollNotification>(
+          onNotification: (notification) {
+            if (notification is ScrollEndNotification && notification.metrics.atEdge) {
+              HapticFeedback.lightImpact();
+            }
+            return true;
+          },
+          child: SingleChildScrollView(
+            controller: _scrollController,
+            physics: const BouncingScrollPhysics(),
+            padding: const EdgeInsets.fromLTRB(20, 10, 20, 120),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                // Financial & Loss Summary Counters
+                _buildAnimatedItem(
+                  0,
+                  Opacity(
+                    opacity: (1 - (_scrollOffset / 300)).clamp(0.0, 1.0),
+                    child: Transform.scale(
+                      scale: (1 - (_scrollOffset / 1000)).clamp(0.9, 1.0),
+                      child: Row(
                         children: <Widget>[
-                          Container(
-                            width: 4,
-                            height: 16,
-                            decoration: BoxDecoration(
-                              color: colorScheme.primary,
-                              borderRadius: BorderRadius.circular(2),
-                            ),
+                          Expanded(
+                            child: DeficitEngineCard(amount: metrics.historicalLoss),
                           ),
-                          const SizedBox(width: 12),
-                          Text(
-                            "GEÇMİŞ KRİZLER",
-                            style: GoogleFonts.plusJakartaSans(
-                              fontSize: 12,
-                              color: Colors.white.withValues(alpha: 0.4),
-                              fontWeight: FontWeight.w900,
-                              letterSpacing: 2.0,
-                            ),
+                          const SizedBox(width: 16),
+                          Expanded(
+                            child: FinancialCounter(amount: metrics.savedMoney),
                           ),
                         ],
                       ),
                     ),
-                    const SizedBox(height: 16),
-                    logsAsync.when(
-                      data: (logs) => logs.isEmpty 
-                        ? _buildAnimatedItem(4, _buildEmptyLogPlaceholder(theme))
-                        : ListView.builder(
-                            shrinkWrap: true,
-                            physics: const NeverScrollableScrollPhysics(),
-                            itemCount: logs.length,
-                            itemBuilder: (context, index) => _buildAnimatedItem(
-                              index + 4, 
-                              _buildLogCard(logs[index], theme),
-                            ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+
+                // 1. Willpower Performance Card
+                _buildAnimatedItem(
+                  1,
+                  _buildWillpowerScoreCard(willpowerData),
+                ),
+                const SizedBox(height: 14),
+
+                // 2. Chronic Exposure & Pack-Years Card
+                _buildAnimatedItem(
+                  2,
+                  _buildPackYearsCard(willpowerData, activeColor),
+                ),
+
+                const SizedBox(height: 32),
+
+                // 3. Past Crises Header
+                _buildAnimatedItem(
+                  3,
+                  Row(
+                    children: <Widget>[
+                      Container(
+                        width: 4,
+                        height: 16,
+                        decoration: BoxDecoration(
+                          color: colorScheme.primary,
+                          borderRadius: BorderRadius.circular(2),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Text(
+                        "GEÇMİŞ KRİZLER",
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 12,
+                          color: Colors.white.withOpacity(0.4),
+                          fontWeight: FontWeight.w900,
+                          letterSpacing: 2.0,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 16),
+
+                // Crisis Log List
+                logsAsync.when(
+                  data: (logs) => logs.isEmpty
+                      ? _buildAnimatedItem(4, _buildEmptyLogPlaceholder(theme))
+                      : ListView.builder(
+                          shrinkWrap: true,
+                          physics: const NeverScrollableScrollPhysics(),
+                          itemCount: logs.length,
+                          itemBuilder: (context, index) => _buildAnimatedItem(
+                            index + 4,
+                            _buildLogCard(logs[index], theme),
                           ),
-                      loading: () => const Center(child: CircularProgressIndicator()),
-                      error: (e, s) => const SizedBox.shrink(),
+                        ),
+                  loading: () => const Center(child: CircularProgressIndicator()),
+                  error: (e, s) => const SizedBox.shrink(),
+                ),
+              ],
+            ),
+          ),
+        ),
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (Object e, StackTrace s) =>
+            Center(child: Text("Hata: $e", style: const TextStyle(color: Colors.white))),
+      ),
+    );
+  }
+
+  Widget _buildWillpowerScoreCard(WillpowerScoreData data) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(28),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 12.0, sigmaY: 12.0),
+        child: Container(
+          padding: const EdgeInsets.all(22),
+          decoration: BoxDecoration(
+            color: Colors.white.withOpacity(0.08),
+            borderRadius: BorderRadius.circular(28),
+            border: Border.all(color: Colors.white.withOpacity(0.15), width: 0.8),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: Colors.amberAccent.withOpacity(0.15),
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    child: const Icon(Icons.workspace_premium_rounded,
+                        color: Colors.amberAccent, size: 26),
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          "İRADENİN PERFORMANSI",
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 10,
+                            fontWeight: FontWeight.w900,
+                            letterSpacing: 1.5,
+                            color: Colors.amberAccent,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          "${data.willpowerScore} PUAN",
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 22,
+                            fontWeight: FontWeight.w900,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                    decoration: BoxDecoration(
+                      color: Colors.amberAccent.withOpacity(0.15),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                          color: Colors.amberAccent.withOpacity(0.4), width: 0.8),
+                    ),
+                    child: Text(
+                      data.resilienceTier.toUpperCase(),
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 10,
+                        fontWeight: FontWeight.w900,
+                        color: Colors.amberAccent,
+                        letterSpacing: 0.8,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 18),
+              Container(
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: Colors.black.withOpacity(0.2),
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(color: Colors.white.withOpacity(0.08), width: 0.5),
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceAround,
+                  children: [
+                    Column(
+                      children: [
+                        Text(
+                          "DİRENİLEN KRİZ",
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 9,
+                            fontWeight: FontWeight.w800,
+                            color: Colors.white54,
+                            letterSpacing: 0.8,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          "${data.totalCrisesResisted} Kez",
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w800,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ],
+                    ),
+                    Container(width: 1, height: 28, color: Colors.white12),
+                    Column(
+                      children: [
+                        Text(
+                          "ORTALAMA İSTEK",
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 9,
+                            fontWeight: FontWeight.w800,
+                            color: Colors.white54,
+                            letterSpacing: 0.8,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          "${data.averageResistedIntensity.toStringAsFixed(1)} / 10",
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w800,
+                            color: const Color(0xFF00E5FF),
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),
               ),
-            ),
-            loading: () => const Center(child: CircularProgressIndicator()),
-            error: (Object e, StackTrace s) => Center(child: Text("Hata: $e", style: const TextStyle(color: Colors.white))),
+            ],
           ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildPackYearsCard(WillpowerScoreData data, Color activeColor) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(28),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 12.0, sigmaY: 12.0),
+        child: Container(
+          padding: const EdgeInsets.all(22),
+          decoration: BoxDecoration(
+            color: Colors.white.withOpacity(0.08),
+            borderRadius: BorderRadius.circular(28),
+            border: Border.all(color: Colors.white.withOpacity(0.15), width: 0.8),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: activeColor.withOpacity(0.15),
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    child: Icon(Icons.speed_rounded, color: activeColor, size: 26),
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          "KRONİK NİKOTİN YÜKÜ",
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 10,
+                            fontWeight: FontWeight.w900,
+                            letterSpacing: 1.5,
+                            color: activeColor,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          "${data.packYears.toStringAsFixed(1)} PAKET-YIL",
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 20,
+                            fontWeight: FontWeight.w900,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                    decoration: BoxDecoration(
+                      color: activeColor.withOpacity(0.12),
+                      borderRadius: BorderRadius.circular(12),
+                      border:
+                          Border.all(color: activeColor.withOpacity(0.3), width: 0.8),
+                    ),
+                    child: Text(
+                      data.exposureCategory.toUpperCase(),
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 10,
+                        fontWeight: FontWeight.w900,
+                        color: activeColor,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 14),
+              Text(
+                "Kişiselleştirilmiş İyileşme Zaman Çizelgesi Ölçeği: %${((data.recoveryFactor - 1.0) * 100).toStringAsFixed(0)} ek adaptasyon süresi hesaplandı.",
+                style: GoogleFonts.plusJakartaSans(
+                  fontSize: 11,
+                  color: Colors.white60,
+                  height: 1.3,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 
@@ -158,7 +408,8 @@ class _StatsDetailScreenState extends ConsumerState<StatsDetailScreen> with Tick
         final double end = start + 0.5;
         final CurvedAnimation curve = CurvedAnimation(
           parent: _appearanceController,
-          curve: Interval(start.clamp(0.0, 1.0), end.clamp(0.0, 1.0), curve: Curves.easeOutQuart),
+          curve: Interval(start.clamp(0.0, 1.0), end.clamp(0.0, 1.0),
+              curve: Curves.easeOutQuart),
         );
 
         return Opacity(
@@ -174,7 +425,7 @@ class _StatsDetailScreenState extends ConsumerState<StatsDetailScreen> with Tick
 
   Widget _buildLogCard(UrgeLog log, ThemeData theme) {
     final dateStr = DateFormat('dd MMM, HH:mm').format(log.timestamp);
-    
+
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       child: ClipRRect(
@@ -204,14 +455,18 @@ class _StatsDetailScreenState extends ConsumerState<StatsDetailScreen> with Tick
                       ),
                     ),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                      padding:
+                          const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                       decoration: BoxDecoration(
                         color: Colors.redAccent.withOpacity(0.15),
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Text(
                         "ŞİDDET: ${log.intensity}",
-                        style: const TextStyle(color: Colors.redAccent, fontSize: 10, fontWeight: FontWeight.bold),
+                        style: const TextStyle(
+                            color: Colors.redAccent,
+                            fontSize: 10,
+                            fontWeight: FontWeight.bold),
                       ),
                     ),
                   ],
@@ -222,13 +477,17 @@ class _StatsDetailScreenState extends ConsumerState<StatsDetailScreen> with Tick
                     padding: const EdgeInsets.only(bottom: 8),
                     child: Text(
                       "#${log.trigger}",
-                      style: const TextStyle(color: Colors.amberAccent, fontSize: 12, fontWeight: FontWeight.w600),
+                      style: const TextStyle(
+                          color: Colors.amberAccent,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600),
                     ),
                   ),
                 if (log.notes != null && log.notes!.isNotEmpty)
                   Text(
                     log.notes!,
-                    style: const TextStyle(color: Colors.white, fontSize: 14, height: 1.4),
+                    style: const TextStyle(
+                        color: Colors.white, fontSize: 14, height: 1.4),
                   ),
                 const SizedBox(height: 16),
                 Row(
@@ -245,10 +504,12 @@ class _StatsDetailScreenState extends ConsumerState<StatsDetailScreen> with Tick
                   Row(
                     children: [
                       if (log.hrv != null)
-                        _buildBioTag(Icons.monitor_heart_outlined, "${log.hrv!.toStringAsFixed(0)} ms HRV", Colors.cyanAccent),
+                        _buildBioTag(Icons.monitor_heart_outlined,
+                            "${log.hrv!.toStringAsFixed(0)} ms HRV", Colors.cyanAccent),
                       if (log.heartRate != null) ...[
                         const SizedBox(width: 8),
-                        _buildBioTag(Icons.favorite_outline_rounded, "${log.heartRate} BPM", Colors.pinkAccent),
+                        _buildBioTag(Icons.favorite_outline_rounded,
+                            "${log.heartRate} BPM", Colors.pinkAccent),
                       ],
                     ],
                   ),
@@ -265,16 +526,20 @@ class _StatsDetailScreenState extends ConsumerState<StatsDetailScreen> with Tick
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.05),
+        color: color.withOpacity(0.05),
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: color.withValues(alpha: 0.1)),
+        border: Border.all(color: color.withOpacity(0.1)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 12, color: color.withValues(alpha: 0.7)),
+          Icon(icon, size: 12, color: color.withOpacity(0.7)),
           const SizedBox(width: 4),
-          Text(label, style: TextStyle(color: color.withValues(alpha: 0.7), fontSize: 10, fontWeight: FontWeight.bold)),
+          Text(label,
+              style: TextStyle(
+                  color: color.withOpacity(0.7),
+                  fontSize: 10,
+                  fontWeight: FontWeight.bold)),
         ],
       ),
     );
@@ -284,7 +549,7 @@ class _StatsDetailScreenState extends ConsumerState<StatsDetailScreen> with Tick
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.03),
+        color: Colors.white.withOpacity(0.03),
         borderRadius: BorderRadius.circular(8),
       ),
       child: Row(
@@ -313,7 +578,8 @@ class _StatsDetailScreenState extends ConsumerState<StatsDetailScreen> with Tick
           ),
           child: Column(
             children: <Widget>[
-              Icon(Icons.history_toggle_off_rounded, color: Colors.white.withOpacity(0.6), size: 56),
+              Icon(Icons.history_toggle_off_rounded,
+                  color: Colors.white.withOpacity(0.6), size: 56),
               const SizedBox(height: 20),
               Text(
                 "Henüz kriz logu bulunmuyor.",

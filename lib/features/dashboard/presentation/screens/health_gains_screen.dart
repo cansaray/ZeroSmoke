@@ -1,13 +1,14 @@
 import 'dart:math' as math;
 import 'dart:ui';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:confetti/confetti.dart';
 
 import '../providers/stats_provider.dart';
-
+import '../providers/willpower_score_provider.dart';
 import '../../models/health_milestone.dart';
-import 'package:flutter/services.dart';
-import 'package:confetti/confetti.dart';
 import '../widgets/health_milestone_card.dart';
 import '../widgets/health_gains_header.dart';
 import '../../../../core/widgets/shimmer_widget.dart';
@@ -66,6 +67,7 @@ class _HealthGainsScreenState extends ConsumerState<HealthGainsScreen> with Tick
   @override
   Widget build(BuildContext context) {
     final AsyncValue<QuitStats> metricsAsync = ref.watch(quitStatsProvider);
+    final WillpowerScoreData willpowerData = ref.watch(willpowerScoreProvider);
     final ThemeData theme = Theme.of(context);
     final ColorScheme colorScheme = theme.colorScheme;
 
@@ -87,8 +89,10 @@ class _HealthGainsScreenState extends ConsumerState<HealthGainsScreen> with Tick
           ),
           metricsAsync.when(
             data: (QuitStats metrics) {
-              final List<double> progressValues = milestones.map((m) => m.getProgress(metrics.duration)).toList();
-              
+              final List<double> progressValues = milestones
+                  .map((m) => m.getProgress(metrics.duration, packYears: willpowerData.packYears))
+                  .toList();
+
               int focusIndex = -1;
               double maxProgress = -1;
               for (int i = 0; i < progressValues.length; i++) {
@@ -100,15 +104,12 @@ class _HealthGainsScreenState extends ConsumerState<HealthGainsScreen> with Tick
                 }
               }
 
-              // Kartları ilerlemeye göre sırala: Önce tamamlananlar (arkada kalacaklar), sonra aktif olanlar
               final List<int> sortedIndices = List.generate(milestones.length, (i) => i);
               sortedIndices.sort((a, b) {
                 final pA = progressValues[a];
                 final pB = progressValues[b];
-                // 100% olanlar en başa (üstte/arkada kalacak şekilde)
                 if (pA == 1.0 && pB < 1.0) return -1;
                 if (pA < 1.0 && pB == 1.0) return 1;
-                // Kalanları kronolojik sırada tut
                 return a.compareTo(b);
               });
 
@@ -120,13 +121,11 @@ class _HealthGainsScreenState extends ConsumerState<HealthGainsScreen> with Tick
               }
               final double avgProgress = totalProgress / milestones.length;
 
-              // Odaklanılacak kartın (en yakın tamamlanacak olan) yeni listedeki indeksi
               final int currentFocusIndexInSorted = sortedIndices.indexOf(focusIndex);
 
-              // Konfeti Tetikleyici
-              if (avgProgress >= 0.25 && avgProgress < 0.26 || 
-                  avgProgress >= 0.50 && avgProgress < 0.51 || 
-                  avgProgress >= 0.75 && avgProgress < 0.76 || 
+              if ((avgProgress >= 0.25 && avgProgress < 0.26) ||
+                  (avgProgress >= 0.50 && avgProgress < 0.51) ||
+                  (avgProgress >= 0.75 && avgProgress < 0.76) ||
                   avgProgress >= 1.0) {
                 _confettiController.play();
               }
@@ -136,9 +135,8 @@ class _HealthGainsScreenState extends ConsumerState<HealthGainsScreen> with Tick
                   if (!mounted) return;
                   if (_scrollController.hasClients && currentFocusIndexInSorted != -1) {
                     _hasScrolledToProgress = true;
-                    // Kart yüksekliği (88 + 16 margin) yaklaşık 104px. 
-                    // Tamamlanan kartları tam olarak header'ın (251px) arkasına itecek offset.
-                    final double jumpOffset = (currentFocusIndexInSorted * 104.0).clamp(0.0, _scrollController.position.maxScrollExtent);
+                    final double jumpOffset = (currentFocusIndexInSorted * 104.0)
+                        .clamp(0.0, _scrollController.position.maxScrollExtent);
                     _scrollController.jumpTo(jumpOffset);
                   }
                 });
@@ -166,6 +164,12 @@ class _HealthGainsScreenState extends ConsumerState<HealthGainsScreen> with Tick
                           completedCount: completedCount,
                           avgProgress: avgProgress,
                           onStatsTap: () => _showHealthReport(completedCount, avgProgress, theme),
+                        ),
+                      ),
+                      SliverToBoxAdapter(
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+                          child: _buildPersonalizedExposureCard(willpowerData),
                         ),
                       ),
                       SliverPadding(
@@ -208,7 +212,8 @@ class _HealthGainsScreenState extends ConsumerState<HealthGainsScreen> with Tick
                 child: ShimmerWidget.rounded(height: 160, borderRadius: 28),
               ),
             ),
-            error: (Object e, StackTrace s) => Center(child: Text("Hata: $e", style: TextStyle(color: colorScheme.error))),
+            error: (Object e, StackTrace s) =>
+                Center(child: Text("Hata: $e", style: TextStyle(color: colorScheme.error))),
           ),
           IgnorePointer(
             child: Align(
@@ -220,6 +225,111 @@ class _HealthGainsScreenState extends ConsumerState<HealthGainsScreen> with Tick
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildPersonalizedExposureCard(WillpowerScoreData data) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(24),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 12.0, sigmaY: 12.0),
+        child: Container(
+          padding: const EdgeInsets.all(20),
+          decoration: BoxDecoration(
+            color: Colors.white.withOpacity(0.08),
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(color: Colors.white.withOpacity(0.15), width: 0.8),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF00E5FF).withOpacity(0.15),
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: const Icon(Icons.analytics_rounded, color: Color(0xFF00E5FF), size: 22),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          "KİŞİSELLEŞTİRİLMİŞ İYİLEŞME MOTORU",
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 9,
+                            fontWeight: FontWeight.w900,
+                            letterSpacing: 1.2,
+                            color: const Color(0xFF00E5FF),
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          "${data.packYears.toStringAsFixed(1)} Paket-Yıl Maruziyet",
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w800,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withOpacity(0.1),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: Colors.white24, width: 0.5),
+                    ),
+                    child: Text(
+                      data.exposureCategory,
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w800,
+                        color: Colors.amberAccent,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              if (data.personalGoalNote.isNotEmpty) ...[
+                const SizedBox(height: 14),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                  decoration: BoxDecoration(
+                    color: Colors.black.withOpacity(0.2),
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: Colors.white10, width: 0.5),
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.flag_rounded, color: Colors.amberAccent, size: 16),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          "\"${data.personalGoalNote}\"",
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 12,
+                            fontStyle: FontStyle.italic,
+                            color: Colors.white70,
+                          ),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
       ),
     );
   }

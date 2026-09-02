@@ -14,6 +14,8 @@ class DashboardState {
   final int cigarettesPerPack;
   final double packPrice;
   final int minutesPerCigarette;
+  final int yearsSmoked;
+  final String personalGoal;
   final List<DreamChestGoal> savingsGoals;
   
   DashboardState({
@@ -22,6 +24,8 @@ class DashboardState {
     this.cigarettesPerPack = 20,
     this.packPrice = 130.0,
     this.minutesPerCigarette = 5,
+    this.yearsSmoked = 5,
+    this.personalGoal = '',
     this.savingsGoals = const <DreamChestGoal>[],
   });
 
@@ -31,6 +35,8 @@ class DashboardState {
     int? cigarettesPerPack,
     double? packPrice,
     int? minutesPerCigarette,
+    int? yearsSmoked,
+    String? personalGoal,
     List<DreamChestGoal>? savingsGoals,
   }) {
     return DashboardState(
@@ -39,6 +45,8 @@ class DashboardState {
       cigarettesPerPack: cigarettesPerPack ?? this.cigarettesPerPack,
       packPrice: packPrice ?? this.packPrice,
       minutesPerCigarette: minutesPerCigarette ?? this.minutesPerCigarette,
+      yearsSmoked: yearsSmoked ?? this.yearsSmoked,
+      personalGoal: personalGoal ?? this.personalGoal,
       savingsGoals: savingsGoals ?? this.savingsGoals,
     );
   }
@@ -57,7 +65,6 @@ class DashboardNotifier extends _$DashboardNotifier {
     final Isar db = await isar.db;
     final List<DreamChestGoal> goals = await db.dreamChestGoals.where().findAll();
     
-    // Ayrıca UserStats'ten verileri çekebiliriz
     final UserStats? stats = await isar.getUserStats();
     if (stats != null) {
       state = state.copyWith(
@@ -65,6 +72,8 @@ class DashboardNotifier extends _$DashboardNotifier {
         dailyCigaretteCount: stats.dailyConsumption,
         cigarettesPerPack: stats.cigarettesInPacket,
         packPrice: stats.packetCost,
+        yearsSmoked: stats.yearsSmoked,
+        personalGoal: stats.dreamChestName ?? '',
         savingsGoals: goals,
       );
     } else {
@@ -84,6 +93,8 @@ class DashboardNotifier extends _$DashboardNotifier {
     stats.dailyConsumption = s.dailyCigaretteCount;
     stats.cigarettesInPacket = s.cigarettesPerPack;
     stats.packetCost = s.packPrice;
+    stats.yearsSmoked = s.yearsSmoked;
+    stats.dreamChestName = s.personalGoal;
     await isar.saveUserStats(stats);
   }
 

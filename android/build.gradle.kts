@@ -16,7 +16,7 @@ subprojects {
                 useVersion("2.9.1")
             }
             if (requested.group == "androidx.core" && (requested.name == "core" || requested.name == "core-ktx")) {
-                useVersion("1.13.1")
+                useVersion("1.15.0")
             }
         }
     }

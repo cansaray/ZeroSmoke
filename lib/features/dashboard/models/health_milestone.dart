@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/services/health_calculation_service.dart';
 
 class HealthMilestone {
   final Duration duration;
@@ -15,11 +16,19 @@ class HealthMilestone {
     required this.icon,
   });
 
-  double getProgress(Duration quitDuration) {
-    return (quitDuration.inSeconds / duration.inSeconds).clamp(0.0, 1.0);
+  double getProgress(Duration quitDuration, {double packYears = 0.0}) {
+    if (packYears <= 0.0) {
+      return (quitDuration.inSeconds / duration.inSeconds).clamp(0.0, 1.0);
+    }
+    return HealthCalculationService.getAdjustedProgress(
+      quitDuration: quitDuration,
+      baseMilestoneDuration: duration,
+      packYears: packYears,
+    );
   }
 
-  bool isAchieved(Duration quitDuration) => getProgress(quitDuration) == 1.0;
+  bool isAchieved(Duration quitDuration, {double packYears = 0.0}) =>
+      getProgress(quitDuration, packYears: packYears) == 1.0;
 }
 
 final List<HealthMilestone> milestones = <HealthMilestone>[
