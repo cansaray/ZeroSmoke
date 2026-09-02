@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zero_smoke/features/onboarding/presentation/screens/onboarding_screen.dart';
+import 'package:zero_smoke/features/auth/providers/auth_provider.dart';
 import 'package:zero_smoke/l10n/app_localizations.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:zero_smoke/features/dashboard/presentation/providers/dashboard_provider.dart';
@@ -28,6 +29,7 @@ void main() {
         overrides: <Override>[
           // Notifier'ı override ederek test ortamında güvenli çalışmasını sağlıyoruz
           dashboardNotifierProvider.overrideWith(() => MockDashboardNotifier()),
+          currentUserProvider.overrideWithValue(null),
         ],
         child: const MaterialApp(
           localizationsDelegates: <LocalizationsDelegate<dynamic>>[

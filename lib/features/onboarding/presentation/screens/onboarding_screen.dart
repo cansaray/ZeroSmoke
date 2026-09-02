@@ -8,7 +8,9 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import '../../../../core/database/isar_service.dart';
 import '../../../../core/database/firestore_service.dart';
+import '../../../../core/widgets/dynamic_background_wrapper.dart';
 import '../../../dashboard/domain/models/user_stats.dart';
+import '../../../dashboard/presentation/providers/theme_provider.dart';
 import '../../../dashboard/presentation/screens/main_navigation_screen.dart';
 import 'package:zero_smoke/features/auth/providers/auth_provider.dart';
 import 'package:zero_smoke/l10n/app_localizations.dart';
@@ -26,13 +28,14 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
   
   late final AnimationController _appearanceController;
   
+  final TextEditingController _nameController = TextEditingController();
   final TextEditingController _countController = TextEditingController();
   final TextEditingController _packSizeController = TextEditingController();
   final TextEditingController _priceController = TextEditingController();
   final TextEditingController _yearsController = TextEditingController();
 
   int _currentStep = 0;
-  final int _totalSteps = 6;
+  final int _totalSteps = 7;
   bool _isLoading = false;
 
   @override
@@ -42,11 +45,24 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
       vsync: this,
       duration: const Duration(milliseconds: 1200),
     )..forward();
+
+    // Prefill name if user already has display name
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      try {
+        final User? user = ref.read(currentUserProvider);
+        if (user?.displayName != null && user!.displayName!.isNotEmpty) {
+          _nameController.text = user.displayName!;
+        }
+      } catch (_) {
+        // Safe fallback for test environments without Firebase
+      }
+    });
   }
 
   @override
   void dispose() {
     _appearanceController.dispose();
+    _nameController.dispose();
     _countController.dispose();
     _packSizeController.dispose();
     _priceController.dispose();
@@ -61,10 +77,22 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
       );
       return;
     }
+
+    if (_currentStep == 1 && _nameController.text.trim().isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("Lütfen adınızı ve soyadınızı girin"), backgroundColor: Colors.orange),
+      );
+      return;
+    }
     
-    if (_currentStep > 0 && _currentStep < 5) {
-      final List<TextEditingController> controllers = <TextEditingController>[_countController, _packSizeController, _yearsController, _priceController];
-      if (controllers[_currentStep - 1].text.isEmpty) {
+    if (_currentStep > 1 && _currentStep < 6) {
+      final List<TextEditingController> controllers = <TextEditingController>[
+        _countController,
+        _packSizeController,
+        _yearsController,
+        _priceController,
+      ];
+      if (controllers[_currentStep - 2].text.trim().isEmpty) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text("Lütfen geçerli bir değer girin"), backgroundColor: Colors.orange),
         );
@@ -96,6 +124,15 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
     
     try {
       final User? user = ref.read(currentUserProvider);
+      final String fullName = _nameController.text.trim();
+
+      if (fullName.isNotEmpty && user != null) {
+        try {
+          await user.updateDisplayName(fullName);
+        } catch (e) {
+          debugPrint("Failed to update display name: $e");
+        }
+      }
       
       final UserStats stats = UserStats()
         ..uid = user?.uid
@@ -138,151 +175,274 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
     }
   }
 
+  Widget _buildPickerTheme(
+    BuildContext context,
+    Widget? child,
+    bool isLightGlobal,
+    Color accentColor,
+    ThemeData theme,
+  ) {
+    final bool isDark = !isLightGlobal;
+    final Color dialogBg = isDark ? const Color(0xFF16202C) : const Color(0xFFF4F6F8);
+    final Color surfaceBg = isDark ? const Color(0xFF1E2C3A) : Colors.white;
+    final Color onSurfaceText = isDark ? Colors.white : const Color(0xFF1A1A1A);
+
+    return Theme(
+      data: theme.copyWith(
+        colorScheme: isDark
+            ? ColorScheme.dark(
+                primary: accentColor,
+                onPrimary: const Color(0xFF0D1B2A),
+                surface: surfaceBg,
+                onSurface: onSurfaceText,
+                secondary: accentColor,
+              )
+            : ColorScheme.light(
+                primary: accentColor == Colors.amberAccent ? Colors.orange.shade800 : const Color(0xFF00838F),
+                surface: surfaceBg,
+                onSurface: onSurfaceText,
+                secondary: accentColor,
+              ),
+        dialogTheme: DialogThemeData(
+          backgroundColor: dialogBg,
+          elevation: 24,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(28),
+            side: BorderSide(
+              color: isDark ? Colors.white.withOpacity(0.12) : Colors.black.withOpacity(0.1),
+              width: 0.8,
+            ),
+          ),
+        ),
+        textButtonTheme: TextButtonThemeData(
+          style: TextButton.styleFrom(
+            foregroundColor: isDark ? accentColor : (accentColor == Colors.amberAccent ? Colors.orange.shade800 : const Color(0xFF00838F)),
+            textStyle: GoogleFonts.plusJakartaSans(
+              fontWeight: FontWeight.bold,
+              fontSize: 15,
+            ),
+          ),
+        ),
+      ),
+      child: child!,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context)!;
     final ThemeData theme = Theme.of(context);
+    final isMaster = ref.watch(isMasterThemeEnabledProvider);
 
-    return Scaffold(
-      extendBodyBehindAppBar: true,
-      body: Stack(
-        children: <Widget>[
-          Positioned.fill(
-            child: Image.network(
-              'https://images.unsplash.com/photo-1490730141103-6cac27aaab94?q=80&w=1920&auto=format&fit=crop',
-              fit: BoxFit.cover,
-              errorBuilder: (BuildContext context, Object error, StackTrace? stackTrace) => Container(color: const Color(0xFF0D1B2A)),
-            ),
-          ),
-          Positioned.fill(
-            child: Container(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: <Color>[
-                    Colors.black.withValues(alpha: 0.4),
-                    Colors.black.withValues(alpha: 0.7),
-                  ],
-                ),
-              ),
-            ),
-          ),
-          
-          SafeArea(
-            child: Column(
-              children: <Widget>[
-                Expanded(
-                  child: Center(
-                    child: SingleChildScrollView(
-                      physics: const BouncingScrollPhysics(),
-                      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
-                      child: Form(
-                        key: _formKey,
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: <Widget>[
-                            AnimatedSwitcher(
-                              duration: const Duration(milliseconds: 600),
-                              child: KeyedSubtree(
-                                key: ValueKey<int>(_currentStep),
-                                child: _buildHeader(l10n, theme),
+    final int hour = DateTime.now().hour;
+    final bool isLightGlobal = hour >= 6 && hour < 18;
+
+    final Color textColor = isLightGlobal ? const Color(0xFF1A1A1A) : Colors.white;
+    final Color subtitleColor = isLightGlobal ? Colors.black87 : Colors.white70;
+    final Color hintColor = isLightGlobal ? Colors.black45 : Colors.white54;
+    final Color glassFill = isLightGlobal ? Colors.black.withOpacity(0.12) : Colors.white.withOpacity(0.08);
+    final Color glassBorderColor = isLightGlobal ? Colors.black.withOpacity(0.15) : Colors.white.withOpacity(0.15);
+    final Color accentColor = isMaster ? Colors.amberAccent : const Color(0xFF00E5FF);
+
+    return DynamicBackgroundWrapper(
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        extendBodyBehindAppBar: true,
+        body: SafeArea(
+          child: Column(
+            children: <Widget>[
+              Expanded(
+                child: Center(
+                  child: SingleChildScrollView(
+                    physics: const BouncingScrollPhysics(),
+                    padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+                    child: Form(
+                      key: _formKey,
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          AnimatedSwitcher(
+                            duration: const Duration(milliseconds: 600),
+                            child: KeyedSubtree(
+                              key: ValueKey<int>(_currentStep),
+                              child: _buildHeader(l10n, theme, textColor, isMaster),
+                            ),
+                          ),
+                          const SizedBox(height: 50),
+                          
+                          AnimatedSwitcher(
+                            duration: const Duration(milliseconds: 500),
+                            transitionBuilder: (Widget child, Animation<double> animation) {
+                              return FadeTransition(
+                                opacity: animation,
+                                child: SlideTransition(
+                                  position: Tween<Offset>(
+                                    begin: const Offset(0.1, 0),
+                                    end: Offset.zero,
+                                  ).animate(animation),
+                                  child: child,
+                                ),
+                              );
+                            },
+                            child: KeyedSubtree(
+                              key: ValueKey<int>(_currentStep),
+                              child: _buildCurrentQuestion(
+                                l10n,
+                                theme,
+                                textColor,
+                                subtitleColor,
+                                hintColor,
+                                glassFill,
+                                glassBorderColor,
+                                isLightGlobal,
+                                accentColor,
                               ),
                             ),
-                            const SizedBox(height: 60),
-                            
-                            AnimatedSwitcher(
-                              duration: const Duration(milliseconds: 500),
-                              transitionBuilder: (Widget child, Animation<double> animation) {
-                                return FadeTransition(
-                                  opacity: animation,
-                                  child: SlideTransition(
-                                    position: Tween<Offset>(
-                                      begin: const Offset(0.1, 0),
-                                      end: Offset.zero,
-                                    ).animate(animation),
-                                    child: child,
-                                  ),
-                                );
-                              },
-                              child: KeyedSubtree(
-                                key: ValueKey<int>(_currentStep),
-                                child: _buildCurrentQuestion(l10n, theme),
-                              ),
-                            ),
-                          ],
-                        ),
+                          ),
+                        ],
                       ),
                     ),
                   ),
                 ),
-                
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 16.0),
-                  child: Row(
-                    children: <Widget>[
-                      if (_currentStep > 0)
-                        IconButton(
-                          onPressed: _previousStep,
-                          icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white, size: 24),
-                        )
-                      else
-                        const SizedBox(width: 48),
-                      
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Align(
-                          alignment: Alignment.centerRight,
-                          child: _buildSubmitButton(l10n, theme),
+              ),
+              
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 16.0),
+                child: Row(
+                  children: <Widget>[
+                    if (_currentStep > 0)
+                      Material(
+                        color: Colors.transparent,
+                        child: InkWell(
+                          onTap: _previousStep,
+                          borderRadius: BorderRadius.circular(16),
+                          child: Container(
+                            padding: const EdgeInsets.all(12),
+                            child: Icon(Icons.arrow_back_ios_new_rounded, color: textColor, size: 22),
+                          ),
+                        ),
+                      )
+                    else
+                      const SizedBox(width: 48),
+                    
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Align(
+                        alignment: Alignment.centerRight,
+                        child: _buildSubmitButton(
+                          l10n,
+                          theme,
+                          textColor,
+                          glassFill,
+                          glassBorderColor,
+                          accentColor,
+                          isMaster,
                         ),
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
 
-  Widget _buildCurrentQuestion(AppLocalizations l10n, ThemeData theme) {
+  Widget _buildCurrentQuestion(
+    AppLocalizations l10n,
+    ThemeData theme,
+    Color textColor,
+    Color subtitleColor,
+    Color hintColor,
+    Color glassFill,
+    Color glassBorderColor,
+    bool isLightGlobal,
+    Color accentColor,
+  ) {
     switch (_currentStep) {
       case 0:
         return _buildStepLayout(
           question: "Hangi tarihte bırakmaya karar verdiniz?",
-          input: _buildDatePicker(l10n, theme),
+          textColor: textColor,
+          input: _buildDatePicker(
+            l10n,
+            theme,
+            textColor,
+            glassFill,
+            glassBorderColor,
+            isLightGlobal,
+            accentColor,
+          ),
         );
       case 1:
         return _buildStepLayout(
-          question: "Günde kaç adet sigara içiyordunuz?",
-          input: _buildStepInput(
-            controller: _countController,
-            icon: Icons.smoking_rooms_rounded,
+          question: "Adınız ve Soyadınız?",
+          textColor: textColor,
+          input: _buildTextInputField(
+            controller: _nameController,
+            icon: Icons.person_outline_rounded,
+            hint: "Örn. Kadir Can",
+            textColor: textColor,
+            hintColor: hintColor,
+            glassFill: glassFill,
+            glassBorderColor: glassBorderColor,
+            textCapitalization: TextCapitalization.words,
+            keyboardType: TextInputType.name,
           ),
         );
       case 2:
         return _buildStepLayout(
-          question: "Bir pakette kaç adet sigara var?",
-          input: _buildStepInput(
-            controller: _packSizeController,
-            icon: Icons.inventory_2_rounded,
+          question: "Günde kaç adet sigara içiyordunuz?",
+          textColor: textColor,
+          input: _buildTextInputField(
+            controller: _countController,
+            icon: Icons.smoking_rooms_rounded,
+            hint: "0",
+            textColor: textColor,
+            hintColor: hintColor,
+            glassFill: glassFill,
+            glassBorderColor: glassBorderColor,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
           ),
         );
       case 3:
         return _buildStepLayout(
+          question: "Bir pakette kaç adet sigara var?",
+          textColor: textColor,
+          input: _buildTextInputField(
+            controller: _packSizeController,
+            icon: Icons.inventory_2_rounded,
+            hint: "0",
+            textColor: textColor,
+            hintColor: hintColor,
+            glassFill: glassFill,
+            glassBorderColor: glassBorderColor,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          ),
+        );
+      case 4:
+        return _buildStepLayout(
           question: "Kaç yıldır sigara kullanıyorsunuz?",
-          input: _buildStepInput(
+          textColor: textColor,
+          input: _buildTextInputField(
             controller: _yearsController,
             icon: Icons.history_rounded,
+            hint: "0",
+            textColor: textColor,
+            hintColor: hintColor,
+            glassFill: glassFill,
+            glassBorderColor: glassBorderColor,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
             onSecondaryAction: () async {
               final DateTime? date = await showDatePicker(
                 context: context,
                 initialDate: DateTime.now().subtract(const Duration(days: 365 * 5)),
                 firstDate: DateTime(1950),
                 lastDate: DateTime.now(),
+                builder: (context, child) => _buildPickerTheme(context, child, isLightGlobal, accentColor, theme),
               );
               if (date != null) {
                 final int years = DateTime.now().year - date.year;
@@ -291,19 +451,26 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
             },
           ),
         );
-      case 4:
+      case 5:
         final String currencySymbol = NumberFormat.simpleCurrency(
           locale: Localizations.localeOf(context).toString(),
         ).currencySymbol;
         return _buildStepLayout(
           question: "Bir paketin güncel fiyatı nedir?",
-          input: _buildStepInput(
+          textColor: textColor,
+          input: _buildTextInputField(
             controller: _priceController,
             icon: Icons.payments_rounded,
+            hint: "0",
+            textColor: textColor,
+            hintColor: hintColor,
+            glassFill: glassFill,
+            glassBorderColor: glassBorderColor,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
             suffixText: currencySymbol,
           ),
         );
-      case 5:
+      case 6:
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
@@ -312,7 +479,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
               style: GoogleFonts.plusJakartaSans(
                 fontSize: 22,
                 fontWeight: FontWeight.w800,
-                color: Colors.white,
+                color: textColor,
                 height: 1.3,
               ),
             ),
@@ -325,15 +492,15 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
                     duration: const Duration(milliseconds: 1500),
                     builder: (BuildContext context, double value, Widget? child) {
                       return ShaderMask(
-                        shaderCallback: (Rect bounds) => const LinearGradient(
-                          colors: <Color>[Colors.white, Color(0xFFB5C92B)],
+                        shaderCallback: (Rect bounds) => LinearGradient(
+                          colors: <Color>[textColor, accentColor],
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
                         ).createShader(bounds),
-                        child: const Icon(
+                        child: Icon(
                           Icons.air_rounded,
                           size: 80,
-                          color: Colors.white,
+                          color: textColor,
                         ),
                       );
                     },
@@ -344,7 +511,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
                     style: GoogleFonts.plusJakartaSans(
                       fontSize: 28,
                       fontWeight: FontWeight.w700,
-                      color: const Color(0xFFB5C92B),
+                      color: accentColor,
                       fontStyle: FontStyle.italic,
                     ),
                   ),
@@ -358,7 +525,11 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
     }
   }
 
-  Widget _buildStepLayout({required String question, required Widget input}) {
+  Widget _buildStepLayout({
+    required String question,
+    required Widget input,
+    required Color textColor,
+  }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
@@ -367,7 +538,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
           style: GoogleFonts.plusJakartaSans(
             fontSize: 22,
             fontWeight: FontWeight.w800,
-            color: Colors.white,
+            color: textColor,
             height: 1.3,
           ),
         ),
@@ -377,37 +548,46 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
     );
   }
 
-  Widget _buildStepInput({
+  Widget _buildTextInputField({
     required TextEditingController controller,
     required IconData icon,
+    required String hint,
+    required Color textColor,
+    required Color hintColor,
+    required Color glassFill,
+    required Color glassBorderColor,
+    TextInputType keyboardType = TextInputType.text,
+    TextCapitalization textCapitalization = TextCapitalization.none,
     VoidCallback? onSecondaryAction,
     String? suffixText,
   }) {
     return ClipRRect(
       borderRadius: BorderRadius.circular(24),
       child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 15, sigmaY: 15),
+        filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.08),
+            color: glassFill,
             borderRadius: BorderRadius.circular(24),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.15)),
+            border: Border.all(color: glassBorderColor, width: 0.8),
           ),
           child: Row(
             children: <Widget>[
-              Icon(icon, color: Colors.white.withValues(alpha: 0.8), size: 28),
+              Icon(icon, color: textColor.withOpacity(0.85), size: 28),
               const SizedBox(width: 16),
               Expanded(
                 child: TextFormField(
                   controller: controller,
                   autofocus: true,
-                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  keyboardType: keyboardType,
+                  textCapitalization: textCapitalization,
                   style: GoogleFonts.plusJakartaSans(
-                    color: Colors.white,
-                    fontSize: 22,
+                    color: textColor,
+                    fontSize: 20,
                     fontWeight: FontWeight.bold,
                   ),
+                  cursorColor: textColor,
                   decoration: InputDecoration(
                     border: InputBorder.none,
                     enabledBorder: InputBorder.none,
@@ -416,12 +596,16 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
                     disabledBorder: InputBorder.none,
                     isDense: true,
                     contentPadding: EdgeInsets.zero,
-                    hintText: "0",
-                    hintStyle: const TextStyle(color: Colors.white12),
+                    hintText: hint,
+                    hintStyle: GoogleFonts.plusJakartaSans(
+                      color: hintColor,
+                      fontSize: 18,
+                      fontWeight: FontWeight.w500,
+                    ),
                     filled: false,
                     suffixText: suffixText,
                     suffixStyle: GoogleFonts.plusJakartaSans(
-                      color: Colors.white70,
+                      color: textColor.withOpacity(0.7),
                       fontSize: 18,
                       fontWeight: FontWeight.w600,
                     ),
@@ -431,7 +615,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
               if (onSecondaryAction != null)
                 IconButton(
                   onPressed: onSecondaryAction,
-                  icon: const Icon(Icons.calendar_month_rounded, color: Colors.white, size: 24),
+                  icon: Icon(Icons.calendar_month_rounded, color: textColor, size: 24),
                   padding: EdgeInsets.zero,
                   constraints: const BoxConstraints(),
                 ),
@@ -442,7 +626,15 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
     );
   }
 
-  Widget _buildDatePicker(AppLocalizations l10n, ThemeData theme) {
+  Widget _buildDatePicker(
+    AppLocalizations l10n,
+    ThemeData theme,
+    Color textColor,
+    Color glassFill,
+    Color glassBorderColor,
+    bool isLightGlobal,
+    Color accentColor,
+  ) {
     return InkWell(
       onTap: () async {
         HapticFeedback.mediumImpact();
@@ -451,20 +643,16 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
           initialDate: _selectedDate ?? DateTime.now(),
           firstDate: DateTime(2000),
           lastDate: DateTime.now().add(const Duration(days: 1)),
-          builder: (BuildContext context, Widget? child) => Theme(
-            data: theme.copyWith(
-              colorScheme: theme.colorScheme.copyWith(
-                primary: const Color(0xFF38B273),
-              ),
-            ),
-            child: child!,
-          ),
+          builder: (BuildContext context, Widget? child) =>
+              _buildPickerTheme(context, child, isLightGlobal, accentColor, theme),
         );
         
         if (date != null && mounted) {
           final TimeOfDay? time = await showTimePicker(
             context: context,
             initialTime: TimeOfDay.fromDateTime(_selectedDate ?? DateTime.now()),
+            builder: (BuildContext context, Widget? child) =>
+                _buildPickerTheme(context, child, isLightGlobal, accentColor, theme),
           );
           
           if (time != null) {
@@ -484,30 +672,31 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
       child: ClipRRect(
         borderRadius: BorderRadius.circular(24),
         child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 15, sigmaY: 15),
+          filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.1),
+              color: glassFill,
               borderRadius: BorderRadius.circular(24),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.2)),
+              border: Border.all(color: glassBorderColor, width: 0.8),
             ),
             child: Row(
               children: <Widget>[
-                Icon(Icons.calendar_today_rounded, color: Colors.white.withValues(alpha: 0.8), size: 28),
+                Icon(Icons.calendar_today_rounded, color: textColor.withOpacity(0.85), size: 28),
                 const SizedBox(width: 16),
                 Expanded(
                   child: Text(
                     _selectedDate == null 
-                      ? "Tarih Seçin"
+                      ? "Tarih ve Saat Seçin"
                       : DateFormat('dd MMMM yyyy, HH:mm').format(_selectedDate!),
                     style: GoogleFonts.plusJakartaSans(
                       fontSize: 18,
-                      color: Colors.white,
+                      color: textColor,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
                 ),
+                Icon(Icons.edit_calendar_rounded, color: accentColor, size: 22),
               ],
             ),
           ),
@@ -516,7 +705,15 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
     );
   }
 
-  Widget _buildSubmitButton(AppLocalizations l10n, ThemeData theme) {
+  Widget _buildSubmitButton(
+    AppLocalizations l10n,
+    ThemeData theme,
+    Color textColor,
+    Color glassFill,
+    Color glassBorderColor,
+    Color accentColor,
+    bool isMaster,
+  ) {
     final bool isLastStep = _currentStep == _totalSteps - 1;
     
     return GestureDetector(
@@ -524,16 +721,31 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
       child: ClipRRect(
         borderRadius: BorderRadius.circular(20),
         child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 15, sigmaY: 15),
-          child: Container(
+          filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 300),
             padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.1),
+              gradient: LinearGradient(
+                colors: isMaster
+                    ? <Color>[Colors.amberAccent, Colors.orangeAccent]
+                    : <Color>[const Color(0xFF00E5FF), const Color(0xFF00B0FF)],
+              ),
               borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.2)),
+              boxShadow: <BoxShadow>[
+                BoxShadow(
+                  color: accentColor.withOpacity(0.35),
+                  blurRadius: 14,
+                  offset: const Offset(0, 4),
+                ),
+              ],
             ),
             child: _isLoading
-                ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
+                ? const SizedBox(
+                    height: 20,
+                    width: 20,
+                    child: CircularProgressIndicator(color: Color(0xFF0D1B2A), strokeWidth: 2.5),
+                  )
                 : Row(
                     mainAxisSize: MainAxisSize.min,
                     children: <Widget>[
@@ -542,8 +754,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
                           isLastStep ? l10n.startJourneyButton.toUpperCase() : "İLERLE",
                           overflow: TextOverflow.ellipsis,
                           style: GoogleFonts.plusJakartaSans(
-                            color: Colors.white,
-                            fontWeight: FontWeight.bold,
+                            color: const Color(0xFF0D1B2A),
+                            fontWeight: FontWeight.w900,
                             fontSize: 15,
                             letterSpacing: 1.0,
                           ),
@@ -552,7 +764,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
                       const SizedBox(width: 8),
                       Icon(
                         isLastStep ? Icons.rocket_launch_rounded : Icons.arrow_forward_ios_rounded,
-                        color: Colors.white,
+                        color: const Color(0xFF0D1B2A),
                         size: 16,
                       ),
                     ],
@@ -563,17 +775,17 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
     );
   }
 
-  Widget _buildHeader(AppLocalizations l10n, ThemeData theme) {
+  Widget _buildHeader(AppLocalizations l10n, ThemeData theme, Color textColor, bool isMaster) {
     if (_currentStep == 0) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           Container(
             padding: const EdgeInsets.only(left: 20),
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               border: Border(
                 left: BorderSide(
-                  color: Color(0xFFB5C92B),
+                  color: isMaster ? Colors.amberAccent : const Color(0xFFB5C92B),
                   width: 4,
                 ),
               ),
@@ -583,21 +795,21 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
                 style: GoogleFonts.plusJakartaSans(
                   fontSize: 24,
                   height: 1.5,
-                  color: Colors.white.withValues(alpha: 0.95),
+                  color: textColor.withOpacity(0.95),
                   fontWeight: FontWeight.w500,
                 ),
                 children: <InlineSpan>[
                   const TextSpan(text: "Hiç kimse geriye gidip, "),
-                  const TextSpan(
+                  TextSpan(
                     text: "yeni bir başlangıç",
-                    style: TextStyle(fontStyle: FontStyle.italic, color: Colors.white70),
+                    style: TextStyle(fontStyle: FontStyle.italic, color: textColor.withOpacity(0.7)),
                   ),
                   const TextSpan(text: " yapamaz; ama bugün, şu anda "),
                   TextSpan(
                     text: "YENİ BİR SON",
                     style: GoogleFonts.plusJakartaSans(
                       fontWeight: FontWeight.w900,
-                      color: const Color(0xFFB5C92B),
+                      color: isMaster ? Colors.amberAccent : const Color(0xFFB5C92B),
                       letterSpacing: 0.5,
                     ),
                   ),
@@ -623,6 +835,46 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
         children: <Widget>[
           Container(
             padding: const EdgeInsets.only(left: 20),
+            decoration: BoxDecoration(
+              border: Border(
+                left: BorderSide(
+                  color: isMaster ? Colors.amberAccent : const Color(0xFF00E5FF),
+                  width: 4,
+                ),
+              ),
+            ),
+            child: RichText(
+              text: TextSpan(
+                style: GoogleFonts.plusJakartaSans(
+                  fontSize: 24,
+                  height: 1.5,
+                  color: textColor.withOpacity(0.95),
+                  fontWeight: FontWeight.w500,
+                ),
+                children: <InlineSpan>[
+                  const TextSpan(text: "Güçlü bir yolculuk, "),
+                  TextSpan(
+                    text: "KENDİNE VERDİĞİN İSİMLE",
+                    style: GoogleFonts.plusJakartaSans(
+                      fontWeight: FontWeight.w900,
+                      color: isMaster ? Colors.amberAccent : const Color(0xFF00E5FF),
+                    ),
+                  ),
+                  const TextSpan(text: " ve kararlılıkla başlar."),
+                ],
+              ),
+            ),
+          ),
+        ],
+      );
+    }
+
+    if (_currentStep == 2) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Container(
+            padding: const EdgeInsets.only(left: 20),
             decoration: const BoxDecoration(
               border: Border(
                 left: BorderSide(
@@ -636,7 +888,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
                 style: GoogleFonts.plusJakartaSans(
                   fontSize: 24,
                   height: 1.5,
-                  color: Colors.white.withValues(alpha: 0.95),
+                  color: textColor.withOpacity(0.95),
                   fontWeight: FontWeight.w500,
                 ),
                 children: <InlineSpan>[
@@ -666,16 +918,16 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
       );
     }
 
-    if (_currentStep == 2) {
+    if (_currentStep == 3) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           Container(
             padding: const EdgeInsets.only(left: 20),
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               border: Border(
                 left: BorderSide(
-                  color: Color(0xFFB5C92B),
+                  color: isMaster ? Colors.amberAccent : const Color(0xFFB5C92B),
                   width: 4,
                 ),
               ),
@@ -685,7 +937,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
                 style: GoogleFonts.plusJakartaSans(
                   fontSize: 24,
                   height: 1.5,
-                  color: Colors.white.withValues(alpha: 0.95),
+                  color: textColor.withOpacity(0.95),
                   fontWeight: FontWeight.w500,
                 ),
                 children: <InlineSpan>[
@@ -694,7 +946,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
                     text: "SIRRI",
                     style: GoogleFonts.plusJakartaSans(
                       fontWeight: FontWeight.w900,
-                      color: const Color(0xFFB5C92B),
+                      color: isMaster ? Colors.amberAccent : const Color(0xFFB5C92B),
                     ),
                   ),
                   const TextSpan(text: " sadece "),
@@ -713,7 +965,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
       );
     }
 
-    if (_currentStep == 3) {
+    if (_currentStep == 4) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
@@ -732,7 +984,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
                 style: GoogleFonts.plusJakartaSans(
                   fontSize: 24,
                   height: 1.5,
-                  color: Colors.white.withValues(alpha: 0.95),
+                  color: textColor.withOpacity(0.95),
                   fontWeight: FontWeight.w500,
                 ),
                 children: <InlineSpan>[
@@ -740,7 +992,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
                     text: "NEGATİF",
                     style: GoogleFonts.plusJakartaSans(
                       fontWeight: FontWeight.w900,
-                      color: const Color(0xFFB5C92B),
+                      color: isMaster ? Colors.amberAccent : const Color(0xFFB5C92B),
                     ),
                   ),
                   const TextSpan(text: " bir zihin sana asla "),
@@ -760,16 +1012,16 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
       );
     }
 
-    if (_currentStep == 4) {
+    if (_currentStep == 5) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           Container(
             padding: const EdgeInsets.only(left: 20),
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               border: Border(
                 left: BorderSide(
-                  color: Color(0xFFB5C92B),
+                  color: isMaster ? Colors.amberAccent : const Color(0xFFB5C92B),
                   width: 4,
                 ),
               ),
@@ -779,7 +1031,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
                 style: GoogleFonts.plusJakartaSans(
                   fontSize: 24,
                   height: 1.5,
-                  color: Colors.white.withValues(alpha: 0.95),
+                  color: textColor.withOpacity(0.95),
                   fontWeight: FontWeight.w500,
                 ),
                 children: <InlineSpan>[
@@ -788,7 +1040,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
                     text: "CESURSAN",
                     style: GoogleFonts.plusJakartaSans(
                       fontWeight: FontWeight.w900,
-                      color: const Color(0xFFB5C92B),
+                      color: isMaster ? Colors.amberAccent : const Color(0xFFB5C92B),
                     ),
                   ),
                   const TextSpan(text: ", "),
@@ -807,16 +1059,16 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
       );
     }
 
-    if (_currentStep == 5) {
+    if (_currentStep == 6) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           Text(
             "Yeni Bir Başlangıç,\nYeni Bir Yolculuk",
             style: GoogleFonts.plusJakartaSans(
-              fontSize: 36,
+              fontSize: 34,
               fontWeight: FontWeight.bold,
-              color: Colors.white,
+              color: textColor,
               height: 1.1,
             ),
           ),
@@ -826,8 +1078,10 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
             height: 6,
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(3),
-              gradient: const LinearGradient(
-                colors: <Color>[Color(0xFFB5C92B), Color(0xFF38B273)],
+              gradient: LinearGradient(
+                colors: isMaster
+                    ? <Color>[Colors.amberAccent, Colors.orangeAccent]
+                    : <Color>[const Color(0xFFB5C92B), const Color(0xFF38B273)],
               ),
             ),
           ),
@@ -835,8 +1089,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
           Text(
             "Artık hazırsın. Kendi hikayeni yazmaya ve özgürlüğünü geri almaya sadece bir adım uzaktasın.",
             style: GoogleFonts.plusJakartaSans(
-              fontSize: 18,
-              color: Colors.white.withValues(alpha: 0.9),
+              fontSize: 17,
+              color: textColor.withOpacity(0.9),
               height: 1.5,
             ),
           ),
@@ -850,9 +1104,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
         Text(
           l10n.onboardingTitle,
           style: GoogleFonts.plusJakartaSans(
-            fontSize: 40,
+            fontSize: 38,
             fontWeight: FontWeight.bold,
-            color: Colors.white,
+            color: textColor,
           ),
         ),
         const SizedBox(height: 12),
@@ -861,8 +1115,10 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
           height: 6,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(3),
-            gradient: const LinearGradient(
-              colors: <Color>[Color(0xFFB5C92B), Color(0xFF38B273)],
+            gradient: LinearGradient(
+              colors: isMaster
+                  ? <Color>[Colors.amberAccent, Colors.orangeAccent]
+                  : <Color>[const Color(0xFFB5C92B), const Color(0xFF38B273)],
             ),
           ),
         ),
@@ -871,7 +1127,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
           l10n.onboardingSubtitle,
           style: GoogleFonts.plusJakartaSans(
             fontSize: 16,
-            color: Colors.white.withValues(alpha: 0.9),
+            color: textColor.withOpacity(0.9),
             height: 1.5,
           ),
         ),

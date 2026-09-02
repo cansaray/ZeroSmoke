@@ -7,9 +7,9 @@ import '../../../../core/localization/locale_provider.dart';
 import '../../../../core/theme/font_provider.dart';
 import '../../../../core/widgets/custom_app_bar.dart';
 import '../../../dashboard/presentation/providers/theme_provider.dart';
+import '../providers/notification_provider.dart';
 import '../providers/slogan_settings_provider.dart';
 import 'edit_settings_screen.dart';
-import 'notifications_screen.dart';
 import 'profile_screen.dart';
 
 class SettingsScreen extends ConsumerStatefulWidget {
@@ -37,6 +37,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final isMaster = ref.watch(isMasterThemeEnabledProvider);
     final activeColor = isMaster ? Colors.amberAccent : const Color(0xFF00E5FF);
     final sloganState = ref.watch(sloganSettingsProvider);
+    final notificationSettings = ref.watch(notificationProvider);
 
     final int hour = DateTime.now().hour;
     final bool isLightGlobal = hour >= 6 && hour < 18;
@@ -90,16 +91,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
                 // 3. Interaction Section
                 _buildSectionHeader("ETKİLEŞİM", activeColor),
-                _buildGlassTile(
-                  title: "Bildirim Ayarları",
-                  subtitle: "Akıllı hatırlatıcı yönetimi",
-                  icon: Icons.notifications_none_rounded,
-                  activeColor: activeColor,
-                  glassFill: glassFill,
-                  glassBorderColor: glassBorderColor,
-                  onTap: () => _navigateTo(const NotificationsScreen()),
-                ),
-                const SizedBox(height: 12),
                 _buildGlassSloganSwitchCard(
                   isSloganEnabled: sloganState.isSloganEnabled,
                   activeColor: activeColor,
@@ -153,6 +144,21 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                             font: f,
                           ))
                       .toList(),
+                ),
+                const SizedBox(height: 12),
+                _buildGlassSwitchCard(
+                  title: "Başarı Bildirimleri",
+                  subtitle: "Önemli kilometre taşlarında bildirim al",
+                  icon: Icons.emoji_events_outlined,
+                  value: notificationSettings.milestonesEnabled,
+                  activeColor: activeColor,
+                  glassFill: glassFill,
+                  glassBorderColor: glassBorderColor,
+                  onChanged: (value) {
+                    ref
+                        .read(notificationProvider.notifier)
+                        .toggleMilestones(value);
+                  },
                 ),
               ]),
             ),
@@ -370,6 +376,73 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               ),
               Switch.adaptive(
                 value: isSloganEnabled,
+                onChanged: onChanged,
+                activeColor: activeColor,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildGlassSwitchCard({
+    required String title,
+    required String subtitle,
+    required IconData icon,
+    required bool value,
+    required Color activeColor,
+    required Color glassFill,
+    required Color glassBorderColor,
+    required ValueChanged<bool> onChanged,
+  }) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(24),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 12.0, sigmaY: 12.0),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          decoration: BoxDecoration(
+            color: glassFill,
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(color: glassBorderColor, width: 0.8),
+          ),
+          child: Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: activeColor.withOpacity(0.12),
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: Icon(icon, color: activeColor, size: 22),
+              ),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: GoogleFonts.plusJakartaSans(
+                        fontWeight: FontWeight.w800,
+                        fontSize: 15,
+                        color: Colors.white,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      subtitle,
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 11,
+                        color: Colors.white60,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Switch.adaptive(
+                value: value,
                 onChanged: onChanged,
                 activeColor: activeColor,
               ),

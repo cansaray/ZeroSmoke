@@ -304,11 +304,11 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get welcomeBackSubtitle =>
-      'Tekrar hoş geldin, lütfen hesabına giriş yap';
+      'Dumanı dağıtmak ve yaşamın renklerini yeniden keşfetmek için hesabına giriş yap';
 
   @override
   String get signUpSubtitle =>
-      'ZeroSmoke\'a katılmak için yeni bir hesap oluştur';
+      'Dumanı dağıtmak ve yaşamın renklerini yeniden keşfetmek için hesabını oluştur';
 
   @override
   String get emailHint => 'Kullanıcı Adı / E-posta';
