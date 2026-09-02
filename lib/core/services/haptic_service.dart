@@ -28,7 +28,7 @@ class HapticService implements IHapticService {
 
   @override
   Future<void> heartbeat() async {
-    if (await Vibration.hasVibrator() ?? false) {
+    if (await Vibration.hasVibrator()) {
       await Vibration.vibrate(
         pattern: <int>[0, 100, 200, 100, 500, 100, 200, 100],
         intensities: <int>[0, 255, 0, 255, 0, 255, 0, 255],
@@ -42,7 +42,7 @@ class HapticService implements IHapticService {
 
   @override
   Future<void> milestoneCelebration({bool isMajor = true}) async {
-    if (await Vibration.hasVibrator() ?? false) {
+    if (await Vibration.hasVibrator()) {
       if (isMajor) {
         await Vibration.vibrate(
           pattern: <int>[0, 200, 100, 200, 100, 400],

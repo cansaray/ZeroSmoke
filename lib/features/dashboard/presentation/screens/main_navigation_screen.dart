@@ -254,7 +254,7 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> wit
   }
 
   void _playPremiumHaptic() async {
-    if (await Vibration.hasVibrator() ?? false) {
+    if (await Vibration.hasVibrator()) {
       Vibration.vibrate(pattern: [0, 10, 50, 10]);
     } else {
       HapticFeedback.selectionClick();
