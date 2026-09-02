@@ -78,20 +78,6 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> with TickerPr
     );
   }
 
-  Color _getProgressionColor(int notSmokedCount, bool isMaster) {
-    if (isMaster) return const Color(0xFF1A1A0D); // Deep Goldish Black
-    
-    // Adaptive Lighting: Günün saatine ve sigara sayısına göre parlaklık
-    final hour = DateTime.now().hour;
-    final isNight = hour >= 21 || hour < 6;
-    
-    final double intensity = (notSmokedCount / 100).clamp(0.0, 1.0);
-    final baseColor = isNight ? Colors.black : const Color(0xFF0D1F1F);
-    final targetColor = isNight ? const Color(0xFF1A3A3A) : const Color(0xFF2A5A5A);
-
-    return Color.lerp(baseColor, targetColor, intensity)!;
-  }
-
   void _checkMilestones(int notSmokedCount) {
     if (notSmokedCount == 10 || notSmokedCount == 20) {
       ref.read(milestonePulseProvider.notifier).state = true;
@@ -102,13 +88,12 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> with TickerPr
   Widget build(BuildContext context) {
     final AsyncValue<QuitStats> metricsAsync = ref.watch(quitStatsProvider);
     final isFocusMode = ref.watch(isFocusModeProvider);
-    final isMasterTheme = ref.watch(isMasterThemeEnabledProvider);
     final ThemeData theme = Theme.of(context);
     final AppLocalizations l10n = AppLocalizations.of(context)!;
     
     if (isFocusMode) {
       return Scaffold(
-        backgroundColor: Colors.black,
+        backgroundColor: Colors.transparent,
         body: Stack(
           children: [
             const BreathingCircle(),
@@ -138,10 +123,8 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> with TickerPr
 
     return metricsAsync.when(
       data: (metrics) {
-        final Color bgColor = _getProgressionColor(metrics.notSmokedCount, isMasterTheme);
-        
         return Container(
-          color: bgColor,
+          color: Colors.transparent,
           child: Stack(
             children: [
               Scaffold(
@@ -158,7 +141,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> with TickerPr
                       SingleChildScrollView(
                         controller: _scrollController,
                         physics: const BouncingScrollPhysics(),
-                        padding: const EdgeInsets.fromLTRB(20, 10, 20, 120),
+                        padding: const EdgeInsets.fromLTRB(20, 48, 20, 120),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: <Widget>[

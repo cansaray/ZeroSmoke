@@ -117,22 +117,10 @@ class _HealthGainsScreenState extends ConsumerState<HealthGainsScreen> with Tick
     final ColorScheme colorScheme = theme.colorScheme;
 
     return Scaffold(
-      backgroundColor: Colors.black,
+      backgroundColor: Colors.transparent,
       extendBodyBehindAppBar: true,
       body: Stack(
         children: [
-          // Elite Background: Blurred Atmosphere
-          if (_headerImages.isNotEmpty)
-            Positioned.fill(
-              child: Image.network(
-                _headerImages[_randomImageIndex],
-                fit: BoxFit.cover,
-                color: Colors.black.withOpacity(0.85),
-                colorBlendMode: BlendMode.darken,
-                errorBuilder: (context, error, stackTrace) => Container(color: Colors.black),
-              ),
-            ),
-          
           Positioned.fill(
             child: BackdropFilter(
               filter: ImageFilter.blur(sigmaX: 40, sigmaY: 40),

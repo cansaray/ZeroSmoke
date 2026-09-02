@@ -55,7 +55,7 @@ class _StatsDetailScreenState extends ConsumerState<StatsDetailScreen> with Tick
     final ColorScheme colorScheme = theme.colorScheme;
 
     return Scaffold(
-      backgroundColor: Colors.black.withValues(alpha: 0.3),
+      backgroundColor: Colors.transparent,
       appBar: CustomAppBar(
         title: "GELİŞMİŞ ANALİZ",
         titleStyle: GoogleFonts.plusJakartaSans(

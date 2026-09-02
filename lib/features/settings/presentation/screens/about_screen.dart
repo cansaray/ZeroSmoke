@@ -8,17 +8,12 @@ class AboutScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Colors.transparent,
       appBar: const CustomAppBar(title: "Uygulama Hakkında"),
       extendBodyBehindAppBar: true,
       body: Container(
         width: double.infinity,
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: <Color>[Colors.green.shade50, Colors.white],
-          ),
-        ),
+        color: Colors.transparent,
         child: SafeArea(
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(24),

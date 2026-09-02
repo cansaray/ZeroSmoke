@@ -13,7 +13,7 @@ import '../../../achievements/presentation/screens/achievements_screen.dart';
 import '../../../settings/presentation/screens/settings_screen.dart';
 import '../../../settings/presentation/screens/about_screen.dart' deferred as about;
 import '../../../../core/navigation/navigation_provider.dart';
-import '../../../../core/theme/theme_provider.dart' as core_theme;
+import '../../../../core/widgets/dynamic_background_wrapper.dart';
 import '../providers/theme_provider.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -123,133 +123,86 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> wit
       });
     }
 
-    return Scaffold(
-      key: MainNavigationScreen.scaffoldKey,
-      backgroundColor: Colors.black,
-      extendBody: true, 
-      onEndDrawerChanged: (isOpen) {
-        setState(() {
-          _isDrawerOpen = isOpen;
-        });
-      },
-      endDrawer: _buildEndDrawer(context, theme, l10n, selectedIndex, isMaster),
-      body: NotificationListener<ScrollNotification>(
-        onNotification: (ScrollNotification notification) {
-          if (notification is ScrollUpdateNotification) {
-            if (notification.scrollDelta! > 10 && _isVisible) {
-              setState(() => _isVisible = false);
-              _hideController.reverse();
-              HapticFeedback.mediumImpact();
-            } else if (notification.scrollDelta! < -10 && !_isVisible) {
-              setState(() => _isVisible = true);
-              _hideController.forward();
-              _playPremiumHaptic();
-            }
-          } 
-          return false;
+    return DynamicBackgroundWrapper(
+      child: Scaffold(
+        key: MainNavigationScreen.scaffoldKey,
+        backgroundColor: Colors.transparent,
+        extendBody: true, 
+        onEndDrawerChanged: (isOpen) {
+          setState(() {
+            _isDrawerOpen = isOpen;
+          });
         },
-        child: Stack(
-          children: <Widget>[
-            RepaintBoundary(
-              child: AnimatedPositioned(
-                duration: const Duration(milliseconds: 1200),
-                curve: Curves.easeOutCubic,
-                left: -40.0 - (selectedIndex * 20.0),
-                right: -40.0 + (selectedIndex * 20.0),
+        endDrawer: _buildEndDrawer(context, theme, l10n, selectedIndex, isMaster),
+        body: NotificationListener<ScrollNotification>(
+          onNotification: (ScrollNotification notification) {
+            if (notification is ScrollUpdateNotification) {
+              if (notification.scrollDelta! > 10 && _isVisible) {
+                setState(() => _isVisible = false);
+                _hideController.reverse();
+                HapticFeedback.mediumImpact();
+              } else if (notification.scrollDelta! < -10 && !_isVisible) {
+                setState(() => _isVisible = true);
+                _hideController.forward();
+                _playPremiumHaptic();
+              }
+            } 
+            return false;
+          },
+          child: Stack(
+            children: <Widget>[
+              IndexedStack(
+                index: selectedIndex.clamp(0, _screens.length - 1),
+                children: _screens.map((screen) => AnimatedScale(
+                  scale: _isDrawerOpen ? 1.08 : 1.0,
+                  duration: const Duration(milliseconds: 600),
+                  curve: Curves.easeOutQuart,
+                  child: screen,
+                )).toList(),
+              ),
+
+              Positioned(
                 top: 0,
-                bottom: 0,
-                child: ref.watch(core_theme.themeProvider).currentTheme.backgroundImageUrl != null
-                    ? Image.network(
-                        ref.watch(core_theme.themeProvider).currentTheme.backgroundImageUrl!,
-                        fit: BoxFit.cover,
-                        errorBuilder: (context, error, stackTrace) => Container(color: theme.scaffoldBackgroundColor),
-                      )
-                    : Container(color: theme.scaffoldBackgroundColor),
-              ),
-            ),
-            
-            Positioned.fill(
-              child: Container(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: <Color>[
-                      Colors.black.withOpacity(0.5),
-                      Colors.transparent,
-                      isMaster ? const Color(0xFF1A1A0D).withOpacity(0.8) : Colors.black.withOpacity(0.85),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-            
-            // Glassmorphism Netliği için Vignette Efekti
-            Positioned.fill(
-              child: Container(
-                decoration: BoxDecoration(
-                  gradient: RadialGradient(
-                    radius: 1.2,
-                    colors: [
-                      Colors.transparent,
-                      Colors.black.withOpacity(0.3),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-
-            IndexedStack(
-              index: selectedIndex.clamp(0, _screens.length - 1),
-              children: _screens.map((screen) => AnimatedScale(
-                scale: _isDrawerOpen ? 1.08 : 1.0,
-                duration: const Duration(milliseconds: 600),
-                curve: Curves.easeOutQuart,
-                child: screen,
-              )).toList(),
-            ),
-
-            Positioned(
-              top: 0,
-              left: 0,
-              right: 0,
-              child: IgnorePointer(
-                child: SizeTransition(
-                  sizeFactor: _hideController,
-                  alignment: Alignment.bottomCenter,
-                  child: FadeTransition(
-                    opacity: _hideController,
-                    child: Container(
-                      height: 100,
-                      padding: const EdgeInsets.fromLTRB(24, 48, 24, 0),
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                          colors: <Color>[
-                            Colors.black.withOpacity(0.7),
-                            Colors.transparent,
-                          ],
+                left: 0,
+                right: 0,
+                child: IgnorePointer(
+                  child: SizeTransition(
+                    sizeFactor: _hideController,
+                    alignment: Alignment.bottomCenter,
+                    child: FadeTransition(
+                      opacity: _hideController,
+                      child: Container(
+                        height: 100,
+                        padding: const EdgeInsets.fromLTRB(24, 48, 24, 0),
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: <Color>[
+                              Colors.black.withOpacity(0.3),
+                              Colors.transparent,
+                            ],
+                          ),
                         ),
                       ),
                     ),
                   ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
-      ),
-      bottomNavigationBar: RepaintBoundary(
-        child: ModernBottomBar(
-          selectedIndex: selectedIndex,
-          primaryColor: primaryColor,
-          isMaster: isMaster,
-          hideAnimation: _hideController,
+        bottomNavigationBar: RepaintBoundary(
+          child: ModernBottomBar(
+            selectedIndex: selectedIndex,
+            primaryColor: primaryColor,
+            isMaster: isMaster,
+            hideAnimation: _hideController,
+          ),
         ),
+        floatingActionButton: const BreathingExerciseOverlay(),
+        floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
       ),
-      floatingActionButton: const BreathingExerciseOverlay(),
-      floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
     );
   }
 

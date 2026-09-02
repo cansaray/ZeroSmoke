@@ -38,7 +38,7 @@ class CustomAppBar extends ConsumerStatefulWidget implements PreferredSizeWidget
   ConsumerState<CustomAppBar> createState() => _CustomAppBarState();
 
   @override
-  Size get preferredSize => const Size.fromHeight(kToolbarHeight + 15);
+  Size get preferredSize => const Size.fromHeight(kToolbarHeight + 65);
 }
 
 class _CustomAppBarState extends ConsumerState<CustomAppBar> with TickerProviderStateMixin {
@@ -186,14 +186,6 @@ class _CustomAppBarState extends ConsumerState<CustomAppBar> with TickerProvider
     );
   }
 
-  Color _getSkyThemeColor() {
-    final hour = DateTime.now().hour;
-    if (hour >= 5 && hour < 8) return Colors.orange.withOpacity(0.05); // Gün doğumu
-    if (hour >= 18 && hour < 21) return Colors.deepOrange.withOpacity(0.05); // Gün batımı
-    if (hour >= 21 || hour < 5) return Colors.indigo.withOpacity(0.08); // Gece
-    return Colors.white.withOpacity(0.03); // Gündüz
-  }
-
   @override
   Widget build(BuildContext context) {
     final bool canPop = Navigator.of(context).canPop();
@@ -215,17 +207,21 @@ class _CustomAppBarState extends ConsumerState<CustomAppBar> with TickerProvider
       }
     });
 
-    return Stack(
-      children: [
-        ClipRRect(
-          child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
-            child: AppBar(
-              systemOverlayStyle: SystemUiOverlayStyle.light,
-              backgroundColor: _getSkyThemeColor(),
-              elevation: 0,
-              scrolledUnderElevation: 0,
-              centerTitle: widget.centerTitle,
+    return Padding(
+      padding: const EdgeInsets.only(top: 52), // Top padding to clear Z-Index 1 global slogan
+      child: Stack(
+        children: [
+          ClipRRect(
+            child: BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
+              child: AppBar(
+                systemOverlayStyle: SystemUiOverlayStyle.light,
+                backgroundColor: Colors.transparent, // Fully transparent background
+                elevation: 0,
+                scrolledUnderElevation: 0,
+                shadowColor: Colors.transparent,
+                surfaceTintColor: Colors.transparent,
+                centerTitle: widget.centerTitle,
               leading: (canPop || currentIndex != 0)
                   ? IconButton(
                       icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20, color: Colors.white),
@@ -373,6 +369,7 @@ class _CustomAppBarState extends ConsumerState<CustomAppBar> with TickerProvider
           ),
         ),
       ],
-    );
-  }
+    ),
+  );
+}
 }

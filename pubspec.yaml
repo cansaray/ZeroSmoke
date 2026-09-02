@@ -74,6 +74,7 @@ flutter:
     - assets/icon.png
     - assets/zeroSmoke_soz.json
     - assets/quotes.json
+    - assets/slogan_config.json
     - assets/audio/
 
 

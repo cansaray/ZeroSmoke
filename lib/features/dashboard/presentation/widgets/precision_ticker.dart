@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:math' as math;
+import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -86,7 +87,6 @@ class _PrecisionTickerState extends ConsumerState<PrecisionTicker> with SingleTi
     _updateParticles(tickerState.seconds);
 
     final ThemeData theme = Theme.of(context);
-    final Color backgroundColor = Colors.white.withValues(alpha: 0.04);
     final Brightness brightness = ThemeData.estimateBrightnessForColor(theme.scaffoldBackgroundColor);
     final Color adaptiveTextColor = brightness == Brightness.dark ? Colors.white : Colors.black;
     final Color secondaryTextColor = adaptiveTextColor.withValues(alpha: 0.6);
@@ -182,6 +182,10 @@ class _PrecisionTickerState extends ConsumerState<PrecisionTicker> with SingleTi
                 color: Colors.white,
                 fontSize: 28,
                 fontWeight: FontWeight.bold,
+                shadows: [
+                  Shadow(color: primaryColor.withOpacity(0.9), blurRadius: 14),
+                  Shadow(color: primaryColor.withOpacity(0.5), blurRadius: 24),
+                ],
               ),
             );
           },
@@ -205,22 +209,26 @@ class _PrecisionTickerState extends ConsumerState<PrecisionTicker> with SingleTi
       child: CelebrationOverlay(
         controller: ref.watch(celebrationProvider).controller,
         child: RepaintBoundary(
-          child: Container(
-        width: double.infinity,
-        padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
-        decoration: BoxDecoration(
-          color: backgroundColor,
-          borderRadius: BorderRadius.circular(24),
-          border: Border.all(color: adaptiveTextColor.withValues(alpha: 0.08)),
-          boxShadow: <BoxShadow>[
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.2),
-              blurRadius: 20,
-              offset: const Offset(0, 10),
-            ),
-          ],
-        ),
-        child: Column(
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(24),
+            child: BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 12.0, sigmaY: 12.0),
+              child: Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
+                decoration: BoxDecoration(
+                  color: Colors.white.withOpacity(0.1),
+                  borderRadius: BorderRadius.circular(24),
+                  border: Border.all(color: Colors.white.withOpacity(0.2)),
+                  boxShadow: <BoxShadow>[
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.15),
+                      blurRadius: 20,
+                      offset: const Offset(0, 10),
+                    ),
+                  ],
+                ),
+                child: Column(
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
             if (topRowUnits.isNotEmpty) ...<Widget>[
@@ -263,6 +271,8 @@ class _PrecisionTickerState extends ConsumerState<PrecisionTicker> with SingleTi
       ),
     ),
   ),
+),
+),
 );
 }
 
@@ -279,11 +289,19 @@ class _PrecisionTickerState extends ConsumerState<PrecisionTicker> with SingleTi
             fontWeight: FontWeight.w700,
             shadows: <Shadow>[
               Shadow(
-                color: Colors.black.withValues(alpha: 0.2), 
+                color: Colors.black.withOpacity(0.4), 
                 offset: Offset(2 + _gyroX * 0.2, 2 + _gyroY * 0.2), 
-                blurRadius: 4,
+                blurRadius: 6,
               ),
-              if (isHighlighted) Shadow(color: activePrimary.withValues(alpha: 0.4), blurRadius: 12, offset: Offset(_gyroX, _gyroY)),
+              Shadow(
+                color: activePrimary.withOpacity(0.8),
+                blurRadius: 16,
+                offset: Offset(_gyroX, _gyroY),
+              ),
+              Shadow(
+                color: activePrimary.withOpacity(0.4),
+                blurRadius: 26,
+              ),
             ],
           ),
         ),
@@ -315,11 +333,19 @@ class _PrecisionTickerState extends ConsumerState<PrecisionTicker> with SingleTi
             fontWeight: FontWeight.w900,
             shadows: <Shadow>[
               Shadow(
-                color: Colors.black.withValues(alpha: 0.2), 
+                color: Colors.black.withOpacity(0.4), 
                 offset: Offset(2 + _gyroX * 0.2, 2 + _gyroY * 0.2), 
-                blurRadius: 4,
+                blurRadius: 6,
               ),
-              if (isHighlighted) Shadow(color: activePrimary.withValues(alpha: 0.4), blurRadius: 12, offset: Offset(_gyroX, _gyroY)),
+              Shadow(
+                color: activePrimary.withOpacity(0.8),
+                blurRadius: 16,
+                offset: Offset(_gyroX, _gyroY),
+              ),
+              Shadow(
+                color: activePrimary.withOpacity(0.4),
+                blurRadius: 26,
+              ),
             ],
           ),
         ),

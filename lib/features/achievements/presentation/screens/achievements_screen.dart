@@ -58,7 +58,7 @@ class _AchievementsScreenState extends ConsumerState<AchievementsScreen> with Ti
     final perfState = ref.watch(performanceProvider);
     
     return Scaffold(
-      backgroundColor: Colors.black.withValues(alpha: 0.3),
+      backgroundColor: Colors.transparent,
       appBar: CustomAppBar(
         title: l10n.achievementsTitle.toUpperCase(),
         titleStyle: theme.textTheme.titleMedium?.copyWith(
