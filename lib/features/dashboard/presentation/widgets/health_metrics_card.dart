@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:zero_smoke/core/widgets/dynamic_background_wrapper.dart';
 import 'package:zero_smoke/l10n/app_localizations.dart';
 
 class HealthMetricsCard extends StatelessWidget {
@@ -30,12 +31,25 @@ class HealthMetricsCard extends StatelessWidget {
     final ThemeData theme = Theme.of(context);
     final ColorScheme colorScheme = theme.colorScheme;
 
+    final backgroundScope = DynamicBackgroundScope.of(context);
+    final bool isLight = backgroundScope?.isLight ?? (DateTime.now().hour >= 6 && DateTime.now().hour < 18);
+    final Color textColor = isLight ? const Color(0xFF1A1A1A) : Colors.white;
+
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: theme.cardTheme.color,
+        color: isLight ? Colors.black.withOpacity(0.20) : Colors.white.withOpacity(0.08),
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: colorScheme.onSurface.withValues(alpha: 0.05)),
+        border: Border.all(
+          color: isLight ? Colors.black.withOpacity(0.15) : Colors.white.withOpacity(0.15),
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(isLight ? 0.18 : 0.12),
+            blurRadius: 16,
+            offset: const Offset(0, 6),
+          ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -43,19 +57,28 @@ class HealthMetricsCard extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: <Widget>[
-              Text(
-                label.toUpperCase(), 
-                style: theme.textTheme.labelSmall?.copyWith(
-                  color: colorScheme.onSurface.withValues(alpha: 0.6),
-                  fontWeight: FontWeight.w900,
-                  letterSpacing: 0.5,
+              Expanded(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    label.toUpperCase(), 
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: textColor,
+                      fontWeight: FontWeight.w900,
+                      letterSpacing: 0.5,
+                      shadows: [const Shadow(blurRadius: 4, color: Colors.black45, offset: Offset(0, 1))],
+                    ),
+                  ),
                 ),
               ),
+              const SizedBox(width: 8),
               Text(
                 "${(progress * 100).toInt()}%", 
                 style: theme.textTheme.labelSmall?.copyWith(
                   color: colorScheme.primary,
                   fontWeight: FontWeight.w900,
+                  shadows: [const Shadow(blurRadius: 4, color: Colors.black45, offset: Offset(0, 1))],
                 ),
               ),
             ],
@@ -66,7 +89,7 @@ class HealthMetricsCard extends StatelessWidget {
               Container(
                 height: 8,
                 decoration: BoxDecoration(
-                  color: colorScheme.onSurface.withValues(alpha: 0.05),
+                  color: isLight ? Colors.black.withOpacity(0.12) : Colors.white.withOpacity(0.10),
                   borderRadius: BorderRadius.circular(4),
                 ),
               ),
@@ -86,8 +109,8 @@ class HealthMetricsCard extends StatelessWidget {
                   boxShadow: <BoxShadow>[
                     if (progress > 0)
                       BoxShadow(
-                        color: colorScheme.primary.withValues(alpha: 0.2),
-                        blurRadius: 4,
+                        color: colorScheme.primary.withValues(alpha: 0.3),
+                        blurRadius: 6,
                         offset: const Offset(0, 2),
                       ),
                   ],

@@ -1,5 +1,6 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
+import 'dynamic_background_wrapper.dart';
 
 class GlassContainer extends StatelessWidget {
   final Widget child;
@@ -29,32 +30,55 @@ class GlassContainer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ThemeData theme = Theme.of(context);
-    final Color baseColor = color ?? theme.colorScheme.surface;
+    final backgroundScope = DynamicBackgroundScope.of(context);
+    final bool isLight = backgroundScope?.isLight ?? (DateTime.now().hour >= 6 && DateTime.now().hour < 18);
 
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(borderRadius),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: blur, sigmaY: blur),
-        child: Container(
-          width: width,
-          height: height,
-          padding: padding,
-          decoration: BoxDecoration(
-            color: baseColor.withValues(alpha: opacity),
-            borderRadius: BorderRadius.circular(borderRadius),
-            border: border ?? Border.all(
-              color: Colors.white.withValues(alpha: 0.12),
-            ),
-            gradient: gradientColors != null
-                ? LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: gradientColors!.map((Color c) => c.withValues(alpha: opacity)).toList(),
-                  )
-                : null,
+    final Color baseColor = color ?? (isLight ? Colors.black : Colors.white);
+    final double effectiveOpacity = color != null ? opacity : (isLight ? 0.20 : 0.10);
+    final Border effectiveBorder = border ?? Border.all(
+      color: isLight ? Colors.black.withOpacity(0.15) : Colors.white.withOpacity(0.15),
+    );
+
+    return Container(
+      width: width,
+      height: height,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(borderRadius),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(isLight ? 0.20 : 0.12),
+            blurRadius: 18,
+            offset: const Offset(0, 6),
           ),
-          child: child,
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(borderRadius),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: blur, sigmaY: blur),
+          child: Container(
+            padding: padding,
+            decoration: BoxDecoration(
+              color: baseColor.withOpacity(effectiveOpacity),
+              borderRadius: BorderRadius.circular(borderRadius),
+              border: effectiveBorder,
+              gradient: gradientColors != null
+                  ? LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: gradientColors!.map((Color c) => c.withOpacity(effectiveOpacity)).toList(),
+                    )
+                  : LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [
+                        baseColor.withOpacity(effectiveOpacity),
+                        baseColor.withOpacity(effectiveOpacity * 0.3),
+                      ],
+                    ),
+            ),
+            child: child,
+          ),
         ),
       ),
     );

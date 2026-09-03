@@ -1,6 +1,7 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:zero_smoke/core/widgets/dynamic_background_wrapper.dart';
 import 'package:zero_smoke/l10n/app_localizations.dart';
 
 class FinancialCounter extends StatefulWidget {
@@ -52,6 +53,10 @@ class _FinancialCounterState extends State<FinancialCounter> with SingleTickerPr
     final AppLocalizations l10n = AppLocalizations.of(context)!;
     const Color profitColor = Color(0xFF10B981);
 
+    final backgroundScope = DynamicBackgroundScope.of(context);
+    final bool isLight = backgroundScope?.isLight ?? (DateTime.now().hour >= 6 && DateTime.now().hour < 18);
+    final Color textColor = isLight ? const Color(0xFF1A1A1A) : Colors.white;
+
     return ClipRRect(
       borderRadius: BorderRadius.circular(28),
       child: BackdropFilter(
@@ -59,9 +64,18 @@ class _FinancialCounterState extends State<FinancialCounter> with SingleTickerPr
         child: Container(
           padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
-            color: Colors.white.withOpacity(0.08),
+            color: isLight ? Colors.black.withOpacity(0.20) : Colors.white.withOpacity(0.08),
             borderRadius: BorderRadius.circular(28),
-            border: Border.all(color: Colors.white.withOpacity(0.2), width: 0.5),
+            border: Border.all(
+              color: isLight ? Colors.black.withOpacity(0.15) : Colors.white.withOpacity(0.2),
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(isLight ? 0.20 : 0.15),
+                blurRadius: 16,
+                offset: const Offset(0, 6),
+              ),
+            ],
             gradient: LinearGradient(
               colors: [
                 profitColor.withOpacity(0.18),
@@ -77,32 +91,42 @@ class _FinancialCounterState extends State<FinancialCounter> with SingleTickerPr
               Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: profitColor.withValues(alpha: 0.1),
+                  color: profitColor.withValues(alpha: 0.15),
                   shape: BoxShape.circle,
                 ),
                 child: const Icon(Icons.account_balance_wallet_rounded, color: profitColor, size: 16),
               ),
               const SizedBox(height: 16),
-              Text(
-                l10n.savingsTitle.toUpperCase(),
-                style: GoogleFonts.plusJakartaSans(
-                  color: profitColor.withValues(alpha: 0.7),
-                  fontWeight: FontWeight.w800,
-                  fontSize: 10,
-                  letterSpacing: 1.5,
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  l10n.savingsTitle.toUpperCase(),
+                  style: GoogleFonts.plusJakartaSans(
+                    color: profitColor,
+                    fontWeight: FontWeight.w800,
+                    fontSize: 10,
+                    letterSpacing: 1.5,
+                    shadows: [const Shadow(blurRadius: 4, color: Colors.black45, offset: Offset(0, 1))],
+                  ),
                 ),
               ),
               const SizedBox(height: 8),
               AnimatedBuilder(
                 animation: _animation,
                 builder: (BuildContext context, Widget? child) {
-                  return Text(
-                    "₺${_animation.value.toStringAsFixed(2)}",
-                    style: GoogleFonts.plusJakartaSans(
-                      color: Colors.white,
-                      fontSize: 24,
-                      fontWeight: FontWeight.w900,
-                      letterSpacing: -0.5,
+                  return FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      "₺${_animation.value.toStringAsFixed(2)}",
+                      style: GoogleFonts.plusJakartaSans(
+                        color: textColor,
+                        fontSize: 24,
+                        fontWeight: FontWeight.w900,
+                        letterSpacing: -0.5,
+                        shadows: [const Shadow(blurRadius: 4, color: Colors.black45, offset: Offset(0, 1))],
+                      ),
                     ),
                   );
                 },
