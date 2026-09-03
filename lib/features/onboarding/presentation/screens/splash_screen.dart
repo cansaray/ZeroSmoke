@@ -13,10 +13,6 @@ import 'onboarding_screen.dart';
 class SplashScreen extends ConsumerStatefulWidget {
   const SplashScreen({super.key});
 
-  /// Returns time-based slogan based on hour of day:
-  /// - Morning (06:00-12:00): "Temiz Bir Nefes, Canlı Renkler."
-  /// - Afternoon (12:00-18:00): "Dumanı Dağıt, Renkleri Yaşa."
-  /// - Evening/Night (18:00-06:00): "Griyi Arkada Bırak, Kendi Renkleri Bul."
   static String getDynamicSlogan([DateTime? dateTime]) {
     final int hour = (dateTime ?? DateTime.now()).hour;
     if (hour >= 6 && hour < 12) {
@@ -24,7 +20,7 @@ class SplashScreen extends ConsumerStatefulWidget {
     } else if (hour >= 12 && hour < 18) {
       return "Dumanı Dağıt, Renkleri Yaşa.";
     } else {
-      return "Griyi Arkada Bırak, Kendi Renkleri Bul.";
+      return "Griyi Arkada Bırak, Kendi Renklerini Bul.";
     }
   }
 
@@ -32,9 +28,10 @@ class SplashScreen extends ConsumerStatefulWidget {
   ConsumerState<SplashScreen> createState() => _SplashScreenState();
 }
 
-class _SplashScreenState extends ConsumerState<SplashScreen> {
+class _SplashScreenState extends ConsumerState<SplashScreen> with TickerProviderStateMixin {
   late final String _sloganText;
   late final List<Color> _targetGradientColors;
+  late final AnimationController _prismController;
 
   @override
   void initState() {
@@ -42,26 +39,35 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
     final DateTime now = DateTime.now();
     _sloganText = SplashScreen.getDynamicSlogan(now);
     _targetGradientColors = _getGradientColorsForHour(now.hour);
+
+    _prismController = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 3),
+    )..repeat();
+
     _initialize();
+  }
+
+  @override
+  void dispose() {
+    _prismController.dispose();
+    super.dispose();
   }
 
   List<Color> _getGradientColorsForHour(int hour) {
     if (hour >= 6 && hour < 12) {
-      // Morning: Energetic Slate & Deep Teal Gradient
       return const <Color>[
         Color(0xFF08121D),
         Color(0xFF0F2636),
         Color(0xFF173842),
       ];
     } else if (hour >= 12 && hour < 18) {
-      // Afternoon: Vibrant Emerald & Deep Cyan Gradient
       return const <Color>[
         Color(0xFF07141C),
         Color(0xFF0C2C38),
         Color(0xFF11423D),
       ];
     } else {
-      // Evening / Night: Deep Midnight & Purple Slate Gradient
       return const <Color>[
         Color(0xFF050811),
         Color(0xFF0D1728),
@@ -71,10 +77,9 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
   }
 
   Future<void> _initialize() async {
-    // Shader Warm-up: Ağır grafikleri önbelleğe al
     _warmUpShaders();
 
-    await Future.delayed(const Duration(milliseconds: 2200));
+    await Future.delayed(const Duration(milliseconds: 2500));
 
     try {
       final PreferencesService prefs = ref.read(preferencesServiceProvider);
@@ -83,7 +88,6 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
       if (!mounted) return;
 
       if (!isLanguageSelected) {
-        // Language is now auto-detected, mark as selected and proceed
         await prefs.setLanguageSelected();
         if (!mounted) return;
         unawaited(_proceedAfterLanguage());
@@ -101,7 +105,6 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
   }
 
   void _warmUpShaders() {
-    // Heavy CustomPainter'ları GPU'ya önceden tanıt
     final ui.PictureRecorder recorder = ui.PictureRecorder();
     final ui.Canvas canvas = ui.Canvas(recorder);
     final GlassmorphismPainter painter = GlassmorphismPainter(
@@ -143,10 +146,10 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
       backgroundColor: baseDark,
       body: TweenAnimationBuilder<double>(
         tween: Tween<double>(begin: 0.0, end: 1.0),
-        duration: const Duration(milliseconds: 2000),
+        duration: const Duration(milliseconds: 1800),
         curve: Curves.easeOutCubic,
         builder: (BuildContext context, double value, Widget? child) {
-          final double scale = 0.85 + (value * 0.15);
+          final double scale = 0.88 + (value * 0.12);
           final double opacity = value.clamp(0.0, 1.0);
           final List<Color> currentGradient = _targetGradientColors
               .map((Color c) => Color.lerp(baseDark, c, value)!)
@@ -176,15 +179,27 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: <Widget>[
-            ShaderMask(
-              shaderCallback: (Rect bounds) => const LinearGradient(
-                colors: <Color>[
-                  Colors.white,
-                  Color(0xFFB5C92B),
-                ],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ).createShader(bounds),
+            // 2. İkon ve Kinetik Gökkuşağı Cam Efekti
+            AnimatedBuilder(
+              animation: _prismController,
+              builder: (BuildContext context, Widget? child) {
+                final double v = _prismController.value;
+                return ShaderMask(
+                  shaderCallback: (Rect bounds) => LinearGradient(
+                    colors: const <Color>[
+                      Colors.white,
+                      Color(0xFFFFD700),
+                      Color(0xFF00E5FF),
+                      Color(0xFF69F0AE),
+                      Colors.white,
+                    ],
+                    stops: const <double>[0.0, 0.25, 0.5, 0.75, 1.0],
+                    begin: Alignment(-2.0 + (v * 4.0), -1.0),
+                    end: Alignment(-1.0 + (v * 4.0), 1.0),
+                  ).createShader(bounds),
+                  child: child,
+                );
+              },
               child: const Icon(
                 Icons.air_rounded,
                 size: 104,
@@ -192,42 +207,96 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
               ),
             ),
             const SizedBox(height: 36),
-            Text(
-              "ZeroSmoke",
-              style: GoogleFonts.plusJakartaSans(
-                fontSize: 36,
-                fontWeight: FontWeight.w900,
-                letterSpacing: 2.5,
-                color: Colors.white,
-                shadows: <Shadow>[
-                  Shadow(
-                    color: Colors.black.withValues(alpha: 0.4),
-                    offset: const Offset(0, 2),
-                    blurRadius: 10,
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 14),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 32),
+            // 1. Kinetik Gökkuşağı Efektli Uygulama Başlığı ("ZeroSmoke")
+            AnimatedBuilder(
+              animation: _prismController,
+              builder: (BuildContext context, Widget? child) {
+                final double v = _prismController.value;
+                return ShaderMask(
+                  shaderCallback: (Rect bounds) => LinearGradient(
+                    colors: const <Color>[
+                      Colors.white,
+                      Color(0xFFFFD700),
+                      Color(0xFF00E5FF),
+                      Color(0xFF69F0AE),
+                      Colors.white,
+                    ],
+                    stops: const <double>[0.0, 0.25, 0.5, 0.75, 1.0],
+                    begin: Alignment(-2.0 + (v * 4.0), -1.0),
+                    end: Alignment(-1.0 + (v * 4.0), 1.0),
+                  ).createShader(bounds),
+                  child: child,
+                );
+              },
               child: Text(
-                _sloganText,
-                textAlign: TextAlign.center,
+                "ZeroSmoke",
                 style: GoogleFonts.plusJakartaSans(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                  letterSpacing: 0.8,
-                  height: 1.3,
-                  color: const Color(0xFFB5C92B),
+                  fontSize: 36,
+                  fontWeight: FontWeight.w900,
+                  letterSpacing: 2.5,
+                  color: Colors.white,
                   shadows: <Shadow>[
                     Shadow(
-                      color: Colors.black.withValues(alpha: 0.5),
-                      offset: const Offset(0, 1),
-                      blurRadius: 8,
+                      color: Colors.black.withOpacity(0.7),
+                      offset: const Offset(0, 4),
+                      blurRadius: 12,
+                    ),
+                    Shadow(
+                      color: Colors.white.withOpacity(0.4),
+                      offset: const Offset(0, -1),
+                      blurRadius: 2,
+                    ),
+                    Shadow(
+                      color: Colors.cyanAccent.withOpacity(0.3),
+                      offset: const Offset(0, 3),
+                      blurRadius: 16,
                     ),
                   ],
                 ),
+              ),
+            ),
+            const SizedBox(height: 16),
+            // Slogan (Sürekli görünür, kinetik gökkuşağı shader efektli, daktilo animasyonusuz)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 32),
+              child: AnimatedBuilder(
+                animation: _prismController,
+                builder: (BuildContext context, Widget? child) {
+                  final double pVal = _prismController.value;
+
+                  return ShaderMask(
+                    shaderCallback: (Rect bounds) => LinearGradient(
+                      colors: const <Color>[
+                        Color(0xFFB5C92B),
+                        Color(0xFF69F0AE),
+                        Color(0xFF00E5FF),
+                        Color(0xFFFFD700),
+                        Color(0xFFB5C92B),
+                      ],
+                      stops: const <double>[0.0, 0.25, 0.5, 0.75, 1.0],
+                      begin: Alignment(-2.0 + (pVal * 4.0), -1.0),
+                      end: Alignment(-1.0 + (pVal * 4.0), 1.0),
+                    ).createShader(bounds),
+                    child: Text(
+                      _sloganText,
+                      textAlign: TextAlign.center,
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 0.8,
+                        height: 1.3,
+                        color: Colors.white,
+                        shadows: <Shadow>[
+                          Shadow(
+                            color: Colors.black.withOpacity(0.6),
+                            offset: const Offset(0, 2),
+                            blurRadius: 8,
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                },
               ),
             ),
           ],

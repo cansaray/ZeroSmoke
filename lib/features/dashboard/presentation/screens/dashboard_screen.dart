@@ -1,7 +1,9 @@
 import 'dart:async';
+import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:sensors_plus/sensors_plus.dart';
 import 'package:zero_smoke/core/providers/haptic_provider.dart';
 import 'package:zero_smoke/core/widgets/custom_error_boundary.dart';
@@ -14,6 +16,7 @@ import 'package:zero_smoke/core/ui/animations/breathing_circle.dart';
 import 'package:zero_smoke/core/widgets/shimmer_loading.dart';
 import 'package:zero_smoke/core/widgets/custom_app_bar.dart';
 import 'package:zero_smoke/l10n/app_localizations.dart';
+import '../../domain/motivation_service.dart';
 
 class DashboardScreen extends ConsumerStatefulWidget {
   const DashboardScreen({super.key});
@@ -47,12 +50,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> with TickerPr
     }
   }
 
-
-
   void _initFocusSensor() {
     _accelerometerSubscription = accelerometerEvents.listen((event) {
       if (!mounted) return;
-      // Face down usually means Z is negative (around -9.8)
       final bool isFaceDown = event.z < -8.5;
       if (ref.read(isFocusModeProvider) != isFaceDown) {
         ref.read(isFocusModeProvider.notifier).state = isFaceDown;
@@ -145,8 +145,10 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> with TickerPr
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: <Widget>[
-                            const SizedBox(height: 10),
-                            _buildAnimatedItem(1, 
+                            const SizedBox(height: 8),
+                            _buildAnimatedItem(1, const MotivationPosterWidget()),
+                            const SizedBox(height: 20),
+                            _buildAnimatedItem(2, 
                               PrecisionTicker(
                                 startDate: metrics.startDate,
                                 totalVolumeSeconds: metrics.totalVolumeDuration.inSeconds - metrics.duration.inSeconds,
@@ -171,7 +173,6 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> with TickerPr
       ),
     );
   }
-
 
   Widget _buildLoadingSkeleton(ThemeData theme) {
     return const SingleChildScrollView(
@@ -222,4 +223,105 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> with TickerPr
   }
 }
 
+class MotivationPosterWidget extends StatefulWidget {
+  const MotivationPosterWidget({super.key});
 
+  @override
+  State<MotivationPosterWidget> createState() => _MotivationPosterWidgetState();
+}
+
+class _MotivationPosterWidgetState extends State<MotivationPosterWidget> {
+  late final MotivationItem _item;
+
+  @override
+  void initState() {
+    super.initState();
+    final items = MotivationService.getAllItems();
+    if (items.isNotEmpty) {
+      _item = items[Random().nextInt(items.length)];
+    } else {
+      _item = MotivationItem(
+        title: "Günün Sözü",
+        content: "Bugün attığın her temiz adım, gelecekteki özgür nefesinin temelidir.",
+        category: "motivasyon",
+      );
+    }
+  }
+
+  Widget _buildHighlightedText(String text, BuildContext context) {
+    final List<String> highlightKeywords = [
+      'özgür', 'nefes', 'renk', 'renkler', 'güç', 'irade', 'başarı', 'temiz',
+      'yaşam', 'zafer', 'ışık', 'mutluluk', 'temel', 'gelecek', 'adım', 'değişim',
+      'duman', 'hiç', 'asla', 'bugün', 'yarın', 'karar', 'disiplin', 'zihin', 'beden',
+      'negatif', 'pozitif', 'gölge', 'güneş', 'öz', 'özgürlük'
+    ];
+
+    const Color accentColor = Color(0xFF69F0AE);
+
+    final words = text.split(' ');
+    final spans = <TextSpan>[];
+
+    for (int i = 0; i < words.length; i++) {
+      final word = words[i];
+      final cleanWord = word.replaceAll(RegExp(r'[^\w\s]'), '').toLowerCase();
+      final bool isKeyword = highlightKeywords.contains(cleanWord) || (word == word.toUpperCase() && word.length > 3);
+
+      spans.add(
+        TextSpan(
+          text: "$word ",
+          style: GoogleFonts.plusJakartaSans(
+            fontSize: 20,
+            fontWeight: FontWeight.w900,
+            color: isKeyword ? accentColor : Colors.white,
+            height: 1.35,
+            letterSpacing: 0.4,
+            shadows: [
+              Shadow(
+                color: Colors.black.withOpacity(0.6),
+                offset: const Offset(0, 2),
+                blurRadius: 8,
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    return RichText(
+      maxLines: 3,
+      overflow: TextOverflow.ellipsis,
+      text: TextSpan(children: spans),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 4,
+            height: 80,
+            decoration: BoxDecoration(
+              color: const Color(0xFF69F0AE),
+              borderRadius: BorderRadius.circular(2),
+              boxShadow: [
+                BoxShadow(
+                  color: const Color(0xFF69F0AE).withOpacity(0.6),
+                  blurRadius: 10,
+                  spreadRadius: 2,
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 16),
+          Expanded(
+            child: _buildHighlightedText(_item.content, context),
+          ),
+        ],
+      ),
+    );
+  }
+}

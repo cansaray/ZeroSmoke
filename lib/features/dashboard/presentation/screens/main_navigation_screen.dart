@@ -232,14 +232,14 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> wit
 
   static const List<_DrawerMenuItem> _menuItems = <_DrawerMenuItem>[
     _DrawerMenuItem(
+      icon: Icons.settings_rounded,
+      label: "AYARLAR",
+      index: 5,
+    ),
+    _DrawerMenuItem(
       icon: Icons.grid_view_rounded,
       label: "DASHBOARD",
       index: 0,
-    ),
-    _DrawerMenuItem(
-      icon: Icons.info_rounded,
-      label: "UYGULAMA HAKKINDA",
-      index: -1,
     ),
     _DrawerMenuItem(
       icon: Icons.favorite_rounded,
@@ -262,9 +262,9 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> wit
       index: -1,
     ),
     _DrawerMenuItem(
-      icon: Icons.settings_rounded,
-      label: "AYARLAR",
-      index: 5,
+      icon: Icons.info_rounded,
+      label: "HAKKINDA",
+      index: -1,
     ),
   ];
 
@@ -404,7 +404,7 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> wit
         onTap: () async {
           HapticFeedback.mediumImpact();
           if (item.index == -1) {
-            if (item.label == "UYGULAMA HAKKINDA") {
+            if (item.label == "HAKKINDA" || item.label == "UYGULAMA HAKKINDA") {
               await _handleAboutTap(context);
             } else if (item.label == "SERTİFİKALAR") {
               _handleCertificatesTap(context);

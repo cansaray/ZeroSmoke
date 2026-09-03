@@ -23,6 +23,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 import 'package:zero_smoke/core/services/notification_service.dart';
+import 'package:zero_smoke/features/dashboard/domain/motivation_service.dart';
 
 @pragma('vm:entry-point')
 void callbackDispatcher() {
@@ -85,6 +86,9 @@ void main() async {
 
   // Initialize Notifications
   await NotificationService.initialize();
+
+  // Initialize Motivation Service
+  await MotivationService.initialize();
 
   // Initialize SharedPreferences
   final SharedPreferences prefs = await SharedPreferences.getInstance();

@@ -34,6 +34,19 @@ class MotivationService {
     final Random random = Random();
     return _cachedItems![random.nextInt(_cachedItems!.length)];
   }
+
+  static List<MotivationItem> getAllItems() {
+    if (_cachedItems == null || _cachedItems!.isEmpty) {
+      return <MotivationItem>[
+        MotivationItem(
+          title: "Günün Sözü",
+          content: "Bugün attığın her temiz adım, gelecekteki özgür nefesinin temelidir.",
+          category: "motivasyon",
+        ),
+      ];
+    }
+    return _cachedItems!;
+  }
 }
 
 class MotivationItem {
