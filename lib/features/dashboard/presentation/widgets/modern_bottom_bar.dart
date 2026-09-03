@@ -60,11 +60,11 @@ class ModernBottomBar extends ConsumerWidget {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: <Widget>[
-                _buildNavItem(ref, 0, Icons.dashboard_customize_rounded, l10n.navPanel, selectedIndex, primaryColor, isMaster: isMaster),
-                _buildNavItem(ref, 1, Icons.auto_awesome_motion_rounded, l10n.navHealth, selectedIndex, primaryColor, isMaster: isMaster),
+                _buildNavItem(ref, 0, Icons.grid_view_rounded, l10n.navPanel, selectedIndex, primaryColor, isMaster: isMaster),
+                _buildNavItem(ref, 1, Icons.favorite_rounded, l10n.navHealth, selectedIndex, primaryColor, isMaster: isMaster),
                 const SizedBox(width: _buttonSize), 
-                _buildNavItem(ref, 3, Icons.workspace_premium_rounded, l10n.navAchievements, selectedIndex, primaryColor, isMaster: isMaster),
-                _buildNavItem(ref, 4, Icons.bar_chart_rounded, l10n.navStats, selectedIndex, primaryColor, isMaster: isMaster),
+                _buildNavItem(ref, 3, Icons.military_tech_rounded, l10n.navAchievements, selectedIndex, primaryColor, isMaster: isMaster),
+                _buildNavItem(ref, 4, Icons.insights_rounded, l10n.navStats, selectedIndex, primaryColor, isMaster: isMaster),
               ],
             ),
           ),

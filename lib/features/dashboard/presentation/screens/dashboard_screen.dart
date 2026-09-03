@@ -15,6 +15,7 @@ import 'package:zero_smoke/features/dashboard/presentation/widgets/precision_tic
 import 'package:zero_smoke/core/ui/animations/breathing_circle.dart';
 import 'package:zero_smoke/core/widgets/shimmer_loading.dart';
 import 'package:zero_smoke/core/widgets/custom_app_bar.dart';
+import 'package:zero_smoke/core/widgets/dynamic_background_wrapper.dart';
 import 'package:zero_smoke/l10n/app_localizations.dart';
 import '../../domain/motivation_service.dart';
 
@@ -230,10 +231,34 @@ class MotivationPosterWidget extends StatefulWidget {
   State<MotivationPosterWidget> createState() => _MotivationPosterWidgetState();
 }
 
-class _MotivationPosterWidgetState extends State<MotivationPosterWidget> with SingleTickerProviderStateMixin {
+class _MotivationPosterWidgetState extends State<MotivationPosterWidget> with TickerProviderStateMixin {
   late List<MotivationItem> _items;
   int _currentIndex = 0;
+  int _currentFontIndex = 0;
+  int _currentColorIndex = 0;
+
   late AnimationController _controller;
+  late AnimationController _pulseController;
+  late Animation<double> _pulseAnimation;
+
+  final List<TextStyle Function({double? fontSize, FontWeight? fontWeight, Color? color, double? height, double? letterSpacing, List<Shadow>? shadows})> _fontStyles = [
+    GoogleFonts.plusJakartaSans,
+    GoogleFonts.outfit,
+    GoogleFonts.montserrat,
+    GoogleFonts.spaceGrotesk,
+    GoogleFonts.playfairDisplay,
+    GoogleFonts.poppins,
+    GoogleFonts.cinzel,
+  ];
+
+  final List<Color> _accentColors = [
+    const Color(0xFF69F0AE), // Neon Green
+    const Color(0xFF00E5FF), // Cyan Accent
+    const Color(0xFFFFD700), // Gold
+    const Color(0xFFFF4081), // Pink Accent
+    const Color(0xFFB388FF), // Purple Accent
+    const Color(0xFFFFAB40), // Orange Accent
+  ];
 
   @override
   void initState() {
@@ -241,16 +266,28 @@ class _MotivationPosterWidgetState extends State<MotivationPosterWidget> with Si
     _items = MotivationService.getAllItems();
     if (_items.isNotEmpty) {
       _currentIndex = Random().nextInt(_items.length);
+      _currentFontIndex = Random().nextInt(_fontStyles.length);
+      _currentColorIndex = Random().nextInt(_accentColors.length);
     }
     _controller = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 500),
     )..forward();
+
+    _pulseController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1000),
+    )..repeat(reverse: true);
+
+    _pulseAnimation = Tween<double>(begin: 0.85, end: 1.15).animate(
+      CurvedAnimation(parent: _pulseController, curve: Curves.easeInOut),
+    );
   }
 
   @override
   void dispose() {
     _controller.dispose();
+    _pulseController.dispose();
     super.dispose();
   }
 
@@ -260,12 +297,14 @@ class _MotivationPosterWidgetState extends State<MotivationPosterWidget> with Si
       if (!mounted) return;
       setState(() {
         _currentIndex = (_currentIndex + 1) % _items.length;
+        _currentFontIndex = Random().nextInt(_fontStyles.length);
+        _currentColorIndex = (_currentColorIndex + 1) % _accentColors.length;
       });
       _controller.forward();
     });
   }
 
-  Widget _buildHighlightedText(String text, BuildContext context) {
+  Widget _buildHighlightedText(String text, BuildContext context, Color accentColor) {
     const List<String> highlightKeywords = [
       'özgür', 'nefes', 'renk', 'renkler', 'güç', 'irade', 'başarı', 'temiz',
       'yaşam', 'zafer', 'ışık', 'mutluluk', 'temel', 'gelecek', 'adım', 'değişim',
@@ -273,7 +312,7 @@ class _MotivationPosterWidgetState extends State<MotivationPosterWidget> with Si
       'negatif', 'pozitif', 'gölge', 'güneş', 'öz', 'özgürlük'
     ];
 
-    const Color accentColor = Color(0xFF69F0AE);
+    final fontBuilder = _fontStyles[_currentFontIndex];
 
     final words = text.split(' ');
     final spans = <TextSpan>[];
@@ -286,11 +325,11 @@ class _MotivationPosterWidgetState extends State<MotivationPosterWidget> with Si
       spans.add(
         TextSpan(
           text: "$word ",
-          style: GoogleFonts.plusJakartaSans(
-            fontSize: isKeyword ? 19 : 16,
-            fontWeight: isKeyword ? FontWeight.w800 : FontWeight.w500,
+          style: fontBuilder(
+            fontSize: isKeyword ? 25 : 21,
+            fontWeight: isKeyword ? FontWeight.w900 : FontWeight.w600,
             color: isKeyword ? accentColor : Colors.white,
-            height: 1.4,
+            height: 1.35,
             letterSpacing: 0.3,
             shadows: const [
               Shadow(
@@ -313,6 +352,14 @@ class _MotivationPosterWidgetState extends State<MotivationPosterWidget> with Si
   Widget build(BuildContext context) {
     if (_items.isEmpty) return const SizedBox.shrink();
     final currentItem = _items[_currentIndex];
+    final rawColor = _accentColors[_currentColorIndex];
+
+    final bgScope = DynamicBackgroundScope.of(context);
+    final bool isBgLight = bgScope?.isLight ?? (DateTime.now().hour >= 6 && DateTime.now().hour < 18);
+
+    final Color currentColor = isBgLight
+        ? HSLColor.fromColor(rawColor).withLightness(0.35).withSaturation(0.95).toColor()
+        : rawColor;
 
     return GestureDetector(
       onTap: _cycleQuote,
@@ -330,44 +377,58 @@ class _MotivationPosterWidgetState extends State<MotivationPosterWidget> with Si
         opacity: _controller,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                width: 4,
-                height: 85,
-                decoration: BoxDecoration(
-                  color: const Color(0xFF69F0AE),
-                  borderRadius: BorderRadius.circular(2),
-                  boxShadow: [
-                    BoxShadow(
-                      color: const Color(0xFF69F0AE).withOpacity(0.7),
-                      blurRadius: 10,
-                      spreadRadius: 1,
+          child: IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                AnimatedContainer(
+                  duration: const Duration(milliseconds: 400),
+                  width: 4,
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        currentColor,
+                        currentColor.withOpacity(isBgLight ? 0.6 : 0.3),
+                      ],
                     ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _buildHighlightedText(currentItem.content, context),
-                    const SizedBox(height: 6),
-                    Text(
-                      "• Dokunarak Değiştir",
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 10,
-                        fontWeight: FontWeight.w600,
-                        color: Colors.white38,
-                        letterSpacing: 0.5,
+                    borderRadius: BorderRadius.circular(2),
+                    boxShadow: [
+                      BoxShadow(
+                        color: currentColor.withOpacity(isBgLight ? 0.7 : 0.8),
+                        blurRadius: 10,
+                        spreadRadius: 1,
                       ),
-                    ),
-                  ],
+                      BoxShadow(
+                        color: isBgLight ? Colors.white.withOpacity(0.8) : Colors.black.withOpacity(0.5),
+                        blurRadius: 4,
+                        offset: const Offset(0, 1),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-            ],
+                const SizedBox(width: 16),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      _buildHighlightedText(currentItem.content, context, currentColor),
+                      const SizedBox(height: 8),
+                      ScaleTransition(
+                        scale: _pulseAnimation,
+                        child: Icon(
+                          Icons.touch_app_rounded,
+                          size: 15,
+                          color: currentColor.withOpacity(isBgLight ? 0.9 : 0.8),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

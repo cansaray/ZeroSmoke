@@ -8,6 +8,7 @@ import '../../../../core/theme/font_provider.dart';
 import '../../../../core/widgets/custom_app_bar.dart';
 import '../../../dashboard/presentation/providers/theme_provider.dart';
 import '../providers/notification_provider.dart';
+import '../providers/watermark_settings_provider.dart';
 import 'edit_settings_screen.dart';
 import 'profile_screen.dart';
 
@@ -36,6 +37,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final isMaster = ref.watch(isMasterThemeEnabledProvider);
     final activeColor = isMaster ? Colors.amberAccent : const Color(0xFF00E5FF);
     final notificationSettings = ref.watch(notificationProvider);
+    final watermarkSettings = ref.watch(watermarkSettingsProvider);
 
     final int hour = DateTime.now().hour;
     final bool isLightGlobal = hour >= 6 && hour < 18;
@@ -45,6 +47,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         : Colors.white.withOpacity(0.08);
 
     final Color glassBorderColor = Colors.white.withOpacity(0.12);
+
+    final double bottomInset = MediaQuery.of(context).padding.bottom;
+    final double scrollBottomMargin = bottomInset + 145.0;
 
     return Scaffold(
       backgroundColor: Colors.transparent,
@@ -61,7 +66,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         physics: const BouncingScrollPhysics(),
         slivers: [
           SliverPadding(
-            padding: const EdgeInsets.fromLTRB(20, 10, 20, 100),
+            padding: EdgeInsets.fromLTRB(20, 10, 20, scrollBottomMargin),
             sliver: SliverList(
               delegate: SliverChildListDelegate([
                 // 1. Profile / Account Section
@@ -143,6 +148,98 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         .toggleMilestones(value);
                   },
                 ),
+
+                const SizedBox(height: 28),
+
+                // 4. Filigran Ayarları (Kategori)
+                _buildSectionHeader("FİLİGRAN AYARLARI", activeColor),
+                _buildGlassSwitchCard(
+                  title: "Arka Plan Filigranı",
+                  subtitle: "Rüzgar ve vizyon sembolü desenlerini göster",
+                  icon: Icons.grain_rounded,
+                  value: watermarkSettings.isWatermarkEnabled,
+                  activeColor: activeColor,
+                  glassFill: glassFill,
+                  glassBorderColor: glassBorderColor,
+                  onChanged: (value) {
+                    ref.read(watermarkSettingsProvider.notifier).toggleWatermark(value);
+                  },
+                ),
+                if (watermarkSettings.isWatermarkEnabled) ...[
+                  const SizedBox(height: 12),
+                  _buildGlassExpansionCard(
+                    icon: Icons.opacity_rounded,
+                    title: "Filigran Modu",
+                    value: watermarkSettings.intensity == WatermarkIntensity.light
+                        ? "Hafif"
+                        : watermarkSettings.intensity == WatermarkIntensity.distinct
+                            ? "Belirgin"
+                            : watermarkSettings.intensity == WatermarkIntensity.custom
+                                ? "Özel"
+                                : "Kapalı",
+                    activeColor: activeColor,
+                    glassFill: glassFill,
+                    glassBorderColor: glassBorderColor,
+                    children: [
+                      _buildSelectionItem(
+                        "Hafif (%4.5)",
+                        watermarkSettings.intensity == WatermarkIntensity.light,
+                        activeColor,
+                        () => ref.read(watermarkSettingsProvider.notifier).setIntensity(WatermarkIntensity.light),
+                      ),
+                      _buildSelectionItem(
+                        "Belirgin (%9.5)",
+                        watermarkSettings.intensity == WatermarkIntensity.distinct,
+                        activeColor,
+                        () => ref.read(watermarkSettingsProvider.notifier).setIntensity(WatermarkIntensity.distinct),
+                      ),
+                      _buildSelectionItem(
+                        "Özel (Manuel Slider)",
+                        watermarkSettings.intensity == WatermarkIntensity.custom,
+                        activeColor,
+                        () => ref.read(watermarkSettingsProvider.notifier).setIntensity(WatermarkIntensity.custom),
+                      ),
+                      _buildSelectionItem(
+                        "Kapalı",
+                        watermarkSettings.intensity == WatermarkIntensity.off,
+                        activeColor,
+                        () => ref.read(watermarkSettingsProvider.notifier).setIntensity(WatermarkIntensity.off),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  _buildGlassSliderCard(
+                    title: "Filigran Boyutu",
+                    valueLabel: "${watermarkSettings.size.toInt()} px",
+                    icon: Icons.photo_size_select_large_rounded,
+                    value: watermarkSettings.size,
+                    min: 16.0,
+                    max: 40.0,
+                    divisions: 24,
+                    activeColor: activeColor,
+                    glassFill: glassFill,
+                    glassBorderColor: glassBorderColor,
+                    onChanged: (val) {
+                      ref.read(watermarkSettingsProvider.notifier).setSize(val);
+                    },
+                  ),
+                  const SizedBox(height: 12),
+                  _buildGlassSliderCard(
+                    title: "Filigran Şeffaflığı (Opacity)",
+                    valueLabel: "%${(watermarkSettings.opacity * 100).toInt()}",
+                    icon: Icons.tune_rounded,
+                    value: watermarkSettings.opacity,
+                    min: 0.01,
+                    max: 0.20,
+                    divisions: 19,
+                    activeColor: activeColor,
+                    glassFill: glassFill,
+                    glassBorderColor: glassBorderColor,
+                    onChanged: (val) {
+                      ref.read(watermarkSettingsProvider.notifier).setCustomOpacity(val);
+                    },
+                  ),
+                ],
               ]),
             ),
           ),
@@ -161,6 +258,97 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           fontWeight: FontWeight.w900,
           letterSpacing: 2.0,
           color: activeColor.withOpacity(0.7),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildGlassSliderCard({
+    required String title,
+    required String valueLabel,
+    required IconData icon,
+    required double value,
+    required double min,
+    required double max,
+    required int divisions,
+    required Color activeColor,
+    required Color glassFill,
+    required Color glassBorderColor,
+    required ValueChanged<double> onChanged,
+  }) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(24),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 12.0, sigmaY: 12.0),
+        child: Container(
+          padding: const EdgeInsets.all(18),
+          decoration: BoxDecoration(
+            color: glassFill,
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(color: glassBorderColor, width: 0.8),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: activeColor.withOpacity(0.12),
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: Icon(icon, color: activeColor, size: 20),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Text(
+                      title,
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: activeColor.withOpacity(0.15),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: activeColor.withOpacity(0.3), width: 0.5),
+                    ),
+                    child: Text(
+                      valueLabel,
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w800,
+                        color: activeColor,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              SliderTheme(
+                data: SliderThemeData(
+                  activeTrackColor: activeColor,
+                  inactiveTrackColor: Colors.white24,
+                  thumbColor: activeColor,
+                  overlayColor: activeColor.withOpacity(0.2),
+                  trackHeight: 4,
+                  thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 7),
+                ),
+                child: Slider(
+                  value: value.clamp(min, max),
+                  min: min,
+                  max: max,
+                  divisions: divisions,
+                  onChanged: onChanged,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

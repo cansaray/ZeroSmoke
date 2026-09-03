@@ -2,6 +2,8 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../features/settings/presentation/providers/watermark_settings_provider.dart';
+
 /// Scope providing dynamic HSL background luminance and colors to descendant UI components.
 class DynamicBackgroundScope extends InheritedWidget {
   final bool isLight;
@@ -111,6 +113,11 @@ class _DynamicBackgroundWrapperState extends ConsumerState<DynamicBackgroundWrap
             ),
           ),
 
+          // Filigran (Watermark) Semboller Katmanı (Rüzgar/Logo, Sabır, Disiplin, Nefes, Doğa, Çevre)
+          Positioned.fill(
+            child: WatermarkPatternOverlay(isLight: isLight),
+          ),
+
           // Vignette Gradient Overlay (Pointer-ignoring)
           Positioned.fill(
             child: IgnorePointer(
@@ -134,6 +141,87 @@ class _DynamicBackgroundWrapperState extends ConsumerState<DynamicBackgroundWrap
             child: widget.child,
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Watermark pattern overlay featuring concept symbols:
+/// Air/Logo (Rüzgar), Patience (Sabır), Discipline (Disiplin), Breath (Nefes), Nature (Doğa), Environment (Çevre)
+class WatermarkPatternOverlay extends ConsumerWidget {
+  final bool isLight;
+
+  const WatermarkPatternOverlay({
+    super.key,
+    this.isLight = false,
+  });
+
+  static const List<IconData> _watermarkIcons = [
+    Icons.air_rounded,               // Rüzgar (Uygulama Logosu)
+    Icons.self_improvement_rounded,  // Sabır
+    Icons.track_changes_rounded,     // Disiplin
+    Icons.spa_outlined,              // Nefes
+    Icons.eco_outlined,              // Doğa
+    Icons.public_outlined,           // Çevre
+  ];
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final watermarkSettings = ref.watch(watermarkSettingsProvider);
+    final double targetOpacity = watermarkSettings.opacity;
+
+    if (targetOpacity <= 0) {
+      return const SizedBox.shrink();
+    }
+
+    return IgnorePointer(
+      child: AnimatedOpacity(
+        duration: const Duration(milliseconds: 300),
+        opacity: targetOpacity > 0 ? 1.0 : 0.0,
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final double width = constraints.maxWidth;
+            final double height = constraints.maxHeight;
+
+            const double itemSize = 80.0;
+            final int cols = (width / itemSize).ceil() + 1;
+            final int rows = (height / itemSize).ceil() + 1;
+
+            final widgets = <Widget>[];
+
+            for (int r = 0; r < rows; r++) {
+              for (int c = 0; c < cols; c++) {
+                final iconIndex = (r * 7 + c * 3) % _watermarkIcons.length;
+                final icon = _watermarkIcons[iconIndex];
+
+                final double dx = c * itemSize + (r % 2 == 1 ? itemSize / 2 : 0) - 20;
+                final double dy = r * itemSize - 20;
+                final double angle = ((r * 3 + c * 5) % 8 - 4) * 0.08;
+
+                widgets.add(
+                  Positioned(
+                    left: dx,
+                    top: dy,
+                    child: Transform.rotate(
+                      angle: angle,
+                      child: Icon(
+                        icon,
+                        size: watermarkSettings.size, // Dinamik filigran boyutu
+                        color: (isLight ? Colors.black : Colors.white).withOpacity(
+                          isLight ? (targetOpacity * 1.2).clamp(0.0, 1.0) : targetOpacity,
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+              }
+            }
+
+            return Stack(
+              children: widgets,
+            );
+          },
+        ),
       ),
     );
   }
