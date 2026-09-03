@@ -35,6 +35,7 @@ class _PrecisionTickerState extends ConsumerState<PrecisionTicker> with SingleTi
   double _gyroY = 0.0;
 
   final List<_TickerParticle> _particles = <_TickerParticle>[];
+  final List<_MillisecondBurstParticle> _msParticles = <_MillisecondBurstParticle>[];
   late AnimationController _particleController;
 
   @override
@@ -63,6 +64,12 @@ class _PrecisionTickerState extends ConsumerState<PrecisionTicker> with SingleTi
     for (final _TickerParticle p in _particles) {
       p.update();
     }
+
+    // Milisaniye değerinden yükselen ve süzülen parçacıklar
+    if (_isVisible && _msParticles.length < 18) {
+      _msParticles.add(_MillisecondBurstParticle());
+    }
+    _msParticles.removeWhere((p) => !p.update());
   }
 
   @override
@@ -150,29 +157,43 @@ class _PrecisionTickerState extends ConsumerState<PrecisionTicker> with SingleTi
     bottomRowUnits.add(_buildTimeUnit(context, tickerState.secondsStr, l10n.secondShort, adaptiveTextColor, secondaryTextColor, isHighlighted: tickerState.secondsHighlighted, primaryColor: primaryColor));
     
     bottomRowUnits.add(
-      ShaderMask(
-        shaderCallback: (Rect bounds) => LinearGradient(
-          colors: <Color>[primaryColor, primaryColor.withValues(alpha: 0.5)],
-          stops: const <double>[0.0, 1.0],
-        ).createShader(bounds),
-        child: TweenAnimationBuilder<int>(
-          key: ValueKey(seconds),
-          tween: IntTween(begin: 0, end: 99),
-          duration: const Duration(seconds: 1),
-          builder: (BuildContext context, int value, Widget? child) {
-            return Text(
-              ".${value.toString().padLeft(2, '0')}",
-              style: GoogleFonts.jetBrainsMono(
-                color: Colors.white,
-                fontSize: 26,
-                fontWeight: FontWeight.bold,
-                shadows: [
-                  Shadow(color: primaryColor.withOpacity(0.8), blurRadius: 12),
-                ],
+      Stack(
+        alignment: Alignment.center,
+        clipBehavior: Clip.none,
+        children: [
+          Positioned.fill(
+            child: CustomPaint(
+              painter: _MillisecondParticlePainter(
+                particles: _msParticles,
+                particleColor: primaryColor,
               ),
-            );
-          },
-        ),
+            ),
+          ),
+          ShaderMask(
+            shaderCallback: (Rect bounds) => LinearGradient(
+              colors: <Color>[primaryColor, primaryColor.withValues(alpha: 0.5)],
+              stops: const <double>[0.0, 1.0],
+            ).createShader(bounds),
+            child: TweenAnimationBuilder<int>(
+              key: ValueKey(seconds),
+              tween: IntTween(begin: 0, end: 99),
+              duration: const Duration(seconds: 1),
+              builder: (BuildContext context, int value, Widget? child) {
+                return Text(
+                  ".${value.toString().padLeft(2, '0')}",
+                  style: GoogleFonts.jetBrainsMono(
+                    color: Colors.white,
+                    fontSize: 26,
+                    fontWeight: FontWeight.bold,
+                    shadows: [
+                      Shadow(color: primaryColor.withOpacity(0.8), blurRadius: 12),
+                    ],
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
       ),
     );
 
@@ -329,6 +350,51 @@ class _PrecisionTickerState extends ConsumerState<PrecisionTicker> with SingleTi
       ),
     );
   }
+}
+
+class _MillisecondBurstParticle {
+  double x = (math.Random().nextDouble() - 0.5) * 20;
+  double y = (math.Random().nextDouble() - 0.5) * 10;
+  double vx = (math.Random().nextDouble() - 0.5) * 1.5;
+  double vy = -(math.Random().nextDouble() * 1.8 + 0.5); // Floats upward
+  double radius = math.Random().nextDouble() * 2.2 + 1.2;
+  double opacity = 1.0;
+  double speed = math.Random().nextDouble() * 0.04 + 0.025;
+
+  bool update() {
+    x += vx;
+    y += vy;
+    opacity -= speed;
+    return opacity > 0;
+  }
+}
+
+class _MillisecondParticlePainter extends CustomPainter {
+  final List<_MillisecondBurstParticle> particles;
+  final Color particleColor;
+
+  _MillisecondParticlePainter({
+    required this.particles,
+    required this.particleColor,
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    for (final p in particles) {
+      final paint = Paint()
+        ..color = particleColor.withOpacity(p.opacity.clamp(0.0, 1.0))
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2);
+
+      canvas.drawCircle(
+        Offset(size.width / 2 + p.x, size.height / 2 + p.y),
+        p.radius,
+        paint,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _MillisecondParticlePainter oldDelegate) => true;
 }
 
 class _TickerParticle {

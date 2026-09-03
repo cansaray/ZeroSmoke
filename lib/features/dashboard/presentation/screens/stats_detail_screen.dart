@@ -57,6 +57,9 @@ class _StatsDetailScreenState extends ConsumerState<StatsDetailScreen> with Tick
     final ColorScheme colorScheme = theme.colorScheme;
     const Color activeColor = Color(0xFF00E5FF);
 
+    final double bottomInset = MediaQuery.of(context).padding.bottom;
+    final double scrollBottomMargin = bottomInset + 145.0;
+
     return Scaffold(
       backgroundColor: Colors.transparent,
       appBar: CustomAppBar(
@@ -68,18 +71,19 @@ class _StatsDetailScreenState extends ConsumerState<StatsDetailScreen> with Tick
           fontSize: 14,
         ),
       ),
-      body: metricsAsync.when(
-        data: (QuitStats metrics) => NotificationListener<ScrollNotification>(
-          onNotification: (notification) {
-            if (notification is ScrollEndNotification && notification.metrics.atEdge) {
-              HapticFeedback.lightImpact();
-            }
-            return true;
-          },
-          child: SingleChildScrollView(
-            controller: _scrollController,
-            physics: const BouncingScrollPhysics(),
-            padding: const EdgeInsets.fromLTRB(20, 10, 20, 120),
+      body: SafeArea(
+        child: metricsAsync.when(
+          data: (QuitStats metrics) => NotificationListener<ScrollNotification>(
+            onNotification: (notification) {
+              if (notification is ScrollEndNotification && notification.metrics.atEdge) {
+                HapticFeedback.lightImpact();
+              }
+              return true;
+            },
+            child: SingleChildScrollView(
+              controller: _scrollController,
+              physics: const BouncingScrollPhysics(),
+              padding: EdgeInsets.fromLTRB(20, 10, 20, scrollBottomMargin),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
@@ -173,6 +177,7 @@ class _StatsDetailScreenState extends ConsumerState<StatsDetailScreen> with Tick
         error: (Object e, StackTrace s) =>
             Center(child: Text("Hata: $e", style: const TextStyle(color: Colors.white))),
       ),
+    ),
     );
   }
 

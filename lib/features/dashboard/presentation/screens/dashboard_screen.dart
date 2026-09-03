@@ -16,6 +16,8 @@ import 'package:zero_smoke/core/ui/animations/breathing_circle.dart';
 import 'package:zero_smoke/core/widgets/shimmer_loading.dart';
 import 'package:zero_smoke/core/widgets/custom_app_bar.dart';
 import 'package:zero_smoke/core/widgets/dynamic_background_wrapper.dart';
+import 'package:zero_smoke/features/dashboard/presentation/providers/dashboard_layout_provider.dart';
+import 'package:zero_smoke/features/dashboard/presentation/widgets/dashboard_extra_cards.dart';
 import 'package:zero_smoke/l10n/app_localizations.dart';
 import '../../domain/motivation_service.dart';
 
@@ -88,6 +90,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> with TickerPr
   @override
   Widget build(BuildContext context) {
     final AsyncValue<QuitStats> metricsAsync = ref.watch(quitStatsProvider);
+    final layoutSettings = ref.watch(dashboardLayoutProvider);
     final isFocusMode = ref.watch(isFocusModeProvider);
     final ThemeData theme = Theme.of(context);
     final AppLocalizations l10n = AppLocalizations.of(context)!;
@@ -122,6 +125,11 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> with TickerPr
       }
     });
 
+    final layoutNotifier = ref.read(dashboardLayoutProvider.notifier);
+    final visibleCardKeys = layoutSettings.cardOrder
+        .where((key) => layoutNotifier.isCardVisible(key))
+        .toList();
+
     return metricsAsync.when(
       data: (metrics) {
         return Container(
@@ -137,29 +145,46 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> with TickerPr
                   scrollController: _scrollController,
                 ),
                 body: SafeArea(
-                  child: Stack(
-                    children: <Widget>[
-                      SingleChildScrollView(
-                        controller: _scrollController,
-                        physics: const BouncingScrollPhysics(),
-                        padding: const EdgeInsets.fromLTRB(20, 16, 20, 120),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: <Widget>[
-                            const SizedBox(height: 4),
-                            _buildAnimatedItem(1, const MotivationPosterWidget()),
-                            const SizedBox(height: 18),
-                            _buildAnimatedItem(2, 
-                              PrecisionTicker(
-                                startDate: metrics.startDate,
-                                totalVolumeSeconds: metrics.totalVolumeDuration.inSeconds - metrics.duration.inSeconds,
-                              ),
+                  child: ReorderableListView.builder(
+                    scrollController: _scrollController,
+                    physics: const BouncingScrollPhysics(),
+                    padding: const EdgeInsets.fromLTRB(20, 16, 20, 120),
+                    proxyDecorator: (Widget child, int index, Animation<double> animation) {
+                      return AnimatedBuilder(
+                        animation: animation,
+                        builder: (BuildContext context, Widget? child) {
+                          final double animValue = Curves.easeInOut.transform(animation.value);
+                          final double scale = 1.0 + (0.02 * animValue);
+                          return Transform.scale(
+                            scale: scale,
+                            child: Material(
+                              color: Colors.transparent,
+                              elevation: 8,
+                              shadowColor: Colors.black38,
+                              borderRadius: BorderRadius.circular(24),
+                              child: child,
                             ),
-                            const SizedBox(height: 24),
-                          ],
+                          );
+                        },
+                        child: child,
+                      );
+                    },
+                    onReorder: (int oldIndex, int newIndex) {
+                      HapticFeedback.mediumImpact();
+                      ref.read(dashboardLayoutProvider.notifier).reorderVisibleCards(oldIndex, newIndex);
+                    },
+                    itemCount: visibleCardKeys.length,
+                    itemBuilder: (BuildContext context, int index) {
+                      final String cardKey = visibleCardKeys[index];
+                      return Padding(
+                        key: ValueKey(cardKey),
+                        padding: const EdgeInsets.only(bottom: 14),
+                        child: _buildAnimatedItem(
+                          index + 1,
+                          _buildCardByKey(cardKey, metrics),
                         ),
-                      ),
-                    ],
+                      );
+                    },
                   ),
                 ),
               ),
@@ -199,6 +224,32 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> with TickerPr
         ],
       ),
     );
+  }
+
+  Widget _buildCardByKey(String key, QuitStats metrics) {
+    switch (key) {
+      case 'motivation':
+        return const MotivationPosterWidget();
+      case 'willpower':
+        return const WillpowerTrackerCard();
+      case 'ticker':
+        return PrecisionTicker(
+          startDate: metrics.startDate,
+          totalVolumeSeconds: metrics.totalVolumeDuration.inSeconds - metrics.duration.inSeconds,
+        );
+      case 'financial':
+        return const FinancialSavingsCard();
+      case 'cigarettes':
+        return const CigarettesNotSmokedCard();
+      case 'milestone':
+        return const NextMilestoneCard();
+      case 'relief':
+        return const QuickReliefCard();
+      case 'dream_chest':
+        return const DreamChestPreviewCard();
+      default:
+        return const SizedBox.shrink();
+    }
   }
 
   Widget _buildAnimatedItem(int index, Widget child) {

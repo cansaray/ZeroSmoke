@@ -7,6 +7,7 @@ import '../../../../core/localization/locale_provider.dart';
 import '../../../../core/theme/font_provider.dart';
 import '../../../../core/widgets/custom_app_bar.dart';
 import '../../../dashboard/presentation/providers/theme_provider.dart';
+import '../../../dashboard/presentation/providers/dashboard_layout_provider.dart';
 import '../providers/notification_provider.dart';
 import '../providers/watermark_settings_provider.dart';
 import 'edit_settings_screen.dart';
@@ -38,6 +39,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final activeColor = isMaster ? Colors.amberAccent : const Color(0xFF00E5FF);
     final notificationSettings = ref.watch(notificationProvider);
     final watermarkSettings = ref.watch(watermarkSettingsProvider);
+    final dashboardLayout = ref.watch(dashboardLayoutProvider);
 
     final int hour = DateTime.now().hour;
     final bool isLightGlobal = hour >= 6 && hour < 18;
@@ -240,6 +242,88 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     },
                   ),
                 ],
+
+                const SizedBox(height: 28),
+
+                // 5. Ana Sayfa Düzeni (Kategori)
+                _buildSectionHeader("ANA SAYFA DÜZENİ", activeColor),
+                _buildGlassSwitchCard(
+                  title: "Finansal Tasarruf Kartı",
+                  subtitle: "Cepte Kalan Para (₺)",
+                  icon: Icons.account_balance_wallet_rounded,
+                  value: dashboardLayout.showFinancialSummary,
+                  activeColor: activeColor,
+                  glassFill: glassFill,
+                  glassBorderColor: glassBorderColor,
+                  onChanged: (val) {
+                    ref.read(dashboardLayoutProvider.notifier).toggleFinancial(val);
+                  },
+                ),
+                const SizedBox(height: 12),
+                _buildGlassSwitchCard(
+                  title: "İçilmeyen Sigara Kartı",
+                  subtitle: "İçilmeyen Sigara (Adet)",
+                  icon: Icons.smoke_free_rounded,
+                  value: dashboardLayout.showCigarettesSummary,
+                  activeColor: activeColor,
+                  glassFill: glassFill,
+                  glassBorderColor: glassBorderColor,
+                  onChanged: (val) {
+                    ref.read(dashboardLayoutProvider.notifier).toggleCigarettes(val);
+                  },
+                ),
+                const SizedBox(height: 12),
+                _buildGlassSwitchCard(
+                  title: "Yaklaşan Biyolojik Hedef",
+                  subtitle: "Sıradaki sağlık iyileşmesi ilerleme kartı",
+                  icon: Icons.favorite_rounded,
+                  value: dashboardLayout.showNextMilestone,
+                  activeColor: activeColor,
+                  glassFill: glassFill,
+                  glassBorderColor: glassBorderColor,
+                  onChanged: (val) {
+                    ref.read(dashboardLayoutProvider.notifier).toggleNextMilestone(val);
+                  },
+                ),
+                const SizedBox(height: 12),
+                _buildGlassSwitchCard(
+                  title: "Aşırı İstek / Nefes Egzersizi",
+                  subtitle: "Kriz anında hızlı rahatlama kısayolu",
+                  icon: Icons.air_rounded,
+                  value: dashboardLayout.showQuickRelief,
+                  activeColor: activeColor,
+                  glassFill: glassFill,
+                  glassBorderColor: glassBorderColor,
+                  onChanged: (val) {
+                    ref.read(dashboardLayoutProvider.notifier).toggleQuickRelief(val);
+                  },
+                ),
+                const SizedBox(height: 12),
+                _buildGlassSwitchCard(
+                  title: "Hayal Sandığı İlerlemesi",
+                  subtitle: "Hedeflenen hayalin tasarruf durumu",
+                  icon: Icons.inventory_2_rounded,
+                  value: dashboardLayout.showDreamChest,
+                  activeColor: activeColor,
+                  glassFill: glassFill,
+                  glassBorderColor: glassBorderColor,
+                  onChanged: (val) {
+                    ref.read(dashboardLayoutProvider.notifier).toggleDreamChest(val);
+                  },
+                ),
+                const SizedBox(height: 12),
+                _buildGlassSwitchCard(
+                  title: "Günlük İrade ve Mod Takibi",
+                  subtitle: "Günün irade seviyesini kaydetme kartı",
+                  icon: Icons.psychology_rounded,
+                  value: dashboardLayout.showWillpowerTracker,
+                  activeColor: activeColor,
+                  glassFill: glassFill,
+                  glassBorderColor: glassBorderColor,
+                  onChanged: (val) {
+                    ref.read(dashboardLayoutProvider.notifier).toggleWillpowerTracker(val);
+                  },
+                ),
               ]),
             ),
           ),

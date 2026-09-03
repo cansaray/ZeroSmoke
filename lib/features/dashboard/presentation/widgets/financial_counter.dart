@@ -115,14 +115,22 @@ class _FinancialCounterState extends State<FinancialCounter> with SingleTickerPr
               AnimatedBuilder(
                 animation: _animation,
                 builder: (BuildContext context, Widget? child) {
+                  final val = _animation.value;
+                  final parts = val.toStringAsFixed(2).split('.');
+                  final integerPart = parts[0].replaceAllMapped(
+                    RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
+                    (Match m) => '${m[1]}.',
+                  );
+                  final formattedText = "$integerPart,${parts[1]} ₺";
+
                   return FittedBox(
                     fit: BoxFit.scaleDown,
                     alignment: Alignment.centerLeft,
                     child: Text(
-                      "₺${_animation.value.toStringAsFixed(2)}",
+                      formattedText,
                       style: GoogleFonts.plusJakartaSans(
                         color: textColor,
-                        fontSize: 24,
+                        fontSize: 22,
                         fontWeight: FontWeight.w900,
                         letterSpacing: -0.5,
                         shadows: [const Shadow(blurRadius: 4, color: Colors.black45, offset: Offset(0, 1))],
