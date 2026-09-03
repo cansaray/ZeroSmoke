@@ -10,7 +10,7 @@ import '../providers/stats_provider.dart';
 import '../providers/willpower_score_provider.dart';
 import '../../models/health_milestone.dart';
 import '../widgets/health_milestone_card.dart';
-import '../widgets/health_gains_header.dart';
+import '../../../../core/widgets/custom_app_bar.dart';
 import '../../../../core/widgets/shimmer_widget.dart';
 
 class ScrollOffsetProvider extends InheritedWidget {
@@ -46,7 +46,13 @@ class _HealthGainsScreenState extends ConsumerState<HealthGainsScreen> with Tick
   @override
   void initState() {
     super.initState();
-    _scrollController = ScrollController();
+    _scrollController = ScrollController()..addListener(() {
+      if (mounted) {
+        setState(() {
+          _scrollOffset = _scrollController.offset;
+        });
+      }
+    });
 
     _appearanceController = AnimationController(
       vsync: this,
@@ -73,7 +79,39 @@ class _HealthGainsScreenState extends ConsumerState<HealthGainsScreen> with Tick
 
     return Scaffold(
       backgroundColor: Colors.transparent,
-      extendBodyBehindAppBar: true,
+      appBar: metricsAsync.when(
+        data: (metrics) {
+          final List<double> progressValues = milestones
+              .map((m) => m.getProgress(metrics.duration, packYears: willpowerData.packYears))
+              .toList();
+          int completedCount = 0;
+          double totalProgress = 0;
+          for (final p in progressValues) {
+            if (p >= 1.0) completedCount++;
+            totalProgress += p;
+          }
+          final double avgProgress = totalProgress / milestones.length;
+
+          return CustomAppBar(
+            title: "BİYOLOJİK İYİLEŞME",
+            subtitle: "$completedCount KAZANIM | %${(avgProgress * 100).toInt()} İYİLEŞME",
+            subtitleStyle: GoogleFonts.plusJakartaSans(
+              fontWeight: FontWeight.w900,
+              fontSize: 10,
+              letterSpacing: 1.2,
+              color: Colors.white,
+            ),
+            titleStyle: const TextStyle(
+              fontWeight: FontWeight.w900,
+              letterSpacing: 1.5,
+              color: Colors.white,
+              fontSize: 18,
+            ),
+          );
+        },
+        loading: () => const CustomAppBar(title: "BİYOLOJİK İYİLEŞME"),
+        error: (_, __) => const CustomAppBar(title: "BİYOLOJİK İYİLEŞME"),
+      ),
       body: Stack(
         children: [
           Positioned.fill(
@@ -113,10 +151,8 @@ class _HealthGainsScreenState extends ConsumerState<HealthGainsScreen> with Tick
                 return a.compareTo(b);
               });
 
-              int completedCount = 0;
               double totalProgress = 0;
               for (final p in progressValues) {
-                if (p >= 1.0) completedCount++;
                 totalProgress += p;
               }
               final double avgProgress = totalProgress / milestones.length;
@@ -142,69 +178,48 @@ class _HealthGainsScreenState extends ConsumerState<HealthGainsScreen> with Tick
                 });
               }
 
-              return NotificationListener<ScrollNotification>(
-                onNotification: (notification) {
-                  if (notification is ScrollUpdateNotification) {
-                    setState(() {
-                      _scrollOffset = notification.metrics.pixels;
-                    });
-                  }
-                  return true;
-                },
+              return SafeArea(
                 child: ScrollOffsetProvider(
                   scrollOffset: _scrollOffset,
-                  child: CustomScrollView(
+                  child: SingleChildScrollView(
                     controller: _scrollController,
                     key: const PageStorageKey('health_gains_list'),
                     physics: const BouncingScrollPhysics(),
-                    slivers: [
-                      SliverPersistentHeader(
-                        pinned: true,
-                        delegate: HealthGainsHeader(
-                          completedCount: completedCount,
-                          avgProgress: avgProgress,
-                          onStatsTap: () => _showHealthReport(completedCount, avgProgress, theme),
-                        ),
-                      ),
-                      SliverToBoxAdapter(
-                        child: Padding(
-                          padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
-                          child: _buildPersonalizedExposureCard(willpowerData),
-                        ),
-                      ),
-                      SliverPadding(
-                        padding: const EdgeInsets.fromLTRB(20, 16, 20, 140),
-                        sliver: SliverList(
-                          delegate: SliverChildBuilderDelegate(
-                            (context, index) {
-                              final int milestoneIndex = sortedIndices[index];
-                              final HealthMilestone milestone = milestones[milestoneIndex];
-                              final double progress = progressValues[milestoneIndex];
-                              final bool isFocus = milestoneIndex == focusIndex;
+                    padding: const EdgeInsets.fromLTRB(20, 10, 20, 140),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _buildPersonalizedExposureCard(willpowerData),
+                        const SizedBox(height: 16),
+                        ...List.generate(milestones.length, (index) {
+                          final int milestoneIndex = sortedIndices[index];
+                          final HealthMilestone milestone = milestones[milestoneIndex];
+                          final double progress = progressValues[milestoneIndex];
+                          final bool isFocus = milestoneIndex == focusIndex;
 
-                              return _buildAnimatedItem(
-                                index,
-                                HealthMilestoneCard(
-                                  key: ValueKey(milestone.title),
-                                  milestone: milestone,
-                                  progress: progress,
-                                  onTap: () => _showMilestoneDetails(milestone, progress, theme),
-                                  initiallyExpanded: isFocus,
-                                  isFocus: isFocus,
-                                ),
-                              );
-                            },
-                            childCount: milestones.length,
-                          ),
-                        ),
-                      ),
-                    ],
+                          return Padding(
+                            padding: const EdgeInsets.only(bottom: 16),
+                            child: _buildAnimatedItem(
+                              index,
+                              HealthMilestoneCard(
+                                key: ValueKey(milestone.title),
+                                milestone: milestone,
+                                progress: progress,
+                                onTap: () => _showMilestoneDetails(milestone, progress, theme),
+                                initiallyExpanded: isFocus,
+                                isFocus: isFocus,
+                              ),
+                            ),
+                          );
+                        }),
+                      ],
+                    ),
                   ),
                 ),
               );
             },
             loading: () => ListView.builder(
-              padding: const EdgeInsets.fromLTRB(20, 260, 20, 140),
+              padding: const EdgeInsets.fromLTRB(20, 20, 20, 140),
               physics: const NeverScrollableScrollPhysics(),
               itemCount: 5,
               itemBuilder: (context, index) => Padding(
@@ -356,65 +371,8 @@ class _HealthGainsScreenState extends ConsumerState<HealthGainsScreen> with Tick
     );
   }
 
-  void _showHealthReport(int completed, double avgProgress, ThemeData theme) {
-    HapticFeedback.heavyImpact();
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: Colors.transparent,
-      builder: (context) => Container(
-        padding: const EdgeInsets.all(32),
-        decoration: BoxDecoration(
-          color: theme.colorScheme.surface,
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
-          border: Border.all(color: Colors.white10),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Text(
-              "SAĞLIK KARNESİ",
-              style: TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.bold, letterSpacing: 2),
-            ),
-            const SizedBox(height: 32),
-            _buildReportRow(Icons.check_circle_outline, "Tamamlanan Kazanım", "$completed"),
-            const SizedBox(height: 16),
-            _buildReportRow(Icons.bolt_rounded, "Genel İyileşme", "%${(avgProgress * 100).toInt()}"),
-            const SizedBox(height: 16),
-            _buildReportRow(Icons.favorite_border_rounded, "Durum", avgProgress > 0.5 ? "Mükemmel" : "Gelişiyor"),
-            const SizedBox(height: 40),
-            ElevatedButton(
-              onPressed: () => Navigator.pop(context),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: theme.colorScheme.primary.withOpacity(0.1),
-                foregroundColor: theme.colorScheme.primary,
-                minimumSize: const Size(double.infinity, 56),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
-                  side: BorderSide(color: theme.colorScheme.primary.withOpacity(0.3)),
-                ),
-              ),
-              child: const Text("KAPAT"),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildReportRow(IconData icon, String label, String value) {
-    return Row(
-      children: [
-        Icon(icon, color: Colors.white24, size: 20),
-        const SizedBox(width: 16),
-        Text(label, style: const TextStyle(color: Colors.white60, fontSize: 14)),
-        const Spacer(),
-        Text(value, style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
-      ],
-    );
-  }
-
   void _showMilestoneDetails(HealthMilestone milestone, double progress, ThemeData theme) {
-    HapticFeedback.mediumImpact();
+    HapticFeedback.heavyImpact();
     showModalBottomSheet(
       context: context,
       backgroundColor: Colors.transparent,

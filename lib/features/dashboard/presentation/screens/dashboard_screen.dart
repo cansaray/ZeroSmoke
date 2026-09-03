@@ -141,13 +141,13 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> with TickerPr
                       SingleChildScrollView(
                         controller: _scrollController,
                         physics: const BouncingScrollPhysics(),
-                        padding: const EdgeInsets.fromLTRB(20, 48, 20, 120),
+                        padding: const EdgeInsets.fromLTRB(20, 16, 20, 120),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: <Widget>[
-                            const SizedBox(height: 8),
+                            const SizedBox(height: 4),
                             _buildAnimatedItem(1, const MotivationPosterWidget()),
-                            const SizedBox(height: 20),
+                            const SizedBox(height: 18),
                             _buildAnimatedItem(2, 
                               PrecisionTicker(
                                 startDate: metrics.startDate,
@@ -230,26 +230,43 @@ class MotivationPosterWidget extends StatefulWidget {
   State<MotivationPosterWidget> createState() => _MotivationPosterWidgetState();
 }
 
-class _MotivationPosterWidgetState extends State<MotivationPosterWidget> {
-  late final MotivationItem _item;
+class _MotivationPosterWidgetState extends State<MotivationPosterWidget> with SingleTickerProviderStateMixin {
+  late List<MotivationItem> _items;
+  int _currentIndex = 0;
+  late AnimationController _controller;
 
   @override
   void initState() {
     super.initState();
-    final items = MotivationService.getAllItems();
-    if (items.isNotEmpty) {
-      _item = items[Random().nextInt(items.length)];
-    } else {
-      _item = MotivationItem(
-        title: "Günün Sözü",
-        content: "Bugün attığın her temiz adım, gelecekteki özgür nefesinin temelidir.",
-        category: "motivasyon",
-      );
+    _items = MotivationService.getAllItems();
+    if (_items.isNotEmpty) {
+      _currentIndex = Random().nextInt(_items.length);
     }
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 500),
+    )..forward();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _cycleQuote() {
+    HapticFeedback.lightImpact();
+    _controller.reverse().then((_) {
+      if (!mounted) return;
+      setState(() {
+        _currentIndex = (_currentIndex + 1) % _items.length;
+      });
+      _controller.forward();
+    });
   }
 
   Widget _buildHighlightedText(String text, BuildContext context) {
-    final List<String> highlightKeywords = [
+    const List<String> highlightKeywords = [
       'özgür', 'nefes', 'renk', 'renkler', 'güç', 'irade', 'başarı', 'temiz',
       'yaşam', 'zafer', 'ışık', 'mutluluk', 'temel', 'gelecek', 'adım', 'değişim',
       'duman', 'hiç', 'asla', 'bugün', 'yarın', 'karar', 'disiplin', 'zihin', 'beden',
@@ -270,16 +287,16 @@ class _MotivationPosterWidgetState extends State<MotivationPosterWidget> {
         TextSpan(
           text: "$word ",
           style: GoogleFonts.plusJakartaSans(
-            fontSize: 20,
-            fontWeight: FontWeight.w900,
+            fontSize: isKeyword ? 19 : 16,
+            fontWeight: isKeyword ? FontWeight.w800 : FontWeight.w500,
             color: isKeyword ? accentColor : Colors.white,
-            height: 1.35,
-            letterSpacing: 0.4,
-            shadows: [
+            height: 1.4,
+            letterSpacing: 0.3,
+            shadows: const [
               Shadow(
-                color: Colors.black.withOpacity(0.6),
-                offset: const Offset(0, 2),
-                blurRadius: 8,
+                color: Colors.black54,
+                blurRadius: 4,
+                offset: Offset(0, 2),
               ),
             ],
           ),
@@ -288,39 +305,71 @@ class _MotivationPosterWidgetState extends State<MotivationPosterWidget> {
     }
 
     return RichText(
-      maxLines: 3,
-      overflow: TextOverflow.ellipsis,
       text: TextSpan(children: spans),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            width: 4,
-            height: 80,
-            decoration: BoxDecoration(
-              color: const Color(0xFF69F0AE),
-              borderRadius: BorderRadius.circular(2),
-              boxShadow: [
-                BoxShadow(
-                  color: const Color(0xFF69F0AE).withOpacity(0.6),
-                  blurRadius: 10,
-                  spreadRadius: 2,
+    if (_items.isEmpty) return const SizedBox.shrink();
+    final currentItem = _items[_currentIndex];
+
+    return GestureDetector(
+      onTap: _cycleQuote,
+      onLongPress: () {
+        HapticFeedback.mediumImpact();
+        Clipboard.setData(ClipboardData(text: currentItem.content));
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text("Motivasyon sözü panoya kopyalandı!"),
+            duration: Duration(seconds: 2),
+          ),
+        );
+      },
+      child: FadeTransition(
+        opacity: _controller,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                width: 4,
+                height: 85,
+                decoration: BoxDecoration(
+                  color: const Color(0xFF69F0AE),
+                  borderRadius: BorderRadius.circular(2),
+                  boxShadow: [
+                    BoxShadow(
+                      color: const Color(0xFF69F0AE).withOpacity(0.7),
+                      blurRadius: 10,
+                      spreadRadius: 1,
+                    ),
+                  ],
                 ),
-              ],
-            ),
+              ),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _buildHighlightedText(currentItem.content, context),
+                    const SizedBox(height: 6),
+                    Text(
+                      "• Dokunarak Değiştir",
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 10,
+                        fontWeight: FontWeight.w600,
+                        color: Colors.white38,
+                        letterSpacing: 0.5,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
-          const SizedBox(width: 16),
-          Expanded(
-            child: _buildHighlightedText(_item.content, context),
-          ),
-        ],
+        ),
       ),
     );
   }

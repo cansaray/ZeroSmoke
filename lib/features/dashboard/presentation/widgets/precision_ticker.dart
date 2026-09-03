@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:math' as math;
-import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -31,12 +30,10 @@ class _PrecisionTickerState extends ConsumerState<PrecisionTicker> with SingleTi
   int _prevSeconds = -1;
   bool _isVisible = true;
 
-  // Suggestion 4: Gyro-Reactive state
   StreamSubscription? _gyroscopeSubscription;
   double _gyroX = 0.0;
   double _gyroY = 0.0;
 
-  // Suggestion 2: Particle state
   final List<_TickerParticle> _particles = <_TickerParticle>[];
   late AnimationController _particleController;
 
@@ -48,26 +45,20 @@ class _PrecisionTickerState extends ConsumerState<PrecisionTicker> with SingleTi
     _gyroscopeSubscription = gyroscopeEventStream().listen((GyroscopeEvent event) {
       if (!mounted || !_isVisible) return;
       setState(() {
-        _gyroX = (_gyroX + event.y * 2).clamp(-10.0, 10.0);
-        _gyroY = (_gyroY + event.x * 2).clamp(-10.0, 10.0);
+        _gyroX = (_gyroX + event.y * 1.5).clamp(-8.0, 8.0);
+        _gyroY = (_gyroY + event.x * 1.5).clamp(-8.0, 8.0);
       });
     });
   }
 
   void _updateParticles(int currentSecond) {
-    // Check for second change
     if (currentSecond != _prevSeconds) {
       _prevSeconds = currentSecond;
-      
-      // Suggestion 1: Haptic Progress - Every second micro-vibration
       HapticFeedback.selectionClick();
-
-      // Emit particles
-      for (int i = 0; i < 5; i++) {
+      for (int i = 0; i < 4; i++) {
         _particles.add(_TickerParticle());
       }
     }
-    // Remove dead particles
     _particles.removeWhere((_TickerParticle p) => p.life <= 0);
     for (final _TickerParticle p in _particles) {
       p.update();
@@ -91,7 +82,6 @@ class _PrecisionTickerState extends ConsumerState<PrecisionTicker> with SingleTi
     final Color adaptiveTextColor = brightness == Brightness.dark ? Colors.white : Colors.black;
     final Color secondaryTextColor = adaptiveTextColor.withValues(alpha: 0.6);
     
-    // Suggestion 3: Adaptive Color Palette
     final DateTime now = DateTime.now();
     final Duration duration = now.difference(widget.startDate);
     Color primaryColor;
@@ -104,10 +94,8 @@ class _PrecisionTickerState extends ConsumerState<PrecisionTicker> with SingleTi
     }
 
     final AppLocalizations l10n = AppLocalizations.of(context)!;
-    
     final int seconds = tickerState.seconds;
 
-    // Dinamik Görünürlük Sistemi - İki Satır
     final List<Widget> topRowUnits = <Widget>[];
     final List<Widget> bottomRowUnits = <Widget>[];
 
@@ -118,7 +106,6 @@ class _PrecisionTickerState extends ConsumerState<PrecisionTicker> with SingleTi
       row.add(unit);
     }
 
-    // Üst Satır: Yıl, Ay, Hafta, Gün
     if (tickerState.showYears) {
       addUnit(topRowUnits,
         _buildLargeUnit(context, tickerState.yearsStr, l10n.yearUnit, adaptiveTextColor, secondaryTextColor, isHighlighted: tickerState.yearsHighlighted),
@@ -144,7 +131,6 @@ class _PrecisionTickerState extends ConsumerState<PrecisionTicker> with SingleTi
       );
     }
 
-    // Alt Satır: Saat, Dakika, Saniye, Salise
     if (tickerState.showHours) {
       addUnit(bottomRowUnits,
         _buildTimeUnit(context, tickerState.hoursStr, l10n.hourShort, adaptiveTextColor, secondaryTextColor, isHighlighted: tickerState.hoursHighlighted),
@@ -158,13 +144,11 @@ class _PrecisionTickerState extends ConsumerState<PrecisionTicker> with SingleTi
       );
     }
 
-    // Saniye (Saniye her zaman görünür)
     if (bottomRowUnits.isNotEmpty) {
       bottomRowUnits.add(_buildSeparator(context, adaptiveTextColor));
     }
     bottomRowUnits.add(_buildTimeUnit(context, tickerState.secondsStr, l10n.secondShort, adaptiveTextColor, secondaryTextColor, isHighlighted: tickerState.secondsHighlighted, primaryColor: primaryColor));
     
-    // Salise (Local Animation ile GPU Optimizasyonu)
     bottomRowUnits.add(
       ShaderMask(
         shaderCallback: (Rect bounds) => LinearGradient(
@@ -180,11 +164,10 @@ class _PrecisionTickerState extends ConsumerState<PrecisionTicker> with SingleTi
               ".${value.toString().padLeft(2, '0')}",
               style: GoogleFonts.jetBrainsMono(
                 color: Colors.white,
-                fontSize: 28,
+                fontSize: 26,
                 fontWeight: FontWeight.bold,
                 shadows: [
-                  Shadow(color: primaryColor.withOpacity(0.9), blurRadius: 14),
-                  Shadow(color: primaryColor.withOpacity(0.5), blurRadius: 24),
+                  Shadow(color: primaryColor.withOpacity(0.8), blurRadius: 12),
                 ],
               ),
             );
@@ -209,72 +192,53 @@ class _PrecisionTickerState extends ConsumerState<PrecisionTicker> with SingleTi
       child: CelebrationOverlay(
         controller: ref.watch(celebrationProvider).controller,
         child: RepaintBoundary(
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(24),
-            child: BackdropFilter(
-              filter: ImageFilter.blur(sigmaX: 12.0, sigmaY: 12.0),
-              child: Container(
-                width: double.infinity,
-                padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
-                decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.1),
-                  borderRadius: BorderRadius.circular(24),
-                  border: Border.all(color: Colors.white.withOpacity(0.2)),
-                  boxShadow: <BoxShadow>[
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.15),
-                      blurRadius: 20,
-                      offset: const Offset(0, 10),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                if (topRowUnits.isNotEmpty) ...<Widget>[
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: AnimatedSwitcher(
+                      duration: const Duration(milliseconds: 500),
+                      transitionBuilder: (Widget child, Animation<double> animation) {
+                        return FadeTransition(opacity: animation, child: ScaleTransition(scale: animation, child: child));
+                      },
+                      child: Row(
+                        key: ValueKey('top_${topRowUnits.length}'),
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.baseline,
+                        textBaseline: TextBaseline.alphabetic,
+                        children: topRowUnits,
+                      ),
                     ),
-                  ],
-                ),
-                child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            if (topRowUnits.isNotEmpty) ...<Widget>[
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                child: AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 500),
-                  transitionBuilder: (Widget child, Animation<double> animation) {
-                    return FadeTransition(opacity: animation, child: ScaleTransition(scale: animation, child: child));
-                  },
-                  child: Row(
-                    key: ValueKey('top_${topRowUnits.length}'),
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.baseline,
-                    textBaseline: TextBaseline.alphabetic,
-                    children: topRowUnits,
+                  ),
+                  const SizedBox(height: 14),
+                ],
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 500),
+                    transitionBuilder: (Widget child, Animation<double> animation) {
+                      return FadeTransition(opacity: animation, child: ScaleTransition(scale: animation, child: child));
+                    },
+                    child: Row(
+                      key: ValueKey('bottom_${bottomRowUnits.length}'),
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.baseline,
+                      textBaseline: TextBaseline.alphabetic,
+                      children: bottomRowUnits,
+                    ),
                   ),
                 ),
-              ),
-              const SizedBox(height: 12),
-            ],
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              child: AnimatedSwitcher(
-                duration: const Duration(milliseconds: 500),
-                transitionBuilder: (Widget child, Animation<double> animation) {
-                  return FadeTransition(opacity: animation, child: ScaleTransition(scale: animation, child: child));
-                },
-                child: Row(
-                  key: ValueKey('bottom_${bottomRowUnits.length}'),
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.baseline,
-                  textBaseline: TextBaseline.alphabetic,
-                  children: bottomRowUnits,
-                ),
-              ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
-    ),
-  ),
-),
-),
-);
-}
+    );
+  }
 
   Widget _buildLargeUnit(BuildContext context, String value, String label, Color textColor, Color subColor, {bool isHighlighted = false, Color? primaryColor}) {
     final Color activePrimary = primaryColor ?? Theme.of(context).colorScheme.primary;
@@ -285,22 +249,17 @@ class _PrecisionTickerState extends ConsumerState<PrecisionTicker> with SingleTi
           value,
           style: GoogleFonts.jetBrainsMono(
             color: isHighlighted ? activePrimary : textColor,
-            fontSize: isHighlighted ? 38 : 34,
+            fontSize: isHighlighted ? 36 : 32,
             fontWeight: FontWeight.w700,
             shadows: <Shadow>[
               Shadow(
                 color: Colors.black.withOpacity(0.4), 
-                offset: Offset(2 + _gyroX * 0.2, 2 + _gyroY * 0.2), 
-                blurRadius: 6,
+                offset: Offset(1 + _gyroX * 0.1, 1 + _gyroY * 0.1), 
+                blurRadius: 4,
               ),
               Shadow(
-                color: activePrimary.withOpacity(0.8),
-                blurRadius: 16,
-                offset: Offset(_gyroX, _gyroY),
-              ),
-              Shadow(
-                color: activePrimary.withOpacity(0.4),
-                blurRadius: 26,
+                color: activePrimary.withOpacity(0.6),
+                blurRadius: 12,
               ),
             ],
           ),
@@ -308,10 +267,10 @@ class _PrecisionTickerState extends ConsumerState<PrecisionTicker> with SingleTi
         Text(
           label,
           style: GoogleFonts.plusJakartaSans( 
-            color: isHighlighted ? activePrimary.withValues(alpha: 0.8) : subColor,
-            fontSize: isHighlighted ? 12 : 11,
-            fontWeight: FontWeight.w600,
-            letterSpacing: 0.5,
+            color: isHighlighted ? activePrimary.withValues(alpha: 0.9) : subColor,
+            fontSize: 11,
+            fontWeight: FontWeight.w700,
+            letterSpacing: 0.6,
           ),
         ),
       ],
@@ -329,33 +288,28 @@ class _PrecisionTickerState extends ConsumerState<PrecisionTicker> with SingleTi
           value,
           style: GoogleFonts.jetBrainsMono(
             color: isHighlighted ? activePrimary : textColor,
-            fontSize: isHighlighted ? 44 : 40,
+            fontSize: isHighlighted ? 42 : 38,
             fontWeight: FontWeight.w900,
             shadows: <Shadow>[
               Shadow(
                 color: Colors.black.withOpacity(0.4), 
-                offset: Offset(2 + _gyroX * 0.2, 2 + _gyroY * 0.2), 
-                blurRadius: 6,
+                offset: Offset(1 + _gyroX * 0.1, 1 + _gyroY * 0.1), 
+                blurRadius: 4,
               ),
               Shadow(
-                color: activePrimary.withOpacity(0.8),
-                blurRadius: 16,
-                offset: Offset(_gyroX, _gyroY),
-              ),
-              Shadow(
-                color: activePrimary.withOpacity(0.4),
-                blurRadius: 26,
+                color: activePrimary.withOpacity(0.6),
+                blurRadius: 12,
               ),
             ],
           ),
         ),
-        const SizedBox(width: 2),
+        const SizedBox(width: 3),
         Text(
           label,
           style: GoogleFonts.plusJakartaSans(
-            color: isHighlighted ? activePrimary.withValues(alpha: 0.7) : subColor,
-            fontSize: isHighlighted ? 14 : 13,
-            fontWeight: FontWeight.w900,
+            color: isHighlighted ? activePrimary.withValues(alpha: 0.8) : subColor,
+            fontSize: 13,
+            fontWeight: FontWeight.w800,
           ),
         ),
       ],
@@ -364,13 +318,13 @@ class _PrecisionTickerState extends ConsumerState<PrecisionTicker> with SingleTi
 
   Widget _buildSeparator(BuildContext context, Color color) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 6),
       child: Text(
         ":",
         style: GoogleFonts.jetBrainsMono(
-          color: color.withValues(alpha: 0.15),
-          fontSize: 24,
-          fontWeight: FontWeight.w200,
+          color: color.withValues(alpha: 0.25),
+          fontSize: 22,
+          fontWeight: FontWeight.w300,
         ),
       ),
     );
@@ -379,33 +333,13 @@ class _PrecisionTickerState extends ConsumerState<PrecisionTicker> with SingleTi
 
 class _TickerParticle {
   double x = 0, y = 0;
-  double vx = (math.Random().nextDouble() - 0.5) * 4;
-  double vy = (math.Random().nextDouble() - 0.5) * 4;
+  double vx = (math.Random().nextDouble() - 0.5) * 2;
+  double vy = (math.Random().nextDouble() - 0.5) * 2;
   double life = 1.0;
   
   void update() {
     x += vx;
     y += vy;
-    life -= 0.03;
+    life -= 0.04;
   }
 }
-
-/*
-class _ParticlePainter extends CustomPainter {
-  final List<_TickerParticle> particles;
-  final Color color;
-  _ParticlePainter(this.particles, this.color);
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()..style = PaintingStyle.fill;
-    for (var p in particles) {
-      paint.color = color.withValues(alpha: p.life.clamp(0.0, 1.0));
-      canvas.drawCircle(Offset(size.width / 2 + p.x, size.height / 2 + p.y), 1.5, paint);
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => true;
-}
-*/

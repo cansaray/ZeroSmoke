@@ -19,10 +19,11 @@ class EditSettingsScreen extends ConsumerStatefulWidget {
   ConsumerState<EditSettingsScreen> createState() => _EditSettingsScreenState();
 }
 
-class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
+class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> with TickerProviderStateMixin {
   final _formKey = GlobalKey<FormState>();
   late ConfettiController _confettiController;
   late AudioPlayer _audioPlayer;
+  late final AnimationController _prismController;
   final LocalAuthentication _auth = LocalAuthentication();
 
   late DateTime _selectedDate;
@@ -38,6 +39,10 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
     super.initState();
     _audioPlayer = AudioPlayer();
     _confettiController = ConfettiController(duration: const Duration(seconds: 2));
+    _prismController = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 3),
+    )..repeat();
 
     final DashboardState currentState = ref.read(dashboardNotifierProvider);
     _selectedDate = currentState.quitDate;
@@ -51,6 +56,7 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
 
   @override
   void dispose() {
+    _prismController.dispose();
     _confettiController.dispose();
     _audioPlayer.dispose();
     _dailyCountController.dispose();
@@ -303,14 +309,26 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
   Widget _buildHeader(Color activeColor) {
     return Column(
       children: [
-        Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: activeColor.withOpacity(0.12),
-            border: Border.all(color: activeColor.withOpacity(0.3), width: 1.5),
-          ),
-          child: Icon(Icons.auto_awesome_rounded, size: 36, color: activeColor),
+        AnimatedBuilder(
+          animation: _prismController,
+          builder: (context, child) {
+            final double v = _prismController.value;
+            return ShaderMask(
+              shaderCallback: (Rect bounds) => LinearGradient(
+                colors: const <Color>[
+                  Colors.white,
+                  Color(0xFFFFD700),
+                  Color(0xFF00E5FF),
+                  Color(0xFF69F0AE),
+                  Colors.white,
+                ],
+                stops: const <double>[0.0, 0.25, 0.5, 0.75, 1.0],
+                begin: Alignment(-2.0 + (v * 4.0), -1.0),
+                end: Alignment(-1.0 + (v * 4.0), 1.0),
+              ).createShader(bounds),
+              child: const Icon(Icons.air_rounded, size: 52, color: Colors.white),
+            );
+          },
         ),
         const SizedBox(height: 14),
         Text(
@@ -510,7 +528,6 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
           backgroundColor: activeColor,
           foregroundColor: Colors.black,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-          elevation: 0,
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,

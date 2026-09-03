@@ -8,7 +8,6 @@ import '../../../../core/theme/font_provider.dart';
 import '../../../../core/widgets/custom_app_bar.dart';
 import '../../../dashboard/presentation/providers/theme_provider.dart';
 import '../providers/notification_provider.dart';
-import '../providers/slogan_settings_provider.dart';
 import 'edit_settings_screen.dart';
 import 'profile_screen.dart';
 
@@ -36,13 +35,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final String currentFont = ref.watch(fontProvider);
     final isMaster = ref.watch(isMasterThemeEnabledProvider);
     final activeColor = isMaster ? Colors.amberAccent : const Color(0xFF00E5FF);
-    final sloganState = ref.watch(sloganSettingsProvider);
     final notificationSettings = ref.watch(notificationProvider);
 
     final int hour = DateTime.now().hour;
     final bool isLightGlobal = hour >= 6 && hour < 18;
 
-    // Translucent fill based on global luminance condition
     final Color glassFill = isLightGlobal
         ? Colors.black.withOpacity(0.15)
         : Colors.white.withOpacity(0.08);
@@ -89,21 +86,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
                 const SizedBox(height: 28),
 
-                // 3. Interaction Section
-                _buildSectionHeader("ETKİLEŞİM", activeColor),
-                _buildGlassSloganSwitchCard(
-                  isSloganEnabled: sloganState.isSloganEnabled,
-                  activeColor: activeColor,
-                  glassFill: glassFill,
-                  glassBorderColor: glassBorderColor,
-                  onChanged: (value) {
-                    ref.read(sloganSettingsProvider.notifier).toggleSlogan(value);
-                  },
-                ),
-
-                const SizedBox(height: 28),
-
-                // 4. Customization Section
+                // 3. Customization Section
                 _buildSectionHeader("ÖZELLEŞTİRME", activeColor),
                 _buildGlassExpansionCard(
                   icon: Icons.translate_rounded,
@@ -315,71 +298,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 const Icon(Icons.chevron_right_rounded, color: Colors.white38),
               ],
             ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildGlassSloganSwitchCard({
-    required bool isSloganEnabled,
-    required Color activeColor,
-    required Color glassFill,
-    required Color glassBorderColor,
-    required ValueChanged<bool> onChanged,
-  }) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(24),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 12.0, sigmaY: 12.0),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-          decoration: BoxDecoration(
-            color: glassFill,
-            borderRadius: BorderRadius.circular(24),
-            border: Border.all(color: glassBorderColor, width: 0.8),
-          ),
-          child: Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: activeColor.withOpacity(0.12),
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: Icon(Icons.auto_awesome_rounded,
-                    color: activeColor, size: 22),
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      "Kazanım Başlığı",
-                      style: GoogleFonts.plusJakartaSans(
-                        fontWeight: FontWeight.w800,
-                        fontSize: 15,
-                        color: Colors.white,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      "Ana ekranda motivasyon sloganını göster",
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 11,
-                        color: Colors.white60,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Switch.adaptive(
-                value: isSloganEnabled,
-                onChanged: onChanged,
-                activeColor: activeColor,
-              ),
-            ],
           ),
         ),
       ),
