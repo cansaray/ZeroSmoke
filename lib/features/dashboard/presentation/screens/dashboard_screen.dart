@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:math';
+import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -377,7 +378,7 @@ class _MotivationPosterWidgetState extends State<MotivationPosterWidget> with Ti
         TextSpan(
           text: "$word ",
           style: fontBuilder(
-            fontSize: isKeyword ? 25 : 21,
+            fontSize: isKeyword ? 18 : 15,
             fontWeight: isKeyword ? FontWeight.w900 : FontWeight.w600,
             color: isKeyword ? accentColor : Colors.white,
             height: 1.35,
@@ -426,59 +427,86 @@ class _MotivationPosterWidgetState extends State<MotivationPosterWidget> with Ti
       },
       child: FadeTransition(
         opacity: _controller,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
-          child: IntrinsicHeight(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                AnimatedContainer(
-                  duration: const Duration(milliseconds: 400),
-                  width: 4,
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [
-                        currentColor,
-                        currentColor.withOpacity(isBgLight ? 0.6 : 0.3),
-                      ],
-                    ),
-                    borderRadius: BorderRadius.circular(2),
-                    boxShadow: [
-                      BoxShadow(
-                        color: currentColor.withOpacity(isBgLight ? 0.7 : 0.8),
-                        blurRadius: 10,
-                        spreadRadius: 1,
-                      ),
-                      BoxShadow(
-                        color: isBgLight ? Colors.white.withOpacity(0.8) : Colors.black.withOpacity(0.5),
-                        blurRadius: 4,
-                        offset: const Offset(0, 1),
-                      ),
-                    ],
-                  ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(24),
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+              decoration: BoxDecoration(
+                color: isBgLight ? Colors.black.withOpacity(0.12) : Colors.white.withOpacity(0.08),
+                borderRadius: BorderRadius.circular(24),
+                border: Border.all(
+                  color: isBgLight ? Colors.black.withOpacity(0.12) : Colors.white.withOpacity(0.15),
+                  width: 0.8,
                 ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      _buildHighlightedText(currentItem.content, context, currentColor),
-                      const SizedBox(height: 8),
-                      ScaleTransition(
-                        scale: _pulseAnimation,
-                        child: Icon(
-                          Icons.touch_app_rounded,
-                          size: 15,
-                          color: currentColor.withOpacity(isBgLight ? 0.9 : 0.8),
+              ),
+              child: IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    AnimatedContainer(
+                      duration: const Duration(milliseconds: 400),
+                      width: 4,
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [
+                            currentColor,
+                            currentColor.withOpacity(isBgLight ? 0.6 : 0.3),
+                          ],
                         ),
+                        borderRadius: BorderRadius.circular(2),
+                        boxShadow: [
+                          BoxShadow(
+                            color: currentColor.withOpacity(isBgLight ? 0.7 : 0.8),
+                            blurRadius: 10,
+                            spreadRadius: 1,
+                          ),
+                          BoxShadow(
+                            color: isBgLight ? Colors.white.withOpacity(0.8) : Colors.black.withOpacity(0.5),
+                            blurRadius: 4,
+                            offset: const Offset(0, 1),
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          _buildHighlightedText(currentItem.content, context, currentColor),
+                          const SizedBox(height: 8),
+                          Row(
+                            children: [
+                              ScaleTransition(
+                                scale: _pulseAnimation,
+                                child: Icon(
+                                  Icons.touch_app_rounded,
+                                  size: 14,
+                                  color: currentColor.withOpacity(isBgLight ? 0.9 : 0.8),
+                                ),
+                              ),
+                              const SizedBox(width: 6),
+                              Text(
+                                "Dokunarak değiştir",
+                                style: GoogleFonts.plusJakartaSans(
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.w500,
+                                  color: (isBgLight ? Colors.black87 : Colors.white70).withOpacity(0.6),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
-              ],
+              ),
             ),
           ),
         ),

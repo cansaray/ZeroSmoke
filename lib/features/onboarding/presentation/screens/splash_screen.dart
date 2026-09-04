@@ -178,6 +178,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with TickerProvider
         },
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
           children: <Widget>[
             // 2. İkon ve Kinetik Gökkuşağı Cam Efekti
             AnimatedBuilder(
