@@ -3,7 +3,36 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../theme/debug_time_provider.dart';
+import '../providers/wallpaper_blend_provider.dart';
 import '../../features/settings/presentation/providers/watermark_settings_provider.dart';
+
+/// Helper providing AAA contrast text shadows based on non-blocking background luminance.
+class WallpaperContrastHelper {
+  static List<Shadow> getAdaptiveTextShadows(Color backgroundColor) {
+    final double luminance = backgroundColor.computeLuminance();
+    if (luminance > 0.5) {
+      return <Shadow>[
+        const Shadow(
+          blurRadius: 16.0,
+          offset: Offset(0, 2),
+        ),
+        Shadow(
+          color: Colors.black.withValues(alpha: 0.90),
+          blurRadius: 24.0,
+          offset: const Offset(0, 1),
+        ),
+      ];
+    } else {
+      return <Shadow>[
+        Shadow(
+          color: Colors.black.withValues(alpha: 0.75),
+          blurRadius: 10.0,
+          offset: const Offset(0, 1),
+        ),
+      ];
+    }
+  }
+}
 
 /// Calculates dynamic text color based on background luminance.
 /// Logic: if (backgroundColor.computeLuminance() > 0.5) return Colors.grey[900]!; else return Colors.white;
@@ -143,6 +172,7 @@ class _DynamicBackgroundWrapperState extends ConsumerState<DynamicBackgroundWrap
   @override
   Widget build(BuildContext context) {
     final debugTimeTheme = ref.watch(debugTimeProvider);
+    final WallpaperBlendOption blendOption = ref.watch(wallpaperBlendModeProvider);
     _updateGradientColors(debugTimeTheme);
 
     final double luminance = _primaryColor.computeLuminance();
@@ -154,12 +184,13 @@ class _DynamicBackgroundWrapperState extends ConsumerState<DynamicBackgroundWrap
       gradientColors: _gradientColors,
       child: Stack(
         children: [
-          // Z-Index 0: The dynamic gradient background
+          // Z-Index 0: The dynamic gradient background with blend mode engine
           Positioned.fill(
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 1500),
               curve: Curves.easeInOut,
               decoration: BoxDecoration(
+                backgroundBlendMode: blendOption.blendMode,
                 gradient: LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,

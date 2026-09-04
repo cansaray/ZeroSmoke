@@ -29,6 +29,7 @@ import '../providers/stats_provider.dart';
 import 'package:animations/animations.dart';
 import '../providers/drawer_badge_providers.dart';
 import '../../../../core/widgets/animated_badge.dart';
+import '../../../../core/widgets/glass_divider.dart';
 
 import '../providers/willpower_provider.dart';
 
@@ -238,11 +239,6 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> wit
 
   static const List<_DrawerMenuItem> _menuItems = <_DrawerMenuItem>[
     _DrawerMenuItem(
-      icon: Icons.settings_rounded,
-      label: "AYARLAR",
-      index: 5,
-    ),
-    _DrawerMenuItem(
       icon: Icons.sos_rounded,
       label: "ACİL SOS DESTEĞİ",
       index: -1,
@@ -272,23 +268,30 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> wit
       index: -1,
       routeKey: "about",
     ),
+    _DrawerMenuItem(
+      icon: Icons.person_rounded,
+      label: "PROFİL BİLGİLERİM",
+      index: -1,
+      routeKey: "profile",
+    ),
+    _DrawerMenuItem(
+      icon: Icons.auto_awesome_rounded,
+      label: "BIRAKMA BİLGİLERİM",
+      index: -1,
+      routeKey: "quit_details",
+    ),
+    _DrawerMenuItem(
+      icon: Icons.settings_rounded,
+      label: "AYARLAR",
+      index: 5,
+    ),
   ];
 
   Widget _buildEndDrawer(BuildContext context, ThemeData theme, AppLocalizations l10n, int selectedIndex, bool isMaster) {
-    final int hour = DateTime.now().hour;
-    // Compute global luminance condition: Daytime (06:00 - 18:00) vs Night/Evening
-    final bool isLightGlobal = hour >= 6 && hour < 18;
-
-    // Glassmorphic background color based on global luminance:
-    // Colors.black.withOpacity(0.25) when background luminance is high (light),
-    // Colors.white.withOpacity(0.10) when background luminance is low (dark).
-    final Color drawerBgColor = isLightGlobal
-        ? Colors.black.withOpacity(0.25)
-        : Colors.white.withOpacity(0.10);
-
-    final Color glassBorderColor = Colors.white.withOpacity(0.15);
+    const Color obsidianBg = Color(0xFF0D0F12);
+    final Color metallicBorderColor = Colors.white.withValues(alpha: 0.08);
     const Color textColor = Colors.white;
-    final Color subtextColor = Colors.white.withOpacity(0.65);
+    final Color subtextColor = Colors.white.withValues(alpha: 0.60);
 
     return RepaintBoundary(
       child: Drawer(
@@ -300,58 +303,72 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> wit
         child: SafeArea(
           child: Container(
             margin: const EdgeInsets.fromLTRB(0, 16, 12, 16),
-            child: ClipRRect(
+            decoration: BoxDecoration(
+              color: obsidianBg,
               borderRadius: const BorderRadius.horizontal(
-                left: Radius.circular(32),
+                left: Radius.circular(28),
                 right: Radius.circular(16),
               ),
-              child: BackdropFilter(
-                filter: ImageFilter.blur(sigmaX: 15.0, sigmaY: 15.0),
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: drawerBgColor,
-                    borderRadius: const BorderRadius.horizontal(
-                      left: Radius.circular(32),
-                      right: Radius.circular(16),
-                    ),
-                    border: Border.all(
-                      color: glassBorderColor,
-                      width: 0.8,
-                    ),
-                  ),
-                  child: ListView.builder(
-                    padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 20),
-                    physics: const BouncingScrollPhysics(),
-                    addAutomaticKeepAlives: false,
-                    itemCount: _menuItems.length + 1,
-                    itemBuilder: (context, index) {
-                      if (index == 0) {
-                        return Padding(
-                          padding: const EdgeInsets.only(bottom: 20),
-                          child: _buildProfileAndRankHeader(
-                            context: context,
-                            theme: theme,
-                            isMaster: isMaster,
-                            ref: ref,
-                            textColor: textColor,
-                            subtextColor: subtextColor,
-                            glassBorderColor: glassBorderColor,
-                          ),
-                        );
-                      }
-                      final item = _menuItems[index - 1];
-                      return _buildEliteDrawerItem(
-                        context,
-                        item: item,
-                        selectedIndex: selectedIndex,
+              border: Border.all(
+                color: metallicBorderColor,
+                width: 0.5,
+              ),
+              boxShadow: <BoxShadow>[
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.65),
+                  blurRadius: 30,
+                  spreadRadius: 2,
+                ),
+              ],
+            ),
+            child: ClipRRect(
+              borderRadius: const BorderRadius.horizontal(
+                left: Radius.circular(28),
+                right: Radius.circular(16),
+              ),
+              child: ListView.builder(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
+                physics: const BouncingScrollPhysics(),
+                addAutomaticKeepAlives: false,
+                itemCount: _menuItems.length + 1,
+                itemBuilder: (context, index) {
+                  if (index == 0) {
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: 18),
+                      child: _buildProfileAndRankHeader(
+                        context: context,
                         theme: theme,
                         isMaster: isMaster,
+                        ref: ref,
                         textColor: textColor,
-                        glassBorderColor: glassBorderColor,
-                      );
-                    },
-                  ),
-                ),
+                        subtextColor: subtextColor,
+                        glassBorderColor: metallicBorderColor,
+                      ),
+                    );
+                  }
+                  final item = _menuItems[index - 1];
+                  final Widget drawerItemWidget = _buildEliteDrawerItem(
+                    context,
+                    item: item,
+                    selectedIndex: selectedIndex,
+                    theme: theme,
+                    isMaster: isMaster,
+                    textColor: textColor,
+                    glassBorderColor: metallicBorderColor,
+                  );
+
+                  if (item.routeKey == 'profile') {
+                    return Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        const GlassDivider(height: 20),
+                        drawerItemWidget,
+                      ],
+                    );
+                  }
+
+                  return drawerItemWidget;
+                },
               ),
             ),
           ),
@@ -371,39 +388,32 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> wit
   }) {
     final bool isSelected = item.index >= 0 && item.index == selectedIndex;
     final Color activeColor = isMaster ? Colors.amberAccent : const Color(0xFF00E5FF);
+    const Color itemTileBg = Color(0xFF161920);
 
     return Container(
-      margin: const EdgeInsets.only(bottom: 10),
+      margin: const EdgeInsets.only(bottom: 8),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(18),
-        gradient: isSelected
-            ? LinearGradient(
-                colors: [
-                  activeColor.withOpacity(0.25),
-                  activeColor.withOpacity(0.08),
-                ],
-              )
-            : null,
-        color: isSelected ? null : Colors.white.withOpacity(0.03),
+        borderRadius: BorderRadius.circular(16),
+        color: isSelected ? const Color(0xFF1E222D) : itemTileBg,
         border: Border.all(
-          color: isSelected ? activeColor.withOpacity(0.5) : glassBorderColor,
-          width: 0.8,
+          color: isSelected ? activeColor.withValues(alpha: 0.6) : glassBorderColor,
+          width: isSelected ? 0.8 : 0.5,
         ),
       ),
       child: ListTile(
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 14),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         leading: Icon(
           item.icon,
-          color: isSelected ? activeColor : textColor.withOpacity(0.85),
-          size: 22,
+          color: isSelected ? activeColor : textColor.withValues(alpha: 0.70),
+          size: 20,
         ),
         title: Text(
           item.label,
           style: GoogleFonts.plusJakartaSans(
             fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
-            color: isSelected ? Colors.white : textColor.withOpacity(0.90),
-            fontSize: 13,
+            color: isSelected ? Colors.white : textColor.withValues(alpha: 0.85),
+            fontSize: 12.5,
             letterSpacing: 0.4,
           ),
         ),
@@ -441,6 +451,38 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> wit
               case 'theme':
                 ref.read(navigationIndexProvider.notifier).state = 5;
                 break;
+              case 'profile':
+                Navigator.push(
+                  context,
+                  PageRouteBuilder(
+                    pageBuilder: (context, animation, secondaryAnimation) => const ProfileScreen(),
+                    transitionsBuilder: (context, animation, secondaryAnimation, child) {
+                      return SharedAxisTransition(
+                        animation: animation,
+                        secondaryAnimation: secondaryAnimation,
+                        transitionType: SharedAxisTransitionType.horizontal,
+                        child: child,
+                      );
+                    },
+                  ),
+                );
+                break;
+              case 'quit_details':
+                Navigator.push(
+                  context,
+                  PageRouteBuilder(
+                    pageBuilder: (context, animation, secondaryAnimation) => const EditSettingsScreen(),
+                    transitionsBuilder: (context, animation, secondaryAnimation, child) {
+                      return SharedAxisTransition(
+                        animation: animation,
+                        secondaryAnimation: secondaryAnimation,
+                        transitionType: SharedAxisTransitionType.horizontal,
+                        child: child,
+                      );
+                    },
+                  ),
+                );
+                break;
             }
           }
         },
@@ -459,217 +501,89 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> wit
   }) {
     final points = ref.watch(willpowerPointsNotifierProvider);
     final String levelName = _getWillpowerLevel(points);
-    final double progress = (points % 100) / 100;
 
     return Container(
-      padding: const EdgeInsets.all(18),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.06),
-        borderRadius: BorderRadius.circular(24),
+        color: Colors.white.withValues(alpha: 0.05),
+        borderRadius: BorderRadius.circular(20),
         border: Border.all(color: glassBorderColor, width: 0.8),
       ),
-      child: Column(
+      child: Row(
         children: [
-          Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(2.5),
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                    color: isMaster ? Colors.amberAccent.withOpacity(0.6) : theme.colorScheme.primary.withOpacity(0.4),
-                    width: 1.2,
-                  ),
-                ),
-                child: CircleAvatar(
-                  radius: 24,
-                  backgroundColor: Colors.white.withOpacity(0.08),
-                  child: Icon(
-                    isMaster ? Icons.workspace_premium_rounded : Icons.air_rounded,
-                    color: isMaster ? Colors.amberAccent : theme.colorScheme.primary,
-                    size: 24,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      isMaster ? "Özgürlüğün Ustası" : "ZeroSmoke",
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w800,
-                        color: isMaster ? Colors.amberAccent : textColor,
-                        letterSpacing: 0.4,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      isMaster ? "Efsanevi Yolculuk" : "Yolculuğun Başladı",
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 11,
-                        color: subtextColor,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            padding: const EdgeInsets.all(2),
             decoration: BoxDecoration(
-              color: Colors.black.withOpacity(0.20),
-              borderRadius: BorderRadius.circular(16),
+              shape: BoxShape.circle,
               border: Border.all(
-                color: Colors.white.withOpacity(0.08),
-                width: 0.8,
+                color: isMaster ? Colors.amberAccent : theme.colorScheme.primary,
+                width: 1.2,
               ),
             ),
+            child: CircleAvatar(
+              radius: 18,
+              backgroundColor: Colors.white.withValues(alpha: 0.08),
+              child: Icon(
+                isMaster ? Icons.workspace_premium_rounded : Icons.person_rounded,
+                color: isMaster ? Colors.amberAccent : theme.colorScheme.primary,
+                size: 18,
+              ),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
             child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
               children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      levelName.toUpperCase(),
-                      style: GoogleFonts.plusJakartaSans(
-                        color: Colors.amberAccent,
-                        fontWeight: FontWeight.w900,
-                        fontSize: 12,
-                        letterSpacing: 1.2,
-                      ),
-                    ),
-                    Text(
-                      "$points P",
-                      style: GoogleFonts.plusJakartaSans(
-                        color: textColor,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 11,
-                      ),
-                    ),
-                  ],
+                Text(
+                  isMaster ? "Özgürlüğün Ustası" : "ZeroSmoke",
+                  style: GoogleFonts.plusJakartaSans(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w800,
+                    color: isMaster ? Colors.amberAccent : textColor,
+                    letterSpacing: 0.3,
+                  ),
                 ),
-                const SizedBox(height: 10),
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(4),
-                  child: LinearProgressIndicator(
-                    value: progress,
-                    backgroundColor: Colors.white10,
-                    color: Colors.amberAccent,
-                    minHeight: 6,
+                Text(
+                  isMaster ? "Efsanevi Yolculuk" : "Sigarasız Yaşam",
+                  style: GoogleFonts.plusJakartaSans(
+                    fontSize: 10,
+                    color: subtextColor,
+                    fontWeight: FontWeight.w500,
                   ),
                 ),
               ],
             ),
           ),
-          const SizedBox(height: 14),
-          // Primary User Identity Anchors
-          Row(
-            children: [
-              Expanded(
-                child: _buildHeaderAnchorButton(
-                  context: context,
-                  label: "Profil Bilgilerim",
-                  icon: Icons.person_rounded,
-                  activeColor: isMaster ? Colors.amberAccent : const Color(0xFF00E5FF),
-                  onTap: () {
-                    Navigator.pop(context);
-                    Navigator.push(
-                      context,
-                      PageRouteBuilder(
-                        pageBuilder: (context, animation, secondaryAnimation) => const ProfileScreen(),
-                        transitionsBuilder: (context, animation, secondaryAnimation, child) {
-                          return SharedAxisTransition(
-                            animation: animation,
-                            secondaryAnimation: secondaryAnimation,
-                            transitionType: SharedAxisTransitionType.horizontal,
-                            child: child,
-                          );
-                        },
-                      ),
-                    );
-                  },
-                ),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+            decoration: BoxDecoration(
+              color: Colors.amberAccent.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(
+                color: Colors.amberAccent.withValues(alpha: 0.35),
+                width: 0.8,
               ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: _buildHeaderAnchorButton(
-                  context: context,
-                  label: "Bırakma Bilgilerim",
-                  icon: Icons.auto_awesome_rounded,
-                  activeColor: isMaster ? Colors.amberAccent : const Color(0xFF00E5FF),
-                  onTap: () {
-                    Navigator.pop(context);
-                    Navigator.push(
-                      context,
-                      PageRouteBuilder(
-                        pageBuilder: (context, animation, secondaryAnimation) => const EditSettingsScreen(),
-                        transitionsBuilder: (context, animation, secondaryAnimation, child) {
-                          return SharedAxisTransition(
-                            animation: animation,
-                            secondaryAnimation: secondaryAnimation,
-                            transitionType: SharedAxisTransitionType.horizontal,
-                            child: child,
-                          );
-                        },
-                      ),
-                    );
-                  },
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildHeaderAnchorButton({
-    required BuildContext context,
-    required String label,
-    required IconData icon,
-    required Color activeColor,
-    required VoidCallback onTap,
-  }) {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-          decoration: BoxDecoration(
-            color: activeColor.withOpacity(0.12),
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-              color: activeColor.withOpacity(0.30),
-              width: 0.8,
             ),
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(icon, size: 14, color: activeColor),
-              const SizedBox(width: 6),
-              Flexible(
-                child: Text(
-                  label,
-                  overflow: TextOverflow.ellipsis,
-                  style: GoogleFonts.plusJakartaSans(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
-                    color: Colors.white,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(Icons.star_rounded, size: 12, color: Colors.amberAccent),
+                const SizedBox(width: 4),
+                Text(
+                  "$levelName • ${points}p",
+                  style: GoogleFonts.jetBrainsMono(
+                    color: Colors.amberAccent,
+                    fontWeight: FontWeight.w800,
+                    fontSize: 10,
+                    letterSpacing: 0.5,
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
+        ],
       ),
     );
   }

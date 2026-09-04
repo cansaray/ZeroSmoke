@@ -41,25 +41,36 @@ class AppTheme {
       surfaceContainerHighest: model.isDark ? Colors.white.withValues(alpha: 0.05) : Colors.black.withValues(alpha: 0.05),
     );
 
+    const List<String> systemFontFallbacks = <String>['PlusJakartaSans', 'sans-serif', 'Roboto', 'Arial'];
+
     final TextTheme baseTextTheme = GoogleFonts.plusJakartaSansTextTheme();
     final TextTheme monospaceTheme = GoogleFonts.jetBrainsMonoTextTheme();
+
+    final TextTheme configuredTextTheme = baseTextTheme.copyWith(
+      displayLarge: monospaceTheme.displayLarge?.copyWith(fontWeight: FontWeight.w800, letterSpacing: -1.5, fontFamilyFallback: systemFontFallbacks),
+      displayMedium: monospaceTheme.displayMedium?.copyWith(fontWeight: FontWeight.w800, letterSpacing: -1, fontFamilyFallback: systemFontFallbacks),
+      displaySmall: monospaceTheme.displaySmall?.copyWith(fontWeight: FontWeight.w800, fontFamilyFallback: systemFontFallbacks),
+      headlineLarge: baseTextTheme.headlineLarge?.copyWith(fontWeight: FontWeight.w700, letterSpacing: -0.5, fontFamilyFallback: systemFontFallbacks),
+      headlineMedium: baseTextTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w700, fontFamilyFallback: systemFontFallbacks),
+      headlineSmall: baseTextTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700, fontFamilyFallback: systemFontFallbacks),
+      titleLarge: baseTextTheme.titleLarge?.copyWith(fontWeight: FontWeight.w600, fontFamilyFallback: systemFontFallbacks),
+      titleMedium: baseTextTheme.titleMedium?.copyWith(fontFamilyFallback: systemFontFallbacks),
+      titleSmall: baseTextTheme.titleSmall?.copyWith(fontFamilyFallback: systemFontFallbacks),
+      bodyLarge: baseTextTheme.bodyLarge?.copyWith(fontFamilyFallback: systemFontFallbacks),
+      bodyMedium: baseTextTheme.bodyMedium?.copyWith(fontFamilyFallback: systemFontFallbacks),
+      bodySmall: baseTextTheme.bodySmall?.copyWith(fontFamilyFallback: systemFontFallbacks),
+      labelLarge: monospaceTheme.labelLarge?.copyWith(letterSpacing: 1.2, fontWeight: FontWeight.bold, fontFamilyFallback: systemFontFallbacks),
+      labelMedium: monospaceTheme.labelMedium?.copyWith(fontFamilyFallback: systemFontFallbacks),
+      labelSmall: monospaceTheme.labelSmall?.copyWith(fontFamilyFallback: systemFontFallbacks),
+    ).apply(
+      bodyColor: model.isDark ? const Color(0xFFF8FAFC) : const Color(0xFF0F172A),
+      displayColor: model.isDark ? const Color(0xFFF8FAFC) : const Color(0xFF0F172A),
+    );
 
     return ThemeData(
       useMaterial3: true,
       colorScheme: colorScheme,
-      textTheme: baseTextTheme.copyWith(
-        displayLarge: monospaceTheme.displayLarge?.copyWith(fontWeight: FontWeight.w800, letterSpacing: -1.5),
-        displayMedium: monospaceTheme.displayMedium?.copyWith(fontWeight: FontWeight.w800, letterSpacing: -1),
-        displaySmall: monospaceTheme.displaySmall?.copyWith(fontWeight: FontWeight.w800),
-        headlineLarge: baseTextTheme.headlineLarge?.copyWith(fontWeight: FontWeight.w700, letterSpacing: -0.5),
-        headlineMedium: baseTextTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w700),
-        headlineSmall: baseTextTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700),
-        titleLarge: baseTextTheme.titleLarge?.copyWith(fontWeight: FontWeight.w600),
-        labelLarge: monospaceTheme.labelLarge?.copyWith(letterSpacing: 1.2, fontWeight: FontWeight.bold),
-      ).apply(
-        bodyColor: model.isDark ? const Color(0xFFF8FAFC) : const Color(0xFF0F172A), // Slate 50 / Slate 900
-        displayColor: model.isDark ? const Color(0xFFF8FAFC) : const Color(0xFF0F172A),
-      ),
+      textTheme: configuredTextTheme,
       scaffoldBackgroundColor: model.backgroundColor,
       cardTheme: CardThemeData(
         elevation: 0,

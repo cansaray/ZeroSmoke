@@ -25,29 +25,12 @@ class MockDashboardNotifier extends DashboardNotifier {
 
 void main() {
   group('SplashScreen Dynamic Slogan Tests', () {
-    test('Morning slogan (06:00 - 11:59)', () {
-      final morningTime = DateTime(2026, 9, 2, 8, 30);
+    test('Unified motto string test', () {
+      final now = DateTime.now();
       expect(
-        SplashScreen.getDynamicSlogan(morningTime),
-        "Temiz Bir Nefes, Canlı Renkler.",
+        SplashScreen.getDynamicSlogan(now),
+        "Dumanı geride bırak, kendi rengini bul !!!",
       );
-    });
-
-    test('Afternoon slogan (12:00 - 17:59)', () {
-      final afternoonTime = DateTime(2026, 9, 2, 14, 15);
-      expect(
-        SplashScreen.getDynamicSlogan(afternoonTime),
-        "Dumanı Dağıt, Renkleri Yaşa.",
-      );
-    });
-
-    test('Evening/Night slogan (18:00 - 05:59)', () {
-      final eveningTime = DateTime(2026, 9, 2, 21);
-      final nightTime = DateTime(2026, 9, 2, 3);
-      final slogan = SplashScreen.getDynamicSlogan(eveningTime);
-      final nightSlogan = SplashScreen.getDynamicSlogan(nightTime);
-      expect(slogan, "Dumanı geride bırak ,kendi renklerini bul !!! ");
-      expect(nightSlogan, "Dumanı geride bırak ,kendi renklerini bul !!! ");
     });
   });
 

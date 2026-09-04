@@ -2,12 +2,9 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:google_fonts/google_fonts.dart';
 import '../../../dashboard/presentation/providers/stats_provider.dart';
 import '../../domain/models/achievement_model.dart';
 import '../../../../core/widgets/custom_app_bar.dart';
-import '../../../auth/providers/auth_provider.dart';
-import '../providers/certificate_provider.dart';
 import '../widgets/achievement_card.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../core/widgets/shimmer_widget.dart';
@@ -92,20 +89,6 @@ class _AchievementsScreenState extends ConsumerState<AchievementsScreen> with Ti
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      if (stats.days >= 100) ...[
-                        _buildCertificateCard(stats, theme, l10n),
-                        const SizedBox(height: 32),
-                        Text(
-                          "DİĞER BAŞARILAR",
-                          style: GoogleFonts.plusJakartaSans(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w900,
-                            color: Colors.white.withValues(alpha: 0.4),
-                            letterSpacing: 2.0,
-                          ),
-                        ),
-                        const SizedBox(height: 20),
-                      ],
                       GridView.builder(
                         shrinkWrap: true,
                         physics: const NeverScrollableScrollPhysics(),
@@ -153,85 +136,7 @@ class _AchievementsScreenState extends ConsumerState<AchievementsScreen> with Ti
     );
   }
 
-  Widget _buildCertificateCard(QuitStats stats, ThemeData theme, AppLocalizations l10n) {
-    final certificateState = ref.watch(certificateNotifierProvider);
-    final perfState = ref.watch(performanceProvider);
-    final isGenerating = certificateState is AsyncLoading;
 
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(32),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 15 * perfState.blurFactor, sigmaY: 15 * perfState.blurFactor),
-        child: Container(
-          width: double.infinity,
-          padding: const EdgeInsets.all(32),
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              colors: [
-                const Color(0xFFB5C92B).withValues(alpha: 0.4),
-                const Color(0xFF8A9B21).withValues(alpha: 0.2),
-              ],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
-            borderRadius: BorderRadius.circular(32),
-            border: Border.all(color: const Color(0xFFB5C92B).withValues(alpha: 0.3)),
-          ),
-          child: Column(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.1),
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(Icons.workspace_premium_rounded, color: Colors.white, size: 48),
-              ),
-              const SizedBox(height: 24),
-              Text(
-                "USTALIK SERTİFİKASI",
-                style: GoogleFonts.plusJakartaSans(
-                  color: Colors.white,
-                  fontSize: 22,
-                  fontWeight: FontWeight.w900,
-                  letterSpacing: 1,
-                ),
-              ),
-              const SizedBox(height: 12),
-              Text(
-                "100 günlük disiplinli yolculuk sonunda dumanı dağıtıp canlı renkleri kucakladın.",
-                textAlign: TextAlign.center,
-                style: TextStyle(color: Colors.white.withValues(alpha: 0.6), fontSize: 14, height: 1.5),
-              ),
-              const SizedBox(height: 28),
-              ElevatedButton.icon(
-                onPressed: isGenerating ? null : () {
-                  HapticFeedback.mediumImpact();
-                  final user = ref.read(currentUserProvider);
-                  ref.read(certificateNotifierProvider.notifier).generate(
-                    userName: user?.displayName ?? "Özgür Ruh",
-                    startDate: stats.startDate,
-                    daysReached: stats.days,
-                  );
-                },
-                icon: isGenerating 
-                    ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFF8A9B21)))
-                    : const Icon(Icons.picture_as_pdf_rounded),
-                label: Text(isGenerating ? "OLUŞTURULUYOR..." : "SERTİFİKAYI İNDİR"),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.white,
-                  foregroundColor: const Color(0xFF8A9B21),
-                  elevation: 0,
-                  minimumSize: const Size(double.infinity, 56),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
 
   Widget _buildAnimatedItem(int index, Widget child) {
     return AnimatedBuilder(

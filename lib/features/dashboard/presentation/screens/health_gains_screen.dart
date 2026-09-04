@@ -10,8 +10,36 @@ import '../providers/stats_provider.dart';
 import '../providers/willpower_score_provider.dart';
 import '../../models/health_milestone.dart';
 import '../widgets/health_milestone_card.dart';
+import '../widgets/dashboard_extra_cards.dart';
 import '../../../../core/widgets/custom_app_bar.dart';
 import '../../../../core/widgets/shimmer_widget.dart';
+
+class _PinnedMilestoneHeaderDelegate extends SliverPersistentHeaderDelegate {
+  final Widget child;
+
+  const _PinnedMilestoneHeaderDelegate({
+    required this.child,
+  });
+
+  @override
+  Widget build(BuildContext context, double shrinkOffset, bool overlapsContent) {
+    return Container(
+      color: Colors.transparent,
+      child: child,
+    );
+  }
+
+  @override
+  double get maxExtent => 115.0;
+
+  @override
+  double get minExtent => 115.0;
+
+  @override
+  bool shouldRebuild(covariant _PinnedMilestoneHeaderDelegate oldDelegate) {
+    return oldDelegate.child != child;
+  }
+}
 
 class ScrollOffsetProvider extends InheritedWidget {
   final double scrollOffset;
@@ -181,39 +209,51 @@ class _HealthGainsScreenState extends ConsumerState<HealthGainsScreen> with Tick
               return SafeArea(
                 child: ScrollOffsetProvider(
                   scrollOffset: _scrollOffset,
-                  child: SingleChildScrollView(
+                  child: CustomScrollView(
                     controller: _scrollController,
                     key: const PageStorageKey('health_gains_list'),
                     physics: const BouncingScrollPhysics(),
-                    padding: const EdgeInsets.fromLTRB(20, 10, 20, 140),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        _buildPersonalizedExposureCard(willpowerData),
-                        const SizedBox(height: 16),
-                        ...List.generate(milestones.length, (index) {
-                          final int milestoneIndex = sortedIndices[index];
-                          final HealthMilestone milestone = milestones[milestoneIndex];
-                          final double progress = progressValues[milestoneIndex];
-                          final bool isFocus = milestoneIndex == focusIndex;
+                    slivers: <Widget>[
+                      const SliverPadding(
+                        padding: EdgeInsets.fromLTRB(20, 10, 20, 0),
+                        sliver: SliverPersistentHeader(
+                          pinned: true,
+                          delegate: _PinnedMilestoneHeaderDelegate(
+                            child: NextMilestoneCard(),
+                          ),
+                        ),
+                      ),
+                      SliverPadding(
+                        padding: const EdgeInsets.fromLTRB(20, 0, 20, 140),
+                        sliver: SliverList(
+                          delegate: SliverChildListDelegate(<Widget>[
+                            _buildPersonalizedExposureCard(willpowerData),
+                            const SizedBox(height: 16),
+                            ...List.generate(milestones.length, (int index) {
+                              final int milestoneIndex = sortedIndices[index];
+                              final HealthMilestone milestone = milestones[milestoneIndex];
+                              final double progress = progressValues[milestoneIndex];
+                              final bool isFocus = milestoneIndex == focusIndex;
 
-                          return Padding(
-                            padding: const EdgeInsets.only(bottom: 16),
-                            child: _buildAnimatedItem(
-                              index,
-                              HealthMilestoneCard(
-                                key: ValueKey(milestone.title),
-                                milestone: milestone,
-                                progress: progress,
-                                onTap: () => _showMilestoneDetails(milestone, progress, theme),
-                                initiallyExpanded: isFocus,
-                                isFocus: isFocus,
-                              ),
-                            ),
-                          );
-                        }),
-                      ],
-                    ),
+                              return Padding(
+                                padding: const EdgeInsets.only(bottom: 16),
+                                child: _buildAnimatedItem(
+                                  index,
+                                  HealthMilestoneCard(
+                                    key: ValueKey<String>(milestone.title),
+                                    milestone: milestone,
+                                    progress: progress,
+                                    onTap: () => _showMilestoneDetails(milestone, progress, theme),
+                                    initiallyExpanded: isFocus,
+                                    isFocus: isFocus,
+                                  ),
+                                ),
+                              );
+                            }),
+                          ]),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               );

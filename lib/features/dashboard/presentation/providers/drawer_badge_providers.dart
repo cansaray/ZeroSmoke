@@ -1,4 +1,5 @@
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Riverpod 2.x Notifier for managing unread notification badge counts
@@ -32,6 +33,7 @@ class UnreadNotificationsNotifier extends Notifier<int> {
 
   /// Thread-safe increment based on RemoteMessage payload metadata.
   void incrementFromRemoteMessage(RemoteMessage message) {
+    HapticFeedback.lightImpact();
     if (message.data.containsKey('badge') && message.data['badge'] != null) {
       final int? parsedBadge = int.tryParse(message.data['badge'].toString());
       if (parsedBadge != null) {
@@ -43,6 +45,7 @@ class UnreadNotificationsNotifier extends Notifier<int> {
   }
 
   void increment([int count = 1]) {
+    HapticFeedback.lightImpact();
     state = state + count;
   }
 

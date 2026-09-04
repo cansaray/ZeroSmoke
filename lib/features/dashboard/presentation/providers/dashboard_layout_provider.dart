@@ -14,10 +14,7 @@ class DashboardLayoutState {
     'motivation',
     'willpower',
     'ticker',
-    'financial',
-    'cigarettes',
     'milestone',
-    'relief',
     'dream_chest',
   ];
 

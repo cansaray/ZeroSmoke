@@ -1,10 +1,10 @@
 import 'dart:async';
 import 'dart:ui';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:zero_smoke/l10n/app_localizations.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import '../../../../core/localization/locale_provider.dart';
 import '../../../../core/theme/font_provider.dart';
 import '../../../../core/theme/debug_time_provider.dart';
@@ -15,6 +15,8 @@ import '../../../dashboard/presentation/providers/dashboard_layout_provider.dart
 import '../../domain/models/settings_search_item.dart';
 import '../providers/notification_provider.dart';
 import '../providers/watermark_settings_provider.dart';
+import '../../../../core/providers/wallpaper_blend_provider.dart';
+import '../../../../core/widgets/animated_chevron_glow_indicator.dart';
 
 class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});
@@ -34,49 +36,67 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   };
 
   final TextEditingController _searchController = TextEditingController();
+  final FocusNode _searchFocusNode = FocusNode();
+  final Map<String, GlobalKey> _accordionKeys = <String, GlobalKey>{};
+  final Map<String, ExpansionTileController> _accordionControllers = <String, ExpansionTileController>{};
+
   Timer? _searchDebounce;
   String _searchQuery = '';
   String? _expandedCategoryId;
 
-  static const String _kLastExpandedAccordionKey = 'last_expanded_settings_accordion';
-
   @override
   void initState() {
     super.initState();
-    _restoreExpandedCategory();
+    // Ephemeral State Reset: Default all accordions to collapsed state upon screen entry
+    _expandedCategoryId = null;
+    _searchFocusNode.addListener(_onSearchFocusChanged);
+  }
+
+  void _onSearchFocusChanged() {
+    if (_searchFocusNode.hasFocus && _expandedCategoryId != null) {
+      _accordionControllers[_expandedCategoryId]?.collapse();
+      setState(() {
+        _expandedCategoryId = null;
+      });
+    }
   }
 
   @override
   void dispose() {
+    _searchFocusNode.removeListener(_onSearchFocusChanged);
+    _searchFocusNode.dispose();
     _searchDebounce?.cancel();
     _searchController.dispose();
     super.dispose();
   }
 
-  void _restoreExpandedCategory() {
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
-      final SharedPreferences prefs = await SharedPreferences.getInstance();
-      final String? saved = prefs.getString(_kLastExpandedAccordionKey);
-      if (saved != null && saved.isNotEmpty && mounted) {
-        setState(() {
-          _expandedCategoryId = saved;
-        });
-      }
-    });
-  }
-
-  void _onAccordionExpanded(String categoryId, bool isExpanded) async {
-    final SharedPreferences prefs = await SharedPreferences.getInstance();
+  /// Enforces Exclusive Single-Expansion & Auto-Scroll Focus to Viewport Center
+  void _onAccordionExpanded(String categoryId, bool isExpanded) {
     if (isExpanded) {
+      if (_expandedCategoryId != null && _expandedCategoryId != categoryId) {
+        _accordionControllers[_expandedCategoryId]?.collapse();
+      }
+
       setState(() {
         _expandedCategoryId = categoryId;
       });
-      await prefs.setString(_kLastExpandedAccordionKey, categoryId);
+
+      // Accordion Auto-Scroll Focus
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final GlobalKey? key = _accordionKeys[categoryId];
+        if (key?.currentContext != null) {
+          Scrollable.ensureVisible(
+            key!.currentContext!,
+            alignment: 0.5,
+            duration: const Duration(milliseconds: 350),
+            curve: Curves.easeOutCubic,
+          );
+        }
+      });
     } else if (_expandedCategoryId == categoryId) {
       setState(() {
         _expandedCategoryId = null;
       });
-      await prefs.setString(_kLastExpandedAccordionKey, '');
     }
   }
 
@@ -334,6 +354,24 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           ref.read(notificationProvider.notifier).toggleMilestones(value);
                         },
                       ),
+                      const SizedBox(height: 10),
+                      _buildGlassExpansionCard(
+                        icon: Icons.layers_outlined,
+                        title: "Arka Plan Karıştırma (Blend)",
+                        value: ref.watch(wallpaperBlendModeProvider).label,
+                        activeColor: activeColor,
+                        glassFill: glassFill,
+                        glassBorderColor: glassBorderColor,
+                        isHighlighted: isSearching && 'arka plan blend karıştırma soft light overlay'.contains(_searchQuery),
+                        children: WallpaperBlendOption.values
+                            .map((WallpaperBlendOption option) => _buildSelectionItem(
+                                  option.label,
+                                  ref.watch(wallpaperBlendModeProvider) == option,
+                                  activeColor,
+                                  () => ref.read(wallpaperBlendModeProvider.notifier).setBlendOption(option),
+                                ))
+                            .toList(),
+                      ),
                     ],
                   ),
                 if (categories[0].matches(_searchQuery)) const SizedBox(height: 16),
@@ -562,6 +600,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           ),
           child: TextField(
             controller: _searchController,
+            focusNode: _searchFocusNode,
             onChanged: _onSearchChanged,
             style: GoogleFonts.plusJakartaSans(color: Colors.white, fontSize: 14),
             decoration: InputDecoration(
@@ -588,7 +627,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     );
   }
 
-  /// Customized Material 3 Glassmorphic Accordion Container with Persistence
+  /// Customized Material 3 Glassmorphic Accordion Container
   Widget _buildAccordionCategoryCard({
     required String categoryId,
     required String title,
@@ -601,57 +640,70 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     bool isForceExpanded = false,
   }) {
     final bool isExpanded = isForceExpanded || (_expandedCategoryId == categoryId);
+    final GlobalKey cardKey = _accordionKeys.putIfAbsent(categoryId, () => GlobalKey());
+    final ExpansionTileController tileController =
+        _accordionControllers.putIfAbsent(categoryId, () => ExpansionTileController());
 
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(28),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 14.0, sigmaY: 14.0),
-        child: Container(
-          decoration: BoxDecoration(
-            color: glassFill,
-            borderRadius: BorderRadius.circular(28),
-            border: Border.all(
-              color: isExpanded ? activeColor.withValues(alpha: 0.45) : glassBorderColor,
-              width: isExpanded ? 1.2 : 0.8,
+    return Container(
+      key: cardKey,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(28),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 14.0, sigmaY: 14.0),
+          child: Container(
+            decoration: BoxDecoration(
+              color: glassFill,
+              borderRadius: BorderRadius.circular(28),
+              border: Border.all(
+                color: isExpanded ? activeColor.withValues(alpha: 0.45) : glassBorderColor,
+                width: isExpanded ? 1.2 : 0.8,
+              ),
             ),
-          ),
-          child: Theme(
-            data: Theme.of(context).copyWith(
-              dividerColor: Colors.transparent,
-              splashColor: activeColor.withValues(alpha: 0.1),
-            ),
-            child: ExpansionTile(
-              key: Key('${categoryId}_${isExpanded}_tile'),
-              initiallyExpanded: isExpanded,
-              onExpansionChanged: (bool expanded) => _onAccordionExpanded(categoryId, expanded),
-              iconColor: activeColor,
-              collapsedIconColor: Colors.white60,
-              leading: Container(
-                padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(
-                  color: activeColor.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: Icon(icon, color: activeColor, size: 22),
+            child: Theme(
+              data: Theme.of(context).copyWith(
+                dividerColor: Colors.transparent,
+                splashColor: activeColor.withValues(alpha: 0.1),
               ),
-              title: Text(
-                title,
-                style: GoogleFonts.plusJakartaSans(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w900,
-                  letterSpacing: 1.5,
-                  color: activeColor,
+              child: ExpansionTile(
+                controller: tileController,
+                initiallyExpanded: isExpanded,
+                onExpansionChanged: (bool expanded) {
+                  HapticFeedback.selectionClick();
+                  _onAccordionExpanded(categoryId, expanded);
+                },
+                trailing: AnimatedChevronGlowIndicator(
+                  isExpanded: isExpanded,
+                  activeColor: activeColor,
                 ),
-              ),
-              subtitle: Text(
-                subtitle,
-                style: GoogleFonts.plusJakartaSans(
-                  fontSize: 11,
-                  color: Colors.white60,
+                leading: Container(
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: activeColor.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: Icon(icon, color: activeColor, size: 22),
                 ),
+                title: AnimatedDefaultTextStyle(
+                  duration: const Duration(milliseconds: 150),
+                  curve: Curves.easeInOut,
+                  style: GoogleFonts.plusJakartaSans(
+                    fontSize: 13,
+                    fontWeight: isExpanded ? FontWeight.w900 : FontWeight.w700,
+                    letterSpacing: isExpanded ? 2.0 : 1.2,
+                    color: activeColor,
+                  ),
+                  child: Text(title),
+                ),
+                subtitle: Text(
+                  subtitle,
+                  style: GoogleFonts.plusJakartaSans(
+                    fontSize: 11,
+                    color: Colors.white60,
+                  ),
+                ),
+                childrenPadding: const EdgeInsets.fromLTRB(16, 4, 16, 18),
+                children: children,
               ),
-              childrenPadding: const EdgeInsets.fromLTRB(16, 4, 16, 18),
-              children: children,
             ),
           ),
         ),

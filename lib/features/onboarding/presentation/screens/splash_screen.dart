@@ -14,14 +14,7 @@ class SplashScreen extends ConsumerStatefulWidget {
   const SplashScreen({super.key});
 
   static String getDynamicSlogan([DateTime? dateTime]) {
-    final int hour = (dateTime ?? DateTime.now()).hour;
-    if (hour >= 6 && hour < 12) {
-      return "Temiz Bir Nefes, Canlı Renkler.";
-    } else if (hour >= 12 && hour < 18) {
-      return "Dumanı Dağıt, Renkleri Yaşa.";
-    } else {
-      return "Dumanı geride bırak ,kendi renklerini bul !!! ";
-    }
+    return "Dumanı geride bırak, kendi rengini bul !!!";
   }
 
   @override

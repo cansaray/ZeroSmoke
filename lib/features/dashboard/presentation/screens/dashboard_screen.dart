@@ -237,14 +237,8 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> with TickerPr
           startDate: metrics.startDate,
           totalVolumeSeconds: metrics.totalVolumeDuration.inSeconds - metrics.duration.inSeconds,
         );
-      case 'financial':
-        return const FinancialSavingsCard();
-      case 'cigarettes':
-        return const CigarettesNotSmokedCard();
       case 'milestone':
         return const NextMilestoneCard();
-      case 'relief':
-        return const QuickReliefCard();
       case 'dream_chest':
         return const DreamChestPreviewCard();
       default:

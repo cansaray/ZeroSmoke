@@ -303,7 +303,7 @@ class NextMilestoneCard extends ConsumerWidget {
   }
 }
 
-/// 4. Hayal Sandığı (Dream Chest) Önizleme Kartı
+/// 4. Hayal Sandığı (Dream Chest) Wallpaper-Embedded Frameless Widget
 class DreamChestPreviewCard extends ConsumerWidget {
   const DreamChestPreviewCard({super.key});
 
@@ -315,99 +315,62 @@ class DreamChestPreviewCard extends ConsumerWidget {
     const String goalName = "Kablosuz Kulaklık";
     const double goalCost = 1500.0;
     final double progress = (moneySaved / goalCost).clamp(0.0, 1.0);
-
-    final backgroundScope = DynamicBackgroundScope.of(context);
-    final Color bgColor = backgroundScope?.primaryColor ?? Colors.black;
-    final Color textColor = getAdaptiveTextColor(bgColor);
-    final Color glassFill = getAdaptiveGlassColor(bgColor);
-    final bool isLight = bgColor.computeLuminance() > 0.5;
     const Color amberColor = Colors.amberAccent;
 
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(24),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
-        child: Container(
-          padding: const EdgeInsets.all(18),
-          decoration: BoxDecoration(
-            color: glassFill,
-            borderRadius: BorderRadius.circular(24),
-            border: Border.all(
-              color: isLight ? Colors.black.withOpacity(0.12) : Colors.white.withOpacity(0.18),
-              width: 0.8,
-            ),
-          ),
-          child: Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(
-                  color: amberColor.withOpacity(0.18),
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: const Icon(Icons.inventory_2_rounded, color: amberColor, size: 22),
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Row(
+            children: <Widget>[
+              const Icon(
+                Icons.inventory_2_rounded,
+                color: amberColor,
+                size: 18,
+                shadows: <Shadow>[
+                  Shadow(color: Colors.black87, blurRadius: 8),
+                ],
               ),
-              const SizedBox(width: 14),
+              const SizedBox(width: 8),
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      "HAYAL SANDIĞI HEDEFİ",
-                      style: GoogleFonts.plusJakartaSans(
-                        color: amberColor,
-                        fontWeight: FontWeight.w800,
-                        fontSize: 10,
-                        letterSpacing: 1.2,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      goalName,
-                      style: GoogleFonts.plusJakartaSans(
-                        color: textColor,
-                        fontSize: 15,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(4),
-                      child: LinearProgressIndicator(
-                        value: progress,
-                        minHeight: 5,
-                        backgroundColor: Colors.white12,
-                        valueColor: const AlwaysStoppedAnimation<Color>(amberColor),
-                      ),
-                    ),
+                child: Text(
+                  "HAYAL SANDIĞI • $goalName",
+                  style: GoogleFonts.plusJakartaSans(
+                    color: amberColor,
+                    fontWeight: FontWeight.w900,
+                    fontSize: 11,
+                    letterSpacing: 1.2,
+                    shadows: const <Shadow>[
+                      Shadow(blurRadius: 8),
+                    ],
+                  ),
+                ),
+              ),
+              Text(
+                "%${(progress * 100).toInt()}",
+                style: GoogleFonts.jetBrainsMono(
+                  color: Colors.white,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w900,
+                  shadows: const <Shadow>[
+                    Shadow(blurRadius: 8),
                   ],
                 ),
               ),
-              const SizedBox(width: 14),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Text(
-                    "%${(progress * 100).toInt()}",
-                    style: GoogleFonts.plusJakartaSans(
-                      color: amberColor,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w900,
-                    ),
-                  ),
-                  Text(
-                    formatTurkishCurrency(goalCost),
-                    style: GoogleFonts.plusJakartaSans(
-                      color: textColor.withOpacity(0.6),
-                      fontSize: 11,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ],
-              ),
             ],
           ),
-        ),
+          const SizedBox(height: 8),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(4),
+            child: LinearProgressIndicator(
+              value: progress,
+              minHeight: 4,
+              backgroundColor: Colors.white24,
+              valueColor: const AlwaysStoppedAnimation<Color>(amberColor),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -505,7 +468,7 @@ class QuickReliefCard extends ConsumerWidget {
   }
 }
 
-/// 6. Günlük İrade & Mod Takibi Kartı
+/// 6. Günlük İrade & Mod Takibi Wallpaper-Embedded Frameless Widget
 class WillpowerTrackerCard extends ConsumerStatefulWidget {
   const WillpowerTrackerCard({super.key});
 
@@ -516,7 +479,7 @@ class WillpowerTrackerCard extends ConsumerStatefulWidget {
 class _WillpowerTrackerCardState extends ConsumerState<WillpowerTrackerCard> {
   int _selectedMood = 1;
 
-  static const List<Map<String, dynamic>> _moods = [
+  static const List<Map<String, dynamic>> _moods = <Map<String, dynamic>>[
     {"label": "Güçlü", "icon": Icons.sentiment_very_satisfied_rounded, "color": Color(0xFF69F0AE)},
     {"label": "Kararlı", "icon": Icons.sentiment_satisfied_rounded, "color": Color(0xFF00E5FF)},
     {"label": "Zor", "icon": Icons.sentiment_neutral_rounded, "color": Colors.orangeAccent},
@@ -525,104 +488,84 @@ class _WillpowerTrackerCardState extends ConsumerState<WillpowerTrackerCard> {
 
   @override
   Widget build(BuildContext context) {
-    final backgroundScope = DynamicBackgroundScope.of(context);
-    final Color bgColor = backgroundScope?.primaryColor ?? Colors.black;
-    final Color textColor = getAdaptiveTextColor(bgColor);
-    final Color glassFill = getAdaptiveGlassColor(bgColor);
-    final bool isLight = bgColor.computeLuminance() > 0.5;
-
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(24),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
-        child: Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: glassFill,
-            borderRadius: BorderRadius.circular(24),
-            border: Border.all(
-              color: isLight ? Colors.black.withOpacity(0.12) : Colors.white.withOpacity(0.18),
-              width: 0.8,
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Text(
+            "GÜNLÜK İRADE DURUMUN",
+            style: GoogleFonts.plusJakartaSans(
+              color: Colors.white70,
+              fontWeight: FontWeight.w900,
+              fontSize: 10,
+              letterSpacing: 1.5,
+              shadows: const <Shadow>[
+                Shadow(blurRadius: 8),
+              ],
             ),
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                "GÜNLÜK İRADE DURUMUN",
-                style: GoogleFonts.plusJakartaSans(
-                  color: textColor.withOpacity(0.7),
-                  fontWeight: FontWeight.w800,
-                  fontSize: 10,
-                  letterSpacing: 1.2,
-                ),
-              ),
-              const SizedBox(height: 12),
-              Row(
-                children: List.generate(_moods.length, (index) {
-                  final mood = _moods[index];
-                  final bool isSelected = index == _selectedMood;
-                  final Color moodColor = mood["color"] as Color;
+          const SizedBox(height: 10),
+          Row(
+            children: List.generate(_moods.length, (int index) {
+              final mood = _moods[index];
+              final bool isSelected = index == _selectedMood;
+              final Color moodColor = mood["color"] as Color;
 
-                  return Expanded(
-                    child: Padding(
-                      padding: EdgeInsets.only(
-                        right: index < _moods.length - 1 ? 6.0 : 0.0,
-                      ),
-                      child: InkWell(
-                        onTap: () {
-                          HapticFeedback.selectionClick();
-                          setState(() => _selectedMood = index);
-                          if (mood["label"] == "Zayıf") {
-                            ref.read(breathingProvider.notifier).startExercise();
-                          }
-                        },
-                        borderRadius: BorderRadius.circular(14),
-                        child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 200),
-                          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-                          decoration: BoxDecoration(
-                            color: isSelected
-                                ? moodColor.withOpacity(0.25)
-                                : (isLight ? Colors.black.withOpacity(0.06) : Colors.white10),
-                            borderRadius: BorderRadius.circular(14),
-                            border: Border.all(
-                              color: isSelected ? moodColor : Colors.transparent,
-                            ),
-                          ),
-                          child: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  mood["icon"] as IconData,
-                                  color: isSelected ? moodColor : textColor.withOpacity(0.54),
-                                  size: 16,
-                                ),
-                                const SizedBox(width: 3),
-                                Text(
-                                  mood["label"] as String,
-                                  style: GoogleFonts.plusJakartaSans(
-                                    color: isSelected ? textColor : textColor.withOpacity(0.54),
-                                    fontWeight: isSelected ? FontWeight.w800 : FontWeight.w500,
-                                    fontSize: 11,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
+              return Expanded(
+                child: Padding(
+                  padding: EdgeInsets.only(
+                    right: index < _moods.length - 1 ? 8.0 : 0.0,
+                  ),
+                  child: InkWell(
+                    onTap: () {
+                      HapticFeedback.selectionClick();
+                      setState(() => _selectedMood = index);
+                      if (mood["label"] == "Zayıf") {
+                        ref.read(breathingProvider.notifier).startExercise();
+                      }
+                    },
+                    borderRadius: BorderRadius.circular(16),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(vertical: 8),
+                      decoration: BoxDecoration(
+                        color: isSelected
+                            ? moodColor.withValues(alpha: 0.25)
+                            : Colors.black.withValues(alpha: 0.25),
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(
+                          color: isSelected ? moodColor : Colors.white.withValues(alpha: 0.12),
+                          width: isSelected ? 1.2 : 0.8,
                         ),
                       ),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: <Widget>[
+                          Icon(
+                            mood["icon"] as IconData,
+                            color: isSelected ? moodColor : Colors.white70,
+                            size: 20,
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            mood["label"] as String,
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 10,
+                              fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+                              color: isSelected ? moodColor : Colors.white70,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                  );
-                }),
-              ),
-            ],
+                  ),
+                ),
+              );
+            }),
           ),
-        ),
+        ],
       ),
     );
   }
 }
+
