@@ -1,8 +1,10 @@
+import 'dart:async';
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:zero_smoke/l10n/app_localizations.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../../../../core/localization/locale_provider.dart';
 import '../../../../core/theme/font_provider.dart';
 import '../../../../core/theme/debug_time_provider.dart';
@@ -10,10 +12,9 @@ import '../../../../core/widgets/custom_app_bar.dart';
 import '../../../../core/widgets/dynamic_background_wrapper.dart';
 import '../../../dashboard/presentation/providers/theme_provider.dart';
 import '../../../dashboard/presentation/providers/dashboard_layout_provider.dart';
+import '../../domain/models/settings_search_item.dart';
 import '../providers/notification_provider.dart';
 import '../providers/watermark_settings_provider.dart';
-import 'edit_settings_screen.dart';
-import 'profile_screen.dart';
 
 class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});
@@ -23,7 +24,7 @@ class SettingsScreen extends ConsumerStatefulWidget {
 }
 
 class _SettingsScreenState extends ConsumerState<SettingsScreen> {
-  static const Map<String, String> languages = {
+  static const Map<String, String> languages = <String, String>{
     'en': 'English',
     'tr': 'Türkçe',
     'de': 'Deutsch',
@@ -31,6 +32,64 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     'zh': '中文',
     'fr': 'Français',
   };
+
+  final TextEditingController _searchController = TextEditingController();
+  Timer? _searchDebounce;
+  String _searchQuery = '';
+  String? _expandedCategoryId;
+
+  static const String _kLastExpandedAccordionKey = 'last_expanded_settings_accordion';
+
+  @override
+  void initState() {
+    super.initState();
+    _restoreExpandedCategory();
+  }
+
+  @override
+  void dispose() {
+    _searchDebounce?.cancel();
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  void _restoreExpandedCategory() {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      final SharedPreferences prefs = await SharedPreferences.getInstance();
+      final String? saved = prefs.getString(_kLastExpandedAccordionKey);
+      if (saved != null && saved.isNotEmpty && mounted) {
+        setState(() {
+          _expandedCategoryId = saved;
+        });
+      }
+    });
+  }
+
+  void _onAccordionExpanded(String categoryId, bool isExpanded) async {
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    if (isExpanded) {
+      setState(() {
+        _expandedCategoryId = categoryId;
+      });
+      await prefs.setString(_kLastExpandedAccordionKey, categoryId);
+    } else if (_expandedCategoryId == categoryId) {
+      setState(() {
+        _expandedCategoryId = null;
+      });
+      await prefs.setString(_kLastExpandedAccordionKey, '');
+    }
+  }
+
+  void _onSearchChanged(String query) {
+    _searchDebounce?.cancel();
+    _searchDebounce = Timer(const Duration(milliseconds: 250), () {
+      if (mounted) {
+        setState(() {
+          _searchQuery = query.trim().toLowerCase();
+        });
+      }
+    });
+  }
 
   String _getDebugTimeLabel(DebugTimeTheme theme) {
     switch (theme) {
@@ -52,8 +111,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final AppLocalizations l10n = AppLocalizations.of(context)!;
     final Locale currentLocale = ref.watch(localeProvider);
     final String currentFont = ref.watch(fontProvider);
-    final isMaster = ref.watch(isMasterThemeEnabledProvider);
-    final activeColor = isMaster ? Colors.amberAccent : const Color(0xFF00E5FF);
+    final bool isMaster = ref.watch(isMasterThemeEnabledProvider);
+    final Color activeColor = isMaster ? Colors.amberAccent : const Color(0xFF00E5FF);
     final notificationSettings = ref.watch(notificationProvider);
     final watermarkSettings = ref.watch(watermarkSettingsProvider);
     final dashboardLayout = ref.watch(dashboardLayoutProvider);
@@ -62,11 +121,96 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final bgScope = DynamicBackgroundScope.of(context);
     final Color bgColor = bgScope?.primaryColor ?? Colors.black;
     final Color glassFill = getAdaptiveGlassColor(bgColor);
-
-    final Color glassBorderColor = Colors.white.withOpacity(0.12);
+    final Color glassBorderColor = Colors.white.withValues(alpha: 0.12);
 
     final double bottomInset = MediaQuery.of(context).padding.bottom;
     final double scrollBottomMargin = bottomInset + 145.0;
+
+    // Structured Settings Categories Data Definition
+    final List<SettingsCategoryGroup> categories = <SettingsCategoryGroup>[
+      const SettingsCategoryGroup(
+        id: 'appearance',
+        title: "GÖRÜNÜM & ÖZELLEŞTİRME",
+        subtitle: "Dil, font ve bildirim tercihleri",
+        icon: Icons.palette_outlined,
+        items: <SettingsSearchItem>[
+          SettingsSearchItem(
+            id: 'language',
+            title: "Uygulama Dili",
+            subtitle: "Türkçe, English, Deutsch vb.",
+            icon: Icons.translate_rounded,
+            categoryId: 'appearance',
+            keywords: <String>['dil', 'language', 'l10n', 'almanca', 'ingilizce'],
+          ),
+          SettingsSearchItem(
+            id: 'font',
+            title: "Yazı Tipi",
+            subtitle: "Tipografi ve karakter stili",
+            icon: Icons.font_download_outlined,
+            categoryId: 'appearance',
+            keywords: <String>['font', 'yazı', 'karakter', 'tipografi'],
+          ),
+          SettingsSearchItem(
+            id: 'notifications',
+            title: "Başarı Bildirimleri",
+            subtitle: "Önemli kilometre taşlarında bildirim al",
+            icon: Icons.emoji_events_outlined,
+            categoryId: 'appearance',
+            keywords: <String>['bildirim', 'notification', 'başarı', 'uyarı'],
+          ),
+        ],
+      ),
+      const SettingsCategoryGroup(
+        id: 'watermark',
+        title: "FİLİGRAN AYARLARI",
+        subtitle: "Desen, şeffaflık ve boyut özelleştirmesi",
+        icon: Icons.grain_rounded,
+        items: <SettingsSearchItem>[
+          SettingsSearchItem(
+            id: 'watermark_toggle',
+            title: "Arka Plan Filigranı",
+            subtitle: "Rüzgar ve vizyon sembolü desenleri",
+            icon: Icons.grain_rounded,
+            categoryId: 'watermark',
+            keywords: <String>['filigran', 'watermark', 'desen', 'arka plan', 'şeffaflık'],
+          ),
+        ],
+      ),
+      const SettingsCategoryGroup(
+        id: 'layout',
+        title: "ANA SAYFA DÜZENİ",
+        subtitle: "Dashboard kart görünürlük tercihleri",
+        icon: Icons.dashboard_customize_outlined,
+        items: <SettingsSearchItem>[
+          SettingsSearchItem(
+            id: 'financial',
+            title: "Finansal Tasarruf Kartı",
+            subtitle: "Cepte Kalan Para (₺)",
+            icon: Icons.account_balance_wallet_rounded,
+            categoryId: 'layout',
+            keywords: <String>['finans', 'para', 'tasarruf', 'tl', 'bütçe'],
+          ),
+          SettingsSearchItem(
+            id: 'cigarettes',
+            title: "İçilmeyen Sigara Kartı",
+            subtitle: "İçilmeyen Sigara (Adet)",
+            icon: Icons.smoke_free_rounded,
+            categoryId: 'layout',
+            keywords: <String>['sigara', 'adet', 'sayı', 'duman'],
+          ),
+          SettingsSearchItem(
+            id: 'health',
+            title: "Yaklaşan Biyolojik Hedef",
+            subtitle: "Sıradaki sağlık iyileşmesi kartı",
+            icon: Icons.favorite_rounded,
+            categoryId: 'layout',
+            keywords: <String>['sağlık', 'biyolojik', 'iyileşme', 'kalp', 'akciğer'],
+          ),
+        ],
+      ),
+    ];
+
+    final bool isSearching = _searchQuery.isNotEmpty;
 
     return Scaffold(
       backgroundColor: Colors.transparent,
@@ -81,287 +225,317 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       ),
       body: CustomScrollView(
         physics: const BouncingScrollPhysics(),
-        slivers: [
+        slivers: <Widget>[
           SliverPadding(
             padding: EdgeInsets.fromLTRB(20, 10, 20, scrollBottomMargin),
             sliver: SliverList(
-              delegate: SliverChildListDelegate([
-                // TODO: Remove before production
-                // Debug Time Controller
-                _buildSectionHeader("ZAMAN TEMASI (DEBUG)", activeColor),
-                _buildGlassExpansionCard(
-                  icon: Icons.access_time_rounded,
-                  title: "Zaman Modu (Debug)",
-                  value: _getDebugTimeLabel(debugTimeTheme),
+              delegate: SliverChildListDelegate(<Widget>[
+                // 1. In-Page Dynamic Search Bar
+                _buildSearchBar(
                   activeColor: activeColor,
                   glassFill: glassFill,
                   glassBorderColor: glassBorderColor,
-                  children: DebugTimeTheme.values
-                      .map((t) => _buildSelectionItem(
-                            _getDebugTimeLabel(t),
-                            debugTimeTheme == t,
-                            activeColor,
-                            () {
-                              ref.read(debugTimeProvider.notifier).state = t;
-                            },
-                          ))
-                      .toList(),
                 ),
-                const SizedBox(height: 28),
+                const SizedBox(height: 18),
 
-                // 1. Profile / Account Section
-                _buildGlassProfileSection(
-                  activeColor: activeColor,
-                  glassFill: glassFill,
-                  glassBorderColor: glassBorderColor,
-                ),
-                const SizedBox(height: 28),
+                // Debug Time Controller (Açılır/Kapanır Kart)
+                if (!isSearching || 'zaman debug zaman dili'.contains(_searchQuery))
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 16),
+                    child: _buildAccordionCategoryCard(
+                      categoryId: 'debug',
+                      title: "ZAMAN TEMASI (DEBUG)",
+                      subtitle: "Sanal zaman ve aydınlatma modu",
+                      icon: Icons.access_time_rounded,
+                      activeColor: activeColor,
+                      glassFill: glassFill,
+                      glassBorderColor: glassBorderColor,
+                      isForceExpanded: isSearching,
+                      children: <Widget>[
+                        _buildGlassExpansionCard(
+                          icon: Icons.schedule_rounded,
+                          title: "Zaman Modu",
+                          value: _getDebugTimeLabel(debugTimeTheme),
+                          activeColor: activeColor,
+                          glassFill: glassFill,
+                          glassBorderColor: glassBorderColor,
+                          children: DebugTimeTheme.values
+                              .map((DebugTimeTheme t) => _buildSelectionItem(
+                                    _getDebugTimeLabel(t),
+                                    debugTimeTheme == t,
+                                    activeColor,
+                                    () => ref.read(debugTimeProvider.notifier).state = t,
+                                  ))
+                              .toList(),
+                        ),
+                      ],
+                    ),
+                  ),
 
-                // 2. Control Panel Section
-                _buildSectionHeader("KONTROL PANELİ", activeColor),
-                _buildGlassTile(
-                  title: "Bırakma Bilgilerim",
-                  subtitle: "Hedef ve alışkanlık güncellemeleri",
-                  icon: Icons.auto_awesome_outlined,
-                  activeColor: activeColor,
-                  glassFill: glassFill,
-                  glassBorderColor: glassBorderColor,
-                  onTap: () => _navigateTo(const EditSettingsScreen()),
-                ),
-
-                const SizedBox(height: 28),
-
-                // 3. Customization Section
-                _buildSectionHeader("ÖZELLEŞTİRME", activeColor),
-                _buildGlassExpansionCard(
-                  icon: Icons.translate_rounded,
-                  title: "Uygulama Dili",
-                  value: languages[currentLocale.languageCode] ?? "Türkçe",
-                  activeColor: activeColor,
-                  glassFill: glassFill,
-                  glassBorderColor: glassBorderColor,
-                  children: languages.entries
-                      .map((e) => _buildSelectionItem(
-                            e.value,
-                            currentLocale.languageCode == e.key,
-                            activeColor,
-                            () {
-                              ref
-                                  .read(localeProvider.notifier)
-                                  .setLocale(Locale(e.key));
-                            },
-                          ))
-                      .toList(),
-                ),
-                const SizedBox(height: 12),
-                _buildGlassExpansionCard(
-                  icon: Icons.font_download_outlined,
-                  title: "Yazı Tipi",
-                  value: currentFont,
-                  activeColor: activeColor,
-                  glassFill: glassFill,
-                  glassBorderColor: glassBorderColor,
-                  children: availableFonts
-                      .map((f) => _buildSelectionItem(
-                            f,
-                            currentFont == f,
-                            activeColor,
-                            () {
-                              ref.read(fontProvider.notifier).setFont(f);
-                            },
-                            font: f,
-                          ))
-                      .toList(),
-                ),
-                const SizedBox(height: 12),
-                _buildGlassSwitchCard(
-                  title: "Başarı Bildirimleri",
-                  subtitle: "Önemli kilometre taşlarında bildirim al",
-                  icon: Icons.emoji_events_outlined,
-                  value: notificationSettings.milestonesEnabled,
-                  activeColor: activeColor,
-                  glassFill: glassFill,
-                  glassBorderColor: glassBorderColor,
-                  onChanged: (value) {
-                    ref
-                        .read(notificationProvider.notifier)
-                        .toggleMilestones(value);
-                  },
-                ),
-
-                const SizedBox(height: 28),
-
-                // 4. Filigran Ayarları (Kategori)
-                _buildSectionHeader("FİLİGRAN AYARLARI", activeColor),
-                _buildGlassSwitchCard(
-                  title: "Arka Plan Filigranı",
-                  subtitle: "Rüzgar ve vizyon sembolü desenlerini göster",
-                  icon: Icons.grain_rounded,
-                  value: watermarkSettings.isWatermarkEnabled,
-                  activeColor: activeColor,
-                  glassFill: glassFill,
-                  glassBorderColor: glassBorderColor,
-                  onChanged: (value) {
-                    ref.read(watermarkSettingsProvider.notifier).toggleWatermark(value);
-                  },
-                ),
-                if (watermarkSettings.isWatermarkEnabled) ...[
-                  const SizedBox(height: 12),
-                  _buildGlassExpansionCard(
-                    icon: Icons.opacity_rounded,
-                    title: "Filigran Modu",
-                    value: watermarkSettings.intensity == WatermarkIntensity.light
-                        ? "Hafif"
-                        : watermarkSettings.intensity == WatermarkIntensity.distinct
-                            ? "Belirgin"
-                            : watermarkSettings.intensity == WatermarkIntensity.custom
-                                ? "Özel"
-                                : "Kapalı",
+                // 2. Özelleştirme Accordion
+                if (categories[0].matches(_searchQuery))
+                  _buildAccordionCategoryCard(
+                    categoryId: 'appearance',
+                    title: "GÖRÜNÜM & ÖZELLEŞTİRME",
+                    subtitle: "Dil, font ve bildirim tercihleri",
+                    icon: Icons.palette_outlined,
                     activeColor: activeColor,
                     glassFill: glassFill,
                     glassBorderColor: glassBorderColor,
-                    children: [
-                      _buildSelectionItem(
-                        "Hafif (%4.5)",
-                        watermarkSettings.intensity == WatermarkIntensity.light,
-                        activeColor,
-                        () => ref.read(watermarkSettingsProvider.notifier).setIntensity(WatermarkIntensity.light),
+                    isForceExpanded: isSearching,
+                    children: <Widget>[
+                      _buildGlassExpansionCard(
+                        icon: Icons.translate_rounded,
+                        title: "Uygulama Dili",
+                        value: languages[currentLocale.languageCode] ?? "Türkçe",
+                        activeColor: activeColor,
+                        glassFill: glassFill,
+                        glassBorderColor: glassBorderColor,
+                        isHighlighted: isSearching && 'uygulama dili translate'.contains(_searchQuery),
+                        children: languages.entries
+                            .map((MapEntry<String, String> e) => _buildSelectionItem(
+                                  e.value,
+                                  currentLocale.languageCode == e.key,
+                                  activeColor,
+                                  () => ref.read(localeProvider.notifier).setLocale(Locale(e.key)),
+                                ))
+                            .toList(),
                       ),
-                      _buildSelectionItem(
-                        "Belirgin (%9.5)",
-                        watermarkSettings.intensity == WatermarkIntensity.distinct,
-                        activeColor,
-                        () => ref.read(watermarkSettingsProvider.notifier).setIntensity(WatermarkIntensity.distinct),
+                      const SizedBox(height: 10),
+                      _buildGlassExpansionCard(
+                        icon: Icons.font_download_outlined,
+                        title: "Yazı Tipi",
+                        value: currentFont,
+                        activeColor: activeColor,
+                        glassFill: glassFill,
+                        glassBorderColor: glassBorderColor,
+                        isHighlighted: isSearching && 'yazı tipi font kararakter'.contains(_searchQuery),
+                        children: availableFonts
+                            .map((String f) => _buildSelectionItem(
+                                  f,
+                                  currentFont == f,
+                                  activeColor,
+                                  () => ref.read(fontProvider.notifier).setFont(f),
+                                  font: f,
+                                ))
+                            .toList(),
                       ),
-                      _buildSelectionItem(
-                        "Özel (Manuel Slider)",
-                        watermarkSettings.intensity == WatermarkIntensity.custom,
-                        activeColor,
-                        () => ref.read(watermarkSettingsProvider.notifier).setIntensity(WatermarkIntensity.custom),
-                      ),
-                      _buildSelectionItem(
-                        "Kapalı",
-                        watermarkSettings.intensity == WatermarkIntensity.off,
-                        activeColor,
-                        () => ref.read(watermarkSettingsProvider.notifier).setIntensity(WatermarkIntensity.off),
+                      const SizedBox(height: 10),
+                      _buildGlassSwitchCard(
+                        title: "Başarı Bildirimleri",
+                        subtitle: "Önemli kilometre taşlarında bildirim al",
+                        icon: Icons.emoji_events_outlined,
+                        value: notificationSettings.milestonesEnabled,
+                        activeColor: activeColor,
+                        glassFill: glassFill,
+                        glassBorderColor: glassBorderColor,
+                        isHighlighted: isSearching && 'başarı bildirimleri uyarı'.contains(_searchQuery),
+                        onChanged: (bool value) {
+                          ref.read(notificationProvider.notifier).toggleMilestones(value);
+                        },
                       ),
                     ],
                   ),
-                  const SizedBox(height: 12),
-                  _buildGlassSliderCard(
-                    title: "Filigran Boyutu",
-                    valueLabel: "${watermarkSettings.size.toInt()} px",
-                    icon: Icons.photo_size_select_large_rounded,
-                    value: watermarkSettings.size,
-                    min: 16.0,
-                    max: 40.0,
-                    divisions: 24,
+                if (categories[0].matches(_searchQuery)) const SizedBox(height: 16),
+
+                // 3. Filigran Ayarları Accordion
+                if (categories[1].matches(_searchQuery))
+                  _buildAccordionCategoryCard(
+                    categoryId: 'watermark',
+                    title: "FİLİGRAN AYARLARI",
+                    subtitle: "Desen, şeffaflık ve boyut özelleştirmesi",
+                    icon: Icons.grain_rounded,
                     activeColor: activeColor,
                     glassFill: glassFill,
                     glassBorderColor: glassBorderColor,
-                    onChanged: (val) {
-                      ref.read(watermarkSettingsProvider.notifier).setSize(val);
-                    },
+                    isForceExpanded: isSearching,
+                    children: <Widget>[
+                      _buildGlassSwitchCard(
+                        title: "Arka Plan Filigranı",
+                        subtitle: "Rüzgar ve vizyon sembolü desenlerini göster",
+                        icon: Icons.grain_rounded,
+                        value: watermarkSettings.isWatermarkEnabled,
+                        activeColor: activeColor,
+                        glassFill: glassFill,
+                        glassBorderColor: glassBorderColor,
+                        isHighlighted: isSearching && 'filigran desen arka plan'.contains(_searchQuery),
+                        onChanged: (bool value) {
+                          ref.read(watermarkSettingsProvider.notifier).toggleWatermark(value);
+                        },
+                      ),
+                      if (watermarkSettings.isWatermarkEnabled) ...<Widget>[
+                        const SizedBox(height: 10),
+                        _buildGlassExpansionCard(
+                          icon: Icons.opacity_rounded,
+                          title: "Filigran Modu",
+                          value: watermarkSettings.intensity == WatermarkIntensity.light
+                              ? "Hafif"
+                              : watermarkSettings.intensity == WatermarkIntensity.distinct
+                                  ? "Belirgin"
+                                  : watermarkSettings.intensity == WatermarkIntensity.custom
+                                      ? "Özel"
+                                      : "Kapalı",
+                          activeColor: activeColor,
+                          glassFill: glassFill,
+                          glassBorderColor: glassBorderColor,
+                          children: <Widget>[
+                            _buildSelectionItem(
+                              "Hafif (%4.5)",
+                              watermarkSettings.intensity == WatermarkIntensity.light,
+                              activeColor,
+                              () => ref.read(watermarkSettingsProvider.notifier).setIntensity(WatermarkIntensity.light),
+                            ),
+                            _buildSelectionItem(
+                              "Belirgin (%9.5)",
+                              watermarkSettings.intensity == WatermarkIntensity.distinct,
+                              activeColor,
+                              () => ref.read(watermarkSettingsProvider.notifier).setIntensity(WatermarkIntensity.distinct),
+                            ),
+                            _buildSelectionItem(
+                              "Özel (Manuel Slider)",
+                              watermarkSettings.intensity == WatermarkIntensity.custom,
+                              activeColor,
+                              () => ref.read(watermarkSettingsProvider.notifier).setIntensity(WatermarkIntensity.custom),
+                            ),
+                            _buildSelectionItem(
+                              "Kapalı",
+                              watermarkSettings.intensity == WatermarkIntensity.off,
+                              activeColor,
+                              () => ref.read(watermarkSettingsProvider.notifier).setIntensity(WatermarkIntensity.off),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 10),
+                        _buildGlassSliderCard(
+                          title: "Filigran Boyutu",
+                          valueLabel: "${watermarkSettings.size.toInt()} px",
+                          icon: Icons.photo_size_select_large_rounded,
+                          value: watermarkSettings.size,
+                          min: 16.0,
+                          max: 40.0,
+                          divisions: 24,
+                          activeColor: activeColor,
+                          glassFill: glassFill,
+                          glassBorderColor: glassBorderColor,
+                          onChanged: (double val) {
+                            ref.read(watermarkSettingsProvider.notifier).setSize(val);
+                          },
+                        ),
+                        const SizedBox(height: 10),
+                        _buildGlassSliderCard(
+                          title: "Filigran Şeffaflığı",
+                          valueLabel: "%${(watermarkSettings.opacity * 100).toInt()}",
+                          icon: Icons.tune_rounded,
+                          value: watermarkSettings.opacity,
+                          min: 0.01,
+                          max: 0.20,
+                          divisions: 19,
+                          activeColor: activeColor,
+                          glassFill: glassFill,
+                          glassBorderColor: glassBorderColor,
+                          onChanged: (double val) {
+                            ref.read(watermarkSettingsProvider.notifier).setCustomOpacity(val);
+                          },
+                        ),
+                      ],
+                    ],
                   ),
-                  const SizedBox(height: 12),
-                  _buildGlassSliderCard(
-                    title: "Filigran Şeffaflığı (Opacity)",
-                    valueLabel: "%${(watermarkSettings.opacity * 100).toInt()}",
-                    icon: Icons.tune_rounded,
-                    value: watermarkSettings.opacity,
-                    min: 0.01,
-                    max: 0.20,
-                    divisions: 19,
+                if (categories[1].matches(_searchQuery)) const SizedBox(height: 16),
+
+                // 4. Ana Sayfa Düzeni Accordion
+                if (categories[2].matches(_searchQuery))
+                  _buildAccordionCategoryCard(
+                    categoryId: 'layout',
+                    title: "ANA SAYFA DÜZENİ",
+                    subtitle: "Dashboard kart görünürlük tercihleri",
+                    icon: Icons.dashboard_customize_outlined,
                     activeColor: activeColor,
                     glassFill: glassFill,
                     glassBorderColor: glassBorderColor,
-                    onChanged: (val) {
-                      ref.read(watermarkSettingsProvider.notifier).setCustomOpacity(val);
-                    },
+                    isForceExpanded: isSearching,
+                    children: <Widget>[
+                      _buildGlassSwitchCard(
+                        title: "Finansal Tasarruf Kartı",
+                        subtitle: "Cepte Kalan Para (₺)",
+                        icon: Icons.account_balance_wallet_rounded,
+                        value: dashboardLayout.showFinancialSummary,
+                        activeColor: activeColor,
+                        glassFill: glassFill,
+                        glassBorderColor: glassBorderColor,
+                        isHighlighted: isSearching && 'finansal para bütçe tasarruf'.contains(_searchQuery),
+                        onChanged: (bool val) {
+                          ref.read(dashboardLayoutProvider.notifier).toggleFinancial(val);
+                        },
+                      ),
+                      const SizedBox(height: 10),
+                      _buildGlassSwitchCard(
+                        title: "İçilmeyen Sigara Kartı",
+                        subtitle: "İçilmeyen Sigara (Adet)",
+                        icon: Icons.smoke_free_rounded,
+                        value: dashboardLayout.showCigarettesSummary,
+                        activeColor: activeColor,
+                        glassFill: glassFill,
+                        glassBorderColor: glassBorderColor,
+                        isHighlighted: isSearching && 'sigara duman adet'.contains(_searchQuery),
+                        onChanged: (bool val) {
+                          ref.read(dashboardLayoutProvider.notifier).toggleCigarettes(val);
+                        },
+                      ),
+                      const SizedBox(height: 10),
+                      _buildGlassSwitchCard(
+                        title: "Yaklaşan Biyolojik Hedef",
+                        subtitle: "Sıradaki sağlık iyileşmesi kartı",
+                        icon: Icons.favorite_rounded,
+                        value: dashboardLayout.showNextMilestone,
+                        activeColor: activeColor,
+                        glassFill: glassFill,
+                        glassBorderColor: glassBorderColor,
+                        isHighlighted: isSearching && 'biyolojik sağlık hedef'.contains(_searchQuery),
+                        onChanged: (bool val) {
+                          ref.read(dashboardLayoutProvider.notifier).toggleNextMilestone(val);
+                        },
+                      ),
+                      const SizedBox(height: 10),
+                      _buildGlassSwitchCard(
+                        title: "Aşırı İstek / Nefes Egzersizi",
+                        subtitle: "Kriz anında hızlı rahatlama kısayolu",
+                        icon: Icons.air_rounded,
+                        value: dashboardLayout.showQuickRelief,
+                        activeColor: activeColor,
+                        glassFill: glassFill,
+                        glassBorderColor: glassBorderColor,
+                        onChanged: (bool val) {
+                          ref.read(dashboardLayoutProvider.notifier).toggleQuickRelief(val);
+                        },
+                      ),
+                      const SizedBox(height: 10),
+                      _buildGlassSwitchCard(
+                        title: "Hayal Sandığı İlerlemesi",
+                        subtitle: "Hedeflenen hayalin tasarruf durumu",
+                        icon: Icons.inventory_2_rounded,
+                        value: dashboardLayout.showDreamChest,
+                        activeColor: activeColor,
+                        glassFill: glassFill,
+                        glassBorderColor: glassBorderColor,
+                        onChanged: (bool val) {
+                          ref.read(dashboardLayoutProvider.notifier).toggleDreamChest(val);
+                        },
+                      ),
+                      const SizedBox(height: 10),
+                      _buildGlassSwitchCard(
+                        title: "Günlük İrade ve Mod Takibi",
+                        subtitle: "Günün irade seviyesini kaydetme kartı",
+                        icon: Icons.psychology_rounded,
+                        value: dashboardLayout.showWillpowerTracker,
+                        activeColor: activeColor,
+                        glassFill: glassFill,
+                        glassBorderColor: glassBorderColor,
+                        onChanged: (bool val) {
+                          ref.read(dashboardLayoutProvider.notifier).toggleWillpowerTracker(val);
+                        },
+                      ),
+                    ],
                   ),
-                ],
-
-                const SizedBox(height: 28),
-
-                // 5. Ana Sayfa Düzeni (Kategori)
-                _buildSectionHeader("ANA SAYFA DÜZENİ", activeColor),
-                _buildGlassSwitchCard(
-                  title: "Finansal Tasarruf Kartı",
-                  subtitle: "Cepte Kalan Para (₺)",
-                  icon: Icons.account_balance_wallet_rounded,
-                  value: dashboardLayout.showFinancialSummary,
-                  activeColor: activeColor,
-                  glassFill: glassFill,
-                  glassBorderColor: glassBorderColor,
-                  onChanged: (val) {
-                    ref.read(dashboardLayoutProvider.notifier).toggleFinancial(val);
-                  },
-                ),
-                const SizedBox(height: 12),
-                _buildGlassSwitchCard(
-                  title: "İçilmeyen Sigara Kartı",
-                  subtitle: "İçilmeyen Sigara (Adet)",
-                  icon: Icons.smoke_free_rounded,
-                  value: dashboardLayout.showCigarettesSummary,
-                  activeColor: activeColor,
-                  glassFill: glassFill,
-                  glassBorderColor: glassBorderColor,
-                  onChanged: (val) {
-                    ref.read(dashboardLayoutProvider.notifier).toggleCigarettes(val);
-                  },
-                ),
-                const SizedBox(height: 12),
-                _buildGlassSwitchCard(
-                  title: "Yaklaşan Biyolojik Hedef",
-                  subtitle: "Sıradaki sağlık iyileşmesi ilerleme kartı",
-                  icon: Icons.favorite_rounded,
-                  value: dashboardLayout.showNextMilestone,
-                  activeColor: activeColor,
-                  glassFill: glassFill,
-                  glassBorderColor: glassBorderColor,
-                  onChanged: (val) {
-                    ref.read(dashboardLayoutProvider.notifier).toggleNextMilestone(val);
-                  },
-                ),
-                const SizedBox(height: 12),
-                _buildGlassSwitchCard(
-                  title: "Aşırı İstek / Nefes Egzersizi",
-                  subtitle: "Kriz anında hızlı rahatlama kısayolu",
-                  icon: Icons.air_rounded,
-                  value: dashboardLayout.showQuickRelief,
-                  activeColor: activeColor,
-                  glassFill: glassFill,
-                  glassBorderColor: glassBorderColor,
-                  onChanged: (val) {
-                    ref.read(dashboardLayoutProvider.notifier).toggleQuickRelief(val);
-                  },
-                ),
-                const SizedBox(height: 12),
-                _buildGlassSwitchCard(
-                  title: "Hayal Sandığı İlerlemesi",
-                  subtitle: "Hedeflenen hayalin tasarruf durumu",
-                  icon: Icons.inventory_2_rounded,
-                  value: dashboardLayout.showDreamChest,
-                  activeColor: activeColor,
-                  glassFill: glassFill,
-                  glassBorderColor: glassBorderColor,
-                  onChanged: (val) {
-                    ref.read(dashboardLayoutProvider.notifier).toggleDreamChest(val);
-                  },
-                ),
-                const SizedBox(height: 12),
-                _buildGlassSwitchCard(
-                  title: "Günlük İrade ve Mod Takibi",
-                  subtitle: "Günün irade seviyesini kaydetme kartı",
-                  icon: Icons.psychology_rounded,
-                  value: dashboardLayout.showWillpowerTracker,
-                  activeColor: activeColor,
-                  glassFill: glassFill,
-                  glassBorderColor: glassBorderColor,
-                  onChanged: (val) {
-                    ref.read(dashboardLayoutProvider.notifier).toggleWillpowerTracker(val);
-                  },
-                ),
               ]),
             ),
           ),
@@ -370,16 +544,116 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     );
   }
 
-  Widget _buildSectionHeader(String title, Color activeColor) {
-    return Padding(
-      padding: const EdgeInsets.only(left: 8, bottom: 12),
-      child: Text(
-        title,
-        style: GoogleFonts.plusJakartaSans(
-          fontSize: 11,
-          fontWeight: FontWeight.w900,
-          letterSpacing: 2.0,
-          color: activeColor.withOpacity(0.7),
+  /// Debounced In-Page Search Bar
+  Widget _buildSearchBar({
+    required Color activeColor,
+    required Color glassFill,
+    required Color glassBorderColor,
+  }) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(22),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 12.0, sigmaY: 12.0),
+        child: Container(
+          decoration: BoxDecoration(
+            color: glassFill,
+            borderRadius: BorderRadius.circular(22),
+            border: Border.all(color: glassBorderColor, width: 0.8),
+          ),
+          child: TextField(
+            controller: _searchController,
+            onChanged: _onSearchChanged,
+            style: GoogleFonts.plusJakartaSans(color: Colors.white, fontSize: 14),
+            decoration: InputDecoration(
+              hintText: "Ayarlarda ara (örn. filigran, dil, bildirim)...",
+              hintStyle: GoogleFonts.plusJakartaSans(color: Colors.white38, fontSize: 13),
+              prefixIcon: Icon(Icons.search_rounded, color: activeColor, size: 20),
+              suffixIcon: _searchQuery.isNotEmpty
+                  ? IconButton(
+                      icon: const Icon(Icons.close_rounded, color: Colors.white54, size: 18),
+                      onPressed: () {
+                        _searchController.clear();
+                        _onSearchChanged('');
+                      },
+                    )
+                  : null,
+              border: InputBorder.none,
+              focusedBorder: InputBorder.none,
+              enabledBorder: InputBorder.none,
+              contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Customized Material 3 Glassmorphic Accordion Container with Persistence
+  Widget _buildAccordionCategoryCard({
+    required String categoryId,
+    required String title,
+    required String subtitle,
+    required IconData icon,
+    required Color activeColor,
+    required Color glassFill,
+    required Color glassBorderColor,
+    required List<Widget> children,
+    bool isForceExpanded = false,
+  }) {
+    final bool isExpanded = isForceExpanded || (_expandedCategoryId == categoryId);
+
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(28),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 14.0, sigmaY: 14.0),
+        child: Container(
+          decoration: BoxDecoration(
+            color: glassFill,
+            borderRadius: BorderRadius.circular(28),
+            border: Border.all(
+              color: isExpanded ? activeColor.withValues(alpha: 0.45) : glassBorderColor,
+              width: isExpanded ? 1.2 : 0.8,
+            ),
+          ),
+          child: Theme(
+            data: Theme.of(context).copyWith(
+              dividerColor: Colors.transparent,
+              splashColor: activeColor.withValues(alpha: 0.1),
+            ),
+            child: ExpansionTile(
+              key: Key('${categoryId}_${isExpanded}_tile'),
+              initiallyExpanded: isExpanded,
+              onExpansionChanged: (bool expanded) => _onAccordionExpanded(categoryId, expanded),
+              iconColor: activeColor,
+              collapsedIconColor: Colors.white60,
+              leading: Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: activeColor.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: Icon(icon, color: activeColor, size: 22),
+              ),
+              title: Text(
+                title,
+                style: GoogleFonts.plusJakartaSans(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w900,
+                  letterSpacing: 1.5,
+                  color: activeColor,
+                ),
+              ),
+              subtitle: Text(
+                subtitle,
+                style: GoogleFonts.plusJakartaSans(
+                  fontSize: 11,
+                  color: Colors.white60,
+                ),
+              ),
+              childrenPadding: const EdgeInsets.fromLTRB(16, 4, 16, 18),
+              children: children,
+            ),
+          ),
         ),
       ),
     );
@@ -411,13 +685,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
+            children: <Widget>[
               Row(
-                children: [
+                children: <Widget>[
                   Container(
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
-                      color: activeColor.withOpacity(0.12),
+                      color: activeColor.withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(14),
                     ),
                     child: Icon(icon, color: activeColor, size: 20),
@@ -436,9 +710,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                     decoration: BoxDecoration(
-                      color: activeColor.withOpacity(0.15),
+                      color: activeColor.withValues(alpha: 0.15),
                       borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: activeColor.withOpacity(0.3), width: 0.5),
+                      border: Border.all(color: activeColor.withValues(alpha: 0.3), width: 0.5),
                     ),
                     child: Text(
                       valueLabel,
@@ -457,7 +731,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   activeTrackColor: activeColor,
                   inactiveTrackColor: Colors.white24,
                   thumbColor: activeColor,
-                  overlayColor: activeColor.withOpacity(0.2),
+                  overlayColor: activeColor.withValues(alpha: 0.2),
                   trackHeight: 4,
                   thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 7),
                 ),
@@ -476,144 +750,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     );
   }
 
-  Widget _buildGlassProfileSection({
-    required Color activeColor,
-    required Color glassFill,
-    required Color glassBorderColor,
-  }) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(28),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 12.0, sigmaY: 12.0),
-        child: Container(
-          padding: const EdgeInsets.all(22),
-          decoration: BoxDecoration(
-            color: glassFill,
-            borderRadius: BorderRadius.circular(28),
-            border: Border.all(color: glassBorderColor, width: 0.8),
-          ),
-          child: Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(3),
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: Border.all(color: activeColor, width: 1.5),
-                ),
-                child: CircleAvatar(
-                  radius: 28,
-                  backgroundColor: activeColor.withOpacity(0.12),
-                  child: Icon(Icons.person_outline_rounded,
-                      color: activeColor, size: 28),
-                ),
-              ),
-              const SizedBox(width: 18),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      "PROFİL BİLGİLERİM",
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 10,
-                        fontWeight: FontWeight.w900,
-                        letterSpacing: 1.2,
-                        color: activeColor,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      "Hesap ve Güvenlik",
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 17,
-                        fontWeight: FontWeight.w800,
-                        color: Colors.white,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              IconButton(
-                onPressed: () => _navigateTo(const ProfileScreen()),
-                icon: Icon(Icons.arrow_forward_ios_rounded,
-                    color: activeColor, size: 16),
-                style: IconButton.styleFrom(
-                  backgroundColor: activeColor.withOpacity(0.12),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildGlassTile({
-    required String title,
-    required String subtitle,
-    required IconData icon,
-    required Color activeColor,
-    required Color glassFill,
-    required Color glassBorderColor,
-    required VoidCallback onTap,
-  }) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(24),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 12.0, sigmaY: 12.0),
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(24),
-          child: Container(
-            padding: const EdgeInsets.all(18),
-            decoration: BoxDecoration(
-              color: glassFill,
-              borderRadius: BorderRadius.circular(24),
-              border: Border.all(color: glassBorderColor, width: 0.8),
-            ),
-            child: Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: activeColor.withOpacity(0.12),
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: Icon(icon, color: activeColor, size: 22),
-                ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        title,
-                        style: GoogleFonts.plusJakartaSans(
-                          fontWeight: FontWeight.w800,
-                          fontSize: 15,
-                          color: Colors.white,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        subtitle,
-                        style: GoogleFonts.plusJakartaSans(
-                          fontSize: 11,
-                          color: Colors.white60,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const Icon(Icons.chevron_right_rounded, color: Colors.white38),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
   Widget _buildGlassSwitchCard({
     required String title,
     required String subtitle,
@@ -623,6 +759,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     required Color glassFill,
     required Color glassBorderColor,
     required ValueChanged<bool> onChanged,
+    bool isHighlighted = false,
   }) {
     return ClipRRect(
       borderRadius: BorderRadius.circular(24),
@@ -631,16 +768,19 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           decoration: BoxDecoration(
-            color: glassFill,
+            color: isHighlighted ? activeColor.withValues(alpha: 0.15) : glassFill,
             borderRadius: BorderRadius.circular(24),
-            border: Border.all(color: glassBorderColor, width: 0.8),
+            border: Border.all(
+              color: isHighlighted ? activeColor.withValues(alpha: 0.6) : glassBorderColor,
+              width: isHighlighted ? 1.2 : 0.8,
+            ),
           ),
           child: Row(
-            children: [
+            children: <Widget>[
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: activeColor.withOpacity(0.12),
+                  color: activeColor.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(16),
                 ),
                 child: Icon(icon, color: activeColor, size: 22),
@@ -649,7 +789,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
+                  children: <Widget>[
                     Text(
                       title,
                       style: GoogleFonts.plusJakartaSans(
@@ -689,6 +829,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     required Color glassFill,
     required Color glassBorderColor,
     required List<Widget> children,
+    bool isHighlighted = false,
   }) {
     return ClipRRect(
       borderRadius: BorderRadius.circular(24),
@@ -696,9 +837,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         filter: ImageFilter.blur(sigmaX: 12.0, sigmaY: 12.0),
         child: Container(
           decoration: BoxDecoration(
-            color: glassFill,
+            color: isHighlighted ? activeColor.withValues(alpha: 0.15) : glassFill,
             borderRadius: BorderRadius.circular(24),
-            border: Border.all(color: glassBorderColor, width: 0.8),
+            border: Border.all(
+              color: isHighlighted ? activeColor.withValues(alpha: 0.6) : glassBorderColor,
+              width: isHighlighted ? 1.2 : 0.8,
+            ),
           ),
           child: Theme(
             data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
@@ -742,18 +886,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       title: Text(
         label,
         style: font != null
-            ? GoogleFonts.getFont(font,
-                color: isSelected ? activeColor : Colors.white70)
-            : GoogleFonts.plusJakartaSans(
-                color: isSelected ? activeColor : Colors.white70),
+            ? GoogleFonts.getFont(font, color: isSelected ? activeColor : Colors.white70)
+            : GoogleFonts.plusJakartaSans(color: isSelected ? activeColor : Colors.white70),
       ),
-      trailing: isSelected
-          ? Icon(Icons.check_circle_rounded, color: activeColor, size: 18)
-          : null,
+      trailing: isSelected ? Icon(Icons.check_circle_rounded, color: activeColor, size: 20) : null,
     );
-  }
-
-  void _navigateTo(Widget screen) {
-    Navigator.push(context, MaterialPageRoute(builder: (_) => screen));
   }
 }

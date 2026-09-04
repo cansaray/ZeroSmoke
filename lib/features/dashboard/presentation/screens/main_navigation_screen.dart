@@ -10,6 +10,8 @@ import 'health_gains_screen.dart';
 import 'stats_detail_screen.dart';
 import '../../../achievements/presentation/screens/achievements_screen.dart';
 import '../../../settings/presentation/screens/settings_screen.dart';
+import '../../../settings/presentation/screens/profile_screen.dart';
+import '../../../settings/presentation/screens/edit_settings_screen.dart';
 import '../../../settings/presentation/screens/about_screen.dart' deferred as about;
 import '../../../../core/navigation/navigation_provider.dart';
 import '../../../../core/widgets/dynamic_background_wrapper.dart';
@@ -24,7 +26,9 @@ import '../widgets/modern_bottom_bar.dart';
 import '../widgets/breathing_exercise_overlay.dart';
 import '../widgets/urge_log_dialog.dart';
 import '../providers/stats_provider.dart';
+import 'package:animations/animations.dart';
 import '../providers/drawer_badge_providers.dart';
+import '../../../../core/widgets/animated_badge.dart';
 
 import '../providers/willpower_provider.dart';
 
@@ -425,7 +429,7 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> wit
                 _handleCertificatesTap(context);
                 break;
               case 'sos':
-                ref.read(unreadNotificationsCountProvider.notifier).state = 0;
+                ref.read(unreadNotificationsCountProvider.notifier).markAllAsRead();
                 showModalBottomSheet(
                   context: context,
                   isScrollControlled: true,
@@ -563,7 +567,109 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> wit
               ],
             ),
           ),
+          const SizedBox(height: 14),
+          // Primary User Identity Anchors
+          Row(
+            children: [
+              Expanded(
+                child: _buildHeaderAnchorButton(
+                  context: context,
+                  label: "Profil Bilgilerim",
+                  icon: Icons.person_rounded,
+                  activeColor: isMaster ? Colors.amberAccent : const Color(0xFF00E5FF),
+                  onTap: () {
+                    Navigator.pop(context);
+                    Navigator.push(
+                      context,
+                      PageRouteBuilder(
+                        pageBuilder: (context, animation, secondaryAnimation) => const ProfileScreen(),
+                        transitionsBuilder: (context, animation, secondaryAnimation, child) {
+                          return SharedAxisTransition(
+                            animation: animation,
+                            secondaryAnimation: secondaryAnimation,
+                            transitionType: SharedAxisTransitionType.horizontal,
+                            child: child,
+                          );
+                        },
+                      ),
+                    );
+                  },
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: _buildHeaderAnchorButton(
+                  context: context,
+                  label: "Bırakma Bilgilerim",
+                  icon: Icons.auto_awesome_rounded,
+                  activeColor: isMaster ? Colors.amberAccent : const Color(0xFF00E5FF),
+                  onTap: () {
+                    Navigator.pop(context);
+                    Navigator.push(
+                      context,
+                      PageRouteBuilder(
+                        pageBuilder: (context, animation, secondaryAnimation) => const EditSettingsScreen(),
+                        transitionsBuilder: (context, animation, secondaryAnimation, child) {
+                          return SharedAxisTransition(
+                            animation: animation,
+                            secondaryAnimation: secondaryAnimation,
+                            transitionType: SharedAxisTransitionType.horizontal,
+                            child: child,
+                          );
+                        },
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ],
+          ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildHeaderAnchorButton({
+    required BuildContext context,
+    required String label,
+    required IconData icon,
+    required Color activeColor,
+    required VoidCallback onTap,
+  }) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(12),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+          decoration: BoxDecoration(
+            color: activeColor.withOpacity(0.12),
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(
+              color: activeColor.withOpacity(0.30),
+              width: 0.8,
+            ),
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(icon, size: 14, color: activeColor),
+              const SizedBox(width: 6),
+              Flexible(
+                child: Text(
+                  label,
+                  overflow: TextOverflow.ellipsis,
+                  style: GoogleFonts.plusJakartaSans(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    color: Colors.white,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -852,17 +958,8 @@ class _DrawerItemBadgeConsumer extends ConsumerWidget {
       _ => 0,
     };
 
-    if (count <= 0) return const SizedBox.shrink();
-
-    return Badge(
-      label: Text(
-        '$count',
-        style: const TextStyle(
-          color: Colors.black,
-          fontWeight: FontWeight.bold,
-          fontSize: 10,
-        ),
-      ),
+    return AnimatedBadge(
+      count: count,
       backgroundColor: badgeColor,
     );
   }
