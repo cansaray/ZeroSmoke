@@ -6,6 +6,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:confetti/confetti.dart';
 import 'package:audioplayers/audioplayers.dart';
 import '../navigation/navigation_provider.dart';
+import 'dynamic_background_wrapper.dart';
 import '../../features/dashboard/presentation/screens/main_navigation_screen.dart';
 import '../../features/dashboard/presentation/providers/stats_provider.dart';
 import '../../features/dashboard/presentation/providers/streak_provider.dart';
@@ -148,9 +149,30 @@ class _CustomAppBarState extends ConsumerState<CustomAppBar> with TickerProvider
     final streak = ref.watch(streakProvider);
     final isFocusMode = ref.watch(isFocusModeProvider);
 
+    final bgScope = DynamicBackgroundScope.of(context);
+    final Color bgColor = bgScope?.primaryColor ?? Colors.black;
+    final Color adaptiveTextColor = getAdaptiveTextColor(bgColor);
+    final bool isLight = bgColor.computeLuminance() > 0.5;
+
     if (isFocusMode && widget.showLogo) {
       return const SizedBox.shrink(); 
     }
+
+    final List<Color> prismColors = isLight
+        ? <Color>[
+            adaptiveTextColor,
+            const Color(0xFF006064),
+            const Color(0xFF1B5E20),
+            const Color(0xFFE65100),
+            adaptiveTextColor,
+          ]
+        : const <Color>[
+            Colors.white,
+            Color(0xFFFFD700),
+            Color(0xFF00E5FF),
+            Color(0xFF69F0AE),
+            Colors.white,
+          ];
 
     return SafeArea(
       bottom: false,
@@ -160,7 +182,7 @@ class _CustomAppBarState extends ConsumerState<CustomAppBar> with TickerProvider
             child: BackdropFilter(
               filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
               child: AppBar(
-                systemOverlayStyle: SystemUiOverlayStyle.light,
+                systemOverlayStyle: isLight ? SystemUiOverlayStyle.dark : SystemUiOverlayStyle.light,
                 backgroundColor: Colors.transparent,
                 elevation: 0,
                 scrolledUnderElevation: 0,
@@ -169,7 +191,7 @@ class _CustomAppBarState extends ConsumerState<CustomAppBar> with TickerProvider
                 centerTitle: widget.centerTitle,
                 leading: (canPop || currentIndex != 0)
                     ? IconButton(
-                        icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20, color: Colors.white),
+                        icon: Icon(Icons.arrow_back_ios_new_rounded, size: 20, color: adaptiveTextColor),
                         onPressed: () {
                           HapticFeedback.lightImpact();
                           if (canPop) {
@@ -192,20 +214,14 @@ class _CustomAppBarState extends ConsumerState<CustomAppBar> with TickerProvider
                             final double v = _prismController.value;
                             return ShaderMask(
                               shaderCallback: (Rect bounds) => LinearGradient(
-                                colors: const <Color>[
-                                  Colors.white,
-                                  Color(0xFFFFD700),
-                                  Color(0xFF00E5FF),
-                                  Color(0xFF69F0AE),
-                                  Colors.white,
-                                ],
+                                colors: prismColors,
                                 stops: const <double>[0.0, 0.25, 0.5, 0.75, 1.0],
                                 begin: Alignment(-2.0 + (v * 4.0), -1.0),
                                 end: Alignment(-1.0 + (v * 4.0), 1.0),
                               ).createShader(bounds),
-                              child: const Icon(
+                              child: Icon(
                                 Icons.air_rounded,
-                                color: Colors.white,
+                                color: adaptiveTextColor,
                                 size: 26,
                               ),
                             );
@@ -224,13 +240,7 @@ class _CustomAppBarState extends ConsumerState<CustomAppBar> with TickerProvider
                               final double v = _prismController.value;
                               return ShaderMask(
                                 shaderCallback: (Rect bounds) => LinearGradient(
-                                  colors: const <Color>[
-                                    Colors.white,
-                                    Color(0xFFFFD700),
-                                    Color(0xFF00E5FF),
-                                    Color(0xFF69F0AE),
-                                    Colors.white,
-                                  ],
+                                  colors: prismColors,
                                   stops: const <double>[0.0, 0.25, 0.5, 0.75, 1.0],
                                   begin: Alignment(-2.0 + (v * 4.0), -1.0),
                                   end: Alignment(-1.0 + (v * 4.0), 1.0),
@@ -242,7 +252,7 @@ class _CustomAppBarState extends ConsumerState<CustomAppBar> with TickerProvider
                                       GoogleFonts.plusJakartaSans(
                                         fontWeight: FontWeight.w900,
                                         fontSize: 19,
-                                        color: Colors.white,
+                                        color: adaptiveTextColor,
                                         letterSpacing: 0.5,
                                       ),
                                 ),
@@ -266,7 +276,7 @@ class _CustomAppBarState extends ConsumerState<CustomAppBar> with TickerProvider
                   if (widget.actions != null) ...widget.actions!,
                   if (!canPop)
                     IconButton(
-                      icon: const Icon(Icons.menu_rounded, size: 28, color: Colors.white),
+                      icon: Icon(Icons.menu_rounded, size: 28, color: adaptiveTextColor),
                       onPressed: () {
                         HapticFeedback.mediumImpact();
                         MainNavigationScreen.scaffoldKey.currentState?.openEndDrawer();

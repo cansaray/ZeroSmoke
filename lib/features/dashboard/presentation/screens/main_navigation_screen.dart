@@ -22,7 +22,9 @@ import '../../../achievements/presentation/providers/certificate_provider.dart';
 import '../../../auth/providers/auth_provider.dart';
 import '../widgets/modern_bottom_bar.dart';
 import '../widgets/breathing_exercise_overlay.dart';
+import '../widgets/urge_log_dialog.dart';
 import '../providers/stats_provider.dart';
+import '../providers/drawer_badge_providers.dart';
 
 import '../providers/willpower_provider.dart';
 
@@ -237,34 +239,34 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> wit
       index: 5,
     ),
     _DrawerMenuItem(
-      icon: Icons.grid_view_rounded,
-      label: "DASHBOARD",
-      index: 0,
-    ),
-    _DrawerMenuItem(
-      icon: Icons.favorite_rounded,
-      label: "BİYOLOJİK VERİ",
-      index: 1,
-    ),
-    _DrawerMenuItem(
-      icon: Icons.military_tech_rounded,
-      label: "BAŞARILARIM",
-      index: 3,
-    ),
-    _DrawerMenuItem(
-      icon: Icons.insights_rounded,
-      label: "İSTATİSTİKLER",
-      index: 4,
+      icon: Icons.sos_rounded,
+      label: "ACİL SOS DESTEĞİ",
+      index: -1,
+      routeKey: "sos",
     ),
     _DrawerMenuItem(
       icon: Icons.card_membership_rounded,
-      label: "SERTİFİKALAR",
+      label: "SERTİFİKALARIM",
       index: -1,
+      routeKey: "certificates",
+    ),
+    _DrawerMenuItem(
+      icon: Icons.cloud_sync_rounded,
+      label: "VERİ & YEDEKLEME",
+      index: -1,
+      routeKey: "backup",
+    ),
+    _DrawerMenuItem(
+      icon: Icons.palette_rounded,
+      label: "TEMA & GÖRÜNÜM",
+      index: -1,
+      routeKey: "theme",
     ),
     _DrawerMenuItem(
       icon: Icons.info_rounded,
       label: "HAKKINDA",
       index: -1,
+      routeKey: "about",
     ),
   ];
 
@@ -363,7 +365,7 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> wit
     required Color textColor,
     required Color glassBorderColor,
   }) {
-    final bool isSelected = item.index == selectedIndex;
+    final bool isSelected = item.index >= 0 && item.index == selectedIndex;
     final Color activeColor = isMaster ? Colors.amberAccent : const Color(0xFF00E5FF);
 
     return Container(
@@ -389,29 +391,53 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> wit
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
         leading: Icon(
           item.icon,
-          color: isSelected ? activeColor : textColor.withOpacity(0.55),
+          color: isSelected ? activeColor : textColor.withOpacity(0.85),
           size: 22,
         ),
         title: Text(
           item.label,
           style: GoogleFonts.plusJakartaSans(
             fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
-            color: isSelected ? Colors.white : textColor.withOpacity(0.75),
+            color: isSelected ? Colors.white : textColor.withOpacity(0.90),
             fontSize: 13,
             letterSpacing: 0.4,
           ),
         ),
+        trailing: item.routeKey != null
+            ? _DrawerItemBadgeConsumer(
+                routeKey: item.routeKey!,
+                badgeColor: activeColor,
+              )
+            : null,
         onTap: () async {
           HapticFeedback.mediumImpact();
-          if (item.index == -1) {
-            if (item.label == "HAKKINDA" || item.label == "UYGULAMA HAKKINDA") {
-              await _handleAboutTap(context);
-            } else if (item.label == "SERTİFİKALAR") {
-              _handleCertificatesTap(context);
-            }
-          } else if (item.index >= 0) {
+          Navigator.pop(context);
+
+          if (item.index >= 0) {
             ref.read(navigationIndexProvider.notifier).state = item.index;
-            Navigator.pop(context);
+          } else if (item.routeKey != null) {
+            switch (item.routeKey) {
+              case 'about':
+                await _handleAboutTap(context);
+                break;
+              case 'certificates':
+                ref.read(unreadCertificatesCountProvider.notifier).state = 0;
+                _handleCertificatesTap(context);
+                break;
+              case 'sos':
+                ref.read(unreadNotificationsCountProvider.notifier).state = 0;
+                showModalBottomSheet(
+                  context: context,
+                  isScrollControlled: true,
+                  backgroundColor: Colors.transparent,
+                  builder: (context) => const UrgeLogDialog(),
+                );
+                break;
+              case 'backup':
+              case 'theme':
+                ref.read(navigationIndexProvider.notifier).state = 5;
+                break;
+            }
           }
         },
       ),
@@ -799,11 +825,46 @@ class _DrawerMenuItem {
   final IconData icon;
   final String label;
   final int index;
+  final String? routeKey;
 
   const _DrawerMenuItem({
     required this.icon,
     required this.label,
     required this.index,
+    this.routeKey,
   });
+}
+
+class _DrawerItemBadgeConsumer extends ConsumerWidget {
+  final String routeKey;
+  final Color badgeColor;
+
+  const _DrawerItemBadgeConsumer({
+    required this.routeKey,
+    required this.badgeColor,
+  });
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final int count = switch (routeKey) {
+      'certificates' => ref.watch(unreadCertificatesCountProvider),
+      'sos' => ref.watch(unreadNotificationsCountProvider),
+      _ => 0,
+    };
+
+    if (count <= 0) return const SizedBox.shrink();
+
+    return Badge(
+      label: Text(
+        '$count',
+        style: const TextStyle(
+          color: Colors.black,
+          fontWeight: FontWeight.bold,
+          fontSize: 10,
+        ),
+      ),
+      backgroundColor: badgeColor,
+    );
+  }
 }
 

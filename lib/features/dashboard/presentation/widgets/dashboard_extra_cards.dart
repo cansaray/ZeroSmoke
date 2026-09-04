@@ -34,8 +34,10 @@ class FinancialSavingsCard extends ConsumerWidget {
     final double moneySaved = stats?.savedMoney ?? 0.0;
 
     final backgroundScope = DynamicBackgroundScope.of(context);
-    final bool isLight = backgroundScope?.isLight ?? (DateTime.now().hour >= 6 && DateTime.now().hour < 18);
-    final Color textColor = isLight ? const Color(0xFF1A1A1A) : Colors.white;
+    final Color bgColor = backgroundScope?.primaryColor ?? Colors.black;
+    final Color textColor = getAdaptiveTextColor(bgColor);
+    final Color glassFill = getAdaptiveGlassColor(bgColor);
+    final bool isLight = bgColor.computeLuminance() > 0.5;
     const Color profitColor = Color(0xFF10B981);
 
     return ClipRRect(
@@ -45,7 +47,7 @@ class FinancialSavingsCard extends ConsumerWidget {
         child: Container(
           padding: const EdgeInsets.all(18),
           decoration: BoxDecoration(
-            color: isLight ? Colors.black.withOpacity(0.18) : Colors.white.withOpacity(0.08),
+            color: glassFill,
             borderRadius: BorderRadius.circular(24),
             border: Border.all(
               color: isLight ? Colors.black.withOpacity(0.12) : Colors.white.withOpacity(0.18),
@@ -114,8 +116,10 @@ class CigarettesNotSmokedCard extends ConsumerWidget {
     final int cigarettesNotSmoked = stats?.notSmokedCount ?? 0;
 
     final backgroundScope = DynamicBackgroundScope.of(context);
-    final bool isLight = backgroundScope?.isLight ?? (DateTime.now().hour >= 6 && DateTime.now().hour < 18);
-    final Color textColor = isLight ? const Color(0xFF1A1A1A) : Colors.white;
+    final Color bgColor = backgroundScope?.primaryColor ?? Colors.black;
+    final Color textColor = getAdaptiveTextColor(bgColor);
+    final Color glassFill = getAdaptiveGlassColor(bgColor);
+    final bool isLight = bgColor.computeLuminance() > 0.5;
     const Color cyanColor = Color(0xFF00E5FF);
 
     return ClipRRect(
@@ -125,7 +129,7 @@ class CigarettesNotSmokedCard extends ConsumerWidget {
         child: Container(
           padding: const EdgeInsets.all(18),
           decoration: BoxDecoration(
-            color: isLight ? Colors.black.withOpacity(0.18) : Colors.white.withOpacity(0.08),
+            color: glassFill,
             borderRadius: BorderRadius.circular(24),
             border: Border.all(
               color: isLight ? Colors.black.withOpacity(0.12) : Colors.white.withOpacity(0.18),
@@ -212,8 +216,10 @@ class NextMilestoneCard extends ConsumerWidget {
     }
 
     final backgroundScope = DynamicBackgroundScope.of(context);
-    final bool isLight = backgroundScope?.isLight ?? (DateTime.now().hour >= 6 && DateTime.now().hour < 18);
-    final Color textColor = isLight ? const Color(0xFF1A1A1A) : Colors.white;
+    final Color bgColor = backgroundScope?.primaryColor ?? Colors.black;
+    final Color textColor = getAdaptiveTextColor(bgColor);
+    final Color glassFill = getAdaptiveGlassColor(bgColor);
+    final bool isLight = bgColor.computeLuminance() > 0.5;
     const Color activeColor = Color(0xFF00E5FF);
 
     return ClipRRect(
@@ -223,7 +229,7 @@ class NextMilestoneCard extends ConsumerWidget {
         child: Container(
           padding: const EdgeInsets.all(18),
           decoration: BoxDecoration(
-            color: isLight ? Colors.black.withOpacity(0.18) : Colors.white.withOpacity(0.08),
+            color: glassFill,
             borderRadius: BorderRadius.circular(24),
             border: Border.all(
               color: isLight ? Colors.black.withOpacity(0.12) : Colors.white.withOpacity(0.18),
@@ -311,8 +317,10 @@ class DreamChestPreviewCard extends ConsumerWidget {
     final double progress = (moneySaved / goalCost).clamp(0.0, 1.0);
 
     final backgroundScope = DynamicBackgroundScope.of(context);
-    final bool isLight = backgroundScope?.isLight ?? (DateTime.now().hour >= 6 && DateTime.now().hour < 18);
-    final Color textColor = isLight ? const Color(0xFF1A1A1A) : Colors.white;
+    final Color bgColor = backgroundScope?.primaryColor ?? Colors.black;
+    final Color textColor = getAdaptiveTextColor(bgColor);
+    final Color glassFill = getAdaptiveGlassColor(bgColor);
+    final bool isLight = bgColor.computeLuminance() > 0.5;
     const Color amberColor = Colors.amberAccent;
 
     return ClipRRect(
@@ -322,7 +330,7 @@ class DreamChestPreviewCard extends ConsumerWidget {
         child: Container(
           padding: const EdgeInsets.all(18),
           decoration: BoxDecoration(
-            color: isLight ? Colors.black.withOpacity(0.18) : Colors.white.withOpacity(0.08),
+            color: glassFill,
             borderRadius: BorderRadius.circular(24),
             border: Border.all(
               color: isLight ? Colors.black.withOpacity(0.12) : Colors.white.withOpacity(0.18),
@@ -390,7 +398,7 @@ class DreamChestPreviewCard extends ConsumerWidget {
                   Text(
                     formatTurkishCurrency(goalCost),
                     style: GoogleFonts.plusJakartaSans(
-                      color: Colors.white54,
+                      color: textColor.withOpacity(0.6),
                       fontSize: 11,
                       fontWeight: FontWeight.w600,
                     ),
@@ -412,8 +420,10 @@ class QuickReliefCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final backgroundScope = DynamicBackgroundScope.of(context);
-    final bool isLight = backgroundScope?.isLight ?? (DateTime.now().hour >= 6 && DateTime.now().hour < 18);
-    final Color textColor = isLight ? const Color(0xFF1A1A1A) : Colors.white;
+    final Color bgColor = backgroundScope?.primaryColor ?? Colors.black;
+    final Color textColor = getAdaptiveTextColor(bgColor);
+    final Color glassFill = getAdaptiveGlassColor(bgColor);
+    final bool isLight = bgColor.computeLuminance() > 0.5;
     const Color reliefColor = Color(0xFF69F0AE);
 
     return ClipRRect(
@@ -423,7 +433,7 @@ class QuickReliefCard extends ConsumerWidget {
         child: Container(
           padding: const EdgeInsets.all(18),
           decoration: BoxDecoration(
-            color: isLight ? Colors.black.withOpacity(0.18) : Colors.white.withOpacity(0.08),
+            color: glassFill,
             borderRadius: BorderRadius.circular(24),
             border: Border.all(
               color: isLight ? Colors.black.withOpacity(0.12) : Colors.white.withOpacity(0.18),
@@ -516,8 +526,10 @@ class _WillpowerTrackerCardState extends ConsumerState<WillpowerTrackerCard> {
   @override
   Widget build(BuildContext context) {
     final backgroundScope = DynamicBackgroundScope.of(context);
-    final bool isLight = backgroundScope?.isLight ?? (DateTime.now().hour >= 6 && DateTime.now().hour < 18);
-    final Color textColor = isLight ? const Color(0xFF1A1A1A) : Colors.white;
+    final Color bgColor = backgroundScope?.primaryColor ?? Colors.black;
+    final Color textColor = getAdaptiveTextColor(bgColor);
+    final Color glassFill = getAdaptiveGlassColor(bgColor);
+    final bool isLight = bgColor.computeLuminance() > 0.5;
 
     return ClipRRect(
       borderRadius: BorderRadius.circular(24),
@@ -526,7 +538,7 @@ class _WillpowerTrackerCardState extends ConsumerState<WillpowerTrackerCard> {
         child: Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: isLight ? Colors.black.withOpacity(0.18) : Colors.white.withOpacity(0.08),
+            color: glassFill,
             borderRadius: BorderRadius.circular(24),
             border: Border.all(
               color: isLight ? Colors.black.withOpacity(0.12) : Colors.white.withOpacity(0.18),
@@ -539,7 +551,7 @@ class _WillpowerTrackerCardState extends ConsumerState<WillpowerTrackerCard> {
               Text(
                 "GÜNLÜK İRADE DURUMUN",
                 style: GoogleFonts.plusJakartaSans(
-                  color: Colors.white70,
+                  color: textColor.withOpacity(0.7),
                   fontWeight: FontWeight.w800,
                   fontSize: 10,
                   letterSpacing: 1.2,
@@ -562,7 +574,6 @@ class _WillpowerTrackerCardState extends ConsumerState<WillpowerTrackerCard> {
                           HapticFeedback.selectionClick();
                           setState(() => _selectedMood = index);
                           if (mood["label"] == "Zayıf") {
-                            // "Zayıf" seçildiğinde 1 dakikalık nefes egzersizini otomatik başlat
                             ref.read(breathingProvider.notifier).startExercise();
                           }
                         },
@@ -571,7 +582,9 @@ class _WillpowerTrackerCardState extends ConsumerState<WillpowerTrackerCard> {
                           duration: const Duration(milliseconds: 200),
                           padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
                           decoration: BoxDecoration(
-                            color: isSelected ? moodColor.withOpacity(0.25) : Colors.white10,
+                            color: isSelected
+                                ? moodColor.withOpacity(0.25)
+                                : (isLight ? Colors.black.withOpacity(0.06) : Colors.white10),
                             borderRadius: BorderRadius.circular(14),
                             border: Border.all(
                               color: isSelected ? moodColor : Colors.transparent,
@@ -585,14 +598,14 @@ class _WillpowerTrackerCardState extends ConsumerState<WillpowerTrackerCard> {
                               children: [
                                 Icon(
                                   mood["icon"] as IconData,
-                                  color: isSelected ? moodColor : Colors.white54,
+                                  color: isSelected ? moodColor : textColor.withOpacity(0.54),
                                   size: 16,
                                 ),
                                 const SizedBox(width: 3),
                                 Text(
                                   mood["label"] as String,
                                   style: GoogleFonts.plusJakartaSans(
-                                    color: isSelected ? textColor : Colors.white54,
+                                    color: isSelected ? textColor : textColor.withOpacity(0.54),
                                     fontWeight: isSelected ? FontWeight.w800 : FontWeight.w500,
                                     fontSize: 11,
                                   ),

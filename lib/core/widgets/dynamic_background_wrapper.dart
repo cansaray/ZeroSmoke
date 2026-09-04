@@ -2,13 +2,37 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../theme/debug_time_provider.dart';
 import '../../features/settings/presentation/providers/watermark_settings_provider.dart';
+
+/// Calculates dynamic text color based on background luminance.
+/// Logic: if (backgroundColor.computeLuminance() > 0.5) return Colors.grey[900]!; else return Colors.white;
+Color getAdaptiveTextColor(Color backgroundColor) {
+  if (backgroundColor.computeLuminance() > 0.5) {
+    return Colors.grey[900]!;
+  } else {
+    return Colors.white;
+  }
+}
+
+/// Calculates dynamic glass fill color based on background luminance.
+/// Logic: if luminance > 0.5 return dark fill (Colors.black.withOpacity(0.15)), else return light fill (Colors.white.withOpacity(0.1)).
+Color getAdaptiveGlassColor(Color backgroundColor) {
+  if (backgroundColor.computeLuminance() > 0.5) {
+    return Colors.black.withOpacity(0.15);
+  } else {
+    return Colors.white.withOpacity(0.1);
+  }
+}
 
 /// Scope providing dynamic HSL background luminance and colors to descendant UI components.
 class DynamicBackgroundScope extends InheritedWidget {
   final bool isLight;
   final Color primaryColor;
   final List<Color> gradientColors;
+
+  Color get adaptiveTextColor => getAdaptiveTextColor(primaryColor);
+  Color get adaptiveGlassColor => getAdaptiveGlassColor(primaryColor);
 
   const DynamicBackgroundScope({
     super.key,
@@ -52,30 +76,59 @@ class _DynamicBackgroundWrapperState extends ConsumerState<DynamicBackgroundWrap
     super.initState();
     final random = Random();
     _hueShift = (random.nextDouble() * 30.0) - 15.0; // [-15.0, +15.0]
-    _updateGradientColors();
+    _gradientColors = const <Color>[Colors.black, Colors.black];
+    _primaryColor = Colors.black;
   }
 
-  void _updateGradientColors() {
-    final int hour = DateTime.now().hour;
+  void _updateGradientColors(DebugTimeTheme debugTimeTheme) {
+    int hour;
+    switch (debugTimeTheme) {
+      case DebugTimeTheme.realTime:
+        hour = DateTime.now().hour;
+        break;
+      case DebugTimeTheme.morning:
+        hour = 9;
+        break;
+      case DebugTimeTheme.afternoon:
+        hour = 14;
+        break;
+      case DebugTimeTheme.evening:
+        hour = 19;
+        break;
+      case DebugTimeTheme.night:
+        hour = 23;
+        break;
+    }
+
     List<HSLColor> baseHslColors;
 
     if (hour >= 6 && hour < 12) {
+      // Morning (Light - luminance > 0.5)
       baseHslColors = [
-        const HSLColor.fromAHSL(1.0, 198.0, 0.82, 0.45), // Light blue
-        const HSLColor.fromAHSL(1.0, 48.0, 0.92, 0.48),  // Yellow
-        const HSLColor.fromAHSL(1.0, 24.0, 0.92, 0.42),  // Orange
+        const HSLColor.fromAHSL(1.0, 198.0, 0.85, 0.62), // Bright Light Sky Blue
+        const HSLColor.fromAHSL(1.0, 48.0, 0.95, 0.65),  // Bright Sunshine Yellow
+        const HSLColor.fromAHSL(1.0, 24.0, 0.90, 0.60),  // Light Soft Orange
       ];
     } else if (hour >= 12 && hour < 18) {
+      // Afternoon (Light/Daylight - luminance > 0.5)
       baseHslColors = [
-        const HSLColor.fromAHSL(1.0, 142.0, 0.75, 0.35), // Green
-        const HSLColor.fromAHSL(1.0, 175.0, 0.80, 0.38), // Turquoise
-        const HSLColor.fromAHSL(1.0, 162.0, 0.70, 0.28), // Deep Green-Turquoise
+        const HSLColor.fromAHSL(1.0, 160.0, 0.80, 0.58), // Bright Fresh Mint Green
+        const HSLColor.fromAHSL(1.0, 175.0, 0.85, 0.60), // Vibrant Cyan Turquoise
+        const HSLColor.fromAHSL(1.0, 140.0, 0.75, 0.55), // Bright Jade Green
+      ];
+    } else if (hour >= 18 && hour < 22) {
+      // Evening (Dark - Sunset Orange/Crimson/Purple)
+      baseHslColors = [
+        const HSLColor.fromAHSL(1.0, 20.0, 0.85, 0.35),  // Warm Sunset Orange
+        const HSLColor.fromAHSL(1.0, 340.0, 0.70, 0.28), // Crimson Sunset
+        const HSLColor.fromAHSL(1.0, 260.0, 0.60, 0.20), // Deep Dusk Purple
       ];
     } else {
+      // Night (Dark - Navy/Purple/Slate)
       baseHslColors = [
-        const HSLColor.fromAHSL(1.0, 228.0, 0.65, 0.16), // Dark navy
-        const HSLColor.fromAHSL(1.0, 272.0, 0.58, 0.18), // Purple
-        const HSLColor.fromAHSL(1.0, 220.0, 0.22, 0.12), // Dark grey
+        const HSLColor.fromAHSL(1.0, 228.0, 0.65, 0.16), // Dark Navy
+        const HSLColor.fromAHSL(1.0, 272.0, 0.58, 0.18), // Deep Midnight Purple
+        const HSLColor.fromAHSL(1.0, 220.0, 0.22, 0.12), // Dark Slate
       ];
     }
 
@@ -89,6 +142,9 @@ class _DynamicBackgroundWrapperState extends ConsumerState<DynamicBackgroundWrap
 
   @override
   Widget build(BuildContext context) {
+    final debugTimeTheme = ref.watch(debugTimeProvider);
+    _updateGradientColors(debugTimeTheme);
+
     final double luminance = _primaryColor.computeLuminance();
     final bool isLight = luminance > 0.5;
 

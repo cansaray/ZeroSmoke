@@ -74,7 +74,7 @@ void main() {
     );
 
     // Localization yüklenmesi için bekle
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 1));
 
     // Onboarding header'da "yeni bir başlangıç" metninin varlığını kontrol et
     expect(find.textContaining('yeni bir başlangıç', findRichText: true), findsOneWidget);

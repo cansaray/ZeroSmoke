@@ -10,6 +10,7 @@ import 'package:visibility_detector/visibility_detector.dart';
 import 'package:zero_smoke/features/dashboard/presentation/providers/celebration_provider.dart';
 import 'package:zero_smoke/features/dashboard/presentation/providers/ticker_provider.dart';
 import 'package:zero_smoke/features/dashboard/presentation/widgets/celebration_overlay.dart';
+import 'package:zero_smoke/core/widgets/dynamic_background_wrapper.dart';
 import 'package:zero_smoke/l10n/app_localizations.dart';
 
 class PrecisionTicker extends ConsumerStatefulWidget {
@@ -85,8 +86,9 @@ class _PrecisionTickerState extends ConsumerState<PrecisionTicker> with SingleTi
     _updateParticles(tickerState.seconds);
 
     final ThemeData theme = Theme.of(context);
-    final Brightness brightness = ThemeData.estimateBrightnessForColor(theme.scaffoldBackgroundColor);
-    final Color adaptiveTextColor = brightness == Brightness.dark ? Colors.white : Colors.black;
+    final bgScope = DynamicBackgroundScope.of(context);
+    final Color bgColor = bgScope?.primaryColor ?? Colors.black;
+    final Color adaptiveTextColor = getAdaptiveTextColor(bgColor);
     final Color secondaryTextColor = adaptiveTextColor.withValues(alpha: 0.6);
     
     final DateTime now = DateTime.now();

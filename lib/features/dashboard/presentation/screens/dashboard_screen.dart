@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:math';
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -356,7 +355,7 @@ class _MotivationPosterWidgetState extends State<MotivationPosterWidget> with Ti
     });
   }
 
-  Widget _buildHighlightedText(String text, BuildContext context, Color accentColor) {
+  Widget _buildHighlightedText(String text, BuildContext context, Color accentColor, Color defaultTextColor) {
     const List<String> highlightKeywords = [
       'özgür', 'nefes', 'renk', 'renkler', 'güç', 'irade', 'başarı', 'temiz',
       'yaşam', 'zafer', 'ışık', 'mutluluk', 'temel', 'gelecek', 'adım', 'değişim',
@@ -369,25 +368,41 @@ class _MotivationPosterWidgetState extends State<MotivationPosterWidget> with Ti
     final words = text.split(' ');
     final spans = <TextSpan>[];
 
+    final List<Color> keywordColors = [
+      accentColor,
+      const Color(0xFFB5C92B),
+      const Color(0xFF00E5FF),
+      const Color(0xFFFFD700),
+      const Color(0xFF38B273),
+    ];
+
+    int keywordCount = 0;
+
     for (int i = 0; i < words.length; i++) {
       final word = words[i];
       final cleanWord = word.replaceAll(RegExp(r'[^\w\s]'), '').toLowerCase();
       final bool isKeyword = highlightKeywords.contains(cleanWord) || (word == word.toUpperCase() && word.length > 3);
 
+      Color kwColor = accentColor;
+      if (isKeyword) {
+        kwColor = keywordColors[keywordCount % keywordColors.length];
+        keywordCount++;
+      }
+
       spans.add(
         TextSpan(
           text: "$word ",
           style: fontBuilder(
-            fontSize: isKeyword ? 18 : 15,
+            fontSize: isKeyword ? 22 : 17,
             fontWeight: isKeyword ? FontWeight.w900 : FontWeight.w600,
-            color: isKeyword ? accentColor : Colors.white,
+            color: isKeyword ? kwColor : defaultTextColor,
             height: 1.35,
-            letterSpacing: 0.3,
-            shadows: const [
+            letterSpacing: isKeyword ? 0.6 : 0.3,
+            shadows: [
               Shadow(
-                color: Colors.black54,
-                blurRadius: 4,
-                offset: Offset(0, 2),
+                color: defaultTextColor == Colors.white ? Colors.black87 : Colors.white38,
+                blurRadius: 6,
+                offset: const Offset(0, 2),
               ),
             ],
           ),
@@ -407,7 +422,9 @@ class _MotivationPosterWidgetState extends State<MotivationPosterWidget> with Ti
     final rawColor = _accentColors[_currentColorIndex];
 
     final bgScope = DynamicBackgroundScope.of(context);
-    final bool isBgLight = bgScope?.isLight ?? (DateTime.now().hour >= 6 && DateTime.now().hour < 18);
+    final Color bgColor = bgScope?.primaryColor ?? Colors.black;
+    final Color textColor = getAdaptiveTextColor(bgColor);
+    final bool isBgLight = bgColor.computeLuminance() > 0.5;
 
     final Color currentColor = isBgLight
         ? HSLColor.fromColor(rawColor).withLightness(0.35).withSaturation(0.95).toColor()
@@ -425,29 +442,24 @@ class _MotivationPosterWidgetState extends State<MotivationPosterWidget> with Ti
           ),
         );
       },
-      child: FadeTransition(
-        opacity: _controller,
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(24),
-          child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-              decoration: BoxDecoration(
-                color: isBgLight ? Colors.black.withOpacity(0.12) : Colors.white.withOpacity(0.08),
-                borderRadius: BorderRadius.circular(24),
-                border: Border.all(
-                  color: isBgLight ? Colors.black.withOpacity(0.12) : Colors.white.withOpacity(0.15),
-                  width: 0.8,
-                ),
-              ),
-              child: IntrinsicHeight(
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    AnimatedContainer(
+      child: SlideTransition(
+        position: Tween<Offset>(
+          begin: const Offset(0.0, 0.1),
+          end: Offset.zero,
+        ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic)),
+        child: FadeTransition(
+          opacity: _controller,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 4),
+            child: IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  ScaleTransition(
+                    scale: _pulseAnimation,
+                    child: AnimatedContainer(
                       duration: const Duration(milliseconds: 400),
-                      width: 4,
+                      width: 5,
                       decoration: BoxDecoration(
                         gradient: LinearGradient(
                           begin: Alignment.topCenter,
@@ -457,55 +469,22 @@ class _MotivationPosterWidgetState extends State<MotivationPosterWidget> with Ti
                             currentColor.withOpacity(isBgLight ? 0.6 : 0.3),
                           ],
                         ),
-                        borderRadius: BorderRadius.circular(2),
+                        borderRadius: BorderRadius.circular(3),
                         boxShadow: [
                           BoxShadow(
-                            color: currentColor.withOpacity(isBgLight ? 0.7 : 0.8),
-                            blurRadius: 10,
-                            spreadRadius: 1,
-                          ),
-                          BoxShadow(
-                            color: isBgLight ? Colors.white.withOpacity(0.8) : Colors.black.withOpacity(0.5),
-                            blurRadius: 4,
-                            offset: const Offset(0, 1),
+                            color: currentColor.withOpacity(isBgLight ? 0.7 : 0.9),
+                            blurRadius: 12,
+                            spreadRadius: 1.5,
                           ),
                         ],
                       ),
                     ),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          _buildHighlightedText(currentItem.content, context, currentColor),
-                          const SizedBox(height: 8),
-                          Row(
-                            children: [
-                              ScaleTransition(
-                                scale: _pulseAnimation,
-                                child: Icon(
-                                  Icons.touch_app_rounded,
-                                  size: 14,
-                                  color: currentColor.withOpacity(isBgLight ? 0.9 : 0.8),
-                                ),
-                              ),
-                              const SizedBox(width: 6),
-                              Text(
-                                "Dokunarak değiştir",
-                                style: GoogleFonts.plusJakartaSans(
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.w500,
-                                  color: (isBgLight ? Colors.black87 : Colors.white70).withOpacity(0.6),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: _buildHighlightedText(currentItem.content, context, currentColor, textColor),
+                  ),
+                ],
               ),
             ),
           ),

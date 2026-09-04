@@ -11,6 +11,7 @@ import '../providers/stats_provider.dart';
 import '../../../sharing/presentation/widgets/share_story_widget.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/providers/haptic_provider.dart';
+import '../../../../core/widgets/dynamic_background_wrapper.dart';
 import '../providers/willpower_provider.dart';
 
 import 'package:confetti/confetti.dart';
@@ -89,6 +90,11 @@ class _HealthMilestoneCardState extends ConsumerState<HealthMilestoneCard> with 
     // Perspective (Tilt) calculation based on scroll offset from InheritedWidget
     final double tilt = (scrollOffset * 0.0001).clamp(-0.02, 0.02);
 
+    final bgScope = DynamicBackgroundScope.of(context);
+    final Color bgColor = bgScope?.primaryColor ?? Colors.black;
+    final Color adaptiveGlass = getAdaptiveGlassColor(bgColor);
+    final bool isLight = bgColor.computeLuminance() > 0.5;
+
     return Semantics(
       label: "${widget.milestone.title} iyileşmesi, süre: ${widget.milestone.timeText}, ilerleme: %${(widget.progress * 100).toInt()}",
       button: true,
@@ -121,11 +127,11 @@ class _HealthMilestoneCardState extends ConsumerState<HealthMilestoneCard> with 
                     padding: const EdgeInsets.all(24),
                     decoration: BoxDecoration(
                       color: isAchieved 
-                          ? Colors.white.withOpacity(0.12)
-                          : Colors.white.withOpacity(0.08),
+                          ? adaptiveGlass.withOpacity((adaptiveGlass.opacity * 1.3).clamp(0.0, 1.0))
+                          : adaptiveGlass,
                       borderRadius: BorderRadius.circular(28),
                       border: Border.all(
-                        color: Colors.white.withOpacity(0.2),
+                        color: isLight ? Colors.black.withOpacity(0.12) : Colors.white.withOpacity(0.2),
                         width: 0.5,
                       ),
                       gradient: isAchieved 
@@ -133,9 +139,9 @@ class _HealthMilestoneCardState extends ConsumerState<HealthMilestoneCard> with 
                               begin: Alignment.topLeft,
                               end: Alignment.bottomRight,
                               colors: [
-                                Colors.white.withOpacity(0.08),
+                                adaptiveGlass,
                                 Colors.amber.withOpacity(0.15),
-                                Colors.white.withOpacity(0.08),
+                                adaptiveGlass,
                               ],
                               stops: const [0.0, 0.5, 1.0],
                             )

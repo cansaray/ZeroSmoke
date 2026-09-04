@@ -5,7 +5,9 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:zero_smoke/l10n/app_localizations.dart';
 import '../../../../core/localization/locale_provider.dart';
 import '../../../../core/theme/font_provider.dart';
+import '../../../../core/theme/debug_time_provider.dart';
 import '../../../../core/widgets/custom_app_bar.dart';
+import '../../../../core/widgets/dynamic_background_wrapper.dart';
 import '../../../dashboard/presentation/providers/theme_provider.dart';
 import '../../../dashboard/presentation/providers/dashboard_layout_provider.dart';
 import '../providers/notification_provider.dart';
@@ -30,6 +32,21 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     'fr': 'Français',
   };
 
+  String _getDebugTimeLabel(DebugTimeTheme theme) {
+    switch (theme) {
+      case DebugTimeTheme.realTime:
+        return "Gerçek Zamanlı (Cihaz)";
+      case DebugTimeTheme.morning:
+        return "Sabah (Light)";
+      case DebugTimeTheme.afternoon:
+        return "Öğle (Light)";
+      case DebugTimeTheme.evening:
+        return "Akşam (Dark)";
+      case DebugTimeTheme.night:
+        return "Gece (Dark)";
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context)!;
@@ -40,13 +57,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final notificationSettings = ref.watch(notificationProvider);
     final watermarkSettings = ref.watch(watermarkSettingsProvider);
     final dashboardLayout = ref.watch(dashboardLayoutProvider);
+    final debugTimeTheme = ref.watch(debugTimeProvider);
 
-    final int hour = DateTime.now().hour;
-    final bool isLightGlobal = hour >= 6 && hour < 18;
-
-    final Color glassFill = isLightGlobal
-        ? Colors.black.withOpacity(0.15)
-        : Colors.white.withOpacity(0.08);
+    final bgScope = DynamicBackgroundScope.of(context);
+    final Color bgColor = bgScope?.primaryColor ?? Colors.black;
+    final Color glassFill = getAdaptiveGlassColor(bgColor);
 
     final Color glassBorderColor = Colors.white.withOpacity(0.12);
 
@@ -61,7 +76,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           fontWeight: FontWeight.w900,
           fontSize: 18,
           letterSpacing: 1.2,
-          color: Colors.white,
+          color: getAdaptiveTextColor(bgColor),
         ),
       ),
       body: CustomScrollView(
@@ -71,6 +86,29 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             padding: EdgeInsets.fromLTRB(20, 10, 20, scrollBottomMargin),
             sliver: SliverList(
               delegate: SliverChildListDelegate([
+                // TODO: Remove before production
+                // Debug Time Controller
+                _buildSectionHeader("ZAMAN TEMASI (DEBUG)", activeColor),
+                _buildGlassExpansionCard(
+                  icon: Icons.access_time_rounded,
+                  title: "Zaman Modu (Debug)",
+                  value: _getDebugTimeLabel(debugTimeTheme),
+                  activeColor: activeColor,
+                  glassFill: glassFill,
+                  glassBorderColor: glassBorderColor,
+                  children: DebugTimeTheme.values
+                      .map((t) => _buildSelectionItem(
+                            _getDebugTimeLabel(t),
+                            debugTimeTheme == t,
+                            activeColor,
+                            () {
+                              ref.read(debugTimeProvider.notifier).state = t;
+                            },
+                          ))
+                      .toList(),
+                ),
+                const SizedBox(height: 28),
+
                 // 1. Profile / Account Section
                 _buildGlassProfileSection(
                   activeColor: activeColor,

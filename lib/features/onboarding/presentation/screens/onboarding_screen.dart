@@ -27,7 +27,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
   DateTime? _selectedDate;
   
   late final AnimationController _appearanceController;
-  
+  late final AnimationController _pulseController;
+  late final Animation<double> _pulseAnimation;
+
   final TextEditingController _nameController = TextEditingController();
   final TextEditingController _countController = TextEditingController();
   final TextEditingController _packSizeController = TextEditingController();
@@ -46,6 +48,15 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
       duration: const Duration(milliseconds: 1200),
     )..forward();
 
+    _pulseController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1500),
+    )..repeat(reverse: true);
+
+    _pulseAnimation = Tween<double>(begin: 0.92, end: 1.08).animate(
+      CurvedAnimation(parent: _pulseController, curve: Curves.easeInOut),
+    );
+
     // Prefill name if user already has display name
     WidgetsBinding.instance.addPostFrameCallback((_) {
       try {
@@ -62,6 +73,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
   @override
   void dispose() {
     _appearanceController.dispose();
+    _pulseController.dispose();
     _nameController.dispose();
     _countController.dispose();
     _packSizeController.dispose();
@@ -264,6 +276,23 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
                         children: <Widget>[
                           AnimatedSwitcher(
                             duration: const Duration(milliseconds: 600),
+                            transitionBuilder: (Widget child, Animation<double> animation) {
+                              return FadeTransition(
+                                opacity: animation,
+                                child: SlideTransition(
+                                  position: Tween<Offset>(
+                                    begin: const Offset(0.0, 0.15),
+                                    end: Offset.zero,
+                                  ).animate(
+                                    CurvedAnimation(
+                                      parent: animation,
+                                      curve: Curves.easeOutCubic,
+                                    ),
+                                  ),
+                                  child: child,
+                                ),
+                              );
+                            },
                             child: KeyedSubtree(
                               key: ValueKey<int>(_currentStep),
                               child: _buildHeader(l10n, theme, textColor, isMaster),
@@ -814,287 +843,315 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
     );
   }
 
+  Widget _buildPosterBanner({
+    required Color accentColor,
+    required InlineSpan textSpan,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            ScaleTransition(
+              scale: _pulseAnimation,
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 400),
+                width: 5,
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      accentColor,
+                      accentColor.withOpacity(0.4),
+                    ],
+                  ),
+                  borderRadius: BorderRadius.circular(3),
+                  boxShadow: [
+                    BoxShadow(
+                      color: accentColor.withOpacity(0.95),
+                      blurRadius: 14,
+                      spreadRadius: 2,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(width: 16),
+            Expanded(
+              child: RichText(
+                text: textSpan,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _buildHeader(AppLocalizations l10n, ThemeData theme, Color textColor, bool isMaster) {
     if (_currentStep == 0) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Container(
-            padding: const EdgeInsets.only(left: 20),
-            decoration: BoxDecoration(
-              border: Border(
-                left: BorderSide(
-                  color: isMaster ? Colors.amberAccent : const Color(0xFFB5C92B),
-                  width: 4,
-                ),
-              ),
-            ),
-            child: RichText(
-              text: TextSpan(
-                style: GoogleFonts.plusJakartaSans(
-                  fontSize: 24,
-                  height: 1.5,
-                  color: textColor.withOpacity(0.95),
-                  fontWeight: FontWeight.w500,
-                ),
-                children: <InlineSpan>[
-                  const TextSpan(text: "Hiç kimse geriye gidip, "),
-                  TextSpan(
-                    text: "yeni bir başlangıç",
-                    style: TextStyle(fontStyle: FontStyle.italic, color: textColor.withOpacity(0.7)),
-                  ),
-                  const TextSpan(text: " yapamaz; ama bugün, şu anda "),
-                  TextSpan(
-                    text: "YENİ BİR SON",
-                    style: GoogleFonts.plusJakartaSans(
-                      fontWeight: FontWeight.w900,
-                      color: isMaster ? Colors.amberAccent : const Color(0xFFB5C92B),
-                      letterSpacing: 0.5,
-                    ),
-                  ),
-                  const TextSpan(text: " yapıp "),
-                  TextSpan(
-                    text: "yeniden başlayabilirsin.",
-                    style: GoogleFonts.plusJakartaSans(
-                      fontWeight: FontWeight.w800,
-                      color: const Color(0xFF38B273),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
+      final Color accent = isMaster ? Colors.amberAccent : const Color(0xFFB5C92B);
+      final TextStyle baseStyle = GoogleFonts.plusJakartaSans(
+        fontSize: 24,
+        height: 1.35,
+        color: Colors.white,
+        fontWeight: FontWeight.w600,
+        shadows: const [
+          Shadow(color: Colors.black87, blurRadius: 6, offset: Offset(0, 2)),
         ],
+      );
+
+      return _buildPosterBanner(
+        accentColor: accent,
+        textSpan: TextSpan(
+          style: baseStyle,
+          children: <InlineSpan>[
+            const TextSpan(text: "Hiç kimse geriye gidip, "),
+            TextSpan(
+              text: "yeni bir başlangıç",
+              style: GoogleFonts.outfit(
+                fontSize: 25,
+                fontStyle: FontStyle.italic,
+                fontWeight: FontWeight.w600,
+                color: const Color(0xFF00E5FF),
+              ),
+            ),
+            const TextSpan(text: " yapamaz; ama bugün, şu anda "),
+            TextSpan(
+              text: "YENİ BİR SON",
+              style: GoogleFonts.plusJakartaSans(
+                fontSize: 29,
+                fontWeight: FontWeight.w900,
+                color: isMaster ? Colors.amberAccent : const Color(0xFFB5C92B),
+                letterSpacing: 0.8,
+              ),
+            ),
+            const TextSpan(text: " yapıp "),
+            TextSpan(
+              text: "yeniden başlayabilirsin.",
+              style: GoogleFonts.plusJakartaSans(
+                fontSize: 29,
+                fontWeight: FontWeight.w900,
+                color: const Color(0xFF38B273),
+              ),
+            ),
+          ],
+        ),
       );
     }
 
     if (_currentStep == 1) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Container(
-            padding: const EdgeInsets.only(left: 20),
-            decoration: BoxDecoration(
-              border: Border(
-                left: BorderSide(
-                  color: isMaster ? Colors.amberAccent : const Color(0xFF00E5FF),
-                  width: 4,
-                ),
-              ),
-            ),
-            child: RichText(
-              text: TextSpan(
-                style: GoogleFonts.plusJakartaSans(
-                  fontSize: 24,
-                  height: 1.5,
-                  color: textColor.withOpacity(0.95),
-                  fontWeight: FontWeight.w500,
-                ),
-                children: <InlineSpan>[
-                  const TextSpan(text: "Güçlü bir yolculuk, "),
-                  TextSpan(
-                    text: "KENDİNE VERDİĞİN İSİMLE",
-                    style: GoogleFonts.plusJakartaSans(
-                      fontWeight: FontWeight.w900,
-                      color: isMaster ? Colors.amberAccent : const Color(0xFF00E5FF),
-                    ),
-                  ),
-                  const TextSpan(text: " ve kararlılıkla başlar."),
-                ],
-              ),
-            ),
-          ),
+      final Color accent = isMaster ? Colors.amberAccent : const Color(0xFF00E5FF);
+      final TextStyle baseStyle = GoogleFonts.plusJakartaSans(
+        fontSize: 24,
+        height: 1.35,
+        color: Colors.white,
+        fontWeight: FontWeight.w600,
+        shadows: const [
+          Shadow(color: Colors.black87, blurRadius: 6, offset: Offset(0, 2)),
         ],
+      );
+
+      return _buildPosterBanner(
+        accentColor: accent,
+        textSpan: TextSpan(
+          style: baseStyle,
+          children: <InlineSpan>[
+            const TextSpan(text: "Güçlü bir yolculuk, "),
+            TextSpan(
+              text: "KENDİNE VERDİĞİN İSİMLE",
+              style: GoogleFonts.plusJakartaSans(
+                fontSize: 30,
+                fontWeight: FontWeight.w900,
+                color: isMaster ? Colors.amberAccent : const Color(0xFF00E5FF),
+                letterSpacing: 0.8,
+              ),
+            ),
+            const TextSpan(text: " ve kararlılıkla başlar."),
+          ],
+        ),
       );
     }
 
     if (_currentStep == 2) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Container(
-            padding: const EdgeInsets.only(left: 20),
-            decoration: const BoxDecoration(
-              border: Border(
-                left: BorderSide(
-                  color: Color(0xFF38B273),
-                  width: 4,
-                ),
-              ),
-            ),
-            child: RichText(
-              text: TextSpan(
-                style: GoogleFonts.plusJakartaSans(
-                  fontSize: 24,
-                  height: 1.5,
-                  color: textColor.withOpacity(0.95),
-                  fontWeight: FontWeight.w500,
-                ),
-                children: <InlineSpan>[
-                  const TextSpan(text: "Yapabileceğin "),
-                  TextSpan(
-                    text: "en büyük hata",
-                    style: GoogleFonts.plusJakartaSans(
-                      fontWeight: FontWeight.w800,
-                      color: const Color(0xFFB5C92B),
-                    ),
-                  ),
-                  const TextSpan(text: ", "),
-                  TextSpan(
-                    text: "YAPAMAYACAĞINI",
-                    style: GoogleFonts.plusJakartaSans(
-                      fontWeight: FontWeight.w900,
-                      color: const Color(0xFF38B273),
-                      letterSpacing: 1.0,
-                    ),
-                  ),
-                  const TextSpan(text: " düşünmektir."),
-                ],
-              ),
-            ),
-          ),
+      const Color accent = Color(0xFF38B273);
+      final TextStyle baseStyle = GoogleFonts.plusJakartaSans(
+        fontSize: 24,
+        height: 1.35,
+        color: Colors.white,
+        fontWeight: FontWeight.w600,
+        shadows: const [
+          Shadow(color: Colors.black87, blurRadius: 6, offset: Offset(0, 2)),
         ],
+      );
+
+      return _buildPosterBanner(
+        accentColor: accent,
+        textSpan: TextSpan(
+          style: baseStyle,
+          children: <InlineSpan>[
+            const TextSpan(text: "Yapabileceğin "),
+            TextSpan(
+              text: "en büyük hata",
+              style: GoogleFonts.plusJakartaSans(
+                fontSize: 28,
+                fontWeight: FontWeight.w800,
+                color: const Color(0xFFB5C92B),
+              ),
+            ),
+            const TextSpan(text: ", "),
+            TextSpan(
+              text: "YAPAMAYACAĞINI",
+              style: GoogleFonts.plusJakartaSans(
+                fontSize: 30,
+                fontWeight: FontWeight.w900,
+                color: const Color(0xFF38B273),
+                letterSpacing: 1.2,
+              ),
+            ),
+            const TextSpan(text: " düşünmektir."),
+          ],
+        ),
       );
     }
 
     if (_currentStep == 3) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Container(
-            padding: const EdgeInsets.only(left: 20),
-            decoration: BoxDecoration(
-              border: Border(
-                left: BorderSide(
-                  color: isMaster ? Colors.amberAccent : const Color(0xFFB5C92B),
-                  width: 4,
-                ),
-              ),
-            ),
-            child: RichText(
-              text: TextSpan(
-                style: GoogleFonts.plusJakartaSans(
-                  fontSize: 24,
-                  height: 1.5,
-                  color: textColor.withOpacity(0.95),
-                  fontWeight: FontWeight.w500,
-                ),
-                children: <InlineSpan>[
-                  const TextSpan(text: "Öne geçmenin "),
-                  TextSpan(
-                    text: "SIRRI",
-                    style: GoogleFonts.plusJakartaSans(
-                      fontWeight: FontWeight.w900,
-                      color: isMaster ? Colors.amberAccent : const Color(0xFFB5C92B),
-                    ),
-                  ),
-                  const TextSpan(text: " sadece "),
-                  TextSpan(
-                    text: "BAŞLAMAKTIR.",
-                    style: GoogleFonts.plusJakartaSans(
-                      fontWeight: FontWeight.w800,
-                      color: const Color(0xFF38B273),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
+      final Color accent = isMaster ? Colors.amberAccent : const Color(0xFFB5C92B);
+      final TextStyle baseStyle = GoogleFonts.plusJakartaSans(
+        fontSize: 24,
+        height: 1.35,
+        color: Colors.white,
+        fontWeight: FontWeight.w600,
+        shadows: const [
+          Shadow(color: Colors.black87, blurRadius: 6, offset: Offset(0, 2)),
         ],
+      );
+
+      return _buildPosterBanner(
+        accentColor: accent,
+        textSpan: TextSpan(
+          style: baseStyle,
+          children: <InlineSpan>[
+            const TextSpan(text: "Öne geçmenin "),
+            TextSpan(
+              text: "SIRRI",
+              style: GoogleFonts.plusJakartaSans(
+                fontSize: 30,
+                fontWeight: FontWeight.w900,
+                color: isMaster ? Colors.amberAccent : const Color(0xFFB5C92B),
+                letterSpacing: 1.0,
+              ),
+            ),
+            const TextSpan(text: " sadece "),
+            TextSpan(
+              text: "BAŞLAMAKTIR.",
+              style: GoogleFonts.plusJakartaSans(
+                fontSize: 30,
+                fontWeight: FontWeight.w900,
+                color: const Color(0xFF38B273),
+                letterSpacing: 0.8,
+              ),
+            ),
+          ],
+        ),
       );
     }
 
     if (_currentStep == 4) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Container(
-            padding: const EdgeInsets.only(left: 20),
-            decoration: const BoxDecoration(
-              border: Border(
-                left: BorderSide(
-                  color: Color(0xFF38B273),
-                  width: 4,
-                ),
-              ),
-            ),
-            child: RichText(
-              text: TextSpan(
-                style: GoogleFonts.plusJakartaSans(
-                  fontSize: 24,
-                  height: 1.5,
-                  color: textColor.withOpacity(0.95),
-                  fontWeight: FontWeight.w500,
-                ),
-                children: <InlineSpan>[
-                  TextSpan(
-                    text: "NEGATİF",
-                    style: GoogleFonts.plusJakartaSans(
-                      fontWeight: FontWeight.w900,
-                      color: isMaster ? Colors.amberAccent : const Color(0xFFB5C92B),
-                    ),
+      final Color accent = isMaster ? Colors.amberAccent : const Color(0xFFB5C92B);
+      final TextStyle baseStyle = GoogleFonts.plusJakartaSans(
+        fontSize: 24,
+        height: 1.35,
+        color: Colors.white,
+        fontWeight: FontWeight.w600,
+        shadows: const [
+          Shadow(color: Colors.black87, blurRadius: 6, offset: Offset(0, 2)),
+        ],
+      );
+
+      return _buildPosterBanner(
+        accentColor: accent,
+        textSpan: TextSpan(
+          style: baseStyle,
+          children: <InlineSpan>[
+            TextSpan(
+              text: "NEGATİF",
+              style: GoogleFonts.plusJakartaSans(
+                fontSize: 30,
+                fontWeight: FontWeight.w900,
+                color: isMaster ? Colors.amberAccent : const Color(0xFFB5C92B),
+                letterSpacing: 0.8,
+                shadows: const [
+                  Shadow(
+                    blurRadius: 8,
+                    offset: Offset(0, 2),
                   ),
-                  const TextSpan(text: " bir zihin sana asla "),
-                  TextSpan(
-                    text: "POZİTİF",
-                    style: GoogleFonts.plusJakartaSans(
-                      fontWeight: FontWeight.w900,
-                      color: const Color(0xFF38B273),
-                    ),
-                  ),
-                  const TextSpan(text: " bir hayat vermez."),
                 ],
               ),
             ),
-          ),
-        ],
+            const TextSpan(text: " bir zihin sana asla "),
+            TextSpan(
+              text: "POZİTİF",
+              style: GoogleFonts.plusJakartaSans(
+                fontSize: 30,
+                fontWeight: FontWeight.w900,
+                color: const Color(0xFF00E5FF),
+                letterSpacing: 0.8,
+                shadows: const [
+                  Shadow(
+                    blurRadius: 8,
+                    offset: Offset(0, 2),
+                  ),
+                ],
+              ),
+            ),
+            const TextSpan(text: " bir hayat vermez."),
+          ],
+        ),
       );
     }
 
     if (_currentStep == 5) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Container(
-            padding: const EdgeInsets.only(left: 20),
-            decoration: BoxDecoration(
-              border: Border(
-                left: BorderSide(
-                  color: isMaster ? Colors.amberAccent : const Color(0xFFB5C92B),
-                  width: 4,
-                ),
-              ),
-            ),
-            child: RichText(
-              text: TextSpan(
-                style: GoogleFonts.plusJakartaSans(
-                  fontSize: 24,
-                  height: 1.5,
-                  color: textColor.withOpacity(0.95),
-                  fontWeight: FontWeight.w500,
-                ),
-                children: <InlineSpan>[
-                  const TextSpan(text: "Başarabilirsin, başarmalısın, ve bu adımı atacak kadar "),
-                  TextSpan(
-                    text: "CESURSAN",
-                    style: GoogleFonts.plusJakartaSans(
-                      fontWeight: FontWeight.w900,
-                      color: isMaster ? Colors.amberAccent : const Color(0xFFB5C92B),
-                    ),
-                  ),
-                  const TextSpan(text: ", "),
-                  TextSpan(
-                    text: "BAŞARACAKSIN.",
-                    style: GoogleFonts.plusJakartaSans(
-                      fontWeight: FontWeight.w800,
-                      color: const Color(0xFF38B273),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
+      final Color accent = isMaster ? Colors.amberAccent : const Color(0xFFB5C92B);
+      final TextStyle baseStyle = GoogleFonts.plusJakartaSans(
+        fontSize: 24,
+        height: 1.35,
+        color: Colors.white,
+        fontWeight: FontWeight.w600,
+        shadows: const [
+          Shadow(color: Colors.black87, blurRadius: 6, offset: Offset(0, 2)),
         ],
+      );
+
+      return _buildPosterBanner(
+        accentColor: accent,
+        textSpan: TextSpan(
+          style: baseStyle,
+          children: <InlineSpan>[
+            const TextSpan(text: "Başarabilirsin, başarmalısın, ve bu adımı atacak kadar "),
+            TextSpan(
+              text: "CESURSAN",
+              style: GoogleFonts.plusJakartaSans(
+                fontSize: 29,
+                fontWeight: FontWeight.w900,
+                color: isMaster ? Colors.amberAccent : const Color(0xFFB5C92B),
+                letterSpacing: 0.8,
+              ),
+            ),
+            const TextSpan(text: ", "),
+            TextSpan(
+              text: "BAŞARACAKSIN.",
+              style: GoogleFonts.plusJakartaSans(
+                fontSize: 30,
+                fontWeight: FontWeight.w900,
+                color: const Color(0xFF38B273),
+                letterSpacing: 1.0,
+              ),
+            ),
+          ],
+        ),
       );
     }
 

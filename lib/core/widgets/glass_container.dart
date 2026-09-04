@@ -31,10 +31,10 @@ class GlassContainer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final backgroundScope = DynamicBackgroundScope.of(context);
-    final bool isLight = backgroundScope?.isLight ?? (DateTime.now().hour >= 6 && DateTime.now().hour < 18);
+    final Color bgColor = backgroundScope?.primaryColor ?? Colors.black;
+    final bool isLight = backgroundScope?.isLight ?? (bgColor.computeLuminance() > 0.5);
 
-    final Color baseColor = color ?? (isLight ? Colors.black : Colors.white);
-    final double effectiveOpacity = color != null ? opacity : (isLight ? 0.20 : 0.10);
+    final Color adaptiveFill = color ?? getAdaptiveGlassColor(bgColor);
     final Border effectiveBorder = border ?? Border.all(
       color: isLight ? Colors.black.withOpacity(0.15) : Colors.white.withOpacity(0.15),
     );
@@ -59,21 +59,21 @@ class GlassContainer extends StatelessWidget {
           child: Container(
             padding: padding,
             decoration: BoxDecoration(
-              color: baseColor.withOpacity(effectiveOpacity),
+              color: adaptiveFill,
               borderRadius: BorderRadius.circular(borderRadius),
               border: effectiveBorder,
               gradient: gradientColors != null
                   ? LinearGradient(
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
-                      colors: gradientColors!.map((Color c) => c.withOpacity(effectiveOpacity)).toList(),
+                      colors: gradientColors!.map((Color c) => c.withOpacity(adaptiveFill.opacity)).toList(),
                     )
                   : LinearGradient(
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                       colors: [
-                        baseColor.withOpacity(effectiveOpacity),
-                        baseColor.withOpacity(effectiveOpacity * 0.3),
+                        adaptiveFill,
+                        adaptiveFill.withOpacity(adaptiveFill.opacity * 0.3),
                       ],
                     ),
             ),

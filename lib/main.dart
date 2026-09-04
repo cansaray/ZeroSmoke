@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -5,6 +6,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:workmanager/workmanager.dart';
@@ -78,9 +80,30 @@ class AppObserver extends ProviderObserver {
   }
 }
 
+/// Non-blocking font pre-caching to eliminate FOUT (Flash of Unstyled Text)
+Future<void> _precacheFonts() async {
+  try {
+    await Future.wait(<Future<dynamic>>[
+      GoogleFonts.pendingFonts(<TextStyle>[
+        GoogleFonts.plusJakartaSans(),
+        GoogleFonts.jetBrainsMono(),
+        GoogleFonts.cinzel(),
+        GoogleFonts.playfairDisplay(),
+        GoogleFonts.outfit(),
+        GoogleFonts.syne(),
+      ]),
+    ]).timeout(const Duration(seconds: 2));
+  } catch (e) {
+    debugPrint('Font precaching completed with non-blocking status: $e');
+  }
+}
+
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   
+  // Font Pre-caching (FOUT Prevention)
+  unawaited(_precacheFonts());
+
   // Initialize Firebase
   await Firebase.initializeApp();
 

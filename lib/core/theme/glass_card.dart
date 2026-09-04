@@ -25,12 +25,11 @@ class GlassCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final backgroundScope = DynamicBackgroundScope.of(context);
-    final bool isLight = backgroundScope?.isLight ?? (DateTime.now().hour >= 6 && DateTime.now().hour < 18);
+    final Color bgColor = backgroundScope?.primaryColor ?? Colors.black;
+    final bool isLight = backgroundScope?.isLight ?? (bgColor.computeLuminance() > 0.5);
 
-    // Adaptive Glassmorphism Fill & Borders:
-    // Bright background -> Dark translucent fill & dark translucent border.
-    // Dark background -> Light translucent fill & light translucent border.
-    final Color effectiveFillColor = color ?? (isLight ? Colors.black.withOpacity(0.20) : Colors.white.withOpacity(0.08));
+    // Adaptive Glassmorphism Fill & Borders via Dynamic Luminance Helper:
+    final Color effectiveFillColor = color ?? getAdaptiveGlassColor(bgColor);
     final Color effectiveBorderColor = isLight ? Colors.black.withOpacity(0.15) : Colors.white.withOpacity(0.20);
 
     return Container(
