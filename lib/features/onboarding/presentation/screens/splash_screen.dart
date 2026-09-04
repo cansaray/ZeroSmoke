@@ -20,7 +20,7 @@ class SplashScreen extends ConsumerStatefulWidget {
     } else if (hour >= 12 && hour < 18) {
       return "Dumanı Dağıt, Renkleri Yaşa.";
     } else {
-      return "Griyi Arkada Bırak, Kendi Renklerini Bul.";
+      return "Dumanı geride bırak ,kendi renklerini bul !!! ";
     }
   }
 

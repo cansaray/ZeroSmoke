@@ -46,8 +46,8 @@ void main() {
       final nightTime = DateTime(2026, 9, 2, 3);
       final slogan = SplashScreen.getDynamicSlogan(eveningTime);
       final nightSlogan = SplashScreen.getDynamicSlogan(nightTime);
-      expect(slogan, "Griyi Arkada Bırak, Kendi Renklerini Bul.");
-      expect(nightSlogan, "Griyi Arkada Bırak, Kendi Renklerini Bul.");
+      expect(slogan, "Dumanı geride bırak ,kendi renklerini bul !!! ");
+      expect(nightSlogan, "Dumanı geride bırak ,kendi renklerini bul !!! ");
     });
   });
 
