@@ -250,6 +250,119 @@ class MetricBreakdownSheet extends StatefulWidget {
   State<MetricBreakdownSheet> createState() => _MetricBreakdownSheetState();
 }
 
+class PulsingHaloChoiceChip extends StatefulWidget {
+  final Widget avatar;
+  final String label;
+  final bool isSelected;
+  final Color accentColor;
+  final ValueChanged<bool> onSelected;
+
+  const PulsingHaloChoiceChip({
+    super.key,
+    required this.avatar,
+    required this.label,
+    required this.isSelected,
+    required this.accentColor,
+    required this.onSelected,
+  });
+
+  @override
+  State<PulsingHaloChoiceChip> createState() => _PulsingHaloChoiceChipState();
+}
+
+class _PulsingHaloChoiceChipState extends State<PulsingHaloChoiceChip>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _haloController;
+  late final Animation<double> _spreadAnimation;
+  late final Animation<double> _opacityAnimation;
+
+  @override
+  void initState() {
+    super.initState();
+    _haloController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 2000),
+    );
+
+    _spreadAnimation = Tween<double>(begin: 1.0, end: 4.0).animate(
+      CurvedAnimation(parent: _haloController, curve: Curves.easeInOut),
+    );
+
+    _opacityAnimation = Tween<double>(begin: 0.35, end: 0.05).animate(
+      CurvedAnimation(parent: _haloController, curve: Curves.easeInOut),
+    );
+
+    if (widget.isSelected) {
+      _haloController.repeat(reverse: true);
+    }
+  }
+
+  @override
+  void didUpdateWidget(PulsingHaloChoiceChip oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.isSelected != oldWidget.isSelected) {
+      if (widget.isSelected) {
+        _haloController.repeat(reverse: true);
+      } else {
+        _haloController.stop();
+        _haloController.reset();
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    _haloController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _haloController,
+      builder: (BuildContext context, Widget? child) {
+        final double spread = widget.isSelected ? _spreadAnimation.value : 0.0;
+        final double opacity = widget.isSelected ? _opacityAnimation.value : 0.0;
+
+        return AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(20),
+            boxShadow: widget.isSelected
+                ? <BoxShadow>[
+                    BoxShadow(
+                      color: widget.accentColor.withValues(alpha: opacity),
+                      blurRadius: spread * 2,
+                      spreadRadius: spread,
+                    ),
+                  ]
+                : null,
+          ),
+          child: ChoiceChip(
+            avatar: widget.avatar,
+            label: Text(
+              widget.label,
+              style: GoogleFonts.plusJakartaSans(
+                fontSize: 11,
+                fontWeight: FontWeight.w800,
+                color: widget.isSelected ? Colors.black : Colors.white70,
+              ),
+            ),
+            selected: widget.isSelected,
+            selectedColor: widget.accentColor,
+            backgroundColor: Colors.white.withValues(alpha: 0.06),
+            side: BorderSide(
+              color: widget.isSelected ? widget.accentColor : Colors.white12,
+              width: 0.8,
+            ),
+            onSelected: widget.onSelected,
+          ),
+        );
+      },
+    );
+  }
+}
+
 class _MetricBreakdownSheetState extends State<MetricBreakdownSheet> {
   CurrencyOption _selectedCurrency = CurrencyOption.tryLira;
   CurrencyRates _rates = CurrencyRates.defaults;
@@ -287,6 +400,22 @@ class _MetricBreakdownSheetState extends State<MetricBreakdownSheet> {
       setState(() {
         _rates = live;
       });
+    }
+  }
+
+  String _getRelativeTimeString(DateTime lastFetched) {
+    if (lastFetched.millisecondsSinceEpoch == 0) {
+      return "Az Önce Güncellendi";
+    }
+    final Duration diff = DateTime.now().difference(lastFetched);
+    if (diff.inMinutes < 1) {
+      return "Az Önce Güncellendi";
+    } else if (diff.inMinutes < 60) {
+      return "${diff.inMinutes} Dk Önce Güncellendi";
+    } else if (diff.inHours < 24) {
+      return "${diff.inHours} Saat Önce Güncellendi";
+    } else {
+      return "${diff.inDays} Gün Önce Güncellendi";
     }
   }
 
@@ -434,14 +563,42 @@ class _MetricBreakdownSheetState extends State<MetricBreakdownSheet> {
 
               // Multi-Currency Converter Selector Chips (for Savings)
               if (isFinancial) ...<Widget>[
-                Text(
-                  "DÖVİZ DÖNÜŞTÜRÜCÜ",
-                  style: GoogleFonts.plusJakartaSans(
-                    fontSize: 10,
-                    fontWeight: FontWeight.w800,
-                    color: activeAccentColor,
-                    letterSpacing: 1.0,
-                  ),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: <Widget>[
+                    Text(
+                      "DÖVİZ DÖNÜŞTÜRÜCÜ",
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 10,
+                        fontWeight: FontWeight.w800,
+                        color: activeAccentColor,
+                        letterSpacing: 1.0,
+                      ),
+                    ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.05),
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(color: Colors.white10, width: 0.5),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: <Widget>[
+                          const Icon(Icons.access_time_rounded, size: 10, color: Color(0xFF9E9E9E)),
+                          const SizedBox(width: 4),
+                          Text(
+                            _getRelativeTimeString(_rates.lastFetched),
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 9,
+                              fontWeight: FontWeight.w600,
+                              color: const Color(0xFF9E9E9E),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
                 const SizedBox(height: 8),
                 SingleChildScrollView(
@@ -454,23 +611,11 @@ class _MetricBreakdownSheetState extends State<MetricBreakdownSheet> {
 
                       return Padding(
                         padding: const EdgeInsets.only(right: 8),
-                        child: ChoiceChip(
+                        child: PulsingHaloChoiceChip(
                           avatar: _buildGoldFoilBadge(option, isSelected),
-                          label: Text(
-                            _currencyNames[option]!,
-                            style: GoogleFonts.plusJakartaSans(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w800,
-                              color: isSelected ? Colors.black : Colors.white70,
-                            ),
-                          ),
-                          selected: isSelected,
-                          selectedColor: optionColor,
-                          backgroundColor: Colors.white.withValues(alpha: 0.06),
-                          side: BorderSide(
-                            color: isSelected ? optionColor : Colors.white12,
-                            width: 0.8,
-                          ),
+                          label: _currencyNames[option]!,
+                          isSelected: isSelected,
+                          accentColor: optionColor,
                           onSelected: (bool selected) {
                             if (selected) {
                               HapticFeedback.selectionClick();

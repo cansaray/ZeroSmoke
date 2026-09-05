@@ -122,61 +122,70 @@ class _HealthMilestoneCardState extends ConsumerState<HealthMilestoneCard> with 
                     });
                   },
                   borderRadius: BorderRadius.circular(28),
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 400),
-                    curve: Curves.easeInOutQuart,
-                    padding: const EdgeInsets.all(24),
-                    decoration: BoxDecoration(
-                      color: isAchieved 
-                          ? adaptiveGlass.withOpacity((adaptiveGlass.opacity * 1.3).clamp(0.0, 1.0))
-                          : adaptiveGlass,
-                      borderRadius: BorderRadius.circular(28),
-                      border: Border.all(
-                        color: isLight ? Colors.black.withOpacity(0.12) : Colors.white.withOpacity(0.2),
-                        width: 0.5,
-                      ),
-                      gradient: isAchieved 
-                          ? LinearGradient(
-                              begin: Alignment.topLeft,
-                              end: Alignment.bottomRight,
-                              colors: [
-                                adaptiveGlass,
-                                Colors.amber.withOpacity(0.15),
-                                adaptiveGlass,
-                              ],
-                              stops: const [0.0, 0.5, 1.0],
-                            )
-                          : null,
-                    ),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Row(
-                          children: <Widget>[
-                            _buildIconStack(colorScheme, isAchieved, statusColor),
-                            const SizedBox(width: 16),
-                            Expanded(child: _buildHeaderContent(theme, colorScheme, isAchieved, statusColor)),
-                            const SizedBox(width: 8),
-                            _ActionRow(
-                              isAchieved: isAchieved,
-                              isExpanded: _isExpanded,
-                              statusColor: statusColor,
-                              milestone: widget.milestone,
-                              progress: widget.progress,
-                              onShareTap: _showShareDialog,
-                              onShareLongPress: _showSpeedDialMenu,
+                    child: Stack(
+                      children: <Widget>[
+                        AnimatedContainer(
+                          duration: const Duration(milliseconds: 400),
+                          curve: Curves.easeInOutQuart,
+                          padding: const EdgeInsets.all(24),
+                          decoration: BoxDecoration(
+                            color: isAchieved 
+                                ? adaptiveGlass.withOpacity((adaptiveGlass.opacity * 1.3).clamp(0.0, 1.0))
+                                : adaptiveGlass,
+                            borderRadius: BorderRadius.circular(28),
+                            border: Border.all(
+                              color: isLight ? Colors.black.withOpacity(0.12) : Colors.white.withOpacity(0.2),
+                              width: 0.5,
                             ),
-                          ],
-                        ),
-                        AnimatedCrossFade(
-                          firstChild: const SizedBox(height: 0, width: double.infinity),
-                          secondChild: Padding(
-                            padding: const EdgeInsets.only(top: 20),
-                            child: _buildExpandedContent(theme, colorScheme, isAchieved, statusColor),
+                            gradient: isAchieved 
+                                ? LinearGradient(
+                                    begin: Alignment.topLeft,
+                                    end: Alignment.bottomRight,
+                                    colors: [
+                                      adaptiveGlass,
+                                      Colors.amber.withOpacity(0.15),
+                                      adaptiveGlass,
+                                    ],
+                                    stops: const [0.0, 0.5, 1.0],
+                                  )
+                                : null,
                           ),
-                          crossFadeState: _isExpanded ? CrossFadeState.showSecond : CrossFadeState.showFirst,
-                          duration: const Duration(milliseconds: 300),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Row(
+                                children: <Widget>[
+                                  _buildIconStack(colorScheme, isAchieved, statusColor),
+                                  const SizedBox(width: 16),
+                                  Expanded(child: _buildHeaderContent(theme, colorScheme, isAchieved, statusColor)),
+                                  const SizedBox(width: 8),
+                                  _ActionRow(
+                                    isAchieved: isAchieved,
+                                    isExpanded: _isExpanded,
+                                    statusColor: statusColor,
+                                    milestone: widget.milestone,
+                                    progress: widget.progress,
+                                    onShareTap: _showShareDialog,
+                                    onShareLongPress: _showSpeedDialMenu,
+                                  ),
+                                ],
+                              ),
+                              AnimatedCrossFade(
+                                firstChild: const SizedBox(height: 0, width: double.infinity),
+                                secondChild: Padding(
+                                  padding: const EdgeInsets.only(top: 20),
+                                  child: _buildExpandedContent(theme, colorScheme, isAchieved, statusColor),
+                                ),
+                                crossFadeState: _isExpanded ? CrossFadeState.showSecond : CrossFadeState.showFirst,
+                                duration: const Duration(milliseconds: 300),
+                              ),
+                            ],
+                          ),
                         ),
+
+                        // Rhythmic Emerald Green Shimmer Sheen for 100% Completed Cards (3s Loop)
+                        if (isAchieved)
+                          RepaintBoundary(child: _build3SecEmeraldShimmerSheen()),
                       ],
                     ),
                   ),
@@ -185,8 +194,7 @@ class _HealthMilestoneCardState extends ConsumerState<HealthMilestoneCard> with 
             ),
           ),
         ),
-      ),
-    );
+      );
   }
 
   void _showSpeedDialMenu() {
@@ -444,6 +452,47 @@ class _HealthMilestoneCardState extends ConsumerState<HealthMilestoneCard> with 
           ),
         ),
       ],
+    );
+  }
+
+  Widget _build3SecEmeraldShimmerSheen() {
+    return Positioned.fill(
+      child: IgnorePointer(
+        child: AnimatedBuilder(
+          animation: _glowController,
+          builder: (BuildContext context, Widget? child) {
+            final double animValue = _glowController.value;
+            final double shimmerPos = Curves.easeInOutSine.transform(animValue);
+
+            return ShaderMask(
+              blendMode: BlendMode.srcATop,
+              shaderCallback: (Rect bounds) {
+                final double width = bounds.width;
+                final double startX = (shimmerPos * (width * 2.5)) - (width * 0.75);
+
+                return const LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: <Color>[
+                    Colors.transparent,
+                    Color(0x1F69F0AE), // Emerald #69F0AE 12% opacity
+                    Color(0x3D69F0AE), // Emerald #69F0AE peak sheen ~24%
+                    Color(0x1F69F0AE),
+                    Colors.transparent,
+                  ],
+                  stops: <double>[0.0, 0.4, 0.5, 0.6, 1.0],
+                ).createShader(Rect.fromLTWH(startX, 0, width, bounds.height));
+              },
+              child: Container(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(28),
+                  color: Colors.white,
+                ),
+              ),
+            );
+          },
+        ),
+      ),
     );
   }
 

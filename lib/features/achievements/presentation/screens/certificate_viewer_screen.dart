@@ -1,3 +1,4 @@
+import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -46,24 +47,199 @@ class _CertificateViewerScreenState extends State<CertificateViewerScreen> {
     }
   }
 
-  Future<void> _exportImage() async {
+  void _showExportQualityModal() {
     if (_pdfBytes == null) return;
     HapticFeedback.mediumImpact();
+
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: Colors.transparent,
+      isScrollControlled: true,
+      builder: (BuildContext context) {
+        return ClipRRect(
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 16.0, sigmaY: 16.0),
+            child: Container(
+              padding: const EdgeInsets.all(24),
+              decoration: BoxDecoration(
+                color: const Color(0xFF0D0F12),
+                borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
+                border: Border.all(color: Colors.white.withValues(alpha: 0.12), width: 0.8),
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Center(
+                    child: Container(
+                      width: 36,
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: Colors.white30,
+                        borderRadius: BorderRadius.circular(2),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                  Row(
+                    children: <Widget>[
+                      Container(
+                        padding: const EdgeInsets.all(10),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF00E5FF).withValues(alpha: 0.15),
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Icon(Icons.image_rounded, color: Color(0xFF00E5FF), size: 22),
+                      ),
+                      const SizedBox(width: 12),
+                      Text(
+                        "GÖRSEL DIŞA AKTARIM PROFİLİ",
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w900,
+                          color: Colors.white,
+                          letterSpacing: 1.2,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 20),
+
+                  // Option 1: 150 DPI Fast Sharing Profile
+                  InkWell(
+                    onTap: () {
+                      Navigator.pop(context);
+                      _exportImageWithDpi(150);
+                    },
+                    borderRadius: BorderRadius.circular(16),
+                    child: Container(
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.05),
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(color: Colors.white12, width: 0.8),
+                      ),
+                      child: Row(
+                        children: <Widget>[
+                          const Icon(Icons.flash_on_rounded, color: Color(0xFF00E5FF), size: 22),
+                          const SizedBox(width: 14),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: <Widget>[
+                                Text(
+                                  "Hızlı Paylaşım (150 DPI)",
+                                  style: GoogleFonts.plusJakartaSans(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w800,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  "Sosyal medya ve mesajlaşma için optimize düşük boyut (~1240x1754 px)",
+                                  style: GoogleFonts.plusJakartaSans(
+                                    fontSize: 11,
+                                    color: Colors.white60,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const Icon(Icons.chevron_right_rounded, color: Colors.white38),
+                        ],
+                      ),
+                    ),
+                  ),
+
+                  const SizedBox(height: 12),
+
+                  // Option 2: 300 DPI High-Density Print Profile
+                  InkWell(
+                    onTap: () {
+                      Navigator.pop(context);
+                      _exportImageWithDpi(300);
+                    },
+                    borderRadius: BorderRadius.circular(16),
+                    child: Container(
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFFFD700).withValues(alpha: 0.08),
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(color: const Color(0xFFFFD700).withValues(alpha: 0.3), width: 0.8),
+                      ),
+                      child: Row(
+                        children: <Widget>[
+                          const Icon(Icons.high_quality_rounded, color: Color(0xFFFFD700), size: 22),
+                          const SizedBox(width: 14),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: <Widget>[
+                                Text(
+                                  "Baskı Kalitesi (300 DPI Ultra HD)",
+                                  style: GoogleFonts.plusJakartaSans(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w800,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  "Fiziksel baskı ve yüksek çözünürlük için vektör pürüzsüzlük (~2480x3508 px)",
+                                  style: GoogleFonts.plusJakartaSans(
+                                    fontSize: 11,
+                                    color: Colors.white60,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const Icon(Icons.chevron_right_rounded, color: Color(0xFFFFD700)),
+                        ],
+                      ),
+                    ),
+                  ),
+
+                  const SizedBox(height: 20),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Future<void> _exportImageWithDpi(int dpi) async {
+    if (_pdfBytes == null) return;
+    HapticFeedback.mediumImpact();
+
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text("Görsel 300 DPI Kalitesinde Hazırlanıyor... 🖼️"),
-        backgroundColor: Color(0xFF00E5FF),
-        duration: Duration(seconds: 2),
+      SnackBar(
+        content: Text("Görsel $dpi DPI Kalitesinde Hazırlanıyor... 🖼️"),
+        backgroundColor: const Color(0xFF00E5FF),
+        duration: const Duration(seconds: 2),
         behavior: SnackBarBehavior.floating,
       ),
     );
 
     try {
-      final Uint8List imageBytes = await CertificateService.exportCertificateAsImageBytes(_pdfBytes!);
+      final Uint8List imageBytes = await CertificateService.exportCertificateAsImageBytes(_pdfBytes!, dpi: dpi);
       await Printing.sharePdf(
         bytes: imageBytes,
-        filename: 'ZeroSmoke_${widget.params.certificateTitle.replaceAll(' ', '_')}.png',
+        filename: 'ZeroSmoke_${widget.params.certificateTitle.replaceAll(' ', '_')}_${dpi}DPI.png',
       );
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text("Sertifika Galeriye / Paylaşıma Hazırlandı! 🖼️"),
+            backgroundColor: Color(0xFF10B981),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -89,7 +265,7 @@ class _CertificateViewerScreenState extends State<CertificateViewerScreen> {
             IconButton(
               icon: const Icon(Icons.image_rounded, color: Color(0xFF00E5FF)),
               tooltip: "Görsel Olarak Dışa Aktar (PNG)",
-              onPressed: _exportImage,
+              onPressed: _showExportQualityModal,
             ),
             IconButton(
               icon: const Icon(Icons.share_rounded, color: Color(0xFFFFD700)),
@@ -121,7 +297,24 @@ class _CertificateViewerScreenState extends State<CertificateViewerScreen> {
                 ),
               )
             : _pdfBytes == null
-                ? const Center(child: Text("Sertifika yüklenemedi.", style: TextStyle(color: Colors.white)))
+                ? Center(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: <Widget>[
+                        const Text("Sertifika yüklenemedi.", style: TextStyle(color: Colors.white70, fontSize: 14)),
+                        const SizedBox(height: 16),
+                        ElevatedButton.icon(
+                          onPressed: () {
+                            setState(() => _isLoading = true);
+                            _loadPdf();
+                          },
+                          icon: const Icon(Icons.refresh_rounded, color: Colors.black),
+                          label: const Text("Tekrar Deneyin", style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold)),
+                          style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFFFD700)),
+                        ),
+                      ],
+                    ),
+                  )
                 : Center(
                     child: InteractiveViewer(
                       maxScale: 4.0,

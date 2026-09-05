@@ -5,10 +5,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../widgets/deficit_engine_card.dart';
 import '../widgets/mood_trend_chart.dart';
+import '../widgets/dashboard_extra_cards.dart';
 import '../providers/stats_provider.dart';
 import '../providers/crisis_log_provider.dart';
 import '../providers/willpower_score_provider.dart';
 import '../providers/mood_history_provider.dart';
+import '../providers/financial_analytics_provider.dart';
 import '../../domain/models/urge_log.dart';
 import '../../../../core/widgets/custom_app_bar.dart';
 import '../../../../core/services/pdf_report_service.dart';
@@ -257,6 +259,13 @@ class _StatsDetailScreenState extends ConsumerState<StatsDetailScreen> with Tick
                       child: DeficitEngineCard(amount: metrics.historicalLoss),
                     ),
                   ),
+                ),
+                const SizedBox(height: 16),
+
+                // Historical Inflation & FX Purchasing Power Card
+                _buildAnimatedItem(
+                  1,
+                  _buildPurchasingPowerCard(ref.watch(purchasingPowerAnalyticsProvider)),
                 ),
                 const SizedBox(height: 16),
 
@@ -674,6 +683,69 @@ class _StatsDetailScreenState extends ConsumerState<StatsDetailScreen> with Tick
             ],
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _buildPurchasingPowerCard(PurchasingPowerAnalysis power) {
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.05),
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: const Color(0xFF10B981).withValues(alpha: 0.25), width: 0.8),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Row(
+            children: <Widget>[
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF10B981).withValues(alpha: 0.15),
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(Icons.show_chart_rounded, color: Color(0xFF10B981), size: 20),
+              ),
+              const SizedBox(width: 10),
+              Text(
+                "ENFLASYON & ALIM GÜCÜ ANALİZİ",
+                style: GoogleFonts.plusJakartaSans(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w900,
+                  color: Colors.white,
+                  letterSpacing: 1.0,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: <Widget>[
+              Text("Reel Alım Gücü (TÜFE Düzeltmeli)", style: GoogleFonts.plusJakartaSans(fontSize: 11, color: Colors.white70)),
+              Text(formatTurkishCurrency(power.realPurchasingPowerTL), style: GoogleFonts.jetBrainsMono(fontSize: 13, fontWeight: FontWeight.w900, color: const Color(0xFF10B981))),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: <Widget>[
+              Text("Dolar Yatırım Karşılığı (USD)", style: GoogleFonts.plusJakartaSans(fontSize: 11, color: Colors.white70)),
+              Text("${power.usdValueIfConverted.toStringAsFixed(2)} \$ (${formatTurkishCurrency(power.usdGainInTL)})", style: GoogleFonts.jetBrainsMono(fontSize: 12, fontWeight: FontWeight.w800, color: const Color(0xFF00E5FF))),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: <Widget>[
+              Text("Gram Altın Yatırım Karşılığı", style: GoogleFonts.plusJakartaSans(fontSize: 11, color: Colors.white70)),
+              Text("${power.goldGramsIfConverted.toStringAsFixed(2)} Gr (${formatTurkishCurrency(power.goldGainInTL)})", style: GoogleFonts.jetBrainsMono(fontSize: 12, fontWeight: FontWeight.w800, color: const Color(0xFFFFD700))),
+            ],
+          ),
+        ],
       ),
     );
   }

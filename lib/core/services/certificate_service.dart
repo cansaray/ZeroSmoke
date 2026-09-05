@@ -53,27 +53,44 @@ class CertificateService {
     );
   }
 
-  /// Rasterizes PDF bytes into a 300 DPI high-density PNG image byte array
-  static Future<Uint8List> exportCertificateAsImageBytes(Uint8List pdfBytes) async {
-    return compute(_rasterizePdfIsolate, pdfBytes);
+  /// Rasterizes PDF bytes into a custom DPI PNG image byte array (150 DPI or 300 DPI)
+  static Future<Uint8List> exportCertificateAsImageBytes(Uint8List pdfBytes, {int dpi = 300}) async {
+    final Map<String, dynamic> args = <String, dynamic>{
+      'pdfBytes': pdfBytes,
+      'dpi': dpi,
+    };
+    return compute(_rasterizePdfIsolate, args);
   }
 
-  static Future<Uint8List> _rasterizePdfIsolate(Uint8List pdfBytes) async {
-    await for (final page in Printing.raster(pdfBytes, pages: <int>[0], dpi: 300)) {
+  static Future<Uint8List> _rasterizePdfIsolate(Map<String, dynamic> args) async {
+    final Uint8List pdfBytes = args['pdfBytes'] as Uint8List;
+    final int dpi = args['dpi'] as int;
+
+    await for (final PdfRaster page in Printing.raster(pdfBytes, pages: <int>[0], dpi: dpi.toDouble())) {
       final Uint8List imageBytes = await page.toPng();
       return imageBytes;
     }
     throw Exception('Görsel dönüştürme başarısız.');
   }
 
-  /// Background isolate compiling A4 Landscape Tiered Calligraphy PDF with Vector QR Verification & 3D Watermark Stamp
+  /// Background isolate compiling A4 Landscape Tiered Calligraphy PDF with Vector QR Verification
   static Future<Uint8List> _compileCertificateIsolate(CertificateParams params) async {
     final pdf = pw.Document();
 
-    // Dual-Font Harmonized Typography Setup
-    final scriptFont = await PdfGoogleFonts.greatVibesRegular();
-    final serifTitleFont = await PdfGoogleFonts.cinzelBold();
-    final serifBodyFont = await PdfGoogleFonts.cormorantGaramondMedium();
+    pw.Font scriptFont;
+    pw.Font serifTitleFont;
+    pw.Font serifBodyFont;
+
+    // Robust Fallback Font Loader to prevent offline rendering crashes
+    try {
+      scriptFont = await PdfGoogleFonts.greatVibesRegular();
+      serifTitleFont = await PdfGoogleFonts.cinzelBold();
+      serifBodyFont = await PdfGoogleFonts.cormorantGaramondMedium();
+    } catch (_) {
+      scriptFont = pw.Font.timesBoldItalic();
+      serifTitleFont = pw.Font.timesBold();
+      serifBodyFont = pw.Font.times();
+    }
 
     // Metallic Gold Leaf Colors
     final goldPrimary = PdfColor.fromHex('#D4AF37');
@@ -117,7 +134,13 @@ class CertificateService {
                 ),
                 child: pw.Stack(
                   children: <pw.Widget>[
-                    // 1. Tier-Based Baroque Corner Flourish Variation
+                    // 1. Guilloche Watermark Filigree Texture along Corners (4% Opacity)
+                    _buildGuillocheFiligreeCorner(goldBright, isTop: true, isLeft: true),
+                    _buildGuillocheFiligreeCorner(goldBright, isTop: true, isLeft: false),
+                    _buildGuillocheFiligreeCorner(goldBright, isTop: false, isLeft: true),
+                    _buildGuillocheFiligreeCorner(goldBright, isTop: false, isLeft: false),
+
+                    // 2. Tier-Based Baroque Corner Flourish Variation
                     _buildTieredCornerFlourish(goldPrimary, goldBright, params.daysReached, isTop: true, isLeft: true),
                     _buildTieredCornerFlourish(goldPrimary, goldBright, params.daysReached, isTop: true, isLeft: false),
                     _buildTieredCornerFlourish(goldPrimary, goldBright, params.daysReached, isTop: false, isLeft: true),
@@ -277,6 +300,39 @@ class CertificateService {
     );
 
     return pdf.save();
+  }
+
+  /// Guilloche Watermark Filigree Texture along Corners (4% Opacity)
+  static pw.Widget _buildGuillocheFiligreeCorner(
+    PdfColor color, {
+    required bool isTop,
+    required bool isLeft,
+  }) {
+    final filigreeColor = PdfColor(color.red, color.green, color.blue, 0.04);
+
+    return pw.Positioned(
+      top: isTop ? 10 : null,
+      bottom: !isTop ? 10 : null,
+      left: isLeft ? 10 : null,
+      right: !isLeft ? 10 : null,
+      child: pw.Container(
+        width: 60,
+        height: 60,
+        decoration: pw.BoxDecoration(
+          shape: pw.BoxShape.circle,
+          border: pw.Border.all(color: filigreeColor, width: 0.8),
+        ),
+        child: pw.Padding(
+          padding: const pw.EdgeInsets.all(8),
+          child: pw.Container(
+            decoration: pw.BoxDecoration(
+              shape: pw.BoxShape.circle,
+              border: pw.Border.all(color: filigreeColor, width: 0.5),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   /// Tier-Based Baroque Corner Flourish Variation (Tier 1, Tier 2, Tier 3)
