@@ -7,10 +7,14 @@ import '../../../../core/services/notification_service.dart';
 class Timeline24Painter extends CustomPainter {
   final List<TimeOfDay> times;
   final Color nodeColor;
+  final int? activeNodeIndex;
+  final double bounceScale;
 
   Timeline24Painter({
     required this.times,
     required this.nodeColor,
+    this.activeNodeIndex,
+    this.bounceScale = 1.0,
   });
 
   @override
@@ -40,30 +44,39 @@ class Timeline24Painter extends CustomPainter {
     final List<double> xPoints = times.map((TimeOfDay t) {
       final int totalMinutes = t.hour * 60 + t.minute;
       return (totalMinutes / 1440.0) * size.width;
-    }).toList()..sort();
+    }).toList();
+
+    final List<double> sortedXPoints = List<double>.from(xPoints)..sort();
 
     // Shaded active windows between node markers
-    if (xPoints.length >= 2) {
-      for (int i = 0; i < xPoints.length - 1; i++) {
+    if (sortedXPoints.length >= 2) {
+      for (int i = 0; i < sortedXPoints.length - 1; i++) {
         canvas.drawLine(
-          Offset(xPoints[i], lineY),
-          Offset(xPoints[i + 1], lineY),
+          Offset(sortedXPoints[i], lineY),
+          Offset(sortedXPoints[i + 1], lineY),
           activeTrackPaint,
         );
       }
     }
 
-    // Node markers
-    for (final double x in xPoints) {
-      canvas.drawCircle(Offset(x, lineY), 7.0, nodeGlowPaint);
-      canvas.drawCircle(Offset(x, lineY), 4.5, nodePaint);
-      canvas.drawCircle(Offset(x, lineY), 2.0, Paint()..color = Colors.black);
+    // Node markers with Elastic Bounce Animation
+    for (int i = 0; i < xPoints.length; i++) {
+      final double x = xPoints[i];
+      final bool isActive = i == activeNodeIndex;
+      final double scale = isActive ? bounceScale : 1.0;
+
+      canvas.drawCircle(Offset(x, lineY), 7.0 * scale, nodeGlowPaint);
+      canvas.drawCircle(Offset(x, lineY), 4.5 * scale, nodePaint);
+      canvas.drawCircle(Offset(x, lineY), 2.0 * scale, Paint()..color = Colors.black);
     }
   }
 
   @override
   bool shouldRepaint(covariant Timeline24Painter oldDelegate) {
-    return oldDelegate.times != times || oldDelegate.nodeColor != nodeColor;
+    return oldDelegate.times != times ||
+        oldDelegate.nodeColor != nodeColor ||
+        oldDelegate.activeNodeIndex != activeNodeIndex ||
+        oldDelegate.bounceScale != bounceScale;
   }
 }
 
@@ -86,7 +99,8 @@ class CustomNotificationScheduleSheet extends StatefulWidget {
 }
 
 class _CustomNotificationScheduleSheetState
-    extends State<CustomNotificationScheduleSheet> {
+    extends State<CustomNotificationScheduleSheet>
+    with SingleTickerProviderStateMixin {
   List<TimeOfDay> _times = const <TimeOfDay>[
     TimeOfDay(hour: 9, minute: 0),
     TimeOfDay(hour: 13, minute: 0),
@@ -96,6 +110,9 @@ class _CustomNotificationScheduleSheetState
   bool _isLoading = true;
   int? _activeDragNodeIndex;
   bool _hasSnappedCurrentDrag = false;
+
+  late final AnimationController _bounceController;
+  late final Animation<double> _bounceAnimation;
 
   static const List<Map<String, dynamic>> _slotLabels = <Map<String, dynamic>>[
     {"title": "1. Sabah Hatırlatması", "icon": Icons.wb_sunny_rounded},
@@ -107,7 +124,22 @@ class _CustomNotificationScheduleSheetState
   @override
   void initState() {
     super.initState();
+    _bounceController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 400),
+    );
+
+    _bounceAnimation = Tween<double>(begin: 1.25, end: 1.0).animate(
+      CurvedAnimation(parent: _bounceController, curve: Curves.elasticOut),
+    );
+
     _loadCurrentTimes();
+  }
+
+  @override
+  void dispose() {
+    _bounceController.dispose();
+    super.dispose();
   }
 
   Future<void> _loadCurrentTimes() async {
@@ -157,6 +189,7 @@ class _CustomNotificationScheduleSheetState
       if (!_hasSnappedCurrentDrag) {
         _hasSnappedCurrentDrag = true;
         HapticFeedback.selectionClick();
+        _bounceController.forward(from: 0.0);
       }
       targetM = snapM;
     } else {
@@ -283,15 +316,22 @@ class _CustomNotificationScheduleSheetState
               return GestureDetector(
                 onHorizontalDragUpdate: (details) => _handleTimelineDragUpdate(details, constraints.maxWidth),
                 onHorizontalDragEnd: _handleTimelineDragEnd,
-                child: SizedBox(
-                  height: 28,
-                  width: double.infinity,
-                  child: CustomPaint(
-                    painter: Timeline24Painter(
-                      times: _times,
-                      nodeColor: const Color(0xFF00E5FF),
-                    ),
-                  ),
+                child: AnimatedBuilder(
+                  animation: _bounceAnimation,
+                  builder: (BuildContext context, Widget? child) {
+                    return SizedBox(
+                      height: 28,
+                      width: double.infinity,
+                      child: CustomPaint(
+                        painter: Timeline24Painter(
+                          times: _times,
+                          nodeColor: const Color(0xFF00E5FF),
+                          activeNodeIndex: _activeDragNodeIndex,
+                          bounceScale: _bounceAnimation.value,
+                        ),
+                      ),
+                    );
+                  },
                 ),
               );
             },

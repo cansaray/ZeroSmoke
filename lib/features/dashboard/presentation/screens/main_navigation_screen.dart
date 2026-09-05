@@ -243,6 +243,17 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> wit
 
   static const List<_DrawerMenuItem> _menuItems = <_DrawerMenuItem>[
     _DrawerMenuItem(
+      icon: Icons.auto_awesome_rounded,
+      label: "BIRAKMA BİLGİLERİM",
+      index: -1,
+      routeKey: "quit_details",
+    ),
+    _DrawerMenuItem(
+      icon: Icons.settings_rounded,
+      label: "AYARLAR",
+      index: 5,
+    ),
+    _DrawerMenuItem(
       icon: Icons.card_membership_rounded,
       label: "SERTİFİKALARIM",
       index: -1,
@@ -253,23 +264,6 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> wit
       label: "VERİ & YEDEKLEME",
       index: -1,
       routeKey: "backup",
-    ),
-    _DrawerMenuItem(
-      icon: Icons.palette_rounded,
-      label: "TEMA & GÖRÜNÜM",
-      index: -1,
-      routeKey: "theme",
-    ),
-    _DrawerMenuItem(
-      icon: Icons.auto_awesome_rounded,
-      label: "BIRAKMA BİLGİLERİM",
-      index: -1,
-      routeKey: "quit_details",
-    ),
-    _DrawerMenuItem(
-      icon: Icons.settings_rounded,
-      label: "AYARLAR",
-      index: 5,
     ),
   ];
 

@@ -68,7 +68,7 @@ class _GlassSphereSOSButtonState extends ConsumerState<GlassSphereSOSButton>
       child: AnimatedBuilder(
         animation: _pulseController,
         builder: (BuildContext context, Widget? child) {
-          final double currentScale = isPressed ? 0.92 : _pulseScale.value;
+          final double currentScale = (isPressed ? 0.92 : _pulseScale.value) * 0.95;
           final double glowOpacity = isPressed ? 0.70 : _pulseGlow.value;
 
           return Transform.scale(

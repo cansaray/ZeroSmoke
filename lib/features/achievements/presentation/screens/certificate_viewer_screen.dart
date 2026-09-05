@@ -89,16 +89,22 @@ class _CertificateViewerScreenState extends State<CertificateViewerScreen> {
               )
             : _pdfBytes == null
                 ? const Center(child: Text("Sertifika yüklenemedi.", style: TextStyle(color: Colors.white)))
-                : InteractiveViewer(
-                    maxScale: 4.0,
-                    child: Center(
-                      child: Padding(
-                        padding: const EdgeInsets.all(16.0),
-                        child: PdfPreview(
-                          build: (format) async => _pdfBytes!,
-                          useActions: false,
-                          canChangePageFormat: false,
-                          loadingWidget: const CircularProgressIndicator(color: Color(0xFFFFD700)),
+                : Center(
+                    child: InteractiveViewer(
+                      maxScale: 4.0,
+                      boundaryMargin: const EdgeInsets.all(20),
+                      child: Center(
+                        child: AspectRatio(
+                          aspectRatio: 297 / 210, // A4 Landscape Aspect Ratio
+                          child: Padding(
+                            padding: const EdgeInsets.all(16.0),
+                            child: PdfPreview(
+                              build: (format) async => _pdfBytes!,
+                              useActions: false,
+                              canChangePageFormat: false,
+                              loadingWidget: const CircularProgressIndicator(color: Color(0xFFFFD700)),
+                            ),
+                          ),
                         ),
                       ),
                     ),

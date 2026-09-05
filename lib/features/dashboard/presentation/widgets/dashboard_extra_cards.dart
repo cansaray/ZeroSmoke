@@ -196,123 +196,405 @@ class CigarettesNotSmokedCard extends ConsumerWidget {
   }
 }
 
-void _showMetricBreakdownModal(
-  BuildContext context, {
-  required String title,
-  required Color accentColor,
-  required IconData icon,
-  required double dailyValue,
-  required String unitSymbol,
-}) {
-  HapticFeedback.mediumImpact();
-  final double weeklyValue = dailyValue * 7;
-  final double monthlyValue = dailyValue * 30;
+enum CurrencyOption { tryLira, usd, eur, gbp }
 
-  showModalBottomSheet<void>(
-    context: context,
-    backgroundColor: Colors.transparent,
-    isScrollControlled: true,
-    builder: (BuildContext context) {
-      return ClipRRect(
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 16.0, sigmaY: 16.0),
-          child: Container(
-            padding: const EdgeInsets.all(24),
-            decoration: BoxDecoration(
-              color: const Color(0xFF0D0F12),
-              borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.12), width: 0.8),
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Center(
-                  child: Container(
-                    width: 36,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: Colors.white30,
-                      borderRadius: BorderRadius.circular(2),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 20),
-                Row(
-                  children: <Widget>[
-                    Container(
-                      padding: const EdgeInsets.all(10),
-                      decoration: BoxDecoration(
-                        color: accentColor.withValues(alpha: 0.15),
-                        shape: BoxShape.circle,
-                      ),
-                      child: Icon(icon, color: accentColor, size: 22),
-                    ),
-                    const SizedBox(width: 12),
-                    Text(
-                      title.toUpperCase(),
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w900,
-                        color: Colors.white,
-                        letterSpacing: 1.2,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 20),
+class MetricBreakdownSheet extends StatefulWidget {
+  final String title;
+  final Color accentColor;
+  final IconData icon;
+  final double dailyValue;
+  final String unitSymbol;
+  final double totalValue;
+  final int baselineDailyCigarettes;
 
-                _buildBreakdownRow("Günlük Ortalama", dailyValue, unitSymbol, accentColor),
-                const SizedBox(height: 10),
-                _buildBreakdownRow("Haftalık İlerleme (7 Gün)", weeklyValue, unitSymbol, accentColor),
-                const SizedBox(height: 10),
-                _buildBreakdownRow("Aylık Tahmin (30 Gün)", monthlyValue, unitSymbol, accentColor),
+  const MetricBreakdownSheet({
+    super.key,
+    required this.title,
+    required this.accentColor,
+    required this.icon,
+    required this.dailyValue,
+    required this.unitSymbol,
+    required this.totalValue,
+    this.baselineDailyCigarettes = 20,
+  });
 
-                const SizedBox(height: 20),
-              ],
-            ),
-          ),
-        ),
-      );
-    },
-  );
+  static void show(
+    BuildContext context, {
+    required String title,
+    required Color accentColor,
+    required IconData icon,
+    required double dailyValue,
+    required String unitSymbol,
+    required double totalValue,
+    int baselineDailyCigarettes = 20,
+  }) {
+    HapticFeedback.mediumImpact();
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: Colors.transparent,
+      isScrollControlled: true,
+      builder: (BuildContext context) => MetricBreakdownSheet(
+        title: title,
+        accentColor: accentColor,
+        icon: icon,
+        dailyValue: dailyValue,
+        unitSymbol: unitSymbol,
+        totalValue: totalValue,
+        baselineDailyCigarettes: baselineDailyCigarettes,
+      ),
+    );
+  }
+
+  @override
+  State<MetricBreakdownSheet> createState() => _MetricBreakdownSheetState();
 }
 
-Widget _buildBreakdownRow(String label, double value, String unit, Color accent) {
-  final String formatted = unit == "₺"
-      ? formatTurkishCurrency(value)
-      : "${formatTurkishNumber(value.round())} $unit";
+class _MetricBreakdownSheetState extends State<MetricBreakdownSheet> {
+  CurrencyOption _selectedCurrency = CurrencyOption.tryLira;
 
-  return Container(
-    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-    decoration: BoxDecoration(
-      color: Colors.white.withValues(alpha: 0.05),
-      borderRadius: BorderRadius.circular(16),
-      border: Border.all(color: Colors.white.withValues(alpha: 0.08), width: 0.8),
-    ),
-    child: Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: <Widget>[
-        Text(
-          label,
-          style: GoogleFonts.plusJakartaSans(
-            fontSize: 12,
-            fontWeight: FontWeight.w600,
-            color: Colors.white70,
+  static const Map<CurrencyOption, double> _rates = <CurrencyOption, double>{
+    CurrencyOption.tryLira: 1.0,
+    CurrencyOption.usd: 0.029, // 1 TRY ~ $0.029
+    CurrencyOption.eur: 0.027, // 1 TRY ~ €0.027
+    CurrencyOption.gbp: 0.023, // 1 TRY ~ £0.023
+  };
+
+  static const Map<CurrencyOption, String> _symbols = <CurrencyOption, String>{
+    CurrencyOption.tryLira: '₺',
+    CurrencyOption.usd: '\$',
+    CurrencyOption.eur: '€',
+    CurrencyOption.gbp: '£',
+  };
+
+  static const Map<CurrencyOption, String> _currencyNames = <CurrencyOption, String>{
+    CurrencyOption.tryLira: 'TRY ₺',
+    CurrencyOption.usd: 'USD \$',
+    CurrencyOption.eur: 'EUR €',
+    CurrencyOption.gbp: 'GBP £',
+  };
+
+  String _formatValue(double value) {
+    if (widget.unitSymbol == '₺') {
+      final double rate = _rates[_selectedCurrency] ?? 1.0;
+      final String symbol = _symbols[_selectedCurrency] ?? '₺';
+      final double converted = value * rate;
+
+      if (_selectedCurrency == CurrencyOption.tryLira) {
+        return formatTurkishCurrency(converted);
+      } else {
+        return "${converted.toStringAsFixed(2)} $symbol";
+      }
+    } else {
+      return "${formatTurkishNumber(value.round())} ${widget.unitSymbol}";
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final bool isFinancial = widget.unitSymbol == '₺';
+    final double weeklyVal = widget.dailyValue * 7;
+    final double monthlyVal = widget.dailyValue * 30;
+
+    // Pack calculation for cigarettes (1 Pack = 20 Cigarettes)
+    final double totalPacks = widget.totalValue / 20.0;
+
+    return ClipRRect(
+      borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 16.0, sigmaY: 16.0),
+        child: Container(
+          padding: const EdgeInsets.all(24),
+          decoration: BoxDecoration(
+            color: const Color(0xFF0D0F12),
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.12), width: 0.8),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Center(
+                child: Container(
+                  width: 36,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: Colors.white30,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 20),
+              Row(
+                children: <Widget>[
+                  Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: widget.accentColor.withValues(alpha: 0.15),
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(widget.icon, color: widget.accentColor, size: 22),
+                  ),
+                  const SizedBox(width: 12),
+                  Text(
+                    widget.title.toUpperCase(),
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w900,
+                      color: Colors.white,
+                      letterSpacing: 1.2,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
+
+              // Multi-Currency Converter Selector Chips (for Savings)
+              if (isFinancial) ...<Widget>[
+                Text(
+                  "DÖVİZ DÖNÜŞTÜRÜCÜ",
+                  style: GoogleFonts.plusJakartaSans(
+                    fontSize: 10,
+                    fontWeight: FontWeight.w800,
+                    color: widget.accentColor,
+                    letterSpacing: 1.0,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  children: CurrencyOption.values.map((CurrencyOption option) {
+                    final bool isSelected = _selectedCurrency == option;
+                    return Padding(
+                      padding: const EdgeInsets.only(right: 8),
+                      child: ChoiceChip(
+                        label: Text(
+                          _currencyNames[option]!,
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w800,
+                            color: isSelected ? Colors.black : Colors.white70,
+                          ),
+                        ),
+                        selected: isSelected,
+                        selectedColor: widget.accentColor,
+                        backgroundColor: Colors.white.withValues(alpha: 0.06),
+                        side: BorderSide(
+                          color: isSelected ? widget.accentColor : Colors.white12,
+                          width: 0.8,
+                        ),
+                        onSelected: (bool selected) {
+                          if (selected) {
+                            HapticFeedback.selectionClick();
+                            setState(() => _selectedCurrency = option);
+                          }
+                        },
+                      ),
+                    );
+                  }).toList(),
+                ),
+                const SizedBox(height: 16),
+              ],
+
+              // Breakdown rows
+              _buildRow("Toplam Birikim", _formatValue(widget.totalValue), widget.accentColor),
+              const SizedBox(height: 8),
+              _buildRow("Günlük Ortalama", _formatValue(widget.dailyValue), widget.accentColor),
+              const SizedBox(height: 8),
+              _buildRow("Haftalık (7 Gün)", _formatValue(weeklyVal), widget.accentColor),
+              const SizedBox(height: 8),
+              _buildRow("Aylık (30 Gün)", _formatValue(monthlyVal), widget.accentColor),
+
+              // Pack Conversion & Baseline Deviation (for Cigarettes)
+              if (!isFinancial) ...<Widget>[
+                const SizedBox(height: 12),
+                Container(
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    color: widget.accentColor.withValues(alpha: 0.08),
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(
+                      color: widget.accentColor.withValues(alpha: 0.25),
+                      width: 0.8,
+                    ),
+                  ),
+                  child: Column(
+                    children: <Widget>[
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: <Widget>[
+                          Text(
+                            "Paket Karşılığı (1 Paket = 20 Adet)",
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w700,
+                              color: Colors.white70,
+                            ),
+                          ),
+                          Text(
+                            "${totalPacks.toStringAsFixed(1)} Paket",
+                            style: GoogleFonts.jetBrainsMono(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w900,
+                              color: widget.accentColor,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 6),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: <Widget>[
+                          Text(
+                            "Günlük Başlangıç Başı Tüketim",
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w700,
+                              color: Colors.white60,
+                            ),
+                          ),
+                          Text(
+                            "Günde ${widget.baselineDailyCigarettes} Adet (${(widget.baselineDailyCigarettes / 20).toStringAsFixed(1)} Pkt)",
+                            style: GoogleFonts.jetBrainsMono(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w700,
+                              color: Colors.white70,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+
+              const SizedBox(height: 18),
+            ],
           ),
         ),
-        Text(
-          formatted,
-          style: GoogleFonts.jetBrainsMono(
-            fontSize: 14,
-            fontWeight: FontWeight.w900,
-            color: accent,
+      ),
+    );
+  }
+
+  Widget _buildRow(String label, String valueStr, Color accent) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.05),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.08), width: 0.8),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: <Widget>[
+          Text(
+            label,
+            style: GoogleFonts.plusJakartaSans(
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+              color: Colors.white70,
+            ),
           ),
-        ),
-      ],
-    ),
-  );
+          Text(
+            valueStr,
+            style: GoogleFonts.jetBrainsMono(
+              fontSize: 14,
+              fontWeight: FontWeight.w900,
+              color: accent,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _PulsingCurrencySymbol extends StatefulWidget {
+  final String symbol;
+  final Color glowColor;
+  final double value;
+
+  const _PulsingCurrencySymbol({
+    required this.symbol,
+    required this.glowColor,
+    required this.value,
+  });
+
+  @override
+  State<_PulsingCurrencySymbol> createState() => _PulsingCurrencySymbolState();
+}
+
+class _PulsingCurrencySymbolState extends State<_PulsingCurrencySymbol>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _pulseController;
+  late final Animation<double> _scaleAnimation;
+  late final Animation<double> _glowAnimation;
+
+  @override
+  void initState() {
+    super.initState();
+    _pulseController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 180),
+    );
+
+    _scaleAnimation = Tween<double>(begin: 1.0, end: 1.2).animate(
+      CurvedAnimation(parent: _pulseController, curve: Curves.easeOutQuad),
+    );
+
+    _glowAnimation = Tween<double>(begin: 0.0, end: 0.20).animate(
+      CurvedAnimation(parent: _pulseController, curve: Curves.easeOutQuad),
+    );
+
+    _pulseController.addStatusListener((AnimationStatus status) {
+      if (status == AnimationStatus.completed) {
+        _pulseController.reverse();
+      }
+    });
+  }
+
+  @override
+  void didUpdateWidget(_PulsingCurrencySymbol oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.value != widget.value) {
+      _pulseController.forward(from: 0.0);
+    }
+  }
+
+  @override
+  void dispose() {
+    _pulseController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return RepaintBoundary(
+      child: AnimatedBuilder(
+        animation: _pulseController,
+        builder: (BuildContext context, Widget? child) {
+          final double scale = _scaleAnimation.value;
+          final double glowOpacity = _glowAnimation.value;
+
+          return Transform.scale(
+            scale: scale,
+            child: Text(
+              widget.symbol,
+              style: GoogleFonts.jetBrainsMono(
+                color: Colors.white,
+                fontSize: 14,
+                fontWeight: FontWeight.w900,
+                shadows: <Shadow>[
+                  Shadow(
+                    color: widget.glowColor.withValues(alpha: glowOpacity),
+                    blurRadius: 10,
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
 }
 
 class _AnimatedGlowValue extends StatefulWidget {
@@ -431,16 +713,17 @@ class PremierMetricsRow extends ConsumerWidget {
               child: IntrinsicHeight(
                 child: Row(
                   children: <Widget>[
-                    // 1. Kazanılan Tasarruf (Fast Tap Metric Breakdown)
+                    // 1. Kazanılan Tasarruf (Fast Tap Metric Breakdown with Multi-Currency Converter)
                     Expanded(
                       child: InkWell(
-                        onTap: () => _showMetricBreakdownModal(
+                        onTap: () => MetricBreakdownSheet.show(
                           context,
                           title: "Tasarruf Detayı",
                           accentColor: profitColor,
                           icon: Icons.account_balance_wallet_rounded,
                           dailyValue: dailyMoney,
                           unitSymbol: "₺",
+                          totalValue: moneySaved,
                         ),
                         borderRadius: BorderRadius.circular(14),
                         child: Padding(
@@ -500,16 +783,17 @@ class PremierMetricsRow extends ConsumerWidget {
                       thickness: 0.8,
                     ),
 
-                    // 2. İçilmeyen Sigara (Fast Tap Metric Breakdown)
+                    // 2. İçilmeyen Sigara (Fast Tap Metric Breakdown with Pack Conversion)
                     Expanded(
                       child: InkWell(
-                        onTap: () => _showMetricBreakdownModal(
+                        onTap: () => MetricBreakdownSheet.show(
                           context,
                           title: "Sigara Detayı",
                           accentColor: cyanColor,
                           icon: Icons.smoke_free_rounded,
                           dailyValue: dailyCigarettes,
                           unitSymbol: "Adet",
+                          totalValue: cigarettesNotSmoked.toDouble(),
                         ),
                         borderRadius: BorderRadius.circular(14),
                         child: Padding(

@@ -1,6 +1,7 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:google_fonts/google_fonts.dart';
 import '../../models/health_milestone.dart';
 import 'particle_painter.dart';
 import '../screens/health_gains_screen.dart';
@@ -446,20 +447,64 @@ class _HealthMilestoneCardState extends ConsumerState<HealthMilestoneCard> with 
     );
   }
 
+  Widget _buildCircularProgressMiniTracker(double progress, bool isAchieved) {
+    final int percentInt = (progress * 100).toInt();
+    final Color ringColor = isAchieved
+        ? const Color(0xFF69F0AE)
+        : Color.lerp(Colors.white38, const Color(0xFF69F0AE), progress)!;
+
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        SizedBox(
+          width: 18,
+          height: 18,
+          child: CircularProgressIndicator(
+            value: progress,
+            strokeWidth: 2.2,
+            backgroundColor: Colors.white10,
+            valueColor: AlwaysStoppedAnimation<Color>(ringColor),
+          ),
+        ),
+        const SizedBox(width: 5),
+        Text(
+          "%$percentInt",
+          style: GoogleFonts.jetBrainsMono(
+            fontSize: 10,
+            fontWeight: FontWeight.w900,
+            color: ringColor,
+          ),
+        ),
+      ],
+    );
+  }
+
   Widget _buildHeaderContent(ThemeData theme, ColorScheme colorScheme, bool isAchieved, Color statusColor) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          widget.milestone.title,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: theme.textTheme.titleMedium?.copyWith(
-            fontWeight: FontWeight.bold,
-            fontSize: 13,
-            letterSpacing: 0.2,
-            color: isAchieved ? Colors.white : Colors.white.withOpacity(0.7),
-          ),
+      children: <Widget>[
+        Row(
+          children: <Widget>[
+            Expanded(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  widget.milestone.title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 13,
+                    letterSpacing: 0.2,
+                    color: isAchieved ? Colors.white : Colors.white.withOpacity(0.7),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+            _buildCircularProgressMiniTracker(widget.progress, isAchieved),
+          ],
         ),
         const SizedBox(height: 4),
         Text(

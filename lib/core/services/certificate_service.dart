@@ -351,35 +351,86 @@ class CertificateService {
   }
 
   static pw.Widget _buildGoldLeafSeal(PdfColor primary, PdfColor bright, int days) {
-    return pw.Container(
-      width: 60,
-      height: 60,
-      decoration: pw.BoxDecoration(
-        shape: pw.BoxShape.circle,
-        color: primary,
-        border: pw.Border.all(color: bright, width: 2),
-      ),
-      child: pw.Center(
-        child: pw.Column(
-          mainAxisAlignment: pw.MainAxisAlignment.center,
-          children: <pw.Widget>[
-            pw.Text(
-              '$days GÜN',
-              style: const pw.TextStyle(
-                fontSize: 10,
-                color: PdfColors.white,
+    final crimsonDark = PdfColor.fromHex('#8B0000');
+    final crimsonLight = PdfColor.fromHex('#B22222');
+
+    return pw.Stack(
+      children: <pw.Widget>[
+        // Ceremonial Silk Ribbon Tails behind emblem
+        pw.Container(
+          width: 70,
+          height: 75,
+          child: pw.Stack(
+            children: <pw.Widget>[
+              // Left Ribbon Tail with V-Notch (Angled Outward ~15 deg)
+              pw.Positioned(
+                top: 22,
+                left: 10,
+                child: pw.Polygon(
+                  points: <PdfPoint>[
+                    const PdfPoint(0, 32),
+                    const PdfPoint(18, 32),
+                    const PdfPoint(22, 0),
+                    const PdfPoint(9, 8), // V-notch cut
+                    const PdfPoint(0, 0),
+                  ],
+                  fillColor: crimsonDark,
+                ),
               ),
-            ),
-            pw.Text(
-              'ÖZGÜR',
-              style: pw.TextStyle(
-                fontSize: 8,
-                color: bright,
+
+              // Right Ribbon Tail with V-Notch (Angled Outward ~15 deg)
+              pw.Positioned(
+                top: 22,
+                right: 10,
+                child: pw.Polygon(
+                  points: <PdfPoint>[
+                    const PdfPoint(4, 32),
+                    const PdfPoint(22, 32),
+                    const PdfPoint(22, 0),
+                    const PdfPoint(13, 8), // V-notch cut
+                    const PdfPoint(0, 0),
+                  ],
+                  fillColor: crimsonLight,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
-      ),
+
+        // Circular 3D Gold Emblem Stamp
+        pw.Container(
+          width: 60,
+          height: 60,
+          decoration: pw.BoxDecoration(
+            shape: pw.BoxShape.circle,
+            color: primary,
+            border: pw.Border.all(color: bright, width: 2),
+            boxShadow: const <pw.BoxShadow>[
+              pw.BoxShadow(
+                blurRadius: 4,
+              ),
+            ],
+          ),
+          child: pw.Column(
+            children: <pw.Widget>[
+              pw.Text(
+                '$days GÜN',
+                style: const pw.TextStyle(
+                  fontSize: 10,
+                  color: PdfColors.white,
+                ),
+              ),
+              pw.Text(
+                'ÖZGÜR',
+                style: pw.TextStyle(
+                  fontSize: 8,
+                  color: bright,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }
