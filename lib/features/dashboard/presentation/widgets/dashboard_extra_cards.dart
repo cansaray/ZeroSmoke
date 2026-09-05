@@ -6,8 +6,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:confetti/confetti.dart';
-import 'package:sensors_plus/sensors_plus.dart';
 import '../../../../core/widgets/dynamic_background_wrapper.dart';
+import '../../../../core/services/notification_service.dart';
 import '../providers/breathing_provider.dart';
 import '../providers/stats_provider.dart';
 import '../providers/willpower_streak_provider.dart';
@@ -474,7 +474,7 @@ class QuickReliefCard extends ConsumerWidget {
   }
 }
 
-/// Tactile 3D Mood Selector Button (Spring Physics, Gyroscope Parallax Shadow Drift & Dynamic Radial Glow Ring)
+/// Frameless Tactile Mood Button (Embedded in Wallpaper with Dynamic Radial Aura & Haptic Feedback)
 class Tactile3DMoodButton extends StatefulWidget {
   final String emoji;
   final Color accentColor;
@@ -496,11 +496,6 @@ class Tactile3DMoodButton extends StatefulWidget {
 class _Tactile3DMoodButtonState extends State<Tactile3DMoodButton>
     with SingleTickerProviderStateMixin {
   late final AnimationController _springController;
-  StreamSubscription<GyroscopeEvent>? _gyroSubscription;
-
-  double _shadowDx = 0.0;
-  double _shadowDy = 0.0;
-  DateTime _lastGyroUpdate = DateTime.fromMillisecondsSinceEpoch(0);
 
   static const SpringDescription _springDescription = SpringDescription(
     mass: 1.0,
@@ -512,41 +507,16 @@ class _Tactile3DMoodButtonState extends State<Tactile3DMoodButton>
   void initState() {
     super.initState();
     _springController = AnimationController.unbounded(vsync: this);
-    _initGyroscopeParallax();
-  }
-
-  void _initGyroscopeParallax() {
-    _gyroSubscription = gyroscopeEventStream().listen((GyroscopeEvent event) {
-      final DateTime now = DateTime.now();
-      // Throttle updates to ~30ms to avoid CPU spikes and frame jank
-      if (now.difference(_lastGyroUpdate).inMilliseconds < 30) return;
-      _lastGyroUpdate = now;
-
-      if (!mounted) return;
-
-      // Map tilt angles to clamped shadow drift offset [-6.0, +6.0]
-      final double newDx = (_shadowDx + event.y * 1.5).clamp(-6.0, 6.0);
-      final double newDy = (_shadowDy + event.x * 1.5).clamp(-6.0, 6.0);
-
-      if ((newDx - _shadowDx).abs() > 0.2 || (newDy - _shadowDy).abs() > 0.2) {
-        setState(() {
-          _shadowDx = newDx;
-          _shadowDy = newDy;
-        });
-      }
-    });
   }
 
   @override
   void dispose() {
-    _gyroSubscription?.cancel();
     _springController.dispose();
     super.dispose();
   }
 
   void _handleTapDown(TapDownDetails details) {
     HapticFeedback.heavyImpact();
-    // Compress button downward with physics simulation
     final simulation = SpringSimulation(_springDescription, _springController.value, 1.0, 0.0);
     _springController.animateWith(simulation);
   }
@@ -561,7 +531,6 @@ class _Tactile3DMoodButtonState extends State<Tactile3DMoodButton>
   }
 
   void _releaseSpring() {
-    // Secondary micro-haptic tick on recoil
     HapticFeedback.selectionClick();
     final simulation = SpringSimulation(_springDescription, _springController.value, 0.0, -12.0);
     _springController.animateWith(simulation);
@@ -574,98 +543,114 @@ class _Tactile3DMoodButtonState extends State<Tactile3DMoodButton>
         animation: _springController,
         builder: (BuildContext context, Widget? child) {
           final double pressValue = _springController.value.clamp(0.0, 1.0);
-          final double translateY = pressValue * 3.5;
-          final double bottomBorderWidth = (1.0 - pressValue) * 3.0 + 1.0;
-
-          final Offset shadowOffset = Offset(_shadowDx, 4.0 + _shadowDy);
-
-          final List<BoxShadow> boxShadows = <BoxShadow>[];
-
-          if (widget.isSelected) {
-            // Dynamic 3D Neumorphic Radial Neon Glow Ring
-            boxShadows.add(
-              BoxShadow(
-                color: widget.accentColor.withValues(alpha: 0.60),
-                blurRadius: 18,
-                spreadRadius: 2,
-              ),
-            );
-            boxShadows.add(
-              BoxShadow(
-                color: widget.accentColor.withValues(alpha: 0.35),
-                blurRadius: 28,
-                spreadRadius: 4,
-              ),
-            );
-          }
-
-          if (pressValue < 0.8) {
-            // Gyroscope Parallax Shadow Drift
-            boxShadows.add(
-              BoxShadow(
-                color: widget.isSelected
-                    ? widget.accentColor.withValues(alpha: 0.35)
-                    : Colors.black.withValues(alpha: 0.35),
-                blurRadius: 10,
-                offset: shadowOffset,
-              ),
-            );
-          }
+          final double scale = (widget.isSelected ? 1.25 : 1.0) - (pressValue * 0.12);
 
           return GestureDetector(
+            behavior: HitTestBehavior.opaque,
             onTapDown: _handleTapDown,
             onTapUp: _handleTapUp,
             onTapCancel: _handleTapCancel,
-            child: Transform.translate(
-              offset: Offset(0, translateY),
-              child: Container(
-                padding: const EdgeInsets.symmetric(vertical: 10),
-                decoration: BoxDecoration(
-                  color: widget.isSelected
-                      ? widget.accentColor.withValues(alpha: 0.22)
-                      : Colors.white.withValues(alpha: 0.06),
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border(
-                    top: BorderSide(
-                      color: widget.isSelected
-                          ? widget.accentColor.withValues(alpha: 0.85)
-                          : Colors.white.withValues(alpha: 0.15),
-                    ),
-                    left: BorderSide(
-                      color: widget.isSelected
-                          ? widget.accentColor.withValues(alpha: 0.85)
-                          : Colors.white.withValues(alpha: 0.15),
-                    ),
-                    right: BorderSide(
-                      color: widget.isSelected
-                          ? widget.accentColor.withValues(alpha: 0.85)
-                          : Colors.white.withValues(alpha: 0.15),
-                    ),
-                    bottom: BorderSide(
-                      color: widget.isSelected
-                          ? widget.accentColor
-                          : Colors.white.withValues(alpha: 0.35),
-                      width: bottomBorderWidth,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 6.0),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  Transform.scale(
+                    scale: scale,
+                    child: Stack(
+                      alignment: Alignment.center,
+                      children: <Widget>[
+                        // Frameless Radial Glow Aura behind active Emoji
+                        if (widget.isSelected)
+                          AnimatedContainer(
+                            duration: const Duration(milliseconds: 300),
+                            width: 44,
+                            height: 44,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              boxShadow: <BoxShadow>[
+                                BoxShadow(
+                                  color: widget.accentColor.withValues(alpha: 0.60),
+                                  blurRadius: 22,
+                                  spreadRadius: 6,
+                                ),
+                                BoxShadow(
+                                  color: widget.accentColor.withValues(alpha: 0.30),
+                                  blurRadius: 36,
+                                  spreadRadius: 10,
+                                ),
+                              ],
+                            ),
+                          ),
+
+                        // Emoji Text embedded directly into the Wallpaper (No Frame/Container Box)
+                        AnimatedOpacity(
+                          duration: const Duration(milliseconds: 250),
+                          opacity: widget.isSelected ? 1.0 : 0.65,
+                          child: Text(
+                            widget.emoji,
+                            style: TextStyle(
+                              fontSize: 32,
+                              fontFamilyFallback: const <String>[
+                                'Noto Color Emoji',
+                                'Apple Color Emoji',
+                                'Segoe UI Emoji',
+                                'NotoColorEmoji',
+                                'sans-serif',
+                              ],
+                              shadows: widget.isSelected
+                                  ? <Shadow>[
+                                      Shadow(
+                                        color: widget.accentColor,
+                                        blurRadius: 16,
+                                      ),
+                                      Shadow(
+                                        color: widget.accentColor.withValues(alpha: 0.80),
+                                        blurRadius: 28,
+                                      ),
+                                      const Shadow(
+                                        color: Colors.black87,
+                                        blurRadius: 8,
+                                        offset: Offset(0, 2),
+                                      ),
+                                    ]
+                                  : const <Shadow>[
+                                      Shadow(
+                                        color: Colors.black87,
+                                        blurRadius: 10,
+                                        offset: Offset(0, 2),
+                                      ),
+                                    ],
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                  boxShadow: boxShadows,
-                ),
-                child: Center(
-                  child: Text(
-                    widget.emoji,
-                    style: TextStyle(
-                      fontSize: widget.isSelected ? 26 : 22,
-                      shadows: widget.isSelected
-                          ? <Shadow>[
-                              Shadow(
-                                color: widget.accentColor,
-                                blurRadius: 12,
+
+                  const SizedBox(height: 6),
+
+                  // Sleek Active Dot Indicator (Frameless & Floating)
+                  AnimatedContainer(
+                    duration: const Duration(milliseconds: 300),
+                    curve: Curves.easeOutCubic,
+                    width: widget.isSelected ? 16 : 0,
+                    height: widget.isSelected ? 3 : 0,
+                    decoration: BoxDecoration(
+                      color: widget.accentColor,
+                      borderRadius: BorderRadius.circular(2),
+                      boxShadow: widget.isSelected
+                          ? <BoxShadow>[
+                              BoxShadow(
+                                color: widget.accentColor.withValues(alpha: 0.8),
+                                blurRadius: 6,
+                                spreadRadius: 1,
                               ),
                             ]
                           : null,
                     ),
                   ),
-                ),
+                ],
               ),
             ),
           );
@@ -747,6 +732,9 @@ class _WillpowerTrackerCardState extends ConsumerState<WillpowerTrackerCard>
 
     // Record mood in Willpower Streak Engine
     ref.read(willpowerStreakProvider.notifier).recordMood(label, emoji, level);
+
+    // Adaptive Quiet Hours Engine: Suppress upcoming reminder for active slot
+    NotificationService.suppressUpcomingMoodReminderForSlot(now);
 
     if (label == "Güçlü" || label == "Kararlı") {
       _confettiController.stop();

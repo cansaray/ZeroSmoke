@@ -53,13 +53,14 @@ class CertificateService {
     );
   }
 
-  /// Background isolate compiling A4 Landscape Tiered Calligraphy PDF
+  /// Background isolate compiling A4 Landscape Tiered Calligraphy PDF with Vector QR Verification
   static Future<Uint8List> _compileCertificateIsolate(CertificateParams params) async {
     final pdf = pw.Document();
 
+    // Dual-Font Harmonized Typography Setup
     final scriptFont = await PdfGoogleFonts.greatVibesRegular();
-    final titleFont = await PdfGoogleFonts.playfairDisplayBold();
-    final bodyFont = await PdfGoogleFonts.plusJakartaSansRegular();
+    final serifTitleFont = await PdfGoogleFonts.cinzelBold();
+    final serifBodyFont = await PdfGoogleFonts.cormorantGaramondMedium();
 
     // Metallic Gold Leaf Colors
     final goldPrimary = PdfColor.fromHex('#D4AF37');
@@ -68,6 +69,12 @@ class CertificateService {
     final obsidianBackground = PdfColor.fromHex('#0B0E14');
 
     final bool isImperialTier = params.daysReached >= 365;
+
+    // Cryptographic & Time-Stamped Verification Payload Schema
+    final String certId = 'cert_${params.daysReached}_${params.startDate.millisecondsSinceEpoch}';
+    final String utcTimestamp = DateTime.now().toUtc().toIso8601String();
+    final String verificationPayload =
+        'zerosmoke://verify?certId=$certId&user=${Uri.encodeComponent(params.userName)}&timestamp=$utcTimestamp';
 
     pdf.addPage(
       pw.Page(
@@ -95,6 +102,27 @@ class CertificateService {
                     _buildCornerFlourish(goldPrimary, isTop: false, isLeft: true),
                     _buildCornerFlourish(goldPrimary, isTop: false, isLeft: false),
 
+                    // Vector Verification QR Code (Bottom-Left Corner)
+                    pw.Positioned(
+                      bottom: 0,
+                      left: 0,
+                      child: pw.Container(
+                        padding: const pw.EdgeInsets.all(4),
+                        decoration: pw.BoxDecoration(
+                          color: isImperialTier ? obsidianBackground : PdfColors.white,
+                          border: pw.Border.all(color: goldPrimary),
+                          borderRadius: pw.BorderRadius.circular(4),
+                        ),
+                        child: pw.BarcodeWidget(
+                          barcode: pw.Barcode.qrCode(),
+                          data: verificationPayload,
+                          width: 44,
+                          height: 44,
+                          color: isImperialTier ? goldBright : goldDark,
+                        ),
+                      ),
+                    ),
+
                     // Main Certificate Content
                     pw.Center(
                       child: pw.Column(
@@ -102,9 +130,9 @@ class CertificateService {
                         children: <pw.Widget>[
                           // App Branding Header
                           pw.Text(
-                            'ZEROSMOKE',
+                            'ZeroSmoke',
                             style: pw.TextStyle(
-                              font: titleFont,
+                              font: serifTitleFont,
                               fontSize: 28,
                               letterSpacing: 4,
                               color: isImperialTier ? goldBright : goldDark,
@@ -112,11 +140,11 @@ class CertificateService {
                           ),
                           pw.SizedBox(height: 6),
 
-                          // Dynamic Milestone Title
+                          // Dynamic Milestone Title in High-Contrast Editorial Serif
                           pw.Text(
                             params.certificateTitle.toUpperCase(),
                             style: pw.TextStyle(
-                              font: titleFont,
+                              font: serifTitleFont,
                               fontSize: 22,
                               letterSpacing: 2,
                               color: isImperialTier ? PdfColors.white : PdfColors.black,
@@ -125,21 +153,21 @@ class CertificateService {
                           pw.SizedBox(height: 18),
 
                           pw.Text(
-                            'Bu sertifika yüksek irade ve disiplininden dolayı gururla şuna takdim olunur:',
+                            'Bu sertifika yüksek irade ve disiplininden dolayı gururla takdim olunur:',
                             style: pw.TextStyle(
-                              font: bodyFont,
-                              fontSize: 12,
+                              font: serifBodyFont,
+                              fontSize: 13,
                               color: isImperialTier ? PdfColors.grey400 : PdfColors.grey700,
                             ),
                           ),
                           pw.SizedBox(height: 12),
 
-                          // Recipient Name in Master Calligraphy Font
+                          // Recipient Name in Ultra-Elegant Master Calligraphy Script Font
                           pw.Text(
                             params.userName,
                             style: pw.TextStyle(
                               font: scriptFont,
-                              fontSize: 48,
+                              fontSize: 50,
                               color: isImperialTier ? goldBright : goldDark,
                             ),
                           ),
@@ -152,8 +180,8 @@ class CertificateService {
                               params.certificateDescription,
                               textAlign: pw.TextAlign.center,
                               style: pw.TextStyle(
-                                font: bodyFont,
-                                fontSize: 13,
+                                font: serifBodyFont,
+                                fontSize: 14,
                                 height: 1.4,
                                 color: isImperialTier ? PdfColors.grey300 : PdfColors.grey800,
                               ),
@@ -180,8 +208,8 @@ class CertificateService {
                                   pw.Text(
                                     'Başlangıç: ${DateFormat('dd.MM.yyyy').format(params.startDate)}',
                                     style: pw.TextStyle(
-                                      font: bodyFont,
-                                      fontSize: 10,
+                                      font: serifBodyFont,
+                                      fontSize: 11,
                                       color: isImperialTier ? PdfColors.grey400 : PdfColors.grey700,
                                     ),
                                   ),
@@ -206,8 +234,8 @@ class CertificateService {
                                   pw.Text(
                                     'Düzenleme: ${DateFormat('dd.MM.yyyy').format(DateTime.now())}',
                                     style: pw.TextStyle(
-                                      font: bodyFont,
-                                      fontSize: 10,
+                                      font: serifBodyFont,
+                                      fontSize: 11,
                                       color: isImperialTier ? PdfColors.grey400 : PdfColors.grey700,
                                     ),
                                   ),

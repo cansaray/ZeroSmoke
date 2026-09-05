@@ -14,6 +14,7 @@ import '../../../dashboard/presentation/providers/theme_provider.dart';
 import '../../domain/models/settings_search_item.dart';
 import '../providers/notification_provider.dart';
 import '../providers/watermark_settings_provider.dart';
+import '../widgets/custom_notification_schedule_sheet.dart';
 import '../../../../core/providers/wallpaper_blend_provider.dart';
 import '../../../../core/widgets/animated_chevron_glow_indicator.dart';
 
@@ -334,6 +335,20 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           ref.read(notificationProvider.notifier).toggleDailyMood(value);
                         },
                       ),
+                      if (notificationSettings.dailyMoodEnabled) ...<Widget>[
+                        const SizedBox(height: 10),
+                        _buildGlassActionCard(
+                          title: "Bildirim Saatlerini Özelleştir",
+                          subtitle: "Sabah, öğle, akşam ve gece bildirim zamanlarını ayarla",
+                          icon: Icons.access_time_rounded,
+                          activeColor: activeColor,
+                          glassFill: glassFill,
+                          glassBorderColor: glassBorderColor,
+                          onTap: () {
+                            CustomNotificationScheduleSheet.show(context);
+                          },
+                        ),
+                      ],
                       const SizedBox(height: 10),
                       _buildGlassExpansionCard(
                         icon: Icons.layers_outlined,
@@ -680,6 +695,76 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 ),
               ),
             ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildGlassActionCard({
+    required String title,
+    required String subtitle,
+    required IconData icon,
+    required Color activeColor,
+    required Color glassFill,
+    required Color glassBorderColor,
+    required VoidCallback onTap,
+  }) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(24),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 12.0, sigmaY: 12.0),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(24),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            decoration: BoxDecoration(
+              color: glassFill,
+              borderRadius: BorderRadius.circular(24),
+              border: Border.all(color: glassBorderColor, width: 0.8),
+            ),
+            child: Row(
+              children: <Widget>[
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: activeColor.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: Icon(icon, color: activeColor, size: 22),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Text(
+                        title,
+                        style: GoogleFonts.plusJakartaSans(
+                          fontWeight: FontWeight.w800,
+                          fontSize: 14,
+                          color: Colors.white,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        subtitle,
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 11,
+                          color: Colors.white.withValues(alpha: 0.70),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Icon(
+                  Icons.arrow_forward_ios_rounded,
+                  size: 14,
+                  color: Colors.white.withValues(alpha: 0.60),
+                ),
+              ],
+            ),
           ),
         ),
       ),

@@ -41,7 +41,16 @@ class AppTheme {
       surfaceContainerHighest: model.isDark ? Colors.white.withValues(alpha: 0.05) : Colors.black.withValues(alpha: 0.05),
     );
 
-    const List<String> systemFontFallbacks = <String>['PlusJakartaSans', 'sans-serif', 'Roboto', 'Arial'];
+    const List<String> systemFontFallbacks = <String>[
+      'PlusJakartaSans',
+      'Noto Color Emoji',
+      'Apple Color Emoji',
+      'Segoe UI Emoji',
+      'NotoColorEmoji',
+      'sans-serif',
+      'Roboto',
+      'Arial',
+    ];
 
     final TextTheme baseTextTheme = GoogleFonts.plusJakartaSansTextTheme();
     final TextTheme monospaceTheme = GoogleFonts.jetBrainsMonoTextTheme();
