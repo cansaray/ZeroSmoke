@@ -7,6 +7,8 @@ import 'package:confetti/confetti.dart';
 import '../../../../core/widgets/dynamic_background_wrapper.dart';
 import '../providers/breathing_provider.dart';
 import '../providers/stats_provider.dart';
+import '../providers/willpower_streak_provider.dart';
+import 'pulsing_flame_streak_chip.dart';
 import '../../models/health_milestone.dart';
 
 String formatTurkishCurrency(double amount) {
@@ -479,16 +481,18 @@ class WillpowerTrackerCard extends ConsumerStatefulWidget {
 
 class _WillpowerTrackerCardState extends ConsumerState<WillpowerTrackerCard>
     with SingleTickerProviderStateMixin {
-  int _selectedMood = 1;
+  int _selectedMood = 0;
   int? _animatingIndex;
   late final ConfettiController _confettiController;
   DateTime _lastTapTime = DateTime.fromMillisecondsSinceEpoch(0);
+  List<Color> _particleColors = const <Color>[Color(0xFF69F0AE)];
+  Alignment _confettiAlignment = const Alignment(-0.75, -0.2);
 
   static const List<Map<String, dynamic>> _moods = <Map<String, dynamic>>[
-    {"label": "Güçlü", "emoji": "😎", "color": Color(0xFF69F0AE)},
-    {"label": "Kararlı", "emoji": "😤", "color": Color(0xFF00E5FF)},
-    {"label": "Zor", "emoji": "😓", "color": Colors.orangeAccent},
-    {"label": "Zayıf", "emoji": "🥺", "color": Color(0xFFFF5252)},
+    {"label": "Güçlü", "emoji": "😎", "color": Color(0xFF69F0AE), "level": 4},
+    {"label": "Kararlı", "emoji": "😤", "color": Color(0xFF00E5FF), "level": 3},
+    {"label": "Zor", "emoji": "😓", "color": Colors.orangeAccent, "level": 2},
+    {"label": "Zayıf", "emoji": "🥺", "color": Color(0xFFFF5252), "level": 1},
   ];
 
   @override
@@ -508,14 +512,37 @@ class _WillpowerTrackerCardState extends ConsumerState<WillpowerTrackerCard>
     if (now.difference(_lastTapTime).inMilliseconds < 300) return;
     _lastTapTime = now;
 
-    HapticFeedback.lightImpact();
+    final mood = _moods[index];
+    final String label = mood["label"] as String;
+    final String emoji = mood["emoji"] as String;
+    final int level = mood["level"] as int;
+
+    // Differentiated Haptic Emotion Scale Calibration
+    if (label == "Güçlü") {
+      HapticFeedback.heavyImpact();
+    } else if (label == "Kararlı") {
+      HapticFeedback.mediumImpact();
+    } else {
+      HapticFeedback.selectionClick();
+    }
 
     setState(() {
       _selectedMood = index;
       _animatingIndex = index;
+
+      // Selective particle colors & burst alignment matching tapped emoji position
+      if (label == "Güçlü") {
+        _particleColors = const <Color>[Color(0xFF69F0AE)];
+        _confettiAlignment = const Alignment(-0.75, -0.2);
+      } else if (label == "Kararlı") {
+        _particleColors = const <Color>[Color(0xFF00E5FF)];
+        _confettiAlignment = const Alignment(-0.25, -0.2);
+      }
     });
 
-    final String label = _moods[index]["label"] as String;
+    // Record mood in Willpower Streak Engine
+    ref.read(willpowerStreakProvider.notifier).recordMood(label, emoji, level);
+
     if (label == "Güçlü" || label == "Kararlı") {
       _confettiController.stop();
       _confettiController.play();
@@ -530,8 +557,15 @@ class _WillpowerTrackerCardState extends ConsumerState<WillpowerTrackerCard>
     });
   }
 
+  Widget _buildWillpowerStreakChip(WillpowerStreakData streakData) {
+    return PulsingFlameStreakChip(streakData: streakData);
+  }
+
   @override
   Widget build(BuildContext context) {
+    final Color activeMoodColor = _moods[_selectedMood]["color"] as Color;
+    final WillpowerStreakData streakData = ref.watch(willpowerStreakProvider);
+
     return Stack(
       alignment: Alignment.topCenter,
       children: <Widget>[
@@ -540,17 +574,36 @@ class _WillpowerTrackerCardState extends ConsumerState<WillpowerTrackerCard>
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              Text(
-                "Bugün nasıl hissediyorsun kendini?",
-                style: GoogleFonts.plusJakartaSans(
-                  color: Colors.white,
-                  fontWeight: FontWeight.w900,
-                  fontSize: 12,
-                  letterSpacing: 0.5,
-                  shadows: const <Shadow>[
-                    Shadow(blurRadius: 10),
-                  ],
+              // Dynamic Mood Selection Text Glow Shift (duration: 300ms, curve: Curves.easeInOut)
+              TweenAnimationBuilder<Color?>(
+                tween: ColorTween(
+                  begin: activeMoodColor,
+                  end: activeMoodColor,
                 ),
+                duration: const Duration(milliseconds: 300),
+                curve: Curves.easeInOut,
+                builder: (BuildContext context, Color? animatedColor, Widget? child) {
+                  final Color glowColor = animatedColor ?? const Color(0xFF69F0AE);
+                  return Text(
+                    "Bugün nasıl hissediyorsun kendini?",
+                    style: GoogleFonts.plusJakartaSans(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w900,
+                      fontSize: 12,
+                      letterSpacing: 0.5,
+                      shadows: <Shadow>[
+                        Shadow(
+                          color: glowColor.withValues(alpha: 0.85),
+                          blurRadius: 12,
+                        ),
+                        Shadow(
+                          color: glowColor.withValues(alpha: 0.40),
+                          blurRadius: 24,
+                        ),
+                      ],
+                    ),
+                  );
+                },
               ),
               const SizedBox(height: 10),
               Row(
@@ -611,21 +664,20 @@ class _WillpowerTrackerCardState extends ConsumerState<WillpowerTrackerCard>
                   );
                 }),
               ),
+              if (streakData.streakDays >= 2) ...<Widget>[
+                const SizedBox(height: 12),
+                _buildWillpowerStreakChip(streakData),
+              ],
             ],
           ),
         ),
-        Positioned(
-          top: 0,
+        Align(
+          alignment: _confettiAlignment,
           child: ConfettiWidget(
             confettiController: _confettiController,
             blastDirectionality: BlastDirectionality.explosive,
-            colors: const <Color>[
-              Color(0xFF69F0AE),
-              Color(0xFF00E5FF),
-              Colors.amberAccent,
-              Colors.white,
-            ],
-            numberOfParticles: 15,
+            colors: _particleColors,
+            numberOfParticles: 16,
             gravity: 0.3,
           ),
         ),

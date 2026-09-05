@@ -10,8 +10,10 @@ import '../widgets/mood_trend_chart.dart';
 import '../providers/stats_provider.dart';
 import '../providers/crisis_log_provider.dart';
 import '../providers/willpower_score_provider.dart';
+import '../providers/mood_history_provider.dart';
 import '../../domain/models/urge_log.dart';
 import '../../../../core/widgets/custom_app_bar.dart';
+import '../../../../core/services/pdf_report_service.dart';
 import 'package:intl/intl.dart';
 
 class StatsDetailScreen extends ConsumerStatefulWidget {
@@ -49,14 +51,25 @@ class _StatsDetailScreenState extends ConsumerState<StatsDetailScreen> with Tick
     setState(() => _isExportingPdf = true);
     try {
       final QuitStats? metrics = ref.read(quitStatsProvider).value;
+      final WillpowerScoreData willpowerData = ref.read(willpowerScoreProvider);
+      final List<MoodEntry> moodHistory = ref.read(moodHistoryProvider);
+
       if (metrics != null && mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text("Resmi sağlık & finans raporu (PDF) oluşturuldu: ₺${metrics.savedMoney.toInt()} tasarruf"),
-            backgroundColor: const Color(0xFF10B981),
-            behavior: SnackBarBehavior.floating,
-          ),
+        await PdfReportService.exportHealthAndMoodReport(
+          stats: metrics,
+          willpowerData: willpowerData,
+          moodEntries: moodHistory,
         );
+
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text("Resmi sağlık, finans & mod raporu (PDF) dışa aktarıldı!"),
+              backgroundColor: Color(0xFF10B981),
+              behavior: SnackBarBehavior.floating,
+            ),
+          );
+        }
       }
     } catch (e) {
       debugPrint("PDF export error: $e");

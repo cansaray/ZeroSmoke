@@ -26,11 +26,10 @@ class GlassCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final backgroundScope = DynamicBackgroundScope.of(context);
     final Color bgColor = backgroundScope?.primaryColor ?? Colors.black;
-    final bool isLight = backgroundScope?.isLight ?? (bgColor.computeLuminance() > 0.5);
+    final themeData = backgroundScope?.themeData ?? CardColorProvider.deriveTheme(bgColor);
 
-    // Adaptive Glassmorphism Fill & Borders via Dynamic Luminance Helper:
-    final Color effectiveFillColor = color ?? getAdaptiveGlassColor(bgColor);
-    final Color effectiveBorderColor = isLight ? Colors.black.withOpacity(0.15) : Colors.white.withOpacity(0.20);
+    final Color effectiveFillColor = color ?? themeData.surfaceColor;
+    final Color effectiveBorderColor = themeData.borderColor;
 
     return Container(
       margin: margin,
@@ -38,7 +37,7 @@ class GlassCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(borderRadius),
         boxShadow: <BoxShadow>[
           BoxShadow(
-            color: Colors.black.withOpacity(isLight ? 0.22 : 0.15),
+            color: Colors.black.withOpacity(themeData.cardOpacity > 0.8 ? 0.08 : 0.18),
             blurRadius: 18,
             offset: const Offset(0, 6),
           ),
@@ -47,7 +46,10 @@ class GlassCard extends StatelessWidget {
       child: ClipRRect(
         borderRadius: BorderRadius.circular(borderRadius),
         child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: blur, sigmaY: blur),
+          filter: ImageFilter.blur(
+            sigmaX: themeData.useBlur ? blur : 0.0,
+            sigmaY: themeData.useBlur ? blur : 0.0,
+          ),
           child: Container(
             padding: padding,
             decoration: BoxDecoration(
@@ -56,16 +58,14 @@ class GlassCard extends StatelessWidget {
               border: Border.all(
                 color: effectiveBorderColor,
               ),
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: <Color>[
-                  (isLight ? Colors.black : Colors.white).withOpacity(isLight ? 0.16 : 0.12),
-                  (isLight ? Colors.black : Colors.white).withOpacity(isLight ? 0.03 : 0.02),
-                ],
+            ),
+            child: DefaultTextStyle(
+              style: TextStyle(color: themeData.primaryTextColor),
+              child: IconTheme(
+                data: IconThemeData(color: themeData.accentColor),
+                child: child,
               ),
             ),
-            child: child,
           ),
         ),
       ),

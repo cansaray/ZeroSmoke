@@ -2,74 +2,30 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../theme/adaptive_color_service.dart';
+export '../theme/adaptive_color_service.dart';
 import '../theme/debug_time_provider.dart';
 import '../providers/wallpaper_blend_provider.dart';
 import '../../features/settings/presentation/providers/watermark_settings_provider.dart';
-
-/// Helper providing AAA contrast text shadows based on non-blocking background luminance.
-class WallpaperContrastHelper {
-  static List<Shadow> getAdaptiveTextShadows(Color backgroundColor) {
-    final double luminance = backgroundColor.computeLuminance();
-    if (luminance > 0.5) {
-      return <Shadow>[
-        const Shadow(
-          blurRadius: 16.0,
-          offset: Offset(0, 2),
-        ),
-        Shadow(
-          color: Colors.black.withValues(alpha: 0.90),
-          blurRadius: 24.0,
-          offset: const Offset(0, 1),
-        ),
-      ];
-    } else {
-      return <Shadow>[
-        Shadow(
-          color: Colors.black.withValues(alpha: 0.75),
-          blurRadius: 10.0,
-          offset: const Offset(0, 1),
-        ),
-      ];
-    }
-  }
-}
-
-/// Calculates dynamic text color based on background luminance.
-/// Logic: if (backgroundColor.computeLuminance() > 0.5) return Colors.grey[900]!; else return Colors.white;
-Color getAdaptiveTextColor(Color backgroundColor) {
-  if (backgroundColor.computeLuminance() > 0.5) {
-    return Colors.grey[900]!;
-  } else {
-    return Colors.white;
-  }
-}
-
-/// Calculates dynamic glass fill color based on background luminance and HSL pastel blending.
-Color getAdaptiveGlassColor(Color backgroundColor) {
-  if (backgroundColor.computeLuminance() > 0.5) {
-    final HSLColor hsl = HSLColor.fromColor(backgroundColor);
-    return hsl.withLightness(0.85).withSaturation(0.22).toColor().withValues(alpha: 0.35);
-  } else {
-    return Colors.white.withValues(alpha: 0.10);
-  }
-}
 
 /// Scope providing dynamic HSL background luminance and colors to descendant UI components.
 class DynamicBackgroundScope extends InheritedWidget {
   final bool isLight;
   final Color primaryColor;
   final List<Color> gradientColors;
+  final DynamicThemeData themeData;
 
-  Color get adaptiveTextColor => getAdaptiveTextColor(primaryColor);
-  Color get adaptiveGlassColor => getAdaptiveGlassColor(primaryColor);
+  Color get adaptiveTextColor => themeData.primaryTextColor;
+  Color get adaptiveGlassColor => themeData.surfaceColor;
+  Color get adaptiveAccentColor => themeData.accentColor;
 
-  const DynamicBackgroundScope({
+  DynamicBackgroundScope({
     super.key,
     required this.isLight,
     required this.primaryColor,
     required this.gradientColors,
     required super.child,
-  });
+  }) : themeData = CardColorProvider.deriveTheme(primaryColor);
 
   static DynamicBackgroundScope? of(BuildContext context) {
     return context.dependOnInheritedWidgetOfExactType<DynamicBackgroundScope>();
