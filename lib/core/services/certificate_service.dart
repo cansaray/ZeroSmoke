@@ -1,91 +1,222 @@
+import 'package:flutter/foundation.dart';
+import 'package:intl/intl.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
-import 'package:intl/intl.dart';
+
+class CertificateParams {
+  final String userName;
+  final DateTime startDate;
+  final int daysReached;
+  final String certificateTitle;
+  final String certificateDescription;
+
+  const CertificateParams({
+    required this.userName,
+    required this.startDate,
+    required this.daysReached,
+    required this.certificateTitle,
+    required this.certificateDescription,
+  });
+}
 
 class CertificateService {
-  static Future<void> generateMasteryCertificate({
+  /// Compiles a gold-leaf calligraphic certificate PDF in a background isolate
+  static Future<Uint8List> generateCertificatePdfBytes(CertificateParams params) async {
+    return compute(_compileCertificateIsolate, params);
+  }
+
+  static Future<Uint8List> generateMasteryCertificate({
     required String userName,
     required DateTime startDate,
     required int daysReached,
+    String certificateTitle = 'Özgürlük Sertifikası',
+    String certificateDescription = 'Sigarasız sağlıklı bir yaşama adım atarak iradenizi kanıtladınız.',
   }) async {
+    return generateCertificatePdfBytes(
+      CertificateParams(
+        userName: userName,
+        startDate: startDate,
+        daysReached: daysReached,
+        certificateTitle: certificateTitle,
+        certificateDescription: certificateDescription,
+      ),
+    );
+  }
+
+  /// Triggers standard printing layout sheet
+  static Future<void> printCertificate(CertificateParams params) async {
+    final Uint8List pdfBytes = await generateCertificatePdfBytes(params);
+    await Printing.layoutPdf(
+      onLayout: (PdfPageFormat format) async => pdfBytes,
+      name: 'ZeroSmoke_${params.certificateTitle.replaceAll(' ', '_')}.pdf',
+    );
+  }
+
+  /// Background isolate compiling A4 Landscape Tiered Calligraphy PDF
+  static Future<Uint8List> _compileCertificateIsolate(CertificateParams params) async {
     final pdf = pw.Document();
-    final font = await PdfGoogleFonts.playfairDisplayBold();
-    final normalFont = await PdfGoogleFonts.plusJakartaSansRegular();
+
+    final scriptFont = await PdfGoogleFonts.greatVibesRegular();
+    final titleFont = await PdfGoogleFonts.playfairDisplayBold();
+    final bodyFont = await PdfGoogleFonts.plusJakartaSansRegular();
+
+    // Metallic Gold Leaf Colors
+    final goldPrimary = PdfColor.fromHex('#D4AF37');
+    final goldBright = PdfColor.fromHex('#F5D77F');
+    final goldDark = PdfColor.fromHex('#AA771C');
+    final obsidianBackground = PdfColor.fromHex('#0B0E14');
+
+    final bool isImperialTier = params.daysReached >= 365;
 
     pdf.addPage(
       pw.Page(
         pageFormat: PdfPageFormat.a4.landscape,
+        margin: pw.EdgeInsets.zero,
         build: (pw.Context context) {
           return pw.Container(
-            padding: const pw.EdgeInsets.all(40),
-            decoration: pw.BoxDecoration(
-              border: pw.Border.all(color: PdfColors.amber800, width: 5),
-            ),
+            color: isImperialTier ? obsidianBackground : PdfColors.white,
+            padding: const pw.EdgeInsets.all(24),
             child: pw.Container(
+              padding: const pw.EdgeInsets.all(12),
               decoration: pw.BoxDecoration(
-                border: pw.Border.all(color: PdfColors.amber400, width: 2),
+                border: pw.Border.all(color: goldPrimary, width: 3),
               ),
-              child: pw.Center(
-                child: pw.Column(
-                  mainAxisAlignment: pw.MainAxisAlignment.center,
-                  children: [
-                    pw.Text(
-                      'ZERO SMOKE',
-                      style: pw.TextStyle(
-                        font: font,
-                        fontSize: 48,
-                        color: PdfColors.amber900,
+              child: pw.Container(
+                padding: const pw.EdgeInsets.all(24),
+                decoration: pw.BoxDecoration(
+                  border: pw.Border.all(color: goldBright, width: 1.5),
+                ),
+                child: pw.Stack(
+                  children: <pw.Widget>[
+                    // Baroque Corner Flourish Accents
+                    _buildCornerFlourish(goldPrimary, isTop: true, isLeft: true),
+                    _buildCornerFlourish(goldPrimary, isTop: true, isLeft: false),
+                    _buildCornerFlourish(goldPrimary, isTop: false, isLeft: true),
+                    _buildCornerFlourish(goldPrimary, isTop: false, isLeft: false),
+
+                    // Main Certificate Content
+                    pw.Center(
+                      child: pw.Column(
+                        mainAxisAlignment: pw.MainAxisAlignment.center,
+                        children: <pw.Widget>[
+                          // App Branding Header
+                          pw.Text(
+                            'ZEROSMOKE',
+                            style: pw.TextStyle(
+                              font: titleFont,
+                              fontSize: 28,
+                              letterSpacing: 4,
+                              color: isImperialTier ? goldBright : goldDark,
+                            ),
+                          ),
+                          pw.SizedBox(height: 6),
+
+                          // Dynamic Milestone Title
+                          pw.Text(
+                            params.certificateTitle.toUpperCase(),
+                            style: pw.TextStyle(
+                              font: titleFont,
+                              fontSize: 22,
+                              letterSpacing: 2,
+                              color: isImperialTier ? PdfColors.white : PdfColors.black,
+                            ),
+                          ),
+                          pw.SizedBox(height: 18),
+
+                          pw.Text(
+                            'Bu sertifika yüksek irade ve disiplininden dolayı gururla şuna takdim olunur:',
+                            style: pw.TextStyle(
+                              font: bodyFont,
+                              fontSize: 12,
+                              color: isImperialTier ? PdfColors.grey400 : PdfColors.grey700,
+                            ),
+                          ),
+                          pw.SizedBox(height: 12),
+
+                          // Recipient Name in Master Calligraphy Font
+                          pw.Text(
+                            params.userName,
+                            style: pw.TextStyle(
+                              font: scriptFont,
+                              fontSize: 48,
+                              color: isImperialTier ? goldBright : goldDark,
+                            ),
+                          ),
+                          pw.SizedBox(height: 14),
+
+                          // Milestone Description Body
+                          pw.Padding(
+                            padding: const pw.EdgeInsets.symmetric(horizontal: 48),
+                            child: pw.Text(
+                              params.certificateDescription,
+                              textAlign: pw.TextAlign.center,
+                              style: pw.TextStyle(
+                                font: bodyFont,
+                                fontSize: 13,
+                                height: 1.4,
+                                color: isImperialTier ? PdfColors.grey300 : PdfColors.grey800,
+                              ),
+                            ),
+                          ),
+                          pw.SizedBox(height: 28),
+
+                          // Bottom Signatures & Gold Seal
+                          pw.Row(
+                            mainAxisAlignment: pw.MainAxisAlignment.spaceAround,
+                            children: <pw.Widget>[
+                              // Start Date Column
+                              pw.Column(
+                                children: <pw.Widget>[
+                                  pw.Container(
+                                    width: 140,
+                                    decoration: pw.BoxDecoration(
+                                      border: pw.Border(
+                                        bottom: pw.BorderSide(color: goldPrimary),
+                                      ),
+                                    ),
+                                  ),
+                                  pw.SizedBox(height: 4),
+                                  pw.Text(
+                                    'Başlangıç: ${DateFormat('dd.MM.yyyy').format(params.startDate)}',
+                                    style: pw.TextStyle(
+                                      font: bodyFont,
+                                      fontSize: 10,
+                                      color: isImperialTier ? PdfColors.grey400 : PdfColors.grey700,
+                                    ),
+                                  ),
+                                ],
+                              ),
+
+                              // Shimmering Gold-Leaf Seal Graphic
+                              _buildGoldLeafSeal(goldPrimary, goldBright, params.daysReached),
+
+                              // Issue Date Column
+                              pw.Column(
+                                children: <pw.Widget>[
+                                  pw.Container(
+                                    width: 140,
+                                    decoration: pw.BoxDecoration(
+                                      border: pw.Border(
+                                        bottom: pw.BorderSide(color: goldPrimary),
+                                      ),
+                                    ),
+                                  ),
+                                  pw.SizedBox(height: 4),
+                                  pw.Text(
+                                    'Düzenleme: ${DateFormat('dd.MM.yyyy').format(DateTime.now())}',
+                                    style: pw.TextStyle(
+                                      font: bodyFont,
+                                      fontSize: 10,
+                                      color: isImperialTier ? PdfColors.grey400 : PdfColors.grey700,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ],
                       ),
-                    ),
-                    pw.SizedBox(height: 20),
-                    pw.Text(
-                      'USTALIK SERTİFİKASI',
-                      style: pw.TextStyle(
-                        font: font,
-                        fontSize: 32,
-                        color: PdfColors.black,
-                      ),
-                    ),
-                    pw.SizedBox(height: 40),
-                    pw.Text(
-                      'Bu sertifika gururla şuna verilmektedir:',
-                      style: pw.TextStyle(font: normalFont, fontSize: 16),
-                    ),
-                    pw.SizedBox(height: 10),
-                    pw.Text(
-                      userName.toUpperCase(),
-                      style: pw.TextStyle(
-                        font: font,
-                        fontSize: 36,
-                        color: PdfColors.black,
-                      ),
-                    ),
-                    pw.SizedBox(height: 30),
-                    pw.Text(
-                      'Tam $daysReached gündür süren disiplinli ve kararlı duruşuyla,\nözgürlüğünü yeniden kazandığını ve iradesinin ustası olduğunu kanıtlamıştır.',
-                      textAlign: pw.TextAlign.center,
-                      style: pw.TextStyle(font: normalFont, fontSize: 18),
-                    ),
-                    pw.SizedBox(height: 50),
-                    pw.Row(
-                      mainAxisAlignment: pw.MainAxisAlignment.spaceAround,
-                      children: [
-                        pw.Column(
-                          children: [
-                            pw.Container(width: 150, decoration: const pw.BoxDecoration(border: pw.Border(bottom: pw.BorderSide()))),
-                            pw.SizedBox(height: 5),
-                            pw.Text('Başlangıç Tarihi: ${DateFormat('dd.MM.yyyy').format(startDate)}', style: pw.TextStyle(font: normalFont, fontSize: 12)),
-                          ],
-                        ),
-                        pw.Column(
-                          children: [
-                            pw.Container(width: 150, decoration: const pw.BoxDecoration(border: pw.Border(bottom: pw.BorderSide()))),
-                            pw.SizedBox(height: 5),
-                            pw.Text('Veriliş Tarihi: ${DateFormat('dd.MM.yyyy').format(DateTime.now())}', style: pw.TextStyle(font: normalFont, fontSize: 12)),
-                          ],
-                        ),
-                      ],
                     ),
                   ],
                 ),
@@ -96,9 +227,60 @@ class CertificateService {
       ),
     );
 
-    await Printing.layoutPdf(
-      onLayout: (PdfPageFormat format) async => pdf.save(),
-      name: 'ZeroSmoke_Ustalik_Sertifikasi.pdf',
+    return pdf.save();
+  }
+
+  static pw.Widget _buildCornerFlourish(PdfColor color, {required bool isTop, required bool isLeft}) {
+    return pw.Positioned(
+      top: isTop ? 0 : null,
+      bottom: !isTop ? 0 : null,
+      left: isLeft ? 0 : null,
+      right: !isLeft ? 0 : null,
+      child: pw.Container(
+        width: 30,
+        height: 30,
+        decoration: pw.BoxDecoration(
+          border: pw.Border(
+            top: isTop ? pw.BorderSide(color: color, width: 2) : pw.BorderSide.none,
+            bottom: !isTop ? pw.BorderSide(color: color, width: 2) : pw.BorderSide.none,
+            left: isLeft ? pw.BorderSide(color: color, width: 2) : pw.BorderSide.none,
+            right: !isLeft ? pw.BorderSide(color: color, width: 2) : pw.BorderSide.none,
+          ),
+        ),
+      ),
+    );
+  }
+
+  static pw.Widget _buildGoldLeafSeal(PdfColor primary, PdfColor bright, int days) {
+    return pw.Container(
+      width: 60,
+      height: 60,
+      decoration: pw.BoxDecoration(
+        shape: pw.BoxShape.circle,
+        color: primary,
+        border: pw.Border.all(color: bright, width: 2),
+      ),
+      child: pw.Center(
+        child: pw.Column(
+          mainAxisAlignment: pw.MainAxisAlignment.center,
+          children: <pw.Widget>[
+            pw.Text(
+              '$days GÜN',
+              style: const pw.TextStyle(
+                fontSize: 10,
+                color: PdfColors.white,
+              ),
+            ),
+            pw.Text(
+              'ÖZGÜR',
+              style: pw.TextStyle(
+                fontSize: 8,
+                color: bright,
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

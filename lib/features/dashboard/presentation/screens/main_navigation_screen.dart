@@ -20,8 +20,10 @@ import 'package:google_fonts/google_fonts.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../core/widgets/custom_error_boundary.dart';
 import '../../../achievements/domain/models/certificate_model.dart';
-import '../../../achievements/presentation/providers/certificate_provider.dart';
+import '../../../achievements/presentation/screens/certificate_viewer_screen.dart';
+import '../../../../core/services/certificate_service.dart';
 import '../../../auth/providers/auth_provider.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import '../widgets/modern_bottom_bar.dart';
 import '../widgets/breathing_exercise_overlay.dart';
 import '../widgets/urge_log_dialog.dart';
@@ -30,8 +32,6 @@ import 'package:animations/animations.dart';
 import '../providers/drawer_badge_providers.dart';
 import '../../../../core/widgets/animated_badge.dart';
 import '../../../../core/widgets/glass_divider.dart';
-
-import '../providers/willpower_provider.dart';
 
 class MainNavigationScreen extends ConsumerStatefulWidget {
   const MainNavigationScreen({super.key});
@@ -279,7 +279,6 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> wit
     const Color obsidianBg = Color(0xFF0D0F12);
     final Color metallicBorderColor = Colors.white.withValues(alpha: 0.08);
     const Color textColor = Colors.white;
-    final Color subtextColor = Colors.white.withValues(alpha: 0.60);
 
     return RepaintBoundary(
       child: Drawer(
@@ -326,13 +325,10 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> wit
                         if (index == 0) {
                           return Padding(
                             padding: const EdgeInsets.only(bottom: 18),
-                            child: _buildProfileAndRankHeader(
+                            child: _buildCleanProfileAndAccountHeader(
                               context: context,
-                              theme: theme,
-                              isMaster: isMaster,
                               ref: ref,
                               textColor: textColor,
-                              subtextColor: subtextColor,
                               glassBorderColor: metallicBorderColor,
                             ),
                           );
@@ -528,94 +524,191 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> wit
 );
   }
 
-  Widget _buildProfileAndRankHeader({
+  Widget _buildCleanProfileAndAccountHeader({
     required BuildContext context,
-    required ThemeData theme,
-    required bool isMaster,
     required WidgetRef ref,
     required Color textColor,
-    required Color subtextColor,
     required Color glassBorderColor,
   }) {
-    final points = ref.watch(willpowerPointsNotifierProvider);
-    final String levelName = _getWillpowerLevel(points);
+    final User? user = ref.watch(currentUserProvider);
+    final QuitStats? stats = ref.watch(quitStatsProvider).value;
+    final int cleanDays = stats?.duration.inDays ?? 0;
+
+    final String displayName = (user?.displayName != null && user!.displayName!.trim().isNotEmpty)
+        ? user.displayName!
+        : "Kadir Can Saray";
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
       decoration: BoxDecoration(
         color: Colors.white.withValues(alpha: 0.05),
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: glassBorderColor, width: 0.8),
       ),
-      child: Row(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(2),
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              border: Border.all(
-                color: isMaster ? Colors.amberAccent : theme.colorScheme.primary,
-                width: 1.2,
-              ),
-            ),
-            child: CircleAvatar(
-              radius: 18,
-              backgroundColor: Colors.white.withValues(alpha: 0.08),
-              child: Icon(
-                isMaster ? Icons.workspace_premium_rounded : Icons.person_rounded,
-                color: isMaster ? Colors.amberAccent : theme.colorScheme.primary,
-                size: 18,
-              ),
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  isMaster ? "Özgürlüğün Ustası" : "ZeroSmoke",
-                  style: GoogleFonts.plusJakartaSans(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w800,
-                    color: isMaster ? Colors.amberAccent : textColor,
-                    letterSpacing: 0.3,
+      child: Column(
+        children: <Widget>[
+          // 1. User Avatar + Name + Daily Clean Series Subtitle
+          Row(
+            children: <Widget>[
+              // Avatar
+              Container(
+                padding: const EdgeInsets.all(2),
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: const Color(0xFF00E5FF).withValues(alpha: 0.8),
+                    width: 1.5,
                   ),
                 ),
-                Text(
-                  isMaster ? "Efsanevi Yolculuk" : "Sigarasız Yaşam",
-                  style: GoogleFonts.plusJakartaSans(
-                    fontSize: 10,
-                    color: subtextColor,
-                    fontWeight: FontWeight.w500,
-                  ),
+                child: CircleAvatar(
+                  radius: 20,
+                  backgroundColor: const Color(0xFF00E5FF).withValues(alpha: 0.15),
+                  backgroundImage: user?.photoURL != null ? NetworkImage(user!.photoURL!) : null,
+                  child: user?.photoURL == null
+                      ? Text(
+                          displayName.isNotEmpty ? displayName[0].toUpperCase() : "Z",
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w900,
+                            color: const Color(0xFF00E5FF),
+                          ),
+                        )
+                      : null,
                 ),
-              ],
-            ),
-          ),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-            decoration: BoxDecoration(
-              color: Colors.amberAccent.withValues(alpha: 0.12),
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(
-                color: Colors.amberAccent.withValues(alpha: 0.35),
-                width: 0.8,
               ),
-            ),
+
+              const SizedBox(width: 12),
+
+              // Full Name & Daily Clean Series
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    Text(
+                      displayName,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w800,
+                        color: Colors.white,
+                        letterSpacing: 0.3,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        const Icon(
+                          Icons.local_fire_department_rounded,
+                          size: 13,
+                          color: Color(0xFFFF6D00),
+                        ),
+                        const SizedBox(width: 4),
+                        Flexible(
+                          child: Text(
+                            "$cleanDays Günlük Temiz Seri",
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w700,
+                              color: const Color(0xFF69F0AE),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+
+          const SizedBox(height: 12),
+          Divider(color: Colors.white.withValues(alpha: 0.08), height: 1),
+          const SizedBox(height: 8),
+
+          // 2. Integrated Compact Account Actions Section
+          FittedBox(
+            fit: BoxFit.scaleDown,
             child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(Icons.star_rounded, size: 12, color: Colors.amberAccent),
-                const SizedBox(width: 4),
-                Text(
-                  "$levelName • ${points}p",
-                  style: GoogleFonts.jetBrainsMono(
-                    color: Colors.amberAccent,
-                    fontWeight: FontWeight.w800,
-                    fontSize: 10,
-                    letterSpacing: 0.5,
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: <Widget>[
+                // Şifre Değiştir
+                InkWell(
+                  onTap: () => _handleChangePassword(context, ref, user),
+                  borderRadius: BorderRadius.circular(10),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        const Icon(Icons.key_rounded, size: 14, color: Color(0xFF00E5FF)),
+                        const SizedBox(width: 4),
+                        Text(
+                          "Şifre",
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                            color: Colors.white70,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+
+                Container(width: 1, height: 14, color: Colors.white12),
+
+                // Güvenli Çıkış
+                InkWell(
+                  onTap: () => _handleSignOut(context, ref),
+                  borderRadius: BorderRadius.circular(10),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        const Icon(Icons.logout_rounded, size: 14, color: Colors.orangeAccent),
+                        const SizedBox(width: 4),
+                        Text(
+                          "Çıkış",
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                            color: Colors.white70,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+
+                Container(width: 1, height: 14, color: Colors.white12),
+
+                // Hesabımı Sil (Destructive Warning Accents)
+                InkWell(
+                  onTap: () => _handleDeleteAccountDoubleConfirmation(context, ref),
+                  borderRadius: BorderRadius.circular(10),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        const Icon(Icons.delete_forever_rounded, size: 14, color: Color(0xFFFF5252)),
+                        const SizedBox(width: 4),
+                        Text(
+                          "Sil",
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                            color: const Color(0xFFFF5252),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ],
@@ -626,12 +719,160 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> wit
     );
   }
 
-  String _getWillpowerLevel(int points) {
-    if (points >= 1000) return "Efsane";
-    if (points >= 500) return "Usta";
-    if (points >= 250) return "Sadık";
-    if (points >= 100) return "Savaşçı";
-    return "Çırak";
+  Future<void> _handleDeleteAccountDoubleConfirmation(BuildContext context, WidgetRef ref) async {
+    HapticFeedback.mediumImpact();
+
+    // Dialog 1: Initial Warning Confirmation
+    final bool? firstConfirm = await showDialog<bool>(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          backgroundColor: const Color(0xFF161A20),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+          title: Text(
+            "Hesabımı Sil",
+            style: GoogleFonts.plusJakartaSans(
+              fontWeight: FontWeight.w900,
+              color: const Color(0xFFFF5252),
+            ),
+          ),
+          content: Text(
+            "Hesabınızı ve tüm ilerlemenizi silmek istediğinizden emin misiniz? Bu işlem geri alınamaz.",
+            style: GoogleFonts.plusJakartaSans(color: Colors.white.withValues(alpha: 0.87), fontSize: 13),
+          ),
+          actions: <Widget>[
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: const Text("İptal", style: TextStyle(color: Colors.white60)),
+            ),
+            ElevatedButton(
+              onPressed: () => Navigator.pop(context, true),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFFFF5252),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              ),
+              child: const Text("Evet, Devam Et", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (firstConfirm != true || !context.mounted) return;
+
+    // Dialog 2: Explicit Second Confirmation
+    final bool? secondConfirm = await showDialog<bool>(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          backgroundColor: const Color(0xFF1E0F12),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+            side: const BorderSide(color: Color(0xFFFF5252), width: 1.2),
+          ),
+          title: Row(
+            children: <Widget>[
+              const Icon(Icons.warning_amber_rounded, color: Color(0xFFFF5252), size: 24),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  "DİKKAT: Kalıcı Silme",
+                  style: GoogleFonts.plusJakartaSans(
+                    fontWeight: FontWeight.w900,
+                    color: const Color(0xFFFF5252),
+                    fontSize: 16,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          content: Text(
+            "DİKKAT: Hesabınız ve tüm sigarasızlık geçmişiniz KALICI OLARAK Silinecek! Son kararınız mı?",
+            style: GoogleFonts.plusJakartaSans(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600),
+          ),
+          actions: <Widget>[
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: const Text("Vazgeç", style: TextStyle(color: Colors.white70)),
+            ),
+            ElevatedButton(
+              onPressed: () => Navigator.pop(context, true),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFFFF1744),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              ),
+              child: const Text(
+                "HESABIMI KALIÇI OLARAK SİL",
+                style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 11),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (secondConfirm == true && context.mounted) {
+      try {
+        await ref.read(authServiceProvider).deleteAccount();
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text("Hesabınız ve tüm verileriniz başarıyla silindi."),
+              backgroundColor: Color(0xFFFF5252),
+            ),
+          );
+        }
+      } catch (e) {
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text("Hesap silme hatası: $e"),
+              backgroundColor: Colors.redAccent,
+            ),
+          );
+        }
+      }
+    }
+  }
+
+  Future<void> _handleSignOut(BuildContext context, WidgetRef ref) async {
+    HapticFeedback.lightImpact();
+    await ref.read(authServiceProvider).signOut();
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("Güvenli çıkış yapıldı."),
+          backgroundColor: Color(0xFF10B981),
+        ),
+      );
+    }
+  }
+
+  Future<void> _handleChangePassword(BuildContext context, WidgetRef ref, User? user) async {
+    HapticFeedback.lightImpact();
+    if (user?.email != null && user!.email!.isNotEmpty) {
+      try {
+        await ref.read(authServiceProvider).sendPasswordReset(user.email!);
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text("${user.email} adresine şifre sıfırlama bağlantısı gönderildi."),
+              backgroundColor: const Color(0xFF00E5FF),
+            ),
+          );
+        }
+      } catch (e) {
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text("Şifre sıfırlama hatası: $e")),
+          );
+        }
+      }
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("Geçerli bir e-posta adresi bulunamadı.")),
+      );
+    }
   }
 
 
@@ -752,6 +993,29 @@ class _CertificatesModal extends ConsumerWidget {
     );
   }
 
+  void _openCertificateViewer(BuildContext context, WidgetRef ref, Certificate cert, QuitStats? stats) {
+    HapticFeedback.mediumImpact();
+    final user = ref.read(currentUserProvider);
+    final String userName = (user?.displayName != null && user!.displayName!.trim().isNotEmpty)
+        ? user.displayName!
+        : "Kadir Can Saray";
+
+    final params = CertificateParams(
+      userName: userName,
+      startDate: stats?.startDate ?? DateTime.now().subtract(Duration(days: cert.requiredDays)),
+      daysReached: cert.requiredDays,
+      certificateTitle: cert.title,
+      certificateDescription: cert.description,
+    );
+
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => CertificateViewerScreen(params: params),
+      ),
+    );
+  }
+
   Widget _buildGlassCertificateCard({
     required BuildContext context,
     required WidgetRef ref,
@@ -770,107 +1034,104 @@ class _CertificatesModal extends ConsumerWidget {
       borderRadius: BorderRadius.circular(24),
       child: BackdropFilter(
         filter: ImageFilter.blur(sigmaX: 12.0, sigmaY: 12.0),
-        child: Container(
-          padding: const EdgeInsets.all(20),
-          decoration: BoxDecoration(
-            color: isUnlocked ? glassCardBg : Colors.black.withOpacity(0.12),
-            borderRadius: BorderRadius.circular(24),
-            border: Border.all(
-              color: isUnlocked
-                  ? Colors.amberAccent.withOpacity(0.4)
-                  : glassBorderColor.withOpacity(0.5),
-              width: 0.8,
+        child: InkWell(
+          onTap: isUnlocked ? () => _openCertificateViewer(context, ref, cert, stats) : null,
+          borderRadius: BorderRadius.circular(24),
+          child: Container(
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              color: isUnlocked ? glassCardBg : Colors.black.withOpacity(0.12),
+              borderRadius: BorderRadius.circular(24),
+              border: Border.all(
+                color: isUnlocked
+                    ? Colors.amberAccent.withOpacity(0.4)
+                    : glassBorderColor.withOpacity(0.5),
+                width: 0.8,
+              ),
             ),
-          ),
-          child: Opacity(
-            opacity: contentOpacity,
-            child: Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: isUnlocked
-                        ? Colors.amberAccent.withOpacity(0.15)
-                        : Colors.white.withOpacity(0.05),
-                    border: Border.all(
+            child: Opacity(
+              opacity: contentOpacity,
+              child: Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
                       color: isUnlocked
-                          ? Colors.amberAccent.withOpacity(0.4)
-                          : Colors.white10,
-                      width: 0.8,
+                          ? Colors.amberAccent.withOpacity(0.15)
+                          : Colors.white.withOpacity(0.05),
+                      border: Border.all(
+                        color: isUnlocked
+                            ? Colors.amberAccent.withOpacity(0.4)
+                            : Colors.white10,
+                        width: 0.8,
+                      ),
+                    ),
+                    child: Icon(
+                      cert.icon,
+                      size: 28,
+                      color: badgeColor,
                     ),
                   ),
-                  child: Icon(
-                    cert.icon,
-                    size: 28,
-                    color: badgeColor,
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          cert.title,
+                          style: GoogleFonts.plusJakartaSans(
+                            fontWeight: FontWeight.w800,
+                            fontSize: 14,
+                            color: textColor,
+                            letterSpacing: 0.5,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          cert.description,
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 12,
+                            color: subtextColor,
+                            height: 1.4,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        cert.title,
+                  const SizedBox(width: 12),
+                  if (isUnlocked)
+                    IconButton(
+                      icon: const Icon(Icons.remove_red_eye_rounded, color: Colors.amberAccent),
+                      tooltip: "Görüntüle / İndir",
+                      onPressed: () {
+                        _openCertificateViewer(context, ref, cert, stats);
+                      },
+                    )
+                  else
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withOpacity(0.08),
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(
+                          color: Colors.white.withOpacity(0.12),
+                          width: 0.5,
+                        ),
+                      ),
+                      child: Text(
+                        "${cert.requiredDays} GÜN",
                         style: GoogleFonts.plusJakartaSans(
+                          fontSize: 10,
                           fontWeight: FontWeight.w800,
-                          fontSize: 14,
-                          color: textColor,
+                          color: Colors.amberAccent.withOpacity(0.70),
                           letterSpacing: 0.5,
                         ),
                       ),
-                      const SizedBox(height: 4),
-                      Text(
-                        cert.description,
-                        style: GoogleFonts.plusJakartaSans(
-                          fontSize: 12,
-                          color: subtextColor,
-                          height: 1.4,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 12),
-                if (isUnlocked)
-                  IconButton(
-                    icon: const Icon(Icons.download_rounded, color: Colors.amberAccent),
-                    onPressed: () {
-                      HapticFeedback.mediumImpact();
-                      if (stats != null) {
-                        final user = ref.read(currentUserProvider);
-                        ref.read(certificateNotifierProvider.notifier).generate(
-                              userName: user?.displayName ?? "Özgür Ruh",
-                              startDate: stats.startDate,
-                              daysReached: cert.requiredDays,
-                            );
-                      }
-                    },
-                  )
-                else
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.08),
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(
-                        color: Colors.white.withOpacity(0.12),
-                        width: 0.5,
-                      ),
                     ),
-                    child: Text(
-                      "${cert.requiredDays} GÜN",
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 10,
-                        fontWeight: FontWeight.w800,
-                        color: Colors.amberAccent.withOpacity(0.70),
-                        letterSpacing: 0.5,
-                      ),
-                    ),
-                  ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

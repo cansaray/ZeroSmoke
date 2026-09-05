@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
-import '../widgets/financial_counter.dart';
 import '../widgets/deficit_engine_card.dart';
 import '../widgets/dashboard_extra_cards.dart';
 import '../widgets/mood_trend_chart.dart';
@@ -262,24 +261,14 @@ class _StatsDetailScreenState extends ConsumerState<StatsDetailScreen> with Tick
                 ),
                 const SizedBox(height: 16),
 
-                // Financial & Loss Summary Counters
+                // Financial Loss Summary Counter
                 _buildAnimatedItem(
                   1,
                   Opacity(
                     opacity: (1 - (_scrollOffset / 300)).clamp(0.0, 1.0),
                     child: Transform.scale(
                       scale: (1 - (_scrollOffset / 1000)).clamp(0.9, 1.0),
-                      child: Row(
-                        children: <Widget>[
-                          Expanded(
-                            child: DeficitEngineCard(amount: metrics.historicalLoss),
-                          ),
-                          const SizedBox(width: 16),
-                          Expanded(
-                            child: FinancialCounter(amount: metrics.savedMoney),
-                          ),
-                        ],
-                      ),
+                      child: DeficitEngineCard(amount: metrics.historicalLoss),
                     ),
                   ),
                 ),

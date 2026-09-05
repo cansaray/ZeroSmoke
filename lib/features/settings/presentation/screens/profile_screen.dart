@@ -536,13 +536,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 label: willpowerData.resilienceTier,
                 color: Colors.amberAccent,
               ),
-              Container(width: 1, height: 28, color: Colors.white12),
-              _buildBadgeSummaryItem(
-                icon: Icons.shield_rounded,
-                value: "Aktif",
-                label: "Pro Koruma",
-                color: activeColor,
-              ),
             ],
           ),
         ),

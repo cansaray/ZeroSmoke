@@ -8,7 +8,7 @@ import '../../../../core/widgets/dynamic_background_wrapper.dart';
 import '../providers/breathing_provider.dart';
 import '../providers/stats_provider.dart';
 import '../providers/willpower_streak_provider.dart';
-import 'pulsing_flame_streak_chip.dart';
+import '../providers/willpower_score_provider.dart';
 import '../../models/health_milestone.dart';
 
 String formatTurkishCurrency(double amount) {
@@ -173,7 +173,7 @@ class CigarettesNotSmokedCard extends ConsumerWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      "${formatTurkishNumber(cigarettesNotSmoked)} Dal",
+                      "${formatTurkishNumber(cigarettesNotSmoked)} Adet",
                       style: GoogleFonts.plusJakartaSans(
                         color: textColor,
                         fontSize: 20,
@@ -471,6 +471,104 @@ class QuickReliefCard extends ConsumerWidget {
   }
 }
 
+/// Tactile 3D Mood Selector Button (Pure Expressive Emoji, No Descriptive Text Labels)
+class Tactile3DMoodButton extends StatefulWidget {
+  final String emoji;
+  final Color accentColor;
+  final bool isSelected;
+  final VoidCallback onTap;
+
+  const Tactile3DMoodButton({
+    super.key,
+    required this.emoji,
+    required this.accentColor,
+    required this.isSelected,
+    required this.onTap,
+  });
+
+  @override
+  State<Tactile3DMoodButton> createState() => _Tactile3DMoodButtonState();
+}
+
+class _Tactile3DMoodButtonState extends State<Tactile3DMoodButton> {
+  bool _isPressed = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final double translateY = _isPressed ? 3.0 : 0.0;
+    final double bottomBorderWidth = _isPressed ? 1.0 : 4.0;
+
+    return GestureDetector(
+      onTapDown: (_) => setState(() => _isPressed = true),
+      onTapUp: (_) => setState(() => _isPressed = false),
+      onTapCancel: () => setState(() => _isPressed = false),
+      onTap: widget.onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 100),
+        curve: Curves.easeOutCubic,
+        transform: Matrix4.translationValues(0, translateY, 0),
+        padding: const EdgeInsets.symmetric(vertical: 10),
+        decoration: BoxDecoration(
+          color: widget.isSelected
+              ? widget.accentColor.withValues(alpha: 0.22)
+              : Colors.white.withValues(alpha: 0.06),
+          borderRadius: BorderRadius.circular(16),
+          border: Border(
+            top: BorderSide(
+              color: widget.isSelected
+                  ? widget.accentColor.withValues(alpha: 0.85)
+                  : Colors.white.withValues(alpha: 0.15),
+            ),
+            left: BorderSide(
+              color: widget.isSelected
+                  ? widget.accentColor.withValues(alpha: 0.85)
+                  : Colors.white.withValues(alpha: 0.15),
+            ),
+            right: BorderSide(
+              color: widget.isSelected
+                  ? widget.accentColor.withValues(alpha: 0.85)
+                  : Colors.white.withValues(alpha: 0.15),
+            ),
+            bottom: BorderSide(
+              color: widget.isSelected
+                  ? widget.accentColor
+                  : Colors.white.withValues(alpha: 0.35),
+              width: bottomBorderWidth,
+            ),
+          ),
+          boxShadow: _isPressed
+              ? <BoxShadow>[]
+              : <BoxShadow>[
+                  BoxShadow(
+                    color: widget.isSelected
+                        ? widget.accentColor.withValues(alpha: 0.35)
+                        : Colors.black.withValues(alpha: 0.30),
+                    blurRadius: 8,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
+        ),
+        child: Center(
+          child: Text(
+            widget.emoji,
+            style: TextStyle(
+              fontSize: widget.isSelected ? 26 : 22,
+              shadows: widget.isSelected
+                  ? <Shadow>[
+                      Shadow(
+                        color: widget.accentColor,
+                        blurRadius: 10,
+                      ),
+                    ]
+                  : null,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// 6. Günlük İrade & Mod Takibi Frameless Pure Emoji & Text Status Widget
 class WillpowerTrackerCard extends ConsumerStatefulWidget {
   const WillpowerTrackerCard({super.key});
@@ -482,6 +580,7 @@ class WillpowerTrackerCard extends ConsumerStatefulWidget {
 class _WillpowerTrackerCardState extends ConsumerState<WillpowerTrackerCard>
     with SingleTickerProviderStateMixin {
   int _selectedMood = 0;
+  // ignore: unused_field
   int? _animatingIndex;
   late final ConfettiController _confettiController;
   DateTime _lastTapTime = DateTime.fromMillisecondsSinceEpoch(0);
@@ -557,14 +656,97 @@ class _WillpowerTrackerCardState extends ConsumerState<WillpowerTrackerCard>
     });
   }
 
-  Widget _buildWillpowerStreakChip(WillpowerStreakData streakData) {
-    return PulsingFlameStreakChip(streakData: streakData);
+  Widget _buildFramelessStreakStrip(int cleanDays, WillpowerScoreData willpowerData, WillpowerStreakData streakData) {
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 4),
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+          children: <Widget>[
+            // 1. Temiz Seri (Borderless & Minimalist)
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                const Icon(
+                  Icons.local_fire_department_rounded,
+                  color: Color(0xFFFF6D00),
+                  size: 16,
+                ),
+                const SizedBox(width: 6),
+                Text(
+                  "$cleanDays Gün Temiz Seri",
+                  style: GoogleFonts.plusJakartaSans(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w800,
+                    color: Colors.white,
+                    shadows: const <Shadow>[
+                      Shadow(
+                        color: Colors.black87,
+                        blurRadius: 10,
+                        offset: Offset(0, 1),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+
+            const SizedBox(width: 8),
+
+            // Divider dot
+            Container(
+              width: 4,
+              height: 4,
+              decoration: const BoxDecoration(
+                color: Colors.white38,
+                shape: BoxShape.circle,
+              ),
+            ),
+
+            const SizedBox(width: 8),
+
+            // 2. Resilience Tier / Efsanevi Mimar (Borderless & Minimalist)
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                const Icon(
+                  Icons.workspace_premium_rounded,
+                  color: Color(0xFFFFD700),
+                  size: 16,
+                ),
+                const SizedBox(width: 6),
+                Text(
+                  "${willpowerData.willpowerScore} P • ${willpowerData.resilienceTier}",
+                  style: GoogleFonts.plusJakartaSans(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w800,
+                    color: Colors.white,
+                    shadows: const <Shadow>[
+                      Shadow(
+                        color: Colors.black87,
+                        blurRadius: 10,
+                        offset: Offset(0, 1),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final Color activeMoodColor = _moods[_selectedMood]["color"] as Color;
     final WillpowerStreakData streakData = ref.watch(willpowerStreakProvider);
+    final QuitStats? stats = ref.watch(quitStatsProvider).value;
+    final WillpowerScoreData willpowerData = ref.watch(willpowerScoreProvider);
+
+    final int cleanDays = stats?.duration.inDays ?? 0;
 
     return Stack(
       alignment: Alignment.topCenter,
@@ -605,72 +787,41 @@ class _WillpowerTrackerCardState extends ConsumerState<WillpowerTrackerCard>
                   );
                 },
               ),
-              const SizedBox(height: 10),
+
+              const SizedBox(height: 12),
+
+              // 3D Tactile Emoji Buttons (Strictly Pure Emoji, No Descriptive Text Labels)
               Row(
                 children: List.generate(_moods.length, (int index) {
                   final mood = _moods[index];
                   final bool isSelected = index == _selectedMood;
-                  final bool isBouncing = index == _animatingIndex;
                   final Color moodColor = mood["color"] as Color;
 
                   return Expanded(
                     child: Padding(
                       padding: EdgeInsets.only(
-                        right: index < _moods.length - 1 ? 4.0 : 0.0,
+                        right: index < _moods.length - 1 ? 8.0 : 0.0,
                       ),
-                      child: InkWell(
+                      child: Tactile3DMoodButton(
+                        emoji: mood["emoji"] as String,
+                        accentColor: moodColor,
+                        isSelected: isSelected,
                         onTap: () => _handleMoodTap(index),
-                        borderRadius: BorderRadius.circular(12),
-                        child: AnimatedScale(
-                          scale: isBouncing ? 1.25 : 1.0,
-                          duration: const Duration(milliseconds: 220),
-                          curve: Curves.elasticOut,
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 4),
-                            child: FittedBox(
-                              fit: BoxFit.scaleDown,
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                mainAxisSize: MainAxisSize.min,
-                                children: <Widget>[
-                                  Text(
-                                    mood["emoji"] as String,
-                                    style: TextStyle(
-                                      fontSize: isSelected ? 20 : 16,
-                                      shadows: const <Shadow>[
-                                        Shadow(blurRadius: 8),
-                                      ],
-                                    ),
-                                  ),
-                                  const SizedBox(width: 4),
-                                  Text(
-                                    mood["label"] as String,
-                                    style: GoogleFonts.plusJakartaSans(
-                                      fontSize: 11,
-                                      fontWeight: isSelected ? FontWeight.w900 : FontWeight.w600,
-                                      color: isSelected ? moodColor : Colors.white60,
-                                      shadows: const <Shadow>[
-                                        Shadow(blurRadius: 8),
-                                      ],
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ),
                       ),
                     ),
                   );
                 }),
               ),
-              if (streakData.streakDays >= 2) ...<Widget>[
-                const SizedBox(height: 12),
-                _buildWillpowerStreakChip(streakData),
-              ],
+
+              const SizedBox(height: 14),
+
+              // Relocated Frameless "Temiz Seri" and "Efsanevi Mimar" Status Bar
+              _buildFramelessStreakStrip(cleanDays, willpowerData, streakData),
             ],
           ),
         ),
+
+        // Particle Burst Alignment
         Align(
           alignment: _confettiAlignment,
           child: ConfettiWidget(
