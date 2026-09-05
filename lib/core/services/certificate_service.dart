@@ -104,15 +104,7 @@ class CertificateService {
                 ),
                 child: pw.Stack(
                   children: <pw.Widget>[
-                    // 1. 3D Micro-Embossed Watermark Stamp (Centered Background Emblem)
-                    _build3DMicroEmbossedWatermark(
-                      serifTitleFont,
-                      goldPrimary,
-                      goldBright,
-                      goldDark,
-                    ),
-
-                    // 2. Tier-Based Baroque Corner Flourish Variation
+                    // 1. Tier-Based Baroque Corner Flourish Variation
                     _buildTieredCornerFlourish(goldPrimary, goldBright, params.daysReached, isTop: true, isLeft: true),
                     _buildTieredCornerFlourish(goldPrimary, goldBright, params.daysReached, isTop: true, isLeft: false),
                     _buildTieredCornerFlourish(goldPrimary, goldBright, params.daysReached, isTop: false, isLeft: true),
@@ -272,61 +264,6 @@ class CertificateService {
     );
 
     return pdf.save();
-  }
-
-  /// 3D Micro-Embossed Watermark Stamp (Dual-tone offset vector paths for raised relief)
-  static pw.Widget _build3DMicroEmbossedWatermark(
-    pw.Font font,
-    PdfColor primary,
-    PdfColor bright,
-    PdfColor dark,
-  ) {
-    return pw.Positioned.fill(
-      child: pw.Center(
-        child: pw.Stack(
-          children: <pw.Widget>[
-            // Ambient Drop Shadow Path (Offset +1.5, +1.5)
-            pw.Transform.translate(
-              offset: const PdfPoint(1.5, -1.5),
-              child: pw.Text(
-                'ZEROSMOKE',
-                style: pw.TextStyle(
-                  font: font,
-                  fontSize: 72,
-                  letterSpacing: 8,
-                  color: PdfColor(dark.red, dark.green, dark.blue, 0.08),
-                ),
-              ),
-            ),
-
-            // Raised Highlight Relief Path (Offset -1.5, -1.5)
-            pw.Transform.translate(
-              offset: const PdfPoint(-1.5, 1.5),
-              child: pw.Text(
-                'ZEROSMOKE',
-                style: pw.TextStyle(
-                  font: font,
-                  fontSize: 72,
-                  letterSpacing: 8,
-                  color: PdfColor(bright.red, bright.green, bright.blue, 0.12),
-                ),
-              ),
-            ),
-
-            // Main Centered Stamp Path
-            pw.Text(
-              'ZEROSMOKE',
-              style: pw.TextStyle(
-                font: font,
-                fontSize: 72,
-                letterSpacing: 8,
-                color: PdfColor(primary.red, primary.green, primary.blue, 0.10),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
   }
 
   /// Tier-Based Baroque Corner Flourish Variation (Tier 1, Tier 2, Tier 3)

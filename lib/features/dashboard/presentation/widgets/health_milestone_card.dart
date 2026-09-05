@@ -452,8 +452,12 @@ class _HealthMilestoneCardState extends ConsumerState<HealthMilestoneCard> with 
       children: [
         Text(
           widget.milestone.title,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
           style: theme.textTheme.titleMedium?.copyWith(
             fontWeight: FontWeight.bold,
+            fontSize: 13,
+            letterSpacing: 0.2,
             color: isAchieved ? Colors.white : Colors.white.withOpacity(0.7),
           ),
         ),

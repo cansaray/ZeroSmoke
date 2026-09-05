@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/physics.dart';
@@ -6,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/widgets/dynamic_background_wrapper.dart';
+import '../../../../core/widgets/shimmer_loading.dart';
 import '../../../../core/services/notification_service.dart';
 import '../../../../core/ui/animations/fireworks_overlay.dart';
 import '../providers/breathing_provider.dart';
@@ -194,146 +196,403 @@ class CigarettesNotSmokedCard extends ConsumerWidget {
   }
 }
 
-/// Premier Dashboard Metrics Row (Money Saved & Cigarettes Avoided)
+void _showMetricBreakdownModal(
+  BuildContext context, {
+  required String title,
+  required Color accentColor,
+  required IconData icon,
+  required double dailyValue,
+  required String unitSymbol,
+}) {
+  HapticFeedback.mediumImpact();
+  final double weeklyValue = dailyValue * 7;
+  final double monthlyValue = dailyValue * 30;
+
+  showModalBottomSheet<void>(
+    context: context,
+    backgroundColor: Colors.transparent,
+    isScrollControlled: true,
+    builder: (BuildContext context) {
+      return ClipRRect(
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 16.0, sigmaY: 16.0),
+          child: Container(
+            padding: const EdgeInsets.all(24),
+            decoration: BoxDecoration(
+              color: const Color(0xFF0D0F12),
+              borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.12), width: 0.8),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Center(
+                  child: Container(
+                    width: 36,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: Colors.white30,
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 20),
+                Row(
+                  children: <Widget>[
+                    Container(
+                      padding: const EdgeInsets.all(10),
+                      decoration: BoxDecoration(
+                        color: accentColor.withValues(alpha: 0.15),
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(icon, color: accentColor, size: 22),
+                    ),
+                    const SizedBox(width: 12),
+                    Text(
+                      title.toUpperCase(),
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w900,
+                        color: Colors.white,
+                        letterSpacing: 1.2,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 20),
+
+                _buildBreakdownRow("Günlük Ortalama", dailyValue, unitSymbol, accentColor),
+                const SizedBox(height: 10),
+                _buildBreakdownRow("Haftalık İlerleme (7 Gün)", weeklyValue, unitSymbol, accentColor),
+                const SizedBox(height: 10),
+                _buildBreakdownRow("Aylık Tahmin (30 Gün)", monthlyValue, unitSymbol, accentColor),
+
+                const SizedBox(height: 20),
+              ],
+            ),
+          ),
+        ),
+      );
+    },
+  );
+}
+
+Widget _buildBreakdownRow(String label, double value, String unit, Color accent) {
+  final String formatted = unit == "₺"
+      ? formatTurkishCurrency(value)
+      : "${formatTurkishNumber(value.round())} $unit";
+
+  return Container(
+    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+    decoration: BoxDecoration(
+      color: Colors.white.withValues(alpha: 0.05),
+      borderRadius: BorderRadius.circular(16),
+      border: Border.all(color: Colors.white.withValues(alpha: 0.08), width: 0.8),
+    ),
+    child: Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: <Widget>[
+        Text(
+          label,
+          style: GoogleFonts.plusJakartaSans(
+            fontSize: 12,
+            fontWeight: FontWeight.w600,
+            color: Colors.white70,
+          ),
+        ),
+        Text(
+          formatted,
+          style: GoogleFonts.jetBrainsMono(
+            fontSize: 14,
+            fontWeight: FontWeight.w900,
+            color: accent,
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+class _AnimatedGlowValue extends StatefulWidget {
+  final String text;
+  final Color glowColor;
+  final TextStyle style;
+
+  const _AnimatedGlowValue({
+    required this.text,
+    required this.glowColor,
+    required this.style,
+  });
+
+  @override
+  State<_AnimatedGlowValue> createState() => _AnimatedGlowValueState();
+}
+
+class _AnimatedGlowValueState extends State<_AnimatedGlowValue>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _glowController;
+  late final Animation<double> _glowAnimation;
+
+  @override
+  void initState() {
+    super.initState();
+    _glowController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 600),
+    );
+
+    _glowAnimation = Tween<double>(begin: 0.8, end: 0.0).animate(
+      CurvedAnimation(parent: _glowController, curve: Curves.easeOutCubic),
+    );
+
+    _glowController.forward();
+  }
+
+  @override
+  void didUpdateWidget(_AnimatedGlowValue oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.text != widget.text) {
+      _glowController.reset();
+      _glowController.forward();
+    }
+  }
+
+  @override
+  void dispose() {
+    _glowController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return RepaintBoundary(
+      child: AnimatedBuilder(
+        animation: _glowAnimation,
+        builder: (BuildContext context, Widget? child) {
+          final double glowIntensity = _glowAnimation.value;
+
+          return Text(
+            widget.text,
+            style: widget.style.copyWith(
+              shadows: <Shadow>[
+                Shadow(
+                  color: widget.glowColor.withValues(alpha: 0.15 + glowIntensity * 0.50),
+                  blurRadius: 12 + glowIntensity * 8,
+                ),
+                const Shadow(
+                  color: Colors.black87,
+                  blurRadius: 8,
+                  offset: Offset(0, 1),
+                ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// Slender Wallpaper-Embedded Metrics Row (Money Saved & Cigarettes Avoided)
 class PremierMetricsRow extends ConsumerWidget {
   const PremierMetricsRow({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final QuitStats? stats = ref.watch(quitStatsProvider).value;
-    final double moneySaved = stats?.savedMoney ?? 0.0;
-    final int cigarettesNotSmoked = stats?.notSmokedCount ?? 0;
+    final AsyncValue<QuitStats> statsAsync = ref.watch(quitStatsProvider);
 
-    const Color obsidianBg = Color(0xFF12161F);
-    final Color metallicBorderColor = Colors.white.withValues(alpha: 0.12);
-    const Color profitColor = Color(0xFF10B981);
-    const Color cyanColor = Color(0xFF00E5FF);
+    return statsAsync.when(
+      data: (QuitStats stats) {
+        final double moneySaved = stats.savedMoney;
+        final int cigarettesNotSmoked = stats.notSmokedCount;
+        final int cleanDays = math.max(1, stats.duration.inDays);
 
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(22),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 12.0, sigmaY: 12.0),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-          decoration: BoxDecoration(
-            color: obsidianBg.withValues(alpha: 0.85),
-            borderRadius: BorderRadius.circular(22),
-            border: Border.all(color: metallicBorderColor, width: 0.5),
-            boxShadow: <BoxShadow>[
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.45),
-                blurRadius: 16,
-                offset: const Offset(0, 4),
-              ),
-            ],
-          ),
-          child: IntrinsicHeight(
-            child: Row(
-              children: <Widget>[
-                // 1. Kazanılan Tasarruf
-                Expanded(
-                  child: Row(
-                    children: <Widget>[
-                      Container(
-                        padding: const EdgeInsets.all(8),
-                        decoration: BoxDecoration(
-                          color: profitColor.withValues(alpha: 0.15),
-                          shape: BoxShape.circle,
-                        ),
-                        child: const Icon(Icons.account_balance_wallet_rounded, color: profitColor, size: 18),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisSize: MainAxisSize.min,
-                          children: <Widget>[
-                            Text(
-                              "TASARRUF",
-                              style: GoogleFonts.plusJakartaSans(
-                                color: profitColor,
-                                fontWeight: FontWeight.w800,
-                                fontSize: 9,
-                                letterSpacing: 1.0,
-                              ),
-                            ),
-                            const SizedBox(height: 2),
-                            FittedBox(
-                              fit: BoxFit.scaleDown,
-                              alignment: Alignment.centerLeft,
-                              child: Text(
-                                formatTurkishCurrency(moneySaved),
-                                style: GoogleFonts.jetBrainsMono(
-                                  color: Colors.white,
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.w900,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+        final double dailyMoney = moneySaved / cleanDays;
+        final double dailyCigarettes = cigarettesNotSmoked / cleanDays.toDouble();
 
-                // Hairline Vertical Divider
-                VerticalDivider(
-                  color: Colors.white.withValues(alpha: 0.10),
-                  width: 24,
-                  thickness: 0.8,
-                ),
+        const Color profitColor = Color(0xFF69F0AE);
+        const Color cyanColor = Color(0xFF00E5FF);
 
-                // 2. İçilmeyen Sigara
-                Expanded(
-                  child: Row(
-                    children: <Widget>[
-                      Container(
-                        padding: const EdgeInsets.all(8),
-                        decoration: BoxDecoration(
-                          color: cyanColor.withValues(alpha: 0.15),
-                          shape: BoxShape.circle,
-                        ),
-                        child: const Icon(Icons.smoke_free_rounded, color: cyanColor, size: 18),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisSize: MainAxisSize.min,
-                          children: <Widget>[
-                            Text(
-                              "İÇİLMEYEN",
-                              style: GoogleFonts.plusJakartaSans(
-                                color: cyanColor,
-                                fontWeight: FontWeight.w800,
-                                fontSize: 9,
-                                letterSpacing: 1.0,
-                              ),
-                            ),
-                            const SizedBox(height: 2),
-                            FittedBox(
-                              fit: BoxFit.scaleDown,
-                              alignment: Alignment.centerLeft,
-                              child: Text(
-                                "${formatTurkishNumber(cigarettesNotSmoked)} Adet",
-                                style: GoogleFonts.jetBrainsMono(
-                                  color: Colors.white,
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.w900,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
+        return Column(
+          children: <Widget>[
+            // Hairline Divider separating counter clock from metric row
+            Container(
+              margin: const EdgeInsets.symmetric(horizontal: 16),
+              height: 1,
+              color: Colors.white.withValues(alpha: 0.08),
             ),
-          ),
-        ),
+            const SizedBox(height: 10),
+
+            // Slender Wallpaper-Embedded Metrics Row
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              child: IntrinsicHeight(
+                child: Row(
+                  children: <Widget>[
+                    // 1. Kazanılan Tasarruf (Fast Tap Metric Breakdown)
+                    Expanded(
+                      child: InkWell(
+                        onTap: () => _showMetricBreakdownModal(
+                          context,
+                          title: "Tasarruf Detayı",
+                          accentColor: profitColor,
+                          icon: Icons.account_balance_wallet_rounded,
+                          dailyValue: dailyMoney,
+                          unitSymbol: "₺",
+                        ),
+                        borderRadius: BorderRadius.circular(14),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 2, horizontal: 4),
+                          child: Row(
+                            children: <Widget>[
+                              Container(
+                                padding: const EdgeInsets.all(6),
+                                decoration: BoxDecoration(
+                                  color: profitColor.withValues(alpha: 0.15),
+                                  shape: BoxShape.circle,
+                                ),
+                                child: const Icon(Icons.account_balance_wallet_rounded, color: profitColor, size: 15),
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: <Widget>[
+                                    Text(
+                                      "TASARRUF",
+                                      style: GoogleFonts.plusJakartaSans(
+                                        color: profitColor,
+                                        fontWeight: FontWeight.w800,
+                                        fontSize: 9,
+                                        letterSpacing: 1.0,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 2),
+                                    FittedBox(
+                                      fit: BoxFit.scaleDown,
+                                      alignment: Alignment.centerLeft,
+                                      child: _AnimatedGlowValue(
+                                        text: formatTurkishCurrency(moneySaved),
+                                        glowColor: profitColor,
+                                        style: GoogleFonts.jetBrainsMono(
+                                          color: Colors.white,
+                                          fontSize: 14,
+                                          fontWeight: FontWeight.w900,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+
+                    // Subtle Hairline Vertical Divider
+                    VerticalDivider(
+                      color: Colors.white.withValues(alpha: 0.08),
+                      width: 16,
+                      thickness: 0.8,
+                    ),
+
+                    // 2. İçilmeyen Sigara (Fast Tap Metric Breakdown)
+                    Expanded(
+                      child: InkWell(
+                        onTap: () => _showMetricBreakdownModal(
+                          context,
+                          title: "Sigara Detayı",
+                          accentColor: cyanColor,
+                          icon: Icons.smoke_free_rounded,
+                          dailyValue: dailyCigarettes,
+                          unitSymbol: "Adet",
+                        ),
+                        borderRadius: BorderRadius.circular(14),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 2, horizontal: 4),
+                          child: Row(
+                            children: <Widget>[
+                              Container(
+                                padding: const EdgeInsets.all(6),
+                                decoration: BoxDecoration(
+                                  color: cyanColor.withValues(alpha: 0.15),
+                                  shape: BoxShape.circle,
+                                ),
+                                child: const Icon(Icons.smoke_free_rounded, color: cyanColor, size: 15),
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: <Widget>[
+                                    Text(
+                                      "İÇİLMEYEN",
+                                      style: GoogleFonts.plusJakartaSans(
+                                        color: cyanColor,
+                                        fontWeight: FontWeight.w800,
+                                        fontSize: 9,
+                                        letterSpacing: 1.0,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 2),
+                                    FittedBox(
+                                      fit: BoxFit.scaleDown,
+                                      alignment: Alignment.centerLeft,
+                                      child: _AnimatedGlowValue(
+                                        text: "${formatTurkishNumber(cigarettesNotSmoked)} Adet",
+                                        glowColor: cyanColor,
+                                        style: GoogleFonts.jetBrainsMono(
+                                          color: Colors.white,
+                                          fontSize: 14,
+                                          fontWeight: FontWeight.w900,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+      loading: () => const ShimmerMetricsSkeleton(),
+      error: (_, __) => const SizedBox.shrink(),
+    );
+  }
+}
+
+/// Compact Shimmer Skeleton Placeholder for Slender Metrics Row
+class ShimmerMetricsSkeleton extends StatelessWidget {
+  const ShimmerMetricsSkeleton({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.04),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: const Row(
+        children: <Widget>[
+          Expanded(child: ShimmerLoading(width: double.infinity, height: 32, borderRadius: 12)),
+          SizedBox(width: 16),
+          Expanded(child: ShimmerLoading(width: double.infinity, height: 32, borderRadius: 12)),
+        ],
       ),
     );
   }

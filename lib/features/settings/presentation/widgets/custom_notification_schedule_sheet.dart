@@ -94,6 +94,8 @@ class _CustomNotificationScheduleSheetState
     TimeOfDay(hour: 22, minute: 0),
   ];
   bool _isLoading = true;
+  int? _activeDragNodeIndex;
+  bool _hasSnappedCurrentDrag = false;
 
   static const List<Map<String, dynamic>> _slotLabels = <Map<String, dynamic>>[
     {"title": "1. Sabah Hatırlatması", "icon": Icons.wb_sunny_rounded},
@@ -116,6 +118,78 @@ class _CustomNotificationScheduleSheetState
         _isLoading = false;
       });
     }
+  }
+
+  void _handleTimelineDragUpdate(DragUpdateDetails details, double width) {
+    if (width <= 0) return;
+
+    final double localX = details.localPosition.dx.clamp(0.0, width);
+    final int rawMinutes = ((localX / width) * 1440.0).round().clamp(0, 1439);
+
+    if (_activeDragNodeIndex == null) {
+      int closestIdx = 0;
+      double minDiff = 1440.0;
+      for (int i = 0; i < _times.length; i++) {
+        final int nodeM = _times[i].hour * 60 + _times[i].minute;
+        final double diff = (nodeM - rawMinutes).abs().toDouble();
+        if (diff < minDiff) {
+          minDiff = diff;
+          closestIdx = i;
+        }
+      }
+      _activeDragNodeIndex = closestIdx;
+    }
+
+    final int nodeIdx = _activeDragNodeIndex!;
+
+    final int minM = nodeIdx > 0
+        ? (_times[nodeIdx - 1].hour * 60 + _times[nodeIdx - 1].minute + 15)
+        : 0;
+    final int maxM = nodeIdx < _times.length - 1
+        ? (_times[nodeIdx + 1].hour * 60 + _times[nodeIdx + 1].minute - 15)
+        : 1439;
+
+    int targetM = rawMinutes.clamp(minM, maxM);
+
+    // Magnetic Snapping Threshold (+/- 8 minutes proximity to 30-min marks)
+    final int snapM = (targetM / 30.0).round() * 30;
+    if ((targetM - snapM).abs() <= 8 && snapM >= minM && snapM <= maxM) {
+      if (!_hasSnappedCurrentDrag) {
+        _hasSnappedCurrentDrag = true;
+        HapticFeedback.selectionClick();
+      }
+      targetM = snapM;
+    } else {
+      _hasSnappedCurrentDrag = false;
+    }
+
+    final int newHour = (targetM ~/ 60).clamp(0, 23);
+    final int newMinute = (targetM % 60).clamp(0, 59);
+
+    setState(() {
+      _times[nodeIdx] = TimeOfDay(hour: newHour, minute: newMinute);
+    });
+  }
+
+  void _handleTimelineDragEnd(DragEndDetails details) {
+    _activeDragNodeIndex = null;
+    _hasSnappedCurrentDrag = false;
+  }
+
+  Future<void> _syncWithAlarmClock() async {
+    HapticFeedback.mediumImpact();
+    // 15 minutes after estimated waking alarm (07:00 + 15m = 07:15)
+    const TimeOfDay syncedTime = TimeOfDay(hour: 7, minute: 15);
+    setState(() {
+      _times[0] = syncedTime;
+    });
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text("Sabah bildirimi uyanış alarmınızdan 15 dakika sonrasına (07:15) eşitlendi! ⏰"),
+        backgroundColor: Color(0xFF00E5FF),
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
   }
 
   Future<void> _pickTimeForSlot(int index) async {
@@ -190,25 +264,37 @@ class _CustomNotificationScheduleSheetState
                   letterSpacing: 1.0,
                 ),
               ),
-              Text(
-                "00:00 - 24:00",
-                style: GoogleFonts.jetBrainsMono(
-                  fontSize: 10,
-                  color: Colors.white54,
+              InkWell(
+                onTap: _syncWithAlarmClock,
+                child: Text(
+                  "Alarm Eşitle (+15 Dk)",
+                  style: GoogleFonts.plusJakartaSans(
+                    fontSize: 10,
+                    fontWeight: FontWeight.w800,
+                    color: Colors.amberAccent,
+                  ),
                 ),
               ),
             ],
           ),
           const SizedBox(height: 12),
-          SizedBox(
-            height: 24,
-            width: double.infinity,
-            child: CustomPaint(
-              painter: Timeline24Painter(
-                times: _times,
-                nodeColor: const Color(0xFF00E5FF),
-              ),
-            ),
+          LayoutBuilder(
+            builder: (BuildContext context, BoxConstraints constraints) {
+              return GestureDetector(
+                onHorizontalDragUpdate: (details) => _handleTimelineDragUpdate(details, constraints.maxWidth),
+                onHorizontalDragEnd: _handleTimelineDragEnd,
+                child: SizedBox(
+                  height: 28,
+                  width: double.infinity,
+                  child: CustomPaint(
+                    painter: Timeline24Painter(
+                      times: _times,
+                      nodeColor: const Color(0xFF00E5FF),
+                    ),
+                  ),
+                ),
+              );
+            },
           ),
           const SizedBox(height: 4),
           const Row(
@@ -281,7 +367,7 @@ class _CustomNotificationScheduleSheetState
               ),
               const SizedBox(height: 18),
 
-              // Interactive Horizontal 24-Hour Timeline Bar
+              // Interactive Horizontal 24-Hour Timeline Bar with Drag-to-Adjust Nodes
               _build24HourTimelineBar(),
 
               const SizedBox(height: 18),

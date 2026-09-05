@@ -1378,6 +1378,7 @@ class _CertificateFlipCardState extends State<_CertificateFlipCard>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
   bool _showFront = true;
+  bool _hasFiredMidpointHaptic = false;
 
   @override
   void initState() {
@@ -1386,9 +1387,19 @@ class _CertificateFlipCardState extends State<_CertificateFlipCard>
       vsync: this,
       duration: const Duration(milliseconds: 500),
     )..addListener(() {
-        if (_controller.value >= 0.5 && _showFront) {
+        final double val = _controller.value;
+
+        // Dynamic 90-degree Midpoint Haptic Trigger (Heavy Impact lock-in sensation)
+        if (val >= 0.48 && val <= 0.52 && !_hasFiredMidpointHaptic) {
+          _hasFiredMidpointHaptic = true;
+          HapticFeedback.heavyImpact();
+        } else if (val < 0.2 || val > 0.8) {
+          _hasFiredMidpointHaptic = false;
+        }
+
+        if (val >= 0.5 && _showFront) {
           setState(() => _showFront = false);
-        } else if (_controller.value < 0.5 && !_showFront) {
+        } else if (val < 0.5 && !_showFront) {
           setState(() => _showFront = true);
         }
       });
