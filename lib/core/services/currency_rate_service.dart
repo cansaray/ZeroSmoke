@@ -92,4 +92,48 @@ class CurrencyRateService {
 
     return CurrencyRates.defaults;
   }
+
+  /// Force-refreshes live exchange rates from FX API ignoring cache TTL
+  static Future<CurrencyRates> forceRefresh() async {
+    try {
+      final Uri url = Uri.parse('https://open.er-api.com/v6/latest/TRY');
+      final http.Response response = await http.get(url).timeout(const Duration(seconds: 4));
+
+      if (response.statusCode == 200) {
+        final Map<String, dynamic> body = jsonDecode(response.body) as Map<String, dynamic>;
+        final Map<String, dynamic> rates = body['rates'] as Map<String, dynamic>;
+
+        final double usd = (rates['USD'] as num).toDouble();
+        final double eur = (rates['EUR'] as num).toDouble();
+        final double gbp = (rates['GBP'] as num).toDouble();
+
+        final DateTime now = DateTime.now();
+        final Map<String, dynamic> toCache = <String, dynamic>{
+          'USD': usd,
+          'EUR': eur,
+          'GBP': gbp,
+        };
+
+        final SharedPreferences prefs = await SharedPreferences.getInstance();
+        await prefs.setString(_ratesKey, jsonEncode(toCache));
+        await prefs.setInt(_timeKey, now.millisecondsSinceEpoch);
+
+        return CurrencyRates(
+          tryRate: 1.0,
+          usdRate: usd,
+          eurRate: eur,
+          gbpRate: gbp,
+          lastFetched: now,
+        );
+      }
+    } catch (_) {}
+    return getExchangeRates();
+  }
+
+  /// Quietly fetches and caches exchange rates on app launch
+  static Future<void> precacheOnAppLaunch() async {
+    try {
+      await getExchangeRates();
+    } catch (_) {}
+  }
 }

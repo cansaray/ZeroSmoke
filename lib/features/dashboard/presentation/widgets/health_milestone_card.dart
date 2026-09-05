@@ -186,6 +186,10 @@ class _HealthMilestoneCardState extends ConsumerState<HealthMilestoneCard> with 
                         // Rhythmic Emerald Green Shimmer Sheen for 100% Completed Cards (3s Loop)
                         if (isAchieved)
                           RepaintBoundary(child: _build3SecEmeraldShimmerSheen()),
+
+                        // Gold Crown Coronation Badge for 100% Completed Milestones
+                        if (isAchieved)
+                          _buildGoldCrownBadge(),
                       ],
                     ),
                   ),
@@ -452,6 +456,41 @@ class _HealthMilestoneCardState extends ConsumerState<HealthMilestoneCard> with 
           ),
         ),
       ],
+    );
+  }
+
+  Widget _buildGoldCrownBadge() {
+    return Positioned(
+      top: 10,
+      right: 12,
+      child: Container(
+        padding: const EdgeInsets.all(4),
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          gradient: const LinearGradient(
+            colors: <Color>[Color(0xFFD4AF37), Color(0xFFFFF176), Color(0xFFAA771C)],
+          ),
+          boxShadow: <BoxShadow>[
+            BoxShadow(
+              color: const Color(0xFFFFD700).withValues(alpha: 0.45),
+              blurRadius: 8,
+              spreadRadius: 1,
+            ),
+          ],
+        ),
+        child: Container(
+          padding: const EdgeInsets.all(3),
+          decoration: const BoxDecoration(
+            color: Color(0xFF0D0F12),
+            shape: BoxShape.circle,
+          ),
+          child: const Icon(
+            Icons.workspace_premium_rounded,
+            color: Color(0xFFFFD700),
+            size: 14,
+          ),
+        ),
+      ),
     );
   }
 

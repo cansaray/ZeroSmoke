@@ -363,9 +363,12 @@ class _PulsingHaloChoiceChipState extends State<PulsingHaloChoiceChip>
   }
 }
 
-class _MetricBreakdownSheetState extends State<MetricBreakdownSheet> {
+class _MetricBreakdownSheetState extends State<MetricBreakdownSheet>
+    with SingleTickerProviderStateMixin {
   CurrencyOption _selectedCurrency = CurrencyOption.tryLira;
   CurrencyRates _rates = CurrencyRates.defaults;
+  late final AnimationController _refreshController;
+  bool _isRefreshing = false;
 
   static const Map<CurrencyOption, Color> _currencyColors = <CurrencyOption, Color>{
     CurrencyOption.tryLira: Color(0xFFFFD54F), // Warm Amber Gold
@@ -391,7 +394,17 @@ class _MetricBreakdownSheetState extends State<MetricBreakdownSheet> {
   @override
   void initState() {
     super.initState();
+    _refreshController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 600),
+    );
     _fetchLiveRates();
+  }
+
+  @override
+  void dispose() {
+    _refreshController.dispose();
+    super.dispose();
   }
 
   Future<void> _fetchLiveRates() async {
@@ -400,6 +413,31 @@ class _MetricBreakdownSheetState extends State<MetricBreakdownSheet> {
       setState(() {
         _rates = live;
       });
+    }
+  }
+
+  Future<void> _handleForceRefresh() async {
+    if (_isRefreshing) return;
+    HapticFeedback.lightImpact();
+    setState(() => _isRefreshing = true);
+    _refreshController.repeat();
+
+    final CurrencyRates fresh = await CurrencyRateService.forceRefresh();
+    if (mounted) {
+      _refreshController.stop();
+      _refreshController.reset();
+      setState(() {
+        _rates = fresh;
+        _isRefreshing = false;
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("Canlı Döviz Kurları Güncellendi! 💱"),
+          backgroundColor: Color(0xFF00E5FF),
+          behavior: SnackBarBehavior.floating,
+          duration: Duration(seconds: 2),
+        ),
+      );
     }
   }
 
@@ -593,6 +631,14 @@ class _MetricBreakdownSheetState extends State<MetricBreakdownSheet> {
                               fontSize: 9,
                               fontWeight: FontWeight.w600,
                               color: const Color(0xFF9E9E9E),
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                          InkWell(
+                            onTap: _handleForceRefresh,
+                            child: RotationTransition(
+                              turns: _refreshController,
+                              child: const Icon(Icons.refresh_rounded, size: 12, color: Color(0xFF00E5FF)),
                             ),
                           ),
                         ],

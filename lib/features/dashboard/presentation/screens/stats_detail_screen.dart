@@ -687,6 +687,36 @@ class _StatsDetailScreenState extends ConsumerState<StatsDetailScreen> with Tick
     );
   }
 
+  Widget _buildPurchasingPowerRow(String label, String valueStr, Color valueColor) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: <Widget>[
+          Expanded(
+            child: Text(
+              label,
+              style: GoogleFonts.plusJakartaSans(fontSize: 11, color: Colors.white70),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+          const SizedBox(width: 8),
+          Flexible(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerRight,
+              child: Text(
+                valueStr,
+                style: GoogleFonts.jetBrainsMono(fontSize: 12, fontWeight: FontWeight.w800, color: valueColor),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildPurchasingPowerCard(PurchasingPowerAnalysis power) {
     return Container(
       padding: const EdgeInsets.all(20),
@@ -709,42 +739,26 @@ class _StatsDetailScreenState extends ConsumerState<StatsDetailScreen> with Tick
                 child: const Icon(Icons.show_chart_rounded, color: Color(0xFF10B981), size: 20),
               ),
               const SizedBox(width: 10),
-              Text(
-                "ENFLASYON & ALIM GÜCÜ ANALİZİ",
-                style: GoogleFonts.plusJakartaSans(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w900,
-                  color: Colors.white,
-                  letterSpacing: 1.0,
+              Expanded(
+                child: Text(
+                  "ENFLASYON & ALIM GÜCÜ ANALİZİ",
+                  style: GoogleFonts.plusJakartaSans(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w900,
+                    color: Colors.white,
+                    letterSpacing: 1.0,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
             ],
           ),
           const SizedBox(height: 16),
 
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: <Widget>[
-              Text("Reel Alım Gücü (TÜFE Düzeltmeli)", style: GoogleFonts.plusJakartaSans(fontSize: 11, color: Colors.white70)),
-              Text(formatTurkishCurrency(power.realPurchasingPowerTL), style: GoogleFonts.jetBrainsMono(fontSize: 13, fontWeight: FontWeight.w900, color: const Color(0xFF10B981))),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: <Widget>[
-              Text("Dolar Yatırım Karşılığı (USD)", style: GoogleFonts.plusJakartaSans(fontSize: 11, color: Colors.white70)),
-              Text("${power.usdValueIfConverted.toStringAsFixed(2)} \$ (${formatTurkishCurrency(power.usdGainInTL)})", style: GoogleFonts.jetBrainsMono(fontSize: 12, fontWeight: FontWeight.w800, color: const Color(0xFF00E5FF))),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: <Widget>[
-              Text("Gram Altın Yatırım Karşılığı", style: GoogleFonts.plusJakartaSans(fontSize: 11, color: Colors.white70)),
-              Text("${power.goldGramsIfConverted.toStringAsFixed(2)} Gr (${formatTurkishCurrency(power.goldGainInTL)})", style: GoogleFonts.jetBrainsMono(fontSize: 12, fontWeight: FontWeight.w800, color: const Color(0xFFFFD700))),
-            ],
-          ),
+          _buildPurchasingPowerRow("Reel Alım Gücü (TÜFE)", formatTurkishCurrency(power.realPurchasingPowerTL), const Color(0xFF10B981)),
+          _buildPurchasingPowerRow("Dolar Yatırım (USD)", "${power.usdValueIfConverted.toStringAsFixed(2)} \$ (${formatTurkishCurrency(power.usdGainInTL)})", const Color(0xFF00E5FF)),
+          _buildPurchasingPowerRow("Gram Altın Yatırım", "${power.goldGramsIfConverted.toStringAsFixed(2)} Gr (${formatTurkishCurrency(power.goldGainInTL)})", const Color(0xFFFFD700)),
         ],
       ),
     );

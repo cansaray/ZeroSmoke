@@ -424,102 +424,131 @@ class CertificateService {
     final crimsonLight = PdfColor.fromHex('#B22222');
     const shimmerSheen = PdfColor(1.0, 1.0, 1.0, 0.12);
 
-    return pw.Stack(
-      children: <pw.Widget>[
-        // Ceremonial Silk Ribbon Tails behind emblem
-        pw.Container(
-          width: 70,
-          height: 75,
-          child: pw.Stack(
-            children: <pw.Widget>[
-              // Left Ribbon Tail with V-Notch (Angled Outward ~15 deg)
-              pw.Positioned(
-                top: 22,
-                left: 10,
-                child: pw.Polygon(
-                  points: <PdfPoint>[
-                    const PdfPoint(0, 32),
-                    const PdfPoint(18, 32),
-                    const PdfPoint(22, 0),
-                    const PdfPoint(9, 8), // V-notch cut
-                    const PdfPoint(0, 0),
-                  ],
-                  fillColor: crimsonDark,
-                ),
-              ),
-
-              // Right Ribbon Tail with V-Notch (Angled Outward ~15 deg)
-              pw.Positioned(
-                top: 22,
-                right: 10,
-                child: pw.Polygon(
-                  points: <PdfPoint>[
-                    const PdfPoint(4, 32),
-                    const PdfPoint(22, 32),
-                    const PdfPoint(22, 0),
-                    const PdfPoint(13, 8), // V-notch cut
-                    const PdfPoint(0, 0),
-                  ],
-                  fillColor: crimsonLight,
-                ),
-              ),
-            ],
-          ),
-        ),
-
-        // Circular 3D Gold Emblem Stamp with 45-Degree Diagonal Shimmer Sheen Reflection Line
-        pw.Container(
-          width: 60,
-          height: 60,
-          decoration: pw.BoxDecoration(
-            shape: pw.BoxShape.circle,
-            color: primary,
-            border: pw.Border.all(color: bright, width: 2),
-            boxShadow: const <pw.BoxShadow>[
-              pw.BoxShadow(
-                blurRadius: 4,
-              ),
-            ],
-          ),
-          child: pw.Stack(
-            alignment: pw.Alignment.center,
-            children: <pw.Widget>[
-              // 45-Degree Diagonal Shimmer Sheen Reflection Line
-              pw.Positioned.fill(
-                child: pw.ClipOval(
-                  child: pw.Transform.rotate(
-                    angle: 0.785, // 45 degrees in radians
-                    child: pw.Container(
-                      margin: const pw.EdgeInsets.symmetric(vertical: 24),
-                      height: 8,
-                      color: shimmerSheen,
-                    ),
-                  ),
-                ),
-              ),
-
-              pw.Column(
+    return pw.Container(
+      width: 70,
+      height: 75,
+      child: pw.Stack(
+        alignment: pw.Alignment.topCenter,
+        children: <pw.Widget>[
+          // Ceremonial Silk Ribbon Tails behind emblem
+          pw.Positioned(
+            top: 22,
+            left: 0,
+            child: pw.SizedBox(
+              width: 70,
+              height: 50,
+              child: pw.Stack(
                 children: <pw.Widget>[
-                  pw.Text(
-                    '$days GÜN',
-                    style: const pw.TextStyle(
-                      fontSize: 10,
-                      color: PdfColors.white,
+                  // Left Ribbon Tail with V-Notch (Angled Outward ~15 deg)
+                  pw.Positioned(
+                    top: 0,
+                    left: 10,
+                    child: pw.SizedBox(
+                      width: 22,
+                      height: 32,
+                      child: pw.Polygon(
+                        points: <PdfPoint>[
+                          const PdfPoint(0, 32),
+                          const PdfPoint(18, 32),
+                          const PdfPoint(22, 0),
+                          const PdfPoint(9, 8), // V-notch cut
+                          const PdfPoint(0, 0),
+                        ],
+                        fillColor: crimsonDark,
+                      ),
                     ),
                   ),
-                  pw.Text(
-                    'ÖZGÜR',
-                    style: pw.TextStyle(
-                      fontSize: 8,
-                      color: bright,
+
+                  // Right Ribbon Tail with V-Notch (Angled Outward ~15 deg)
+                  pw.Positioned(
+                    top: 0,
+                    right: 10,
+                    child: pw.SizedBox(
+                      width: 22,
+                      height: 32,
+                      child: pw.Polygon(
+                        points: <PdfPoint>[
+                          const PdfPoint(4, 32),
+                          const PdfPoint(22, 32),
+                          const PdfPoint(22, 0),
+                          const PdfPoint(13, 8), // V-notch cut
+                          const PdfPoint(0, 0),
+                        ],
+                        fillColor: crimsonLight,
+                      ),
                     ),
                   ),
                 ],
               ),
-            ],
+            ),
           ),
-        ),
-      ],
+
+          // Circular 3D Gold Emblem Stamp with 45-Degree Diagonal Vector Shimmer Line
+          pw.Positioned(
+            top: 0,
+            left: 5,
+            child: pw.Container(
+              width: 60,
+              height: 60,
+              decoration: pw.BoxDecoration(
+                shape: pw.BoxShape.circle,
+                color: primary,
+                border: pw.Border.all(color: bright, width: 2),
+                boxShadow: const <pw.BoxShadow>[
+                  pw.BoxShadow(
+                    blurRadius: 4,
+                  ),
+                ],
+              ),
+              child: pw.Stack(
+                alignment: pw.Alignment.center,
+                children: <pw.Widget>[
+                  // 45-Degree Diagonal Vector Shimmer Sheen Line
+                  pw.Positioned(
+                    top: 6,
+                    left: 6,
+                    child: pw.SizedBox(
+                      width: 48,
+                      height: 48,
+                      child: pw.ClipOval(
+                        child: pw.Polygon(
+                          points: <PdfPoint>[
+                            const PdfPoint(0, 28),
+                            const PdfPoint(28, 48),
+                            const PdfPoint(48, 20),
+                            const PdfPoint(20, 0),
+                          ],
+                          fillColor: shimmerSheen,
+                        ),
+                      ),
+                    ),
+                  ),
+
+                  pw.Column(
+                    mainAxisAlignment: pw.MainAxisAlignment.center,
+                    children: <pw.Widget>[
+                      pw.Text(
+                        '$days GÜN',
+                        style: const pw.TextStyle(
+                          fontSize: 10,
+                          color: PdfColors.white,
+                        ),
+                      ),
+                      pw.Text(
+                        'ÖZGÜR',
+                        style: pw.TextStyle(
+                          fontSize: 8,
+                          color: bright,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
