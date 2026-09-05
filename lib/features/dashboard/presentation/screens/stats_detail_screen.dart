@@ -6,6 +6,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../widgets/financial_counter.dart';
 import '../widgets/deficit_engine_card.dart';
 import '../widgets/dashboard_extra_cards.dart';
+import '../widgets/mood_trend_chart.dart';
 import '../providers/stats_provider.dart';
 import '../providers/crisis_log_provider.dart';
 import '../providers/willpower_score_provider.dart';
@@ -64,6 +65,116 @@ class _StatsDetailScreenState extends ConsumerState<StatsDetailScreen> with Tick
         setState(() => _isExportingPdf = false);
       }
     }
+  }
+
+  void _showClinicalDetailsModalSheet(BuildContext context, WillpowerScoreData data) {
+    HapticFeedback.mediumImpact();
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (BuildContext context) {
+        return ClipRRect(
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 16.0, sigmaY: 16.0),
+            child: Container(
+              padding: const EdgeInsets.all(24),
+              decoration: BoxDecoration(
+                color: const Color(0xFF0D0F12),
+                borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
+                border: Border.all(color: Colors.white.withValues(alpha: 0.12), width: 0.8),
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Center(
+                    child: Container(
+                      width: 36,
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: Colors.white24,
+                        borderRadius: BorderRadius.circular(2),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                  Row(
+                    children: <Widget>[
+                      const Icon(Icons.medical_information_rounded, color: Color(0xFF00E5FF), size: 24),
+                      const SizedBox(width: 12),
+                      Text(
+                        "KLİNİK MARUZİYET ANALİZİ",
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w900,
+                          letterSpacing: 1.2,
+                          color: const Color(0xFF00E5FF),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    "Paket-Yıl Tanımı & Risk Sınıflandırması",
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w800,
+                      color: Colors.white,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    "Paket-Yıl, kronik nikotin ve tütün maruziyetini ölçen tıbbi bir ölçüttür. Günde içilen paket sayısı ile sigara içilen yıl sayısının çarpımıyla hesaplanır. Mevcut değeriniz: ${data.packYears.toStringAsFixed(1)} Paket-Yıl (${data.exposureCategory}).",
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 13,
+                      color: Colors.white70,
+                      height: 1.4,
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                  Text(
+                    "Sağlık İyileşmesi Zaman Çizelgesi",
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w800,
+                      color: Colors.amberAccent,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    "Sigarayı bıraktığınız andan itibaren hücresel yenilenme başlar. Dokuların temizlenme hızı paket-yıl maruziyet katsayısına göre kişiselleştirilmiş adaptasyon takvimi ile hesaplanır.",
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 12,
+                      color: Colors.white60,
+                      height: 1.4,
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+                  SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton(
+                      onPressed: () => Navigator.pop(context),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFF00E5FF),
+                        foregroundColor: Colors.black,
+                        padding: const EdgeInsets.symmetric(vertical: 14),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                      ),
+                      child: Text(
+                        "ANLADIM",
+                        style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w800),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
   }
 
   @override
@@ -168,10 +279,28 @@ class _StatsDetailScreenState extends ConsumerState<StatsDetailScreen> with Tick
                 ),
                 const SizedBox(height: 14),
 
-                // 2. Chronic Exposure & Pack-Years Card
+                // 2. Chronic Exposure & Pack-Years Card (Interactive with Clinical Modal Sheet)
                 _buildAnimatedItem(
                   2,
-                  _buildPackYearsCard(willpowerData, activeColor),
+                  InkWell(
+                    onTap: () => _showClinicalDetailsModalSheet(context, willpowerData),
+                    borderRadius: BorderRadius.circular(28),
+                    child: _buildPackYearsCard(willpowerData, activeColor),
+                  ),
+                ),
+                const SizedBox(height: 14),
+
+                // 3. Migrated Personalized Recovery Engine Card
+                _buildAnimatedItem(
+                  3,
+                  _buildPersonalizedExposureCard(willpowerData),
+                ),
+                const SizedBox(height: 14),
+
+                // 4. 7-Day Willpower & Mood Trend Chart Card
+                _buildAnimatedItem(
+                  4,
+                  const MoodTrendChartCard(),
                 ),
 
                 const SizedBox(height: 32),
@@ -449,6 +578,111 @@ class _StatsDetailScreenState extends ConsumerState<StatsDetailScreen> with Tick
                   height: 1.3,
                 ),
               ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildPersonalizedExposureCard(WillpowerScoreData data) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(28),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 12.0, sigmaY: 12.0),
+        child: Container(
+          padding: const EdgeInsets.all(20),
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.08),
+            borderRadius: BorderRadius.circular(28),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.15), width: 0.8),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Row(
+                children: <Widget>[
+                  Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF00E5FF).withValues(alpha: 0.15),
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: const Icon(Icons.analytics_rounded, color: Color(0xFF00E5FF), size: 22),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Text(
+                          "KİŞİSELLEŞTİRİLMİŞ İYİLEŞME MOTORU",
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 9,
+                            fontWeight: FontWeight.w900,
+                            letterSpacing: 1.2,
+                            color: const Color(0xFF00E5FF),
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          "${data.packYears.toStringAsFixed(1)} Paket-Yıl Maruziyet",
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w800,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.1),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: Colors.white24, width: 0.5),
+                    ),
+                    child: Text(
+                      data.exposureCategory,
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w800,
+                        color: Colors.amberAccent,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              if (data.personalGoalNote.isNotEmpty) ...<Widget>[
+                const SizedBox(height: 14),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                  decoration: BoxDecoration(
+                    color: Colors.black.withValues(alpha: 0.2),
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: Colors.white10, width: 0.5),
+                  ),
+                  child: Row(
+                    children: <Widget>[
+                      const Icon(Icons.flag_rounded, color: Colors.amberAccent, size: 16),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          "\"${data.personalGoalNote}\"",
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 12,
+                            fontStyle: FontStyle.italic,
+                            color: Colors.white70,
+                          ),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ],
           ),
         ),

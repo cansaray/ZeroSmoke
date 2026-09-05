@@ -11,8 +11,8 @@ class DashboardLayoutState {
   final List<String> cardOrder;
 
   static const List<String> defaultCardOrder = [
-    'motivation',
     'willpower',
+    'motivation',
     'ticker',
     'milestone',
     'dream_chest',

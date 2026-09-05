@@ -44,13 +44,13 @@ Color getAdaptiveTextColor(Color backgroundColor) {
   }
 }
 
-/// Calculates dynamic glass fill color based on background luminance.
-/// Logic: if luminance > 0.5 return dark fill (Colors.black.withOpacity(0.15)), else return light fill (Colors.white.withOpacity(0.1)).
+/// Calculates dynamic glass fill color based on background luminance and HSL pastel blending.
 Color getAdaptiveGlassColor(Color backgroundColor) {
   if (backgroundColor.computeLuminance() > 0.5) {
-    return Colors.black.withOpacity(0.15);
+    final HSLColor hsl = HSLColor.fromColor(backgroundColor);
+    return hsl.withLightness(0.85).withSaturation(0.22).toColor().withValues(alpha: 0.35);
   } else {
-    return Colors.white.withOpacity(0.1);
+    return Colors.white.withValues(alpha: 0.10);
   }
 }
 

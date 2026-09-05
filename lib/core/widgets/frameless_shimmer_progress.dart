@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 /// A custom, frameless linear progress bar with a continuous light sweep/sheen
 /// shimmer animation along the filled path, isolated with [RepaintBoundary].
+/// The shimmer duration accelerates dynamically as completion progress increases (2000ms -> 900ms).
 class FramelessShimmerProgress extends StatefulWidget {
   final double value;
   final double minHeight;
@@ -26,13 +27,33 @@ class _FramelessShimmerProgressState extends State<FramelessShimmerProgress>
     with SingleTickerProviderStateMixin {
   late final AnimationController _shimmerController;
 
+  Duration _calculateShimmerDuration(double progress) {
+    final double clamped = progress.clamp(0.0, 1.0);
+    final int millis = (2000 - (clamped * 1100)).toInt();
+    return Duration(milliseconds: millis);
+  }
+
   @override
   void initState() {
     super.initState();
     _shimmerController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 1800),
+      duration: _calculateShimmerDuration(widget.value),
     )..repeat();
+  }
+
+  @override
+  void didUpdateWidget(covariant FramelessShimmerProgress oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if ((oldWidget.value - widget.value).abs() > 0.05) {
+      final Duration newDuration = _calculateShimmerDuration(widget.value);
+      if (_shimmerController.duration != newDuration) {
+        _shimmerController.duration = newDuration;
+        if (!_shimmerController.isAnimating) {
+          _shimmerController.repeat();
+        }
+      }
+    }
   }
 
   @override

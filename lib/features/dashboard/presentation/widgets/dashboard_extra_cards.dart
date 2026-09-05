@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:confetti/confetti.dart';
 import '../../../../core/widgets/dynamic_background_wrapper.dart';
 import '../providers/breathing_provider.dart';
 import '../providers/stats_provider.dart';
@@ -468,7 +469,7 @@ class QuickReliefCard extends ConsumerWidget {
   }
 }
 
-/// 6. Günlük İrade & Mod Takibi Wallpaper-Embedded Frameless Widget
+/// 6. Günlük İrade & Mod Takibi Frameless Pure Emoji & Text Status Widget
 class WillpowerTrackerCard extends ConsumerStatefulWidget {
   const WillpowerTrackerCard({super.key});
 
@@ -476,95 +477,159 @@ class WillpowerTrackerCard extends ConsumerStatefulWidget {
   ConsumerState<WillpowerTrackerCard> createState() => _WillpowerTrackerCardState();
 }
 
-class _WillpowerTrackerCardState extends ConsumerState<WillpowerTrackerCard> {
+class _WillpowerTrackerCardState extends ConsumerState<WillpowerTrackerCard>
+    with SingleTickerProviderStateMixin {
   int _selectedMood = 1;
+  int? _animatingIndex;
+  late final ConfettiController _confettiController;
+  DateTime _lastTapTime = DateTime.fromMillisecondsSinceEpoch(0);
 
   static const List<Map<String, dynamic>> _moods = <Map<String, dynamic>>[
-    {"label": "Güçlü", "icon": Icons.sentiment_very_satisfied_rounded, "color": Color(0xFF69F0AE)},
-    {"label": "Kararlı", "icon": Icons.sentiment_satisfied_rounded, "color": Color(0xFF00E5FF)},
-    {"label": "Zor", "icon": Icons.sentiment_neutral_rounded, "color": Colors.orangeAccent},
-    {"label": "Zayıf", "icon": Icons.sentiment_very_dissatisfied_rounded, "color": Color(0xFFFF5252)},
+    {"label": "Güçlü", "emoji": "😎", "color": Color(0xFF69F0AE)},
+    {"label": "Kararlı", "emoji": "😤", "color": Color(0xFF00E5FF)},
+    {"label": "Zor", "emoji": "😓", "color": Colors.orangeAccent},
+    {"label": "Zayıf", "emoji": "🥺", "color": Color(0xFFFF5252)},
   ];
 
   @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Text(
-            "GÜNLÜK İRADE DURUMUN",
-            style: GoogleFonts.plusJakartaSans(
-              color: Colors.white70,
-              fontWeight: FontWeight.w900,
-              fontSize: 10,
-              letterSpacing: 1.5,
-              shadows: const <Shadow>[
-                Shadow(blurRadius: 8),
-              ],
-            ),
-          ),
-          const SizedBox(height: 10),
-          Row(
-            children: List.generate(_moods.length, (int index) {
-              final mood = _moods[index];
-              final bool isSelected = index == _selectedMood;
-              final Color moodColor = mood["color"] as Color;
+  void initState() {
+    super.initState();
+    _confettiController = ConfettiController(duration: const Duration(milliseconds: 600));
+  }
 
-              return Expanded(
-                child: Padding(
-                  padding: EdgeInsets.only(
-                    right: index < _moods.length - 1 ? 8.0 : 0.0,
-                  ),
-                  child: InkWell(
-                    onTap: () {
-                      HapticFeedback.selectionClick();
-                      setState(() => _selectedMood = index);
-                      if (mood["label"] == "Zayıf") {
-                        ref.read(breathingProvider.notifier).startExercise();
-                      }
-                    },
-                    borderRadius: BorderRadius.circular(16),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(vertical: 8),
-                      decoration: BoxDecoration(
-                        color: isSelected
-                            ? moodColor.withValues(alpha: 0.25)
-                            : Colors.black.withValues(alpha: 0.25),
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(
-                          color: isSelected ? moodColor : Colors.white.withValues(alpha: 0.12),
-                          width: isSelected ? 1.2 : 0.8,
-                        ),
+  @override
+  void dispose() {
+    _confettiController.dispose();
+    super.dispose();
+  }
+
+  void _handleMoodTap(int index) {
+    final DateTime now = DateTime.now();
+    if (now.difference(_lastTapTime).inMilliseconds < 300) return;
+    _lastTapTime = now;
+
+    HapticFeedback.lightImpact();
+
+    setState(() {
+      _selectedMood = index;
+      _animatingIndex = index;
+    });
+
+    final String label = _moods[index]["label"] as String;
+    if (label == "Güçlü" || label == "Kararlı") {
+      _confettiController.stop();
+      _confettiController.play();
+    } else if (label == "Zayıf") {
+      ref.read(breathingProvider.notifier).startExercise();
+    }
+
+    Future.delayed(const Duration(milliseconds: 250), () {
+      if (mounted) {
+        setState(() => _animatingIndex = null);
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      alignment: Alignment.topCenter,
+      children: <Widget>[
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Text(
+                "Bugün nasıl hissediyorsun kendini?",
+                style: GoogleFonts.plusJakartaSans(
+                  color: Colors.white,
+                  fontWeight: FontWeight.w900,
+                  fontSize: 12,
+                  letterSpacing: 0.5,
+                  shadows: const <Shadow>[
+                    Shadow(blurRadius: 10),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 10),
+              Row(
+                children: List.generate(_moods.length, (int index) {
+                  final mood = _moods[index];
+                  final bool isSelected = index == _selectedMood;
+                  final bool isBouncing = index == _animatingIndex;
+                  final Color moodColor = mood["color"] as Color;
+
+                  return Expanded(
+                    child: Padding(
+                      padding: EdgeInsets.only(
+                        right: index < _moods.length - 1 ? 4.0 : 0.0,
                       ),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: <Widget>[
-                          Icon(
-                            mood["icon"] as IconData,
-                            color: isSelected ? moodColor : Colors.white70,
-                            size: 20,
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            mood["label"] as String,
-                            style: GoogleFonts.plusJakartaSans(
-                              fontSize: 10,
-                              fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                              color: isSelected ? moodColor : Colors.white70,
+                      child: InkWell(
+                        onTap: () => _handleMoodTap(index),
+                        borderRadius: BorderRadius.circular(12),
+                        child: AnimatedScale(
+                          scale: isBouncing ? 1.25 : 1.0,
+                          duration: const Duration(milliseconds: 220),
+                          curve: Curves.elasticOut,
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 4),
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                mainAxisSize: MainAxisSize.min,
+                                children: <Widget>[
+                                  Text(
+                                    mood["emoji"] as String,
+                                    style: TextStyle(
+                                      fontSize: isSelected ? 20 : 16,
+                                      shadows: const <Shadow>[
+                                        Shadow(blurRadius: 8),
+                                      ],
+                                    ),
+                                  ),
+                                  const SizedBox(width: 4),
+                                  Text(
+                                    mood["label"] as String,
+                                    style: GoogleFonts.plusJakartaSans(
+                                      fontSize: 11,
+                                      fontWeight: isSelected ? FontWeight.w900 : FontWeight.w600,
+                                      color: isSelected ? moodColor : Colors.white60,
+                                      shadows: const <Shadow>[
+                                        Shadow(blurRadius: 8),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
-                        ],
+                        ),
                       ),
                     ),
-                  ),
-                ),
-              );
-            }),
+                  );
+                }),
+              ),
+            ],
           ),
-        ],
-      ),
+        ),
+        Positioned(
+          top: 0,
+          child: ConfettiWidget(
+            confettiController: _confettiController,
+            blastDirectionality: BlastDirectionality.explosive,
+            colors: const <Color>[
+              Color(0xFF69F0AE),
+              Color(0xFF00E5FF),
+              Colors.amberAccent,
+              Colors.white,
+            ],
+            numberOfParticles: 15,
+            gravity: 0.3,
+          ),
+        ),
+      ],
     );
   }
 }

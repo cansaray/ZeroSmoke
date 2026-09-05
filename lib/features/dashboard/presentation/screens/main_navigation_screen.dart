@@ -239,12 +239,6 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> wit
 
   static const List<_DrawerMenuItem> _menuItems = <_DrawerMenuItem>[
     _DrawerMenuItem(
-      icon: Icons.sos_rounded,
-      label: "ACİL SOS DESTEĞİ",
-      index: -1,
-      routeKey: "sos",
-    ),
-    _DrawerMenuItem(
       icon: Icons.card_membership_rounded,
       label: "SERTİFİKALARIM",
       index: -1,
@@ -261,12 +255,6 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> wit
       label: "TEMA & GÖRÜNÜM",
       index: -1,
       routeKey: "theme",
-    ),
-    _DrawerMenuItem(
-      icon: Icons.info_rounded,
-      label: "HAKKINDA",
-      index: -1,
-      routeKey: "about",
     ),
     _DrawerMenuItem(
       icon: Icons.person_rounded,
@@ -326,49 +314,86 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> wit
                 left: Radius.circular(28),
                 right: Radius.circular(16),
               ),
-              child: ListView.builder(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
-                physics: const BouncingScrollPhysics(),
-                addAutomaticKeepAlives: false,
-                itemCount: _menuItems.length + 1,
-                itemBuilder: (context, index) {
-                  if (index == 0) {
-                    return Padding(
-                      padding: const EdgeInsets.only(bottom: 18),
-                      child: _buildProfileAndRankHeader(
-                        context: context,
+              child: Column(
+                children: <Widget>[
+                  Expanded(
+                    child: ListView.builder(
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
+                      physics: const BouncingScrollPhysics(),
+                      addAutomaticKeepAlives: false,
+                      itemCount: _menuItems.length + 1,
+                      itemBuilder: (context, index) {
+                        if (index == 0) {
+                          return Padding(
+                            padding: const EdgeInsets.only(bottom: 18),
+                            child: _buildProfileAndRankHeader(
+                              context: context,
+                              theme: theme,
+                              isMaster: isMaster,
+                              ref: ref,
+                              textColor: textColor,
+                              subtextColor: subtextColor,
+                              glassBorderColor: metallicBorderColor,
+                            ),
+                          );
+                        }
+                        final item = _menuItems[index - 1];
+                        final Widget drawerItemWidget = _buildEliteDrawerItem(
+                          context,
+                          item: item,
+                          selectedIndex: selectedIndex,
+                          theme: theme,
+                          isMaster: isMaster,
+                          textColor: textColor,
+                          glassBorderColor: metallicBorderColor,
+                        );
+
+                        if (item.routeKey == 'profile') {
+                          return Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: <Widget>[
+                              const GlassDivider(height: 20),
+                              drawerItemWidget,
+                            ],
+                          );
+                        }
+
+                        return drawerItemWidget;
+                      },
+                    ),
+                  ),
+                  // Permanently Pinned About Menu at Bottom with Metallic Sheen Glow
+                  const GlassDivider(height: 12),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                    child: Container(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(16),
+                        boxShadow: <BoxShadow>[
+                          BoxShadow(
+                            color: Colors.white.withValues(alpha: 0.08),
+                            blurRadius: 14,
+                            spreadRadius: 1,
+                          ),
+                        ],
+                      ),
+                      child: _buildEliteDrawerItem(
+                        context,
+                        item: const _DrawerMenuItem(
+                          icon: Icons.info_rounded,
+                          label: "HAKKINDA",
+                          index: -1,
+                          routeKey: "about",
+                        ),
+                        selectedIndex: selectedIndex,
                         theme: theme,
                         isMaster: isMaster,
-                        ref: ref,
                         textColor: textColor,
-                        subtextColor: subtextColor,
-                        glassBorderColor: metallicBorderColor,
+                        glassBorderColor: Colors.white.withValues(alpha: 0.20),
                       ),
-                    );
-                  }
-                  final item = _menuItems[index - 1];
-                  final Widget drawerItemWidget = _buildEliteDrawerItem(
-                    context,
-                    item: item,
-                    selectedIndex: selectedIndex,
-                    theme: theme,
-                    isMaster: isMaster,
-                    textColor: textColor,
-                    glassBorderColor: metallicBorderColor,
-                  );
-
-                  if (item.routeKey == 'profile') {
-                    return Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: <Widget>[
-                        const GlassDivider(height: 20),
-                        drawerItemWidget,
-                      ],
-                    );
-                  }
-
-                  return drawerItemWidget;
-                },
+                    ),
+                  ),
+                ],
               ),
             ),
           ),
@@ -400,30 +425,39 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> wit
           width: isSelected ? 0.8 : 0.5,
         ),
       ),
-      child: ListTile(
-        contentPadding: const EdgeInsets.symmetric(horizontal: 14),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        leading: Icon(
-          item.icon,
-          color: isSelected ? activeColor : textColor.withValues(alpha: 0.70),
-          size: 20,
-        ),
-        title: Text(
-          item.label,
-          style: GoogleFonts.plusJakartaSans(
-            fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
-            color: isSelected ? Colors.white : textColor.withValues(alpha: 0.85),
-            fontSize: 12.5,
-            letterSpacing: 0.4,
-          ),
-        ),
-        trailing: item.routeKey != null
-            ? _DrawerItemBadgeConsumer(
-                routeKey: item.routeKey!,
-                badgeColor: activeColor,
-              )
-            : null,
-        onTap: () async {
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(16),
+        child: Row(
+          children: <Widget>[
+            // 3px Vertical Left Accent Pulse Engine for selected states
+            isSelected
+                ? _PulseAccentIndicator(activeColor: activeColor)
+                : const SizedBox(width: 3, height: 48),
+            Expanded(
+              child: ListTile(
+                contentPadding: const EdgeInsets.symmetric(horizontal: 12),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                leading: Icon(
+                  item.icon,
+                  color: isSelected ? activeColor : textColor.withValues(alpha: 0.70),
+                  size: 20,
+                ),
+                title: Text(
+                  item.label,
+                  style: GoogleFonts.plusJakartaSans(
+                    fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
+                    color: isSelected ? Colors.white : textColor.withValues(alpha: 0.85),
+                    fontSize: 12.5,
+                    letterSpacing: 0.4,
+                  ),
+                ),
+                trailing: item.routeKey != null
+                    ? _DrawerItemBadgeConsumer(
+                        routeKey: item.routeKey!,
+                        badgeColor: activeColor,
+                      )
+                    : null,
+                onTap: () async {
           HapticFeedback.mediumImpact();
           Navigator.pop(context);
 
@@ -487,7 +521,11 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> wit
           }
         },
       ),
-    );
+    ),
+  ],
+),
+),
+);
   }
 
   Widget _buildProfileAndRankHeader({
@@ -875,6 +913,66 @@ class _DrawerItemBadgeConsumer extends ConsumerWidget {
     return AnimatedBadge(
       count: count,
       backgroundColor: badgeColor,
+    );
+  }
+}
+
+class _PulseAccentIndicator extends StatefulWidget {
+  final Color activeColor;
+
+  const _PulseAccentIndicator({required this.activeColor});
+
+  @override
+  State<_PulseAccentIndicator> createState() => _PulseAccentIndicatorState();
+}
+
+class _PulseAccentIndicatorState extends State<_PulseAccentIndicator>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+  late final Animation<double> _pulseAnimation;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1200),
+    )..repeat(reverse: true);
+
+    _pulseAnimation = Tween<double>(begin: 3.0, end: 9.0).animate(
+      CurvedAnimation(parent: _controller, curve: Curves.easeInOut),
+    );
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return RepaintBoundary(
+      child: AnimatedBuilder(
+        animation: _pulseAnimation,
+        builder: (BuildContext context, Widget? child) {
+          return Container(
+            width: 3,
+            height: 48,
+            decoration: BoxDecoration(
+              color: widget.activeColor,
+              borderRadius: const BorderRadius.horizontal(right: Radius.circular(2)),
+              boxShadow: <BoxShadow>[
+                BoxShadow(
+                  color: widget.activeColor.withValues(alpha: 0.65),
+                  blurRadius: _pulseAnimation.value,
+                  spreadRadius: _pulseAnimation.value * 0.25,
+                ),
+              ],
+            ),
+          );
+        },
+      ),
     );
   }
 }

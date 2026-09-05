@@ -227,8 +227,6 @@ class _HealthGainsScreenState extends ConsumerState<HealthGainsScreen> with Tick
                         padding: const EdgeInsets.fromLTRB(20, 0, 20, 140),
                         sliver: SliverList(
                           delegate: SliverChildListDelegate(<Widget>[
-                            _buildPersonalizedExposureCard(willpowerData),
-                            const SizedBox(height: 16),
                             ...List.generate(milestones.length, (int index) {
                               final int milestoneIndex = sortedIndices[index];
                               final HealthMilestone milestone = milestones[milestoneIndex];
@@ -284,110 +282,7 @@ class _HealthGainsScreenState extends ConsumerState<HealthGainsScreen> with Tick
     );
   }
 
-  Widget _buildPersonalizedExposureCard(WillpowerScoreData data) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(24),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 12.0, sigmaY: 12.0),
-        child: Container(
-          padding: const EdgeInsets.all(20),
-          decoration: BoxDecoration(
-            color: Colors.white.withOpacity(0.08),
-            borderRadius: BorderRadius.circular(24),
-            border: Border.all(color: Colors.white.withOpacity(0.15), width: 0.8),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(10),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF00E5FF).withOpacity(0.15),
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                    child: const Icon(Icons.analytics_rounded, color: Color(0xFF00E5FF), size: 22),
-                  ),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          "KİŞİSELLEŞTİRİLMİŞ İYİLEŞME MOTORU",
-                          style: GoogleFonts.plusJakartaSans(
-                            fontSize: 9,
-                            fontWeight: FontWeight.w900,
-                            letterSpacing: 1.2,
-                            color: const Color(0xFF00E5FF),
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          "${data.packYears.toStringAsFixed(1)} Paket-Yıl Maruziyet",
-                          style: GoogleFonts.plusJakartaSans(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w800,
-                            color: Colors.white,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.1),
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: Colors.white24, width: 0.5),
-                    ),
-                    child: Text(
-                      data.exposureCategory,
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w800,
-                        color: Colors.amberAccent,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              if (data.personalGoalNote.isNotEmpty) ...[
-                const SizedBox(height: 14),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                  decoration: BoxDecoration(
-                    color: Colors.black.withOpacity(0.2),
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: Colors.white10, width: 0.5),
-                  ),
-                  child: Row(
-                    children: [
-                      const Icon(Icons.flag_rounded, color: Colors.amberAccent, size: 16),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Text(
-                          "\"${data.personalGoalNote}\"",
-                          style: GoogleFonts.plusJakartaSans(
-                            fontSize: 12,
-                            fontStyle: FontStyle.italic,
-                            color: Colors.white70,
-                          ),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ],
-          ),
-        ),
-      ),
-    );
-  }
+
 
   Widget _buildAnimatedItem(int index, Widget child) {
     return AnimatedBuilder(
