@@ -1,9 +1,12 @@
+import 'dart:async';
 import 'dart:ui';
 import 'package:flutter/material.dart';
+import 'package:flutter/physics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:confetti/confetti.dart';
+import 'package:sensors_plus/sensors_plus.dart';
 import '../../../../core/widgets/dynamic_background_wrapper.dart';
 import '../providers/breathing_provider.dart';
 import '../providers/stats_provider.dart';
@@ -471,7 +474,7 @@ class QuickReliefCard extends ConsumerWidget {
   }
 }
 
-/// Tactile 3D Mood Selector Button (Pure Expressive Emoji, No Descriptive Text Labels)
+/// Tactile 3D Mood Selector Button (Spring Physics, Gyroscope Parallax Shadow Drift & Dynamic Radial Glow Ring)
 class Tactile3DMoodButton extends StatefulWidget {
   final String emoji;
   final Color accentColor;
@@ -490,80 +493,183 @@ class Tactile3DMoodButton extends StatefulWidget {
   State<Tactile3DMoodButton> createState() => _Tactile3DMoodButtonState();
 }
 
-class _Tactile3DMoodButtonState extends State<Tactile3DMoodButton> {
-  bool _isPressed = false;
+class _Tactile3DMoodButtonState extends State<Tactile3DMoodButton>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _springController;
+  StreamSubscription<GyroscopeEvent>? _gyroSubscription;
+
+  double _shadowDx = 0.0;
+  double _shadowDy = 0.0;
+  DateTime _lastGyroUpdate = DateTime.fromMillisecondsSinceEpoch(0);
+
+  static const SpringDescription _springDescription = SpringDescription(
+    mass: 1.0,
+    stiffness: 300.0,
+    damping: 18.0,
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    _springController = AnimationController.unbounded(vsync: this);
+    _initGyroscopeParallax();
+  }
+
+  void _initGyroscopeParallax() {
+    _gyroSubscription = gyroscopeEventStream().listen((GyroscopeEvent event) {
+      final DateTime now = DateTime.now();
+      // Throttle updates to ~30ms to avoid CPU spikes and frame jank
+      if (now.difference(_lastGyroUpdate).inMilliseconds < 30) return;
+      _lastGyroUpdate = now;
+
+      if (!mounted) return;
+
+      // Map tilt angles to clamped shadow drift offset [-6.0, +6.0]
+      final double newDx = (_shadowDx + event.y * 1.5).clamp(-6.0, 6.0);
+      final double newDy = (_shadowDy + event.x * 1.5).clamp(-6.0, 6.0);
+
+      if ((newDx - _shadowDx).abs() > 0.2 || (newDy - _shadowDy).abs() > 0.2) {
+        setState(() {
+          _shadowDx = newDx;
+          _shadowDy = newDy;
+        });
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _gyroSubscription?.cancel();
+    _springController.dispose();
+    super.dispose();
+  }
+
+  void _handleTapDown(TapDownDetails details) {
+    HapticFeedback.heavyImpact();
+    // Compress button downward with physics simulation
+    final simulation = SpringSimulation(_springDescription, _springController.value, 1.0, 0.0);
+    _springController.animateWith(simulation);
+  }
+
+  void _handleTapUp(TapUpDetails details) {
+    _releaseSpring();
+    widget.onTap();
+  }
+
+  void _handleTapCancel() {
+    _releaseSpring();
+  }
+
+  void _releaseSpring() {
+    // Secondary micro-haptic tick on recoil
+    HapticFeedback.selectionClick();
+    final simulation = SpringSimulation(_springDescription, _springController.value, 0.0, -12.0);
+    _springController.animateWith(simulation);
+  }
 
   @override
   Widget build(BuildContext context) {
-    final double translateY = _isPressed ? 3.0 : 0.0;
-    final double bottomBorderWidth = _isPressed ? 1.0 : 4.0;
+    return RepaintBoundary(
+      child: AnimatedBuilder(
+        animation: _springController,
+        builder: (BuildContext context, Widget? child) {
+          final double pressValue = _springController.value.clamp(0.0, 1.0);
+          final double translateY = pressValue * 3.5;
+          final double bottomBorderWidth = (1.0 - pressValue) * 3.0 + 1.0;
 
-    return GestureDetector(
-      onTapDown: (_) => setState(() => _isPressed = true),
-      onTapUp: (_) => setState(() => _isPressed = false),
-      onTapCancel: () => setState(() => _isPressed = false),
-      onTap: widget.onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 100),
-        curve: Curves.easeOutCubic,
-        transform: Matrix4.translationValues(0, translateY, 0),
-        padding: const EdgeInsets.symmetric(vertical: 10),
-        decoration: BoxDecoration(
-          color: widget.isSelected
-              ? widget.accentColor.withValues(alpha: 0.22)
-              : Colors.white.withValues(alpha: 0.06),
-          borderRadius: BorderRadius.circular(16),
-          border: Border(
-            top: BorderSide(
-              color: widget.isSelected
-                  ? widget.accentColor.withValues(alpha: 0.85)
-                  : Colors.white.withValues(alpha: 0.15),
-            ),
-            left: BorderSide(
-              color: widget.isSelected
-                  ? widget.accentColor.withValues(alpha: 0.85)
-                  : Colors.white.withValues(alpha: 0.15),
-            ),
-            right: BorderSide(
-              color: widget.isSelected
-                  ? widget.accentColor.withValues(alpha: 0.85)
-                  : Colors.white.withValues(alpha: 0.15),
-            ),
-            bottom: BorderSide(
-              color: widget.isSelected
-                  ? widget.accentColor
-                  : Colors.white.withValues(alpha: 0.35),
-              width: bottomBorderWidth,
-            ),
-          ),
-          boxShadow: _isPressed
-              ? <BoxShadow>[]
-              : <BoxShadow>[
-                  BoxShadow(
-                    color: widget.isSelected
-                        ? widget.accentColor.withValues(alpha: 0.35)
-                        : Colors.black.withValues(alpha: 0.30),
-                    blurRadius: 8,
-                    offset: const Offset(0, 4),
+          final Offset shadowOffset = Offset(_shadowDx, 4.0 + _shadowDy);
+
+          final List<BoxShadow> boxShadows = <BoxShadow>[];
+
+          if (widget.isSelected) {
+            // Dynamic 3D Neumorphic Radial Neon Glow Ring
+            boxShadows.add(
+              BoxShadow(
+                color: widget.accentColor.withValues(alpha: 0.60),
+                blurRadius: 18,
+                spreadRadius: 2,
+              ),
+            );
+            boxShadows.add(
+              BoxShadow(
+                color: widget.accentColor.withValues(alpha: 0.35),
+                blurRadius: 28,
+                spreadRadius: 4,
+              ),
+            );
+          }
+
+          if (pressValue < 0.8) {
+            // Gyroscope Parallax Shadow Drift
+            boxShadows.add(
+              BoxShadow(
+                color: widget.isSelected
+                    ? widget.accentColor.withValues(alpha: 0.35)
+                    : Colors.black.withValues(alpha: 0.35),
+                blurRadius: 10,
+                offset: shadowOffset,
+              ),
+            );
+          }
+
+          return GestureDetector(
+            onTapDown: _handleTapDown,
+            onTapUp: _handleTapUp,
+            onTapCancel: _handleTapCancel,
+            child: Transform.translate(
+              offset: Offset(0, translateY),
+              child: Container(
+                padding: const EdgeInsets.symmetric(vertical: 10),
+                decoration: BoxDecoration(
+                  color: widget.isSelected
+                      ? widget.accentColor.withValues(alpha: 0.22)
+                      : Colors.white.withValues(alpha: 0.06),
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border(
+                    top: BorderSide(
+                      color: widget.isSelected
+                          ? widget.accentColor.withValues(alpha: 0.85)
+                          : Colors.white.withValues(alpha: 0.15),
+                    ),
+                    left: BorderSide(
+                      color: widget.isSelected
+                          ? widget.accentColor.withValues(alpha: 0.85)
+                          : Colors.white.withValues(alpha: 0.15),
+                    ),
+                    right: BorderSide(
+                      color: widget.isSelected
+                          ? widget.accentColor.withValues(alpha: 0.85)
+                          : Colors.white.withValues(alpha: 0.15),
+                    ),
+                    bottom: BorderSide(
+                      color: widget.isSelected
+                          ? widget.accentColor
+                          : Colors.white.withValues(alpha: 0.35),
+                      width: bottomBorderWidth,
+                    ),
                   ),
-                ],
-        ),
-        child: Center(
-          child: Text(
-            widget.emoji,
-            style: TextStyle(
-              fontSize: widget.isSelected ? 26 : 22,
-              shadows: widget.isSelected
-                  ? <Shadow>[
-                      Shadow(
-                        color: widget.accentColor,
-                        blurRadius: 10,
-                      ),
-                    ]
-                  : null,
+                  boxShadow: boxShadows,
+                ),
+                child: Center(
+                  child: Text(
+                    widget.emoji,
+                    style: TextStyle(
+                      fontSize: widget.isSelected ? 26 : 22,
+                      shadows: widget.isSelected
+                          ? <Shadow>[
+                              Shadow(
+                                color: widget.accentColor,
+                                blurRadius: 12,
+                              ),
+                            ]
+                          : null,
+                    ),
+                  ),
+                ),
+              ),
             ),
-          ),
-        ),
+          );
+        },
       ),
     );
   }

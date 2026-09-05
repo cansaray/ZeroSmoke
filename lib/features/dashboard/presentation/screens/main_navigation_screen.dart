@@ -1,8 +1,10 @@
 import 'dart:async';
+import 'dart:io';
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:sensors_plus/sensors_plus.dart';
 import 'package:vibration/vibration.dart';
 import 'dashboard_screen.dart';
@@ -23,6 +25,7 @@ import '../../../achievements/domain/models/certificate_model.dart';
 import '../../../achievements/presentation/screens/certificate_viewer_screen.dart';
 import '../../../../core/services/certificate_service.dart';
 import '../../../auth/providers/auth_provider.dart';
+import '../../../auth/providers/avatar_provider.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import '../widgets/modern_bottom_bar.dart';
 import '../widgets/breathing_exercise_overlay.dart';
@@ -519,9 +522,228 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> wit
       ),
     ),
   ],
-),
-),
-);
+        ),
+      ),
+    );
+  }
+  Widget _buildAvatarWithCameraOverlay(
+    BuildContext context,
+    WidgetRef ref,
+    User? user,
+    String displayName,
+  ) {
+    final String? localAvatarPath = ref.watch(userAvatarProvider);
+    final bool hasCustomPhoto = localAvatarPath != null || user?.photoURL != null;
+
+    final ImageProvider? avatarImageProvider = localAvatarPath != null
+        ? FileImage(File(localAvatarPath)) as ImageProvider
+        : (user?.photoURL != null ? NetworkImage(user!.photoURL!) as ImageProvider : null);
+
+    return GestureDetector(
+      onTap: () => _showQuickPhotoPickerModal(context, ref, hasCustomPhoto),
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: <Widget>[
+          // Main Avatar Circle
+          Container(
+            padding: const EdgeInsets.all(2),
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              border: Border.all(
+                color: const Color(0xFF00E5FF).withValues(alpha: 0.8),
+                width: 1.5,
+              ),
+            ),
+            child: CircleAvatar(
+              radius: 20,
+              backgroundColor: const Color(0xFF00E5FF).withValues(alpha: 0.15),
+              backgroundImage: avatarImageProvider,
+              child: avatarImageProvider == null
+                  ? Text(
+                      displayName.isNotEmpty ? displayName[0].toUpperCase() : "Z",
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w900,
+                        color: const Color(0xFF00E5FF),
+                      ),
+                    )
+                  : null,
+            ),
+          ),
+
+          // Camera Badge Overlay Anchored to Bottom-Right
+          Positioned(
+            bottom: -2,
+            right: -2,
+            child: Container(
+              padding: const EdgeInsets.all(4),
+              decoration: BoxDecoration(
+                color: const Color(0xFF161A20),
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color: const Color(0xFF00E5FF).withValues(alpha: 0.8),
+                  width: 1.5,
+                ),
+                boxShadow: <BoxShadow>[
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.5),
+                    blurRadius: 4,
+                    offset: const Offset(0, 2),
+                  ),
+                ],
+              ),
+              child: const Icon(
+                Icons.camera_alt_rounded,
+                size: 11,
+                color: Color(0xFF00E5FF),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showQuickPhotoPickerModal(
+    BuildContext context,
+    WidgetRef ref,
+    bool hasCustomPhoto,
+  ) {
+    HapticFeedback.lightImpact();
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      builder: (BuildContext context) {
+        return ClipRRect(
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 16.0, sigmaY: 16.0),
+            child: Container(
+              padding: const EdgeInsets.all(24),
+              decoration: BoxDecoration(
+                color: const Color(0xFF0D0F12),
+                borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+                border: Border.all(color: Colors.white.withValues(alpha: 0.12), width: 0.8),
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  Center(
+                    child: Container(
+                      width: 36,
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: Colors.white30,
+                        borderRadius: BorderRadius.circular(2),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                  Text(
+                    "Profil Fotoğrafı Seç",
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w800,
+                      color: Colors.white,
+                    ),
+                  ),
+                  const SizedBox(height: 18),
+
+                  // Camera Option
+                  ListTile(
+                    leading: Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF00E5FF).withValues(alpha: 0.15),
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(Icons.camera_alt_rounded, color: Color(0xFF00E5FF), size: 20),
+                    ),
+                    title: Text(
+                      "Fotoğraf Çek",
+                      style: GoogleFonts.plusJakartaSans(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w600),
+                    ),
+                    onTap: () async {
+                      Navigator.pop(context);
+                      final bool success = await ref
+                          .read(userAvatarProvider.notifier)
+                          .pickAndSaveAvatar(ImageSource.camera);
+                      if (success && context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text("Profil fotoğrafınız güncellendi! 🎉"),
+                            backgroundColor: Color(0xFF10B981),
+                          ),
+                        );
+                      }
+                    },
+                  ),
+
+                  // Gallery Option
+                  ListTile(
+                    leading: Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: Colors.amberAccent.withValues(alpha: 0.15),
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(Icons.photo_library_rounded, color: Colors.amberAccent, size: 20),
+                    ),
+                    title: Text(
+                      "Galeriden Seç",
+                      style: GoogleFonts.plusJakartaSans(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w600),
+                    ),
+                    onTap: () async {
+                      Navigator.pop(context);
+                      final bool success = await ref
+                          .read(userAvatarProvider.notifier)
+                          .pickAndSaveAvatar(ImageSource.gallery);
+                      if (success && context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text("Profil fotoğrafınız güncellendi! 🎉"),
+                            backgroundColor: Color(0xFF10B981),
+                          ),
+                        );
+                      }
+                    },
+                  ),
+
+                  // Remove Photo Option (Visible if custom photo exists)
+                  if (hasCustomPhoto)
+                    ListTile(
+                      leading: Container(
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFFF5252).withValues(alpha: 0.15),
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Icon(Icons.delete_outline_rounded, color: Color(0xFFFF5252), size: 20),
+                      ),
+                      title: Text(
+                        "Fotoğrafı Kaldır",
+                        style: GoogleFonts.plusJakartaSans(color: const Color(0xFFFF5252), fontSize: 14, fontWeight: FontWeight.w600),
+                      ),
+                      onTap: () async {
+                        Navigator.pop(context);
+                        await ref.read(userAvatarProvider.notifier).removeAvatar();
+                        if (context.mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text("Profil fotoğrafı kaldırıldı."),
+                              backgroundColor: Color(0xFFFF5252),
+                            ),
+                          );
+                        }
+                      },
+                    ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
   }
 
   Widget _buildCleanProfileAndAccountHeader({
@@ -547,35 +769,10 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> wit
       ),
       child: Column(
         children: <Widget>[
-          // 1. User Avatar + Name + Daily Clean Series Subtitle
+          // 1. User Avatar with Camera Overlay + Name + Daily Clean Series Subtitle
           Row(
             children: <Widget>[
-              // Avatar
-              Container(
-                padding: const EdgeInsets.all(2),
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                    color: const Color(0xFF00E5FF).withValues(alpha: 0.8),
-                    width: 1.5,
-                  ),
-                ),
-                child: CircleAvatar(
-                  radius: 20,
-                  backgroundColor: const Color(0xFF00E5FF).withValues(alpha: 0.15),
-                  backgroundImage: user?.photoURL != null ? NetworkImage(user!.photoURL!) : null,
-                  child: user?.photoURL == null
-                      ? Text(
-                          displayName.isNotEmpty ? displayName[0].toUpperCase() : "Z",
-                          style: GoogleFonts.plusJakartaSans(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w900,
-                            color: const Color(0xFF00E5FF),
-                          ),
-                        )
-                      : null,
-                ),
-              ),
+              _buildAvatarWithCameraOverlay(context, ref, user, displayName),
 
               const SizedBox(width: 12),
 
