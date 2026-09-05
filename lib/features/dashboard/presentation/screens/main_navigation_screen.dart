@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:math' as math;
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -258,12 +259,6 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> wit
       label: "TEMA & GÖRÜNÜM",
       index: -1,
       routeKey: "theme",
-    ),
-    _DrawerMenuItem(
-      icon: Icons.person_rounded,
-      label: "PROFİL BİLGİLERİM",
-      index: -1,
-      routeKey: "profile",
     ),
     _DrawerMenuItem(
       icon: Icons.auto_awesome_rounded,
@@ -1227,7 +1222,7 @@ class _CertificatesModal extends ConsumerWidget {
     final double contentOpacity = isUnlocked ? 1.0 : 0.4;
     final Color badgeColor = isUnlocked ? Colors.amberAccent : Colors.white38;
 
-    return ClipRRect(
+    final Widget cardFront = ClipRRect(
       borderRadius: BorderRadius.circular(24),
       child: BackdropFilter(
         filter: ImageFilter.blur(sigmaX: 12.0, sigmaY: 12.0),
@@ -1332,6 +1327,113 @@ class _CertificatesModal extends ConsumerWidget {
             ),
           ),
         ),
+      ),
+    );
+
+    final Widget cardBack = Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: const Color(0xFF0B0E14),
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: Colors.amberAccent, width: 1.5),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: <Widget>[
+          const Icon(Icons.workspace_premium_rounded, color: Colors.amberAccent, size: 28),
+          const SizedBox(width: 12),
+          Text(
+            "${cert.title} • 3D Varak Önizleme",
+            style: GoogleFonts.plusJakartaSans(
+              color: Colors.amberAccent,
+              fontWeight: FontWeight.w900,
+              fontSize: 13,
+            ),
+          ),
+        ],
+      ),
+    );
+
+    return _CertificateFlipCard(
+      front: cardFront,
+      back: cardBack,
+    );
+  }
+}
+
+class _CertificateFlipCard extends StatefulWidget {
+  final Widget front;
+  final Widget back;
+
+  const _CertificateFlipCard({
+    required this.front,
+    required this.back,
+  });
+
+  @override
+  State<_CertificateFlipCard> createState() => _CertificateFlipCardState();
+}
+
+class _CertificateFlipCardState extends State<_CertificateFlipCard>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+  bool _showFront = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 500),
+    )..addListener(() {
+        if (_controller.value >= 0.5 && _showFront) {
+          setState(() => _showFront = false);
+        } else if (_controller.value < 0.5 && !_showFront) {
+          setState(() => _showFront = true);
+        }
+      });
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _toggleFlip() {
+    HapticFeedback.mediumImpact();
+    if (_controller.isAnimating) return;
+    if (_controller.isCompleted) {
+      _controller.reverse();
+    } else {
+      _controller.forward();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onLongPress: _toggleFlip,
+      child: AnimatedBuilder(
+        animation: _controller,
+        builder: (BuildContext context, Widget? child) {
+          final double angle = _controller.value * math.pi;
+          final Matrix4 transform = Matrix4.identity()
+            ..setEntry(3, 2, 0.001)
+            ..rotateY(angle);
+
+          return Transform(
+            transform: transform,
+            alignment: Alignment.center,
+            child: _showFront
+                ? widget.front
+                : Transform(
+                    transform: Matrix4.identity()..rotateY(math.pi),
+                    alignment: Alignment.center,
+                    child: widget.back,
+                  ),
+          );
+        },
       ),
     );
   }

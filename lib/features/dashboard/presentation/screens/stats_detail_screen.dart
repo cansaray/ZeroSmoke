@@ -4,7 +4,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../widgets/deficit_engine_card.dart';
-import '../widgets/dashboard_extra_cards.dart';
 import '../widgets/mood_trend_chart.dart';
 import '../providers/stats_provider.dart';
 import '../providers/crisis_log_provider.dart';
@@ -248,22 +247,9 @@ class _StatsDetailScreenState extends ConsumerState<StatsDetailScreen> with Tick
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                // Migrated Primary Metric Cards (Kazanılan Tasarruf & İçilmeyen Sigara)
-                _buildAnimatedItem(
-                  0,
-                  const Column(
-                    children: <Widget>[
-                      FinancialSavingsCard(),
-                      SizedBox(height: 12),
-                      CigarettesNotSmokedCard(),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 16),
-
                 // Financial Loss Summary Counter
                 _buildAnimatedItem(
-                  1,
+                  0,
                   Opacity(
                     opacity: (1 - (_scrollOffset / 300)).clamp(0.0, 1.0),
                     child: Transform.scale(

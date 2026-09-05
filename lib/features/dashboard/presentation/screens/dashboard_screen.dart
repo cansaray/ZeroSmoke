@@ -233,9 +233,15 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> with TickerPr
       case 'willpower':
         return const WillpowerTrackerCard();
       case 'ticker':
-        return PrecisionTicker(
-          startDate: metrics.startDate,
-          totalVolumeSeconds: metrics.totalVolumeDuration.inSeconds - metrics.duration.inSeconds,
+        return Column(
+          children: <Widget>[
+            PrecisionTicker(
+              startDate: metrics.startDate,
+              totalVolumeSeconds: metrics.totalVolumeDuration.inSeconds - metrics.duration.inSeconds,
+            ),
+            const SizedBox(height: 14),
+            const PremierMetricsRow(),
+          ],
         );
       default:
         return const SizedBox.shrink();

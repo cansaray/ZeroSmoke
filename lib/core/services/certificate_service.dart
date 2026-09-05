@@ -88,6 +88,14 @@ class CertificateService {
               padding: const pw.EdgeInsets.all(12),
               decoration: pw.BoxDecoration(
                 border: pw.Border.all(color: goldPrimary, width: 3),
+                gradient: pw.LinearGradient(
+                  begin: pw.Alignment.topLeft,
+                  end: pw.Alignment.bottomRight,
+                  colors: <PdfColor>[
+                    isImperialTier ? obsidianBackground : PdfColors.white,
+                    PdfColor(goldBright.red, goldBright.green, goldBright.blue, 0.02).flatten(background: isImperialTier ? obsidianBackground : PdfColors.white),
+                  ],
+                ),
               ),
               child: pw.Container(
                 padding: const pw.EdgeInsets.all(24),

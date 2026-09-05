@@ -5,7 +5,6 @@ import 'package:flutter/physics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:confetti/confetti.dart';
 import '../../../../core/widgets/dynamic_background_wrapper.dart';
 import '../../../../core/services/notification_service.dart';
 import '../../../../core/ui/animations/fireworks_overlay.dart';
@@ -190,6 +189,220 @@ class CigarettesNotSmokedCard extends ConsumerWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Premier Dashboard Metrics Row (Money Saved & Cigarettes Avoided)
+class PremierMetricsRow extends ConsumerWidget {
+  const PremierMetricsRow({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final QuitStats? stats = ref.watch(quitStatsProvider).value;
+    final double moneySaved = stats?.savedMoney ?? 0.0;
+    final int cigarettesNotSmoked = stats?.notSmokedCount ?? 0;
+
+    const Color obsidianBg = Color(0xFF12161F);
+    final Color metallicBorderColor = Colors.white.withValues(alpha: 0.12);
+    const Color profitColor = Color(0xFF10B981);
+    const Color cyanColor = Color(0xFF00E5FF);
+
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(22),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 12.0, sigmaY: 12.0),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          decoration: BoxDecoration(
+            color: obsidianBg.withValues(alpha: 0.85),
+            borderRadius: BorderRadius.circular(22),
+            border: Border.all(color: metallicBorderColor, width: 0.5),
+            boxShadow: <BoxShadow>[
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.45),
+                blurRadius: 16,
+                offset: const Offset(0, 4),
+              ),
+            ],
+          ),
+          child: IntrinsicHeight(
+            child: Row(
+              children: <Widget>[
+                // 1. Kazanılan Tasarruf
+                Expanded(
+                  child: Row(
+                    children: <Widget>[
+                      Container(
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          color: profitColor.withValues(alpha: 0.15),
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Icon(Icons.account_balance_wallet_rounded, color: profitColor, size: 18),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: <Widget>[
+                            Text(
+                              "TASARRUF",
+                              style: GoogleFonts.plusJakartaSans(
+                                color: profitColor,
+                                fontWeight: FontWeight.w800,
+                                fontSize: 9,
+                                letterSpacing: 1.0,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: Alignment.centerLeft,
+                              child: Text(
+                                formatTurkishCurrency(moneySaved),
+                                style: GoogleFonts.jetBrainsMono(
+                                  color: Colors.white,
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w900,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+
+                // Hairline Vertical Divider
+                VerticalDivider(
+                  color: Colors.white.withValues(alpha: 0.10),
+                  width: 24,
+                  thickness: 0.8,
+                ),
+
+                // 2. İçilmeyen Sigara
+                Expanded(
+                  child: Row(
+                    children: <Widget>[
+                      Container(
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          color: cyanColor.withValues(alpha: 0.15),
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Icon(Icons.smoke_free_rounded, color: cyanColor, size: 18),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: <Widget>[
+                            Text(
+                              "İÇİLMEYEN",
+                              style: GoogleFonts.plusJakartaSans(
+                                color: cyanColor,
+                                fontWeight: FontWeight.w800,
+                                fontSize: 9,
+                                letterSpacing: 1.0,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: Alignment.centerLeft,
+                              child: Text(
+                                "${formatTurkishNumber(cigarettesNotSmoked)} Adet",
+                                style: GoogleFonts.jetBrainsMono(
+                                  color: Colors.white,
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w900,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Subtle 100ms Ambient Background Flash & Radial Light Pulse Effect
+class SparkFlashLightEffect extends StatefulWidget {
+  final Color hueColor;
+  final VoidCallback? onComplete;
+
+  const SparkFlashLightEffect({
+    super.key,
+    required this.hueColor,
+    this.onComplete,
+  });
+
+  @override
+  State<SparkFlashLightEffect> createState() => _SparkFlashLightEffectState();
+}
+
+class _SparkFlashLightEffectState extends State<SparkFlashLightEffect>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+  late final Animation<double> _opacityAnimation;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 100),
+    );
+
+    _opacityAnimation = Tween<double>(begin: 0.6, end: 0.0).animate(
+      CurvedAnimation(parent: _controller, curve: Curves.easeOut),
+    );
+
+    _controller.forward().then((_) {
+      widget.onComplete?.call();
+    });
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return RepaintBoundary(
+      child: AnimatedBuilder(
+        animation: _opacityAnimation,
+        builder: (BuildContext context, Widget? child) {
+          if (_opacityAnimation.value <= 0) return const SizedBox.shrink();
+          return Container(
+            decoration: BoxDecoration(
+              gradient: RadialGradient(
+                radius: 0.85,
+                colors: <Color>[
+                  widget.hueColor.withValues(alpha: _opacityAnimation.value * 0.45),
+                  widget.hueColor.withValues(alpha: _opacityAnimation.value * 0.10),
+                  Colors.transparent,
+                ],
+                stops: const <double>[0.0, 0.5, 1.0],
+              ),
+            ),
+          );
+        },
       ),
     );
   }
@@ -674,13 +887,11 @@ class _WillpowerTrackerCardState extends ConsumerState<WillpowerTrackerCard>
   int _selectedMood = 0;
   // ignore: unused_field
   int? _animatingIndex;
-  late final ConfettiController _confettiController;
   DateTime _lastTapTime = DateTime.fromMillisecondsSinceEpoch(0);
-  List<Color> _particleColors = const <Color>[Color(0xFF69F0AE)];
-  Alignment _confettiAlignment = const Alignment(-0.75, -0.2);
-  bool _showFireworks = false;
+  bool _showAmbientFlash = false;
+  Color _flashColor = const Color(0xFF69F0AE);
+  bool _showCascadeFireworks = false;
   Color _fireworksColor = const Color(0xFF69F0AE);
-  Offset _fireworksOrigin = const Offset(100, 250);
 
   static const List<Map<String, dynamic>> _moods = <Map<String, dynamic>>[
     {"label": "Güçlü", "emoji": "😎", "color": Color(0xFF69F0AE), "level": 4},
@@ -688,18 +899,6 @@ class _WillpowerTrackerCardState extends ConsumerState<WillpowerTrackerCard>
     {"label": "Zor", "emoji": "😓", "color": Colors.orangeAccent, "level": 2},
     {"label": "Zayıf", "emoji": "🥺", "color": Color(0xFFFF5252), "level": 1},
   ];
-
-  @override
-  void initState() {
-    super.initState();
-    _confettiController = ConfettiController(duration: const Duration(milliseconds: 600));
-  }
-
-  @override
-  void dispose() {
-    _confettiController.dispose();
-    super.dispose();
-  }
 
   void _handleMoodTap(int index) {
     final DateTime now = DateTime.now();
@@ -710,6 +909,7 @@ class _WillpowerTrackerCardState extends ConsumerState<WillpowerTrackerCard>
     final String label = mood["label"] as String;
     final String emoji = mood["emoji"] as String;
     final int level = mood["level"] as int;
+    final Color moodColor = mood["color"] as Color;
 
     // Differentiated Haptic Emotion Scale Calibration
     if (label == "Güçlü") {
@@ -723,32 +923,25 @@ class _WillpowerTrackerCardState extends ConsumerState<WillpowerTrackerCard>
     setState(() {
       _selectedMood = index;
       _animatingIndex = index;
-
-      // Selective particle colors & burst alignment matching tapped emoji position
-      if (label == "Güçlü") {
-        _particleColors = const <Color>[Color(0xFF69F0AE)];
-        _confettiAlignment = const Alignment(-0.75, -0.2);
-      } else if (label == "Kararlı") {
-        _particleColors = const <Color>[Color(0xFF00E5FF)];
-        _confettiAlignment = const Alignment(-0.25, -0.2);
-      }
+      _showAmbientFlash = true;
+      _flashColor = moodColor;
     });
 
     // Record mood in Willpower Streak Engine
     ref.read(willpowerStreakProvider.notifier).recordMood(label, emoji, level);
 
+    final WillpowerStreakData currentStreak = ref.read(willpowerStreakProvider);
+    if ((label == "Güçlü" || label == "Kararlı") && currentStreak.streakDays >= 5) {
+      setState(() {
+        _showCascadeFireworks = true;
+        _fireworksColor = label == "Güçlü" ? const Color(0xFF69F0AE) : const Color(0xFF00E5FF);
+      });
+    }
+
     // Adaptive Quiet Hours Engine: Suppress upcoming reminder for active slot
     NotificationService.suppressUpcomingMoodReminderForSlot(now);
 
-    if (label == "Güçlü" || label == "Kararlı") {
-      setState(() {
-        _showFireworks = true;
-        _fireworksColor = label == "Güçlü" ? const Color(0xFF69F0AE) : const Color(0xFF00E5FF);
-        _fireworksOrigin = label == "Güçlü" ? const Offset(100, 250) : const Offset(200, 250);
-      });
-      _confettiController.stop();
-      _confettiController.play();
-    } else if (label == "Zayıf") {
+    if (label == "Zayıf") {
       ref.read(breathingProvider.notifier).startExercise();
     }
 
@@ -924,31 +1117,31 @@ class _WillpowerTrackerCardState extends ConsumerState<WillpowerTrackerCard>
           ),
         ),
 
-        // Multi-Stage Fireworks Particle Simulation Engine
-        if (_showFireworks)
+        // Subtle 100ms Ambient Background Flash / Radial Light Pulse
+        if (_showAmbientFlash)
           Positioned.fill(
-            child: FireworksOverlay(
-              primaryColor: _fireworksColor,
-              origin: _fireworksOrigin,
+            child: SparkFlashLightEffect(
+              hueColor: _flashColor,
               onComplete: () {
                 if (mounted) {
-                  setState(() => _showFireworks = false);
+                  setState(() => _showAmbientFlash = false);
                 }
               },
             ),
           ),
 
-        // Particle Burst Alignment
-        Align(
-          alignment: _confettiAlignment,
-          child: ConfettiWidget(
-            confettiController: _confettiController,
-            blastDirectionality: BlastDirectionality.explosive,
-            colors: _particleColors,
-            numberOfParticles: 16,
-            gravity: 0.3,
+        // Multi-Burst Cascade Fireworks (Exclusively Triggered on 5+ Day Willpower Streaks)
+        if (_showCascadeFireworks)
+          Positioned.fill(
+            child: CascadeFireworksOverlay(
+              primaryColor: _fireworksColor,
+              onComplete: () {
+                if (mounted) {
+                  setState(() => _showCascadeFireworks = false);
+                }
+              },
+            ),
           ),
-        ),
       ],
     );
   }
