@@ -447,7 +447,7 @@ class _HealthMilestoneCardState extends ConsumerState<HealthMilestoneCard> with 
     );
   }
 
-  Widget _buildCircularProgressMiniTracker(double progress, bool isAchieved) {
+  Widget _buildTrailingProgressAndRemainingTime(double progress, String timeText, bool isAchieved, Color statusColor) {
     final int percentInt = (progress * 100).toInt();
     final Color ringColor = isAchieved
         ? const Color(0xFF69F0AE)
@@ -470,11 +470,28 @@ class _HealthMilestoneCardState extends ConsumerState<HealthMilestoneCard> with 
         Text(
           "%$percentInt",
           style: GoogleFonts.jetBrainsMono(
-            fontSize: 10,
+            fontSize: 11,
             fontWeight: FontWeight.w900,
             color: ringColor,
           ),
         ),
+        if (timeText.isNotEmpty) ...<Widget>[
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            child: Text(
+              "•",
+              style: TextStyle(color: Colors.white.withValues(alpha: 0.3), fontSize: 10),
+            ),
+          ),
+          Text(
+            timeText,
+            style: GoogleFonts.plusJakartaSans(
+              fontSize: 11,
+              fontWeight: FontWeight.w700,
+              color: statusColor.withValues(alpha: 0.85),
+            ),
+          ),
+        ],
       ],
     );
   }
@@ -483,38 +500,20 @@ class _HealthMilestoneCardState extends ConsumerState<HealthMilestoneCard> with 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        Row(
-          children: <Widget>[
-            Expanded(
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  widget.milestone.title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 13,
-                    letterSpacing: 0.2,
-                    color: isAchieved ? Colors.white : Colors.white.withOpacity(0.7),
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(width: 8),
-            _buildCircularProgressMiniTracker(widget.progress, isAchieved),
-          ],
-        ),
-        const SizedBox(height: 4),
         Text(
-          widget.milestone.timeText,
-          style: theme.textTheme.labelSmall?.copyWith(
-            color: statusColor.withOpacity(0.8),
+          widget.milestone.title,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: theme.textTheme.titleMedium?.copyWith(
             fontWeight: FontWeight.bold,
-            letterSpacing: 0.5,
+            fontSize: 14,
+            height: 1.25,
+            letterSpacing: 0.1,
+            color: isAchieved ? Colors.white : Colors.white.withValues(alpha: 0.95),
           ),
         ),
+        const SizedBox(height: 6),
+        _buildTrailingProgressAndRemainingTime(widget.progress, widget.milestone.timeText, isAchieved, statusColor),
       ],
     );
   }

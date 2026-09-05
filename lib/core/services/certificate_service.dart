@@ -53,6 +53,19 @@ class CertificateService {
     );
   }
 
+  /// Rasterizes PDF bytes into a 300 DPI high-density PNG image byte array
+  static Future<Uint8List> exportCertificateAsImageBytes(Uint8List pdfBytes) async {
+    return compute(_rasterizePdfIsolate, pdfBytes);
+  }
+
+  static Future<Uint8List> _rasterizePdfIsolate(Uint8List pdfBytes) async {
+    await for (final page in Printing.raster(pdfBytes, pages: <int>[0], dpi: 300)) {
+      final Uint8List imageBytes = await page.toPng();
+      return imageBytes;
+    }
+    throw Exception('Görsel dönüştürme başarısız.');
+  }
+
   /// Background isolate compiling A4 Landscape Tiered Calligraphy PDF with Vector QR Verification & 3D Watermark Stamp
   static Future<Uint8List> _compileCertificateIsolate(CertificateParams params) async {
     final pdf = pw.Document();
@@ -353,6 +366,7 @@ class CertificateService {
   static pw.Widget _buildGoldLeafSeal(PdfColor primary, PdfColor bright, int days) {
     final crimsonDark = PdfColor.fromHex('#8B0000');
     final crimsonLight = PdfColor.fromHex('#B22222');
+    const shimmerSheen = PdfColor(1.0, 1.0, 1.0, 0.12);
 
     return pw.Stack(
       children: <pw.Widget>[
@@ -397,7 +411,7 @@ class CertificateService {
           ),
         ),
 
-        // Circular 3D Gold Emblem Stamp
+        // Circular 3D Gold Emblem Stamp with 45-Degree Diagonal Shimmer Sheen Reflection Line
         pw.Container(
           width: 60,
           height: 60,
@@ -411,21 +425,40 @@ class CertificateService {
               ),
             ],
           ),
-          child: pw.Column(
+          child: pw.Stack(
+            alignment: pw.Alignment.center,
             children: <pw.Widget>[
-              pw.Text(
-                '$days GÜN',
-                style: const pw.TextStyle(
-                  fontSize: 10,
-                  color: PdfColors.white,
+              // 45-Degree Diagonal Shimmer Sheen Reflection Line
+              pw.Positioned.fill(
+                child: pw.ClipOval(
+                  child: pw.Transform.rotate(
+                    angle: 0.785, // 45 degrees in radians
+                    child: pw.Container(
+                      margin: const pw.EdgeInsets.symmetric(vertical: 24),
+                      height: 8,
+                      color: shimmerSheen,
+                    ),
+                  ),
                 ),
               ),
-              pw.Text(
-                'ÖZGÜR',
-                style: pw.TextStyle(
-                  fontSize: 8,
-                  color: bright,
-                ),
+
+              pw.Column(
+                children: <pw.Widget>[
+                  pw.Text(
+                    '$days GÜN',
+                    style: const pw.TextStyle(
+                      fontSize: 10,
+                      color: PdfColors.white,
+                    ),
+                  ),
+                  pw.Text(
+                    'ÖZGÜR',
+                    style: pw.TextStyle(
+                      fontSize: 8,
+                      color: bright,
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
