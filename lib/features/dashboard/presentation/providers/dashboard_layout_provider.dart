@@ -14,8 +14,6 @@ class DashboardLayoutState {
     'willpower',
     'motivation',
     'ticker',
-    'milestone',
-    'dream_chest',
   ];
 
   const DashboardLayoutState({
@@ -103,11 +101,11 @@ class DashboardLayoutNotifier extends StateNotifier<DashboardLayoutState> {
       case 'cigarettes':
         return state.showCigarettesSummary;
       case 'milestone':
-        return state.showNextMilestone;
+        return false;
       case 'relief':
         return state.showQuickRelief;
       case 'dream_chest':
-        return state.showDreamChest;
+        return false;
       default:
         return true;
     }

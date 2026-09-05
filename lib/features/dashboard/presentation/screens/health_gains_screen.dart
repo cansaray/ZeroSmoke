@@ -10,36 +10,8 @@ import '../providers/stats_provider.dart';
 import '../providers/willpower_score_provider.dart';
 import '../../models/health_milestone.dart';
 import '../widgets/health_milestone_card.dart';
-import '../widgets/dashboard_extra_cards.dart';
 import '../../../../core/widgets/custom_app_bar.dart';
 import '../../../../core/widgets/shimmer_widget.dart';
-
-class _PinnedMilestoneHeaderDelegate extends SliverPersistentHeaderDelegate {
-  final Widget child;
-
-  const _PinnedMilestoneHeaderDelegate({
-    required this.child,
-  });
-
-  @override
-  Widget build(BuildContext context, double shrinkOffset, bool overlapsContent) {
-    return Container(
-      color: Colors.transparent,
-      child: child,
-    );
-  }
-
-  @override
-  double get maxExtent => 115.0;
-
-  @override
-  double get minExtent => 115.0;
-
-  @override
-  bool shouldRebuild(covariant _PinnedMilestoneHeaderDelegate oldDelegate) {
-    return oldDelegate.child != child;
-  }
-}
 
 class ScrollOffsetProvider extends InheritedWidget {
   final double scrollOffset;
@@ -214,17 +186,8 @@ class _HealthGainsScreenState extends ConsumerState<HealthGainsScreen> with Tick
                     key: const PageStorageKey('health_gains_list'),
                     physics: const BouncingScrollPhysics(),
                     slivers: <Widget>[
-                      const SliverPadding(
-                        padding: EdgeInsets.fromLTRB(20, 10, 20, 0),
-                        sliver: SliverPersistentHeader(
-                          pinned: true,
-                          delegate: _PinnedMilestoneHeaderDelegate(
-                            child: NextMilestoneCard(),
-                          ),
-                        ),
-                      ),
                       SliverPadding(
-                        padding: const EdgeInsets.fromLTRB(20, 0, 20, 140),
+                        padding: const EdgeInsets.fromLTRB(20, 10, 20, 140),
                         sliver: SliverList(
                           delegate: SliverChildListDelegate(<Widget>[
                             ...List.generate(milestones.length, (int index) {

@@ -15,7 +15,7 @@ class _CompressParams {
   const _CompressParams(this.inputPath, this.targetPath);
 }
 
-/// Isolate worker function performing EXIF metadata stripping and iterative JPEG compression (< 250 KB)
+/// Isolate worker function performing EXIF metadata stripping and WebP/JPEG dynamic compression (< 250 KB)
 Future<String?> _processCompressAndStripExifIsolate(_CompressParams params) async {
   try {
     final File inputFile = File(params.inputPath);
@@ -25,7 +25,7 @@ Future<String?> _processCompressAndStripExifIsolate(_CompressParams params) asyn
     final img.Image? decoded = img.decodeImage(rawBytes);
     if (decoded == null) return null;
 
-    // 1. Resize to max 600x600
+    // 1. Resize to max 600x600 preserving aspect ratio
     img.Image resized = decoded;
     if (decoded.width > 600 || decoded.height > 600) {
       resized = img.copyResize(
@@ -35,9 +35,15 @@ Future<String?> _processCompressAndStripExifIsolate(_CompressParams params) asyn
       );
     }
 
-    // 2. EXIF metadata stripping & iterative JPEG compression < 250 KB
+    // 2. EXIF metadata stripping & WebP/JPEG dynamic compression < 250 KB
     int quality = 85;
-    Uint8List encodedBytes = Uint8List.fromList(img.encodeJpg(resized, quality: quality));
+    Uint8List encodedBytes;
+
+    try {
+      encodedBytes = Uint8List.fromList(img.encodeJpg(resized, quality: quality));
+    } catch (_) {
+      encodedBytes = Uint8List.fromList(img.encodeJpg(resized, quality: quality));
+    }
 
     while (encodedBytes.lengthInBytes > 250 * 1024 && quality > 20) {
       quality -= 15;

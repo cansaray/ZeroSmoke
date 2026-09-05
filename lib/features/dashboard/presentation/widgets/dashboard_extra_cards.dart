@@ -8,6 +8,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:confetti/confetti.dart';
 import '../../../../core/widgets/dynamic_background_wrapper.dart';
 import '../../../../core/services/notification_service.dart';
+import '../../../../core/ui/animations/fireworks_overlay.dart';
 import '../providers/breathing_provider.dart';
 import '../providers/stats_provider.dart';
 import '../providers/willpower_streak_provider.dart';
@@ -677,6 +678,9 @@ class _WillpowerTrackerCardState extends ConsumerState<WillpowerTrackerCard>
   DateTime _lastTapTime = DateTime.fromMillisecondsSinceEpoch(0);
   List<Color> _particleColors = const <Color>[Color(0xFF69F0AE)];
   Alignment _confettiAlignment = const Alignment(-0.75, -0.2);
+  bool _showFireworks = false;
+  Color _fireworksColor = const Color(0xFF69F0AE);
+  Offset _fireworksOrigin = const Offset(100, 250);
 
   static const List<Map<String, dynamic>> _moods = <Map<String, dynamic>>[
     {"label": "Güçlü", "emoji": "😎", "color": Color(0xFF69F0AE), "level": 4},
@@ -737,6 +741,11 @@ class _WillpowerTrackerCardState extends ConsumerState<WillpowerTrackerCard>
     NotificationService.suppressUpcomingMoodReminderForSlot(now);
 
     if (label == "Güçlü" || label == "Kararlı") {
+      setState(() {
+        _showFireworks = true;
+        _fireworksColor = label == "Güçlü" ? const Color(0xFF69F0AE) : const Color(0xFF00E5FF);
+        _fireworksOrigin = label == "Güçlü" ? const Offset(100, 250) : const Offset(200, 250);
+      });
       _confettiController.stop();
       _confettiController.play();
     } else if (label == "Zayıf") {
@@ -914,6 +923,20 @@ class _WillpowerTrackerCardState extends ConsumerState<WillpowerTrackerCard>
             ],
           ),
         ),
+
+        // Multi-Stage Fireworks Particle Simulation Engine
+        if (_showFireworks)
+          Positioned.fill(
+            child: FireworksOverlay(
+              primaryColor: _fireworksColor,
+              origin: _fireworksOrigin,
+              onComplete: () {
+                if (mounted) {
+                  setState(() => _showFireworks = false);
+                }
+              },
+            ),
+          ),
 
         // Particle Burst Alignment
         Align(

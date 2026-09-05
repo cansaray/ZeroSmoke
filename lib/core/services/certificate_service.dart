@@ -53,7 +53,7 @@ class CertificateService {
     );
   }
 
-  /// Background isolate compiling A4 Landscape Tiered Calligraphy PDF with Vector QR Verification
+  /// Background isolate compiling A4 Landscape Tiered Calligraphy PDF with Vector QR Verification & 3D Watermark Stamp
   static Future<Uint8List> _compileCertificateIsolate(CertificateParams params) async {
     final pdf = pw.Document();
 
@@ -96,13 +96,21 @@ class CertificateService {
                 ),
                 child: pw.Stack(
                   children: <pw.Widget>[
-                    // Baroque Corner Flourish Accents
-                    _buildCornerFlourish(goldPrimary, isTop: true, isLeft: true),
-                    _buildCornerFlourish(goldPrimary, isTop: true, isLeft: false),
-                    _buildCornerFlourish(goldPrimary, isTop: false, isLeft: true),
-                    _buildCornerFlourish(goldPrimary, isTop: false, isLeft: false),
+                    // 1. 3D Micro-Embossed Watermark Stamp (Centered Background Emblem)
+                    _build3DMicroEmbossedWatermark(
+                      serifTitleFont,
+                      goldPrimary,
+                      goldBright,
+                      goldDark,
+                    ),
 
-                    // Vector Verification QR Code (Bottom-Left Corner)
+                    // 2. Tier-Based Baroque Corner Flourish Variation
+                    _buildTieredCornerFlourish(goldPrimary, goldBright, params.daysReached, isTop: true, isLeft: true),
+                    _buildTieredCornerFlourish(goldPrimary, goldBright, params.daysReached, isTop: true, isLeft: false),
+                    _buildTieredCornerFlourish(goldPrimary, goldBright, params.daysReached, isTop: false, isLeft: true),
+                    _buildTieredCornerFlourish(goldPrimary, goldBright, params.daysReached, isTop: false, isLeft: false),
+
+                    // 3. Vector Verification QR Code (Bottom-Left Corner)
                     pw.Positioned(
                       bottom: 0,
                       left: 0,
@@ -123,7 +131,7 @@ class CertificateService {
                       ),
                     ),
 
-                    // Main Certificate Content
+                    // 4. Main Certificate Content
                     pw.Center(
                       child: pw.Column(
                         mainAxisAlignment: pw.MainAxisAlignment.center,
@@ -258,25 +266,143 @@ class CertificateService {
     return pdf.save();
   }
 
-  static pw.Widget _buildCornerFlourish(PdfColor color, {required bool isTop, required bool isLeft}) {
-    return pw.Positioned(
-      top: isTop ? 0 : null,
-      bottom: !isTop ? 0 : null,
-      left: isLeft ? 0 : null,
-      right: !isLeft ? 0 : null,
-      child: pw.Container(
-        width: 30,
-        height: 30,
-        decoration: pw.BoxDecoration(
-          border: pw.Border(
-            top: isTop ? pw.BorderSide(color: color, width: 2) : pw.BorderSide.none,
-            bottom: !isTop ? pw.BorderSide(color: color, width: 2) : pw.BorderSide.none,
-            left: isLeft ? pw.BorderSide(color: color, width: 2) : pw.BorderSide.none,
-            right: !isLeft ? pw.BorderSide(color: color, width: 2) : pw.BorderSide.none,
-          ),
+  /// 3D Micro-Embossed Watermark Stamp (Dual-tone offset vector paths for raised relief)
+  static pw.Widget _build3DMicroEmbossedWatermark(
+    pw.Font font,
+    PdfColor primary,
+    PdfColor bright,
+    PdfColor dark,
+  ) {
+    return pw.Positioned.fill(
+      child: pw.Center(
+        child: pw.Stack(
+          children: <pw.Widget>[
+            // Ambient Drop Shadow Path (Offset +1.5, +1.5)
+            pw.Transform.translate(
+              offset: const PdfPoint(1.5, -1.5),
+              child: pw.Text(
+                'ZEROSMOKE',
+                style: pw.TextStyle(
+                  font: font,
+                  fontSize: 72,
+                  letterSpacing: 8,
+                  color: PdfColor(dark.red, dark.green, dark.blue, 0.08),
+                ),
+              ),
+            ),
+
+            // Raised Highlight Relief Path (Offset -1.5, -1.5)
+            pw.Transform.translate(
+              offset: const PdfPoint(-1.5, 1.5),
+              child: pw.Text(
+                'ZEROSMOKE',
+                style: pw.TextStyle(
+                  font: font,
+                  fontSize: 72,
+                  letterSpacing: 8,
+                  color: PdfColor(bright.red, bright.green, bright.blue, 0.12),
+                ),
+              ),
+            ),
+
+            // Main Centered Stamp Path
+            pw.Text(
+              'ZEROSMOKE',
+              style: pw.TextStyle(
+                font: font,
+                fontSize: 72,
+                letterSpacing: 8,
+                color: PdfColor(primary.red, primary.green, primary.blue, 0.10),
+              ),
+            ),
+          ],
         ),
       ),
     );
+  }
+
+  /// Tier-Based Baroque Corner Flourish Variation (Tier 1, Tier 2, Tier 3)
+  static pw.Widget _buildTieredCornerFlourish(
+    PdfColor primary,
+    PdfColor bright,
+    int daysReached, {
+    required bool isTop,
+    required bool isLeft,
+  }) {
+    if (daysReached >= 1000) {
+      // Tier 3 (1000+ Days): Ornate Royal Baroque Multi-Layered Gold Leaf Brackets
+      return pw.Positioned(
+        top: isTop ? 0 : null,
+        bottom: !isTop ? 0 : null,
+        left: isLeft ? 0 : null,
+        right: !isLeft ? 0 : null,
+        child: pw.Container(
+          width: 44,
+          height: 44,
+          decoration: pw.BoxDecoration(
+            border: pw.Border(
+              top: isTop ? pw.BorderSide(color: primary, width: 3) : pw.BorderSide.none,
+              bottom: !isTop ? pw.BorderSide(color: primary, width: 3) : pw.BorderSide.none,
+              left: isLeft ? pw.BorderSide(color: primary, width: 3) : pw.BorderSide.none,
+              right: !isLeft ? pw.BorderSide(color: primary, width: 3) : pw.BorderSide.none,
+            ),
+          ),
+          child: pw.Padding(
+            padding: const pw.EdgeInsets.all(4),
+            child: pw.Container(
+              decoration: pw.BoxDecoration(
+                border: pw.Border(
+                  top: isTop ? pw.BorderSide(color: bright, width: 1.5) : pw.BorderSide.none,
+                  bottom: !isTop ? pw.BorderSide(color: bright, width: 1.5) : pw.BorderSide.none,
+                  left: isLeft ? pw.BorderSide(color: bright, width: 1.5) : pw.BorderSide.none,
+                  right: !isLeft ? pw.BorderSide(color: bright, width: 1.5) : pw.BorderSide.none,
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    } else if (daysReached >= 365) {
+      // Tier 2 (365 - 999 Days): Detailed Filigree Scrollwork Corner Brackets
+      return pw.Positioned(
+        top: isTop ? 0 : null,
+        bottom: !isTop ? 0 : null,
+        left: isLeft ? 0 : null,
+        right: !isLeft ? 0 : null,
+        child: pw.Container(
+          width: 36,
+          height: 36,
+          decoration: pw.BoxDecoration(
+            border: pw.Border(
+              top: isTop ? pw.BorderSide(color: primary, width: 2.5) : pw.BorderSide.none,
+              bottom: !isTop ? pw.BorderSide(color: primary, width: 2.5) : pw.BorderSide.none,
+              left: isLeft ? pw.BorderSide(color: primary, width: 2.5) : pw.BorderSide.none,
+              right: !isLeft ? pw.BorderSide(color: primary, width: 2.5) : pw.BorderSide.none,
+            ),
+          ),
+        ),
+      );
+    } else {
+      // Tier 1 (< 365 Days): Minimalist Geometric Baroque Brackets
+      return pw.Positioned(
+        top: isTop ? 0 : null,
+        bottom: !isTop ? 0 : null,
+        left: isLeft ? 0 : null,
+        right: !isLeft ? 0 : null,
+        child: pw.Container(
+          width: 28,
+          height: 28,
+          decoration: pw.BoxDecoration(
+            border: pw.Border(
+              top: isTop ? pw.BorderSide(color: primary, width: 1.5) : pw.BorderSide.none,
+              bottom: !isTop ? pw.BorderSide(color: primary, width: 1.5) : pw.BorderSide.none,
+              left: isLeft ? pw.BorderSide(color: primary, width: 1.5) : pw.BorderSide.none,
+              right: !isLeft ? pw.BorderSide(color: primary, width: 1.5) : pw.BorderSide.none,
+            ),
+          ),
+        ),
+      );
+    }
   }
 
   static pw.Widget _buildGoldLeafSeal(PdfColor primary, PdfColor bright, int days) {

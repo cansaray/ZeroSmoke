@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -16,6 +17,14 @@ class NotificationService {
 
   static const List<int> _moodNotificationIds = <int>[101, 102, 103, 104];
   static const String _keyCustomTimes = 'custom_notification_times_v1';
+  static const String _keyCopyPresets = 'custom_notification_copy_presets_v1';
+
+  static const List<String> _defaultCopyPresets = <String>[
+    "Bugün nasıl hissediyorsun kendini? İradeni kaydet ve yolculuğunu güçlendir.",
+    "Her nefes yeni bir başlangıç. İradeni seç ve özgürleş.",
+    "Bugün atacağın kararlı bir adım, yarınki özgürlüğünün mimarıdır.",
+    "Dumanı değil, yaşamın canlı renklerini kucakla.",
+  ];
 
   static Future<void> initialize() async {
     tz.initializeTimeZones();
@@ -94,6 +103,28 @@ class NotificationService {
     if (scheduledDate.isBefore(now)) {
       scheduledDate = scheduledDate.add(const Duration(days: 1));
     }
+    return _adjustForSleepCycle(scheduledDate);
+  }
+
+  /// Sleep Cycle Smart Deferral Engine:
+  /// Defers alarms scheduled during night quiet hours (23:00 - 07:00) to morning 08:30 wake-up time
+  static tz.TZDateTime _adjustForSleepCycle(tz.TZDateTime scheduledDate) {
+    final int hour = scheduledDate.hour;
+    if (hour >= 23 || hour < 7) {
+      tz.TZDateTime deferredDate = tz.TZDateTime(
+        tz.local,
+        scheduledDate.year,
+        scheduledDate.month,
+        scheduledDate.day,
+        8,
+        30,
+      );
+      if (deferredDate.isBefore(tz.TZDateTime.now(tz.local))) {
+        deferredDate = deferredDate.add(const Duration(days: 1));
+      }
+      debugPrint("Sleep Cycle Smart Deferral: Night alarm deferred to morning 08:30");
+      return deferredDate;
+    }
     return scheduledDate;
   }
 
@@ -121,6 +152,22 @@ class NotificationService {
     final List<String> raw = times.map((TimeOfDay t) => '${t.hour}:${t.minute}').toList();
     await prefs.setStringList(_keyCustomTimes, raw);
     await scheduleDailyMoodNotifications();
+  }
+
+  /// Loads custom copywriting slogans
+  static Future<List<String>> loadCopyPresets() async {
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    final List<String>? saved = prefs.getStringList(_keyCopyPresets);
+    if (saved != null && saved.isNotEmpty) {
+      return saved;
+    }
+    return _defaultCopyPresets;
+  }
+
+  /// Saves custom copywriting slogans
+  static Future<void> saveCopyPresets(List<String> presets) async {
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    await prefs.setStringList(_keyCopyPresets, presets);
   }
 
   /// Schedules 4 quad-daily recurring mood check-in notifications with Quick Action Buttons
@@ -153,8 +200,8 @@ class NotificationService {
     );
 
     const String title = "ZeroSmoke • Günlük Duygu Durumu";
-    const String body =
-        "Bugün nasıl hissediyorsun kendini? İradeni kaydet ve yolculuğunu güçlendir.";
+    final List<String> presets = await loadCopyPresets();
+    final math.Random random = math.Random();
 
     final List<TimeOfDay> checkInTimes = await loadCustomNotificationTimes();
 
@@ -178,12 +225,13 @@ class NotificationService {
     for (int i = 0; i < checkInTimes.length; i++) {
       final int notificationId = _moodNotificationIds[i];
       final TimeOfDay time = checkInTimes[i];
+      final String bodySlogan = presets[random.nextInt(presets.length)];
 
       try {
         await _notificationsPlugin.zonedSchedule(
           notificationId,
           title,
-          body,
+          bodySlogan,
           _nextInstanceOfTime(time.hour, time.minute),
           platformDetails,
           androidScheduleMode: scheduleMode,

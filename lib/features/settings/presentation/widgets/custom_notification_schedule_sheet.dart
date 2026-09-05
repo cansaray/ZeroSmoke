@@ -4,6 +4,69 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/services/notification_service.dart';
 
+class Timeline24Painter extends CustomPainter {
+  final List<TimeOfDay> times;
+  final Color nodeColor;
+
+  Timeline24Painter({
+    required this.times,
+    required this.nodeColor,
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final double lineY = size.height * 0.4;
+
+    final Paint linePaint = Paint()
+      ..color = Colors.white24
+      ..strokeWidth = 3.0
+      ..strokeCap = StrokeCap.round;
+
+    final Paint activeTrackPaint = Paint()
+      ..color = nodeColor.withValues(alpha: 0.35)
+      ..strokeWidth = 4.0
+      ..strokeCap = StrokeCap.round;
+
+    final Paint nodeGlowPaint = Paint()
+      ..color = nodeColor.withValues(alpha: 0.50)
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6);
+
+    final Paint nodePaint = Paint()..color = nodeColor;
+
+    // Base timeline track
+    canvas.drawLine(Offset(0, lineY), Offset(size.width, lineY), linePaint);
+
+    // Convert times to normalized x coordinates [0.0 .. size.width]
+    final List<double> xPoints = times.map((TimeOfDay t) {
+      final int totalMinutes = t.hour * 60 + t.minute;
+      return (totalMinutes / 1440.0) * size.width;
+    }).toList()..sort();
+
+    // Shaded active windows between node markers
+    if (xPoints.length >= 2) {
+      for (int i = 0; i < xPoints.length - 1; i++) {
+        canvas.drawLine(
+          Offset(xPoints[i], lineY),
+          Offset(xPoints[i + 1], lineY),
+          activeTrackPaint,
+        );
+      }
+    }
+
+    // Node markers
+    for (final double x in xPoints) {
+      canvas.drawCircle(Offset(x, lineY), 7.0, nodeGlowPaint);
+      canvas.drawCircle(Offset(x, lineY), 4.5, nodePaint);
+      canvas.drawCircle(Offset(x, lineY), 2.0, Paint()..color = Colors.black);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant Timeline24Painter oldDelegate) {
+    return oldDelegate.times != times || oldDelegate.nodeColor != nodeColor;
+  }
+}
+
 class CustomNotificationScheduleSheet extends StatefulWidget {
   const CustomNotificationScheduleSheet({super.key});
 
@@ -101,6 +164,68 @@ class _CustomNotificationScheduleSheetState
     return "$h:$m";
   }
 
+  Widget _build24HourTimelineBar() {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.04),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(
+          color: Colors.white.withValues(alpha: 0.10),
+          width: 0.8,
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: <Widget>[
+              Text(
+                "24 SAATLİK BİLDİRİM ÇİZGİSİ",
+                style: GoogleFonts.plusJakartaSans(
+                  fontSize: 10,
+                  fontWeight: FontWeight.w800,
+                  color: const Color(0xFF00E5FF),
+                  letterSpacing: 1.0,
+                ),
+              ),
+              Text(
+                "00:00 - 24:00",
+                style: GoogleFonts.jetBrainsMono(
+                  fontSize: 10,
+                  color: Colors.white54,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          SizedBox(
+            height: 24,
+            width: double.infinity,
+            child: CustomPaint(
+              painter: Timeline24Painter(
+                times: _times,
+                nodeColor: const Color(0xFF00E5FF),
+              ),
+            ),
+          ),
+          const SizedBox(height: 4),
+          const Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: <Widget>[
+              Text("00:00", style: TextStyle(fontSize: 9, color: Colors.white38)),
+              Text("06:00", style: TextStyle(fontSize: 9, color: Colors.white38)),
+              Text("12:00", style: TextStyle(fontSize: 9, color: Colors.white38)),
+              Text("18:00", style: TextStyle(fontSize: 9, color: Colors.white38)),
+              Text("24:00", style: TextStyle(fontSize: 9, color: Colors.white38)),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return ClipRRect(
@@ -154,7 +279,12 @@ class _CustomNotificationScheduleSheetState
                   height: 1.4,
                 ),
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: 18),
+
+              // Interactive Horizontal 24-Hour Timeline Bar
+              _build24HourTimelineBar(),
+
+              const SizedBox(height: 18),
 
               if (_isLoading)
                 const Center(child: CircularProgressIndicator(color: Color(0xFF00E5FF)))
