@@ -52,14 +52,42 @@ abstract class AppRouter {
           settings: settings,
         );
       case savingsDetail:
-        return CupertinoPageRoute<dynamic>(
-          builder: (_) => const SavingsDetailScreen(),
+        return PageRouteBuilder<dynamic>(
           settings: settings,
+          pageBuilder: (BuildContext context, Animation<double> animation, Animation<double> secondaryAnimation) =>
+              const SavingsDetailScreen(),
+          transitionsBuilder: (BuildContext context, Animation<double> animation, Animation<double> secondaryAnimation, Widget child) {
+            final CurvedAnimation curvedAnimation = CurvedAnimation(
+              parent: animation,
+              curve: Curves.easeOutCubic,
+            );
+            return SlideTransition(
+              position: Tween<Offset>(
+                begin: const Offset(1.0, 0.0),
+                end: Offset.zero,
+              ).animate(curvedAnimation),
+              child: child,
+            );
+          },
         );
       case avoidedDetail:
-        return CupertinoPageRoute<dynamic>(
-          builder: (_) => const AvoidedDetailScreen(),
+        return PageRouteBuilder<dynamic>(
           settings: settings,
+          pageBuilder: (BuildContext context, Animation<double> animation, Animation<double> secondaryAnimation) =>
+              const AvoidedDetailScreen(),
+          transitionsBuilder: (BuildContext context, Animation<double> animation, Animation<double> secondaryAnimation, Widget child) {
+            final CurvedAnimation curvedAnimation = CurvedAnimation(
+              parent: animation,
+              curve: Curves.easeOutCubic,
+            );
+            return SlideTransition(
+              position: Tween<Offset>(
+                begin: const Offset(1.0, 0.0),
+                end: Offset.zero,
+              ).animate(curvedAnimation),
+              child: child,
+            );
+          },
         );
       case certificates:
         return CupertinoPageRoute<dynamic>(
