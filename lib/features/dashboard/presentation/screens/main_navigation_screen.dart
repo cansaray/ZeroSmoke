@@ -1,17 +1,16 @@
 import 'dart:async';
 import 'dart:io';
-import 'dart:math' as math;
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:sensors_plus/sensors_plus.dart';
 import 'package:vibration/vibration.dart';
 import 'dashboard_screen.dart';
 import 'health_gains_screen.dart';
 import 'stats_detail_screen.dart';
 import '../../../achievements/presentation/screens/achievements_screen.dart';
+import '../../../achievements/presentation/screens/certificates_screen.dart';
 import '../../../settings/presentation/screens/settings_screen.dart';
 import '../../../settings/presentation/screens/profile_screen.dart';
 import '../../../settings/presentation/screens/edit_settings_screen.dart';
@@ -22,9 +21,6 @@ import '../providers/theme_provider.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../core/widgets/custom_error_boundary.dart';
-import '../../../achievements/domain/models/certificate_model.dart';
-import '../../../achievements/presentation/screens/certificate_viewer_screen.dart';
-import '../../../../core/services/certificate_service.dart';
 import '../../../auth/providers/auth_provider.dart';
 import '../../../auth/providers/avatar_provider.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -52,13 +48,6 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> wit
   bool _isVisible = true;
   bool _isDrawerOpen = false;
   int _previousIndex = 0;
-  
-  StreamSubscription? _gyroscopeSubscription;
-  StreamSubscription? _accelerometerSubscription;
-  // ignore: unused_field
-  double _reflectionX = 0.0;
-  // ignore: unused_field
-  double _reflectionY = 0.0;
 
   @override
   void initState() {
@@ -74,28 +63,10 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> wit
       duration: const Duration(milliseconds: 600),
     );
     _indicatorController.forward();
-
-    _gyroscopeSubscription = gyroscopeEventStream().listen((GyroscopeEvent event) {
-      if (!mounted) return;
-      setState(() {
-        _reflectionX = (_reflectionX + event.y * 5).clamp(-30.0, 30.0);
-        _reflectionY = (_reflectionY + event.x * 5).clamp(-15.0, 15.0);
-      });
-    });
-
-    _accelerometerSubscription = accelerometerEventStream().listen((AccelerometerEvent event) {
-      if (!mounted) return;
-      final double acceleration = event.x.abs() + event.y.abs() + event.z.abs();
-      if (acceleration > 30) {
-        HapticFeedback.heavyImpact();
-      }
-    });
   }
 
   @override
   void dispose() {
-    _gyroscopeSubscription?.cancel();
-    _accelerometerSubscription?.cancel();
     _hideController.dispose();
     _indicatorController.dispose();
     super.dispose();
@@ -238,7 +209,7 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> wit
 
   void _handleCertificatesTap(BuildContext context) {
     Navigator.pop(context);
-    _showCertificatesModal(context);
+    CertificatesScreen.navigateTo(context);
   }
 
   static const List<_DrawerMenuItem> _menuItems = <_DrawerMenuItem>[
@@ -1059,388 +1030,6 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> wit
         const SnackBar(content: Text("Geçerli bir e-posta adresi bulunamadı.")),
       );
     }
-  }
-
-
-
-  void _showCertificatesModal(BuildContext context) {
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: Colors.transparent,
-      isScrollControlled: true,
-      builder: (context) => const _CertificatesModal(),
-    );
-  }
-
-}
-
-class _CertificatesModal extends ConsumerWidget {
-  const _CertificatesModal();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final stats = ref.watch(quitStatsProvider).value;
-    final currentDays = stats?.days ?? 0;
-
-    final int hour = DateTime.now().hour;
-    final bool isLightGlobal = hour >= 6 && hour < 18;
-
-    final Color glassModalBg = isLightGlobal
-        ? Colors.black.withOpacity(0.35)
-        : Colors.black.withOpacity(0.45);
-
-    final Color glassCardBg = isLightGlobal
-        ? Colors.black.withOpacity(0.20)
-        : Colors.white.withOpacity(0.08);
-
-    final Color glassBorderColor = Colors.white.withOpacity(0.15);
-    const Color textColor = Colors.white;
-    final Color subtextColor = Colors.white.withOpacity(0.70);
-
-    return Container(
-      height: MediaQuery.of(context).size.height * 0.82,
-      decoration: const BoxDecoration(
-        color: Colors.transparent,
-      ),
-      child: ClipRRect(
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(36)),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 16.0, sigmaY: 16.0),
-          child: Container(
-            decoration: BoxDecoration(
-              color: glassModalBg,
-              borderRadius: const BorderRadius.vertical(top: Radius.circular(36)),
-              border: Border.all(
-                color: glassBorderColor,
-                width: 0.8,
-              ),
-            ),
-            child: Column(
-              children: [
-                const SizedBox(height: 12),
-                Container(
-                  width: 44,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.30),
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-                const SizedBox(height: 20),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    const Icon(Icons.military_tech_rounded, color: Colors.amberAccent, size: 24),
-                    const SizedBox(width: 8),
-                    Text(
-                      "SERTİFİKALARIM",
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 20,
-                        fontWeight: FontWeight.w900,
-                        color: textColor,
-                        letterSpacing: 1.2,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                Expanded(
-                  child: ListView.builder(
-                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-                    physics: const BouncingScrollPhysics(),
-                    addAutomaticKeepAlives: false,
-                    itemCount: allCertificates.length,
-                    itemBuilder: (context, index) {
-                      final cert = allCertificates[index];
-                      final bool isUnlocked = cert.isUnlocked(currentDays);
-
-                      return Padding(
-                        padding: const EdgeInsets.only(bottom: 14),
-                        child: _buildGlassCertificateCard(
-                          context: context,
-                          ref: ref,
-                          cert: cert,
-                          isUnlocked: isUnlocked,
-                          stats: stats,
-                          glassCardBg: glassCardBg,
-                          glassBorderColor: glassBorderColor,
-                          textColor: textColor,
-                          subtextColor: subtextColor,
-                        ),
-                      );
-                    },
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  void _openCertificateViewer(BuildContext context, WidgetRef ref, Certificate cert, QuitStats? stats) {
-    HapticFeedback.mediumImpact();
-    final user = ref.read(currentUserProvider);
-    final String userName = (user?.displayName != null && user!.displayName!.trim().isNotEmpty)
-        ? user.displayName!
-        : "Kadir Can Saray";
-
-    final params = CertificateParams(
-      userName: userName,
-      startDate: stats?.startDate ?? DateTime.now().subtract(Duration(days: cert.requiredDays)),
-      daysReached: cert.requiredDays,
-      certificateTitle: cert.title,
-      certificateDescription: cert.description,
-    );
-
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) => CertificateViewerScreen(params: params),
-      ),
-    );
-  }
-
-  Widget _buildGlassCertificateCard({
-    required BuildContext context,
-    required WidgetRef ref,
-    required Certificate cert,
-    required bool isUnlocked,
-    required QuitStats? stats,
-    required Color glassCardBg,
-    required Color glassBorderColor,
-    required Color textColor,
-    required Color subtextColor,
-  }) {
-    final double contentOpacity = isUnlocked ? 1.0 : 0.4;
-    final Color badgeColor = isUnlocked ? Colors.amberAccent : Colors.white38;
-
-    final Widget cardFront = ClipRRect(
-      borderRadius: BorderRadius.circular(24),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 12.0, sigmaY: 12.0),
-        child: InkWell(
-          onTap: isUnlocked ? () => _openCertificateViewer(context, ref, cert, stats) : null,
-          borderRadius: BorderRadius.circular(24),
-          child: Container(
-            padding: const EdgeInsets.all(20),
-            decoration: BoxDecoration(
-              color: isUnlocked ? glassCardBg : Colors.black.withOpacity(0.12),
-              borderRadius: BorderRadius.circular(24),
-              border: Border.all(
-                color: isUnlocked
-                    ? Colors.amberAccent.withOpacity(0.4)
-                    : glassBorderColor.withOpacity(0.5),
-                width: 0.8,
-              ),
-            ),
-            child: Opacity(
-              opacity: contentOpacity,
-              child: Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(10),
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: isUnlocked
-                          ? Colors.amberAccent.withOpacity(0.15)
-                          : Colors.white.withOpacity(0.05),
-                      border: Border.all(
-                        color: isUnlocked
-                            ? Colors.amberAccent.withOpacity(0.4)
-                            : Colors.white10,
-                        width: 0.8,
-                      ),
-                    ),
-                    child: Icon(
-                      cert.icon,
-                      size: 28,
-                      color: badgeColor,
-                    ),
-                  ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          cert.title,
-                          style: GoogleFonts.plusJakartaSans(
-                            fontWeight: FontWeight.w800,
-                            fontSize: 14,
-                            color: textColor,
-                            letterSpacing: 0.5,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          cert.description,
-                          style: GoogleFonts.plusJakartaSans(
-                            fontSize: 12,
-                            color: subtextColor,
-                            height: 1.4,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  if (isUnlocked)
-                    IconButton(
-                      icon: const Icon(Icons.remove_red_eye_rounded, color: Colors.amberAccent),
-                      tooltip: "Görüntüle / İndir",
-                      onPressed: () {
-                        _openCertificateViewer(context, ref, cert, stats);
-                      },
-                    )
-                  else
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(0.08),
-                        borderRadius: BorderRadius.circular(8),
-                        border: Border.all(
-                          color: Colors.white.withOpacity(0.12),
-                          width: 0.5,
-                        ),
-                      ),
-                      child: Text(
-                        "${cert.requiredDays} GÜN",
-                        style: GoogleFonts.plusJakartaSans(
-                          fontSize: 10,
-                          fontWeight: FontWeight.w800,
-                          color: Colors.amberAccent.withOpacity(0.70),
-                          letterSpacing: 0.5,
-                        ),
-                      ),
-                    ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-
-    final Widget cardBack = Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: const Color(0xFF0B0E14),
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: Colors.amberAccent, width: 1.5),
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: <Widget>[
-          const Icon(Icons.workspace_premium_rounded, color: Colors.amberAccent, size: 28),
-          const SizedBox(width: 12),
-          Text(
-            "${cert.title} • 3D Varak Önizleme",
-            style: GoogleFonts.plusJakartaSans(
-              color: Colors.amberAccent,
-              fontWeight: FontWeight.w900,
-              fontSize: 13,
-            ),
-          ),
-        ],
-      ),
-    );
-
-    return _CertificateFlipCard(
-      front: cardFront,
-      back: cardBack,
-    );
-  }
-}
-
-class _CertificateFlipCard extends StatefulWidget {
-  final Widget front;
-  final Widget back;
-
-  const _CertificateFlipCard({
-    required this.front,
-    required this.back,
-  });
-
-  @override
-  State<_CertificateFlipCard> createState() => _CertificateFlipCardState();
-}
-
-class _CertificateFlipCardState extends State<_CertificateFlipCard>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _controller;
-  bool _showFront = true;
-  bool _hasFiredMidpointHaptic = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 500),
-    )..addListener(() {
-        final double val = _controller.value;
-
-        // Dynamic 90-degree Midpoint Haptic Trigger (Heavy Impact lock-in sensation)
-        if (val >= 0.48 && val <= 0.52 && !_hasFiredMidpointHaptic) {
-          _hasFiredMidpointHaptic = true;
-          HapticFeedback.heavyImpact();
-        } else if (val < 0.2 || val > 0.8) {
-          _hasFiredMidpointHaptic = false;
-        }
-
-        if (val >= 0.5 && _showFront) {
-          setState(() => _showFront = false);
-        } else if (val < 0.5 && !_showFront) {
-          setState(() => _showFront = true);
-        }
-      });
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  void _toggleFlip() {
-    HapticFeedback.mediumImpact();
-    if (_controller.isAnimating) return;
-    if (_controller.isCompleted) {
-      _controller.reverse();
-    } else {
-      _controller.forward();
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onLongPress: _toggleFlip,
-      child: AnimatedBuilder(
-        animation: _controller,
-        builder: (BuildContext context, Widget? child) {
-          final double angle = _controller.value * math.pi;
-          final Matrix4 transform = Matrix4.identity()
-            ..setEntry(3, 2, 0.001)
-            ..rotateY(angle);
-
-          return Transform(
-            transform: transform,
-            alignment: Alignment.center,
-            child: _showFront
-                ? widget.front
-                : Transform(
-                    transform: Matrix4.identity()..rotateY(math.pi),
-                    alignment: Alignment.center,
-                    child: widget.back,
-                  ),
-          );
-        },
-      ),
-    );
   }
 }
 

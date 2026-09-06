@@ -740,16 +740,18 @@ class _StatsDetailScreenState extends ConsumerState<StatsDetailScreen> with Tick
               ),
               const SizedBox(width: 10),
               Expanded(
-                child: Text(
-                  "ENFLASYON & ALIM GÜCÜ ANALİZİ",
-                  style: GoogleFonts.plusJakartaSans(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w900,
-                    color: Colors.white,
-                    letterSpacing: 1.0,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    "ENFLASYON & ALIM GÜCÜ ANALİZİ",
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w900,
+                      color: Colors.white,
+                      letterSpacing: 1.0,
+                    ),
                   ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
                 ),
               ),
             ],

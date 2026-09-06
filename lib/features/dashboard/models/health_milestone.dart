@@ -7,6 +7,8 @@ class HealthMilestone {
   final String description;
   final String timeText; // Eklendi: "20 dakika", "15 yıl" gibi
   final IconData icon;
+  final double? progress;
+  final bool? isUnlocked;
 
   HealthMilestone({
     required this.duration,
@@ -14,7 +16,33 @@ class HealthMilestone {
     required this.description,
     required this.timeText,
     required this.icon,
+    this.progress,
+    this.isUnlocked,
   });
+
+  static List<HealthMilestone> get defaultMilestones => milestones;
+
+  Duration get targetDuration => duration;
+
+  HealthMilestone copyWith({
+    Duration? duration,
+    String? title,
+    String? description,
+    String? timeText,
+    IconData? icon,
+    double? progress,
+    bool? isUnlocked,
+  }) {
+    return HealthMilestone(
+      duration: duration ?? this.duration,
+      title: title ?? this.title,
+      description: description ?? this.description,
+      timeText: timeText ?? this.timeText,
+      icon: icon ?? this.icon,
+      progress: progress ?? this.progress,
+      isUnlocked: isUnlocked ?? this.isUnlocked,
+    );
+  }
 
   double getProgress(Duration quitDuration, {double packYears = 0.0}) {
     if (packYears <= 0.0) {

@@ -28,14 +28,17 @@ class DashboardScreen extends ConsumerStatefulWidget {
   ConsumerState<DashboardScreen> createState() => _DashboardScreenState();
 }
 
-class _DashboardScreenState extends ConsumerState<DashboardScreen> with TickerProviderStateMixin {
+class _DashboardScreenState extends ConsumerState<DashboardScreen>
+    with TickerProviderStateMixin, WidgetsBindingObserver {
   late final AnimationController _appearanceController;
   late final ScrollController _scrollController;
   StreamSubscription? _accelerometerSubscription;
+  DateTime _lastAccelTime = DateTime.fromMillisecondsSinceEpoch(0);
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _scrollController = ScrollController();
     _appearanceController = AnimationController(
       vsync: this,
@@ -54,8 +57,13 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> with TickerPr
   }
 
   void _initFocusSensor() {
-    _accelerometerSubscription = accelerometerEvents.listen((event) {
+    _accelerometerSubscription?.cancel();
+    _accelerometerSubscription = accelerometerEvents.listen((AccelerometerEvent event) {
       if (!mounted) return;
+      final DateTime now = DateTime.now();
+      if (now.difference(_lastAccelTime).inMilliseconds < 200) return; // Throttled to ~5 Hz
+      _lastAccelTime = now;
+
       final bool isFaceDown = event.z < -8.5;
       if (ref.read(isFocusModeProvider) != isFaceDown) {
         ref.read(isFocusModeProvider.notifier).state = isFaceDown;
@@ -66,11 +74,26 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> with TickerPr
     });
   }
 
+  void _stopFocusSensor() {
+    _accelerometerSubscription?.cancel();
+    _accelerometerSubscription = null;
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.paused || state == AppLifecycleState.inactive) {
+      _stopFocusSensor();
+    } else if (state == AppLifecycleState.resumed) {
+      _initFocusSensor();
+    }
+  }
+
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _stopFocusSensor();
     _appearanceController.dispose();
     _scrollController.dispose();
-    _accelerometerSubscription?.cancel();
     super.dispose();
   }
 
@@ -426,61 +449,63 @@ class _MotivationPosterWidgetState extends State<MotivationPosterWidget> with Ti
         ? HSLColor.fromColor(rawColor).withLightness(0.35).withSaturation(0.95).toColor()
         : rawColor;
 
-    return GestureDetector(
-      onTap: _cycleQuote,
-      onLongPress: () {
-        HapticFeedback.mediumImpact();
-        Clipboard.setData(ClipboardData(text: currentItem.content));
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text("Motivasyon sözü panoya kopyalandı!"),
-            duration: Duration(seconds: 2),
-          ),
-        );
-      },
-      child: SlideTransition(
-        position: Tween<Offset>(
-          begin: const Offset(0.0, 0.1),
-          end: Offset.zero,
-        ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic)),
-        child: FadeTransition(
-          opacity: _controller,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 4),
-            child: IntrinsicHeight(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  ScaleTransition(
-                    scale: _pulseAnimation,
-                    child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 400),
-                      width: 5,
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                          colors: [
-                            currentColor,
-                            currentColor.withOpacity(isBgLight ? 0.6 : 0.3),
+    return RepaintBoundary(
+      child: GestureDetector(
+        onTap: _cycleQuote,
+        onLongPress: () {
+          HapticFeedback.mediumImpact();
+          Clipboard.setData(ClipboardData(text: currentItem.content));
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text("Motivasyon sözü panoya kopyalandı!"),
+              duration: Duration(seconds: 2),
+            ),
+          );
+        },
+        child: SlideTransition(
+          position: Tween<Offset>(
+            begin: const Offset(0.0, 0.1),
+            end: Offset.zero,
+          ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic)),
+          child: FadeTransition(
+            opacity: _controller,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              child: IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    ScaleTransition(
+                      scale: _pulseAnimation,
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 400),
+                        width: 5,
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [
+                              currentColor,
+                              currentColor.withOpacity(isBgLight ? 0.6 : 0.3),
+                            ],
+                          ),
+                          borderRadius: BorderRadius.circular(3),
+                          boxShadow: [
+                            BoxShadow(
+                              color: currentColor.withOpacity(isBgLight ? 0.7 : 0.9),
+                              blurRadius: 12,
+                              spreadRadius: 1.5,
+                            ),
                           ],
                         ),
-                        borderRadius: BorderRadius.circular(3),
-                        boxShadow: [
-                          BoxShadow(
-                            color: currentColor.withOpacity(isBgLight ? 0.7 : 0.9),
-                            blurRadius: 12,
-                            spreadRadius: 1.5,
-                          ),
-                        ],
                       ),
                     ),
-                  ),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: _buildHighlightedText(currentItem.content, context, currentColor, textColor),
-                  ),
-                ],
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: _buildHighlightedText(currentItem.content, context, currentColor, textColor),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),

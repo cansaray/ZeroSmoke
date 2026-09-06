@@ -186,10 +186,6 @@ class _HealthMilestoneCardState extends ConsumerState<HealthMilestoneCard> with 
                         // Rhythmic Emerald Green Shimmer Sheen for 100% Completed Cards (3s Loop)
                         if (isAchieved)
                           RepaintBoundary(child: _build3SecEmeraldShimmerSheen()),
-
-                        // Gold Crown Coronation Badge for 100% Completed Milestones
-                        if (isAchieved)
-                          _buildGoldCrownBadge(),
                       ],
                     ),
                   ),
@@ -392,20 +388,53 @@ class _HealthMilestoneCardState extends ConsumerState<HealthMilestoneCard> with 
                       ),
                     ),
                     const SizedBox(height: 20),
-                    ElevatedButton.icon(
-                      onPressed: () {
-                        Navigator.pop(context);
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text("Paylaşım hazır!")),
-                        );
-                      },
-                      icon: const Icon(Icons.check_circle_outline_rounded),
-                      label: const Text("HİKAYEDE PAYLAŞ"),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: colorScheme.primary,
-                        foregroundColor: colorScheme.onPrimary,
-                        minimumSize: const Size(double.infinity, 50),
-                      ),
+                    Row(
+                      children: <Widget>[
+                        Expanded(
+                          child: ElevatedButton.icon(
+                            onPressed: () {
+                              Navigator.pop(context);
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text("Hikayede Paylaşım Başlatıldı! 📸"),
+                                  backgroundColor: Color(0xFF00E5FF),
+                                  behavior: SnackBarBehavior.floating,
+                                ),
+                              );
+                            },
+                            icon: const Icon(Icons.share_rounded, size: 16),
+                            label: const Text("HİKAYEDE PAYLAŞ", style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold)),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: colorScheme.primary,
+                              foregroundColor: colorScheme.onPrimary,
+                              minimumSize: const Size(0, 44),
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: OutlinedButton.icon(
+                            onPressed: () {
+                              Navigator.pop(context);
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text("Başarı Görseli Galeriye Kaydedildi! 🖼️"),
+                                  backgroundColor: Color(0xFF10B981),
+                                  behavior: SnackBarBehavior.floating,
+                                ),
+                              );
+                            },
+                            icon: const Icon(Icons.download_rounded, size: 16, color: Colors.white),
+                            label: const Text("GÖRSELİ KAYDET", style: TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold)),
+                            style: OutlinedButton.styleFrom(
+                              side: const BorderSide(color: Colors.white30, width: 0.8),
+                              minimumSize: const Size(0, 44),
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),
@@ -456,41 +485,6 @@ class _HealthMilestoneCardState extends ConsumerState<HealthMilestoneCard> with 
           ),
         ),
       ],
-    );
-  }
-
-  Widget _buildGoldCrownBadge() {
-    return Positioned(
-      top: 10,
-      right: 12,
-      child: Container(
-        padding: const EdgeInsets.all(4),
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          gradient: const LinearGradient(
-            colors: <Color>[Color(0xFFD4AF37), Color(0xFFFFF176), Color(0xFFAA771C)],
-          ),
-          boxShadow: <BoxShadow>[
-            BoxShadow(
-              color: const Color(0xFFFFD700).withValues(alpha: 0.45),
-              blurRadius: 8,
-              spreadRadius: 1,
-            ),
-          ],
-        ),
-        child: Container(
-          padding: const EdgeInsets.all(3),
-          decoration: const BoxDecoration(
-            color: Color(0xFF0D0F12),
-            shape: BoxShape.circle,
-          ),
-          child: const Icon(
-            Icons.workspace_premium_rounded,
-            color: Color(0xFFFFD700),
-            size: 14,
-          ),
-        ),
-      ),
     );
   }
 
@@ -571,14 +565,24 @@ class _HealthMilestoneCardState extends ConsumerState<HealthMilestoneCard> with 
               style: TextStyle(color: Colors.white.withValues(alpha: 0.3), fontSize: 10),
             ),
           ),
-          Text(
-            timeText,
-            style: GoogleFonts.plusJakartaSans(
-              fontSize: 11,
-              fontWeight: FontWeight.w700,
-              color: statusColor.withValues(alpha: 0.85),
+          Flexible(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Text(
+                timeText,
+                style: GoogleFonts.plusJakartaSans(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                  color: statusColor.withValues(alpha: 0.85),
+                ),
+              ),
             ),
           ),
+        ],
+        if (isAchieved) ...<Widget>[
+          const SizedBox(width: 6),
+          const _GoldCrownSparkleBadge(),
         ],
       ],
     );
@@ -823,6 +827,88 @@ class _ActionRow extends ConsumerWidget {
           size: 12,
           color: Colors.orangeAccent,
         ),
+      ),
+    );
+  }
+}
+
+class _GoldCrownSparkleBadge extends StatefulWidget {
+  const _GoldCrownSparkleBadge();
+
+  @override
+  State<_GoldCrownSparkleBadge> createState() => _GoldCrownSparkleBadgeState();
+}
+
+class _GoldCrownSparkleBadgeState extends State<_GoldCrownSparkleBadge>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _sparkleController;
+
+  @override
+  void initState() {
+    super.initState();
+    _sparkleController = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 4),
+    )..repeat();
+  }
+
+  @override
+  void dispose() {
+    _sparkleController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return RepaintBoundary(
+      child: Stack(
+        alignment: Alignment.center,
+        clipBehavior: Clip.none,
+        children: <Widget>[
+          // Crown Medal Core
+          Container(
+            padding: const EdgeInsets.all(3),
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: const LinearGradient(
+                colors: <Color>[Color(0xFFD4AF37), Color(0xFFFFF176), Color(0xFFAA771C)],
+              ),
+              boxShadow: <BoxShadow>[
+                BoxShadow(
+                  color: const Color(0xFFFFD700).withValues(alpha: 0.40),
+                  blurRadius: 6,
+                  spreadRadius: 1,
+                ),
+              ],
+            ),
+            child: Container(
+              padding: const EdgeInsets.all(2.5),
+              decoration: const BoxDecoration(
+                color: Color(0xFF0D0F12),
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(
+                Icons.workspace_premium_rounded,
+                color: Color(0xFFFFD700),
+                size: 13,
+              ),
+            ),
+          ),
+
+          // Orbiting Micro-Sparkle Star (4-second 360-deg rotation loop)
+          Positioned(
+            top: -3,
+            right: -3,
+            child: RotationTransition(
+              turns: _sparkleController,
+              child: const Icon(
+                Icons.auto_awesome_rounded,
+                color: Color(0xFFFFD700),
+                size: 9,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

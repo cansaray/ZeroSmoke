@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
+import 'notification_service.dart';
 
 class CurrencyRates {
   final double tryRate;
@@ -31,6 +32,22 @@ class CurrencyRateService {
   static const String _timeKey = 'cached_currency_rates_time';
   static const Duration _ttl = Duration(hours: 12);
 
+  /// Checks FX rate shift delta (>= 2%) and triggers proactive push notification
+  static Future<void> checkAndDispatchFxShiftNotification(CurrencyRates oldRates, CurrencyRates newRates) async {
+    if (oldRates.usdRate <= 0) return;
+
+    final double usdDelta = (newRates.usdRate - oldRates.usdRate) / oldRates.usdRate;
+    final double eurDelta = (newRates.eurRate - oldRates.eurRate) / oldRates.eurRate;
+
+    if (usdDelta >= 0.02 || eurDelta >= 0.02) {
+      await NotificationService.showNotification(
+        id: 8888,
+        title: "Tasarrufunuz Değer Kazandı! 📈",
+        body: "Döviz kurlarındaki hareketle birlikte birikiminiz değer kazandı.",
+      );
+    }
+  }
+
   /// Returns cached rates if fresh (<12h), otherwise fetches live rates from open FX API
   static Future<CurrencyRates> getExchangeRates() async {
     try {
@@ -40,17 +57,22 @@ class CurrencyRateService {
       final DateTime lastFetched = DateTime.fromMillisecondsSinceEpoch(lastTimeMs);
       final String? cachedJson = prefs.getString(_ratesKey);
 
+      CurrencyRates cachedRates = CurrencyRates.defaults;
+
       // Check if cache is fresh
-      if (cachedJson != null && DateTime.now().difference(lastFetched) < _ttl) {
+      if (cachedJson != null) {
         try {
           final Map<String, dynamic> data = jsonDecode(cachedJson) as Map<String, dynamic>;
-          return CurrencyRates(
+          cachedRates = CurrencyRates(
             tryRate: 1.0,
             usdRate: (data['USD'] as num).toDouble(),
             eurRate: (data['EUR'] as num).toDouble(),
             gbpRate: (data['GBP'] as num).toDouble(),
             lastFetched: lastFetched,
           );
+          if (DateTime.now().difference(lastFetched) < _ttl) {
+            return cachedRates;
+          }
         } catch (_) {
           // Fallback on parse error
         }
@@ -78,13 +100,19 @@ class CurrencyRateService {
         await prefs.setString(_ratesKey, jsonEncode(toCache));
         await prefs.setInt(_timeKey, now.millisecondsSinceEpoch);
 
-        return CurrencyRates(
+        final CurrencyRates freshRates = CurrencyRates(
           tryRate: 1.0,
           usdRate: usd,
           eurRate: eur,
           gbpRate: gbp,
           lastFetched: now,
         );
+
+        if (cachedRates.lastFetched.millisecondsSinceEpoch > 0) {
+          await checkAndDispatchFxShiftNotification(cachedRates, freshRates);
+        }
+
+        return freshRates;
       }
     } catch (_) {
       // Fallback on network timeout/failure
@@ -96,6 +124,22 @@ class CurrencyRateService {
   /// Force-refreshes live exchange rates from FX API ignoring cache TTL
   static Future<CurrencyRates> forceRefresh() async {
     try {
+      final SharedPreferences prefs = await SharedPreferences.getInstance();
+      final String? cachedJson = prefs.getString(_ratesKey);
+      CurrencyRates cachedRates = CurrencyRates.defaults;
+      if (cachedJson != null) {
+        try {
+          final Map<String, dynamic> data = jsonDecode(cachedJson) as Map<String, dynamic>;
+          cachedRates = CurrencyRates(
+            tryRate: 1.0,
+            usdRate: (data['USD'] as num).toDouble(),
+            eurRate: (data['EUR'] as num).toDouble(),
+            gbpRate: (data['GBP'] as num).toDouble(),
+            lastFetched: DateTime.fromMillisecondsSinceEpoch(prefs.getInt(_timeKey) ?? 0),
+          );
+        } catch (_) {}
+      }
+
       final Uri url = Uri.parse('https://open.er-api.com/v6/latest/TRY');
       final http.Response response = await http.get(url).timeout(const Duration(seconds: 4));
 
@@ -114,17 +158,22 @@ class CurrencyRateService {
           'GBP': gbp,
         };
 
-        final SharedPreferences prefs = await SharedPreferences.getInstance();
         await prefs.setString(_ratesKey, jsonEncode(toCache));
         await prefs.setInt(_timeKey, now.millisecondsSinceEpoch);
 
-        return CurrencyRates(
+        final CurrencyRates freshRates = CurrencyRates(
           tryRate: 1.0,
           usdRate: usd,
           eurRate: eur,
           gbpRate: gbp,
           lastFetched: now,
         );
+
+        if (cachedRates.lastFetched.millisecondsSinceEpoch > 0) {
+          await checkAndDispatchFxShiftNotification(cachedRates, freshRates);
+        }
+
+        return freshRates;
       }
     } catch (_) {}
     return getExchangeRates();

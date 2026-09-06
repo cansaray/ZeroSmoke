@@ -15,6 +15,7 @@ import '../../features/dashboard/presentation/providers/focus_provider.dart';
 class CustomAppBar extends ConsumerStatefulWidget implements PreferredSizeWidget {
   final String title;
   final String? subtitle;
+  final Widget? leading;
   final List<Widget>? actions;
   final bool centerTitle;
   final TextStyle? titleStyle;
@@ -26,6 +27,7 @@ class CustomAppBar extends ConsumerStatefulWidget implements PreferredSizeWidget
     super.key,
     required this.title,
     this.subtitle,
+    this.leading,
     this.actions,
     this.centerTitle = false,
     this.titleStyle,
@@ -189,19 +191,20 @@ class _CustomAppBarState extends ConsumerState<CustomAppBar> with TickerProvider
                 shadowColor: Colors.transparent,
                 surfaceTintColor: Colors.transparent,
                 centerTitle: widget.centerTitle,
-                leading: (canPop || currentIndex != 0)
-                    ? IconButton(
-                        icon: Icon(Icons.arrow_back_ios_new_rounded, size: 20, color: adaptiveTextColor),
-                        onPressed: () {
-                          HapticFeedback.lightImpact();
-                          if (canPop) {
-                            Navigator.of(context).pop();
-                          } else {
-                            ref.read(navigationIndexProvider.notifier).state = 0;
-                          }
-                        },
-                      )
-                    : null,
+                leading: widget.leading ??
+                    ((canPop || currentIndex != 0)
+                        ? IconButton(
+                            icon: Icon(Icons.arrow_back_ios_new_rounded, size: 20, color: adaptiveTextColor),
+                            onPressed: () {
+                              HapticFeedback.lightImpact();
+                              if (canPop) {
+                                Navigator.of(context).pop();
+                              } else {
+                                ref.read(navigationIndexProvider.notifier).state = 0;
+                              }
+                            },
+                          )
+                        : null),
                 title: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [

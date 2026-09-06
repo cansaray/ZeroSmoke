@@ -18,6 +18,8 @@ import 'package:zero_smoke/core/theme/theme_provider.dart';
 import 'package:zero_smoke/features/auth/presentation/screens/auth_wrapper.dart';
 import 'package:zero_smoke/core/services/preferences_service.dart';
 import 'package:zero_smoke/core/services/remote_config_service.dart';
+import 'package:zero_smoke/core/services/memory_cleanup_guard.dart';
+import 'package:zero_smoke/core/services/currency_rate_service.dart';
 
 import 'package:zero_smoke/features/dashboard/presentation/providers/milestone_provider.dart';
 
@@ -101,8 +103,12 @@ Future<void> _precacheFonts() async {
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   
-  // Font Pre-caching (FOUT Prevention)
+  // Automated Memory Cleanup Guard & Image Cache Boundaries (50 MB Max)
+  MemoryCleanupGuard.instance.initialize();
+
+  // Font & Currency Rate Pre-caching (Non-blocking)
   unawaited(_precacheFonts());
+  unawaited(CurrencyRateService.precacheOnAppLaunch());
 
   // Initialize Firebase
   await Firebase.initializeApp();

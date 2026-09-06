@@ -21,6 +21,21 @@ class CertificateParams {
 }
 
 class CertificateService {
+  /// Formats name: First Name(s) Title Case, Last Name Strict UPPERCASE (e.g. "Kadir CANSARAY")
+  static String formatRecipientName(String rawName) {
+    final List<String> tokens = rawName.trim().split(RegExp(r'\s+'));
+    if (tokens.isEmpty) return rawName;
+    if (tokens.length == 1) {
+      return tokens.first.toUpperCase();
+    }
+    final String lastName = tokens.last.toUpperCase();
+    final String firstNames = tokens.sublist(0, tokens.length - 1).map((String name) {
+      if (name.isEmpty) return name;
+      return name[0].toUpperCase() + name.substring(1).toLowerCase();
+    }).join(' ');
+    return '$firstNames $lastName';
+  }
+
   /// Compiles a gold-leaf calligraphic certificate PDF in a background isolate
   static Future<Uint8List> generateCertificatePdfBytes(CertificateParams params) async {
     return compute(_compileCertificateIsolate, params);
@@ -206,12 +221,12 @@ class CertificateService {
                           ),
                           pw.SizedBox(height: 12),
 
-                          // Recipient Name in Ultra-Elegant Master Calligraphy Script Font
+                          // Recipient Name in Ultra-Elegant Master Calligraphy Script Font (First Name Title Case, Last Name Strict UPPERCASE)
                           pw.Text(
-                            params.userName,
+                            formatRecipientName(params.userName),
                             style: pw.TextStyle(
                               font: scriptFont,
-                              fontSize: 50,
+                              fontSize: 48,
                               color: isImperialTier ? goldBright : goldDark,
                             ),
                           ),
