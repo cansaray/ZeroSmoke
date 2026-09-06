@@ -328,16 +328,14 @@ class _DashboardCardSlot extends StatelessWidget {
       case 'willpower':
         return const WillpowerTrackerCard();
       case 'ticker':
-        return Column(
-          children: <Widget>[
-            PrecisionTicker(
-              startDate: metrics.startDate,
-              totalVolumeSeconds: metrics.totalVolumeDuration.inSeconds - metrics.duration.inSeconds,
-            ),
-            const SizedBox(height: 14),
-            const PremierMetricsRow(),
-          ],
+        return PrecisionTicker(
+          startDate: metrics.startDate,
+          totalVolumeSeconds: metrics.totalVolumeDuration.inSeconds - metrics.duration.inSeconds,
         );
+      case 'financial':
+        return const FinancialSavingsCard();
+      case 'cigarettes':
+        return const CigarettesNotSmokedCard();
       default:
         return const SizedBox.shrink();
     }

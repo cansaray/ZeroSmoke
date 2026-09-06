@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/widgets/dynamic_background_wrapper.dart';
 import '../../../../core/widgets/shimmer_loading.dart';
+import '../../../../core/navigation/app_router.dart';
 import '../../../../core/services/currency_rate_service.dart';
 import '../../../../core/services/notification_service.dart';
 import '../../../../core/ui/animations/fireworks_overlay.dart';
@@ -15,6 +16,8 @@ import '../providers/breathing_provider.dart';
 import '../providers/stats_provider.dart';
 import '../providers/willpower_streak_provider.dart';
 import '../providers/willpower_score_provider.dart';
+import '../screens/savings_detail_screen.dart';
+import '../screens/avoided_detail_screen.dart';
 import '../../models/health_milestone.dart';
 
 String formatTurkishCurrency(double amount) {
@@ -53,61 +56,76 @@ class FinancialSavingsCard extends ConsumerWidget {
       borderRadius: BorderRadius.circular(24),
       child: BackdropFilter(
         filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
-        child: Container(
-          padding: const EdgeInsets.all(18),
-          decoration: BoxDecoration(
-            color: glassFill,
-            borderRadius: BorderRadius.circular(24),
-            border: Border.all(
-              color: isLight ? Colors.black.withOpacity(0.12) : Colors.white.withOpacity(0.18),
-              width: 0.8,
+        child: InkWell(
+          onTap: () => SavingsDetailScreen.navigateTo(context),
+          borderRadius: BorderRadius.circular(24),
+          child: Container(
+            padding: const EdgeInsets.all(18),
+            decoration: BoxDecoration(
+              color: glassFill,
+              borderRadius: BorderRadius.circular(24),
+              border: Border.all(
+                color: isLight ? Colors.black.withOpacity(0.12) : Colors.white.withOpacity(0.18),
+                width: 0.8,
+              ),
+              gradient: LinearGradient(
+                colors: [
+                  profitColor.withOpacity(0.15),
+                  profitColor.withOpacity(0.03),
+                ],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
             ),
-            gradient: LinearGradient(
-              colors: [
-                profitColor.withOpacity(0.15),
-                profitColor.withOpacity(0.03),
+            child: Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: profitColor.withOpacity(0.18),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(Icons.account_balance_wallet_rounded, color: profitColor, size: 24),
+                ),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        "KAZANILAN TASARRUF",
+                        style: GoogleFonts.plusJakartaSans(
+                          color: profitColor,
+                          fontWeight: FontWeight.w800,
+                          fontSize: 10,
+                          letterSpacing: 1.2,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Hero(
+                          tag: 'hero-savings-metric-value',
+                          flightShuttleBuilder: metricFlightShuttleBuilder,
+                          child: Material(
+                            color: Colors.transparent,
+                            child: Text(
+                              formatTurkishCurrency(moneySaved),
+                              style: GoogleFonts.plusJakartaSans(
+                                color: textColor,
+                                fontSize: 20,
+                                fontWeight: FontWeight.w900,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
             ),
-          ),
-          child: Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: profitColor.withOpacity(0.18),
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(Icons.account_balance_wallet_rounded, color: profitColor, size: 24),
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      "KAZANILAN TASARRUF",
-                      style: GoogleFonts.plusJakartaSans(
-                        color: profitColor,
-                        fontWeight: FontWeight.w800,
-                        fontSize: 10,
-                        letterSpacing: 1.2,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      formatTurkishCurrency(moneySaved),
-                      style: GoogleFonts.plusJakartaSans(
-                        color: textColor,
-                        fontSize: 20,
-                        fontWeight: FontWeight.w900,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
           ),
         ),
       ),
@@ -135,61 +153,76 @@ class CigarettesNotSmokedCard extends ConsumerWidget {
       borderRadius: BorderRadius.circular(24),
       child: BackdropFilter(
         filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
-        child: Container(
-          padding: const EdgeInsets.all(18),
-          decoration: BoxDecoration(
-            color: glassFill,
-            borderRadius: BorderRadius.circular(24),
-            border: Border.all(
-              color: isLight ? Colors.black.withOpacity(0.12) : Colors.white.withOpacity(0.18),
-              width: 0.8,
+        child: InkWell(
+          onTap: () => AvoidedDetailScreen.navigateTo(context),
+          borderRadius: BorderRadius.circular(24),
+          child: Container(
+            padding: const EdgeInsets.all(18),
+            decoration: BoxDecoration(
+              color: glassFill,
+              borderRadius: BorderRadius.circular(24),
+              border: Border.all(
+                color: isLight ? Colors.black.withOpacity(0.12) : Colors.white.withOpacity(0.18),
+                width: 0.8,
+              ),
+              gradient: LinearGradient(
+                colors: [
+                  cyanColor.withOpacity(0.15),
+                  cyanColor.withOpacity(0.03),
+                ],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
             ),
-            gradient: LinearGradient(
-              colors: [
-                cyanColor.withOpacity(0.15),
-                cyanColor.withOpacity(0.03),
+            child: Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: cyanColor.withOpacity(0.18),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(Icons.smoke_free_rounded, color: cyanColor, size: 24),
+                ),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        "İÇİLMEYEN SİGARA",
+                        style: GoogleFonts.plusJakartaSans(
+                          color: cyanColor,
+                          fontWeight: FontWeight.w800,
+                          fontSize: 10,
+                          letterSpacing: 1.2,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Hero(
+                          tag: 'hero-avoided-metric-value',
+                          flightShuttleBuilder: metricFlightShuttleBuilder,
+                          child: Material(
+                            color: Colors.transparent,
+                            child: Text(
+                              "${formatTurkishNumber(cigarettesNotSmoked)} Dal",
+                              style: GoogleFonts.plusJakartaSans(
+                                color: textColor,
+                                fontSize: 20,
+                                fontWeight: FontWeight.w900,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
             ),
-          ),
-          child: Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: cyanColor.withOpacity(0.18),
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(Icons.smoke_free_rounded, color: cyanColor, size: 24),
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      "İÇİLMEYEN SİGARA",
-                      style: GoogleFonts.plusJakartaSans(
-                        color: cyanColor,
-                        fontWeight: FontWeight.w800,
-                        fontSize: 10,
-                        letterSpacing: 1.2,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      "${formatTurkishNumber(cigarettesNotSmoked)} Adet",
-                      style: GoogleFonts.plusJakartaSans(
-                        color: textColor,
-                        fontSize: 20,
-                        fontWeight: FontWeight.w900,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
           ),
         ),
       ),
