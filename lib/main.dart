@@ -9,6 +9,7 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:intl/date_symbol_data_local.dart';
+import 'package:intl/intl.dart';
 import 'package:workmanager/workmanager.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
@@ -33,7 +34,6 @@ import 'package:zero_smoke/features/dashboard/domain/motivation_service.dart';
 void callbackDispatcher() {
   Workmanager().executeTask((String task, Map<String, dynamic>? inputData) async {
     try {
-      // Background isolate initialization
       await Firebase.initializeApp();
       final ProviderContainer container = ProviderContainer();
       await container.read(remoteConfigServiceProvider).initialize();
@@ -47,9 +47,6 @@ void callbackDispatcher() {
 
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   await Firebase.initializeApp();
-  if (kDebugMode) {
-    // debugPrint("Handling a background message: ${message.messageId}");
-  }
 }
 
 class AppObserver extends ProviderObserver {
@@ -59,17 +56,7 @@ class AppObserver extends ProviderObserver {
     Object? previousValue,
     Object? newValue,
     ProviderContainer container,
-  ) {
-    if (kDebugMode) {
-      /*
-      print('''
-{
-  "provider": "${provider.name ?? provider.runtimeType}",
-  "newValue": "$newValue"
-}''');
-      */
-    }
-  }
+  ) {}
 
   @override
   void providerDidFail(
@@ -77,26 +64,21 @@ class AppObserver extends ProviderObserver {
     Object error,
     StackTrace stackTrace,
     ProviderContainer container,
-  ) {
-    // debugPrint('PROVIDER ERROR: ${provider.name ?? provider.runtimeType} - $error');
-  }
+  ) {}
 }
 
-/// Non-blocking font pre-caching to eliminate FOUT (Flash of Unstyled Text)
 Future<void> _precacheFonts() async {
   try {
-    await Future.wait(<Future<dynamic>>[
-      GoogleFonts.pendingFonts(<TextStyle>[
-        GoogleFonts.plusJakartaSans(),
-        GoogleFonts.jetBrainsMono(),
-        GoogleFonts.cinzel(),
-        GoogleFonts.playfairDisplay(),
-        GoogleFonts.outfit(),
-        GoogleFonts.syne(),
-      ]),
+    await GoogleFonts.pendingFonts(<TextStyle>[
+      GoogleFonts.plusJakartaSans(),
+      GoogleFonts.jetBrainsMono(),
+      GoogleFonts.cinzel(),
+      GoogleFonts.playfairDisplay(),
+      GoogleFonts.outfit(),
+      GoogleFonts.syne(),
     ]).timeout(const Duration(seconds: 2));
   } catch (e) {
-    debugPrint('Font precaching completed with non-blocking status: $e');
+    debugPrint('Font precaching completed non-blocking: $e');
   }
 }
 
@@ -106,41 +88,28 @@ void main() async {
   // Automated Memory Cleanup Guard & Image Cache Boundaries (50 MB Max)
   MemoryCleanupGuard.instance.initialize();
 
-  // Font & Currency Rate Pre-caching (Non-blocking)
-  unawaited(_precacheFonts());
-  unawaited(CurrencyRateService.precacheOnAppLaunch());
+  // Parallel Execution of Core Critical Startup Services
+  final List<dynamic> initResults = await Future.wait<dynamic>(<Future<dynamic>>[
+    Firebase.initializeApp(),
+    SharedPreferences.getInstance(),
+  ]);
 
-  // Initialize Firebase
-  await Firebase.initializeApp();
-
-  // Initialize Notifications
-  await NotificationService.initialize();
-
-  // Initialize Motivation Service
-  await MotivationService.initialize();
-
-  // Initialize SharedPreferences
-  final SharedPreferences prefs = await SharedPreferences.getInstance();
+  final SharedPreferences prefs = initResults[1] as SharedPreferences;
   const FlutterSecureStorage secureStorage = FlutterSecureStorage();
 
-  // Initialize Remote Config
   final ProviderContainer container = ProviderContainer(
     observers: <ProviderObserver>[AppObserver()],
     overrides: <Override>[
       preferencesServiceProvider.overrideWithValue(PreferencesService(prefs, secureStorage)),
     ],
   );
-  await container.read(remoteConfigServiceProvider).initialize();
 
-  // Session Persistence Check
+  // Fast Session Persistence Check
   final PreferencesService prefService = container.read(preferencesServiceProvider);
   final User? currentUser = FirebaseAuth.instance.currentUser;
   if (currentUser != null) {
-    // Google ile giriş yapanlar kalsın
     final bool isGoogleUser = currentUser.providerData.any((UserInfo p) => p.providerId == 'google.com');
-    
     if (!isGoogleUser) {
-      // E-posta kullanıcısı ise: Her iki bilgi de hatırlanmıyorsa oturumu kapat
       final bool rememberBoth = prefService.rememberEmail && prefService.rememberPassword;
       if (!rememberBoth) {
         await FirebaseAuth.instance.signOut();
@@ -148,10 +117,7 @@ void main() async {
     }
   }
 
-  // Workmanager
-  await Workmanager().initialize(callbackDispatcher);
-
-  // Crashlytics
+  // Crashlytics Global Handlers
   FlutterError.onError = (FlutterErrorDetails errorDetails) {
     FirebaseCrashlytics.instance.recordFlutterFatalError(errorDetails);
   };
@@ -160,23 +126,40 @@ void main() async {
     return true;
   };
 
-  // Messaging
   FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
-  
-  // Ads
-  await MobileAds.instance.initialize();
-  
-  // Date formatting initialization for all supported locales
-  for (final Locale locale in AppLocalizations.supportedLocales) {
-    await initializeDateFormatting(locale.toString());
-  }
-  
+
+  // Lazy Date Formatting Initialization for Current System Locale
+  final String activeLocale = Intl.getCurrentLocale();
+  unawaited(initializeDateFormatting(activeLocale));
+
+  // Immediate Frame Render
   runApp(
     UncontrolledProviderScope(
       container: container,
       child: const ZeroSmokeApp(),
     ),
   );
+
+  // Post-First-Frame Deferred Initialization of Non-Critical Background Services
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    unawaited(_initializeDeferredServices(container));
+  });
+}
+
+Future<void> _initializeDeferredServices(ProviderContainer container) async {
+  try {
+    await Future.wait<dynamic>(<Future<dynamic>>[
+      container.read(remoteConfigServiceProvider).initialize(),
+      NotificationService.initialize(),
+      MotivationService.initialize(),
+      MobileAds.instance.initialize(),
+      Workmanager().initialize(callbackDispatcher),
+      CurrencyRateService.precacheOnAppLaunch(),
+      _precacheFonts(),
+    ]);
+  } catch (e) {
+    debugPrint('Deferred service initialization non-blocking error: $e');
+  }
 }
 
 class ZeroSmokeApp extends ConsumerWidget {
@@ -187,7 +170,6 @@ class ZeroSmokeApp extends ConsumerWidget {
     final Locale locale = ref.watch(localeProvider);
     final ThemeData themeData = ref.watch(themeDataProvider);
     
-    // Initialize global observers
     ref.watch(milestoneObserverProvider);
 
     return MaterialApp(

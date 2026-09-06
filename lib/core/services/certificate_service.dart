@@ -10,6 +10,9 @@ class CertificateParams {
   final int daysReached;
   final String certificateTitle;
   final String certificateDescription;
+  final Uint8List? scriptFontBytes;
+  final Uint8List? serifTitleFontBytes;
+  final Uint8List? serifBodyFontBytes;
 
   const CertificateParams({
     required this.userName,
@@ -17,10 +20,36 @@ class CertificateParams {
     required this.daysReached,
     required this.certificateTitle,
     required this.certificateDescription,
+    this.scriptFontBytes,
+    this.serifTitleFontBytes,
+    this.serifBodyFontBytes,
   });
 }
 
 class CertificateService {
+  static Uint8List? _cachedScriptFontBytes;
+  static Uint8List? _cachedSerifTitleFontBytes;
+  static Uint8List? _cachedSerifBodyFontBytes;
+
+  /// Global Main-Thread Font Memory Cache
+  static Future<void> preloadCertificateFonts() async {
+    if (_cachedScriptFontBytes != null &&
+        _cachedSerifTitleFontBytes != null &&
+        _cachedSerifBodyFontBytes != null) {
+      return;
+    }
+    try {
+      final scriptFont = await PdfGoogleFonts.greatVibesRegular();
+      final titleFont = await PdfGoogleFonts.cinzelBold();
+      final bodyFont = await PdfGoogleFonts.cormorantGaramondMedium();
+      _cachedScriptFontBytes = (scriptFont as pw.TtfFont).data.buffer.asUint8List();
+      _cachedSerifTitleFontBytes = (titleFont as pw.TtfFont).data.buffer.asUint8List();
+      _cachedSerifBodyFontBytes = (bodyFont as pw.TtfFont).data.buffer.asUint8List();
+    } catch (e) {
+      debugPrint('Certificate font preloading fallback: $e');
+    }
+  }
+
   /// Formats name: First Name(s) Title Case, Last Name Strict UPPERCASE (e.g. "Kadir CANSARAY")
   static String formatRecipientName(String rawName) {
     final List<String> tokens = rawName.trim().split(RegExp(r'\s+'));
@@ -36,9 +65,20 @@ class CertificateService {
     return '$firstNames $lastName';
   }
 
-  /// Compiles a gold-leaf calligraphic certificate PDF in a background isolate
+  /// Compiles a gold-leaf calligraphic certificate PDF in a background isolate with zero I/O delays
   static Future<Uint8List> generateCertificatePdfBytes(CertificateParams params) async {
-    return compute(_compileCertificateIsolate, params);
+    await preloadCertificateFonts();
+    final enrichedParams = CertificateParams(
+      userName: params.userName,
+      startDate: params.startDate,
+      daysReached: params.daysReached,
+      certificateTitle: params.certificateTitle,
+      certificateDescription: params.certificateDescription,
+      scriptFontBytes: params.scriptFontBytes ?? _cachedScriptFontBytes,
+      serifTitleFontBytes: params.serifTitleFontBytes ?? _cachedSerifTitleFontBytes,
+      serifBodyFontBytes: params.serifBodyFontBytes ?? _cachedSerifBodyFontBytes,
+    );
+    return compute(_compileCertificateIsolate, enrichedParams);
   }
 
   static Future<Uint8List> generateMasteryCertificate({
@@ -96,11 +136,18 @@ class CertificateService {
     pw.Font serifTitleFont;
     pw.Font serifBodyFont;
 
-    // Robust Fallback Font Loader to prevent offline rendering crashes
     try {
-      scriptFont = await PdfGoogleFonts.greatVibesRegular();
-      serifTitleFont = await PdfGoogleFonts.cinzelBold();
-      serifBodyFont = await PdfGoogleFonts.cormorantGaramondMedium();
+      if (params.scriptFontBytes != null &&
+          params.serifTitleFontBytes != null &&
+          params.serifBodyFontBytes != null) {
+        scriptFont = pw.Font.ttf(ByteData.sublistView(params.scriptFontBytes!));
+        serifTitleFont = pw.Font.ttf(ByteData.sublistView(params.serifTitleFontBytes!));
+        serifBodyFont = pw.Font.ttf(ByteData.sublistView(params.serifBodyFontBytes!));
+      } else {
+        scriptFont = await PdfGoogleFonts.greatVibesRegular();
+        serifTitleFont = await PdfGoogleFonts.cinzelBold();
+        serifBodyFont = await PdfGoogleFonts.cormorantGaramondMedium();
+      }
     } catch (_) {
       scriptFont = pw.Font.timesBoldItalic();
       serifTitleFont = pw.Font.timesBold();
@@ -115,7 +162,6 @@ class CertificateService {
 
     final bool isImperialTier = params.daysReached >= 365;
 
-    // Cryptographic & Time-Stamped Verification Payload Schema
     final String certId = 'cert_${params.daysReached}_${params.startDate.millisecondsSinceEpoch}';
     final String utcTimestamp = DateTime.now().toUtc().toIso8601String();
     final String verificationPayload =
@@ -149,19 +195,16 @@ class CertificateService {
                 ),
                 child: pw.Stack(
                   children: <pw.Widget>[
-                    // 1. Guilloche Watermark Filigree Texture along Corners (4% Opacity)
                     _buildGuillocheFiligreeCorner(goldBright, isTop: true, isLeft: true),
                     _buildGuillocheFiligreeCorner(goldBright, isTop: true, isLeft: false),
                     _buildGuillocheFiligreeCorner(goldBright, isTop: false, isLeft: true),
                     _buildGuillocheFiligreeCorner(goldBright, isTop: false, isLeft: false),
 
-                    // 2. Tier-Based Baroque Corner Flourish Variation
                     _buildTieredCornerFlourish(goldPrimary, goldBright, params.daysReached, isTop: true, isLeft: true),
                     _buildTieredCornerFlourish(goldPrimary, goldBright, params.daysReached, isTop: true, isLeft: false),
                     _buildTieredCornerFlourish(goldPrimary, goldBright, params.daysReached, isTop: false, isLeft: true),
                     _buildTieredCornerFlourish(goldPrimary, goldBright, params.daysReached, isTop: false, isLeft: false),
 
-                    // 3. Vector Verification QR Code (Bottom-Left Corner)
                     pw.Positioned(
                       bottom: 0,
                       left: 0,
@@ -182,12 +225,10 @@ class CertificateService {
                       ),
                     ),
 
-                    // 4. Main Certificate Content
                     pw.Center(
                       child: pw.Column(
                         mainAxisAlignment: pw.MainAxisAlignment.center,
                         children: <pw.Widget>[
-                          // App Branding Header
                           pw.Text(
                             'ZeroSmoke',
                             style: pw.TextStyle(
@@ -199,7 +240,6 @@ class CertificateService {
                           ),
                           pw.SizedBox(height: 6),
 
-                          // Dynamic Milestone Title in High-Contrast Editorial Serif
                           pw.Text(
                             params.certificateTitle.toUpperCase(),
                             style: pw.TextStyle(
@@ -221,7 +261,6 @@ class CertificateService {
                           ),
                           pw.SizedBox(height: 12),
 
-                          // Recipient Name in Ultra-Elegant Master Calligraphy Script Font (First Name Title Case, Last Name Strict UPPERCASE)
                           pw.Text(
                             formatRecipientName(params.userName),
                             style: pw.TextStyle(
@@ -232,7 +271,6 @@ class CertificateService {
                           ),
                           pw.SizedBox(height: 14),
 
-                          // Milestone Description Body
                           pw.Padding(
                             padding: const pw.EdgeInsets.symmetric(horizontal: 48),
                             child: pw.Text(
@@ -248,11 +286,9 @@ class CertificateService {
                           ),
                           pw.SizedBox(height: 28),
 
-                          // Bottom Signatures & Gold Seal
                           pw.Row(
                             mainAxisAlignment: pw.MainAxisAlignment.spaceAround,
                             children: <pw.Widget>[
-                              // Start Date Column
                               pw.Column(
                                 children: <pw.Widget>[
                                   pw.Container(
@@ -275,10 +311,8 @@ class CertificateService {
                                 ],
                               ),
 
-                              // Shimmering Gold-Leaf Seal Graphic
                               _buildGoldLeafSeal(goldPrimary, goldBright, params.daysReached),
 
-                              // Issue Date Column
                               pw.Column(
                                 children: <pw.Widget>[
                                   pw.Container(
@@ -317,7 +351,6 @@ class CertificateService {
     return pdf.save();
   }
 
-  /// Guilloche Watermark Filigree Texture along Corners (4% Opacity)
   static pw.Widget _buildGuillocheFiligreeCorner(
     PdfColor color, {
     required bool isTop,
@@ -350,7 +383,6 @@ class CertificateService {
     );
   }
 
-  /// Tier-Based Baroque Corner Flourish Variation (Tier 1, Tier 2, Tier 3)
   static pw.Widget _buildTieredCornerFlourish(
     PdfColor primary,
     PdfColor bright,
@@ -359,7 +391,6 @@ class CertificateService {
     required bool isLeft,
   }) {
     if (daysReached >= 1000) {
-      // Tier 3 (1000+ Days): Ornate Royal Baroque Multi-Layered Gold Leaf Brackets
       return pw.Positioned(
         top: isTop ? 0 : null,
         bottom: !isTop ? 0 : null,
@@ -392,7 +423,6 @@ class CertificateService {
         ),
       );
     } else if (daysReached >= 365) {
-      // Tier 2 (365 - 999 Days): Detailed Filigree Scrollwork Corner Brackets
       return pw.Positioned(
         top: isTop ? 0 : null,
         bottom: !isTop ? 0 : null,
@@ -412,7 +442,6 @@ class CertificateService {
         ),
       );
     } else {
-      // Tier 1 (< 365 Days): Minimalist Geometric Baroque Brackets
       return pw.Positioned(
         top: isTop ? 0 : null,
         bottom: !isTop ? 0 : null,
@@ -445,7 +474,6 @@ class CertificateService {
       child: pw.Stack(
         alignment: pw.Alignment.topCenter,
         children: <pw.Widget>[
-          // Ceremonial Silk Ribbon Tails behind emblem
           pw.Positioned(
             top: 22,
             left: 0,
@@ -454,7 +482,6 @@ class CertificateService {
               height: 50,
               child: pw.Stack(
                 children: <pw.Widget>[
-                  // Left Ribbon Tail with V-Notch (Angled Outward ~15 deg)
                   pw.Positioned(
                     top: 0,
                     left: 10,
@@ -466,7 +493,7 @@ class CertificateService {
                           const PdfPoint(0, 32),
                           const PdfPoint(18, 32),
                           const PdfPoint(22, 0),
-                          const PdfPoint(9, 8), // V-notch cut
+                          const PdfPoint(9, 8),
                           const PdfPoint(0, 0),
                         ],
                         fillColor: crimsonDark,
@@ -474,7 +501,6 @@ class CertificateService {
                     ),
                   ),
 
-                  // Right Ribbon Tail with V-Notch (Angled Outward ~15 deg)
                   pw.Positioned(
                     top: 0,
                     right: 10,
@@ -486,7 +512,7 @@ class CertificateService {
                           const PdfPoint(4, 32),
                           const PdfPoint(22, 32),
                           const PdfPoint(22, 0),
-                          const PdfPoint(13, 8), // V-notch cut
+                          const PdfPoint(13, 8),
                           const PdfPoint(0, 0),
                         ],
                         fillColor: crimsonLight,
@@ -498,7 +524,6 @@ class CertificateService {
             ),
           ),
 
-          // Circular 3D Gold Emblem Stamp with 45-Degree Diagonal Vector Shimmer Line
           pw.Positioned(
             top: 0,
             left: 5,
@@ -518,7 +543,6 @@ class CertificateService {
               child: pw.Stack(
                 alignment: pw.Alignment.center,
                 children: <pw.Widget>[
-                  // 45-Degree Diagonal Vector Shimmer Sheen Line
                   pw.Positioned(
                     top: 6,
                     left: 6,

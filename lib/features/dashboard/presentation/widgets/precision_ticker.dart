@@ -60,7 +60,8 @@ class _PrecisionTickerState extends ConsumerState<PrecisionTicker>
 
   void _startGyroscope() {
     _gyroscopeSubscription?.cancel();
-    _gyroscopeSubscription = gyroscopeEventStream().listen((GyroscopeEvent event) {
+    _gyroscopeSubscription = gyroscopeEventStream(samplingPeriod: SensorInterval.uiInterval)
+        .listen((GyroscopeEvent event) {
       if (!mounted || !_isVisible) return;
       final DateTime now = DateTime.now();
       if (now.difference(_lastGyroTime).inMilliseconds < 33) return; // Throttled to ~30 FPS
@@ -235,7 +236,7 @@ class _PrecisionTickerState extends ConsumerState<PrecisionTicker>
                     fontSize: 26,
                     fontWeight: FontWeight.bold,
                     shadows: <Shadow>[
-                      Shadow(color: primaryColor.withOpacity(0.8), blurRadius: 12),
+                      Shadow(color: primaryColor.withValues(alpha: 0.8), blurRadius: 12),
                     ],
                   ),
                 );
@@ -325,12 +326,12 @@ class _PrecisionTickerState extends ConsumerState<PrecisionTicker>
             fontWeight: FontWeight.w700,
             shadows: <Shadow>[
               Shadow(
-                color: Colors.black.withOpacity(0.4), 
+                color: Colors.black.withValues(alpha: 0.4), 
                 offset: Offset(1 + _gyroX * 0.1, 1 + _gyroY * 0.1), 
                 blurRadius: 4,
               ),
               Shadow(
-                color: activePrimary.withOpacity(0.6),
+                color: activePrimary.withValues(alpha: 0.6),
                 blurRadius: 12,
               ),
             ],
@@ -364,12 +365,12 @@ class _PrecisionTickerState extends ConsumerState<PrecisionTicker>
             fontWeight: FontWeight.w900,
             shadows: <Shadow>[
               Shadow(
-                color: Colors.black.withOpacity(0.4), 
+                color: Colors.black.withValues(alpha: 0.4), 
                 offset: Offset(1 + _gyroX * 0.1, 1 + _gyroY * 0.1), 
                 blurRadius: 4,
               ),
               Shadow(
-                color: activePrimary.withOpacity(0.6),
+                color: activePrimary.withValues(alpha: 0.6),
                 blurRadius: 12,
               ),
             ],
@@ -407,7 +408,7 @@ class _MillisecondBurstParticle {
   double x = (math.Random().nextDouble() - 0.5) * 20;
   double y = (math.Random().nextDouble() - 0.5) * 10;
   double vx = (math.Random().nextDouble() - 0.5) * 1.5;
-  double vy = -(math.Random().nextDouble() * 1.8 + 0.5); // Floats upward
+  double vy = -(math.Random().nextDouble() * 1.8 + 0.5);
   double radius = math.Random().nextDouble() * 2.2 + 1.2;
   double opacity = 1.0;
   double speed = math.Random().nextDouble() * 0.04 + 0.025;
@@ -423,6 +424,7 @@ class _MillisecondBurstParticle {
 class _MillisecondParticlePainter extends CustomPainter {
   final List<_MillisecondBurstParticle> particles;
   final Color particleColor;
+  final Paint _particlePaint = Paint();
 
   _MillisecondParticlePainter({
     required this.particles,
@@ -431,21 +433,26 @@ class _MillisecondParticlePainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    final double centerX = size.width / 2;
+    final double centerY = size.height / 2;
+
     for (final _MillisecondBurstParticle p in particles) {
-      final Paint paint = Paint()
-        ..color = particleColor.withOpacity(p.opacity.clamp(0.0, 1.0))
+      _particlePaint
+        ..color = particleColor.withValues(alpha: p.opacity.clamp(0.0, 1.0))
         ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2);
 
       canvas.drawCircle(
-        Offset(size.width / 2 + p.x, size.height / 2 + p.y),
+        Offset(centerX + p.x, centerY + p.y),
         p.radius,
-        paint,
+        _particlePaint,
       );
     }
   }
 
   @override
-  bool shouldRepaint(covariant _MillisecondParticlePainter oldDelegate) => true;
+  bool shouldRepaint(covariant _MillisecondParticlePainter oldDelegate) {
+    return particles.isNotEmpty || oldDelegate.particles.isNotEmpty;
+  }
 }
 
 class _TickerParticle {

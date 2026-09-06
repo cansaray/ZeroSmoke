@@ -117,7 +117,7 @@ class IsarService {
     return await isar.treeModels.where().findFirst();
   }
 
-  // Urge Logs
+  // Urge Logs with Keyed Pagination & Offset
   Future<void> logUrge(UrgeLog log) async {
     final Isar isar = await db;
     await isar.writeTxn(() async {
@@ -125,9 +125,14 @@ class IsarService {
     });
   }
 
-  Future<List<UrgeLog>> getUrgeLogs() async {
+  Future<List<UrgeLog>> getUrgeLogs({int limit = 30, int offset = 0}) async {
     final Isar isar = await db;
-    return await isar.urgeLogs.where().sortByTimestampDesc().findAll();
+    return await isar.urgeLogs
+        .where()
+        .sortByTimestampDesc()
+        .offset(offset)
+        .limit(limit)
+        .findAll();
   }
 
   // Relapse Logs

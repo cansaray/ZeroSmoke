@@ -112,17 +112,15 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
 
   @override
   Widget build(BuildContext context) {
-    final AsyncValue<QuitStats> metricsAsync = ref.watch(quitStatsProvider);
-    final layoutSettings = ref.watch(dashboardLayoutProvider);
     final isFocusMode = ref.watch(isFocusModeProvider);
     final ThemeData theme = Theme.of(context);
     final AppLocalizations l10n = AppLocalizations.of(context)!;
-    
+
     if (isFocusMode) {
       return Scaffold(
         backgroundColor: Colors.transparent,
         body: Stack(
-          children: [
+          children: <Widget>[
             const BreathingCircle(),
             Positioned(
               bottom: 40,
@@ -142,23 +140,26 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
       );
     }
 
-    ref.listen(quitStatsProvider, (prev, next) {
+    ref.listen(quitStatsProvider, (previous, next) {
       if (next.hasValue) {
         _checkMilestones(next.value!.notSmokedCount);
       }
     });
 
-    final layoutNotifier = ref.read(dashboardLayoutProvider.notifier);
-    final visibleCardKeys = layoutSettings.cardOrder
-        .where((key) => layoutNotifier.isCardVisible(key))
-        .toList();
+    final metricsAsync = ref.watch(quitStatsProvider);
+    final visibleCardKeys = ref.watch(
+      dashboardLayoutProvider.select((s) {
+        final layoutNotifier = ref.read(dashboardLayoutProvider.notifier);
+        return s.cardOrder.where((key) => layoutNotifier.isCardVisible(key)).toList();
+      }),
+    );
 
     return metricsAsync.when(
-      data: (metrics) {
+      data: (QuitStats metrics) {
         return Container(
           color: Colors.transparent,
           child: Stack(
-            children: [
+            children: <Widget>[
               Scaffold(
                 backgroundColor: Colors.transparent,
                 extendBodyBehindAppBar: true,
@@ -200,11 +201,13 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                     itemBuilder: (BuildContext context, int index) {
                       final String cardKey = visibleCardKeys[index];
                       return Padding(
-                        key: ValueKey(cardKey),
+                        key: ValueKey<String>(cardKey),
                         padding: const EdgeInsets.only(bottom: 14),
-                        child: _buildAnimatedItem(
-                          index + 1,
-                          _buildCardByKey(cardKey, metrics),
+                        child: _DashboardCardSlot(
+                          index: index + 1,
+                          cardKey: cardKey,
+                          metrics: metrics,
+                          appearanceController: _appearanceController,
                         ),
                       );
                     },
@@ -248,8 +251,48 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
       ),
     );
   }
+}
 
-  Widget _buildCardByKey(String key, QuitStats metrics) {
+class _DashboardCardSlot extends StatelessWidget {
+  final int index;
+  final String cardKey;
+  final QuitStats metrics;
+  final AnimationController appearanceController;
+
+  const _DashboardCardSlot({
+    required this.index,
+    required this.cardKey,
+    required this.metrics,
+    required this.appearanceController,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return RepaintBoundary(
+      child: AnimatedBuilder(
+        animation: appearanceController,
+        builder: (BuildContext context, Widget? child) {
+          final double start = 0.1 + (index * 0.08);
+          final double end = start + 0.4;
+          final CurvedAnimation curve = CurvedAnimation(
+            parent: appearanceController,
+            curve: Interval(start.clamp(0.0, 1.0), end.clamp(0.0, 1.0), curve: Curves.easeOutQuart),
+          );
+
+          return Opacity(
+            opacity: curve.value,
+            child: Transform.translate(
+              offset: Offset(0, 20 * (1 - curve.value)),
+              child: child,
+            ),
+          );
+        },
+        child: _buildCardContent(cardKey, metrics),
+      ),
+    );
+  }
+
+  Widget _buildCardContent(String key, QuitStats metrics) {
     switch (key) {
       case 'motivation':
         return const MotivationPosterWidget();
@@ -269,28 +312,6 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
       default:
         return const SizedBox.shrink();
     }
-  }
-
-  Widget _buildAnimatedItem(int index, Widget child) {
-    return AnimatedBuilder(
-      animation: _appearanceController,
-      builder: (BuildContext context, _) {
-        final double start = 0.1 + (index * 0.08);
-        final double end = start + 0.4;
-        final CurvedAnimation curve = CurvedAnimation(
-          parent: _appearanceController,
-          curve: Interval(start.clamp(0.0, 1.0), end.clamp(0.0, 1.0), curve: Curves.easeOutQuart),
-        );
-
-        return Opacity(
-          opacity: curve.value,
-          child: Transform.translate(
-            offset: Offset(0, 20 * (1 - curve.value)),
-            child: child,
-          ),
-        );
-      },
-    );
   }
 }
 
@@ -322,12 +343,12 @@ class _MotivationPosterWidgetState extends State<MotivationPosterWidget> with Ti
   ];
 
   final List<Color> _accentColors = [
-    const Color(0xFF69F0AE), // Neon Green
-    const Color(0xFF00E5FF), // Cyan Accent
-    const Color(0xFFFFD700), // Gold
-    const Color(0xFFFF4081), // Pink Accent
-    const Color(0xFFB388FF), // Purple Accent
-    const Color(0xFFFFAB40), // Orange Accent
+    const Color(0xFF69F0AE),
+    const Color(0xFF00E5FF),
+    const Color(0xFFFFD700),
+    const Color(0xFFFF4081),
+    const Color(0xFFB388FF),
+    const Color(0xFFFFAB40),
   ];
 
   @override
@@ -486,13 +507,13 @@ class _MotivationPosterWidgetState extends State<MotivationPosterWidget> with Ti
                             end: Alignment.bottomCenter,
                             colors: [
                               currentColor,
-                              currentColor.withOpacity(isBgLight ? 0.6 : 0.3),
+                              currentColor.withValues(alpha: isBgLight ? 0.6 : 0.3),
                             ],
                           ),
                           borderRadius: BorderRadius.circular(3),
                           boxShadow: [
                             BoxShadow(
-                              color: currentColor.withOpacity(isBgLight ? 0.7 : 0.9),
+                              color: currentColor.withValues(alpha: isBgLight ? 0.7 : 0.9),
                               blurRadius: 12,
                               spreadRadius: 1.5,
                             ),
