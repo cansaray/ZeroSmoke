@@ -14,6 +14,8 @@ class DashboardLayoutState {
     'willpower',
     'motivation',
     'ticker',
+    'financial',
+    'cigarettes',
   ];
 
   const DashboardLayoutState({
