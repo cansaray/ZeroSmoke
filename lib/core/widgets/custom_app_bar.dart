@@ -233,51 +233,48 @@ class _CustomAppBarState extends ConsumerState<CustomAppBar> with TickerProvider
                       ),
                       const SizedBox(width: 12),
                     ],
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Flexible(
-                          child: AnimatedBuilder(
-                            animation: _prismController,
-                            builder: (context, child) {
-                              final double v = _prismController.value;
-                              return ShaderMask(
-                                shaderCallback: (Rect bounds) => LinearGradient(
-                                  colors: prismColors,
-                                  stops: const <double>[0.0, 0.25, 0.5, 0.75, 1.0],
-                                  begin: Alignment(-2.0 + (v * 4.0), -1.0),
-                                  end: Alignment(-1.0 + (v * 4.0), 1.0),
-                                ).createShader(bounds),
-                                child: FittedBox(
-                                  fit: BoxFit.scaleDown,
-                                  alignment: Alignment.centerLeft,
-                                  child: Text(
-                                    widget.title,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: widget.titleStyle ??
-                                        GoogleFonts.plusJakartaSans(
-                                          fontWeight: FontWeight.w900,
-                                          fontSize: 19,
-                                          color: adaptiveTextColor,
-                                          letterSpacing: 0.5,
-                                        ),
-                                  ),
-                                ),
-                              );
-                            },
-                          ),
-                        ),
-                        if (widget.showLogo) ...[
-                          const SizedBox(width: 8),
-                          if (days >= 7) _buildAchievementBadge(days)!,
-                          if (streak >= 3) ...[
-                            const SizedBox(width: 8),
-                            _buildStreakBadge(streak),
-                          ],
-                        ],
-                      ],
+                    Flexible(
+                      child: AnimatedBuilder(
+                        animation: _prismController,
+                        builder: (context, child) {
+                          final double v = _prismController.value;
+                          return ShaderMask(
+                            shaderCallback: (Rect bounds) => LinearGradient(
+                              colors: prismColors,
+                              stops: const <double>[0.0, 0.25, 0.5, 0.75, 1.0],
+                              begin: Alignment(-2.0 + (v * 4.0), -1.0),
+                              end: Alignment(-1.0 + (v * 4.0), 1.0),
+                            ).createShader(bounds),
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: Alignment.centerLeft,
+                              child: Text(
+                                widget.title,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: widget.titleStyle ??
+                                    GoogleFonts.plusJakartaSans(
+                                      fontWeight: FontWeight.w900,
+                                      fontSize: 18,
+                                      color: adaptiveTextColor,
+                                      letterSpacing: 0.5,
+                                    ),
+                              ),
+                            ),
+                          );
+                        },
+                      ),
                     ),
+                    if (widget.showLogo) ...[
+                      if (days >= 7) ...[
+                        const SizedBox(width: 8),
+                        _buildAchievementBadge(days)!,
+                      ],
+                      if (streak >= 3) ...[
+                        const SizedBox(width: 8),
+                        _buildStreakBadge(streak),
+                      ],
+                    ],
                   ],
                 ),
                 actions: [

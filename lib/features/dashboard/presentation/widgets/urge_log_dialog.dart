@@ -1,12 +1,13 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../../../core/theme/app_theme_tokens.dart';
+import '../../../../core/widgets/custom_app_bar.dart';
 import '../providers/crisis_log_provider.dart';
 import '../providers/forecasting_provider.dart';
 
-/// A glassmorphic modal bottom sheet for logging crisis / urge events
+/// Full screen page for logging crisis / urge events
 class UrgeLogDialog extends ConsumerStatefulWidget {
   const UrgeLogDialog({super.key});
 
@@ -20,7 +21,7 @@ class _UrgeLogDialogState extends ConsumerState<UrgeLogDialog> {
   final String _selectedSleep = "Good";
   final TextEditingController _noteController = TextEditingController();
 
-  final List<String> _triggers = ["Stres", "Yemek Sonrası", "Alkol", "Sosyal", "Sıkılma"];
+  final List<String> _triggers = <String>["Stres", "Yemek Sonrası", "Alkol", "Sosyal", "Sıkılma"];
 
   @override
   void dispose() {
@@ -32,52 +33,40 @@ class _UrgeLogDialogState extends ConsumerState<UrgeLogDialog> {
   Widget build(BuildContext context) {
     final riskScore = ref.watch(riskForecastingNotifierProvider).value?[DateTime.now().hour] ?? 0.0;
     final riskWarning = ref.watch(getRiskWarningProvider(riskScore));
+    final double bottomInset = MediaQuery.of(context).padding.bottom;
 
-    return ClipRRect(
-      borderRadius: const BorderRadius.vertical(top: Radius.circular(40)),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 18.0, sigmaY: 18.0),
-        child: Container(
-          padding: EdgeInsets.only(
-            bottom: MediaQuery.of(context).viewInsets.bottom + 24,
-            left: 24,
-            right: 24,
-            top: 24,
+    return PopScope(
+      onPopInvokedWithResult: (bool didPop, dynamic result) {
+        if (!didPop) {
+          Navigator.of(context).pop();
+        }
+      },
+      child: Scaffold(
+        backgroundColor: AppThemeTokens.obsidian,
+        appBar: CustomAppBar(
+          title: "KRİZ GÜNLÜĞÜ",
+          titleStyle: GoogleFonts.plusJakartaSans(
+            color: Colors.redAccent,
+            fontWeight: FontWeight.w900,
+            letterSpacing: 1.5,
+            fontSize: 16,
           ),
-          decoration: BoxDecoration(
-            color: Colors.black.withOpacity(0.25),
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(40)),
-            border: Border.all(
-              color: Colors.white.withOpacity(0.20),
-              width: 0.8,
-            ),
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white, size: 20),
+            tooltip: "Geri Dön",
+            onPressed: () {
+              HapticFeedback.lightImpact();
+              Navigator.of(context).pop();
+            },
           ),
+        ),
+        body: SafeArea(
           child: SingleChildScrollView(
+            physics: const BouncingScrollPhysics(),
+            padding: EdgeInsets.fromLTRB(24, 16, 24, 40 + bottomInset),
             child: Column(
-              mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Center(
-                  child: Container(
-                    width: 40,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.3),
-                      borderRadius: BorderRadius.circular(2),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 24),
-                Text(
-                  "KRİZ GÜNLÜĞÜ",
-                  style: GoogleFonts.plusJakartaSans(
-                    color: Colors.redAccent,
-                    fontWeight: FontWeight.w900,
-                    letterSpacing: 2,
-                    fontSize: 12,
-                  ),
-                ),
-                const SizedBox(height: 8),
+              children: <Widget>[
                 Text(
                   "Şu an ne hissediyorsun?",
                   style: GoogleFonts.plusJakartaSans(
@@ -86,23 +75,23 @@ class _UrgeLogDialogState extends ConsumerState<UrgeLogDialog> {
                     fontWeight: FontWeight.w800,
                   ),
                 ),
-                if (riskScore > 0) ...[
+                if (riskScore > 0) ...<Widget>[
                   const SizedBox(height: 12),
                   Container(
-                    padding: const EdgeInsets.all(12),
+                    padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
-                      color: (riskScore > 7 ? Colors.redAccent : Colors.amberAccent).withOpacity(0.15),
+                      color: (riskScore > 7 ? Colors.redAccent : Colors.amberAccent).withValues(alpha: 0.15),
                       borderRadius: BorderRadius.circular(16),
                       border: Border.all(
-                        color: (riskScore > 7 ? Colors.redAccent : Colors.amberAccent).withOpacity(0.3),
+                        color: (riskScore > 7 ? Colors.redAccent : Colors.amberAccent).withValues(alpha: 0.35),
                       ),
                     ),
                     child: Row(
-                      children: [
+                      children: <Widget>[
                         Icon(
                           riskScore > 7 ? Icons.warning_amber_rounded : Icons.info_outline_rounded,
                           color: riskScore > 7 ? Colors.redAccent : Colors.amberAccent,
-                          size: 20,
+                          size: 22,
                         ),
                         const SizedBox(width: 10),
                         Expanded(
@@ -110,7 +99,7 @@ class _UrgeLogDialogState extends ConsumerState<UrgeLogDialog> {
                             riskWarning,
                             style: GoogleFonts.plusJakartaSans(
                               color: riskScore > 7 ? Colors.redAccent : Colors.amberAccent,
-                              fontSize: 11,
+                              fontSize: 12,
                               fontWeight: FontWeight.w700,
                             ),
                           ),
@@ -119,87 +108,144 @@ class _UrgeLogDialogState extends ConsumerState<UrgeLogDialog> {
                     ),
                   ),
                 ],
-                const SizedBox(height: 32),
-                
-                // Intensity Slider
-                Text(
-                  "İSTEK ŞİDDETİ: $_intensity",
-                  style: GoogleFonts.plusJakartaSans(
-                    color: Colors.white,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 14,
+                const SizedBox(height: 28),
+
+                // Intensity Slider Card
+                Container(
+                  padding: const EdgeInsets.all(18),
+                  decoration: BoxDecoration(
+                    color: AppThemeTokens.darkSlate,
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: AppThemeTokens.borderSubtleWhite, width: 0.8),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: <Widget>[
+                          Text(
+                            "İSTEK ŞİDDETİ",
+                            style: GoogleFonts.plusJakartaSans(
+                              color: Colors.white70,
+                              fontWeight: FontWeight.w800,
+                              fontSize: 12,
+                              letterSpacing: 1.0,
+                            ),
+                          ),
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                            decoration: BoxDecoration(
+                              color: Colors.redAccent.withValues(alpha: 0.20),
+                              borderRadius: BorderRadius.circular(10),
+                              border: Border.all(color: Colors.redAccent.withValues(alpha: 0.5), width: 0.8),
+                            ),
+                            child: Text(
+                              "$_intensity / 10",
+                              style: GoogleFonts.jetBrainsMono(
+                                color: Colors.redAccent,
+                                fontWeight: FontWeight.w900,
+                                fontSize: 13,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      SliderTheme(
+                        data: SliderTheme.of(context).copyWith(
+                          trackHeight: 6,
+                          thumbShape: const RoundSliderThumbShape(),
+                          overlayShape: const RoundSliderOverlayShape(overlayRadius: 18),
+                        ),
+                        child: Slider(
+                          value: _intensity.toDouble(),
+                          min: 1,
+                          max: 10,
+                          divisions: 9,
+                          activeColor: Colors.redAccent,
+                          inactiveColor: Colors.white.withValues(alpha: 0.15),
+                          thumbColor: Colors.redAccent,
+                          onChanged: (double val) {
+                            HapticFeedback.lightImpact();
+                            setState(() => _intensity = val.toInt());
+                          },
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-                Slider(
-                  value: _intensity.toDouble(),
-                  min: 1,
-                  max: 10,
-                  divisions: 9,
-                  activeColor: Colors.redAccent,
-                  inactiveColor: Colors.white.withOpacity(0.20),
-                  thumbColor: Colors.redAccent,
-                  onChanged: (val) {
-                    HapticFeedback.lightImpact();
-                    setState(() => _intensity = val.toInt());
-                  },
-                ),
-                
+
                 const SizedBox(height: 24),
-                
+
                 // Triggers
                 Text(
                   "TETİKLEYİCİ",
                   style: GoogleFonts.plusJakartaSans(
                     color: Colors.white,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 14,
+                    fontWeight: FontWeight.w800,
+                    fontSize: 13,
+                    letterSpacing: 0.8,
                   ),
                 ),
                 const SizedBox(height: 12),
                 Wrap(
                   spacing: 8,
                   runSpacing: 8,
-                  children: _triggers.map((t) {
-                    final isSelected = _selectedTrigger == t;
+                  children: _triggers.map((String t) {
+                    final bool isSelected = _selectedTrigger == t;
                     return ChoiceChip(
                       label: Text(t),
                       selected: isSelected,
-                      onSelected: (val) {
+                      onSelected: (bool val) {
                         HapticFeedback.selectionClick();
                         setState(() => _selectedTrigger = val ? t : null);
                       },
-                      backgroundColor: Colors.white.withOpacity(0.08),
-                      selectedColor: Colors.redAccent.withOpacity(0.25),
-                      labelStyle: TextStyle(
-                        color: isSelected ? Colors.white : Colors.white.withOpacity(0.70),
-                        fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                      backgroundColor: Colors.white.withValues(alpha: 0.06),
+                      selectedColor: Colors.redAccent.withValues(alpha: 0.25),
+                      labelStyle: GoogleFonts.plusJakartaSans(
+                        color: isSelected ? Colors.white : Colors.white70,
+                        fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
+                        fontSize: 12,
                       ),
                       side: BorderSide(
-                        color: isSelected ? Colors.redAccent.withOpacity(0.6) : Colors.white.withOpacity(0.12),
+                        color: isSelected ? Colors.redAccent.withValues(alpha: 0.6) : AppThemeTokens.borderSubtleWhite,
+                        width: isSelected ? 1.2 : 0.8,
                       ),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                     );
                   }).toList(),
                 ),
-                
-                const SizedBox(height: 32),
-                
+
+                const SizedBox(height: 28),
+
                 // Notes Input
+                Text(
+                  "NOTLARINIZ",
+                  style: GoogleFonts.plusJakartaSans(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w800,
+                    fontSize: 13,
+                    letterSpacing: 0.8,
+                  ),
+                ),
+                const SizedBox(height: 10),
                 TextField(
                   controller: _noteController,
-                  maxLines: 3,
-                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
+                  maxLines: 4,
+                  style: GoogleFonts.plusJakartaSans(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w500),
                   decoration: InputDecoration(
                     hintText: "Düşüncelerini buraya yaz... (Örn: Çok stresliyim)",
-                    hintStyle: TextStyle(color: Colors.white.withOpacity(0.40)),
+                    hintStyle: GoogleFonts.plusJakartaSans(color: Colors.white38, fontSize: 12),
                     filled: true,
-                    fillColor: Colors.white.withOpacity(0.06),
+                    fillColor: Colors.white.withValues(alpha: 0.05),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(20),
-                      borderSide: BorderSide(color: Colors.white.withOpacity(0.15)),
+                      borderSide: BorderSide(color: AppThemeTokens.borderSubtleWhite),
                     ),
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(20),
-                      borderSide: BorderSide(color: Colors.white.withOpacity(0.15)),
+                      borderSide: BorderSide(color: AppThemeTokens.borderSubtleWhite),
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(20),
@@ -207,41 +253,45 @@ class _UrgeLogDialogState extends ConsumerState<UrgeLogDialog> {
                     ),
                   ),
                 ),
-                
+
                 const SizedBox(height: 32),
-                
+
                 // Action Button
-                ElevatedButton(
-                  onPressed: () async {
-                    HapticFeedback.heavyImpact();
-                    final notes = _noteController.text;
-                    
-                    await ref.read(crisisLogNotifierProvider.notifier).logUrge(
-                      intensity: _intensity,
-                      trigger: _selectedTrigger,
-                      notes: notes,
-                      sleepQuality: _selectedSleep,
-                    );
-                    
-                    if (!context.mounted) return;
-                    Navigator.pop(context);
-                    
-                    // Show recommendation
-                    _showRecommendation(context, notes);
-                  },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.redAccent,
-                    foregroundColor: Colors.white,
-                    minimumSize: const Size(double.infinity, 60),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-                    elevation: 0,
-                  ),
-                  child: Text(
-                    "GÜNLÜĞE EKLE",
-                    style: GoogleFonts.plusJakartaSans(
-                      fontWeight: FontWeight.w900,
-                      letterSpacing: 1.5,
-                      fontSize: 15,
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton.icon(
+                    onPressed: () async {
+                      HapticFeedback.heavyImpact();
+                      final String notes = _noteController.text;
+
+                      await ref.read(crisisLogNotifierProvider.notifier).logUrge(
+                        intensity: _intensity,
+                        trigger: _selectedTrigger,
+                        notes: notes,
+                        sleepQuality: _selectedSleep,
+                      );
+
+                      if (!context.mounted) return;
+                      Navigator.pop(context);
+
+                      _showRecommendation(context, notes);
+                    },
+                    icon: const Icon(Icons.add_task_rounded, color: Colors.white),
+                    label: Text(
+                      "GÜNLÜĞE EKLE",
+                      style: GoogleFonts.plusJakartaSans(
+                        fontWeight: FontWeight.w900,
+                        letterSpacing: 1.5,
+                        fontSize: 15,
+                        color: Colors.white,
+                      ),
+                    ),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.redAccent,
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                      elevation: 0,
                     ),
                   ),
                 ),
@@ -257,19 +307,19 @@ class _UrgeLogDialogState extends ConsumerState<UrgeLogDialog> {
     String sentiment = "Neutral";
     if (notes.toLowerCase().contains("stres") || notes.toLowerCase().contains("kızgın")) sentiment = "Öfkeli";
     if (notes.toLowerCase().contains("üzgün") || notes.toLowerCase().contains("yalnız")) sentiment = "Hüzünlü";
-    
-    final recommendation = ref.read(getCrisisToolkitRecommendationProvider(sentiment));
+
+    final String recommendation = ref.read(getCrisisToolkitRecommendationProvider(sentiment));
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Row(
-          children: [
+          children: <Widget>[
             const Icon(Icons.auto_awesome, color: Colors.amberAccent),
             const SizedBox(width: 12),
-            Expanded(child: Text(recommendation, style: const TextStyle(fontWeight: FontWeight.bold))),
+            Expanded(child: Text(recommendation, style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.bold, fontSize: 12))),
           ],
         ),
-        backgroundColor: Colors.redAccent.withOpacity(0.9),
+        backgroundColor: Colors.redAccent.withValues(alpha: 0.95),
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         margin: const EdgeInsets.all(20),

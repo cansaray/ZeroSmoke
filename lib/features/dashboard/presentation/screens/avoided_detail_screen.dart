@@ -29,6 +29,11 @@ class AvoidedDetailScreen extends ConsumerWidget {
     final double dailyCigarettes = (stats?.cigarettesPerDay ?? 20).toDouble();
 
     const Color accentCyan = Color(0xFF00E5FF);
+    final double bottomInset = MediaQuery.of(context).padding.bottom;
+
+    final int weeklyTarget = (dailyCigarettes * 7).toInt();
+    final int monthlyTarget = (dailyCigarettes * 30).toInt();
+    final int yearlyTarget = (dailyCigarettes * 365).toInt();
 
     return PopScope(
       onPopInvokedWithResult: (bool didPop, dynamic result) {
@@ -40,7 +45,12 @@ class AvoidedDetailScreen extends ConsumerWidget {
         backgroundColor: AppThemeTokens.obsidian,
         appBar: CustomAppBar(
           title: "İÇİLMEYEN SİGARA DETAYI",
-          titleStyle: AppThemeTokens.headerTitle(),
+          titleStyle: GoogleFonts.plusJakartaSans(
+            fontSize: 15,
+            fontWeight: FontWeight.w900,
+            color: Colors.white,
+            letterSpacing: 0.5,
+          ),
           leading: IconButton(
             icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white, size: 20),
             tooltip: "Geri Dön",
@@ -50,7 +60,7 @@ class AvoidedDetailScreen extends ConsumerWidget {
         body: SafeArea(
           child: SingleChildScrollView(
             physics: const BouncingScrollPhysics(),
-            padding: const EdgeInsets.all(20),
+            padding: EdgeInsets.fromLTRB(20, 16, 20, 40 + bottomInset),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
@@ -107,7 +117,7 @@ class AvoidedDetailScreen extends ConsumerWidget {
                           child: Material(
                             color: Colors.transparent,
                             child: Text(
-                              "${_formatNumber(notSmokedCount)} DAL",
+                              "${_formatNumber(notSmokedCount)} ADET",
                               style: GoogleFonts.jetBrainsMono(
                                 fontSize: 32,
                                 fontWeight: FontWeight.w900,
@@ -159,7 +169,7 @@ class AvoidedDetailScreen extends ConsumerWidget {
                 const SizedBox(height: 20),
 
                 Text(
-                  "GELECEK PROJEKSİYONU",
+                  "GELECEK PROJEKSİYONU & HEDEF KAZANIMLARI",
                   style: GoogleFonts.plusJakartaSans(
                     fontSize: 12,
                     fontWeight: FontWeight.w800,
@@ -169,11 +179,23 @@ class AvoidedDetailScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: 12),
 
-                _buildProjectionCard("1 Haftada Engellenecek", (dailyCigarettes * 7).toInt()),
+                _buildProjectionCard(
+                  title: "1 Haftada Engellenecek",
+                  count: weeklyTarget,
+                  isAchieved: notSmokedCount >= weeklyTarget && notSmokedCount > 0,
+                ),
                 const SizedBox(height: 10),
-                _buildProjectionCard("1 Ayda Engellenecek", (dailyCigarettes * 30).toInt()),
+                _buildProjectionCard(
+                  title: "1 Ayda Engellenecek",
+                  count: monthlyTarget,
+                  isAchieved: notSmokedCount >= monthlyTarget && notSmokedCount > 0,
+                ),
                 const SizedBox(height: 10),
-                _buildProjectionCard("1 Yılda Engellenecek", (dailyCigarettes * 365).toInt()),
+                _buildProjectionCard(
+                  title: "1 Yılda Engellenecek",
+                  count: yearlyTarget,
+                  isAchieved: notSmokedCount >= yearlyTarget && notSmokedCount > 0,
+                ),
               ],
             ),
           ),
@@ -234,6 +256,8 @@ class AvoidedDetailScreen extends ConsumerWidget {
           const SizedBox(width: 10),
           Flexible(
             child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerRight,
               child: Text(
                 value,
                 style: GoogleFonts.jetBrainsMono(
@@ -249,34 +273,87 @@ class AvoidedDetailScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildProjectionCard(String title, int count) {
+  Widget _buildProjectionCard({
+    required String title,
+    required int count,
+    required bool isAchieved,
+  }) {
+    const Color cyanColor = Color(0xFF00E5FF);
+
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: AppThemeTokens.darkSlate,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppThemeTokens.borderSubtleWhite, width: 0.8),
+        border: Border.all(
+          color: isAchieved
+              ? cyanColor.withValues(alpha: 0.45)
+              : AppThemeTokens.borderSubtleWhite,
+          width: isAchieved ? 1.2 : 0.8,
+        ),
       ),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: <Widget>[
-          Text(
-            title,
-            style: GoogleFonts.plusJakartaSans(
-              fontSize: 13,
-              fontWeight: FontWeight.w700,
-              color: Colors.white70,
+          Expanded(
+            child: Row(
+              children: <Widget>[
+                Text(
+                  title,
+                  style: GoogleFonts.plusJakartaSans(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    color: Colors.white70,
+                  ),
+                ),
+                if (isAchieved) ...<Widget>[
+                  const SizedBox(width: 8),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                    decoration: BoxDecoration(
+                      color: cyanColor.withValues(alpha: 0.15),
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(
+                        color: cyanColor.withValues(alpha: 0.4),
+                        width: 0.6,
+                      ),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        const Icon(
+                          Icons.check_circle_rounded,
+                          color: cyanColor,
+                          size: 13,
+                        ),
+                        const SizedBox(width: 3),
+                        Text(
+                          "KAZANILDI",
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 9,
+                            fontWeight: FontWeight.w900,
+                            color: cyanColor,
+                            letterSpacing: 0.5,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ],
             ),
           ),
+          const SizedBox(width: 12),
           Flexible(
             child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerRight,
               child: Text(
-                "${_formatNumber(count)} Dal",
+                "${_formatNumber(count)} Adet",
                 style: GoogleFonts.jetBrainsMono(
                   fontSize: 15,
                   fontWeight: FontWeight.w800,
-                  color: const Color(0xFF00E5FF),
+                  color: isAchieved ? cyanColor : Colors.white70,
                 ),
               ),
             ),

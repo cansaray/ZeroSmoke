@@ -89,7 +89,7 @@ class CigarettesNotSmokedCard extends ConsumerWidget {
                           child: Material(
                             color: Colors.transparent,
                             child: Text(
-                              "${formatTurkishNumber(notSmokedCount)} Dal",
+                              "${formatTurkishNumber(notSmokedCount)} Adet",
                               style: GoogleFonts.plusJakartaSans(
                                 color: textColor,
                                 fontSize: 20,

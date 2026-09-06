@@ -68,30 +68,31 @@ class _GlassSphereSOSButtonState extends ConsumerState<GlassSphereSOSButton>
       child: AnimatedBuilder(
         animation: _pulseController,
         builder: (BuildContext context, Widget? child) {
-          final double currentScale = (isPressed ? 0.92 : _pulseScale.value) * 0.90;
+          // Shrunk scale by 10% (0.81 instead of 0.90)
+          final double currentScale = (isPressed ? 0.92 : _pulseScale.value) * 0.81;
           final double glowOpacity = isPressed ? 0.70 : _pulseGlow.value;
 
           return Transform.scale(
             scale: currentScale,
             child: Container(
-              width: 86,
-              height: 86,
+              width: 78,
+              height: 78,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 boxShadow: <BoxShadow>[
                   BoxShadow(
                     color: Colors.red.withValues(alpha: glowOpacity),
-                    blurRadius: 30 + (glowOpacity * 12),
+                    blurRadius: 28 + (glowOpacity * 10),
                     spreadRadius: 2,
                   ),
                   BoxShadow(
                     color: widget.primaryColor.withValues(alpha: 0.25),
-                    blurRadius: 18,
+                    blurRadius: 16,
                   ),
                 ],
               ),
               child: ClipRRect(
-                borderRadius: BorderRadius.circular(43),
+                borderRadius: BorderRadius.circular(39),
                 child: BackdropFilter(
                   filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
                   child: Stack(

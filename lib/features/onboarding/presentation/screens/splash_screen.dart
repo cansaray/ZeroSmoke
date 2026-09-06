@@ -7,7 +7,6 @@ import 'package:zero_smoke/features/dashboard/domain/models/user_stats.dart';
 import '../../../../core/database/isar_service.dart';
 import '../../../../core/services/preferences_service.dart';
 import '../../../dashboard/presentation/screens/main_navigation_screen.dart';
-import '../../../dashboard/presentation/widgets/modern_bottom_bar.dart';
 import 'onboarding_screen.dart';
 
 class SplashScreen extends ConsumerStatefulWidget {
@@ -100,11 +99,8 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with TickerProvider
   void _warmUpShaders() {
     final ui.PictureRecorder recorder = ui.PictureRecorder();
     final ui.Canvas canvas = ui.Canvas(recorder);
-    final GlassmorphismPainter painter = GlassmorphismPainter(
-      primaryColor: Colors.amber,
-      hasNotch: true,
-    );
-    painter.paint(canvas, const ui.Size(400, 80));
+    final Paint paint = Paint()..color = Colors.amber;
+    canvas.drawRect(const Rect.fromLTWH(0, 0, 400, 80), paint);
     recorder.endRecording();
   }
 

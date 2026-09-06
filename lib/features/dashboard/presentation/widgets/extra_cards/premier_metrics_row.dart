@@ -147,7 +147,7 @@ class PremierMetricsRow extends ConsumerWidget {
                                         child: Material(
                                           color: Colors.transparent,
                                           child: Text(
-                                            "${formatTurkishNumber(cigarettesNotSmoked)} Dal",
+                                            "${formatTurkishNumber(cigarettesNotSmoked)} Adet",
                                             style: GoogleFonts.jetBrainsMono(
                                               color: Colors.white,
                                               fontSize: 14,

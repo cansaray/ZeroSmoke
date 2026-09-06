@@ -180,9 +180,11 @@ class _CertificatesScreenState extends ConsumerState<CertificatesScreen> {
     }
   }
 
-  List<Certificate> _getFilteredAndSortedCertificates(int currentDays) {
+  List<Certificate> _getFilteredAndSortedCertificates(QuitStats? stats) {
+    final Duration currentDuration = stats?.duration ?? Duration.zero;
+
     return allCertificates.where((cert) {
-      final bool isUnlocked = cert.isUnlocked(currentDays);
+      final bool isUnlocked = cert.isUnlocked(currentDuration);
 
       switch (_selectedFilter) {
         case CertificateFilterTab.earned:
@@ -200,8 +202,9 @@ class _CertificatesScreenState extends ConsumerState<CertificatesScreen> {
         final bool titleMatch = cert.title.toLowerCase().contains(query);
         final bool descMatch = cert.description.toLowerCase().contains(query);
         final bool daysMatch = cert.requiredDays.toString().contains(query);
+        final bool hoursMatch = cert.requiredHours.toString().contains(query);
 
-        if (!titleMatch && !descMatch && !daysMatch) {
+        if (!titleMatch && !descMatch && !daysMatch && !hoursMatch) {
           return false;
         }
       }
@@ -209,20 +212,19 @@ class _CertificatesScreenState extends ConsumerState<CertificatesScreen> {
       return true;
     }).toList()
       ..sort((a, b) {
+        final int aVal = a.requiredDays * 24 + a.requiredHours;
+        final int bVal = b.requiredDays * 24 + b.requiredHours;
+
         if (_selectedSort == CertificateSortMode.requiredDays) {
-          return a.requiredDays.compareTo(b.requiredDays);
+          return aVal.compareTo(bVal);
         } else {
-          final bool aUnlocked = a.isUnlocked(currentDays);
-          final bool bUnlocked = b.isUnlocked(currentDays);
+          final bool aUnlocked = a.isUnlocked(currentDuration);
+          final bool bUnlocked = b.isUnlocked(currentDuration);
 
           if (aUnlocked && !bUnlocked) return -1;
           if (!aUnlocked && bUnlocked) return 1;
 
-          if (aUnlocked && bUnlocked) {
-            return b.requiredDays.compareTo(a.requiredDays);
-          } else {
-            return a.requiredDays.compareTo(b.requiredDays);
-          }
+          return bVal.compareTo(aVal);
         }
       });
   }
@@ -230,8 +232,8 @@ class _CertificatesScreenState extends ConsumerState<CertificatesScreen> {
   @override
   Widget build(BuildContext context) {
     final QuitStats? stats = ref.watch(quitStatsProvider).value;
-    final int currentDays = stats?.days ?? 0;
-    final List<Certificate> filteredCertificates = _getFilteredAndSortedCertificates(currentDays);
+    final Duration currentDuration = stats?.duration ?? Duration.zero;
+    final List<Certificate> filteredCertificates = _getFilteredAndSortedCertificates(stats);
 
     return PopScope(
       onPopInvokedWithResult: (bool didPop, dynamic result) {
@@ -263,7 +265,7 @@ class _CertificatesScreenState extends ConsumerState<CertificatesScreen> {
                 padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
                 child: Column(
                   children: <Widget>[
-                    _buildFilterBar(currentDays),
+                    _buildFilterBar(currentDuration),
                     const SizedBox(height: 12),
                     _buildSearchAndSortBar(),
                   ],
@@ -285,7 +287,7 @@ class _CertificatesScreenState extends ConsumerState<CertificatesScreen> {
                         itemCount: filteredCertificates.length,
                         itemBuilder: (BuildContext context, int index) {
                           final cert = filteredCertificates[index];
-                          final bool isUnlocked = cert.isUnlocked(currentDays);
+                          final bool isUnlocked = cert.isUnlocked(currentDuration);
                           final bool isExpanded = _expandedCertIds.contains(cert.id);
 
                           return Padding(
@@ -294,7 +296,6 @@ class _CertificatesScreenState extends ConsumerState<CertificatesScreen> {
                               cert: cert,
                               isUnlocked: isUnlocked,
                               isExpanded: isExpanded,
-                              currentDays: currentDays,
                               stats: stats,
                               onToggleExpand: () => _toggleExpand(cert.id),
                               onPreview: () => _openCertificateViewer(context, ref, cert, stats),
@@ -312,10 +313,10 @@ class _CertificatesScreenState extends ConsumerState<CertificatesScreen> {
     );
   }
 
-  Widget _buildFilterBar(int currentDays) {
+  Widget _buildFilterBar(Duration currentDuration) {
     final int totalCount = allCertificates.length;
-    final int earnedCount = allCertificates.where((c) => c.isUnlocked(currentDays)).length;
-    final int lockedCount = allCertificates.where((c) => !c.isUnlocked(currentDays)).length;
+    final int earnedCount = allCertificates.where((c) => c.isUnlocked(currentDuration)).length;
+    final int lockedCount = allCertificates.where((c) => !c.isUnlocked(currentDuration)).length;
 
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
@@ -587,7 +588,6 @@ class CertificateAccordionCard extends StatelessWidget {
   final bool isExpanded;
   final VoidCallback onToggleExpand;
   final QuitStats? stats;
-  final int currentDays;
   final VoidCallback onPreview;
   final VoidCallback onShare;
   final VoidCallback onDownload;
@@ -599,7 +599,6 @@ class CertificateAccordionCard extends StatelessWidget {
     required this.isExpanded,
     required this.onToggleExpand,
     required this.stats,
-    required this.currentDays,
     required this.onPreview,
     required this.onShare,
     required this.onDownload,
@@ -696,7 +695,9 @@ class CertificateAccordionCard extends StatelessWidget {
                                 if (!isUnlocked) ...<Widget>[
                                   const SizedBox(height: 2),
                                   Text(
-                                    "${cert.requiredDays} GÜN HEDEFİ",
+                                    cert.requiredHours > 0 && cert.requiredDays == 0
+                                        ? "1 SAAT HEDEFİ"
+                                        : "${cert.requiredDays} GÜN HEDEFİ",
                                     style: GoogleFonts.plusJakartaSans(
                                       fontSize: 10,
                                       fontWeight: FontWeight.w700,
@@ -813,6 +814,10 @@ class CertificateAccordionCard extends StatelessWidget {
   }
 
   Widget _buildMilestoneBadge() {
+    final String timeLabel = cert.requiredHours > 0 && cert.requiredDays == 0
+        ? "1 SAAT"
+        : "${cert.requiredDays} GÜN";
+
     if (isUnlocked) {
       return Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
@@ -826,20 +831,33 @@ class CertificateAccordionCard extends StatelessWidget {
           children: <Widget>[
             const Icon(Icons.check_circle_rounded, color: Color(0xFF10B981), size: 14),
             const SizedBox(width: 6),
-            Text(
-              "KAZANILDI • ${cert.requiredDays} GÜN",
-              style: GoogleFonts.plusJakartaSans(
-                fontSize: 11,
-                fontWeight: FontWeight.w800,
-                color: const Color(0xFF10B981),
-                letterSpacing: 0.5,
+            Flexible(
+              child: Text(
+                "KAZANILDI • $timeLabel",
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: GoogleFonts.plusJakartaSans(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w800,
+                  color: const Color(0xFF10B981),
+                  letterSpacing: 0.5,
+                ),
               ),
             ),
           ],
         ),
       );
     } else {
-      final int remainingDays = cert.requiredDays - currentDays;
+      final Duration currentDuration = stats?.duration ?? Duration.zero;
+      String remainingText;
+      if (cert.requiredHours > 0 && cert.requiredDays == 0) {
+        final int remainingHours = (cert.requiredHours - currentDuration.inHours).clamp(1, 24);
+        remainingText = "$remainingHours SAAT KALDI (1 SAAT HEDEFİ)";
+      } else {
+        final int remainingDays = (cert.requiredDays - currentDuration.inDays).clamp(1, 9999);
+        remainingText = "$remainingDays GÜN KALDI (${cert.requiredDays} GÜN HEDEFİ)";
+      }
+
       return Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
         decoration: BoxDecoration(
@@ -852,13 +870,17 @@ class CertificateAccordionCard extends StatelessWidget {
           children: <Widget>[
             const Icon(Icons.lock_clock_rounded, color: Color(0xFFD4AF37), size: 14),
             const SizedBox(width: 6),
-            Text(
-              "KİLİTLİ • $remainingDays GÜN KALDI (${cert.requiredDays} GÜN HEDEFİ)",
-              style: GoogleFonts.plusJakartaSans(
-                fontSize: 11,
-                fontWeight: FontWeight.w800,
-                color: const Color(0xFFD4AF37),
-                letterSpacing: 0.5,
+            Flexible(
+              child: Text(
+                "KİLİTLİ • $remainingText",
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: GoogleFonts.plusJakartaSans(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w800,
+                  color: const Color(0xFFD4AF37),
+                  letterSpacing: 0.5,
+                ),
               ),
             ),
           ],
@@ -900,6 +922,11 @@ class CertificateAccordionCard extends StatelessWidget {
         ],
       );
     } else {
+      final Duration currentDuration = stats?.duration ?? Duration.zero;
+      final String timeRequirementText = cert.requiredHours > 0 && cert.requiredDays == 0
+          ? "1 saat"
+          : "${cert.requiredDays - currentDuration.inDays} gün";
+
       return Container(
         width: double.infinity,
         padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
@@ -913,12 +940,17 @@ class CertificateAccordionCard extends StatelessWidget {
           children: <Widget>[
             const Icon(Icons.lock_rounded, color: Colors.white38, size: 16),
             const SizedBox(width: 8),
-            Text(
-              "Açmak için ${cert.requiredDays - currentDays} gün daha dumansız kalın",
-              style: GoogleFonts.plusJakartaSans(
-                fontSize: 11,
-                fontWeight: FontWeight.w600,
-                color: Colors.white54,
+            Flexible(
+              child: Text(
+                "Açmak için $timeRequirementText daha dumansız kalın",
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
+                style: GoogleFonts.plusJakartaSans(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                  color: Colors.white54,
+                ),
               ),
             ),
           ],
@@ -959,7 +991,7 @@ class _ActionButton extends StatelessWidget {
       },
       borderRadius: BorderRadius.circular(12),
       child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 10),
+        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
         decoration: BoxDecoration(
           color: bgColor,
           borderRadius: BorderRadius.circular(12),
@@ -968,14 +1000,19 @@ class _ActionButton extends StatelessWidget {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: <Widget>[
-            Icon(icon, size: 16, color: iconColor),
-            const SizedBox(width: 6),
-            Text(
-              label,
-              style: GoogleFonts.plusJakartaSans(
-                fontSize: 12,
-                fontWeight: FontWeight.w800,
-                color: textColor,
+            Icon(icon, size: 15, color: iconColor),
+            const SizedBox(width: 4),
+            Flexible(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  label,
+                  style: GoogleFonts.plusJakartaSans(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w800,
+                    color: textColor,
+                  ),
+                ),
               ),
             ),
           ],

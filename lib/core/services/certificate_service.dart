@@ -567,7 +567,7 @@ class CertificateService {
                     mainAxisAlignment: pw.MainAxisAlignment.center,
                     children: <pw.Widget>[
                       pw.Text(
-                        '$days GÜN',
+                        days == 0 ? '1 SAAT' : '$days GÜN',
                         style: const pw.TextStyle(
                           fontSize: 10,
                           color: PdfColors.white,

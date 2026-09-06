@@ -8,7 +8,25 @@ import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../../core/widgets/custom_app_bar.dart';
 import '../providers/stats_provider.dart';
 
-enum CurrencyOption { tryLira, usd, eur, gbp }
+enum CurrencyOption {
+  tryLira('TRY', '₺', 'Türk Lirası'),
+  usd('USD', '\$', 'Amerikan Doları'),
+  eur('EUR', '€', 'Euro'),
+  gbp('GBP', '£', 'İngiliz Sterlini'),
+  jpy('JPY', '¥', 'Japon Yeni'),
+  chf('CHF', 'Fr', 'İsviçre Frangı'),
+  cad('CAD', 'C\$', 'Kanada Doları'),
+  aud('AUD', 'A\$', 'Avustralya Doları'),
+  sar('SAR', '﷼', 'Suudi Arabistan Riyali'),
+  aed('AED', 'AED', 'BAE Dirhemi'),
+  gold('GOLD', 'Gr', 'Gram Altın');
+
+  final String code;
+  final String symbol;
+  final String name;
+
+  const CurrencyOption(this.code, this.symbol, this.name);
+}
 
 class SavingsDetailScreen extends ConsumerStatefulWidget {
   const SavingsDetailScreen({super.key});
@@ -24,6 +42,42 @@ class SavingsDetailScreen extends ConsumerStatefulWidget {
 
 class _SavingsDetailScreenState extends ConsumerState<SavingsDetailScreen> {
   CurrencyOption _selectedCurrency = CurrencyOption.tryLira;
+  bool _isRefreshing = false;
+
+  Future<void> _handleRefreshFxRates() async {
+    HapticFeedback.mediumImpact();
+    setState(() => _isRefreshing = true);
+    try {
+      final CurrencyRates freshRates = await CurrencyRateService.forceRefresh();
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              "Canlı döviz kurları güncellendi! (1 USD = ${(1 / freshRates.usdRate).toStringAsFixed(2)} ₺)",
+              style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w600),
+            ),
+            backgroundColor: const Color(0xFF10B981),
+            behavior: SnackBarBehavior.floating,
+            duration: const Duration(seconds: 3),
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text("Kurlar güncellenirken hata oluştu: $e"),
+            backgroundColor: Colors.redAccent,
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _isRefreshing = false);
+      }
+    }
+  }
 
   String _formatNumber(double amount) {
     final parts = amount.toStringAsFixed(2).split('.');
@@ -35,29 +89,7 @@ class _SavingsDetailScreenState extends ConsumerState<SavingsDetailScreen> {
   }
 
   double _convertAmount(double tryAmount) {
-    switch (_selectedCurrency) {
-      case CurrencyOption.usd:
-        return CurrencyRateService.convertFromTry(tryAmount, 'USD');
-      case CurrencyOption.eur:
-        return CurrencyRateService.convertFromTry(tryAmount, 'EUR');
-      case CurrencyOption.gbp:
-        return CurrencyRateService.convertFromTry(tryAmount, 'GBP');
-      case CurrencyOption.tryLira:
-        return tryAmount;
-    }
-  }
-
-  String _getCurrencySymbol() {
-    switch (_selectedCurrency) {
-      case CurrencyOption.usd:
-        return '\$';
-      case CurrencyOption.eur:
-        return '€';
-      case CurrencyOption.gbp:
-        return '£';
-      case CurrencyOption.tryLira:
-        return '₺';
-    }
+    return CurrencyRateService.convertFromTry(tryAmount, _selectedCurrency.code);
   }
 
   @override
@@ -68,9 +100,10 @@ class _SavingsDetailScreenState extends ConsumerState<SavingsDetailScreen> {
 
     final double totalConverted = _convertAmount(rawSavedMoney);
     final double dailyConverted = _convertAmount(dailyCost);
-    final String symbol = _getCurrencySymbol();
+    final String symbol = _selectedCurrency.symbol;
 
     const Color profitColor = Color(0xFF10B981);
+    final double bottomInset = MediaQuery.of(context).padding.bottom;
 
     return PopScope(
       onPopInvokedWithResult: (bool didPop, dynamic result) {
@@ -92,25 +125,121 @@ class _SavingsDetailScreenState extends ConsumerState<SavingsDetailScreen> {
         body: SafeArea(
           child: SingleChildScrollView(
             physics: const BouncingScrollPhysics(),
-            padding: const EdgeInsets.all(20),
+            padding: EdgeInsets.fromLTRB(20, 16, 20, 40 + bottomInset),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                // Currency Selector Chips Row
-                SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  physics: const BouncingScrollPhysics(),
-                  child: Row(
-                    children: <Widget>[
-                      _buildCurrencyChip("TRY (₺)", CurrencyOption.tryLira),
-                      const SizedBox(width: 8),
-                      _buildCurrencyChip("USD (\$)", CurrencyOption.usd),
-                      const SizedBox(width: 8),
-                      _buildCurrencyChip("EUR (€)", CurrencyOption.eur),
-                      const SizedBox(width: 8),
-                      _buildCurrencyChip("GBP (£)", CurrencyOption.gbp),
-                    ],
-                  ),
+                // Currency Dropdown & Manual Refresh Control Row
+                Row(
+                  children: <Widget>[
+                    Expanded(
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: AppThemeTokens.darkSlate,
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(
+                            color: AppThemeTokens.metallicGold.withValues(alpha: 0.4),
+                          ),
+                        ),
+                        child: DropdownButtonHideUnderline(
+                          child: DropdownButton<CurrencyOption>(
+                            value: _selectedCurrency,
+                            dropdownColor: const Color(0xFF161A22),
+                            icon: const Icon(
+                              Icons.arrow_drop_down_circle_rounded,
+                              color: AppThemeTokens.metallicGold,
+                              size: 18,
+                            ),
+                            isExpanded: true,
+                            onChanged: (CurrencyOption? newValue) {
+                              if (newValue != null) {
+                                HapticFeedback.selectionClick();
+                                setState(() => _selectedCurrency = newValue);
+                              }
+                            },
+                            items: CurrencyOption.values
+                                .map((CurrencyOption opt) => DropdownMenuItem<CurrencyOption>(
+                                      value: opt,
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: <Widget>[
+                                          Text(
+                                            "${opt.code} (${opt.symbol})",
+                                            style: GoogleFonts.plusJakartaSans(
+                                              color: AppThemeTokens.metallicGold,
+                                              fontSize: 12,
+                                              fontWeight: FontWeight.w800,
+                                            ),
+                                          ),
+                                          const SizedBox(width: 6),
+                                          Flexible(
+                                            child: Text(
+                                              "- ${opt.name}",
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: GoogleFonts.plusJakartaSans(
+                                                color: Colors.white70,
+                                                fontSize: 11,
+                                                fontWeight: FontWeight.w500,
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ))
+                                .toList(),
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+
+                    // Manuel Güncelle Butonu
+                    InkWell(
+                      onTap: _isRefreshing ? null : _handleRefreshFxRates,
+                      borderRadius: BorderRadius.circular(16),
+                      child: Container(
+                        height: 48,
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                        decoration: BoxDecoration(
+                          color: AppThemeTokens.metallicGold.withValues(alpha: 0.15),
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(
+                            color: AppThemeTokens.metallicGold.withValues(alpha: 0.5),
+                          ),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: <Widget>[
+                            _isRefreshing
+                                ? const SizedBox(
+                                    width: 14,
+                                    height: 14,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                      color: AppThemeTokens.metallicGold,
+                                    ),
+                                  )
+                                : const Icon(
+                                    Icons.sync_rounded,
+                                    color: AppThemeTokens.metallicGold,
+                                    size: 18,
+                                  ),
+                            const SizedBox(width: 4),
+                            Text(
+                              "Güncelle",
+                              style: GoogleFonts.plusJakartaSans(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w800,
+                                color: AppThemeTokens.metallicGold,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
                 const SizedBox(height: 20),
 
@@ -183,7 +312,7 @@ class _SavingsDetailScreenState extends ConsumerState<SavingsDetailScreen> {
                 const SizedBox(height: 20),
 
                 Text(
-                  "GELECEK PROJEKSİYONU",
+                  "GELECEK PROJEKSİYONU & MİLESTONE HEDEFLERİ",
                   style: GoogleFonts.plusJakartaSans(
                     fontSize: 12,
                     fontWeight: FontWeight.w800,
@@ -198,6 +327,7 @@ class _SavingsDetailScreenState extends ConsumerState<SavingsDetailScreen> {
                   amount: dailyConverted,
                   symbol: symbol,
                   subtitle: "24 saatte cebinizde kalan miktar",
+                  isAchieved: rawSavedMoney >= dailyCost && rawSavedMoney > 0,
                 ),
                 const SizedBox(height: 10),
                 _buildProjectionCard(
@@ -205,6 +335,7 @@ class _SavingsDetailScreenState extends ConsumerState<SavingsDetailScreen> {
                   amount: dailyConverted * 7,
                   symbol: symbol,
                   subtitle: "7 günde elde edilen toplam kazanç",
+                  isAchieved: rawSavedMoney >= (dailyCost * 7) && rawSavedMoney > 0,
                 ),
                 const SizedBox(height: 10),
                 _buildProjectionCard(
@@ -212,6 +343,7 @@ class _SavingsDetailScreenState extends ConsumerState<SavingsDetailScreen> {
                   amount: dailyConverted * 30,
                   symbol: symbol,
                   subtitle: "30 günlük dumansız birikim projesi",
+                  isAchieved: rawSavedMoney >= (dailyCost * 30) && rawSavedMoney > 0,
                 ),
                 const SizedBox(height: 10),
                 _buildProjectionCard(
@@ -219,39 +351,10 @@ class _SavingsDetailScreenState extends ConsumerState<SavingsDetailScreen> {
                   amount: dailyConverted * 365,
                   symbol: symbol,
                   subtitle: "1 yılda birikecek devasa bütçe",
+                  isAchieved: rawSavedMoney >= (dailyCost * 365) && rawSavedMoney > 0,
                 ),
               ],
             ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildCurrencyChip(String label, CurrencyOption option) {
-    final bool isSelected = _selectedCurrency == option;
-    return InkWell(
-      onTap: () {
-        HapticFeedback.selectionClick();
-        setState(() => _selectedCurrency = option);
-      },
-      borderRadius: BorderRadius.circular(16),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-        decoration: BoxDecoration(
-          color: isSelected ? AppThemeTokens.metallicGold.withValues(alpha: 0.18) : AppThemeTokens.darkSlate,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-            color: isSelected ? AppThemeTokens.metallicGold : AppThemeTokens.borderSubtleWhite,
-            width: isSelected ? 1.2 : 0.8,
-          ),
-        ),
-        child: Text(
-          label,
-          style: GoogleFonts.plusJakartaSans(
-            fontSize: 12,
-            fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
-            color: isSelected ? AppThemeTokens.metallicGold : Colors.white60,
           ),
         ),
       ),
@@ -263,14 +366,22 @@ class _SavingsDetailScreenState extends ConsumerState<SavingsDetailScreen> {
     required double amount,
     required String symbol,
     required String subtitle,
+    required bool isAchieved,
   }) {
+    const Color emeraldColor = Color(0xFF10B981);
+
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: AppThemeTokens.darkSlate,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppThemeTokens.borderSubtleWhite, width: 0.8),
+        border: Border.all(
+          color: isAchieved
+              ? emeraldColor.withValues(alpha: 0.45)
+              : AppThemeTokens.borderSubtleWhite,
+          width: isAchieved ? 1.2 : 0.8,
+        ),
       ),
       child: Row(
         children: <Widget>[
@@ -278,13 +389,51 @@ class _SavingsDetailScreenState extends ConsumerState<SavingsDetailScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                Text(
-                  title,
-                  style: GoogleFonts.plusJakartaSans(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w800,
-                    color: Colors.white,
-                  ),
+                Row(
+                  children: <Widget>[
+                    Text(
+                      title,
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w800,
+                        color: Colors.white,
+                      ),
+                    ),
+                    if (isAchieved) ...<Widget>[
+                      const SizedBox(width: 8),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: emeraldColor.withValues(alpha: 0.15),
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(
+                            color: emeraldColor.withValues(alpha: 0.4),
+                            width: 0.6,
+                          ),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: <Widget>[
+                            const Icon(
+                              Icons.check_circle_rounded,
+                              color: emeraldColor,
+                              size: 13,
+                            ),
+                            const SizedBox(width: 3),
+                            Text(
+                              "BAŞARILDI",
+                              style: GoogleFonts.plusJakartaSans(
+                                fontSize: 9,
+                                fontWeight: FontWeight.w900,
+                                color: emeraldColor,
+                                letterSpacing: 0.5,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
                 const SizedBox(height: 2),
                 Text(
@@ -300,12 +449,14 @@ class _SavingsDetailScreenState extends ConsumerState<SavingsDetailScreen> {
           const SizedBox(width: 12),
           Flexible(
             child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerRight,
               child: Text(
                 "${_formatNumber(amount)} $symbol",
                 style: GoogleFonts.jetBrainsMono(
                   fontSize: 16,
                   fontWeight: FontWeight.w800,
-                  color: const Color(0xFF10B981),
+                  color: isAchieved ? emeraldColor : Colors.white70,
                 ),
               ),
             ),

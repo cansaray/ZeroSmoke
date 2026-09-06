@@ -133,7 +133,7 @@ class FinancialSavingsCard extends ConsumerWidget {
   }
 }
 
-/// 2. İçilmeyen Sigara / Dal Kartı
+/// 2. İçilmeyen Sigara / Adet Kartı
 class CigarettesNotSmokedCard extends ConsumerWidget {
   const CigarettesNotSmokedCard({super.key});
 
@@ -208,7 +208,7 @@ class CigarettesNotSmokedCard extends ConsumerWidget {
                           child: Material(
                             color: Colors.transparent,
                             child: Text(
-                              "${formatTurkishNumber(cigarettesNotSmoked)} Dal",
+                              "${formatTurkishNumber(cigarettesNotSmoked)} Adet",
                               style: GoogleFonts.plusJakartaSans(
                                 color: textColor,
                                 fontSize: 20,

@@ -51,7 +51,7 @@ class _UrgeButtonState extends ConsumerState<UrgeButton> with SingleTickerProvid
       style: theme.textTheme.labelLarge?.copyWith(
         color: Colors.white,
         fontWeight: FontWeight.w900,
-        fontSize: 18,
+        fontSize: 16,
         letterSpacing: 1.5,
         shadows: const [
           Shadow(
@@ -63,7 +63,8 @@ class _UrgeButtonState extends ConsumerState<UrgeButton> with SingleTickerProvid
       ),
     );
 
-    final double baseSize = widget.isLarge ? 70 : 56;
+    // Shrunk by 10% (63 and 50)
+    final double baseSize = widget.isLarge ? 63 : 50;
 
     return GestureDetector(
       onLongPress: () {
@@ -114,7 +115,7 @@ class _UrgeButtonState extends ConsumerState<UrgeButton> with SingleTickerProvid
                 height: _isPressed ? baseSize - 4 : baseSize,
                 decoration: const BoxDecoration(
                   shape: BoxShape.circle,
-                  color: Colors.transparent, // Arka plan GlassSphereSOSButton'dan geliyor
+                  color: Colors.transparent,
                 ),
                 child: Center(
                   child: sosContent,
@@ -142,11 +143,25 @@ class _UrgeButtonState extends ConsumerState<UrgeButton> with SingleTickerProvid
   }
 
   void _showUrgeDialog(BuildContext context) {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (BuildContext context) => const UrgeLogDialog(),
+    Navigator.of(context).push(
+      PageRouteBuilder<void>(
+        pageBuilder: (BuildContext context, Animation<double> animation, Animation<double> secondaryAnimation) {
+          return const UrgeLogDialog();
+        },
+        transitionsBuilder: (BuildContext context, Animation<double> animation, Animation<double> secondaryAnimation, Widget child) {
+          final CurvedAnimation curvedAnimation = CurvedAnimation(
+            parent: animation,
+            curve: Curves.easeOutCubic,
+          );
+          return SlideTransition(
+            position: Tween<Offset>(
+              begin: const Offset(0.0, 1.0), // Full screen slide up from bottom
+              end: Offset.zero,
+            ).animate(curvedAnimation),
+            child: child,
+          );
+        },
+      ),
     );
   }
 }

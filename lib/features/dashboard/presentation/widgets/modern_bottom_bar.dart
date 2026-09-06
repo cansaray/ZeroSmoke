@@ -13,8 +13,7 @@ class ModernBottomBar extends ConsumerWidget {
   final Animation<double>? hideAnimation;
   final ValueChanged<int>? onItemSelected;
 
-  static const double _buttonSize = 86.0;
-  static const double _buttonRadius = _buttonSize / 2;
+  static const double _buttonSize = 64.0;
 
   const ModernBottomBar({
     super.key,
@@ -30,35 +29,25 @@ class ModernBottomBar extends ConsumerWidget {
     final double bottomPadding = MediaQuery.of(context).padding.bottom;
     final AppLocalizations l10n = AppLocalizations.of(context)!;
 
-    final double horizontalMargin = (bottomPadding > 0 ? 16.0 : 12.0);
-    final double bottomMargin = (bottomPadding > 0 ? bottomPadding + 6 : 24.0);
-    const double dynamicHeight = 68.0;
+    final double horizontalMargin = (bottomPadding > 0 ? 12.0 : 8.0);
+    final double bottomMargin = (bottomPadding > 0 ? bottomPadding : 6.0);
+    const double dynamicHeight = 46.0;
 
-    final double sosBottomPosition = bottomMargin + dynamicHeight - _buttonRadius;
+    // Horizontally aligns the bottom boundary of the SOS button with the bottom boundary of nav icons
+    final double sosBottomPosition = bottomMargin + 2.0;
 
     return SizedBox(
-      height: dynamicHeight + bottomMargin + 50,
+      height: dynamicHeight + bottomMargin + 12,
       child: Stack(
         alignment: Alignment.bottomCenter,
         clipBehavior: Clip.none,
         children: <Widget>[
+          // Bottom Bar Container - Fully Transparent & Borderless (Embedded into Wallpaper)
           Container(
             margin: EdgeInsets.fromLTRB(horizontalMargin, 0, horizontalMargin, bottomMargin),
             height: dynamicHeight,
-            decoration: BoxDecoration(
-              color: Colors.black.withOpacity(0.45),
-              borderRadius: BorderRadius.circular(32),
-              border: Border.all(
-                color: Colors.white.withOpacity(0.18),
-                width: 0.9,
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withOpacity(0.35),
-                  blurRadius: 20,
-                  offset: const Offset(0, 8),
-                ),
-              ],
+            decoration: const BoxDecoration(
+              color: Colors.transparent,
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceAround,
@@ -128,6 +117,8 @@ class _NavItemWithStateState extends State<_NavItemWithState> {
 
   @override
   Widget build(BuildContext context) {
+    final Color activeIconColor = widget.isMaster ? AppThemeTokens.metallicGold : widget.primaryColor;
+
     return GestureDetector(
       onTapDown: (_) {
         setState(() => _isDown = true);
@@ -137,63 +128,41 @@ class _NavItemWithStateState extends State<_NavItemWithState> {
       onTapCancel: () => setState(() => _isDown = false),
       onTap: widget.onTap,
       child: AnimatedScale(
-        scale: _isDown ? 0.88 : 1.0,
-        duration: const Duration(milliseconds: 150),
+        scale: _isDown ? 0.85 : (widget.isSelected ? 1.08 : 1.0),
+        duration: const Duration(milliseconds: 200),
+        curve: Curves.easeOutCubic,
         child: Center(
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 300),
-            curve: Curves.easeOutCubic,
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-            decoration: BoxDecoration(
-              color: widget.isSelected
-                  ? widget.primaryColor.withValues(alpha: 0.25)
-                  : Colors.white.withOpacity(0.06),
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(
-                color: widget.isSelected
-                    ? widget.primaryColor.withValues(alpha: 0.60)
-                    : Colors.white.withOpacity(0.12),
-              ),
-              boxShadow: widget.isSelected
-                  ? <BoxShadow>[
-                      BoxShadow(
-                        color: widget.primaryColor.withValues(alpha: 0.35),
-                        blurRadius: 12,
-                        spreadRadius: 1,
-                      ),
-                    ]
-                  : null,
-            ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
             child: Icon(
               widget.icon,
-              size: widget.isSelected ? 25 : 22,
+              size: widget.isSelected ? 24 : 21,
               color: widget.isSelected
-                  ? Colors.white
-                  : Colors.white.withOpacity(0.70),
+                  ? activeIconColor
+                  : Colors.white.withValues(alpha: 0.65),
+              shadows: widget.isSelected
+                  ? <Shadow>[
+                      Shadow(
+                        color: activeIconColor.withValues(alpha: 0.60),
+                        blurRadius: 12,
+                      ),
+                      Shadow(
+                        color: Colors.black.withValues(alpha: 0.50),
+                        offset: const Offset(0, 2),
+                        blurRadius: 6,
+                      ),
+                    ]
+                  : <Shadow>[
+                      Shadow(
+                        color: Colors.black.withValues(alpha: 0.60),
+                        offset: const Offset(0, 2),
+                        blurRadius: 4,
+                      ),
+                    ],
             ),
           ),
         ),
       ),
     );
   }
-}
-
-class GlassmorphismPainter extends CustomPainter {
-  final Color primaryColor;
-  final bool hasNotch;
-  final double notchRadius;
-  final bool isPressed;
-
-  GlassmorphismPainter({
-    required this.primaryColor,
-    this.hasNotch = false,
-    this.notchRadius = 43,
-    this.isPressed = false,
-  });
-
-  @override
-  void paint(Canvas canvas, Size size) {}
-
-  @override
-  bool shouldRepaint(covariant GlassmorphismPainter oldDelegate) => false;
 }
