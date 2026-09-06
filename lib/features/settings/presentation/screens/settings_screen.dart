@@ -7,7 +7,6 @@ import 'package:zero_smoke/l10n/app_localizations.dart';
 import '../../../../core/localization/locale_provider.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/theme/font_provider.dart';
-import '../../../../core/theme/debug_time_provider.dart';
 import '../../../../core/theme/theme_provider.dart';
 import '../../../../core/widgets/custom_app_bar.dart';
 import '../../../../core/widgets/dynamic_background_wrapper.dart';
@@ -339,7 +338,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final bool isMaster = ref.watch(isMasterThemeEnabledProvider);
     final Color activeColor = isMaster ? Colors.amberAccent : const Color(0xFF00E5FF);
     final notificationSettings = ref.watch(notificationProvider);
-    final debugTimeTheme = ref.watch(debugTimeProvider);
     final themeState = ref.watch(themeProvider);
 
     final bgScope = DynamicBackgroundScope.of(context);
@@ -608,36 +606,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                   () {
                                     ref.read(localeProvider.notifier).setLocale(Locale(entry.key));
                                   },
-                                ))
-                            .toList(),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-
-                  _buildAccordionCategoryCard(
-                    categoryId: 'time_travel',
-                    title: "ZAMAN SİMÜLATÖRÜ",
-                    subtitle: "Arayüzün gün içi zaman rengini test edin",
-                    icon: Icons.access_time_filled_rounded,
-                    activeColor: activeColor,
-                    glassFill: glassFill,
-                    glassBorderColor: glassBorderColor,
-                    isForceExpanded: isSearching,
-                    children: <Widget>[
-                      _buildGlassExpansionCard(
-                        icon: Icons.wb_sunny_rounded,
-                        title: "Simülasyon Modu",
-                        value: debugTimeTheme.label,
-                        activeColor: activeColor,
-                        glassFill: glassFill,
-                        glassBorderColor: glassBorderColor,
-                        children: DebugTimeTheme.values
-                            .map((DebugTimeTheme theme) => _buildSelectionItem(
-                                  theme.label,
-                                  debugTimeTheme == theme,
-                                  activeColor,
-                                  () => ref.read(debugTimeProvider.notifier).setTheme(theme),
                                 ))
                             .toList(),
                       ),

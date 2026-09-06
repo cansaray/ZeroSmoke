@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'notification_service.dart';
@@ -202,5 +203,17 @@ class CurrencyRateService {
     try {
       await getExchangeRates();
     } catch (_) {}
+  }
+
+  /// Evicts live and cached exchange rates from memory and persistent storage
+  static Future<void> clearRatesAndCache() async {
+    _cachedRates = CurrencyRates.defaults;
+    try {
+      final SharedPreferences prefs = await SharedPreferences.getInstance();
+      await prefs.remove(_ratesKey);
+      await prefs.remove(_timeKey);
+    } catch (e) {
+      debugPrint("CurrencyRateService clearCache error: $e");
+    }
   }
 }

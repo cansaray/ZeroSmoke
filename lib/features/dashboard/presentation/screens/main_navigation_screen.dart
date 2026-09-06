@@ -8,6 +8,8 @@ import 'package:image_picker/image_picker.dart';
 
 import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../../core/widgets/glass_divider.dart';
+import '../../../../core/security/biometric_auth_service.dart';
+import '../../../../core/services/auth_cleanup_service.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../achievements/presentation/screens/certificates_screen.dart';
 import '../../../auth/providers/auth_provider.dart';
@@ -42,6 +44,8 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> {
   int _selectedIndex = 0;
   bool _isDrawerOpen = false;
 
+  late final List<HeroController> _heroControllers;
+
   static const List<Widget> _screens = <Widget>[
     DashboardScreen(),
     HealthGainsScreen(),
@@ -49,6 +53,15 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> {
     DreamChestScreen(),
     ProfileScreen(),
   ];
+
+  @override
+  void initState() {
+    super.initState();
+    _heroControllers = List<HeroController>.generate(
+      _screens.length,
+      (_) => HeroController(),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -91,7 +104,18 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> {
                 borderRadius: _isDrawerOpen ? BorderRadius.circular(28) : BorderRadius.zero,
                 child: IndexedStack(
                   index: _selectedIndex,
-                  children: _screens,
+                  children: List<Widget>.generate(_screens.length, (int index) {
+                    final bool isSelected = index == _selectedIndex;
+                    return TickerMode(
+                      enabled: isSelected,
+                      child: HeroControllerScope(
+                        controller: _heroControllers[index],
+                        child: _KeepAliveTabWrapper(
+                          child: _screens[index],
+                        ),
+                      ),
+                    );
+                  }),
                 ),
               ),
             ),
@@ -123,10 +147,11 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> {
         shadowColor: Colors.transparent,
         surfaceTintColor: Colors.transparent,
         backgroundColor: Colors.transparent,
-        width: MediaQuery.of(context).size.width * 0.82,
+        width: MediaQuery.sizeOf(context).width.clamp(280.0, 360.0),
         child: SafeArea(
-          child: Container(
-            margin: const EdgeInsets.fromLTRB(0, 16, 12, 16),
+          child: RepaintBoundary(
+            child: Container(
+              margin: const EdgeInsets.fromLTRB(0, 16, 12, 16),
             decoration: BoxDecoration(
               color: AppThemeTokens.obsidian,
               borderRadius: const BorderRadius.horizontal(
@@ -196,8 +221,9 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> {
           ),
         ),
       ),
-    );
-  }
+    ),
+  );
+}
 
   static const List<_DrawerMenuItem> _menuItems = <_DrawerMenuItem>[
     _DrawerMenuItem(
@@ -403,7 +429,19 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> {
           ),
 
           const SizedBox(height: 12),
-          const Divider(color: Colors.white10, height: 1, thickness: 0.8),
+          Container(
+            height: 1.0,
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                colors: <Color>[
+                  Color(0x00D4AF37),
+                  Color(0xFFF5D77F),
+                  Color(0x00D4AF37),
+                ],
+                stops: <double>[0.0, 0.5, 1.0],
+              ),
+            ),
+          ),
           const SizedBox(height: 8),
 
           // Accessible Account Actions Row (Minimum 48dp Touch Targets)
@@ -440,30 +478,8 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> {
               Container(width: 1, height: 18, color: Colors.white12),
 
               // Güvenli Çıkış
-              Expanded(
-                child: InkWell(
-                  onTap: () => _handleSignOut(context, ref),
-                  borderRadius: BorderRadius.circular(12),
-                  child: Container(
-                    height: 48,
-                    alignment: Alignment.center,
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: <Widget>[
-                        const Icon(Icons.logout_rounded, size: 16, color: Colors.orangeAccent),
-                        const SizedBox(width: 4),
-                        Text(
-                          "Çıkış",
-                          style: GoogleFonts.plusJakartaSans(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w700,
-                            color: Colors.white70,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
+              _SignOutActionTile(
+                onTap: () => _handleSignOut(context, ref),
               ),
 
               Container(width: 1, height: 18, color: Colors.white12),
@@ -563,6 +579,12 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> {
 
   Future<void> _handleDeleteAccountDoubleConfirmation(BuildContext context, WidgetRef ref) async {
     HapticFeedback.mediumImpact();
+
+    final bool authenticated = await BiometricAuthService.authenticateForSensitiveAction(
+      context: context,
+      reason: 'Hesabınızı silmek için lütfen kimliğinizi doğrulayın',
+    );
+    if (!authenticated || !context.mounted) return;
 
     final bool? firstConfirm = await showDialog<bool>(
       context: context,
@@ -678,28 +700,18 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> {
 
   Future<void> _handleSignOut(BuildContext context, WidgetRef ref) async {
     HapticFeedback.mediumImpact();
-    try {
-      await ref.read(authServiceProvider).signOut();
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text("Güvenli çıkış yapıldı."),
-            backgroundColor: Color(0xFF10B981),
-          ),
-        );
-        Navigator.of(context).pushNamedAndRemoveUntil('/', (Route<dynamic> r) => false);
-      }
-    } catch (e) {
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text("Çıkış hatası: $e")),
-        );
-      }
-    }
+    await AuthCleanupService.performFullSignOut(ref: ref, context: context);
   }
 
   Future<void> _handleChangePassword(BuildContext context, WidgetRef ref, User? user) async {
     HapticFeedback.mediumImpact();
+
+    final bool authenticated = await BiometricAuthService.authenticateForSensitiveAction(
+      context: context,
+      reason: 'Şifrenizi değiştirmek için lütfen kimliğinizi doğrulayın',
+    );
+    if (!authenticated || !context.mounted) return;
+
     final String? email = user?.email;
 
     if (email == null || email.isEmpty) {
@@ -865,3 +877,99 @@ class _DrawerItemBadgeConsumer extends ConsumerWidget {
     return const SizedBox.shrink();
   }
 }
+
+class _KeepAliveTabWrapper extends StatefulWidget {
+  final Widget child;
+  const _KeepAliveTabWrapper({required this.child});
+
+  @override
+  State<_KeepAliveTabWrapper> createState() => _KeepAliveTabWrapperState();
+}
+
+class _KeepAliveTabWrapperState extends State<_KeepAliveTabWrapper>
+    with AutomaticKeepAliveClientMixin {
+  @override
+  bool get wantKeepAlive => true;
+
+  @override
+  Widget build(BuildContext context) {
+    super.build(context);
+    return widget.child;
+  }
+}
+
+class _SignOutActionTile extends StatefulWidget {
+  final VoidCallback onTap;
+
+  const _SignOutActionTile({
+    required this.onTap,
+  });
+
+  @override
+  State<_SignOutActionTile> createState() => _SignOutActionTileState();
+}
+
+class _SignOutActionTileState extends State<_SignOutActionTile> {
+  bool _isPressed = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return Expanded(
+      child: GestureDetector(
+        onTapDown: (_) {
+          HapticFeedback.mediumImpact();
+          setState(() {
+            _isPressed = true;
+          });
+        },
+        onTapUp: (_) {
+          setState(() {
+            _isPressed = false;
+          });
+          widget.onTap();
+        },
+        onTapCancel: () {
+          setState(() {
+            _isPressed = false;
+          });
+        },
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 150),
+          height: 48,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(12),
+            gradient: _isPressed
+                ? LinearGradient(
+                    colors: <Color>[
+                      const Color(0xFFFF5252).withValues(alpha: 0.08),
+                      Colors.transparent,
+                      const Color(0xFFFF5252).withValues(alpha: 0.08),
+                    ],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  )
+                : null,
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: <Widget>[
+              const Icon(Icons.logout_rounded, size: 16, color: Colors.orangeAccent),
+              const SizedBox(width: 4),
+              Text(
+                "Çıkış",
+                style: GoogleFonts.plusJakartaSans(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                  color: Colors.white70,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+

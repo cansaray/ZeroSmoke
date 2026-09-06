@@ -7,6 +7,8 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../../core/widgets/custom_app_bar.dart';
+import '../../../../core/security/biometric_auth_service.dart';
+import '../../../../core/services/auth_cleanup_service.dart';
 import '../../../auth/providers/auth_provider.dart';
 import '../../../dashboard/presentation/providers/stats_provider.dart';
 import '../../../dashboard/presentation/providers/willpower_score_provider.dart';
@@ -161,29 +163,16 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   }
 
   Future<void> _signOut() async {
-    final bool? confirmed = await showDialog<bool>(
-      context: context,
-      builder: (BuildContext context) => AlertDialog(
-        title: const Text("Çıkış Yap"),
-        content: const Text("Hesabınızdan çıkış yapmak istediğinize emin misiniz?"),
-        actions: <Widget>[
-          TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: const Text("İptal")),
-          TextButton(
-              onPressed: () => Navigator.pop(context, true),
-              child: const Text("Çıkış", style: TextStyle(color: Colors.red))),
-        ],
-      ),
-    );
-
-    if (confirmed == true) {
-      await ref.read(authServiceProvider).signOut();
-      if (mounted) Navigator.pop(context);
-    }
+    await AuthCleanupService.performFullSignOut(ref: ref, context: context);
   }
 
   Future<void> _changePassword() async {
+    final bool authenticated = await BiometricAuthService.authenticateForSensitiveAction(
+      context: context,
+      reason: 'Şifrenizi değiştirmek için lütfen kimliğinizi doğrulayın',
+    );
+    if (!authenticated || !mounted) return;
+
     final TextEditingController controller = TextEditingController();
     final bool? confirmed = await showDialog<bool>(
       context: context,
@@ -225,6 +214,12 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   }
 
   Future<void> _deleteAccount() async {
+    final bool authenticated = await BiometricAuthService.authenticateForSensitiveAction(
+      context: context,
+      reason: 'Hesabınızı silmek için lütfen kimliğinizi doğrulayın',
+    );
+    if (!authenticated || !mounted) return;
+
     final bool? confirmed = await showDialog<bool>(
       context: context,
       builder: (BuildContext context) => AlertDialog(

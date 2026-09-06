@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:sensors_plus/sensors_plus.dart';
 import 'package:visibility_detector/visibility_detector.dart';
+import 'package:zero_smoke/core/services/auth_cleanup_service.dart';
 import 'package:zero_smoke/features/dashboard/presentation/providers/celebration_provider.dart';
 import 'package:zero_smoke/features/dashboard/presentation/providers/ticker_provider.dart';
 import 'package:zero_smoke/features/dashboard/presentation/widgets/celebration_overlay.dart';
@@ -69,6 +70,7 @@ class _PrecisionTickerState extends ConsumerState<PrecisionTicker>
       _gyroX = (_gyroX + event.y * 1.5).clamp(-8.0, 8.0);
       _gyroY = (_gyroY + event.x * 1.5).clamp(-8.0, 8.0);
     });
+    AuthCleanupService.registerSensorSubscription(_gyroscopeSubscription!);
   }
 
   void _stopGyroscope() {

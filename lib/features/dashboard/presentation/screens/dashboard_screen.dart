@@ -7,6 +7,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:sensors_plus/sensors_plus.dart';
 import 'package:zero_smoke/core/navigation/app_router.dart';
 import 'package:zero_smoke/core/providers/haptic_provider.dart';
+import 'package:zero_smoke/core/services/auth_cleanup_service.dart';
 import 'package:zero_smoke/core/widgets/custom_error_boundary.dart';
 import 'package:zero_smoke/features/dashboard/presentation/providers/stats_provider.dart';
 import 'package:zero_smoke/features/dashboard/presentation/providers/milestone_provider.dart';
@@ -98,6 +99,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
         }
       }
     });
+    AuthCleanupService.registerSensorSubscription(_accelerometerSubscription!);
   }
 
   void _stopFocusSensor() {
