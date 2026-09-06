@@ -1,33 +1,168 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+class AppThemeModel {
+  final String id;
+  final String name;
+  final Color primaryColor;
+  final Color accentColor;
+  final Color backgroundColor;
+  final List<Color> gradientColors;
+  final bool isDark;
+  final String? assetUrl;
+  final String? backgroundImageUrl;
+  final bool isPremiumOnly;
+  final bool isCustom;
+
+  AppThemeModel({
+    required this.id,
+    required this.name,
+    required this.primaryColor,
+    required this.accentColor,
+    required this.backgroundColor,
+    required this.gradientColors,
+    required this.isDark,
+    this.assetUrl,
+    this.backgroundImageUrl,
+    this.isPremiumOnly = false,
+    this.isCustom = false,
+  });
+
+  Map<String, dynamic> toJson() {
+    return <String, dynamic>{
+      'id': id,
+      'name': name,
+      'primaryColor': primaryColor.value,
+      'accentColor': accentColor.value,
+      'backgroundColor': backgroundColor.value,
+      'gradientColors': gradientColors.map((Color c) => c.value).toList(),
+      'isDark': isDark,
+      'isCustom': isCustom,
+    };
+  }
+
+  factory AppThemeModel.fromJson(Map<String, dynamic> json) {
+    final List<dynamic> rawGradients = json['gradientColors'] as List<dynamic>? ?? <dynamic>[];
+    final List<Color> gradients = rawGradients.map((dynamic v) => Color(v as int)).toList();
+
+    final Color bg = Color(json['backgroundColor'] as int);
+    final Color primary = Color(json['primaryColor'] as int);
+    final Color accent = Color(json['accentColor'] as int);
+
+    return AppThemeModel(
+      id: json['id'] as String,
+      name: json['name'] as String,
+      primaryColor: primary,
+      accentColor: accent,
+      backgroundColor: bg,
+      gradientColors: gradients.isNotEmpty ? gradients : <Color>[bg, primary],
+      isDark: json['isDark'] as bool? ?? true,
+      isCustom: json['isCustom'] as bool? ?? true,
+    );
+  }
+}
+
 class AppTheme {
+  // WCAG 2.1 Contrast Calculation Utilities
+  static double calculateLuminance(Color color) {
+    final double r = color.red / 255.0;
+    final double g = color.green / 255.0;
+    final double b = color.blue / 255.0;
+    final double R = r <= 0.03928 ? r / 12.92 : math.pow((r + 0.055) / 1.055, 2.4).toDouble();
+    final double G = g <= 0.03928 ? g / 12.92 : math.pow((g + 0.055) / 1.055, 2.4).toDouble();
+    final double B = b <= 0.03928 ? b / 12.92 : math.pow((b + 0.055) / 1.055, 2.4).toDouble();
+    return 0.2126 * R + 0.7152 * G + 0.0722 * B;
+  }
+
+  static double calculateContrastRatio(Color fg, Color bg) {
+    final double l1 = calculateLuminance(fg);
+    final double l2 = calculateLuminance(bg);
+    final double lighter = math.max(l1, l2);
+    final double darker = math.min(l1, l2);
+    return (lighter + 0.05) / (darker + 0.05);
+  }
+
+  static bool isWcagCompliant(Color fg, Color bg) {
+    return calculateContrastRatio(fg, bg) >= 4.5;
+  }
+
   static final Map<String, AppThemeModel> themes = <String, AppThemeModel>{
+    // 4 Slot Dedicated Diurnal Presets
+    'morning': AppThemeModel(
+      id: 'morning',
+      name: 'Sabah (Ferah Gökyüzü)',
+      primaryColor: const Color(0xFF38BDF8),
+      accentColor: const Color(0xFF7DD3FC),
+      backgroundColor: const Color(0xFF0F172A),
+      gradientColors: const <Color>[Color(0xFF0F172A), Color(0xFF1E293B)],
+      isDark: true,
+    ),
+    'noon': AppThemeModel(
+      id: 'noon',
+      name: 'Öğlen (Taze Zümrüt)',
+      primaryColor: const Color(0xFF10B981),
+      accentColor: const Color(0xFF34D399),
+      backgroundColor: const Color(0xFF022C22),
+      gradientColors: const <Color>[Color(0xFF022C22), Color(0xFF064E3B)],
+      isDark: true,
+    ),
+    'evening': AppThemeModel(
+      id: 'evening',
+      name: 'Akşam (Sıcak Kehribar)',
+      primaryColor: const Color(0xFFF59E0B),
+      accentColor: const Color(0xFFFBBF24),
+      backgroundColor: const Color(0xFF2A0800),
+      gradientColors: const <Color>[Color(0xFF2A0800), Color(0xFF451A03)],
+      isDark: true,
+    ),
+    'night': AppThemeModel(
+      id: 'night',
+      name: 'Gece (Obsidyen Altın)',
+      primaryColor: const Color(0xFFD4AF37),
+      accentColor: const Color(0xFFF5D77F),
+      backgroundColor: const Color(0xFF0D0F12),
+      gradientColors: const <Color>[Color(0xFF0D0F12), Color(0xFF12161F)],
+      isDark: true,
+    ),
+
+    // Additional Legacy Presets
     'freedom': AppThemeModel(
       id: 'freedom',
-      name: 'Özgürlük (Gün Doğumu)',
+      name: 'Özgürlük',
       primaryColor: const Color(0xFF38B273),
       accentColor: const Color(0xFFB5C92B),
       backgroundColor: const Color(0xFF0D1B2A),
+      gradientColors: const <Color>[Color(0xFF0D1B2A), Color(0xFF1B2A4A)],
       isDark: true,
-      backgroundImageUrl: 'https://images.unsplash.com/photo-1490730141103-6cac27aaab94?q=80&w=1920&auto=format&fit=crop',
     ),
     'zenith': AppThemeModel(
       id: 'zenith',
-      name: 'Zirve (Motivasyon)',
+      name: 'Zirve',
       primaryColor: const Color(0xFF34D399),
       accentColor: const Color(0xFF818CF8),
       backgroundColor: const Color(0xFF0F172A),
+      gradientColors: const <Color>[Color(0xFF0F172A), Color(0xFF1E1B4B)],
       isDark: true,
-      backgroundImageUrl: 'https://images.unsplash.com/photo-1491555103944-7c647fd857e6?q=80&w=1920&auto=format&fit=crop',
     ),
     'crisis': AppThemeModel(
       id: 'crisis',
       name: 'Crisis Mode',
       primaryColor: const Color(0xFFEF4444),
-      accentColor: const Color(0xFF000000),
+      accentColor: const Color(0xFF991B1B),
       backgroundColor: const Color(0xFF050505),
+      gradientColors: const <Color>[Color(0xFF050505), Color(0xFF1F0000)],
       isDark: true,
+    ),
+    'master': AppThemeModel(
+      id: 'master',
+      name: 'Ustalık (Altın)',
+      primaryColor: const Color(0xFFFFD700),
+      accentColor: const Color(0xFFFFA500),
+      backgroundColor: const Color(0xFF0F172A),
+      gradientColors: const <Color>[Color(0xFF0F172A), Color(0xFF2A2000)],
+      isDark: true,
+      isPremiumOnly: true,
     ),
   };
 
@@ -122,28 +257,4 @@ class AppTheme {
       ),
     );
   }
-}
-
-class AppThemeModel {
-  final String id;
-  final String name;
-  final Color primaryColor;
-  final Color accentColor;
-  final Color backgroundColor;
-  final bool isDark;
-  final String? assetUrl;
-  final String? backgroundImageUrl;
-  final bool isPremiumOnly;
-
-  AppThemeModel({
-    required this.id,
-    required this.name,
-    required this.primaryColor,
-    required this.accentColor,
-    required this.backgroundColor,
-    required this.isDark,
-    this.assetUrl,
-    this.backgroundImageUrl,
-    this.isPremiumOnly = false,
-  });
 }

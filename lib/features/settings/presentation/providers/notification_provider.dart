@@ -45,6 +45,11 @@ class NotificationNotifier extends StateNotifier<NotificationSettings> {
     final SharedPreferences prefs = await SharedPreferences.getInstance();
     await prefs.setBool(_keyMilestones, value);
   }
+
+  Future<void> toggleNotifications(bool value) async {
+    await toggleDailyMood(value);
+    await toggleMilestones(value);
+  }
 }
 
 final StateNotifierProvider<NotificationNotifier, NotificationSettings> notificationProvider =

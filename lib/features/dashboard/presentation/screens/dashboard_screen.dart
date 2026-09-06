@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:sensors_plus/sensors_plus.dart';
+import 'package:zero_smoke/core/navigation/app_router.dart';
 import 'package:zero_smoke/core/providers/haptic_provider.dart';
 import 'package:zero_smoke/core/widgets/custom_error_boundary.dart';
 import 'package:zero_smoke/features/dashboard/presentation/providers/stats_provider.dart';
@@ -29,7 +30,7 @@ class DashboardScreen extends ConsumerStatefulWidget {
 }
 
 class _DashboardScreenState extends ConsumerState<DashboardScreen>
-    with TickerProviderStateMixin, WidgetsBindingObserver {
+    with TickerProviderStateMixin, WidgetsBindingObserver, RouteAware {
   late final AnimationController _appearanceController;
   late final ScrollController _scrollController;
   StreamSubscription? _accelerometerSubscription;
@@ -47,6 +48,31 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
 
     _initFocusSensor();
     _playMasterWelcomeHaptic();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final modalRoute = ModalRoute.of(context);
+    if (modalRoute is PageRoute) {
+      routeObserver.subscribe(this, modalRoute);
+    }
+  }
+
+  @override
+  void didPushNext() {
+    _stopFocusSensor();
+    if (_appearanceController.isAnimating) {
+      _appearanceController.stop();
+    }
+  }
+
+  @override
+  void didPopNext() {
+    _initFocusSensor();
+    if (!_appearanceController.isCompleted) {
+      _appearanceController.forward();
+    }
   }
 
   void _playMasterWelcomeHaptic() async {
@@ -90,6 +116,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
 
   @override
   void dispose() {
+    routeObserver.unsubscribe(this);
     WidgetsBinding.instance.removeObserver(this);
     _stopFocusSensor();
     _appearanceController.dispose();

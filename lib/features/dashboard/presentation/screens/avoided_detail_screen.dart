@@ -1,0 +1,288 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:google_fonts/google_fonts.dart';
+import '../../../../core/navigation/app_router.dart';
+import '../../../../core/theme/app_theme_tokens.dart';
+import '../../../../core/widgets/custom_app_bar.dart';
+import '../providers/stats_provider.dart';
+
+class AvoidedDetailScreen extends ConsumerWidget {
+  const AvoidedDetailScreen({super.key});
+
+  static Future<void> navigateTo(BuildContext context) {
+    HapticFeedback.mediumImpact();
+    return Navigator.pushNamed(context, AppRouter.avoidedDetail);
+  }
+
+  String _formatNumber(int number) {
+    return number.toString().replaceAllMapped(
+      RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
+      (Match m) => '${m[1]}.',
+    );
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final stats = ref.watch(quitStatsProvider).value;
+    final int notSmokedCount = stats?.notSmokedCount ?? 0;
+    final double dailyCigarettes = (stats?.cigarettesPerDay ?? 20).toDouble();
+
+    const Color accentCyan = Color(0xFF00E5FF);
+
+    return PopScope(
+      onPopInvokedWithResult: (bool didPop, dynamic result) {
+        if (!didPop) {
+          Navigator.of(context).pop();
+        }
+      },
+      child: Scaffold(
+        backgroundColor: AppThemeTokens.obsidian,
+        appBar: CustomAppBar(
+          title: "İÇİLMEYEN SİGARA DETAYI",
+          titleStyle: AppThemeTokens.headerTitle(),
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white, size: 20),
+            tooltip: "Geri Dön",
+            onPressed: () => Navigator.of(context).pop(),
+          ),
+        ),
+        body: SafeArea(
+          child: SingleChildScrollView(
+            physics: const BouncingScrollPhysics(),
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                // Hero Card
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(24),
+                  decoration: BoxDecoration(
+                    color: AppThemeTokens.darkSlate,
+                    borderRadius: BorderRadius.circular(24),
+                    border: Border.all(
+                      color: accentCyan.withValues(alpha: 0.35),
+                      width: 1.2,
+                    ),
+                    gradient: LinearGradient(
+                      colors: <Color>[
+                        accentCyan.withValues(alpha: 0.15),
+                        accentCyan.withValues(alpha: 0.02),
+                      ],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    ),
+                  ),
+                  child: Column(
+                    children: <Widget>[
+                      Container(
+                        padding: const EdgeInsets.all(16),
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: accentCyan.withValues(alpha: 0.18),
+                        ),
+                        child: const Icon(
+                          Icons.smoke_free_rounded,
+                          color: accentCyan,
+                          size: 32,
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      Text(
+                        "TOPLAM İÇİLMEYEN SİGARA",
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w800,
+                          color: accentCyan,
+                          letterSpacing: 1.2,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Hero(
+                          tag: 'hero-avoided-metric-value',
+                          flightShuttleBuilder: metricFlightShuttleBuilder,
+                          child: Material(
+                            color: Colors.transparent,
+                            child: Text(
+                              "${_formatNumber(notSmokedCount)} DAL",
+                              style: GoogleFonts.jetBrainsMono(
+                                fontSize: 32,
+                                fontWeight: FontWeight.w900,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 20),
+
+                Text(
+                  "SAĞLIK & KAZANÇ DENGESİ",
+                  style: GoogleFonts.plusJakartaSans(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w800,
+                    color: AppThemeTokens.metallicGold,
+                    letterSpacing: 1.0,
+                  ),
+                ),
+                const SizedBox(height: 12),
+
+                _buildDetailCard(
+                  title: "Engellenen Katran",
+                  value: "${(notSmokedCount * 0.01).toStringAsFixed(1)} gram",
+                  subtitle: "Akciğerlerinize çekilmeyen zararlı katran birikimi",
+                  icon: Icons.shield_rounded,
+                  color: const Color(0xFF10B981),
+                ),
+                const SizedBox(height: 10),
+                _buildDetailCard(
+                  title: "Engellenen Nikotin",
+                  value: "${(notSmokedCount * 1.2).toStringAsFixed(0)} mg",
+                  subtitle: "Kanda emilmesi engellenen toksik nikotin miktarı",
+                  icon: Icons.favorite_rounded,
+                  color: accentCyan,
+                ),
+                const SizedBox(height: 10),
+                _buildDetailCard(
+                  title: "Önlenen Paketteki Sigaralar",
+                  value: "${(notSmokedCount / 20).toStringAsFixed(1)} paket",
+                  subtitle: "Satın alınmayarak engellenen toplam paket sayısı",
+                  icon: Icons.inventory_2_rounded,
+                  color: AppThemeTokens.metallicGold,
+                ),
+                const SizedBox(height: 20),
+
+                Text(
+                  "GELECEK PROJEKSİYONU",
+                  style: GoogleFonts.plusJakartaSans(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w800,
+                    color: AppThemeTokens.metallicGold,
+                    letterSpacing: 1.0,
+                  ),
+                ),
+                const SizedBox(height: 12),
+
+                _buildProjectionCard("1 Haftada Engellenecek", (dailyCigarettes * 7).toInt()),
+                const SizedBox(height: 10),
+                _buildProjectionCard("1 Ayda Engellenecek", (dailyCigarettes * 30).toInt()),
+                const SizedBox(height: 10),
+                _buildProjectionCard("1 Yılda Engellenecek", (dailyCigarettes * 365).toInt()),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildDetailCard({
+    required String title,
+    required String value,
+    required String subtitle,
+    required IconData icon,
+    required Color color,
+  }) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppThemeTokens.darkSlate,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppThemeTokens.borderSubtleWhite, width: 0.8),
+      ),
+      child: Row(
+        children: <Widget>[
+          Container(
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: color.withValues(alpha: 0.15),
+            ),
+            child: Icon(icon, color: color, size: 20),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(
+                  title,
+                  style: GoogleFonts.plusJakartaSans(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w800,
+                    color: Colors.white,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  subtitle,
+                  style: GoogleFonts.plusJakartaSans(
+                    fontSize: 11,
+                    color: Colors.white54,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 10),
+          Flexible(
+            child: FittedBox(
+              child: Text(
+                value,
+                style: GoogleFonts.jetBrainsMono(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w800,
+                  color: color,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildProjectionCard(String title, int count) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppThemeTokens.darkSlate,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppThemeTokens.borderSubtleWhite, width: 0.8),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: <Widget>[
+          Text(
+            title,
+            style: GoogleFonts.plusJakartaSans(
+              fontSize: 13,
+              fontWeight: FontWeight.w700,
+              color: Colors.white70,
+            ),
+          ),
+          Flexible(
+            child: FittedBox(
+              child: Text(
+                "${_formatNumber(count)} Dal",
+                style: GoogleFonts.jetBrainsMono(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w800,
+                  color: const Color(0xFF00E5FF),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

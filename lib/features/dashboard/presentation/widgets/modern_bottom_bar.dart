@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/navigation/navigation_provider.dart';
+import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../../l10n/app_localizations.dart';
 import 'glass_sphere_sos_button.dart';
 
@@ -9,7 +10,8 @@ class ModernBottomBar extends ConsumerWidget {
   final int selectedIndex;
   final Color primaryColor;
   final bool isMaster;
-  final Animation<double> hideAnimation;
+  final Animation<double>? hideAnimation;
+  final ValueChanged<int>? onItemSelected;
 
   static const double _buttonSize = 86.0;
   static const double _buttonRadius = _buttonSize / 2;
@@ -17,9 +19,10 @@ class ModernBottomBar extends ConsumerWidget {
   const ModernBottomBar({
     super.key,
     required this.selectedIndex,
-    required this.primaryColor,
-    required this.isMaster,
-    required this.hideAnimation,
+    this.primaryColor = AppThemeTokens.metallicGold,
+    this.isMaster = false,
+    this.hideAnimation,
+    this.onItemSelected,
   });
 
   @override
@@ -90,6 +93,7 @@ class ModernBottomBar extends ConsumerWidget {
         onTap: () {
           HapticFeedback.mediumImpact();
           ref.read(navigationIndexProvider.notifier).state = index;
+          onItemSelected?.call(index);
         },
       ),
     );

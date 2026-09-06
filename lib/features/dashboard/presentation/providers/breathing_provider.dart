@@ -16,6 +16,8 @@ class BreathingState {
     this.totalCycles = 6, // WHO önerisi: yaklaşık 1 dakika (10sn x 6)
   });
 
+  bool get isBreathing => phase != BreathingPhase.idle;
+
   BreathingState copyWith({
     BreathingPhase? phase,
     int? remainingSeconds,

@@ -31,6 +31,21 @@ class CurrencyRateService {
   static const String _ratesKey = 'cached_currency_rates_json';
   static const String _timeKey = 'cached_currency_rates_time';
   static const Duration _ttl = Duration(hours: 12);
+  static CurrencyRates _cachedRates = CurrencyRates.defaults;
+
+  static double convertFromTry(double tryAmount, String currencyCode) {
+    switch (currencyCode.toUpperCase()) {
+      case 'USD':
+        return tryAmount * _cachedRates.usdRate;
+      case 'EUR':
+        return tryAmount * _cachedRates.eurRate;
+      case 'GBP':
+        return tryAmount * _cachedRates.gbpRate;
+      case 'TRY':
+      default:
+        return tryAmount;
+    }
+  }
 
   /// Checks FX rate shift delta (>= 2%) and triggers proactive push notification
   static Future<void> checkAndDispatchFxShiftNotification(CurrencyRates oldRates, CurrencyRates newRates) async {
@@ -70,6 +85,7 @@ class CurrencyRateService {
             gbpRate: (data['GBP'] as num).toDouble(),
             lastFetched: lastFetched,
           );
+          _cachedRates = cachedRates;
           if (DateTime.now().difference(lastFetched) < _ttl) {
             return cachedRates;
           }
@@ -112,13 +128,14 @@ class CurrencyRateService {
           await checkAndDispatchFxShiftNotification(cachedRates, freshRates);
         }
 
+        _cachedRates = freshRates;
         return freshRates;
       }
     } catch (_) {
       // Fallback on network timeout/failure
     }
 
-    return CurrencyRates.defaults;
+    return _cachedRates;
   }
 
   /// Force-refreshes live exchange rates from FX API ignoring cache TTL
@@ -173,6 +190,7 @@ class CurrencyRateService {
           await checkAndDispatchFxShiftNotification(cachedRates, freshRates);
         }
 
+        _cachedRates = freshRates;
         return freshRates;
       }
     } catch (_) {}

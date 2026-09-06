@@ -15,6 +15,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import 'package:zero_smoke/l10n/app_localizations.dart';
 import 'package:zero_smoke/core/localization/locale_provider.dart';
+import 'package:zero_smoke/core/navigation/app_router.dart';
 import 'package:zero_smoke/core/theme/theme_provider.dart';
 import 'package:zero_smoke/features/auth/presentation/screens/auth_wrapper.dart';
 import 'package:zero_smoke/core/services/preferences_service.dart';
@@ -184,6 +185,8 @@ class ZeroSmokeApp extends ConsumerWidget {
       ],
       supportedLocales: AppLocalizations.supportedLocales,
       theme: themeData,
+      onGenerateRoute: AppRouter.onGenerateRoute,
+      navigatorObservers: <NavigatorObserver>[routeObserver],
       home: const AuthWrapper(),
     );
   }

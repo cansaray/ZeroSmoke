@@ -248,16 +248,21 @@ class _CustomAppBarState extends ConsumerState<CustomAppBar> with TickerProvider
                                   begin: Alignment(-2.0 + (v * 4.0), -1.0),
                                   end: Alignment(-1.0 + (v * 4.0), 1.0),
                                 ).createShader(bounds),
-                                child: Text(
-                                  widget.title,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: widget.titleStyle ??
-                                      GoogleFonts.plusJakartaSans(
-                                        fontWeight: FontWeight.w900,
-                                        fontSize: 19,
-                                        color: adaptiveTextColor,
-                                        letterSpacing: 0.5,
-                                      ),
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  alignment: Alignment.centerLeft,
+                                  child: Text(
+                                    widget.title,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: widget.titleStyle ??
+                                        GoogleFonts.plusJakartaSans(
+                                          fontWeight: FontWeight.w900,
+                                          fontSize: 19,
+                                          color: adaptiveTextColor,
+                                          letterSpacing: 0.5,
+                                        ),
+                                  ),
                                 ),
                               );
                             },

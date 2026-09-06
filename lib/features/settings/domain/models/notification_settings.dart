@@ -7,6 +7,8 @@ class NotificationSettings {
     this.dailyMoodEnabled = true,
   });
 
+  bool get isEnabled => milestonesEnabled || dailyMoodEnabled;
+
   NotificationSettings copyWith({
     bool? milestonesEnabled,
     bool? dailyMoodEnabled,

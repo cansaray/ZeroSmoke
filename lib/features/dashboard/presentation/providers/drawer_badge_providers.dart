@@ -64,3 +64,6 @@ final NotifierProvider<UnreadNotificationsNotifier, int> unreadNotificationsCoun
 
 /// Reactive provider for unread certificates badge count.
 final StateProvider<int> unreadCertificatesCountProvider = StateProvider<int>((Ref ref) => 2);
+
+/// Reactive provider for spotter badge count.
+final StateProvider<int> spotterBadgeCountProvider = StateProvider<int>((Ref ref) => 0);

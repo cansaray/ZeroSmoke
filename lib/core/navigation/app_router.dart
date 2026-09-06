@@ -1,0 +1,101 @@
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+
+import '../../features/achievements/presentation/screens/certificate_viewer_screen.dart';
+import '../../features/achievements/presentation/screens/certificates_screen.dart';
+import '../../features/auth/presentation/screens/auth_wrapper.dart';
+import '../../features/dashboard/presentation/screens/avoided_detail_screen.dart';
+import '../../features/dashboard/presentation/screens/main_navigation_screen.dart';
+import '../../features/dashboard/presentation/screens/savings_detail_screen.dart';
+import '../services/certificate_service.dart';
+
+/// Global RouteObserver for RouteAware lifecycle callbacks
+final RouteObserver<PageRoute<dynamic>> routeObserver = RouteObserver<PageRoute<dynamic>>();
+
+Widget metricFlightShuttleBuilder(
+  BuildContext flightContext,
+  Animation<double> animation,
+  HeroFlightDirection flightDirection,
+  BuildContext fromHeroContext,
+  BuildContext toHeroContext,
+) {
+  final Hero toHero = toHeroContext.widget as Hero;
+  return DefaultTextStyle(
+    style: DefaultTextStyle.of(toHeroContext).style,
+    child: SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      physics: const NeverScrollableScrollPhysics(),
+      child: toHero.child,
+    ),
+  );
+}
+
+/// Centralized Route Factory managing named routes with Cupertino motion ergonomics
+abstract class AppRouter {
+  static const String initialRoute = '/';
+  static const String mainNavigation = '/main';
+  static const String savingsDetail = '/savings_detail';
+  static const String avoidedDetail = '/avoided_detail';
+  static const String certificates = '/certificates';
+  static const String certificateViewer = '/certificate_viewer';
+
+  static Route<dynamic> onGenerateRoute(RouteSettings settings) {
+    switch (settings.name) {
+      case initialRoute:
+        return CupertinoPageRoute<dynamic>(
+          builder: (_) => const AuthWrapper(),
+          settings: settings,
+        );
+      case mainNavigation:
+        return CupertinoPageRoute<dynamic>(
+          builder: (_) => const MainNavigationScreen(),
+          settings: settings,
+        );
+      case savingsDetail:
+        return CupertinoPageRoute<dynamic>(
+          builder: (_) => const SavingsDetailScreen(),
+          settings: settings,
+        );
+      case avoidedDetail:
+        return CupertinoPageRoute<dynamic>(
+          builder: (_) => const AvoidedDetailScreen(),
+          settings: settings,
+        );
+      case certificates:
+        return CupertinoPageRoute<dynamic>(
+          builder: (_) => const CertificatesScreen(),
+          settings: settings,
+        );
+      case certificateViewer:
+        final params = settings.arguments as CertificateParams?;
+        if (params == null) {
+          return _errorRoute(settings);
+        }
+        return CupertinoPageRoute<dynamic>(
+          builder: (_) => CertificateViewerScreen(params: params),
+          settings: settings,
+        );
+      default:
+        return _errorRoute(settings);
+    }
+  }
+
+  static Route<dynamic> _errorRoute(RouteSettings settings) {
+    return CupertinoPageRoute<dynamic>(
+      builder: (_) => Scaffold(
+        backgroundColor: const Color(0xFF0D0F12),
+        appBar: AppBar(
+          backgroundColor: Colors.transparent,
+          title: const Text("Sayfa Bulunamadı"),
+        ),
+        body: const Center(
+          child: Text(
+            "İstenen sayfa bulunamadı.",
+            style: TextStyle(color: Colors.white70),
+          ),
+        ),
+      ),
+      settings: settings,
+    );
+  }
+}

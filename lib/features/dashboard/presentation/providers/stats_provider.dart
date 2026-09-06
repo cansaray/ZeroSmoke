@@ -92,6 +92,9 @@ class QuitStats {
   final double targetProgress;
   final String? dreamChestName;
   final double? dreamChestCost;
+  final int cigarettesPerDay;
+  final double pricePerPack;
+  final int cigarettesPerPack;
 
   QuitStats({
     required this.startDate,
@@ -104,6 +107,9 @@ class QuitStats {
     required this.targetProgress,
     this.dreamChestName,
     this.dreamChestCost,
+    this.cigarettesPerDay = 20,
+    this.pricePerPack = 0.0,
+    this.cigarettesPerPack = 20,
   });
 
   int get days => duration.inDays;
@@ -178,6 +184,9 @@ Stream<QuitStats> quitStats(QuitStatsRef ref) async* {
       targetProgress: progress.toDouble(),
       dreamChestName: stats.dreamChestName,
       dreamChestCost: stats.dreamChestCost,
+      cigarettesPerDay: stats.dailyConsumption,
+      pricePerPack: stats.packetCost,
+      cigarettesPerPack: stats.cigarettesInPacket,
     );
     
     await Future.delayed(const Duration(milliseconds: 100)); // High frequency for ticker
