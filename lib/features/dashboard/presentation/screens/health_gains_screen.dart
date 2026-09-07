@@ -40,7 +40,6 @@ class _HealthGainsScreenState extends ConsumerState<HealthGainsScreen> with Tick
   late final AnimationController _appearanceController;
   late final ScrollController _scrollController;
   double _scrollOffset = 0.0;
-  bool _hasScrolledToProgress = false;
   late final ConfettiController _confettiController;
 
   @override
@@ -131,51 +130,17 @@ class _HealthGainsScreenState extends ConsumerState<HealthGainsScreen> with Tick
                   .map((m) => m.getProgress(metrics.duration, packYears: willpowerData.packYears))
                   .toList();
 
-              int focusIndex = -1;
-              double maxProgress = -1;
-              for (int i = 0; i < progressValues.length; i++) {
-                if (progressValues[i] > 0 && progressValues[i] < 1.0) {
-                  if (progressValues[i] > maxProgress) {
-                    maxProgress = progressValues[i];
-                    focusIndex = i;
-                  }
-                }
-              }
-
-              final List<int> sortedIndices = List.generate(milestones.length, (i) => i);
-              sortedIndices.sort((a, b) {
-                final pA = progressValues[a];
-                final pB = progressValues[b];
-                if (pA == 1.0 && pB < 1.0) return -1;
-                if (pA < 1.0 && pB == 1.0) return 1;
-                return a.compareTo(b);
-              });
-
               double totalProgress = 0;
               for (final p in progressValues) {
                 totalProgress += p;
               }
               final double avgProgress = totalProgress / milestones.length;
 
-              final int currentFocusIndexInSorted = sortedIndices.indexOf(focusIndex);
-
               if ((avgProgress >= 0.25 && avgProgress < 0.26) ||
                   (avgProgress >= 0.50 && avgProgress < 0.51) ||
                   (avgProgress >= 0.75 && avgProgress < 0.76) ||
                   avgProgress >= 1.0) {
                 _confettiController.play();
-              }
-
-              if (!_hasScrolledToProgress) {
-                WidgetsBinding.instance.addPostFrameCallback((_) {
-                  if (!mounted) return;
-                  if (_scrollController.hasClients && currentFocusIndexInSorted != -1) {
-                    _hasScrolledToProgress = true;
-                    final double jumpOffset = (currentFocusIndexInSorted * 104.0)
-                        .clamp(0.0, _scrollController.position.maxScrollExtent);
-                    _scrollController.jumpTo(jumpOffset);
-                  }
-                });
               }
 
               return SafeArea(
@@ -187,14 +152,13 @@ class _HealthGainsScreenState extends ConsumerState<HealthGainsScreen> with Tick
                     physics: const BouncingScrollPhysics(),
                     slivers: <Widget>[
                       SliverPadding(
-                        padding: const EdgeInsets.fromLTRB(20, 10, 20, 140),
+                        padding: const EdgeInsets.fromLTRB(20, 10, 20, 120),
                         sliver: SliverList(
                           delegate: SliverChildListDelegate(<Widget>[
+                            // Chronological milestone card listing starting at 20 Minutes at top
                             ...List.generate(milestones.length, (int index) {
-                              final int milestoneIndex = sortedIndices[index];
-                              final HealthMilestone milestone = milestones[milestoneIndex];
-                              final double progress = progressValues[milestoneIndex];
-                              final bool isFocus = milestoneIndex == focusIndex;
+                              final HealthMilestone milestone = milestones[index];
+                              final double progress = progressValues[index];
 
                               return Padding(
                                 padding: const EdgeInsets.only(bottom: 16),
@@ -205,8 +169,6 @@ class _HealthGainsScreenState extends ConsumerState<HealthGainsScreen> with Tick
                                     milestone: milestone,
                                     progress: progress,
                                     onTap: () => _showMilestoneDetails(milestone, progress, theme),
-                                    initiallyExpanded: isFocus,
-                                    isFocus: isFocus,
                                   ),
                                 ),
                               );
@@ -220,7 +182,7 @@ class _HealthGainsScreenState extends ConsumerState<HealthGainsScreen> with Tick
               );
             },
             loading: () => ListView.builder(
-              padding: const EdgeInsets.fromLTRB(20, 20, 20, 140),
+              padding: const EdgeInsets.fromLTRB(20, 20, 20, 120),
               physics: const NeverScrollableScrollPhysics(),
               itemCount: 5,
               itemBuilder: (context, index) => Padding(
@@ -244,8 +206,6 @@ class _HealthGainsScreenState extends ConsumerState<HealthGainsScreen> with Tick
       ),
     );
   }
-
-
 
   Widget _buildAnimatedItem(int index, Widget child) {
     return AnimatedBuilder(

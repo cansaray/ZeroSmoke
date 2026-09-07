@@ -283,8 +283,7 @@ class _CustomAppBarState extends ConsumerState<CustomAppBar> with TickerProvider
                     IconButton(
                       icon: Icon(Icons.menu_rounded, size: 28, color: adaptiveTextColor),
                       onPressed: () {
-                        HapticFeedback.mediumImpact();
-                        MainNavigationScreen.scaffoldKey.currentState?.openEndDrawer();
+                        showTopDownNavigationMenu(context, ref);
                       },
                     ),
                   const SizedBox(width: 8),

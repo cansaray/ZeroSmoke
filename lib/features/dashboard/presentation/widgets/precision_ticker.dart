@@ -61,15 +61,20 @@ class _PrecisionTickerState extends ConsumerState<PrecisionTicker>
 
   void _startGyroscope() {
     _gyroscopeSubscription?.cancel();
-    _gyroscopeSubscription = gyroscopeEventStream(samplingPeriod: SensorInterval.uiInterval)
-        .listen((GyroscopeEvent event) {
-      if (!mounted || !_isVisible) return;
-      final DateTime now = DateTime.now();
-      if (now.difference(_lastGyroTime).inMilliseconds < 33) return; // Throttled to ~30 FPS
-      _lastGyroTime = now;
-      _gyroX = (_gyroX + event.y * 1.5).clamp(-8.0, 8.0);
-      _gyroY = (_gyroY + event.x * 1.5).clamp(-8.0, 8.0);
-    });
+    _gyroscopeSubscription = gyroscopeEventStream(samplingPeriod: SensorInterval.uiInterval).listen(
+      (GyroscopeEvent event) {
+        if (!mounted || !_isVisible) return;
+        final DateTime now = DateTime.now();
+        if (now.difference(_lastGyroTime).inMilliseconds < 33) return; // Throttled to ~30 FPS
+        _lastGyroTime = now;
+        _gyroX = (_gyroX + event.y * 1.5).clamp(-8.0, 8.0);
+        _gyroY = (_gyroY + event.x * 1.5).clamp(-8.0, 8.0);
+      },
+      onError: (Object error) {
+        debugPrint("Gyroscope sensor stream error handled: $error");
+      },
+      cancelOnError: false,
+    );
     AuthCleanupService.registerSensorSubscription(_gyroscopeSubscription!);
   }
 

@@ -13,6 +13,7 @@ import '../../../auth/providers/auth_provider.dart';
 import '../../../dashboard/presentation/providers/stats_provider.dart';
 import '../../../dashboard/presentation/providers/willpower_score_provider.dart';
 import '../../../dashboard/presentation/providers/theme_provider.dart';
+import 'edit_settings_screen.dart';
 
 class ProfileScreen extends ConsumerStatefulWidget {
   const ProfileScreen({super.key});
@@ -425,7 +426,28 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     glassBorderColor,
                   ),
 
-                  const SizedBox(height: 28),
+                  const SizedBox(height: 20),
+
+                  // Edit Quit Info Section
+                  _buildGlassSectionCard(
+                    glassFill: glassFill,
+                    glassBorderColor: glassBorderColor,
+                    children: [
+                      _buildProfileTile(
+                        icon: Icons.edit_note_rounded,
+                        title: "Bilgilerimi Düzenle",
+                        activeColor: activeColor,
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute<void>(builder: (_) => const EditSettingsScreen()),
+                          );
+                        },
+                      ),
+                    ],
+                  ),
+
+                  const SizedBox(height: 20),
 
                   // 3. Security & Actions Glass Card
                   _buildGlassSectionCard(

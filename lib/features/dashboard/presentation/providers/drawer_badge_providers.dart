@@ -14,14 +14,24 @@ class UnreadNotificationsNotifier extends Notifier<int> {
   /// Subscribes to FCM foreground and background message streams.
   void _initializeFcmListeners() {
     // 1. Foreground message handler
-    FirebaseMessaging.onMessage.listen((RemoteMessage message) {
-      incrementFromRemoteMessage(message);
-    });
+    FirebaseMessaging.onMessage.listen(
+      (RemoteMessage message) {
+        incrementFromRemoteMessage(message);
+      },
+      onError: (Object error) {
+        // FCM stream error handled
+      },
+    );
 
     // 2. App opened from background notification handler
-    FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
-      incrementFromRemoteMessage(message);
-    });
+    FirebaseMessaging.onMessageOpenedApp.listen(
+      (RemoteMessage message) {
+        incrementFromRemoteMessage(message);
+      },
+      onError: (Object error) {
+        // FCM stream error handled
+      },
+    );
 
     // 3. Initial message handler when app launches from terminated state
     FirebaseMessaging.instance.getInitialMessage().then((RemoteMessage? message) {

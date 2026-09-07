@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -86,6 +87,12 @@ Future<void> _precacheFonts() async {
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   
+  // Lock app orientation strictly to Portrait mode (Portrait Up & Portrait Down)
+  await SystemChrome.setPreferredOrientations(<DeviceOrientation>[
+    DeviceOrientation.portraitUp,
+    DeviceOrientation.portraitDown,
+  ]);
+
   // Automated Memory Cleanup Guard & Image Cache Boundaries (50 MB Max)
   MemoryCleanupGuard.instance.initialize();
 

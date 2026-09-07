@@ -1,21 +1,21 @@
+import 'dart:math' as math;
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:google_fonts/google_fonts.dart';
-import '../../models/health_milestone.dart';
-import 'particle_painter.dart';
-import '../screens/health_gains_screen.dart';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../core/performance/performance_provider.dart';
-import '../providers/stats_provider.dart';
-import '../../../sharing/presentation/widgets/share_story_widget.dart';
-import '../../../../core/theme/app_theme.dart';
-import '../../../../core/providers/haptic_provider.dart';
-import '../../../../core/widgets/dynamic_background_wrapper.dart';
-import '../providers/willpower_provider.dart';
-
+import 'package:google_fonts/google_fonts.dart';
 import 'package:confetti/confetti.dart';
+
+import '../../../../core/performance/performance_provider.dart';
+import '../../../../core/providers/haptic_provider.dart';
+import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/dynamic_background_wrapper.dart';
+import '../../../sharing/presentation/widgets/share_story_widget.dart';
+import '../../models/health_milestone.dart';
+import '../providers/stats_provider.dart';
+import '../providers/willpower_provider.dart';
+import '../screens/health_gains_screen.dart';
+import 'particle_painter.dart';
 
 class HealthMilestoneCard extends ConsumerStatefulWidget {
   final HealthMilestone milestone;
@@ -122,79 +122,79 @@ class _HealthMilestoneCardState extends ConsumerState<HealthMilestoneCard> with 
                     });
                   },
                   borderRadius: BorderRadius.circular(28),
-                    child: Stack(
-                      children: <Widget>[
-                        AnimatedContainer(
-                          duration: const Duration(milliseconds: 400),
-                          curve: Curves.easeInOutQuart,
-                          padding: const EdgeInsets.all(24),
-                          decoration: BoxDecoration(
-                            color: isAchieved 
-                                ? adaptiveGlass.withOpacity((adaptiveGlass.opacity * 1.3).clamp(0.0, 1.0))
-                                : adaptiveGlass,
-                            borderRadius: BorderRadius.circular(28),
-                            border: Border.all(
-                              color: isLight ? Colors.black.withOpacity(0.12) : Colors.white.withOpacity(0.2),
-                              width: 0.5,
-                            ),
-                            gradient: isAchieved 
-                                ? LinearGradient(
-                                    begin: Alignment.topLeft,
-                                    end: Alignment.bottomRight,
-                                    colors: [
-                                      adaptiveGlass,
-                                      Colors.amber.withOpacity(0.15),
-                                      adaptiveGlass,
-                                    ],
-                                    stops: const [0.0, 0.5, 1.0],
-                                  )
-                                : null,
+                  child: Stack(
+                    children: <Widget>[
+                      AnimatedContainer(
+                        duration: const Duration(milliseconds: 400),
+                        curve: Curves.easeInOutQuart,
+                        padding: const EdgeInsets.all(24),
+                        decoration: BoxDecoration(
+                          color: isAchieved 
+                              ? adaptiveGlass.withOpacity((adaptiveGlass.opacity * 1.3).clamp(0.0, 1.0))
+                              : adaptiveGlass,
+                          borderRadius: BorderRadius.circular(28),
+                          border: Border.all(
+                            color: isLight ? Colors.black.withOpacity(0.12) : Colors.white.withOpacity(0.2),
+                            width: 0.5,
                           ),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Row(
-                                children: <Widget>[
-                                  _buildIconStack(colorScheme, isAchieved, statusColor),
-                                  const SizedBox(width: 16),
-                                  Expanded(child: _buildHeaderContent(theme, colorScheme, isAchieved, statusColor)),
-                                  const SizedBox(width: 8),
-                                  _ActionRow(
-                                    isAchieved: isAchieved,
-                                    isExpanded: _isExpanded,
-                                    statusColor: statusColor,
-                                    milestone: widget.milestone,
-                                    progress: widget.progress,
-                                    onShareTap: _showShareDialog,
-                                    onShareLongPress: _showSpeedDialMenu,
-                                  ),
-                                ],
-                              ),
-                              AnimatedCrossFade(
-                                firstChild: const SizedBox(height: 0, width: double.infinity),
-                                secondChild: Padding(
-                                  padding: const EdgeInsets.only(top: 20),
-                                  child: _buildExpandedContent(theme, colorScheme, isAchieved, statusColor),
-                                ),
-                                crossFadeState: _isExpanded ? CrossFadeState.showSecond : CrossFadeState.showFirst,
-                                duration: const Duration(milliseconds: 300),
-                              ),
-                            ],
-                          ),
+                          gradient: isAchieved 
+                              ? LinearGradient(
+                                  begin: Alignment.topLeft,
+                                  end: Alignment.bottomRight,
+                                  colors: [
+                                    adaptiveGlass,
+                                    Colors.amber.withOpacity(0.15),
+                                    adaptiveGlass,
+                                  ],
+                                  stops: const [0.0, 0.5, 1.0],
+                                )
+                              : null,
                         ),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Row(
+                              children: <Widget>[
+                                _buildIconStack(colorScheme, isAchieved, statusColor),
+                                const SizedBox(width: 16),
+                                Expanded(child: _buildHeaderContent(theme, colorScheme, isAchieved, statusColor)),
+                                const SizedBox(width: 8),
+                                _ActionRow(
+                                  isAchieved: isAchieved,
+                                  isExpanded: _isExpanded,
+                                  statusColor: statusColor,
+                                  milestone: widget.milestone,
+                                  progress: widget.progress,
+                                  onShareTap: _showShareDialog,
+                                  onShareLongPress: _showSpeedDialMenu,
+                                ),
+                              ],
+                            ),
+                            AnimatedCrossFade(
+                              firstChild: const SizedBox(height: 0, width: double.infinity),
+                              secondChild: Padding(
+                                padding: const EdgeInsets.only(top: 20),
+                                child: _buildExpandedContent(theme, colorScheme, isAchieved, statusColor),
+                              ),
+                              crossFadeState: _isExpanded ? CrossFadeState.showSecond : CrossFadeState.showFirst,
+                              duration: const Duration(milliseconds: 300),
+                            ),
+                          ],
+                        ),
+                      ),
 
-                        // Rhythmic Emerald Green Shimmer Sheen for 100% Completed Cards (3s Loop)
-                        if (isAchieved)
-                          RepaintBoundary(child: _build3SecEmeraldShimmerSheen()),
-                      ],
-                    ),
+                      // Rhythmic Emerald Green Shimmer Sheen for 100% Completed Cards (3s Loop)
+                      if (isAchieved)
+                        RepaintBoundary(child: _build3SecEmeraldShimmerSheen()),
+                    ],
                   ),
                 ),
               ),
             ),
           ),
         ),
-      );
+      ),
+    );
   }
 
   void _showSpeedDialMenu() {
@@ -455,9 +455,13 @@ class _HealthMilestoneCardState extends ConsumerState<HealthMilestoneCard> with 
   }
 
   Widget _buildIconStack(ColorScheme colorScheme, bool isAchieved, Color statusColor) {
+    final Color activeRingColor = isAchieved
+        ? const Color(0xFF69F0AE)
+        : (widget.progress > 0 ? const Color(0xFF00E5FF) : Colors.white24);
+
     return Stack(
       alignment: Alignment.center,
-      children: [
+      children: <Widget>[
         if (isAchieved)
           RepaintBoundary(
             child: CustomPaint(
@@ -465,23 +469,30 @@ class _HealthMilestoneCardState extends ConsumerState<HealthMilestoneCard> with 
                 animation: _particleController,
                 color: statusColor,
               ),
-              child: const SizedBox(width: 48, height: 48),
+              child: const SizedBox(width: 52, height: 52),
             ),
           ),
-        Container(
-          width: 48,
-          height: 48,
-          decoration: BoxDecoration(
-            color: statusColor.withOpacity(0.1),
-            shape: BoxShape.circle,
-            border: Border.all(
-              color: statusColor.withOpacity(0.2),
-            ),
+        CustomPaint(
+          painter: _IconProgressGlowRingPainter(
+            progress: widget.progress,
+            activeColor: activeRingColor,
+            trackColor: Colors.white.withValues(alpha: 0.12),
           ),
-          child: Icon(
-            widget.milestone.icon,
-            color: isAchieved ? statusColor : Colors.white24,
-            size: 24,
+          child: Container(
+            width: 48,
+            height: 48,
+            decoration: BoxDecoration(
+              color: isAchieved
+                  ? statusColor.withValues(alpha: 0.18)
+                  : Colors.black.withValues(alpha: 0.25),
+              shape: BoxShape.circle,
+            ),
+            alignment: Alignment.center,
+            child: Icon(
+              widget.milestone.icon,
+              color: isAchieved ? statusColor : Colors.white,
+              size: 22,
+            ),
           ),
         ),
       ],
@@ -530,41 +541,10 @@ class _HealthMilestoneCardState extends ConsumerState<HealthMilestoneCard> with 
   }
 
   Widget _buildTrailingProgressAndRemainingTime(double progress, String timeText, bool isAchieved, Color statusColor) {
-    final int percentInt = (progress * 100).toInt();
-    final Color ringColor = isAchieved
-        ? const Color(0xFF69F0AE)
-        : Color.lerp(Colors.white38, const Color(0xFF69F0AE), progress)!;
-
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        SizedBox(
-          width: 18,
-          height: 18,
-          child: CircularProgressIndicator(
-            value: progress,
-            strokeWidth: 2.2,
-            backgroundColor: Colors.white10,
-            valueColor: AlwaysStoppedAnimation<Color>(ringColor),
-          ),
-        ),
-        const SizedBox(width: 5),
-        Text(
-          "%$percentInt",
-          style: GoogleFonts.jetBrainsMono(
-            fontSize: 11,
-            fontWeight: FontWeight.w900,
-            color: ringColor,
-          ),
-        ),
-        if (timeText.isNotEmpty) ...<Widget>[
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 4),
-            child: Text(
-              "•",
-              style: TextStyle(color: Colors.white.withValues(alpha: 0.3), fontSize: 10),
-            ),
-          ),
+        if (timeText.isNotEmpty)
           Flexible(
             child: FittedBox(
               fit: BoxFit.scaleDown,
@@ -572,18 +552,13 @@ class _HealthMilestoneCardState extends ConsumerState<HealthMilestoneCard> with 
               child: Text(
                 timeText,
                 style: GoogleFonts.plusJakartaSans(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
-                  color: statusColor.withValues(alpha: 0.85),
+                  fontSize: 12,
+                  fontWeight: FontWeight.w800,
+                  color: isAchieved ? const Color(0xFF69F0AE) : statusColor.withValues(alpha: 0.90),
                 ),
               ),
             ),
           ),
-        ],
-        if (isAchieved) ...<Widget>[
-          const SizedBox(width: 6),
-          const _GoldCrownSparkleBadge(),
-        ],
       ],
     );
   }
@@ -592,16 +567,20 @@ class _HealthMilestoneCardState extends ConsumerState<HealthMilestoneCard> with 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        Text(
-          widget.milestone.title,
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-          style: theme.textTheme.titleMedium?.copyWith(
-            fontWeight: FontWeight.bold,
-            fontSize: 14,
-            height: 1.25,
-            letterSpacing: 0.1,
-            color: isAchieved ? Colors.white : Colors.white.withValues(alpha: 0.95),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.centerLeft,
+          child: Text(
+            widget.milestone.title,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.bold,
+              fontSize: 14,
+              height: 1.25,
+              letterSpacing: 0.1,
+              color: isAchieved ? Colors.white : Colors.white.withValues(alpha: 0.95),
+            ),
           ),
         ),
         const SizedBox(height: 6),
@@ -611,6 +590,8 @@ class _HealthMilestoneCardState extends ConsumerState<HealthMilestoneCard> with 
   }
 
   Widget _buildExpandedContent(ThemeData theme, ColorScheme colorScheme, bool isAchieved, Color statusColor) {
+    final stats = ref.watch(quitStatsProvider).value;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -621,39 +602,103 @@ class _HealthMilestoneCardState extends ConsumerState<HealthMilestoneCard> with 
             height: 1.5,
           ),
         ),
-        const SizedBox(height: 24),
+        const SizedBox(height: 20),
         _buildProgressBar(colorScheme, statusColor),
-        const SizedBox(height: 8),
+        const SizedBox(height: 10),
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
+          children: <Widget>[
+            // Sol: Yüzdelik İfade
             Text(
               "%${(widget.progress * 100).toInt()}",
-              style: TextStyle(
+              style: GoogleFonts.jetBrainsMono(
                 color: statusColor,
-                fontWeight: FontWeight.bold,
+                fontWeight: FontWeight.w900,
                 fontSize: 12,
               ),
             ),
-            if (!isAchieved)
-              const Text(
-                "DEVAM EDİYOR",
-                style: TextStyle(
-                  color: Colors.white24,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 10,
-                  letterSpacing: 1,
+
+            // Tam Orta: Kalan Süre İfadesi
+            if (!isAchieved && stats != null)
+              Expanded(
+                child: Center(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: _buildRemainingTimeWidget(stats, statusColor),
+                  ),
                 ),
               )
             else
-              const Icon(
-                Icons.check_circle_rounded,
-                color: Colors.greenAccent,
-                size: 16,
+              const Spacer(),
+
+            // Sağ: Durum İfadesi (DEVAM EDİYOR / TAMAMLANDI)
+            if (!isAchieved)
+              Text(
+                "DEVAM EDİYOR",
+                style: GoogleFonts.plusJakartaSans(
+                  color: Colors.white38,
+                  fontWeight: FontWeight.w800,
+                  fontSize: 10,
+                  letterSpacing: 0.8,
+                ),
+              )
+            else
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  Text(
+                    "TAMAMLANDI",
+                    style: GoogleFonts.plusJakartaSans(
+                      color: Colors.greenAccent,
+                      fontWeight: FontWeight.w900,
+                      fontSize: 10,
+                      letterSpacing: 0.8,
+                    ),
+                  ),
+                  const SizedBox(width: 4),
+                  const Icon(
+                    Icons.check_circle_rounded,
+                    color: Colors.greenAccent,
+                    size: 16,
+                  ),
+                ],
               ),
           ],
         ),
       ],
+    );
+  }
+
+  Widget _buildRemainingTimeWidget(QuitStats stats, Color statusColor) {
+    final Duration remaining = widget.milestone.duration - stats.duration;
+    if (remaining <= Duration.zero) return const SizedBox.shrink();
+
+    String formatted = "";
+    if (remaining.inDays > 0) {
+      formatted = "${remaining.inDays}g ${remaining.inHours % 24}s ${remaining.inMinutes % 60}dk";
+    } else if (remaining.inHours > 0) {
+      formatted = "${remaining.inHours}s ${remaining.inMinutes % 60}dk ${remaining.inSeconds % 60}sn";
+    } else if (remaining.inMinutes > 0) {
+      formatted = "${remaining.inMinutes}dk ${remaining.inSeconds % 60}sn";
+    } else {
+      formatted = "${remaining.inSeconds}sn";
+    }
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(
+        color: statusColor.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: statusColor.withValues(alpha: 0.35), width: 0.8),
+      ),
+      child: Text(
+        formatted,
+        style: GoogleFonts.jetBrainsMono(
+          color: Colors.white,
+          fontWeight: FontWeight.w800,
+          fontSize: 11,
+        ),
+      ),
     );
   }
 
@@ -723,6 +768,77 @@ class _HealthMilestoneCardState extends ConsumerState<HealthMilestoneCard> with 
   }
 }
 
+/// Custom painter rendering a dynamic progress light-glow circular border ring around the milestone icon
+class _IconProgressGlowRingPainter extends CustomPainter {
+  final double progress; // 0.0 -> 1.0
+  final Color activeColor;
+  final Color trackColor;
+  static const double strokeWidth = 2.2;
+
+  _IconProgressGlowRingPainter({
+    required this.progress,
+    required this.activeColor,
+    required this.trackColor,
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final Offset center = Offset(size.width / 2, size.height / 2);
+    final double radius = (math.min(size.width, size.height) - strokeWidth) / 2;
+
+    // 1. Background track ring
+    final Paint trackPaint = Paint()
+      ..color = trackColor
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = strokeWidth;
+
+    canvas.drawCircle(center, radius, trackPaint);
+
+    if (progress <= 0) return;
+
+    // 2. Light Glow Arc Layer (Glow Effect)
+    final Paint glowPaint = Paint()
+      ..color = activeColor.withValues(alpha: 0.60)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = strokeWidth + 2.0
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3.0)
+      ..strokeCap = StrokeCap.round;
+
+    const double startAngle = -math.pi / 2;
+    final double sweepAngle = 2 * math.pi * progress.clamp(0.0, 1.0);
+
+    canvas.drawArc(
+      Rect.fromCircle(center: center, radius: radius),
+      startAngle,
+      sweepAngle,
+      false,
+      glowPaint,
+    );
+
+    // 3. Crisp Foreground Progress Arc Layer
+    final Paint activePaint = Paint()
+      ..color = activeColor
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = strokeWidth
+      ..strokeCap = StrokeCap.round;
+
+    canvas.drawArc(
+      Rect.fromCircle(center: center, radius: radius),
+      startAngle,
+      sweepAngle,
+      false,
+      activePaint,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant _IconProgressGlowRingPainter oldDelegate) {
+    return oldDelegate.progress != progress ||
+        oldDelegate.activeColor != activeColor ||
+        oldDelegate.trackColor != trackColor;
+  }
+}
+
 class _ActionRow extends ConsumerWidget {
   final bool isAchieved;
   final bool isExpanded;
@@ -744,71 +860,20 @@ class _ActionRow extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final stats = ref.watch(quitStatsProvider).value;
-    final theme = Theme.of(context);
-
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (!isAchieved) _buildCountdownTimer(theme, stats),
-        if (isAchieved) ...[
-          const SizedBox(width: 8),
-          _buildMiniShareButton(),
-        ],
+        if (isAchieved) _buildMiniShareButton(),
         const SizedBox(width: 8),
-        Icon(
-          isExpanded ? Icons.keyboard_arrow_up_rounded : Icons.keyboard_arrow_down_rounded,
-          color: Colors.white24,
-          size: 20,
-        ),
-      ],
-    );
-  }
-
-  Widget _buildCountdownTimer(ThemeData theme, QuitStats? stats) {
-    if (stats == null) return const SizedBox.shrink();
-    final remaining = milestone.duration - stats.duration;
-    if (remaining <= Duration.zero) return const SizedBox.shrink();
-
-    String formatted;
-    String secondsPart = "";
-    if (remaining.inDays > 0) {
-      formatted = "${remaining.inDays}g ${remaining.inHours % 24}s ${remaining.inMinutes % 60}dk";
-    } else if (remaining.inHours > 0) {
-      formatted = "${remaining.inHours}s ${remaining.inMinutes % 60}dk ";
-      secondsPart = "${remaining.inSeconds % 60}sn";
-    } else if (remaining.inMinutes > 0) {
-      formatted = "${remaining.inMinutes}dk ";
-      secondsPart = "${remaining.inSeconds % 60}sn";
-    } else {
-      formatted = "";
-      secondsPart = "${remaining.inSeconds}sn";
-    }
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-      decoration: BoxDecoration(
-        color: Colors.blueAccent.withOpacity(0.05),
-        borderRadius: BorderRadius.circular(6),
-        border: Border.all(color: Colors.blueAccent.withOpacity(0.15)),
-      ),
-      child: RichText(
-        text: TextSpan(
-          style: theme.textTheme.labelSmall?.copyWith(
-            color: Colors.white.withOpacity(0.5),
-            fontWeight: FontWeight.bold,
-            fontSize: 9,
-            fontFeatures: const [FontFeature.tabularFigures()],
+        if (isAchieved)
+          const _GoldCrownSparkleBadge()
+        else
+          Icon(
+            isExpanded ? Icons.keyboard_arrow_up_rounded : Icons.keyboard_arrow_down_rounded,
+            color: Colors.white38,
+            size: 20,
           ),
-          children: [
-            TextSpan(text: formatted),
-            TextSpan(
-              text: secondsPart,
-              style: const TextStyle(color: Colors.cyanAccent),
-            ),
-          ],
-        ),
-      ),
+      ],
     );
   }
 

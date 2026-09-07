@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/navigation/navigation_provider.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -31,13 +32,13 @@ class ModernBottomBar extends ConsumerWidget {
 
     final double horizontalMargin = (bottomPadding > 0 ? 12.0 : 8.0);
     final double bottomMargin = (bottomPadding > 0 ? bottomPadding : 6.0);
-    const double dynamicHeight = 46.0;
+    const double dynamicHeight = 58.0;
 
     // Horizontally aligns the bottom boundary of the SOS button with the bottom boundary of nav icons
-    final double sosBottomPosition = bottomMargin + 2.0;
+    final double sosBottomPosition = bottomMargin + 4.0;
 
     return SizedBox(
-      height: dynamicHeight + bottomMargin + 12,
+      height: dynamicHeight + bottomMargin + 14,
       child: Stack(
         alignment: Alignment.bottomCenter,
         clipBehavior: Clip.none,
@@ -55,8 +56,8 @@ class ModernBottomBar extends ConsumerWidget {
                 _buildNavItem(ref, 0, Icons.grid_view_rounded, l10n.navPanel, selectedIndex, primaryColor, isMaster: isMaster),
                 _buildNavItem(ref, 1, Icons.favorite_rounded, l10n.navHealth, selectedIndex, primaryColor, isMaster: isMaster),
                 const SizedBox(width: _buttonSize), 
+                _buildNavItem(ref, 2, Icons.insights_rounded, l10n.navStats, selectedIndex, primaryColor, isMaster: isMaster),
                 _buildNavItem(ref, 3, Icons.military_tech_rounded, l10n.navAchievements, selectedIndex, primaryColor, isMaster: isMaster),
-                _buildNavItem(ref, 4, Icons.insights_rounded, l10n.navStats, selectedIndex, primaryColor, isMaster: isMaster),
               ],
             ),
           ),
@@ -128,37 +129,65 @@ class _NavItemWithStateState extends State<_NavItemWithState> {
       onTapCancel: () => setState(() => _isDown = false),
       onTap: widget.onTap,
       child: AnimatedScale(
-        scale: _isDown ? 0.85 : (widget.isSelected ? 1.08 : 1.0),
+        scale: _isDown ? 0.85 : (widget.isSelected ? 1.05 : 1.0),
         duration: const Duration(milliseconds: 200),
         curve: Curves.easeOutCubic,
         child: Center(
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
-            child: Icon(
-              widget.icon,
-              size: widget.isSelected ? 24 : 21,
-              color: widget.isSelected
-                  ? activeIconColor
-                  : Colors.white.withValues(alpha: 0.65),
-              shadows: widget.isSelected
-                  ? <Shadow>[
-                      Shadow(
-                        color: activeIconColor.withValues(alpha: 0.60),
-                        blurRadius: 12,
-                      ),
-                      Shadow(
-                        color: Colors.black.withValues(alpha: 0.50),
-                        offset: const Offset(0, 2),
-                        blurRadius: 6,
-                      ),
-                    ]
-                  : <Shadow>[
-                      Shadow(
-                        color: Colors.black.withValues(alpha: 0.60),
-                        offset: const Offset(0, 2),
-                        blurRadius: 4,
-                      ),
-                    ],
+            padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 2),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                Icon(
+                  widget.icon,
+                  size: widget.isSelected ? 22 : 20,
+                  color: widget.isSelected
+                      ? activeIconColor
+                      : Colors.white.withValues(alpha: 0.65),
+                  shadows: widget.isSelected
+                      ? <Shadow>[
+                          Shadow(
+                            color: activeIconColor.withValues(alpha: 0.60),
+                            blurRadius: 10,
+                          ),
+                          Shadow(
+                            color: Colors.black.withValues(alpha: 0.50),
+                            offset: const Offset(0, 2),
+                            blurRadius: 6,
+                          ),
+                        ]
+                      : <Shadow>[
+                          Shadow(
+                            color: Colors.black.withValues(alpha: 0.60),
+                            offset: const Offset(0, 2),
+                            blurRadius: 4,
+                          ),
+                        ],
+                ),
+                const SizedBox(height: 3),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    widget.label,
+                    maxLines: 1,
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 10,
+                      fontWeight: widget.isSelected ? FontWeight.w800 : FontWeight.w600,
+                      color: widget.isSelected
+                          ? activeIconColor
+                          : Colors.white.withValues(alpha: 0.75),
+                      letterSpacing: 0.2,
+                      shadows: <Shadow>[
+                        Shadow(
+                          color: Colors.black.withValues(alpha: 0.70),
+                          offset: const Offset(0, 1),
+                          blurRadius: 3,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
         ),

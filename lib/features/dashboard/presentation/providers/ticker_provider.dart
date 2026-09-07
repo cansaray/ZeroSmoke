@@ -79,13 +79,18 @@ class PrecisionTickerNotifier extends _$PrecisionTickerNotifier {
 
   void _startTicker(DateTime startDate) {
     _subscription?.cancel();
-    _subscription = Stream.periodic(const Duration(milliseconds: 30))
+    _subscription = Stream.periodic(const Duration(milliseconds: 200))
         .map((_) => _calculateState(startDate))
         .distinct()
-        .listen((TickerState newState) {
-      state = newState;
-      _checkHaptics();
-    });
+        .listen(
+      (TickerState newState) {
+        state = newState;
+        _checkHaptics();
+      },
+      onError: (Object error) {
+        // Handled stream error during long open sessions
+      },
+    );
   }
 
   TickerState _calculateState(DateTime startDate) {

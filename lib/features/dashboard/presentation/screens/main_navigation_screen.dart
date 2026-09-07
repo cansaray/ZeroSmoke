@@ -7,20 +7,17 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../../../core/theme/app_theme_tokens.dart';
-import '../../../../core/widgets/glass_divider.dart';
+import '../../../../core/navigation/navigation_provider.dart';
 import '../../../../core/security/biometric_auth_service.dart';
 import '../../../../core/services/auth_cleanup_service.dart';
-import '../../../../l10n/app_localizations.dart';
 import '../../../achievements/presentation/screens/certificates_screen.dart';
 import '../../../auth/providers/auth_provider.dart';
 import '../../../auth/providers/avatar_provider.dart';
-import '../../../recovery/presentation/screens/relapse_autopsy_screen.dart';
 import '../../../settings/presentation/screens/about_screen.dart';
+import '../../../settings/presentation/screens/edit_settings_screen.dart';
 import '../../../settings/presentation/screens/profile_screen.dart';
 import '../../../settings/presentation/screens/settings_screen.dart';
-import '../../../spotter/presentation/screens/spotter_screen.dart';
 import '../providers/breathing_provider.dart';
-import '../providers/drawer_badge_providers.dart';
 import '../providers/focus_provider.dart';
 import '../providers/stats_provider.dart';
 import '../providers/theme_provider.dart';
@@ -30,6 +27,34 @@ import 'dashboard_screen.dart';
 import 'dream_chest_screen.dart';
 import 'health_gains_screen.dart';
 import 'stats_detail_screen.dart';
+
+/// Triggers top-to-bottom slide-down navigation menu sheet
+Future<void> showTopDownNavigationMenu(BuildContext context, WidgetRef ref) async {
+  HapticFeedback.mediumImpact();
+  await showGeneralDialog<void>(
+    context: context,
+    barrierDismissible: true,
+    barrierLabel: 'TopDownMenu',
+    barrierColor: Colors.black.withValues(alpha: 0.65),
+    transitionDuration: const Duration(milliseconds: 300),
+    pageBuilder: (BuildContext context, Animation<double> anim1, Animation<double> anim2) {
+      return const TopDownMenuSheet();
+    },
+    transitionBuilder: (BuildContext context, Animation<double> anim1, Animation<double> anim2, Widget child) {
+      final CurvedAnimation curvedAnimation = CurvedAnimation(
+        parent: anim1,
+        curve: Curves.easeOutCubic,
+      );
+      return SlideTransition(
+        position: Tween<Offset>(
+          begin: const Offset(0.0, -1.0), // Top-to-bottom slide animation
+          end: Offset.zero,
+        ).animate(curvedAnimation),
+        child: child,
+      );
+    },
+  );
+}
 
 class MainNavigationScreen extends ConsumerStatefulWidget {
   const MainNavigationScreen({super.key});
@@ -41,9 +66,6 @@ class MainNavigationScreen extends ConsumerStatefulWidget {
 }
 
 class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> {
-  int _selectedIndex = 0;
-  bool _isDrawerOpen = false;
-
   late final List<HeroController> _heroControllers;
 
   static const List<Widget> _screens = <Widget>[
@@ -65,60 +87,30 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final ThemeData theme = Theme.of(context);
-    final AppLocalizations l10n = AppLocalizations.of(context)!;
     final isFocusMode = ref.watch(isFocusModeProvider);
     final isMaster = ref.watch(isMasterThemeEnabledProvider);
+    final rawIndex = ref.watch(navigationIndexProvider);
+    final selectedIndex = rawIndex.clamp(0, _screens.length - 1);
 
     return Scaffold(
       key: MainNavigationScreen.scaffoldKey,
       backgroundColor: AppThemeTokens.obsidian,
-      onEndDrawerChanged: (bool isOpen) {
-        setState(() {
-          _isDrawerOpen = isOpen;
-        });
-      },
-      endDrawer: _buildEndDrawer(context, theme, l10n, _selectedIndex, isMaster),
       body: Stack(
         children: <Widget>[
-          AnimatedScale(
-            duration: const Duration(milliseconds: 300),
-            curve: Curves.easeOutCubic,
-            scale: _isDrawerOpen ? 0.95 : 1.0,
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 300),
-              curve: Curves.easeOutCubic,
-              decoration: BoxDecoration(
-                borderRadius: _isDrawerOpen ? BorderRadius.circular(28) : BorderRadius.zero,
-                boxShadow: _isDrawerOpen
-                    ? <BoxShadow>[
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.6),
-                          blurRadius: 20,
-                          spreadRadius: 2,
-                        ),
-                      ]
-                    : null,
-              ),
-              child: ClipRRect(
-                borderRadius: _isDrawerOpen ? BorderRadius.circular(28) : BorderRadius.zero,
-                child: IndexedStack(
-                  index: _selectedIndex,
-                  children: List<Widget>.generate(_screens.length, (int index) {
-                    final bool isSelected = index == _selectedIndex;
-                    return TickerMode(
-                      enabled: isSelected,
-                      child: HeroControllerScope(
-                        controller: _heroControllers[index],
-                        child: _KeepAliveTabWrapper(
-                          child: _screens[index],
-                        ),
-                      ),
-                    );
-                  }),
+          IndexedStack(
+            index: selectedIndex,
+            children: List<Widget>.generate(_screens.length, (int index) {
+              final bool isSelected = index == selectedIndex;
+              return TickerMode(
+                enabled: isSelected,
+                child: HeroControllerScope(
+                  controller: _heroControllers[index],
+                  child: _KeepAliveTabWrapper(
+                    child: _screens[index],
+                  ),
                 ),
-              ),
-            ),
+              );
+            }),
           ),
           if (ref.watch(breathingProvider).isBreathing)
             const BreathingExerciseOverlay(),
@@ -127,130 +119,37 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> {
       bottomNavigationBar: isFocusMode
           ? null
           : ModernBottomBar(
-              selectedIndex: _selectedIndex,
+              selectedIndex: selectedIndex,
               primaryColor: isMaster ? AppThemeTokens.metallicGold : const Color(0xFFB5C92B),
               isMaster: isMaster,
               onItemSelected: (int index) {
                 HapticFeedback.selectionClick();
-                setState(() {
-                  _selectedIndex = index;
-                });
+                ref.read(navigationIndexProvider.notifier).state = index;
               },
             ),
     );
   }
-
-  Widget _buildEndDrawer(BuildContext context, ThemeData theme, AppLocalizations l10n, int selectedIndex, bool isMaster) {
-    return RepaintBoundary(
-      child: Drawer(
-        elevation: 0,
-        shadowColor: Colors.transparent,
-        surfaceTintColor: Colors.transparent,
-        backgroundColor: Colors.transparent,
-        width: MediaQuery.sizeOf(context).width.clamp(280.0, 360.0),
-        child: SafeArea(
-          child: RepaintBoundary(
-            child: Container(
-              margin: const EdgeInsets.fromLTRB(0, 16, 12, 16),
-            decoration: BoxDecoration(
-              color: AppThemeTokens.obsidian,
-              borderRadius: const BorderRadius.horizontal(
-                left: Radius.circular(28),
-                right: Radius.circular(16),
-              ),
-              border: Border.all(
-                color: AppThemeTokens.borderSubtleWhite,
-                width: 0.5,
-              ),
-              boxShadow: <BoxShadow>[
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.65),
-                  blurRadius: 30,
-                  spreadRadius: 2,
-                ),
-              ],
-            ),
-            child: ClipRRect(
-              borderRadius: const BorderRadius.horizontal(
-                left: Radius.circular(28),
-                right: Radius.circular(16),
-              ),
-              child: Column(
-                children: <Widget>[
-                  Expanded(
-                    child: ListView.builder(
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
-                      physics: const BouncingScrollPhysics(),
-                      itemCount: _menuItems.length + 1,
-                      itemBuilder: (BuildContext context, int index) {
-                        if (index == 0) {
-                          return Padding(
-                            padding: const EdgeInsets.only(bottom: 18),
-                            child: _buildCleanProfileAndAccountHeader(
-                              context: context,
-                              ref: ref,
-                            ),
-                          );
-                        }
-                        final item = _menuItems[index - 1];
-                        final Widget drawerItemWidget = _buildEliteDrawerItem(
-                          context,
-                          item: item,
-                          selectedIndex: selectedIndex,
-                          theme: theme,
-                          isMaster: isMaster,
-                        );
-
-                        if (item.routeKey == 'profile') {
-                          return Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: <Widget>[
-                              const GlassDivider(height: 20),
-                              drawerItemWidget,
-                            ],
-                          );
-                        }
-
-                        return drawerItemWidget;
-                      },
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    ),
-  );
 }
 
+/// Top-to-bottom slide-down menu sheet containing profile account header and navigation items
+class TopDownMenuSheet extends ConsumerWidget {
+  const TopDownMenuSheet({super.key});
+
   static const List<_DrawerMenuItem> _menuItems = <_DrawerMenuItem>[
+    _DrawerMenuItem(
+      icon: Icons.edit_note_rounded,
+      label: "Bilgilerimi Düzenle",
+      routeKey: "edit_settings",
+    ),
     _DrawerMenuItem(
       icon: Icons.workspace_premium_rounded,
       label: "Sertifikalarım",
       routeKey: "certificates",
     ),
     _DrawerMenuItem(
-      icon: Icons.psychology_rounded,
-      label: "Relapse Otopsisi",
-      routeKey: "autopsy",
-    ),
-    _DrawerMenuItem(
-      icon: Icons.support_agent_rounded,
-      label: "Nefes Yoldaşı (Spotter)",
-      routeKey: "spotter",
-      badgeCountKey: "spotter",
-    ),
-    _DrawerMenuItem(
       icon: Icons.tune_rounded,
       label: "Uygulama Ayarları",
       routeKey: "settings",
-    ),
-    _DrawerMenuItem(
-      icon: Icons.person_rounded,
-      label: "Profil Bilgileri",
-      routeKey: "profile",
     ),
     _DrawerMenuItem(
       icon: Icons.info_outline_rounded,
@@ -259,15 +158,132 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> {
     ),
   ];
 
-  Widget _buildEliteDrawerItem(
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final bool isMaster = ref.watch(isMasterThemeEnabledProvider);
+
+    return Align(
+      alignment: Alignment.topCenter,
+      child: Material(
+        color: Colors.transparent,
+        child: Container(
+          width: double.infinity,
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.of(context).size.height * 0.82,
+          ),
+          decoration: BoxDecoration(
+            color: AppThemeTokens.obsidian,
+            borderRadius: const BorderRadius.vertical(
+              bottom: Radius.circular(32),
+            ),
+            border: Border.all(
+              color: isMaster
+                  ? AppThemeTokens.metallicGold.withValues(alpha: 0.5)
+                  : AppThemeTokens.borderSubtleWhite,
+            ),
+            boxShadow: <BoxShadow>[
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.80),
+                blurRadius: 32,
+                spreadRadius: 4,
+                offset: const Offset(0, 10),
+              ),
+            ],
+          ),
+          child: SafeArea(
+            bottom: false,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                // Header Bar with Title & Close Icon
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 12, 12, 8),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: <Widget>[
+                      Row(
+                        children: <Widget>[
+                          Icon(
+                            Icons.tune_rounded,
+                            size: 20,
+                            color: isMaster ? AppThemeTokens.metallicGold : AppThemeTokens.neonCyan,
+                          ),
+                          const SizedBox(width: 8),
+                          Text(
+                            "MENÜ",
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w900,
+                              color: Colors.white,
+                              letterSpacing: 1.2,
+                            ),
+                          ),
+                        ],
+                      ),
+                      IconButton(
+                        icon: const Icon(Icons.keyboard_arrow_up_rounded, color: Colors.white70, size: 28),
+                        tooltip: "Kapat",
+                        onPressed: () {
+                          HapticFeedback.lightImpact();
+                          Navigator.pop(context);
+                        },
+                      ),
+                    ],
+                  ),
+                ),
+                const Divider(color: Colors.white10, height: 1, thickness: 0.8),
+
+                Flexible(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.all(20),
+                    physics: const BouncingScrollPhysics(),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        // Profile Header with Avatar, Name, Streak, and Actions
+                        _buildCleanProfileAndAccountHeader(
+                          context: context,
+                          ref: ref,
+                        ),
+                        const SizedBox(height: 16),
+
+                        // Menu Items List (Sertifikalarım, Uygulama Ayarları, Hakkında)
+                        ..._menuItems.map((item) => _buildEliteMenuItem(
+                              context,
+                              item: item,
+                              isMaster: isMaster,
+                            )),
+                      ],
+                    ),
+                  ),
+                ),
+
+                // Drag Indicator Line
+                Center(
+                  child: Container(
+                    margin: const EdgeInsets.only(bottom: 12, top: 4),
+                    width: 36,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: Colors.white24,
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  static Widget _buildEliteMenuItem(
     BuildContext context, {
     required _DrawerMenuItem item,
-    required int selectedIndex,
-    required ThemeData theme,
     required bool isMaster,
   }) {
-    final bool isSelected = (item.routeKey == 'profile' && selectedIndex == 4);
-    final Color activeColor = isMaster ? Colors.amberAccent : AppThemeTokens.neonCyan;
+    final Color activeColor = isMaster ? AppThemeTokens.metallicGold : AppThemeTokens.neonCyan;
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
@@ -277,31 +293,20 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> {
           Navigator.pop(context);
 
           switch (item.routeKey) {
+            case 'edit_settings':
+              Navigator.push(
+                context,
+                MaterialPageRoute<void>(builder: (_) => const EditSettingsScreen()),
+              );
+              break;
             case 'certificates':
               CertificatesScreen.navigateTo(context);
-              break;
-            case 'autopsy':
-              Navigator.push(
-                context,
-                MaterialPageRoute<void>(builder: (_) => const RelapseAutopsyScreen()),
-              );
-              break;
-            case 'spotter':
-              Navigator.push(
-                context,
-                MaterialPageRoute<void>(builder: (_) => const SpotterScreen()),
-              );
               break;
             case 'settings':
               Navigator.push(
                 context,
                 MaterialPageRoute<void>(builder: (_) => const SettingsScreen()),
               );
-              break;
-            case 'profile':
-              setState(() {
-                _selectedIndex = 4;
-              });
               break;
             case 'about':
               Navigator.push(
@@ -313,16 +318,12 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> {
         },
         borderRadius: BorderRadius.circular(16),
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
           decoration: BoxDecoration(
-            color: isSelected
-                ? activeColor.withValues(alpha: 0.15)
-                : Colors.white.withValues(alpha: 0.04),
+            color: Colors.white.withValues(alpha: 0.04),
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
-              color: isSelected
-                  ? activeColor.withValues(alpha: 0.40)
-                  : AppThemeTokens.borderSubtleWhite,
+              color: AppThemeTokens.borderSubtleWhite,
               width: 0.8,
             ),
           ),
@@ -331,21 +332,19 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> {
               Icon(
                 item.icon,
                 size: 20,
-                color: isSelected ? activeColor : Colors.white70,
+                color: activeColor,
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: 14),
               Expanded(
                 child: Text(
                   item.label,
                   style: GoogleFonts.plusJakartaSans(
                     fontSize: 13,
-                    fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
-                    color: isSelected ? activeColor : Colors.white,
+                    fontWeight: FontWeight.w700,
+                    color: Colors.white,
                   ),
                 ),
               ),
-              if (item.badgeCountKey != null)
-                _DrawerItemBadgeConsumer(badgeKey: item.badgeCountKey!),
               const Icon(
                 Icons.chevron_right_rounded,
                 size: 18,
@@ -358,7 +357,7 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> {
     );
   }
 
-  Widget _buildCleanProfileAndAccountHeader({
+  static Widget _buildCleanProfileAndAccountHeader({
     required BuildContext context,
     required WidgetRef ref,
   }) {
@@ -517,7 +516,7 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> {
     );
   }
 
-  Widget _buildAvatarWithCameraOverlay(
+  static Widget _buildAvatarWithCameraOverlay(
     BuildContext context,
     WidgetRef ref,
     User? user,
@@ -564,7 +563,7 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> {
     );
   }
 
-  Widget _buildInitialAvatar(String initial) {
+  static Widget _buildInitialAvatar(String initial) {
     return Center(
       child: Text(
         initial,
@@ -577,7 +576,7 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> {
     );
   }
 
-  Future<void> _handleDeleteAccountDoubleConfirmation(BuildContext context, WidgetRef ref) async {
+  static Future<void> _handleDeleteAccountDoubleConfirmation(BuildContext context, WidgetRef ref) async {
     HapticFeedback.mediumImpact();
 
     final bool authenticated = await BiometricAuthService.authenticateForSensitiveAction(
@@ -698,12 +697,12 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> {
     }
   }
 
-  Future<void> _handleSignOut(BuildContext context, WidgetRef ref) async {
+  static Future<void> _handleSignOut(BuildContext context, WidgetRef ref) async {
     HapticFeedback.mediumImpact();
     await AuthCleanupService.performFullSignOut(ref: ref, context: context);
   }
 
-  Future<void> _handleChangePassword(BuildContext context, WidgetRef ref, User? user) async {
+  static Future<void> _handleChangePassword(BuildContext context, WidgetRef ref, User? user) async {
     HapticFeedback.mediumImpact();
 
     final bool authenticated = await BiometricAuthService.authenticateForSensitiveAction(
@@ -833,49 +832,12 @@ class _DrawerMenuItem {
   final IconData icon;
   final String label;
   final String? routeKey;
-  final String? badgeCountKey;
 
   const _DrawerMenuItem({
     required this.icon,
     required this.label,
     this.routeKey,
-    this.badgeCountKey,
   });
-}
-
-class _DrawerItemBadgeConsumer extends ConsumerWidget {
-  final String badgeKey;
-
-  const _DrawerItemBadgeConsumer({
-    required this.badgeKey,
-  });
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    if (badgeKey == 'spotter') {
-      final int count = ref.watch(spotterBadgeCountProvider);
-      if (count <= 0) return const SizedBox.shrink();
-
-      return Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-        margin: const EdgeInsets.only(right: 8),
-        decoration: BoxDecoration(
-          color: const Color(0xFFFF5252),
-          borderRadius: BorderRadius.circular(10),
-        ),
-        child: Text(
-          "$count",
-          style: GoogleFonts.plusJakartaSans(
-            fontSize: 10,
-            fontWeight: FontWeight.w800,
-            color: Colors.white,
-          ),
-        ),
-      );
-    }
-
-    return const SizedBox.shrink();
-  }
 }
 
 class _KeepAliveTabWrapper extends StatefulWidget {
@@ -971,5 +933,3 @@ class _SignOutActionTileState extends State<_SignOutActionTile> {
     );
   }
 }
-
-

@@ -60,13 +60,19 @@ class PremierMetricsRow extends ConsumerWidget {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   mainAxisSize: MainAxisSize.min,
                                   children: <Widget>[
-                                    Text(
-                                      "TASARRUF",
-                                      style: GoogleFonts.plusJakartaSans(
-                                        color: profitColor,
-                                        fontWeight: FontWeight.w800,
-                                        fontSize: 9,
-                                        letterSpacing: 1.0,
+                                    FittedBox(
+                                      fit: BoxFit.scaleDown,
+                                      alignment: Alignment.centerLeft,
+                                      child: Text(
+                                        "KAZANILAN TASARRUF",
+                                        maxLines: 1,
+                                        softWrap: false,
+                                        style: GoogleFonts.plusJakartaSans(
+                                          color: profitColor,
+                                          fontWeight: FontWeight.w800,
+                                          fontSize: 9,
+                                          letterSpacing: 1.0,
+                                        ),
                                       ),
                                     ),
                                     const SizedBox(height: 2),
@@ -128,13 +134,19 @@ class PremierMetricsRow extends ConsumerWidget {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   mainAxisSize: MainAxisSize.min,
                                   children: <Widget>[
-                                    Text(
-                                      "İÇİLMEYEN",
-                                      style: GoogleFonts.plusJakartaSans(
-                                        color: cyanColor,
-                                        fontWeight: FontWeight.w800,
-                                        fontSize: 9,
-                                        letterSpacing: 1.0,
+                                    FittedBox(
+                                      fit: BoxFit.scaleDown,
+                                      alignment: Alignment.centerLeft,
+                                      child: Text(
+                                        "İÇİLMEYEN SİGARA",
+                                        maxLines: 1,
+                                        softWrap: false,
+                                        style: GoogleFonts.plusJakartaSans(
+                                          color: cyanColor,
+                                          fontWeight: FontWeight.w800,
+                                          fontSize: 9,
+                                          letterSpacing: 1.0,
+                                        ),
                                       ),
                                     ),
                                     const SizedBox(height: 2),

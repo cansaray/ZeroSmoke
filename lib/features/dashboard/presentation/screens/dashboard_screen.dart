@@ -19,7 +19,10 @@ import 'package:zero_smoke/core/widgets/shimmer_loading.dart';
 import 'package:zero_smoke/core/widgets/custom_app_bar.dart';
 import 'package:zero_smoke/core/widgets/dynamic_background_wrapper.dart';
 import 'package:zero_smoke/features/dashboard/presentation/providers/dashboard_layout_provider.dart';
+import 'package:zero_smoke/features/dashboard/presentation/providers/health_milestone_lock_engine.dart';
 import 'package:zero_smoke/features/dashboard/presentation/widgets/dashboard_extra_cards.dart';
+import 'package:zero_smoke/features/dashboard/presentation/widgets/health_milestone_card.dart';
+import 'package:zero_smoke/features/dashboard/models/health_milestone.dart';
 import 'package:zero_smoke/l10n/app_localizations.dart';
 import '../../domain/motivation_service.dart';
 
@@ -85,20 +88,26 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
 
   void _initFocusSensor() {
     _accelerometerSubscription?.cancel();
-    _accelerometerSubscription = accelerometerEvents.listen((AccelerometerEvent event) {
-      if (!mounted) return;
-      final DateTime now = DateTime.now();
-      if (now.difference(_lastAccelTime).inMilliseconds < 200) return; // Throttled to ~5 Hz
-      _lastAccelTime = now;
+    _accelerometerSubscription = accelerometerEvents.listen(
+      (AccelerometerEvent event) {
+        if (!mounted) return;
+        final DateTime now = DateTime.now();
+        if (now.difference(_lastAccelTime).inMilliseconds < 200) return; // Throttled to ~5 Hz
+        _lastAccelTime = now;
 
-      final bool isFaceDown = event.z < -8.5;
-      if (ref.read(isFocusModeProvider) != isFaceDown) {
-        ref.read(isFocusModeProvider.notifier).state = isFaceDown;
-        if (isFaceDown) {
-          HapticFeedback.vibrate();
+        final bool isFaceDown = event.z < -8.5;
+        if (ref.read(isFocusModeProvider) != isFaceDown) {
+          ref.read(isFocusModeProvider.notifier).state = isFaceDown;
+          if (isFaceDown) {
+            HapticFeedback.vibrate();
+          }
         }
-      }
-    });
+      },
+      onError: (Object error) {
+        debugPrint("Accelerometer sensor stream error handled: $error");
+      },
+      cancelOnError: false,
+    );
     AuthCleanupService.registerSensorSubscription(_accelerometerSubscription!);
   }
 
@@ -333,12 +342,67 @@ class _DashboardCardSlot extends StatelessWidget {
           totalVolumeSeconds: metrics.totalVolumeDuration.inSeconds - metrics.duration.inSeconds,
         );
       case 'financial':
-        return const FinancialSavingsCard();
+        return const Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            DashboardSavingsAndAvoidedRow(),
+            SizedBox(height: 14),
+            ClosestHealthMilestoneCard(),
+          ],
+        );
       case 'cigarettes':
-        return const CigarettesNotSmokedCard();
+        return const SizedBox.shrink();
       default:
         return const SizedBox.shrink();
     }
+  }
+}
+
+class DashboardSavingsAndAvoidedRow extends StatelessWidget {
+  const DashboardSavingsAndAvoidedRow({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const Row(
+      children: <Widget>[
+        Expanded(child: FinancialSavingsCard()),
+        SizedBox(width: 10),
+        Expanded(child: CigarettesNotSmokedCard()),
+      ],
+    );
+  }
+}
+
+class ClosestHealthMilestoneCard extends ConsumerWidget {
+  const ClosestHealthMilestoneCard({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final milestoneState = ref.watch(healthMilestoneLockEngineProvider);
+    final milestones = milestoneState.milestones;
+
+    if (milestones.isEmpty) return const SizedBox.shrink();
+
+    // Find the uncompleted milestone closest to 100% completion (highest progress < 1.0)
+    final uncompleted = milestones.where((m) => (m.progress ?? 0.0) < 1.0).toList();
+
+    HealthMilestone closestMilestone;
+    if (uncompleted.isNotEmpty) {
+      uncompleted.sort((a, b) => (b.progress ?? 0.0).compareTo(a.progress ?? 0.0));
+      closestMilestone = uncompleted.first;
+    } else {
+      closestMilestone = milestones.last;
+    }
+
+    final double computedProgress = closestMilestone.progress ?? 0.0;
+
+    return HealthMilestoneCard(
+      key: ValueKey<String>("closest_${closestMilestone.title}"),
+      milestone: closestMilestone,
+      progress: computedProgress,
+      onTap: () {},
+    );
   }
 }
 

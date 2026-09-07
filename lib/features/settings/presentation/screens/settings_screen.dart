@@ -14,7 +14,6 @@ import '../../../dashboard/presentation/providers/theme_provider.dart';
 import '../../domain/models/settings_search_item.dart';
 import '../providers/notification_provider.dart';
 import '../widgets/custom_notification_schedule_sheet.dart';
-import '../../../../core/providers/wallpaper_blend_provider.dart';
 
 class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});
@@ -522,24 +521,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                   ))
                               .toList(),
                         ),
-                        const SizedBox(height: 10),
-                        _buildGlassExpansionCard(
-                          icon: Icons.layers_outlined,
-                          title: "Blend Karıştırma Modu",
-                          value: ref.watch(wallpaperBlendModeProvider).label,
-                          activeColor: activeColor,
-                          glassFill: glassFill,
-                          glassBorderColor: glassBorderColor,
-                          isHighlighted: isSearching && 'arka plan blend karıştırma soft light overlay'.contains(_searchQuery),
-                          children: WallpaperBlendOption.values
-                              .map((WallpaperBlendOption option) => _buildSelectionItem(
-                                    option.label,
-                                    ref.watch(wallpaperBlendModeProvider) == option,
-                                    activeColor,
-                                    () => ref.read(wallpaperBlendModeProvider.notifier).setBlendOption(option),
-                                  ))
-                              .toList(),
-                        ),
                       ],
                     ),
                   const SizedBox(height: 16),
@@ -590,26 +571,47 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     glassFill: glassFill,
                     glassBorderColor: glassBorderColor,
                     isForceExpanded: isSearching,
-                    children: <Widget>[
-                      _buildGlassExpansionCard(
-                        icon: Icons.translate_rounded,
-                        title: "Uygulama Dili",
-                        value: languages[currentLocale.languageCode] ?? 'English',
-                        activeColor: activeColor,
-                        glassFill: glassFill,
-                        glassBorderColor: glassBorderColor,
-                        children: languages.entries
-                            .map((MapEntry<String, String> entry) => _buildSelectionItem(
-                                  entry.value,
-                                  currentLocale.languageCode == entry.key,
-                                  activeColor,
-                                  () {
-                                    ref.read(localeProvider.notifier).setLocale(Locale(entry.key));
-                                  },
-                                ))
-                            .toList(),
-                      ),
-                    ],
+                    children: languages.entries.map((MapEntry<String, String> entry) {
+                      final bool isSelected = currentLocale.languageCode == entry.key;
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: 6),
+                        child: Container(
+                          decoration: BoxDecoration(
+                            color: isSelected ? activeColor.withValues(alpha: 0.12) : Colors.white.withValues(alpha: 0.04),
+                            borderRadius: BorderRadius.circular(16),
+                            border: Border.all(
+                              color: isSelected ? activeColor.withValues(alpha: 0.50) : Colors.white12,
+                              width: 0.8,
+                            ),
+                          ),
+                          child: ListTile(
+                            dense: true,
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
+                            leading: Icon(
+                              Icons.translate_rounded,
+                              size: 20,
+                              color: isSelected ? activeColor : Colors.white54,
+                            ),
+                            title: Text(
+                              entry.value,
+                              style: GoogleFonts.plusJakartaSans(
+                                fontSize: 13,
+                                fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
+                                color: isSelected ? activeColor : Colors.white70,
+                              ),
+                            ),
+                            trailing: isSelected
+                                ? Icon(Icons.check_circle_rounded, color: activeColor, size: 20)
+                                : null,
+                            onTap: () {
+                              HapticFeedback.lightImpact();
+                              ref.read(localeProvider.notifier).setLocale(Locale(entry.key));
+                            },
+                          ),
+                        ),
+                      );
+                    }).toList(),
                   ),
                 ],
               ),

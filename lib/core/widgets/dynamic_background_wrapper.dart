@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../theme/adaptive_color_service.dart';
 export '../theme/adaptive_color_service.dart';
 import '../theme/theme_provider.dart';
-import '../providers/wallpaper_blend_provider.dart';
 
 /// Scope providing HSL background luminance and static theme colors to descendant UI components.
 class DynamicBackgroundScope extends InheritedWidget {
@@ -48,7 +47,6 @@ class DynamicBackgroundWrapper extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final themeState = ref.watch(themeProvider);
-    final WallpaperBlendOption blendOption = ref.watch(wallpaperBlendModeProvider);
 
     final currentTheme = themeState.currentTheme;
     final List<Color> gradientColors = currentTheme.gradientColors.isNotEmpty
@@ -71,7 +69,6 @@ class DynamicBackgroundWrapper extends ConsumerWidget {
               duration: const Duration(milliseconds: 500),
               curve: Curves.easeInOut,
               decoration: BoxDecoration(
-                backgroundBlendMode: blendOption.blendMode,
                 gradient: LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
