@@ -8,7 +8,6 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import '../../../../core/database/isar_service.dart';
 import '../../../../core/database/firestore_service.dart';
-import '../../../../core/widgets/dynamic_background_wrapper.dart';
 import '../../../dashboard/domain/models/user_stats.dart';
 import '../../../dashboard/presentation/providers/theme_provider.dart';
 import '../../../dashboard/presentation/screens/main_navigation_screen.dart';
@@ -256,9 +255,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
     final Color glassBorderColor = isLightGlobal ? Colors.black.withOpacity(0.15) : Colors.white.withOpacity(0.15);
     final Color accentColor = isMaster ? Colors.amberAccent : const Color(0xFF00E5FF);
 
-    return DynamicBackgroundWrapper(
-      child: Scaffold(
-        backgroundColor: Colors.transparent,
+    return Scaffold(
+      backgroundColor: Colors.transparent,
         extendBodyBehindAppBar: true,
         body: SafeArea(
           child: Column(
@@ -376,8 +374,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
             ],
           ),
         ),
-      ),
-    );
+      );
   }
 
   Widget _buildCurrentQuestion(

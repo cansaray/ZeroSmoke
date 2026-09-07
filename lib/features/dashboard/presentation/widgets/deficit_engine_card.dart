@@ -1,7 +1,7 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:zero_smoke/core/widgets/dynamic_background_wrapper.dart';
+import 'package:zero_smoke/core/theme/day_cycle_theme.dart';
 import 'package:zero_smoke/l10n/app_localizations.dart';
 
 class DeficitEngineCard extends StatefulWidget {
@@ -53,9 +53,9 @@ class _DeficitEngineCardState extends State<DeficitEngineCard> with SingleTicker
     final AppLocalizations l10n = AppLocalizations.of(context)!;
     const Color lossColor = Color(0xFFEF4444);
 
-    final backgroundScope = DynamicBackgroundScope.of(context);
-    final bool isLight = backgroundScope?.isLight ?? (DateTime.now().hour >= 6 && DateTime.now().hour < 18);
-    final Color textColor = isLight ? const Color(0xFF1A1A1A) : Colors.white;
+    final dayCycleTheme = DayCycleTheme.of(context) ?? DayCycleTheme.night;
+    final bool isLight = dayCycleTheme.topSkyColor.computeLuminance() > 0.5;
+    final Color textColor = dayCycleTheme.textPrimary;
 
     return ClipRRect(
       borderRadius: BorderRadius.circular(28),

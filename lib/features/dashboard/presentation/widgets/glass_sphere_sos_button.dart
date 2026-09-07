@@ -9,7 +9,7 @@ class GlassSphereSOSButton extends ConsumerStatefulWidget {
 
   const GlassSphereSOSButton({
     super.key,
-    this.primaryColor = const Color(0xFF38B273),
+    this.primaryColor = const Color(0xFFEF4444),
   });
 
   @override
@@ -24,23 +24,26 @@ class _GlassSphereSOSButtonState extends ConsumerState<GlassSphereSOSButton>
   late final Animation<double> _pulseScale;
   late final Animation<double> _pulseGlow;
 
+  static const Color kCoralRed = Color(0xFFEF4444);
+  static const Color kDeepCoral = Color(0xFFDC2626);
+
   @override
   void initState() {
     super.initState();
-    // Continuous breathing/pulsing scale effect
+    // Continuous breathing/pulsing scale & glow effect
     _pulseController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 2400),
+      duration: const Duration(milliseconds: 2200),
     )..repeat(reverse: true);
 
-    _pulseScale = Tween<double>(begin: 0.96, end: 1.04).animate(
+    _pulseScale = Tween<double>(begin: 0.95, end: 1.05).animate(
       CurvedAnimation(
         parent: _pulseController,
         curve: Curves.easeInOut,
       ),
     );
 
-    _pulseGlow = Tween<double>(begin: 0.25, end: 0.55).animate(
+    _pulseGlow = Tween<double>(begin: 0.30, end: 0.65).animate(
       CurvedAnimation(
         parent: _pulseController,
         curve: Curves.easeInOut,
@@ -49,7 +52,7 @@ class _GlassSphereSOSButtonState extends ConsumerState<GlassSphereSOSButton>
 
     _shimmerController = AnimationController(
       vsync: this,
-      duration: const Duration(seconds: 2),
+      duration: const Duration(milliseconds: 2200),
     )..repeat();
   }
 
@@ -68,58 +71,57 @@ class _GlassSphereSOSButtonState extends ConsumerState<GlassSphereSOSButton>
       child: AnimatedBuilder(
         animation: _pulseController,
         builder: (BuildContext context, Widget? child) {
-          // Shrunk scale by 10% (0.81 instead of 0.90)
-          final double currentScale = (isPressed ? 0.92 : _pulseScale.value) * 0.81;
-          final double glowOpacity = isPressed ? 0.70 : _pulseGlow.value;
+          final double currentScale = (isPressed ? 0.90 : _pulseScale.value) * 0.85;
+          final double glowOpacity = isPressed ? 0.80 : _pulseGlow.value;
 
           return Transform.scale(
             scale: currentScale,
             child: Container(
-              width: 78,
-              height: 78,
+              width: 72,
+              height: 72,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 boxShadow: <BoxShadow>[
                   BoxShadow(
-                    color: Colors.red.withValues(alpha: glowOpacity),
-                    blurRadius: 28 + (glowOpacity * 10),
-                    spreadRadius: 2,
+                    color: kCoralRed.withValues(alpha: glowOpacity),
+                    blurRadius: 24 + (glowOpacity * 12),
+                    spreadRadius: 3,
                   ),
                   BoxShadow(
-                    color: widget.primaryColor.withValues(alpha: 0.25),
-                    blurRadius: 16,
+                    color: kDeepCoral.withValues(alpha: 0.40),
+                    blurRadius: 14,
                   ),
                 ],
               ),
               child: ClipRRect(
-                borderRadius: BorderRadius.circular(39),
+                borderRadius: BorderRadius.circular(36),
                 child: BackdropFilter(
                   filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
                   child: Stack(
                     alignment: Alignment.center,
                     children: <Widget>[
-                      // Dynamic Glass Base with Red Tint and Dynamic Theme Ring Stroke
+                      // Glass Base with Vibrant Red/Coral Tint
                       Container(
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
                           border: Border.all(
                             color: Color.lerp(
-                              Colors.white.withValues(alpha: 0.25),
-                              widget.primaryColor.withValues(alpha: 0.55),
+                              Colors.white.withValues(alpha: 0.35),
+                              kCoralRed.withValues(alpha: 0.70),
                               _pulseController.value,
                             )!,
                             width: 1.5,
                           ),
                           gradient: RadialGradient(
                             colors: <Color>[
-                              Colors.red.withValues(alpha: 0.45),
-                              Colors.red.withValues(alpha: 0.20),
+                              kCoralRed.withValues(alpha: 0.60),
+                              kDeepCoral.withValues(alpha: 0.30),
                             ],
                           ),
                         ),
                       ),
 
-                      // Intense Shimmer Effect
+                      // Shimmer Effect
                       AnimatedBuilder(
                         animation: _shimmerController,
                         builder: (BuildContext context, Widget? child) {
@@ -131,13 +133,13 @@ class _GlassSphereSOSButtonState extends ConsumerState<GlassSphereSOSButton>
                                 end: Alignment.bottomRight,
                                 colors: const <Color>[
                                   Colors.transparent,
-                                  Colors.white,
+                                  Colors.white38,
                                   Colors.transparent,
                                 ],
                                 stops: <double>[
-                                  (_shimmerController.value - 0.15).clamp(0.0, 1.0),
+                                  (_shimmerController.value - 0.20).clamp(0.0, 1.0),
                                   _shimmerController.value,
-                                  (_shimmerController.value + 0.15).clamp(0.0, 1.0),
+                                  (_shimmerController.value + 0.20).clamp(0.0, 1.0),
                                 ],
                               ).createShader(bounds);
                             },

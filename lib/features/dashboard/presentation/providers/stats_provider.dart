@@ -154,7 +154,7 @@ Stream<QuitStats> quitStats(QuitStatsRef ref) async* {
   debugPrint("quitStatsProvider: Entering ticker loop");
   while (true) {
     final DateTime now = DateTime.now();
-    final Duration diff = now.difference(stats.quitDate);
+    final Duration diff = now.isAfter(stats.quitDate) ? now.difference(stats.quitDate) : Duration.zero;
     final Duration totalVolume = Duration(seconds: stats.totalVolumeSeconds) + diff;
     
     // Financial calculations

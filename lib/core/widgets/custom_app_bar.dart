@@ -6,11 +6,12 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:confetti/confetti.dart';
 import 'package:audioplayers/audioplayers.dart';
 import '../navigation/navigation_provider.dart';
-import 'dynamic_background_wrapper.dart';
+import '../theme/day_cycle_theme.dart';
+import '../theme/day_cycle_controller.dart';
 import '../../features/dashboard/presentation/screens/main_navigation_screen.dart';
 import '../../features/dashboard/presentation/providers/stats_provider.dart';
-import '../../features/dashboard/presentation/providers/streak_provider.dart';
 import '../../features/dashboard/presentation/providers/focus_provider.dart';
+import '../../features/dashboard/presentation/providers/willpower_score_provider.dart';
 
 class CustomAppBar extends ConsumerStatefulWidget implements PreferredSizeWidget {
   final String title;
@@ -73,68 +74,28 @@ class _CustomAppBarState extends ConsumerState<CustomAppBar> with TickerProvider
     await _audioPlayer.play(AssetSource('audio/success.mp3'));
   }
 
-  Widget? _buildAchievementBadge(int days) {
-    if (days < 7) return null;
+  Widget _buildTopCompactBadge(int cleanDays, WillpowerScoreData willpowerData) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
-        color: days >= 30 ? Colors.amber.withOpacity(0.2) : Colors.blueGrey.withOpacity(0.2),
+        color: Colors.black.withValues(alpha: 0.25),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: days >= 30 ? Colors.amberAccent : Colors.blueGrey,
-          width: 0.5,
-        ),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.18), width: 0.8),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (days >= 30) ...[
-            const Icon(Icons.stars_rounded, color: Colors.amberAccent, size: 10),
-            const SizedBox(width: 4),
-          ],
+          const Icon(Icons.local_fire_department_rounded, color: Colors.orangeAccent, size: 12),
+          const SizedBox(width: 4),
           Text(
-            days >= 30 ? "Usta" : "Sadık",
-            style: GoogleFonts.plusJakartaSans(
-              fontSize: 9,
-              fontWeight: FontWeight.bold,
-              color: days >= 30 ? Colors.amberAccent : Colors.white70,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildStreakBadge(int streak) {
-    Color streakColor;
-    if (streak >= 100) {
-      streakColor = Colors.amberAccent;
-    } else if (streak >= 30) {
-      streakColor = Colors.cyanAccent;
-    } else if (streak >= 7) {
-      streakColor = Colors.purpleAccent;
-    } else {
-      streakColor = Colors.orangeAccent;
-    }
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-      decoration: BoxDecoration(
-        color: streakColor.withOpacity(0.2),
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: streakColor.withOpacity(0.5), width: 0.5),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(Icons.local_fire_department_rounded, color: streakColor, size: 12),
-          const SizedBox(width: 2),
-          Text(
-            "$streak",
+            "${cleanDays}g • ${willpowerData.willpowerScore}P • ${willpowerData.resilienceTier}",
             style: GoogleFonts.plusJakartaSans(
               fontSize: 10,
-              fontWeight: FontWeight.bold,
-              color: streakColor,
+              fontWeight: FontWeight.w800,
+              color: Colors.white,
+              shadows: const [
+                Shadow(color: Colors.black54, blurRadius: 2, offset: Offset(0, 1)),
+              ],
             ),
           ),
         ],
@@ -148,12 +109,12 @@ class _CustomAppBarState extends ConsumerState<CustomAppBar> with TickerProvider
     final int currentIndex = ref.watch(navigationIndexProvider);
     final stats = ref.watch(quitStatsProvider).value;
     final days = stats?.duration.inDays ?? 0;
-    final streak = ref.watch(streakProvider);
+    final willpowerData = ref.watch(willpowerScoreProvider);
     final isFocusMode = ref.watch(isFocusModeProvider);
 
-    final bgScope = DynamicBackgroundScope.of(context);
-    final Color bgColor = bgScope?.primaryColor ?? Colors.black;
-    final Color adaptiveTextColor = getAdaptiveTextColor(bgColor);
+    final dayCycleTheme = DayCycleTheme.of(context) ?? ref.watch(dayCycleThemeProvider) ?? DayCycleTheme.night;
+    final Color bgColor = dayCycleTheme.topSkyColor;
+    final Color adaptiveTextColor = dayCycleTheme.textPrimary;
     final bool isLight = bgColor.computeLuminance() > 0.5;
 
     if (isFocusMode && widget.showLogo) {
@@ -231,7 +192,7 @@ class _CustomAppBarState extends ConsumerState<CustomAppBar> with TickerProvider
                           },
                         ),
                       ),
-                      const SizedBox(width: 12),
+                      const SizedBox(width: 8),
                     ],
                     Flexible(
                       child: AnimatedBuilder(
@@ -266,14 +227,8 @@ class _CustomAppBarState extends ConsumerState<CustomAppBar> with TickerProvider
                       ),
                     ),
                     if (widget.showLogo) ...[
-                      if (days >= 7) ...[
-                        const SizedBox(width: 8),
-                        _buildAchievementBadge(days)!,
-                      ],
-                      if (streak >= 3) ...[
-                        const SizedBox(width: 8),
-                        _buildStreakBadge(streak),
-                      ],
+                      const SizedBox(width: 6),
+                      _buildTopCompactBadge(days, willpowerData),
                     ],
                   ],
                 ),

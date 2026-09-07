@@ -5,11 +5,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:zero_smoke/l10n/app_localizations.dart';
 import '../../../../core/localization/locale_provider.dart';
+import '../../../../core/navigation/app_router.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/theme/font_provider.dart';
 import '../../../../core/theme/theme_provider.dart';
 import '../../../../core/widgets/custom_app_bar.dart';
-import '../../../../core/widgets/dynamic_background_wrapper.dart';
+import '../../../../core/widgets/day_cycle_scaffold.dart';
+import '../../../../core/theme/day_cycle_theme.dart';
+import '../../../../core/theme/day_cycle_controller.dart';
+import '../../../../core/theme/adaptive_color_service.dart';
 import '../../../dashboard/presentation/providers/theme_provider.dart';
 import '../../domain/models/settings_search_item.dart';
 import '../providers/notification_provider.dart';
@@ -339,8 +343,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final notificationSettings = ref.watch(notificationProvider);
     final themeState = ref.watch(themeProvider);
 
-    final bgScope = DynamicBackgroundScope.of(context);
-    final Color bgColor = bgScope?.primaryColor ?? Colors.black;
+    final dayCycleTheme = DayCycleTheme.of(context) ?? ref.watch(dayCycleThemeProvider) ?? DayCycleTheme.night;
+    final Color bgColor = dayCycleTheme.topSkyColor;
     final Color glassFill = getAdaptiveGlassColor(bgColor);
     final Color glassBorderColor = Colors.white.withValues(alpha: 0.12);
 
@@ -426,6 +430,35 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       glassBorderColor: glassBorderColor,
                       isForceExpanded: isSearching,
                       children: <Widget>[
+                        // Dinamik 24 Saatlik Gökyüzü Döngüsü & Simülatör
+                        Text(
+                          "DİNAMİK 24 SAATLİK GÖKYÜZÜ DÖNGÜSÜ",
+                          style: GoogleFonts.plusJakartaSans(fontSize: 10, fontWeight: FontWeight.w800, color: activeColor, letterSpacing: 1.0),
+                        ),
+                        const SizedBox(height: 8),
+                        SizedBox(
+                          width: double.infinity,
+                          child: OutlinedButton.icon(
+                            onPressed: () => Navigator.pushNamed(context, AppRouter.dayCycleDemo),
+                            icon: const Icon(Icons.wb_twilight_rounded, size: 18),
+                            label: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                "Dinamik Gökyüzü Ekranını Aç (DayCycleScaffold)",
+                                style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w800, fontSize: 12),
+                              ),
+                            ),
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: activeColor,
+                              side: BorderSide(color: activeColor.withValues(alpha: 0.4)),
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        const DayCycleTimeControlCard(),
+                        const SizedBox(height: 20),
+
                         // 4 Dedicated Diurnal Slots Section
                         Text(
                           "ZAMAN DİLİMİ TEMA PRESETLERİ",

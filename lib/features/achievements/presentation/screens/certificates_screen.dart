@@ -242,7 +242,7 @@ class _CertificatesScreenState extends ConsumerState<CertificatesScreen> {
         }
       },
       child: Scaffold(
-        backgroundColor: const Color(0xFF0D0F12),
+        backgroundColor: Colors.transparent,
         appBar: CustomAppBar(
           title: "SERTİFİKALARIM",
           titleStyle: GoogleFonts.plusJakartaSans(

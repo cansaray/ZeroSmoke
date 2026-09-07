@@ -7,6 +7,8 @@ import '../settings/domain/models/settings_model.dart';
 import '../../features/dashboard/presentation/providers/stats_provider.dart';
 import 'app_theme.dart';
 import 'font_provider.dart';
+import 'day_cycle_theme.dart';
+import 'day_cycle_controller.dart';
 import '../services/asset_service.dart';
 
 final StateNotifierProvider<ThemeNotifier, ThemeState> themeProvider =
@@ -18,12 +20,26 @@ final Provider<ThemeData> themeDataProvider = Provider<ThemeData>((ProviderRef<T
   final ThemeState themeState = ref.watch(themeProvider);
   final String fontFamily = ref.watch(fontProvider);
   final bool isCrisis = ref.watch(isCrisisDayProvider);
+  final DayCycleTheme dayCycleTheme = ref.watch(dayCycleThemeProvider);
 
-  if (isCrisis) {
-    return AppTheme.getThemeData(AppTheme.themes['crisis']!, fontFamily);
-  }
+  final ThemeData baseTheme = isCrisis
+      ? AppTheme.getThemeData(AppTheme.themes['crisis']!, fontFamily)
+      : AppTheme.getThemeData(themeState.currentTheme, fontFamily);
 
-  return AppTheme.getThemeData(themeState.currentTheme, fontFamily);
+  final ColorScheme dayCycleColorScheme = baseTheme.colorScheme.copyWith(
+    primary: dayCycleTheme.topSkyColor,
+    secondary: dayCycleTheme.accentColor,
+    surface: dayCycleTheme.ambientColor,
+  );
+
+  return baseTheme.copyWith(
+    colorScheme: dayCycleColorScheme,
+    scaffoldBackgroundColor: Colors.transparent,
+    extensions: [
+      ...baseTheme.extensions.values,
+      dayCycleTheme,
+    ],
+  );
 });
 
 class ThemeState {

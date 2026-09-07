@@ -23,6 +23,8 @@ import 'package:zero_smoke/core/services/preferences_service.dart';
 import 'package:zero_smoke/core/services/remote_config_service.dart';
 import 'package:zero_smoke/core/services/memory_cleanup_guard.dart';
 import 'package:zero_smoke/core/services/currency_rate_service.dart';
+import 'package:zero_smoke/core/theme/day_cycle_theme.dart';
+import 'package:zero_smoke/core/theme/day_cycle_controller.dart';
 
 import 'package:zero_smoke/features/dashboard/presentation/providers/milestone_provider.dart';
 
@@ -192,6 +194,24 @@ class ZeroSmokeApp extends ConsumerWidget {
       ],
       supportedLocales: AppLocalizations.supportedLocales,
       theme: themeData,
+      builder: (BuildContext context, Widget? child) {
+        final DayCycleTheme dayCycleTheme = ref.watch(dayCycleThemeProvider);
+        return AnimatedContainer(
+          duration: const Duration(milliseconds: 500),
+          curve: Curves.easeInOut,
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: <Color>[
+                dayCycleTheme.topSkyColor,
+                dayCycleTheme.horizonColor,
+              ],
+            ),
+          ),
+          child: child ?? const SizedBox.shrink(),
+        );
+      },
       onGenerateRoute: AppRouter.onGenerateRoute,
       navigatorObservers: <NavigatorObserver>[routeObserver],
       home: const AuthWrapper(),

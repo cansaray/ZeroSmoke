@@ -189,6 +189,7 @@ class _CascadeFireworksOverlayState extends State<CascadeFireworksOverlay>
 class CascadeFireworksPainter extends CustomPainter {
   final double progress;
   final List<RocketBurstSpec> bursts;
+  final Paint _paint = Paint()..strokeCap = StrokeCap.round;
 
   CascadeFireworksPainter({
     required this.progress,
@@ -197,8 +198,6 @@ class CascadeFireworksPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final Paint paint = Paint()..strokeCap = StrokeCap.round;
-
     for (final RocketBurstSpec burst in bursts) {
       if (progress < burst.startProgress) continue;
 
@@ -218,14 +217,14 @@ class CascadeFireworksPainter extends CustomPainter {
             startY + (targetY - startY) * Curves.easeOutCubic.transform(rocketNorm);
 
         // Rocket head spark
-        paint.color = Colors.white;
-        canvas.drawCircle(Offset(originX, currentY), 3.5, paint);
+        _paint.color = Colors.white;
+        canvas.drawCircle(Offset(originX, currentY), 3.5, _paint);
 
         // Ascent tail trail
         for (int i = 1; i <= 5; i++) {
           final double trailY = currentY + (i * 7.0);
-          paint.color = Colors.white.withValues(alpha: (1.0 - (i / 5.0)) * 0.7);
-          canvas.drawCircle(Offset(originX, trailY), 2.0 - (i * 0.3), paint);
+          _paint.color = Colors.white.withValues(alpha: (1.0 - (i / 5.0)) * 0.7);
+          canvas.drawCircle(Offset(originX, trailY), 2.0 - (i * 0.3), _paint);
         }
         continue;
       }
@@ -256,9 +255,9 @@ class CascadeFireworksPainter extends CustomPainter {
             (math.sin(burstNorm * 22.0 + particle.flickerPhase) + 1.0) / 2.0;
         final double sparkAlpha = (alpha * (0.5 + 0.5 * flicker)).clamp(0.0, 1.0);
 
-        paint.color = particle.color.withValues(alpha: sparkAlpha);
+        _paint.color = particle.color.withValues(alpha: sparkAlpha);
         final double currentSize = math.max(0.8, particle.size * (1.0 - burstNorm * 0.5));
-        canvas.drawCircle(Offset(dx, dy), currentSize, paint);
+        canvas.drawCircle(Offset(dx, dy), currentSize, _paint);
       }
     }
   }

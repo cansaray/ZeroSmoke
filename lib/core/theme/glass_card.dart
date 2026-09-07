@@ -1,6 +1,7 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
-import '../widgets/dynamic_background_wrapper.dart';
+import 'day_cycle_theme.dart';
+import 'adaptive_color_service.dart';
 
 class GlassCard extends StatelessWidget {
   final Widget child;
@@ -24,9 +25,9 @@ class GlassCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final backgroundScope = DynamicBackgroundScope.of(context);
-    final Color bgColor = backgroundScope?.primaryColor ?? Colors.black;
-    final themeData = backgroundScope?.themeData ?? CardColorProvider.deriveTheme(bgColor);
+    final dayCycleTheme = DayCycleTheme.of(context) ?? DayCycleTheme.night;
+    final Color bgColor = dayCycleTheme.topSkyColor;
+    final themeData = CardColorProvider.deriveTheme(bgColor);
 
     final Color effectiveFillColor = color ?? themeData.surfaceColor;
     final Color effectiveBorderColor = themeData.borderColor;

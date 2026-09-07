@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:zero_smoke/core/widgets/dynamic_background_wrapper.dart';
+import 'package:zero_smoke/core/theme/day_cycle_theme.dart';
 import 'package:zero_smoke/l10n/app_localizations.dart';
 
 class HealthMetricsCard extends StatelessWidget {
@@ -31,9 +31,9 @@ class HealthMetricsCard extends StatelessWidget {
     final ThemeData theme = Theme.of(context);
     final ColorScheme colorScheme = theme.colorScheme;
 
-    final backgroundScope = DynamicBackgroundScope.of(context);
-    final bool isLight = backgroundScope?.isLight ?? (DateTime.now().hour >= 6 && DateTime.now().hour < 18);
-    final Color textColor = isLight ? const Color(0xFF1A1A1A) : Colors.white;
+    final dayCycleTheme = DayCycleTheme.of(context) ?? DayCycleTheme.night;
+    final bool isLight = dayCycleTheme.topSkyColor.computeLuminance() > 0.5;
+    final Color textColor = dayCycleTheme.textPrimary;
 
     return Container(
       padding: const EdgeInsets.all(20),

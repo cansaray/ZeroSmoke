@@ -42,7 +42,7 @@ class AvoidedDetailScreen extends ConsumerWidget {
         }
       },
       child: Scaffold(
-        backgroundColor: AppThemeTokens.obsidian,
+        backgroundColor: Colors.transparent,
         appBar: CustomAppBar(
           title: "İÇİLMEYEN SİGARA DETAYI",
           titleStyle: GoogleFonts.plusJakartaSans(

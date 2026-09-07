@@ -112,7 +112,7 @@ class _SavingsDetailScreenState extends ConsumerState<SavingsDetailScreen> {
         }
       },
       child: Scaffold(
-        backgroundColor: AppThemeTokens.obsidian,
+        backgroundColor: Colors.transparent,
         appBar: CustomAppBar(
           title: "TASARRUF DETAYI",
           titleStyle: AppThemeTokens.headerTitle(),

@@ -79,7 +79,7 @@ class PrecisionTickerNotifier extends _$PrecisionTickerNotifier {
 
   void _startTicker(DateTime startDate) {
     _subscription?.cancel();
-    _subscription = Stream.periodic(const Duration(milliseconds: 200))
+    _subscription = Stream.periodic(const Duration(seconds: 1))
         .map((_) => _calculateState(startDate))
         .distinct()
         .listen(
@@ -95,58 +95,79 @@ class PrecisionTickerNotifier extends _$PrecisionTickerNotifier {
 
   TickerState _calculateState(DateTime startDate) {
     final DateTime now = DateTime.now();
+    
+    if (startDate.isAfter(now)) {
+      return const TickerState(
+        years: 0,
+        months: 0,
+        weeks: 0,
+        days: 0,
+        hours: 0,
+        minutes: 0,
+        seconds: 0,
+        yearsStr: "00",
+        monthsStr: "00",
+        weeksStr: "00",
+        daysStr: "00",
+        hoursStr: "00",
+        minutesStr: "00",
+        secondsStr: "00",
+        showYears: false,
+        showMonths: false,
+        showWeeks: false,
+        showDays: false,
+        showHours: false,
+        showMinutes: false,
+        yearsHighlighted: false,
+        monthsHighlighted: false,
+        weeksHighlighted: false,
+        daysHighlighted: false,
+        hoursHighlighted: false,
+        minutesHighlighted: false,
+        secondsHighlighted: false,
+      );
+    }
+
     final Duration duration = now.difference(startDate);
-
-    int years = now.year - startDate.year;
-    int months = now.month - startDate.month;
-    int days = now.day - startDate.day;
-
-    if (days < 0) {
-      months--;
-      final DateTime prevMonth = DateTime(now.year, now.month, 0);
-      days += prevMonth.day;
-    }
-    if (months < 0) {
-      years--;
-      months += 12;
-    }
-
-    final int weeks = days ~/ 7;
-    final int remainingDays = days % 7;
+    final int totalDays = duration.inDays;
     final int hours = duration.inHours % 24;
     final int minutes = duration.inMinutes % 60;
     final int seconds = duration.inSeconds % 60;
 
-    final bool topEmpty = years <= 0 && months <= 0 && weeks <= 0 && remainingDays <= 0;
+    final int years = totalDays ~/ 365;
+    final int remainingAfterYears = totalDays % 365;
+    final int months = remainingAfterYears ~/ 30;
+    final int remainingAfterMonths = remainingAfterYears % 30;
+    final int weeks = remainingAfterMonths ~/ 7;
 
     return TickerState(
       years: years,
       months: months,
       weeks: weeks,
-      days: remainingDays,
+      days: totalDays,
       hours: hours,
       minutes: minutes,
       seconds: seconds,
       yearsStr: years.padTwo,
       monthsStr: months.padTwo,
       weeksStr: weeks.padTwo,
-      daysStr: remainingDays.padTwo,
+      daysStr: totalDays.padTwo,
       hoursStr: hours.padTwo,
       minutesStr: minutes.padTwo,
       secondsStr: seconds.padTwo,
       showYears: years > 0,
       showMonths: months > 0,
       showWeeks: weeks > 0,
-      showDays: remainingDays > 0,
+      showDays: totalDays > 0,
       showHours: hours > 0,
       showMinutes: minutes > 0,
       yearsHighlighted: years > 0,
       monthsHighlighted: years <= 0 && months > 0,
       weeksHighlighted: years <= 0 && months <= 0 && weeks > 0,
-      daysHighlighted: years <= 0 && months <= 0 && weeks <= 0 && remainingDays > 0,
-      hoursHighlighted: topEmpty && hours > 0,
-      minutesHighlighted: topEmpty && hours <= 0 && minutes > 0,
-      secondsHighlighted: topEmpty && hours <= 0 && minutes <= 0,
+      daysHighlighted: years <= 0 && months <= 0 && weeks <= 0 && totalDays > 0,
+      hoursHighlighted: totalDays <= 0 && hours > 0,
+      minutesHighlighted: totalDays <= 0 && hours <= 0 && minutes > 0,
+      secondsHighlighted: totalDays <= 0 && hours <= 0 && minutes <= 0,
     );
   }
 
@@ -161,7 +182,7 @@ class PrecisionTickerNotifier extends _$PrecisionTickerNotifier {
 
     // Milestone haptic (Day/Week changes)
     if (_prevDays != -1 && (state.days != _prevDays)) {
-      final int totalDays = state.years * 365 + state.months * 30 + state.weeks * 7 + state.days;
+      final int totalDays = state.days;
       
       // Major milestones
       if (totalDays == 7 || totalDays == 30 || totalDays == 365) {

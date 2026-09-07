@@ -1,195 +1,255 @@
+import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/navigation/navigation_provider.dart';
-import '../../../../core/theme/app_theme_tokens.dart';
+import '../../../../core/theme/day_cycle_theme.dart';
+import '../../../../core/theme/day_cycle_controller.dart';
 import '../../../../l10n/app_localizations.dart';
 import 'glass_sphere_sos_button.dart';
 
 class ModernBottomBar extends ConsumerWidget {
   final int selectedIndex;
-  final Color primaryColor;
-  final bool isMaster;
   final Animation<double>? hideAnimation;
   final ValueChanged<int>? onItemSelected;
-
-  static const double _buttonSize = 64.0;
+  final Color? primaryColor;
+  final bool isMaster;
 
   const ModernBottomBar({
     super.key,
     required this.selectedIndex,
-    this.primaryColor = AppThemeTokens.metallicGold,
-    this.isMaster = false,
     this.hideAnimation,
     this.onItemSelected,
+    this.primaryColor,
+    this.isMaster = false,
   });
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final double bottomPadding = MediaQuery.of(context).padding.bottom;
     final AppLocalizations l10n = AppLocalizations.of(context)!;
+    final DayCycleTheme dayCycleTheme = DayCycleTheme.of(context) ??
+        ref.watch(dayCycleThemeProvider) ??
+        DayCycleTheme.night;
 
-    final double horizontalMargin = (bottomPadding > 0 ? 12.0 : 8.0);
-    final double bottomMargin = (bottomPadding > 0 ? bottomPadding : 6.0);
-    const double dynamicHeight = 58.0;
+    final Color activeAccentColor = primaryColor ?? dayCycleTheme.accentColor;
+    final Color inactiveColor = dayCycleTheme.textSecondary.withValues(alpha: 0.65);
 
-    // Horizontally aligns the bottom boundary of the SOS button with the bottom boundary of nav icons
-    final double sosBottomPosition = bottomMargin + 4.0;
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+        child: SizedBox(
+          height: 72,
+          child: Stack(
+            alignment: Alignment.bottomCenter,
+            clipBehavior: Clip.none,
+            children: <Widget>[
+              // Floating Glassmorphic Island Bar
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: 0,
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(28),
+                  child: BackdropFilter(
+                    filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+                    child: Container(
+                      height: 64,
+                      decoration: BoxDecoration(
+                        color: Colors.black.withValues(alpha: 0.45),
+                        borderRadius: BorderRadius.circular(28),
+                        border: Border.all(
+                          color: Colors.white.withValues(alpha: 0.12),
+                        ),
+                        boxShadow: <BoxShadow>[
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.35),
+                            blurRadius: 20,
+                            offset: const Offset(0, 8),
+                          ),
+                        ],
+                      ),
+                      child: Row(
+                        children: <Widget>[
+                          // Left Items (Panel & Sağlık)
+                          Expanded(
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                              children: <Widget>[
+                                _NavItemWidget(
+                                  index: 0,
+                                  icon: Icons.grid_view_rounded,
+                                  label: l10n.navPanel,
+                                  isSelected: selectedIndex == 0,
+                                  accentColor: activeAccentColor,
+                                  inactiveColor: inactiveColor,
+                                  onTap: () => _onSelect(ref, 0),
+                                ),
+                                _NavItemWidget(
+                                  index: 1,
+                                  icon: Icons.favorite_rounded,
+                                  label: l10n.navHealth,
+                                  isSelected: selectedIndex == 1,
+                                  accentColor: activeAccentColor,
+                                  inactiveColor: inactiveColor,
+                                  onTap: () => _onSelect(ref, 1),
+                                ),
+                              ],
+                            ),
+                          ),
 
-    return SizedBox(
-      height: dynamicHeight + bottomMargin + 14,
-      child: Stack(
-        alignment: Alignment.bottomCenter,
-        clipBehavior: Clip.none,
-        children: <Widget>[
-          // Bottom Bar Container - Fully Transparent & Borderless (Embedded into Wallpaper)
-          Container(
-            margin: EdgeInsets.fromLTRB(horizontalMargin, 0, horizontalMargin, bottomMargin),
-            height: dynamicHeight,
-            decoration: const BoxDecoration(
-              color: Colors.transparent,
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceAround,
-              children: <Widget>[
-                _buildNavItem(ref, 0, Icons.grid_view_rounded, l10n.navPanel, selectedIndex, primaryColor, isMaster: isMaster),
-                _buildNavItem(ref, 1, Icons.favorite_rounded, l10n.navHealth, selectedIndex, primaryColor, isMaster: isMaster),
-                const SizedBox(width: _buttonSize), 
-                _buildNavItem(ref, 2, Icons.insights_rounded, l10n.navStats, selectedIndex, primaryColor, isMaster: isMaster),
-                _buildNavItem(ref, 3, Icons.military_tech_rounded, l10n.navAchievements, selectedIndex, primaryColor, isMaster: isMaster),
-              ],
-            ),
+                          // Center Notched Space for Floating SOS Button
+                          const SizedBox(width: 68),
+
+                          // Right Items (İstatistik & Başarı)
+                          Expanded(
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                              children: <Widget>[
+                                _NavItemWidget(
+                                  index: 2,
+                                  icon: Icons.insights_rounded,
+                                  label: l10n.navStats,
+                                  isSelected: selectedIndex == 2,
+                                  accentColor: activeAccentColor,
+                                  inactiveColor: inactiveColor,
+                                  onTap: () => _onSelect(ref, 2),
+                                ),
+                                _NavItemWidget(
+                                  index: 3,
+                                  icon: Icons.emoji_events_rounded,
+                                  label: l10n.navAchievements,
+                                  isSelected: selectedIndex == 3,
+                                  accentColor: activeAccentColor,
+                                  inactiveColor: inactiveColor,
+                                  onTap: () => _onSelect(ref, 3),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+
+              // Centered Floating SOS Button with Coral/Red Pulse Glow
+              const Positioned(
+                top: -8,
+                child: GlassSphereSOSButton(),
+              ),
+            ],
           ),
-          Positioned(
-            bottom: sosBottomPosition, 
-            child: GlassSphereSOSButton(primaryColor: primaryColor),
-          ),
-        ],
+        ),
       ),
     );
   }
 
-  Widget _buildNavItem(WidgetRef ref, int index, IconData icon, String label, int selectedIndex, Color primaryColor, {bool isMaster = false}) {
-    final bool isSelected = index == selectedIndex;
-    return Expanded(
-      child: _NavItemWithState(
-        index: index,
-        icon: icon,
-        label: label,
-        isSelected: isSelected,
-        primaryColor: primaryColor,
-        isMaster: isMaster,
-        onTap: () {
-          HapticFeedback.mediumImpact();
-          ref.read(navigationIndexProvider.notifier).state = index;
-          onItemSelected?.call(index);
-        },
-      ),
-    );
+  void _onSelect(WidgetRef ref, int index) {
+    HapticFeedback.mediumImpact();
+    ref.read(navigationIndexProvider.notifier).state = index;
+    onItemSelected?.call(index);
   }
 }
 
-class _NavItemWithState extends StatefulWidget {
+class _NavItemWidget extends StatefulWidget {
   final int index;
   final IconData icon;
   final String label;
   final bool isSelected;
-  final Color primaryColor;
-  final bool isMaster;
+  final Color accentColor;
+  final Color inactiveColor;
   final VoidCallback onTap;
 
-  const _NavItemWithState({
+  const _NavItemWidget({
     required this.index,
     required this.icon,
     required this.label,
     required this.isSelected,
-    required this.primaryColor,
-    required this.isMaster,
+    required this.accentColor,
+    required this.inactiveColor,
     required this.onTap,
   });
 
   @override
-  State<_NavItemWithState> createState() => _NavItemWithStateState();
+  State<_NavItemWidget> createState() => _NavItemWidgetState();
 }
 
-class _NavItemWithStateState extends State<_NavItemWithState> {
+class _NavItemWidgetState extends State<_NavItemWidget> {
   bool _isDown = false;
 
   @override
   Widget build(BuildContext context) {
-    final Color activeIconColor = widget.isMaster ? AppThemeTokens.metallicGold : widget.primaryColor;
-
     return GestureDetector(
       onTapDown: (_) {
         setState(() => _isDown = true);
-        HapticFeedback.mediumImpact();
+        HapticFeedback.lightImpact();
       },
       onTapUp: (_) => setState(() => _isDown = false),
       onTapCancel: () => setState(() => _isDown = false),
       onTap: widget.onTap,
+      behavior: HitTestBehavior.opaque,
       child: AnimatedScale(
-        scale: _isDown ? 0.85 : (widget.isSelected ? 1.05 : 1.0),
-        duration: const Duration(milliseconds: 200),
+        scale: _isDown ? 0.88 : (widget.isSelected ? 1.05 : 1.0),
+        duration: const Duration(milliseconds: 180),
         curve: Curves.easeOutCubic,
-        child: Center(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 2),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: <Widget>[
-                Icon(
-                  widget.icon,
-                  size: widget.isSelected ? 22 : 20,
-                  color: widget.isSelected
-                      ? activeIconColor
-                      : Colors.white.withValues(alpha: 0.65),
-                  shadows: widget.isSelected
-                      ? <Shadow>[
-                          Shadow(
-                            color: activeIconColor.withValues(alpha: 0.60),
-                            blurRadius: 10,
-                          ),
-                          Shadow(
-                            color: Colors.black.withValues(alpha: 0.50),
-                            offset: const Offset(0, 2),
-                            blurRadius: 6,
-                          ),
-                        ]
-                      : <Shadow>[
-                          Shadow(
-                            color: Colors.black.withValues(alpha: 0.60),
-                            offset: const Offset(0, 2),
-                            blurRadius: 4,
-                          ),
-                        ],
-                ),
-                const SizedBox(height: 3),
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(
-                    widget.label,
-                    maxLines: 1,
-                    style: GoogleFonts.plusJakartaSans(
-                      fontSize: 10,
-                      fontWeight: widget.isSelected ? FontWeight.w800 : FontWeight.w600,
-                      color: widget.isSelected
-                          ? activeIconColor
-                          : Colors.white.withValues(alpha: 0.75),
-                      letterSpacing: 0.2,
-                      shadows: <Shadow>[
-                        Shadow(
-                          color: Colors.black.withValues(alpha: 0.70),
-                          offset: const Offset(0, 1),
-                          blurRadius: 3,
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: <Widget>[
+            Icon(
+              widget.icon,
+              size: widget.isSelected ? 22 : 20,
+              color: widget.isSelected ? widget.accentColor : widget.inactiveColor,
+              shadows: widget.isSelected
+                  ? <Shadow>[
+                      Shadow(
+                        color: widget.accentColor.withValues(alpha: 0.65),
+                        blurRadius: 8,
+                      ),
+                    ]
+                  : null,
             ),
-          ),
+            const SizedBox(height: 3),
+            AnimatedDefaultTextStyle(
+              duration: const Duration(milliseconds: 200),
+              curve: Curves.easeOutCubic,
+              style: GoogleFonts.plusJakartaSans(
+                fontSize: 10,
+                fontWeight: widget.isSelected ? FontWeight.w800 : FontWeight.w600,
+                color: widget.isSelected ? widget.accentColor : widget.inactiveColor,
+                letterSpacing: 0.2,
+              ),
+              child: Text(
+                widget.label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+            const SizedBox(height: 2),
+
+            // Sleek mini capsule indicator under selected tab
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 250),
+              curve: Curves.easeOutCubic,
+              width: widget.isSelected ? 12 : 0,
+              height: 3.5,
+              decoration: BoxDecoration(
+                color: widget.isSelected ? widget.accentColor : Colors.transparent,
+                borderRadius: BorderRadius.circular(2),
+                boxShadow: widget.isSelected
+                    ? <BoxShadow>[
+                        BoxShadow(
+                          color: widget.accentColor.withValues(alpha: 0.80),
+                          blurRadius: 6,
+                          spreadRadius: 1,
+                        ),
+                      ]
+                    : null,
+              ),
+            ),
+          ],
         ),
       ),
     );

@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../../../core/navigation/app_router.dart';
-import '../../../../../core/widgets/dynamic_background_wrapper.dart';
+import '../../../../../core/theme/day_cycle_theme.dart';
+import '../../../../../core/theme/day_cycle_controller.dart';
 import '../../providers/stats_provider.dart';
 import '../../screens/savings_detail_screen.dart';
 
@@ -28,9 +29,8 @@ class FinancialSavingsCard extends ConsumerWidget {
     final stats = ref.watch(quitStatsProvider).value;
     final double moneySaved = stats?.savedMoney ?? 0.0;
 
-    final backgroundScope = DynamicBackgroundScope.of(context);
-    final Color bgColor = backgroundScope?.primaryColor ?? Colors.black;
-    final Color textColor = getAdaptiveTextColor(bgColor);
+    final dayCycleTheme = DayCycleTheme.of(context) ?? ref.watch(dayCycleThemeProvider) ?? DayCycleTheme.night;
+    final Color textColor = dayCycleTheme.textPrimary;
     const Color profitColor = Color(0xFF10B981);
 
     return InkWell(

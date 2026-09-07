@@ -41,7 +41,7 @@ class _DreamChestScreenState extends ConsumerState<DreamChestScreen> with Single
     final ColorScheme colorScheme = theme.colorScheme;
 
     return Scaffold(
-      backgroundColor: theme.scaffoldBackgroundColor,
+      backgroundColor: Colors.transparent,
       appBar: CustomAppBar(
         title: "HAYAL SANDIĞI",
         titleStyle: theme.textTheme.titleMedium?.copyWith(
@@ -61,7 +61,7 @@ class _DreamChestScreenState extends ConsumerState<DreamChestScreen> with Single
                   end: Alignment.topLeft,
                   colors: <Color>[
                     colorScheme.primary.withValues(alpha: 0.03),
-                    theme.scaffoldBackgroundColor,
+                    Colors.transparent,
                     colorScheme.secondary.withValues(alpha: 0.02),
                   ],
                 ),

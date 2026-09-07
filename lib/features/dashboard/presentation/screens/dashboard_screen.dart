@@ -17,7 +17,7 @@ import 'package:zero_smoke/features/dashboard/presentation/widgets/precision_tic
 import 'package:zero_smoke/core/ui/animations/breathing_circle.dart';
 import 'package:zero_smoke/core/widgets/shimmer_loading.dart';
 import 'package:zero_smoke/core/widgets/custom_app_bar.dart';
-import 'package:zero_smoke/core/widgets/dynamic_background_wrapper.dart';
+import 'package:zero_smoke/core/theme/day_cycle_theme.dart';
 import 'package:zero_smoke/features/dashboard/presentation/providers/dashboard_layout_provider.dart';
 import 'package:zero_smoke/features/dashboard/presentation/providers/health_milestone_lock_engine.dart';
 import 'package:zero_smoke/features/dashboard/presentation/widgets/dashboard_extra_cards.dart';
@@ -210,7 +210,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                   child: ReorderableListView.builder(
                     scrollController: _scrollController,
                     physics: const BouncingScrollPhysics(),
-                    padding: const EdgeInsets.fromLTRB(20, 16, 20, 120),
+                    padding: const EdgeInsets.fromLTRB(16, 2, 16, 80),
                     proxyDecorator: (Widget child, int index, Animation<double> animation) {
                       return AnimatedBuilder(
                         animation: animation,
@@ -240,7 +240,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                       final String cardKey = visibleCardKeys[index];
                       return Padding(
                         key: ValueKey<String>(cardKey),
-                        padding: const EdgeInsets.only(bottom: 14),
+                        padding: const EdgeInsets.only(bottom: 6),
                         child: _DashboardCardSlot(
                           index: index + 1,
                           cardKey: cardKey,
@@ -347,7 +347,7 @@ class _DashboardCardSlot extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
             DashboardSavingsAndAvoidedRow(),
-            SizedBox(height: 14),
+            SizedBox(height: 6),
             ClosestHealthMilestoneCard(),
           ],
         );
@@ -367,7 +367,7 @@ class DashboardSavingsAndAvoidedRow extends StatelessWidget {
     return const Row(
       children: <Widget>[
         Expanded(child: FinancialSavingsCard()),
-        SizedBox(width: 10),
+        SizedBox(width: 8),
         Expanded(child: CigarettesNotSmokedCard()),
       ],
     );
@@ -402,6 +402,7 @@ class ClosestHealthMilestoneCard extends ConsumerWidget {
       milestone: closestMilestone,
       progress: computedProgress,
       onTap: () {},
+      isDashboardView: true,
     );
   }
 }
@@ -420,8 +421,6 @@ class _MotivationPosterWidgetState extends State<MotivationPosterWidget> with Ti
   int _currentColorIndex = 0;
 
   late AnimationController _controller;
-  late AnimationController _pulseController;
-  late Animation<double> _pulseAnimation;
 
   final List<TextStyle Function({double? fontSize, FontWeight? fontWeight, Color? color, double? height, double? letterSpacing, List<Shadow>? shadows})> _fontStyles = [
     GoogleFonts.plusJakartaSans,
@@ -455,21 +454,11 @@ class _MotivationPosterWidgetState extends State<MotivationPosterWidget> with Ti
       vsync: this,
       duration: const Duration(milliseconds: 500),
     )..forward();
-
-    _pulseController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 1000),
-    )..repeat(reverse: true);
-
-    _pulseAnimation = Tween<double>(begin: 0.85, end: 1.15).animate(
-      CurvedAnimation(parent: _pulseController, curve: Curves.easeInOut),
-    );
   }
 
   @override
   void dispose() {
     _controller.dispose();
-    _pulseController.dispose();
     super.dispose();
   }
 
@@ -524,16 +513,16 @@ class _MotivationPosterWidgetState extends State<MotivationPosterWidget> with Ti
         TextSpan(
           text: "$word ",
           style: fontBuilder(
-            fontSize: isKeyword ? 22 : 17,
+            fontSize: isKeyword ? 15 : 13,
             fontWeight: isKeyword ? FontWeight.w900 : FontWeight.w600,
             color: isKeyword ? kwColor : defaultTextColor,
-            height: 1.35,
-            letterSpacing: isKeyword ? 0.6 : 0.3,
+            height: 1.25,
+            letterSpacing: isKeyword ? 0.4 : 0.2,
             shadows: [
               Shadow(
                 color: defaultTextColor == Colors.white ? Colors.black87 : Colors.white38,
-                blurRadius: 6,
-                offset: const Offset(0, 2),
+                blurRadius: 4,
+                offset: const Offset(0, 1),
               ),
             ],
           ),
@@ -552,9 +541,9 @@ class _MotivationPosterWidgetState extends State<MotivationPosterWidget> with Ti
     final currentItem = _items[_currentIndex];
     final rawColor = _accentColors[_currentColorIndex];
 
-    final bgScope = DynamicBackgroundScope.of(context);
-    final Color bgColor = bgScope?.primaryColor ?? Colors.black;
-    final Color textColor = getAdaptiveTextColor(bgColor);
+    final dayCycleTheme = DayCycleTheme.of(context) ?? DayCycleTheme.night;
+    final Color bgColor = dayCycleTheme.topSkyColor;
+    final Color textColor = dayCycleTheme.textPrimary;
     final bool isBgLight = bgColor.computeLuminance() > 0.5;
 
     final Color currentColor = isBgLight
@@ -576,48 +565,26 @@ class _MotivationPosterWidgetState extends State<MotivationPosterWidget> with Ti
         },
         child: SlideTransition(
           position: Tween<Offset>(
-            begin: const Offset(0.0, 0.1),
+            begin: const Offset(0.0, 0.05),
             end: Offset.zero,
           ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic)),
           child: FadeTransition(
             opacity: _controller,
             child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 4),
-              child: IntrinsicHeight(
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    ScaleTransition(
-                      scale: _pulseAnimation,
-                      child: AnimatedContainer(
-                        duration: const Duration(milliseconds: 400),
-                        width: 5,
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                            colors: [
-                              currentColor,
-                              currentColor.withValues(alpha: isBgLight ? 0.6 : 0.3),
-                            ],
-                          ),
-                          borderRadius: BorderRadius.circular(3),
-                          boxShadow: [
-                            BoxShadow(
-                              color: currentColor.withValues(alpha: isBgLight ? 0.7 : 0.9),
-                              blurRadius: 12,
-                              spreadRadius: 1.5,
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: _buildHighlightedText(currentItem.content, context, currentColor, textColor),
-                    ),
-                  ],
-                ),
+              padding: const EdgeInsets.symmetric(vertical: 2),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(
+                    Icons.format_quote_rounded,
+                    color: currentColor.withValues(alpha: 0.85),
+                    size: 16,
+                  ),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: _buildHighlightedText(currentItem.content, context, currentColor, textColor),
+                  ),
+                ],
               ),
             ),
           ),

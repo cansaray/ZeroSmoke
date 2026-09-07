@@ -1,6 +1,7 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
-import 'dynamic_background_wrapper.dart';
+import '../theme/day_cycle_theme.dart';
+import '../theme/adaptive_color_service.dart';
 
 class GlassContainer extends StatelessWidget {
   final Widget child;
@@ -30,9 +31,9 @@ class GlassContainer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final backgroundScope = DynamicBackgroundScope.of(context);
-    final Color bgColor = backgroundScope?.primaryColor ?? Colors.black;
-    final bool isLight = backgroundScope?.isLight ?? (bgColor.computeLuminance() > 0.5);
+    final dayCycleTheme = DayCycleTheme.of(context) ?? DayCycleTheme.night;
+    final Color bgColor = dayCycleTheme.topSkyColor;
+    final bool isLight = bgColor.computeLuminance() > 0.5;
 
     final Color adaptiveFill = color ?? getAdaptiveGlassColor(bgColor);
     final Border effectiveBorder = border ?? Border.all(

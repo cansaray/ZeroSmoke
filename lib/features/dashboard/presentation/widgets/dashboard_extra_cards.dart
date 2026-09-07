@@ -6,7 +6,9 @@ import 'package:flutter/physics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
-import '../../../../core/widgets/dynamic_background_wrapper.dart';
+import '../../../../core/theme/day_cycle_theme.dart';
+import '../../../../core/theme/day_cycle_controller.dart';
+import '../../../../core/theme/adaptive_color_service.dart';
 import '../../../../core/widgets/shimmer_loading.dart';
 import '../../../../core/navigation/app_router.dart';
 import '../../../../core/services/currency_rate_service.dart';
@@ -15,7 +17,6 @@ import '../../../../core/ui/animations/fireworks_overlay.dart';
 import '../providers/breathing_provider.dart';
 import '../providers/stats_provider.dart';
 import '../providers/willpower_streak_provider.dart';
-import '../providers/willpower_score_provider.dart';
 import '../screens/savings_detail_screen.dart';
 import '../screens/avoided_detail_screen.dart';
 import '../../models/health_milestone.dart';
@@ -45,37 +46,33 @@ class FinancialSavingsCard extends ConsumerWidget {
     final stats = ref.watch(quitStatsProvider).value;
     final double moneySaved = stats?.savedMoney ?? 0.0;
 
-    final backgroundScope = DynamicBackgroundScope.of(context);
-    final Color bgColor = backgroundScope?.primaryColor ?? Colors.black;
-    final Color textColor = getAdaptiveTextColor(bgColor);
+    final dayCycleTheme = DayCycleTheme.of(context) ?? ref.watch(dayCycleThemeProvider) ?? DayCycleTheme.night;
+    final Color textColor = dayCycleTheme.textPrimary;
     const Color profitColor = Color(0xFF10B981);
 
     return InkWell(
       onTap: () => SavingsDetailScreen.navigateTo(context),
-      borderRadius: BorderRadius.circular(20),
+      borderRadius: BorderRadius.circular(16),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-        decoration: const BoxDecoration(
-          color: Colors.transparent,
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+        decoration: BoxDecoration(
+          color: Colors.white.withValues(alpha: 0.04),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: Colors.white.withValues(alpha: 0.08),
+          ),
         ),
         child: Row(
           children: [
             Container(
-              padding: const EdgeInsets.all(10),
+              padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: profitColor.withOpacity(0.18),
+                color: profitColor.withValues(alpha: 0.15),
                 shape: BoxShape.circle,
-                boxShadow: [
-                  BoxShadow(
-                    color: profitColor.withOpacity(0.30),
-                    blurRadius: 12,
-                    spreadRadius: 2,
-                  ),
-                ],
               ),
-              child: const Icon(Icons.account_balance_wallet_rounded, color: profitColor, size: 22),
+              child: const Icon(Icons.account_balance_wallet_rounded, color: profitColor, size: 20),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: 10),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -92,11 +89,12 @@ class FinancialSavingsCard extends ConsumerWidget {
                         color: profitColor,
                         fontWeight: FontWeight.w800,
                         fontSize: 10,
-                        letterSpacing: 1.2,
-                        shadows: [
+                        letterSpacing: 1.0,
+                        shadows: const [
                           Shadow(
-                            color: Colors.black.withOpacity(0.6),
+                            color: Colors.black54,
                             blurRadius: 4,
+                            offset: Offset(0, 1),
                           ),
                         ],
                       ),
@@ -117,12 +115,13 @@ class FinancialSavingsCard extends ConsumerWidget {
                           softWrap: false,
                           style: GoogleFonts.plusJakartaSans(
                             color: textColor,
-                            fontSize: 19,
+                            fontSize: 18,
                             fontWeight: FontWeight.w900,
-                            shadows: [
+                            shadows: const [
                               Shadow(
-                                color: Colors.black.withOpacity(0.7),
-                                blurRadius: 6,
+                                color: Colors.black54,
+                                blurRadius: 4,
+                                offset: Offset(0, 1),
                               ),
                             ],
                           ),
@@ -149,37 +148,33 @@ class CigarettesNotSmokedCard extends ConsumerWidget {
     final stats = ref.watch(quitStatsProvider).value;
     final int cigarettesNotSmoked = stats?.notSmokedCount ?? 0;
 
-    final backgroundScope = DynamicBackgroundScope.of(context);
-    final Color bgColor = backgroundScope?.primaryColor ?? Colors.black;
-    final Color textColor = getAdaptiveTextColor(bgColor);
+    final dayCycleTheme = DayCycleTheme.of(context) ?? ref.watch(dayCycleThemeProvider) ?? DayCycleTheme.night;
+    final Color textColor = dayCycleTheme.textPrimary;
     const Color cyanColor = Color(0xFF00E5FF);
 
     return InkWell(
       onTap: () => AvoidedDetailScreen.navigateTo(context),
-      borderRadius: BorderRadius.circular(20),
+      borderRadius: BorderRadius.circular(16),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-        decoration: const BoxDecoration(
-          color: Colors.transparent,
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+        decoration: BoxDecoration(
+          color: Colors.white.withValues(alpha: 0.04),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: Colors.white.withValues(alpha: 0.08),
+          ),
         ),
         child: Row(
           children: [
             Container(
-              padding: const EdgeInsets.all(10),
+              padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: cyanColor.withOpacity(0.18),
+                color: cyanColor.withValues(alpha: 0.15),
                 shape: BoxShape.circle,
-                boxShadow: [
-                  BoxShadow(
-                    color: cyanColor.withOpacity(0.30),
-                    blurRadius: 12,
-                    spreadRadius: 2,
-                  ),
-                ],
               ),
-              child: const Icon(Icons.smoke_free_rounded, color: cyanColor, size: 22),
+              child: const Icon(Icons.smoke_free_rounded, color: cyanColor, size: 20),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: 10),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -196,11 +191,12 @@ class CigarettesNotSmokedCard extends ConsumerWidget {
                         color: cyanColor,
                         fontWeight: FontWeight.w800,
                         fontSize: 10,
-                        letterSpacing: 1.2,
-                        shadows: [
+                        letterSpacing: 1.0,
+                        shadows: const [
                           Shadow(
-                            color: Colors.black.withOpacity(0.6),
+                            color: Colors.black54,
                             blurRadius: 4,
+                            offset: Offset(0, 1),
                           ),
                         ],
                       ),
@@ -221,12 +217,13 @@ class CigarettesNotSmokedCard extends ConsumerWidget {
                           softWrap: false,
                           style: GoogleFonts.plusJakartaSans(
                             color: textColor,
-                            fontSize: 19,
+                            fontSize: 18,
                             fontWeight: FontWeight.w900,
-                            shadows: [
+                            shadows: const [
                               Shadow(
-                                color: Colors.black.withOpacity(0.7),
-                                blurRadius: 6,
+                                color: Colors.black54,
+                                blurRadius: 4,
+                                offset: Offset(0, 1),
                               ),
                             ],
                           ),
@@ -1274,9 +1271,9 @@ class NextMilestoneCard extends ConsumerWidget {
       progress = 1.0;
     }
 
-    final backgroundScope = DynamicBackgroundScope.of(context);
-    final Color bgColor = backgroundScope?.primaryColor ?? Colors.black;
-    final Color textColor = getAdaptiveTextColor(bgColor);
+    final dayCycleTheme = DayCycleTheme.of(context) ?? ref.watch(dayCycleThemeProvider) ?? DayCycleTheme.night;
+    final Color bgColor = dayCycleTheme.topSkyColor;
+    final Color textColor = dayCycleTheme.textPrimary;
     final Color glassFill = getAdaptiveGlassColor(bgColor);
     final bool isLight = bgColor.computeLuminance() > 0.5;
     const Color activeColor = Color(0xFF00E5FF);
@@ -1441,9 +1438,9 @@ class QuickReliefCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final backgroundScope = DynamicBackgroundScope.of(context);
-    final Color bgColor = backgroundScope?.primaryColor ?? Colors.black;
-    final Color textColor = getAdaptiveTextColor(bgColor);
+    final dayCycleTheme = DayCycleTheme.of(context) ?? ref.watch(dayCycleThemeProvider) ?? DayCycleTheme.night;
+    final Color bgColor = dayCycleTheme.topSkyColor;
+    final Color textColor = dayCycleTheme.textPrimary;
     final Color glassFill = getAdaptiveGlassColor(bgColor);
     final bool isLight = bgColor.computeLuminance() > 0.5;
     const Color reliefColor = Color(0xFF69F0AE);
@@ -1604,103 +1601,42 @@ class _Tactile3DMoodButtonState extends State<Tactile3DMoodButton>
             onTapUp: _handleTapUp,
             onTapCancel: _handleTapCancel,
             child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 6.0),
+              padding: const EdgeInsets.symmetric(vertical: 2.0),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: <Widget>[
                   Transform.scale(
                     scale: scale,
-                    child: Stack(
-                      alignment: Alignment.center,
-                      children: <Widget>[
-                        // Frameless Radial Glow Aura behind active Emoji
-                        if (widget.isSelected)
-                          AnimatedContainer(
-                            duration: const Duration(milliseconds: 300),
-                            width: 44,
-                            height: 44,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              boxShadow: <BoxShadow>[
-                                BoxShadow(
-                                  color: widget.accentColor.withValues(alpha: 0.60),
-                                  blurRadius: 22,
-                                  spreadRadius: 6,
-                                ),
-                                BoxShadow(
-                                  color: widget.accentColor.withValues(alpha: 0.30),
-                                  blurRadius: 36,
-                                  spreadRadius: 10,
-                                ),
-                              ],
-                            ),
-                          ),
-
-                        // Emoji Text embedded directly into the Wallpaper (No Frame/Container Box)
-                        AnimatedOpacity(
-                          duration: const Duration(milliseconds: 250),
-                          opacity: widget.isSelected ? 1.0 : 0.65,
-                          child: Text(
-                            widget.emoji,
-                            style: TextStyle(
-                              fontSize: 32,
-                              fontFamilyFallback: const <String>[
-                                'Noto Color Emoji',
-                                'Apple Color Emoji',
-                                'Segoe UI Emoji',
-                                'NotoColorEmoji',
-                                'sans-serif',
-                              ],
-                              shadows: widget.isSelected
-                                  ? <Shadow>[
-                                      Shadow(
-                                        color: widget.accentColor,
-                                        blurRadius: 16,
-                                      ),
-                                      Shadow(
-                                        color: widget.accentColor.withValues(alpha: 0.80),
-                                        blurRadius: 28,
-                                      ),
-                                      const Shadow(
-                                        color: Colors.black87,
-                                        blurRadius: 8,
-                                        offset: Offset(0, 2),
-                                      ),
-                                    ]
-                                  : const <Shadow>[
-                                      Shadow(
-                                        color: Colors.black87,
-                                        blurRadius: 10,
-                                        offset: Offset(0, 2),
-                                      ),
-                                    ],
-                            ),
-                          ),
+                    child: AnimatedOpacity(
+                      duration: const Duration(milliseconds: 200),
+                      opacity: widget.isSelected ? 1.0 : 0.65,
+                      child: Text(
+                        widget.emoji,
+                        style: const TextStyle(
+                          fontSize: 26,
+                          fontFamilyFallback: <String>[
+                            'Noto Color Emoji',
+                            'Apple Color Emoji',
+                            'Segoe UI Emoji',
+                            'NotoColorEmoji',
+                            'sans-serif',
+                          ],
                         ),
-                      ],
+                      ),
                     ),
                   ),
 
-                  const SizedBox(height: 6),
+                  const SizedBox(height: 3),
 
-                  // Sleek Active Dot Indicator (Frameless & Floating)
+                  // Zarif, minimal aktif çizgisi / noktası
                   AnimatedContainer(
-                    duration: const Duration(milliseconds: 300),
+                    duration: const Duration(milliseconds: 200),
                     curve: Curves.easeOutCubic,
-                    width: widget.isSelected ? 16 : 0,
-                    height: widget.isSelected ? 3 : 0,
+                    width: widget.isSelected ? 10 : 0,
+                    height: 3,
                     decoration: BoxDecoration(
-                      color: widget.accentColor,
+                      color: widget.isSelected ? widget.accentColor : Colors.transparent,
                       borderRadius: BorderRadius.circular(2),
-                      boxShadow: widget.isSelected
-                          ? <BoxShadow>[
-                              BoxShadow(
-                                color: widget.accentColor.withValues(alpha: 0.8),
-                                blurRadius: 6,
-                                spreadRadius: 1,
-                              ),
-                            ]
-                          : null,
                     ),
                   ),
                 ],
@@ -1791,168 +1727,33 @@ class _WillpowerTrackerCardState extends ConsumerState<WillpowerTrackerCard>
     });
   }
 
-  Widget _buildFramelessStreakStrip(int cleanDays, WillpowerScoreData willpowerData, WillpowerStreakData streakData) {
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 4),
-      child: FittedBox(
-        fit: BoxFit.scaleDown,
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-          children: <Widget>[
-            // 1. Temiz Seri (Borderless & Minimalist)
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: <Widget>[
-                const Icon(
-                  Icons.local_fire_department_rounded,
-                  color: Color(0xFFFF6D00),
-                  size: 16,
-                ),
-                const SizedBox(width: 6),
-                Text(
-                  "$cleanDays Gün Temiz Seri",
-                  style: GoogleFonts.plusJakartaSans(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w800,
-                    color: Colors.white,
-                    shadows: const <Shadow>[
-                      Shadow(
-                        color: Colors.black87,
-                        blurRadius: 10,
-                        offset: Offset(0, 1),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-
-            const SizedBox(width: 8),
-
-            // Divider dot
-            Container(
-              width: 4,
-              height: 4,
-              decoration: const BoxDecoration(
-                color: Colors.white38,
-                shape: BoxShape.circle,
-              ),
-            ),
-
-            const SizedBox(width: 8),
-
-            // 2. Resilience Tier / Efsanevi Mimar (Borderless & Minimalist)
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: <Widget>[
-                const Icon(
-                  Icons.workspace_premium_rounded,
-                  color: Color(0xFFFFD700),
-                  size: 16,
-                ),
-                const SizedBox(width: 6),
-                Text(
-                  "${willpowerData.willpowerScore} P • ${willpowerData.resilienceTier}",
-                  style: GoogleFonts.plusJakartaSans(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w800,
-                    color: Colors.white,
-                    shadows: const <Shadow>[
-                      Shadow(
-                        color: Colors.black87,
-                        blurRadius: 10,
-                        offset: Offset(0, 1),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
-    final Color activeMoodColor = _moods[_selectedMood]["color"] as Color;
-    final WillpowerStreakData streakData = ref.watch(willpowerStreakProvider);
-    final QuitStats? stats = ref.watch(quitStatsProvider).value;
-    final WillpowerScoreData willpowerData = ref.watch(willpowerScoreProvider);
-
-    final int cleanDays = stats?.duration.inDays ?? 0;
-
     return Stack(
       alignment: Alignment.topCenter,
       children: <Widget>[
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              // Dynamic Mood Selection Text Glow Shift (duration: 300ms, curve: Curves.easeInOut)
-              TweenAnimationBuilder<Color?>(
-                tween: ColorTween(
-                  begin: activeMoodColor,
-                  end: activeMoodColor,
+          child: Row(
+            children: List.generate(_moods.length, (int index) {
+              final mood = _moods[index];
+              final bool isSelected = index == _selectedMood;
+              final Color moodColor = mood["color"] as Color;
+
+              return Expanded(
+                child: Padding(
+                  padding: EdgeInsets.only(
+                    right: index < _moods.length - 1 ? 6.0 : 0.0,
+                  ),
+                  child: Tactile3DMoodButton(
+                    emoji: mood["emoji"] as String,
+                    accentColor: moodColor,
+                    isSelected: isSelected,
+                    onTap: () => _handleMoodTap(index),
+                  ),
                 ),
-                duration: const Duration(milliseconds: 300),
-                curve: Curves.easeInOut,
-                builder: (BuildContext context, Color? animatedColor, Widget? child) {
-                  final Color glowColor = animatedColor ?? const Color(0xFF69F0AE);
-                  return Text(
-                    "Bugün nasıl hissediyorsun kendini?",
-                    style: GoogleFonts.plusJakartaSans(
-                      color: Colors.white,
-                      fontWeight: FontWeight.w900,
-                      fontSize: 12,
-                      letterSpacing: 0.5,
-                      shadows: <Shadow>[
-                        Shadow(
-                          color: glowColor.withValues(alpha: 0.85),
-                          blurRadius: 12,
-                        ),
-                        Shadow(
-                          color: glowColor.withValues(alpha: 0.40),
-                          blurRadius: 24,
-                        ),
-                      ],
-                    ),
-                  );
-                },
-              ),
-
-              const SizedBox(height: 12),
-
-              // 3D Tactile Emoji Buttons (Strictly Pure Emoji, No Descriptive Text Labels)
-              Row(
-                children: List.generate(_moods.length, (int index) {
-                  final mood = _moods[index];
-                  final bool isSelected = index == _selectedMood;
-                  final Color moodColor = mood["color"] as Color;
-
-                  return Expanded(
-                    child: Padding(
-                      padding: EdgeInsets.only(
-                        right: index < _moods.length - 1 ? 8.0 : 0.0,
-                      ),
-                      child: Tactile3DMoodButton(
-                        emoji: mood["emoji"] as String,
-                        accentColor: moodColor,
-                        isSelected: isSelected,
-                        onTap: () => _handleMoodTap(index),
-                      ),
-                    ),
-                  );
-                }),
-              ),
-
-              const SizedBox(height: 14),
-
-              // Relocated Frameless "Temiz Seri" and "Efsanevi Mimar" Status Bar
-              _buildFramelessStreakStrip(cleanDays, willpowerData, streakData),
-            ],
+              );
+            }),
           ),
         ),
 

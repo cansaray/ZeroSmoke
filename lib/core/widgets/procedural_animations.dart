@@ -99,6 +99,7 @@ class Particle {
 class _ParticlePainter extends CustomPainter {
   final List<Particle> particles;
   final double progress;
+  final Paint _paint = Paint();
 
   _ParticlePainter({required this.particles, required this.progress});
 
@@ -107,7 +108,6 @@ class _ParticlePainter extends CustomPainter {
     if (progress == 0 || progress == 1) return;
 
     final Offset center = Offset(size.width / 2, size.height / 2);
-    final Paint paint = Paint();
 
     for (final Particle particle in particles) {
       final double currentDistance = particle.distance * progress;
@@ -116,10 +116,10 @@ class _ParticlePainter extends CustomPainter {
       final double x = center.dx + math.cos(particle.angle) * currentDistance;
       final double y = center.dy + math.sin(particle.angle) * currentDistance;
 
-      paint.color = particle.color.withValues(alpha: opacity);
-      paint.maskFilter = MaskFilter.blur(BlurStyle.normal, 2.0 * progress);
+      _paint.color = particle.color.withValues(alpha: opacity);
+      _paint.maskFilter = MaskFilter.blur(BlurStyle.normal, 2.0 * progress);
       
-      canvas.drawCircle(Offset(x, y), particle.size * (1 - progress * 0.5), paint);
+      canvas.drawCircle(Offset(x, y), particle.size * (1 - progress * 0.5), _paint);
     }
   }
 
@@ -187,12 +187,13 @@ class _SuccessCheckmarkState extends State<SuccessCheckmark> with SingleTickerPr
 class _CheckmarkPainter extends CustomPainter {
   final double progress;
   final Color color;
+  final Paint _paint = Paint();
 
   _CheckmarkPainter({required this.progress, required this.color});
 
   @override
   void paint(Canvas canvas, Size size) {
-    final Paint paint = Paint()
+    _paint
       ..color = color
       ..style = PaintingStyle.stroke
       ..strokeWidth = size.width * 0.15
@@ -207,7 +208,7 @@ class _CheckmarkPainter extends CustomPainter {
     final PathMetric pathMetrics = path.computeMetrics().first;
     final Path extractPath = pathMetrics.extractPath(0, pathMetrics.length * progress);
 
-    canvas.drawPath(extractPath, paint);
+    canvas.drawPath(extractPath, _paint);
   }
 
   @override

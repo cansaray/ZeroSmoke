@@ -7,7 +7,10 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../../../core/theme/app_theme_tokens.dart';
+import '../../../../core/theme/day_cycle_theme.dart';
+import '../../../../core/theme/day_cycle_controller.dart';
 import '../../../../core/navigation/navigation_provider.dart';
+import '../../../../core/navigation/app_router.dart';
 import '../../../../core/security/biometric_auth_service.dart';
 import '../../../../core/services/auth_cleanup_service.dart';
 import '../../../achievements/presentation/screens/certificates_screen.dart';
@@ -92,41 +95,58 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> {
     final rawIndex = ref.watch(navigationIndexProvider);
     final selectedIndex = rawIndex.clamp(0, _screens.length - 1);
 
-    return Scaffold(
-      key: MainNavigationScreen.scaffoldKey,
-      backgroundColor: AppThemeTokens.obsidian,
-      body: Stack(
-        children: <Widget>[
-          IndexedStack(
-            index: selectedIndex,
-            children: List<Widget>.generate(_screens.length, (int index) {
-              final bool isSelected = index == selectedIndex;
-              return TickerMode(
-                enabled: isSelected,
-                child: HeroControllerScope(
-                  controller: _heroControllers[index],
-                  child: _KeepAliveTabWrapper(
-                    child: _screens[index],
-                  ),
+    final DayCycleTheme dayTheme = DayCycleTheme.of(context) ??
+        ref.watch(dayCycleThemeProvider);
+
+    final Widget currentBodyWidget = Stack(
+      children: <Widget>[
+        IndexedStack(
+          index: selectedIndex,
+          children: List<Widget>.generate(_screens.length, (int index) {
+            final bool isSelected = index == selectedIndex;
+            return TickerMode(
+              enabled: isSelected,
+              child: HeroControllerScope(
+                controller: _heroControllers[index],
+                child: _KeepAliveTabWrapper(
+                  child: _screens[index],
                 ),
-              );
-            }),
-          ),
-          if (ref.watch(breathingProvider).isBreathing)
-            const BreathingExerciseOverlay(),
-        ],
+              ),
+            );
+          }),
+        ),
+        if (ref.watch(breathingProvider).isBreathing)
+          const BreathingExerciseOverlay(),
+      ],
+    );
+
+    return Container(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: <Color>[
+            dayTheme.topSkyColor,
+            dayTheme.horizonColor,
+          ],
+        ),
       ),
-      bottomNavigationBar: isFocusMode
-          ? null
-          : ModernBottomBar(
-              selectedIndex: selectedIndex,
-              primaryColor: isMaster ? AppThemeTokens.metallicGold : const Color(0xFFB5C92B),
-              isMaster: isMaster,
-              onItemSelected: (int index) {
-                HapticFeedback.selectionClick();
-                ref.read(navigationIndexProvider.notifier).state = index;
-              },
-            ),
+      child: Scaffold(
+        key: MainNavigationScreen.scaffoldKey,
+        backgroundColor: Colors.transparent, // KRİTİK: Zemin şeffaf olmalı
+        body: currentBodyWidget,
+        bottomNavigationBar: isFocusMode
+            ? null
+            : ModernBottomBar(
+                selectedIndex: selectedIndex,
+                primaryColor: isMaster ? AppThemeTokens.metallicGold : const Color(0xFFB5C92B),
+                isMaster: isMaster,
+                onItemSelected: (int index) {
+                  HapticFeedback.selectionClick();
+                  ref.read(navigationIndexProvider.notifier).state = index;
+                },
+              ),
+      ),
     );
   }
 }
@@ -136,6 +156,11 @@ class TopDownMenuSheet extends ConsumerWidget {
   const TopDownMenuSheet({super.key});
 
   static const List<_DrawerMenuItem> _menuItems = <_DrawerMenuItem>[
+    _DrawerMenuItem(
+      icon: Icons.wb_twilight_rounded,
+      label: "Dinamik Gökyüzü Teması",
+      routeKey: "day_cycle_demo",
+    ),
     _DrawerMenuItem(
       icon: Icons.edit_note_rounded,
       label: "Bilgilerimi Düzenle",
@@ -293,6 +318,9 @@ class TopDownMenuSheet extends ConsumerWidget {
           Navigator.pop(context);
 
           switch (item.routeKey) {
+            case 'day_cycle_demo':
+              Navigator.pushNamed(context, AppRouter.dayCycleDemo);
+              break;
             case 'edit_settings':
               Navigator.push(
                 context,

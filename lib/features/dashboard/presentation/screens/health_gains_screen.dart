@@ -10,8 +10,11 @@ import '../providers/stats_provider.dart';
 import '../providers/willpower_score_provider.dart';
 import '../../models/health_milestone.dart';
 import '../widgets/health_milestone_card.dart';
+import '../../../../core/theme/day_cycle_theme.dart';
+import '../../../../core/theme/day_cycle_controller.dart';
 import '../../../../core/widgets/custom_app_bar.dart';
 import '../../../../core/widgets/shimmer_widget.dart';
+import '../../../../core/navigation/navigation_provider.dart';
 
 class ScrollOffsetProvider extends InheritedWidget {
   final double scrollOffset;
@@ -31,6 +34,12 @@ class ScrollOffsetProvider extends InheritedWidget {
 
 class HealthGainsScreen extends ConsumerStatefulWidget {
   const HealthGainsScreen({super.key});
+
+  static void navigateTo(BuildContext context) {
+    ProviderScope.containerOf(context, listen: false)
+        .read(navigationIndexProvider.notifier)
+        .state = 1;
+  }
 
   @override
   ConsumerState<HealthGainsScreen> createState() => _HealthGainsScreenState();
@@ -75,6 +84,9 @@ class _HealthGainsScreenState extends ConsumerState<HealthGainsScreen> with Tick
     final WillpowerScoreData willpowerData = ref.watch(willpowerScoreProvider);
     final ThemeData theme = Theme.of(context);
     final ColorScheme colorScheme = theme.colorScheme;
+    final DayCycleTheme dayCycleTheme = DayCycleTheme.of(context) ??
+        ref.watch(dayCycleThemeProvider) ??
+        DayCycleTheme.night;
 
     return Scaffold(
       backgroundColor: Colors.transparent,
@@ -152,23 +164,147 @@ class _HealthGainsScreenState extends ConsumerState<HealthGainsScreen> with Tick
                     physics: const BouncingScrollPhysics(),
                     slivers: <Widget>[
                       SliverPadding(
-                        padding: const EdgeInsets.fromLTRB(20, 10, 20, 120),
+                        padding: const EdgeInsets.fromLTRB(16, 10, 16, 120),
                         sliver: SliverList(
                           delegate: SliverChildListDelegate(<Widget>[
-                            // Chronological milestone card listing starting at 20 Minutes at top
+                            // Tepe Genel İlerleme Özeti (Overview Glass Card)
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 16),
+                              child: ClipRRect(
+                                borderRadius: BorderRadius.circular(20),
+                                child: BackdropFilter(
+                                  filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                                    decoration: BoxDecoration(
+                                      color: dayCycleTheme.ambientColor.withValues(alpha: 0.18),
+                                      borderRadius: BorderRadius.circular(20),
+                                      border: Border.all(
+                                        color: Colors.white.withValues(alpha: 0.12),
+                                      ),
+                                      gradient: LinearGradient(
+                                        colors: [
+                                          dayCycleTheme.topSkyColor.withValues(alpha: 0.30),
+                                          dayCycleTheme.horizonColor.withValues(alpha: 0.30),
+                                        ],
+                                      ),
+                                    ),
+                                    child: Row(
+                                      children: [
+                                        Icon(
+                                          Icons.health_and_safety_rounded,
+                                          color: dayCycleTheme.accentColor,
+                                          size: 22,
+                                        ),
+                                        const SizedBox(width: 10),
+                                        Text(
+                                          "Toplam İyileşme: %${(avgProgress * 100).toInt()}",
+                                          style: GoogleFonts.plusJakartaSans(
+                                            fontSize: 13,
+                                            fontWeight: FontWeight.w800,
+                                            color: dayCycleTheme.textPrimary,
+                                            shadows: const [
+                                              Shadow(color: Colors.black54, blurRadius: 3, offset: Offset(0, 1)),
+                                            ],
+                                          ),
+                                        ),
+                                        const SizedBox(width: 12),
+                                        Expanded(
+                                          child: ClipRRect(
+                                            borderRadius: BorderRadius.circular(6),
+                                            child: LinearProgressIndicator(
+                                              value: avgProgress.clamp(0.0, 1.0),
+                                              minHeight: 8,
+                                              backgroundColor: Colors.white.withValues(alpha: 0.12),
+                                              valueColor: AlwaysStoppedAnimation<Color>(dayCycleTheme.accentColor),
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+
+                            // Chronological milestone timeline track listing
                             ...List.generate(milestones.length, (int index) {
                               final HealthMilestone milestone = milestones[index];
                               final double progress = progressValues[index];
 
+                              final bool isFirst = index == 0;
+                              final bool isLast = index == milestones.length - 1;
+
+                              final bool isCurrentCompleted = progress >= 1.0;
+                              final bool isPrevCompleted = index > 0 && progressValues[index - 1] >= 1.0;
+
+                              final Color activeTrackColor = dayCycleTheme.accentColor;
+                              final Color inactiveTrackColor = dayCycleTheme.horizonColor.withValues(alpha: 0.30);
+
+                              final Color topTrackColor = (isPrevCompleted || isCurrentCompleted) ? activeTrackColor : inactiveTrackColor;
+                              final Color bottomTrackColor = isCurrentCompleted ? activeTrackColor : inactiveTrackColor;
+
                               return Padding(
-                                padding: const EdgeInsets.only(bottom: 16),
-                                child: _buildAnimatedItem(
-                                  index,
-                                  HealthMilestoneCard(
-                                    key: ValueKey<String>(milestone.title),
-                                    milestone: milestone,
-                                    progress: progress,
-                                    onTap: () => _showMilestoneDetails(milestone, progress, theme),
+                                padding: const EdgeInsets.only(bottom: 8),
+                                child: IntrinsicHeight(
+                                  child: Row(
+                                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                                    children: <Widget>[
+                                      // Left Timeline Line Column
+                                      SizedBox(
+                                        width: 18,
+                                        child: Column(
+                                          children: <Widget>[
+                                            // Top Line
+                                            Expanded(
+                                              child: Container(
+                                                width: 2,
+                                                color: isFirst ? Colors.transparent : topTrackColor,
+                                              ),
+                                            ),
+                                            // Timeline Node Dot
+                                            Container(
+                                              width: 10,
+                                              height: 10,
+                                              decoration: BoxDecoration(
+                                                shape: BoxShape.circle,
+                                                color: (isCurrentCompleted || progress > 0) ? activeTrackColor : inactiveTrackColor,
+                                                boxShadow: (isCurrentCompleted || progress > 0)
+                                                    ? <BoxShadow>[
+                                                        BoxShadow(
+                                                          color: activeTrackColor.withValues(alpha: 0.60),
+                                                          blurRadius: 6,
+                                                          spreadRadius: 1,
+                                                        ),
+                                                      ]
+                                                    : null,
+                                              ),
+                                            ),
+                                            // Bottom Line
+                                            Expanded(
+                                              child: Container(
+                                                width: 2,
+                                                color: isLast ? Colors.transparent : bottomTrackColor,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                      const SizedBox(width: 8),
+
+                                      // Right Card Item
+                                      Expanded(
+                                        child: _buildAnimatedItem(
+                                          index,
+                                          HealthMilestoneCard(
+                                            key: ValueKey<String>(milestone.title),
+                                            milestone: milestone,
+                                            progress: progress,
+                                            onTap: () => _showMilestoneDetails(milestone, progress, theme),
+                                          ),
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                 ),
                               );
@@ -291,18 +427,19 @@ class _HealthGainsScreenState extends ConsumerState<HealthGainsScreen> with Tick
 
 class NoisePainter extends CustomPainter {
   final double opacity;
+  final Paint _paint = Paint();
+  final math.Random _random = math.Random(42); // Deterministic seed to prevent continuous reallocation
+
   NoisePainter({required this.opacity});
 
   @override
   void paint(Canvas canvas, Size size) {
-    final random = math.Random();
-    final paint = Paint();
     for (var i = 0; i < 1500; i++) {
-      paint.color = Colors.white.withOpacity(random.nextDouble() * opacity);
+      _paint.color = Colors.white.withValues(alpha: _random.nextDouble() * opacity);
       canvas.drawCircle(
-        Offset(random.nextDouble() * size.width, random.nextDouble() * size.height),
+        Offset(_random.nextDouble() * size.width, _random.nextDouble() * size.height),
         0.4,
-        paint,
+        _paint,
       );
     }
   }

@@ -7,7 +7,6 @@ import 'package:zero_smoke/features/auth/services/auth_service.dart';
 import 'package:zero_smoke/features/auth/providers/auth_provider.dart';
 import 'package:zero_smoke/features/dashboard/presentation/providers/theme_provider.dart';
 import '../../../../core/services/preferences_service.dart';
-import '../../../../core/widgets/dynamic_background_wrapper.dart';
 import 'package:zero_smoke/l10n/app_localizations.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
@@ -132,9 +131,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> with SingleTickerProv
     final Color footerTextColor = isLightGlobal ? Colors.black54 : Colors.white30;
     final Color accentColor = isMaster ? Colors.amberAccent : const Color(0xFF00E5FF);
 
-    return DynamicBackgroundWrapper(
-      child: Scaffold(
-        backgroundColor: Colors.transparent,
+    return Scaffold(
+      backgroundColor: Colors.transparent,
         extendBodyBehindAppBar: true,
         body: SafeArea(
           child: Center(
@@ -369,8 +367,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> with SingleTickerProv
             ),
           ),
         ),
-      ),
-    );
+      );
   }
 
   Widget _buildAnimatedItem(int index, Widget child) {

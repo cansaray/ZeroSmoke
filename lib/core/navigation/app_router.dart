@@ -8,6 +8,7 @@ import '../../features/dashboard/presentation/screens/avoided_detail_screen.dart
 import '../../features/dashboard/presentation/screens/main_navigation_screen.dart';
 import '../../features/dashboard/presentation/screens/savings_detail_screen.dart';
 import '../services/certificate_service.dart';
+import '../widgets/day_cycle_scaffold.dart';
 
 /// Global RouteObserver for RouteAware lifecycle callbacks
 final RouteObserver<PageRoute<dynamic>> routeObserver = RouteObserver<PageRoute<dynamic>>();
@@ -38,6 +39,7 @@ abstract class AppRouter {
   static const String avoidedDetail = '/avoided_detail';
   static const String certificates = '/certificates';
   static const String certificateViewer = '/certificate_viewer';
+  static const String dayCycleDemo = '/day_cycle_demo';
 
   static Route<dynamic> onGenerateRoute(RouteSettings settings) {
     switch (settings.name) {
@@ -101,6 +103,11 @@ abstract class AppRouter {
         }
         return CupertinoPageRoute<dynamic>(
           builder: (_) => CertificateViewerScreen(params: params),
+          settings: settings,
+        );
+      case dayCycleDemo:
+        return CupertinoPageRoute<dynamic>(
+          builder: (_) => const DayCycleScaffold(),
           settings: settings,
         );
       default:
