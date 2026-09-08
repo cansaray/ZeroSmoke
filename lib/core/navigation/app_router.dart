@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../../features/achievements/presentation/screens/certificate_viewer_screen.dart';
 import '../../features/achievements/presentation/screens/certificates_screen.dart';
 import '../../features/auth/presentation/screens/auth_wrapper.dart';
+import '../../features/dashboard/presentation/screens/analytics_dashboard.dart';
 import '../../features/dashboard/presentation/screens/avoided_detail_screen.dart';
 import '../../features/dashboard/presentation/screens/main_navigation_screen.dart';
 import '../../features/dashboard/presentation/screens/savings_detail_screen.dart';
@@ -40,6 +41,7 @@ abstract class AppRouter {
   static const String certificates = '/certificates';
   static const String certificateViewer = '/certificate_viewer';
   static const String dayCycleDemo = '/day_cycle_demo';
+  static const String analyticsDashboard = '/analytics_dashboard';
 
   static Route<dynamic> onGenerateRoute(RouteSettings settings) {
     switch (settings.name) {
@@ -108,6 +110,11 @@ abstract class AppRouter {
       case dayCycleDemo:
         return CupertinoPageRoute<dynamic>(
           builder: (_) => const DayCycleScaffold(),
+          settings: settings,
+        );
+      case analyticsDashboard:
+        return CupertinoPageRoute<dynamic>(
+          builder: (_) => const AnalyticsDashboard(),
           settings: settings,
         );
       default:

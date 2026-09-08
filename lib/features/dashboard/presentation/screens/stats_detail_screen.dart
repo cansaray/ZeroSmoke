@@ -6,11 +6,13 @@ import 'package:google_fonts/google_fonts.dart';
 import '../widgets/deficit_engine_card.dart';
 import '../widgets/mood_trend_chart.dart';
 import '../widgets/dashboard_extra_cards.dart';
+import '../widgets/bento_grid_showcase.dart';
 import '../providers/stats_provider.dart';
 import '../providers/crisis_log_provider.dart';
 import '../providers/willpower_score_provider.dart';
 import '../providers/mood_history_provider.dart';
 import '../providers/financial_analytics_provider.dart';
+import '../providers/analytics_provider.dart';
 import '../../domain/models/urge_log.dart';
 import '../../../../core/widgets/custom_app_bar.dart';
 import '../../../../core/services/pdf_report_service.dart';
@@ -249,9 +251,34 @@ class _StatsDetailScreenState extends ConsumerState<StatsDetailScreen> with Tick
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                // Financial Loss Summary Counter
+                // Bento Grid Metric Showcase (2x2 Glassmorphism Cards)
                 _buildAnimatedItem(
                   0,
+                  Consumer(
+                    builder: (context, ref, child) {
+                      final analyticsAsync = ref.watch(analyticsEngineProvider);
+                      return analyticsAsync.when(
+                        data: (analyticsData) => Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            BentoGridShowcase(analyticsData: analyticsData),
+                            const SizedBox(height: 12),
+                            FutureSavingsForecastCard(analyticsData: analyticsData),
+                            const SizedBox(height: 12),
+                            HeavyCostOfPastBadge(analyticsData: analyticsData),
+                          ],
+                        ),
+                        loading: () => const SizedBox.shrink(),
+                        error: (_, __) => const SizedBox.shrink(),
+                      );
+                    },
+                  ),
+                ),
+                const SizedBox(height: 12),
+
+                // Financial Loss Summary Counter
+                _buildAnimatedItem(
+                  1,
                   Opacity(
                     opacity: (1 - (_scrollOffset / 300)).clamp(0.0, 1.0),
                     child: Transform.scale(

@@ -29,7 +29,7 @@ void main() {
       final now = DateTime.now();
       expect(
         SplashScreen.getDynamicSlogan(now),
-        "Dumanı geride bırak, kendi rengini bul !!!",
+        "Dumanı geride bırak, kendi rengini keşfet.",
       );
     });
   });
