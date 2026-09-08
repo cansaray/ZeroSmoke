@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:math';
+import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -18,6 +19,7 @@ import 'package:zero_smoke/core/ui/animations/breathing_circle.dart';
 import 'package:zero_smoke/core/widgets/shimmer_loading.dart';
 import 'package:zero_smoke/core/widgets/custom_app_bar.dart';
 import 'package:zero_smoke/core/theme/day_cycle_theme.dart';
+import 'package:zero_smoke/core/theme/day_cycle_controller.dart';
 import 'package:zero_smoke/features/dashboard/presentation/providers/dashboard_layout_provider.dart';
 import 'package:zero_smoke/features/dashboard/presentation/providers/health_milestone_lock_engine.dart';
 import 'package:zero_smoke/features/dashboard/presentation/widgets/dashboard_extra_cards.dart';
@@ -407,39 +409,17 @@ class ClosestHealthMilestoneCard extends ConsumerWidget {
   }
 }
 
-class MotivationPosterWidget extends StatefulWidget {
+class MotivationPosterWidget extends ConsumerStatefulWidget {
   const MotivationPosterWidget({super.key});
 
   @override
-  State<MotivationPosterWidget> createState() => _MotivationPosterWidgetState();
+  ConsumerState<MotivationPosterWidget> createState() => _MotivationPosterWidgetState();
 }
 
-class _MotivationPosterWidgetState extends State<MotivationPosterWidget> with TickerProviderStateMixin {
+class _MotivationPosterWidgetState extends ConsumerState<MotivationPosterWidget> with TickerProviderStateMixin {
   late List<MotivationItem> _items;
   int _currentIndex = 0;
-  int _currentFontIndex = 0;
-  int _currentColorIndex = 0;
-
   late AnimationController _controller;
-
-  final List<TextStyle Function({double? fontSize, FontWeight? fontWeight, Color? color, double? height, double? letterSpacing, List<Shadow>? shadows})> _fontStyles = [
-    GoogleFonts.plusJakartaSans,
-    GoogleFonts.outfit,
-    GoogleFonts.montserrat,
-    GoogleFonts.spaceGrotesk,
-    GoogleFonts.playfairDisplay,
-    GoogleFonts.poppins,
-    GoogleFonts.cinzel,
-  ];
-
-  final List<Color> _accentColors = [
-    const Color(0xFF69F0AE),
-    const Color(0xFF00E5FF),
-    const Color(0xFFFFD700),
-    const Color(0xFFFF4081),
-    const Color(0xFFB388FF),
-    const Color(0xFFFFAB40),
-  ];
 
   @override
   void initState() {
@@ -447,8 +427,6 @@ class _MotivationPosterWidgetState extends State<MotivationPosterWidget> with Ti
     _items = MotivationService.getAllItems();
     if (_items.isNotEmpty) {
       _currentIndex = Random().nextInt(_items.length);
-      _currentFontIndex = Random().nextInt(_fontStyles.length);
-      _currentColorIndex = Random().nextInt(_accentColors.length);
     }
     _controller = AnimationController(
       vsync: this,
@@ -468,63 +446,38 @@ class _MotivationPosterWidgetState extends State<MotivationPosterWidget> with Ti
       if (!mounted) return;
       setState(() {
         _currentIndex = (_currentIndex + 1) % _items.length;
-        _currentFontIndex = Random().nextInt(_fontStyles.length);
-        _currentColorIndex = (_currentColorIndex + 1) % _accentColors.length;
       });
       _controller.forward();
     });
   }
 
   Widget _buildHighlightedText(String text, BuildContext context, Color accentColor, Color defaultTextColor) {
+    final cleanText = text.replaceAll('**', '').trim();
+
     const List<String> highlightKeywords = [
       'özgür', 'nefes', 'renk', 'renkler', 'güç', 'irade', 'başarı', 'temiz',
       'yaşam', 'zafer', 'ışık', 'mutluluk', 'temel', 'gelecek', 'adım', 'değişim',
       'duman', 'hiç', 'asla', 'bugün', 'yarın', 'karar', 'disiplin', 'zihin', 'beden',
-      'negatif', 'pozitif', 'gölge', 'güneş', 'öz', 'özgürlük'
+      'negatif', 'pozitif', 'gölge', 'güneş', 'öz', 'özgürlük', 'özgürlüğün',
+      'sigarasız', 'sağlık', 'sağlıklı', 'huzur', 'zaferdir', 'kararlılık'
     ];
 
-    final fontBuilder = _fontStyles[_currentFontIndex];
-
-    final words = text.split(' ');
+    final words = cleanText.split(' ');
     final spans = <TextSpan>[];
-
-    final List<Color> keywordColors = [
-      accentColor,
-      const Color(0xFFB5C92B),
-      const Color(0xFF00E5FF),
-      const Color(0xFFFFD700),
-      const Color(0xFF38B273),
-    ];
-
-    int keywordCount = 0;
 
     for (int i = 0; i < words.length; i++) {
       final word = words[i];
       final cleanWord = word.replaceAll(RegExp(r'[^\w\s]'), '').toLowerCase();
       final bool isKeyword = highlightKeywords.contains(cleanWord) || (word == word.toUpperCase() && word.length > 3);
 
-      Color kwColor = accentColor;
-      if (isKeyword) {
-        kwColor = keywordColors[keywordCount % keywordColors.length];
-        keywordCount++;
-      }
-
       spans.add(
         TextSpan(
           text: "$word ",
-          style: fontBuilder(
-            fontSize: isKeyword ? 15 : 13,
-            fontWeight: isKeyword ? FontWeight.w900 : FontWeight.w600,
-            color: isKeyword ? kwColor : defaultTextColor,
-            height: 1.25,
-            letterSpacing: isKeyword ? 0.4 : 0.2,
-            shadows: [
-              Shadow(
-                color: defaultTextColor == Colors.white ? Colors.black87 : Colors.white38,
-                blurRadius: 4,
-                offset: const Offset(0, 1),
-              ),
-            ],
+          style: GoogleFonts.plusJakartaSans(
+            fontSize: 15,
+            height: 1.4,
+            fontWeight: isKeyword ? FontWeight.bold : FontWeight.w500,
+            color: isKeyword ? accentColor : defaultTextColor,
           ),
         ),
       );
@@ -539,23 +492,25 @@ class _MotivationPosterWidgetState extends State<MotivationPosterWidget> with Ti
   Widget build(BuildContext context) {
     if (_items.isEmpty) return const SizedBox.shrink();
     final currentItem = _items[_currentIndex];
-    final rawColor = _accentColors[_currentColorIndex];
+    final cleanContent = currentItem.content.replaceAll('**', '').trim();
 
-    final dayCycleTheme = DayCycleTheme.of(context) ?? DayCycleTheme.night;
-    final Color bgColor = dayCycleTheme.topSkyColor;
-    final Color textColor = dayCycleTheme.textPrimary;
-    final bool isBgLight = bgColor.computeLuminance() > 0.5;
+    final dayCycleTheme = DayCycleTheme.of(context) ?? ref.watch(dayCycleThemeProvider) ?? DayCycleTheme.night;
+    final bool isLight = dayCycleTheme.isLightPhase;
 
-    final Color currentColor = isBgLight
-        ? HSLColor.fromColor(rawColor).withLightness(0.35).withSaturation(0.95).toColor()
-        : rawColor;
+    final Color cardBgColor = isLight
+        ? Colors.white.withValues(alpha: 0.4)
+        : Colors.white.withValues(alpha: 0.08);
+    final Color textColor = isLight
+        ? const Color(0xFF1E293B)
+        : Colors.white.withValues(alpha: 0.9);
+    final Color accentColor = dayCycleTheme.accentColor;
 
     return RepaintBoundary(
       child: GestureDetector(
         onTap: _cycleQuote,
         onLongPress: () {
           HapticFeedback.mediumImpact();
-          Clipboard.setData(ClipboardData(text: currentItem.content));
+          Clipboard.setData(ClipboardData(text: cleanContent));
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
               content: Text("Motivasyon sözü panoya kopyalandı!"),
@@ -571,20 +526,43 @@ class _MotivationPosterWidgetState extends State<MotivationPosterWidget> with Ti
           child: FadeTransition(
             opacity: _controller,
             child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 2),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Icon(
-                    Icons.format_quote_rounded,
-                    color: currentColor.withValues(alpha: 0.85),
-                    size: 16,
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(16),
+                child: BackdropFilter(
+                  filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: cardBgColor,
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
+                    ),
+                    child: IntrinsicHeight(
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: <Widget>[
+                          // Sol Dikey Aksan Çizgisi (4 dp kalınlığında, DayCycle accentColor)
+                          Container(
+                            width: 4,
+                            decoration: BoxDecoration(
+                              color: accentColor,
+                              borderRadius: const BorderRadius.only(
+                                topLeft: Radius.circular(16),
+                                bottomLeft: Radius.circular(16),
+                              ),
+                            ),
+                          ),
+                          Expanded(
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                              child: _buildHighlightedText(cleanContent, context, accentColor, textColor),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
-                  const SizedBox(width: 6),
-                  Expanded(
-                    child: _buildHighlightedText(currentItem.content, context, currentColor, textColor),
-                  ),
-                ],
+                ),
               ),
             ),
           ),

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../../../core/navigation/app_router.dart';
+import '../../../../../core/theme/day_cycle_theme.dart';
+import '../../../../../core/theme/day_cycle_controller.dart';
 import '../../providers/stats_provider.dart';
 import '../../screens/savings_detail_screen.dart';
 import '../../screens/avoided_detail_screen.dart';
@@ -14,21 +16,22 @@ class PremierMetricsRow extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final AsyncValue<QuitStats> statsAsync = ref.watch(quitStatsProvider);
+    final dayCycleTheme = DayCycleTheme.of(context) ?? ref.watch(dayCycleThemeProvider) ?? DayCycleTheme.night;
+    final bool isLight = dayCycleTheme.isLightPhase;
+    final Color labelColor = isLight ? const Color(0xFF0F766E) : dayCycleTheme.accentColor;
+    final Color textColor = dayCycleTheme.textPrimary;
 
     return statsAsync.when(
       data: (QuitStats stats) {
         final double moneySaved = stats.savedMoney;
         final int cigarettesNotSmoked = stats.notSmokedCount;
 
-        const Color profitColor = Color(0xFF69F0AE);
-        const Color cyanColor = Color(0xFF00E5FF);
-
         return Column(
           children: <Widget>[
             Container(
               margin: const EdgeInsets.symmetric(horizontal: 16),
               height: 1,
-              color: Colors.white.withValues(alpha: 0.08),
+              color: isLight ? Colors.black.withValues(alpha: 0.08) : Colors.white.withValues(alpha: 0.08),
             ),
             const SizedBox(height: 10),
 
@@ -49,10 +52,10 @@ class PremierMetricsRow extends ConsumerWidget {
                               Container(
                                 padding: const EdgeInsets.all(6),
                                 decoration: BoxDecoration(
-                                  color: profitColor.withValues(alpha: 0.15),
+                                  color: labelColor.withValues(alpha: 0.15),
                                   shape: BoxShape.circle,
                                 ),
-                                child: const Icon(Icons.account_balance_wallet_rounded, color: profitColor, size: 15),
+                                child: Icon(Icons.account_balance_wallet_rounded, color: labelColor, size: 15),
                               ),
                               const SizedBox(width: 8),
                               Expanded(
@@ -68,7 +71,7 @@ class PremierMetricsRow extends ConsumerWidget {
                                         maxLines: 1,
                                         softWrap: false,
                                         style: GoogleFonts.plusJakartaSans(
-                                          color: profitColor,
+                                          color: labelColor,
                                           fontWeight: FontWeight.w800,
                                           fontSize: 9,
                                           letterSpacing: 1.0,
@@ -87,7 +90,7 @@ class PremierMetricsRow extends ConsumerWidget {
                                           child: Text(
                                             formatTurkishCurrency(moneySaved),
                                             style: GoogleFonts.jetBrainsMono(
-                                              color: Colors.white,
+                                              color: textColor,
                                               fontSize: 14,
                                               fontWeight: FontWeight.w900,
                                             ),
@@ -106,7 +109,7 @@ class PremierMetricsRow extends ConsumerWidget {
 
                     // Hairline Divider
                     VerticalDivider(
-                      color: Colors.white.withValues(alpha: 0.08),
+                      color: isLight ? Colors.black.withValues(alpha: 0.08) : Colors.white.withValues(alpha: 0.08),
                       width: 16,
                       thickness: 0.8,
                     ),
@@ -123,10 +126,10 @@ class PremierMetricsRow extends ConsumerWidget {
                               Container(
                                 padding: const EdgeInsets.all(6),
                                 decoration: BoxDecoration(
-                                  color: cyanColor.withValues(alpha: 0.15),
+                                  color: labelColor.withValues(alpha: 0.15),
                                   shape: BoxShape.circle,
                                 ),
-                                child: const Icon(Icons.smoke_free_rounded, color: cyanColor, size: 15),
+                                child: Icon(Icons.smoke_free_rounded, color: labelColor, size: 15),
                               ),
                               const SizedBox(width: 8),
                               Expanded(
@@ -142,7 +145,7 @@ class PremierMetricsRow extends ConsumerWidget {
                                         maxLines: 1,
                                         softWrap: false,
                                         style: GoogleFonts.plusJakartaSans(
-                                          color: cyanColor,
+                                          color: labelColor,
                                           fontWeight: FontWeight.w800,
                                           fontSize: 9,
                                           letterSpacing: 1.0,
@@ -161,7 +164,7 @@ class PremierMetricsRow extends ConsumerWidget {
                                           child: Text(
                                             "${formatTurkishNumber(cigarettesNotSmoked)} Adet",
                                             style: GoogleFonts.jetBrainsMono(
-                                              color: Colors.white,
+                                              color: textColor,
                                               fontSize: 14,
                                               fontWeight: FontWeight.w900,
                                             ),

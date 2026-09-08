@@ -33,7 +33,7 @@ class ModernBottomBar extends ConsumerWidget {
         DayCycleTheme.night;
 
     final Color activeAccentColor = primaryColor ?? dayCycleTheme.accentColor;
-    final Color inactiveColor = dayCycleTheme.textSecondary.withValues(alpha: 0.65);
+    final Color inactiveColor = Colors.white.withValues(alpha: 0.65);
 
     return SafeArea(
       child: Padding(
@@ -56,7 +56,7 @@ class ModernBottomBar extends ConsumerWidget {
                     child: Container(
                       height: 64,
                       decoration: BoxDecoration(
-                        color: Colors.black.withValues(alpha: 0.45),
+                        color: Colors.black.withValues(alpha: 0.75),
                         borderRadius: BorderRadius.circular(28),
                         border: Border.all(
                           color: Colors.white.withValues(alpha: 0.12),

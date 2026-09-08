@@ -1,7 +1,6 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import '../theme/day_cycle_theme.dart';
-import '../theme/adaptive_color_service.dart';
 
 class GlassContainer extends StatelessWidget {
   final Widget child;
@@ -18,7 +17,7 @@ class GlassContainer extends StatelessWidget {
   const GlassContainer({
     super.key,
     required this.child,
-    this.blur = 15.0,
+    this.blur = 12.0,
     this.opacity = 0.1,
     this.borderRadius = 24.0,
     this.padding = const EdgeInsets.all(20.0),
@@ -32,13 +31,14 @@ class GlassContainer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final dayCycleTheme = DayCycleTheme.of(context) ?? DayCycleTheme.night;
-    final Color bgColor = dayCycleTheme.topSkyColor;
-    final bool isLight = bgColor.computeLuminance() > 0.5;
+    final bool isLight = dayCycleTheme.isLightPhase;
 
-    final Color adaptiveFill = color ?? getAdaptiveGlassColor(bgColor);
-    final Border effectiveBorder = border ?? Border.all(
-      color: isLight ? Colors.black.withOpacity(0.15) : Colors.white.withOpacity(0.15),
-    );
+    final Color adaptiveFill = color ??
+        (isLight ? Colors.white.withValues(alpha: 0.35) : Colors.black.withValues(alpha: 0.3));
+    final Border effectiveBorder = border ??
+        Border.all(
+          color: isLight ? Colors.white.withValues(alpha: 0.4) : Colors.white.withValues(alpha: 0.15),
+        );
 
     return Container(
       width: width,

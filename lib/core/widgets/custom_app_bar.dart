@@ -9,7 +9,6 @@ import '../navigation/navigation_provider.dart';
 import '../theme/day_cycle_theme.dart';
 import '../theme/day_cycle_controller.dart';
 import '../../features/dashboard/presentation/screens/main_navigation_screen.dart';
-import '../../features/dashboard/presentation/providers/stats_provider.dart';
 import '../../features/dashboard/presentation/providers/focus_provider.dart';
 import '../../features/dashboard/presentation/providers/willpower_score_provider.dart';
 
@@ -74,7 +73,7 @@ class _CustomAppBarState extends ConsumerState<CustomAppBar> with TickerProvider
     await _audioPlayer.play(AssetSource('audio/success.mp3'));
   }
 
-  Widget _buildTopCompactBadge(int cleanDays, WillpowerScoreData willpowerData) {
+  Widget _buildTopCompactBadge(WillpowerScoreData willpowerData) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
@@ -82,23 +81,16 @@ class _CustomAppBarState extends ConsumerState<CustomAppBar> with TickerProvider
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: Colors.white.withValues(alpha: 0.18), width: 0.8),
       ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Icon(Icons.local_fire_department_rounded, color: Colors.orangeAccent, size: 12),
-          const SizedBox(width: 4),
-          Text(
-            "${cleanDays}g • ${willpowerData.willpowerScore}P • ${willpowerData.resilienceTier}",
-            style: GoogleFonts.plusJakartaSans(
-              fontSize: 10,
-              fontWeight: FontWeight.w800,
-              color: Colors.white,
-              shadows: const [
-                Shadow(color: Colors.black54, blurRadius: 2, offset: Offset(0, 1)),
-              ],
-            ),
-          ),
-        ],
+      child: Text(
+        "🏆 ${willpowerData.willpowerScore}P • ${willpowerData.resilienceTier}",
+        style: GoogleFonts.plusJakartaSans(
+          fontSize: 10,
+          fontWeight: FontWeight.w800,
+          color: Colors.white,
+          shadows: const [
+            Shadow(color: Colors.black54, blurRadius: 2, offset: Offset(0, 1)),
+          ],
+        ),
       ),
     );
   }
@@ -107,8 +99,6 @@ class _CustomAppBarState extends ConsumerState<CustomAppBar> with TickerProvider
   Widget build(BuildContext context) {
     final bool canPop = Navigator.of(context).canPop();
     final int currentIndex = ref.watch(navigationIndexProvider);
-    final stats = ref.watch(quitStatsProvider).value;
-    final days = stats?.duration.inDays ?? 0;
     final willpowerData = ref.watch(willpowerScoreProvider);
     final isFocusMode = ref.watch(isFocusModeProvider);
 
@@ -228,7 +218,7 @@ class _CustomAppBarState extends ConsumerState<CustomAppBar> with TickerProvider
                     ),
                     if (widget.showLogo) ...[
                       const SizedBox(width: 6),
-                      _buildTopCompactBadge(days, willpowerData),
+                      _buildTopCompactBadge(willpowerData),
                     ],
                   ],
                 ),

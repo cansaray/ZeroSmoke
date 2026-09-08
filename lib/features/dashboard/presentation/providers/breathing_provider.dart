@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-enum BreathingPhase { inhale, exhale, idle }
+enum BreathingPhase { inhale, hold, exhale, idle }
 
 class BreathingState {
   final BreathingPhase phase;
@@ -11,9 +11,9 @@ class BreathingState {
 
   BreathingState({
     this.phase = BreathingPhase.idle,
-    this.remainingSeconds = 5,
+    this.remainingSeconds = 4,
     this.currentCycle = 1,
-    this.totalCycles = 6, // WHO önerisi: yaklaşık 1 dakika (10sn x 6)
+    this.totalCycles = 6,
   });
 
   bool get isBreathing => phase != BreathingPhase.idle;
@@ -56,12 +56,14 @@ class BreathingNotifier extends StateNotifier<BreathingState> {
 
   void _nextPhase() {
     if (state.phase == BreathingPhase.inhale) {
-      state = state.copyWith(phase: BreathingPhase.exhale, remainingSeconds: 5);
-    } else {
+      state = state.copyWith(phase: BreathingPhase.hold, remainingSeconds: 4);
+    } else if (state.phase == BreathingPhase.hold) {
+      state = state.copyWith(phase: BreathingPhase.exhale, remainingSeconds: 4);
+    } else if (state.phase == BreathingPhase.exhale) {
       if (state.currentCycle < state.totalCycles) {
         state = state.copyWith(
           phase: BreathingPhase.inhale,
-          remainingSeconds: 5,
+          remainingSeconds: 4,
           currentCycle: state.currentCycle + 1,
         );
       } else {

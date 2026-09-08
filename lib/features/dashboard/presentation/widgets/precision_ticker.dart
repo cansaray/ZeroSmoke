@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:math' as math;
+import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -128,31 +129,63 @@ class _PrecisionTickerState extends ConsumerState<PrecisionTicker>
     super.dispose();
   }
 
+  ({String mainHeader, String subLine}) _calculateCounterText(DateTime startDate) {
+    final DateTime now = DateTime.now();
+    if (startDate.isAfter(now)) {
+      return (mainHeader: "0 GÜN", subLine: "0s 0d 0sn");
+    }
+
+    final Duration duration = now.difference(startDate);
+    final int totalDays = duration.inDays;
+    final int h = duration.inHours % 24;
+    final int m = duration.inMinutes % 60;
+    final int s = duration.inSeconds % 60;
+
+    if (totalDays < 7) {
+      return (
+        mainHeader: "$totalDays GÜN",
+        subLine: "${h}s ${m}d ${s}sn",
+      );
+    } else if (totalDays < 30) {
+      final int weeks = totalDays ~/ 7;
+      final int days = totalDays % 7;
+      return (
+        mainHeader: "$weeks HAFTA",
+        subLine: "$days Gün • ${h}s ${m}d",
+      );
+    } else if (totalDays < 365) {
+      final int months = totalDays ~/ 30;
+      final int remainingDays = totalDays % 30;
+      final int weeks = remainingDays ~/ 7;
+      final int days = remainingDays % 7;
+      return (
+        mainHeader: "$months AY",
+        subLine: "$weeks Hafta • $days Gün • ${h}s",
+      );
+    } else {
+      final int years = totalDays ~/ 365;
+      final int remainingDays = totalDays % 365;
+      final int months = remainingDays ~/ 30;
+      final int days = remainingDays % 30;
+      return (
+        mainHeader: "$years YIL",
+        subLine: "$months Ay • $days Gün",
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final TickerState tickerState = ref.watch(precisionTickerNotifierProvider(widget.startDate));
     _checkSecondTick(tickerState.seconds);
 
-    final ThemeData theme = Theme.of(context);
     final dayCycleTheme = DayCycleTheme.of(context) ?? ref.watch(dayCycleThemeProvider) ?? DayCycleTheme.night;
-    final Color adaptiveTextColor = dayCycleTheme.textPrimary;
-    
-    final DateTime now = DateTime.now();
-    final Duration duration = now.difference(widget.startDate);
-    Color primaryColor;
-    if (duration.inDays >= 30) {
-      primaryColor = Colors.cyanAccent;
-    } else if (duration.inDays >= 7) {
-      primaryColor = const Color(0xFFFFD700); // Gold
-    } else {
-      primaryColor = theme.colorScheme.primary; // Default Lime
-    }
+    final bool isLight = dayCycleTheme.isLightPhase;
+    final Color mainHeaderColor = isLight ? const Color(0xFF0F172A) : dayCycleTheme.accentColor;
+    final Color subLineColor = dayCycleTheme.textSecondary;
+    final Color cardBgColor = isLight ? Colors.white.withValues(alpha: 0.35) : Colors.black.withValues(alpha: 0.3);
 
-    // Days string (e.g. "01 GÜN")
-    final String daysText = "${tickerState.daysStr} GÜN";
-    
-    // Time string in compact format "14s 37d 42sn"
-    final String timeText = "${tickerState.hoursStr}s ${tickerState.minutesStr}d ${tickerState.secondsStr}sn";
+    final counterText = _calculateCounterText(widget.startDate);
 
     return VisibilityDetector(
       key: const ValueKey<String>('precision_ticker_visibility'),
@@ -172,61 +205,78 @@ class _PrecisionTickerState extends ConsumerState<PrecisionTicker>
       child: CelebrationOverlay(
         controller: ref.watch(celebrationProvider).controller,
         child: RepaintBoundary(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: <Widget>[
-                // 1. Baskın ve Büyük Puntolu Gün Sayısı ("01 GÜN")
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(
-                    daysText,
-                    style: GoogleFonts.plusJakartaSans(
-                      fontSize: 32,
-                      fontWeight: FontWeight.w900,
-                      color: primaryColor,
-                      letterSpacing: -0.5,
-                      fontFeatures: const [FontFeature.tabularFigures()],
-                      shadows: <Shadow>[
-                        Shadow(
-                          color: primaryColor.withValues(alpha: 0.65),
-                          blurRadius: 14,
-                        ),
-                        Shadow(
-                          color: Colors.black.withValues(alpha: 0.5),
-                          offset: Offset(1 + _gyroX * 0.1, 1 + _gyroY * 0.1),
-                          blurRadius: 4,
-                        ),
-                      ],
-                    ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(24),
+            child: BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 12.0, sigmaY: 12.0),
+              child: Container(
+                padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
+                decoration: BoxDecoration(
+                  color: cardBgColor,
+                  borderRadius: BorderRadius.circular(24),
+                  border: Border.all(
+                    color: isLight ? Colors.white.withValues(alpha: 0.4) : Colors.white.withValues(alpha: 0.1),
                   ),
-                ),
-
-                const SizedBox(height: 1),
-
-                // 2. Kompakt "14s 37d 42sn" Formatında Sabit Genişlikli Metin
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(
-                    timeText,
-                    style: GoogleFonts.jetBrainsMono(
-                      fontSize: 20,
-                      fontWeight: FontWeight.w800,
-                      color: adaptiveTextColor,
-                      letterSpacing: 0.5,
-                      fontFeatures: const [FontFeature.tabularFigures()],
-                      shadows: <Shadow>[
-                        Shadow(
-                          color: Colors.black.withValues(alpha: 0.5),
-                          offset: Offset(1 + _gyroX * 0.1, 1 + _gyroY * 0.1),
-                          blurRadius: 4,
-                        ),
-                      ],
+                  boxShadow: <BoxShadow>[
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: isLight ? 0.08 : 0.25),
+                      blurRadius: 16,
+                      offset: const Offset(0, 6),
                     ),
-                  ),
+                  ],
                 ),
-              ],
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    // 1. Kademeli Ana Başlık (34 sp, w800 thickness)
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        counterText.mainHeader,
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 34,
+                          fontWeight: FontWeight.w800,
+                          color: mainHeaderColor,
+                          letterSpacing: -0.5,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                          shadows: <Shadow>[
+                            Shadow(
+                              color: isLight
+                                  ? const Color(0xFF0F172A).withValues(alpha: 0.15)
+                                  : dayCycleTheme.accentColor.withValues(alpha: 0.5),
+                              blurRadius: isLight ? 4 : 12,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+
+                    const SizedBox(height: 3),
+
+                    // 2. Kademeli Alt Satır (16 sp, w600 font, Tabular Figures)
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        counterText.subLine,
+                        style: GoogleFonts.jetBrainsMono(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                          color: subLineColor,
+                          letterSpacing: 0.3,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                          shadows: <Shadow>[
+                            Shadow(
+                              color: Colors.black.withValues(alpha: isLight ? 0.1 : 0.4),
+                              offset: const Offset(0, 1),
+                              blurRadius: 3,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ),
           ),
         ),

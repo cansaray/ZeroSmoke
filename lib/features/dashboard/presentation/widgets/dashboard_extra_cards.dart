@@ -47,92 +47,100 @@ class FinancialSavingsCard extends ConsumerWidget {
     final double moneySaved = stats?.savedMoney ?? 0.0;
 
     final dayCycleTheme = DayCycleTheme.of(context) ?? ref.watch(dayCycleThemeProvider) ?? DayCycleTheme.night;
+    final bool isLight = dayCycleTheme.isLightPhase;
     final Color textColor = dayCycleTheme.textPrimary;
-    const Color profitColor = Color(0xFF10B981);
+    final Color headerLabelColor = isLight ? const Color(0xFF0F766E) : dayCycleTheme.accentColor;
+    final Color cardBgColor = isLight ? Colors.white.withValues(alpha: 0.35) : Colors.black.withValues(alpha: 0.3);
 
     return InkWell(
       onTap: () => SavingsDetailScreen.navigateTo(context),
       borderRadius: BorderRadius.circular(16),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-        decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.04),
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-            color: Colors.white.withValues(alpha: 0.08),
-          ),
-        ),
-        child: Row(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: profitColor.withValues(alpha: 0.15),
-                shape: BoxShape.circle,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(16),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 12.0, sigmaY: 12.0),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+            decoration: BoxDecoration(
+              color: cardBgColor,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(
+                color: isLight ? Colors.white.withValues(alpha: 0.4) : Colors.white.withValues(alpha: 0.1),
               ),
-              child: const Icon(Icons.account_balance_wallet_rounded, color: profitColor, size: 20),
             ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: Alignment.centerLeft,
-                    child: Text(
-                      "KAZANILAN TASARRUF",
-                      maxLines: 1,
-                      softWrap: false,
-                      style: GoogleFonts.plusJakartaSans(
-                        color: profitColor,
-                        fontWeight: FontWeight.w800,
-                        fontSize: 10,
-                        letterSpacing: 1.0,
-                        shadows: const [
-                          Shadow(
-                            color: Colors.black54,
-                            blurRadius: 4,
-                            offset: Offset(0, 1),
-                          ),
-                        ],
-                      ),
-                    ),
+            child: Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: headerLabelColor.withValues(alpha: 0.15),
+                    shape: BoxShape.circle,
                   ),
-                  const SizedBox(height: 2),
-                  FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: Alignment.centerLeft,
-                    child: Hero(
-                      tag: 'hero-savings-metric-value',
-                      flightShuttleBuilder: metricFlightShuttleBuilder,
-                      child: Material(
-                        color: Colors.transparent,
+                  child: Icon(Icons.account_balance_wallet_rounded, color: headerLabelColor, size: 20),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
                         child: Text(
-                          formatTurkishCurrency(moneySaved),
+                          "KAZANILAN TASARRUF",
                           maxLines: 1,
                           softWrap: false,
                           style: GoogleFonts.plusJakartaSans(
-                            color: textColor,
-                            fontSize: 18,
-                            fontWeight: FontWeight.w900,
-                            shadows: const [
+                            color: headerLabelColor,
+                            fontWeight: FontWeight.w800,
+                            fontSize: 10,
+                            letterSpacing: 1.0,
+                            shadows: [
                               Shadow(
-                                color: Colors.black54,
+                                color: Colors.black.withValues(alpha: isLight ? 0.15 : 0.5),
                                 blurRadius: 4,
-                                offset: Offset(0, 1),
+                                offset: const Offset(0, 1),
                               ),
                             ],
                           ),
                         ),
                       ),
-                    ),
+                      const SizedBox(height: 2),
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Hero(
+                          tag: 'hero-savings-metric-value',
+                          flightShuttleBuilder: metricFlightShuttleBuilder,
+                          child: Material(
+                            color: Colors.transparent,
+                            child: Text(
+                              formatTurkishCurrency(moneySaved),
+                              maxLines: 1,
+                              softWrap: false,
+                              style: GoogleFonts.plusJakartaSans(
+                                color: textColor,
+                                fontSize: 18,
+                                fontWeight: FontWeight.w900,
+                                shadows: [
+                                  Shadow(
+                                    color: Colors.black.withValues(alpha: isLight ? 0.15 : 0.5),
+                                    blurRadius: 4,
+                                    offset: const Offset(0, 1),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );
@@ -149,92 +157,100 @@ class CigarettesNotSmokedCard extends ConsumerWidget {
     final int cigarettesNotSmoked = stats?.notSmokedCount ?? 0;
 
     final dayCycleTheme = DayCycleTheme.of(context) ?? ref.watch(dayCycleThemeProvider) ?? DayCycleTheme.night;
+    final bool isLight = dayCycleTheme.isLightPhase;
     final Color textColor = dayCycleTheme.textPrimary;
-    const Color cyanColor = Color(0xFF00E5FF);
+    final Color headerLabelColor = isLight ? const Color(0xFF0F766E) : dayCycleTheme.accentColor;
+    final Color cardBgColor = isLight ? Colors.white.withValues(alpha: 0.35) : Colors.black.withValues(alpha: 0.3);
 
     return InkWell(
       onTap: () => AvoidedDetailScreen.navigateTo(context),
       borderRadius: BorderRadius.circular(16),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-        decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.04),
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-            color: Colors.white.withValues(alpha: 0.08),
-          ),
-        ),
-        child: Row(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: cyanColor.withValues(alpha: 0.15),
-                shape: BoxShape.circle,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(16),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 12.0, sigmaY: 12.0),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+            decoration: BoxDecoration(
+              color: cardBgColor,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(
+                color: isLight ? Colors.white.withValues(alpha: 0.4) : Colors.white.withValues(alpha: 0.1),
               ),
-              child: const Icon(Icons.smoke_free_rounded, color: cyanColor, size: 20),
             ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: Alignment.centerLeft,
-                    child: Text(
-                      "İÇİLMEYEN SİGARA",
-                      maxLines: 1,
-                      softWrap: false,
-                      style: GoogleFonts.plusJakartaSans(
-                        color: cyanColor,
-                        fontWeight: FontWeight.w800,
-                        fontSize: 10,
-                        letterSpacing: 1.0,
-                        shadows: const [
-                          Shadow(
-                            color: Colors.black54,
-                            blurRadius: 4,
-                            offset: Offset(0, 1),
-                          ),
-                        ],
-                      ),
-                    ),
+            child: Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: headerLabelColor.withValues(alpha: 0.15),
+                    shape: BoxShape.circle,
                   ),
-                  const SizedBox(height: 2),
-                  FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: Alignment.centerLeft,
-                    child: Hero(
-                      tag: 'hero-avoided-metric-value',
-                      flightShuttleBuilder: metricFlightShuttleBuilder,
-                      child: Material(
-                        color: Colors.transparent,
+                  child: Icon(Icons.smoke_free_rounded, color: headerLabelColor, size: 20),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
                         child: Text(
-                          "${formatTurkishNumber(cigarettesNotSmoked)} Adet",
+                          "İÇİLMEYEN SİGARA",
                           maxLines: 1,
                           softWrap: false,
                           style: GoogleFonts.plusJakartaSans(
-                            color: textColor,
-                            fontSize: 18,
-                            fontWeight: FontWeight.w900,
-                            shadows: const [
+                            color: headerLabelColor,
+                            fontWeight: FontWeight.w800,
+                            fontSize: 10,
+                            letterSpacing: 1.0,
+                            shadows: [
                               Shadow(
-                                color: Colors.black54,
+                                color: Colors.black.withValues(alpha: isLight ? 0.15 : 0.5),
                                 blurRadius: 4,
-                                offset: Offset(0, 1),
+                                offset: const Offset(0, 1),
                               ),
                             ],
                           ),
                         ),
                       ),
-                    ),
+                      const SizedBox(height: 2),
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Hero(
+                          tag: 'hero-avoided-metric-value',
+                          flightShuttleBuilder: metricFlightShuttleBuilder,
+                          child: Material(
+                            color: Colors.transparent,
+                            child: Text(
+                              "${formatTurkishNumber(cigarettesNotSmoked)} Adet",
+                              maxLines: 1,
+                              softWrap: false,
+                              style: GoogleFonts.plusJakartaSans(
+                                color: textColor,
+                                fontSize: 18,
+                                fontWeight: FontWeight.w900,
+                                shadows: const [
+                                  Shadow(
+                                    color: Colors.black54,
+                                    blurRadius: 4,
+                                    offset: Offset(0, 1),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );

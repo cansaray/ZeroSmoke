@@ -1,3 +1,4 @@
+import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -28,97 +29,109 @@ class CigarettesNotSmokedCard extends ConsumerWidget {
     final int notSmokedCount = stats?.notSmokedCount ?? 0;
 
     final dayCycleTheme = DayCycleTheme.of(context) ?? ref.watch(dayCycleThemeProvider) ?? DayCycleTheme.night;
+    final bool isLight = dayCycleTheme.isLightPhase;
     final Color textColor = dayCycleTheme.textPrimary;
-    const Color accentCyan = Color(0xFF00E5FF);
+    final Color headerLabelColor = isLight ? const Color(0xFF0F766E) : dayCycleTheme.accentColor;
+    final Color cardBgColor = isLight ? Colors.white.withValues(alpha: 0.35) : Colors.black.withValues(alpha: 0.3);
 
     return InkWell(
       onTap: () => AvoidedDetailScreen.navigateTo(context),
       borderRadius: BorderRadius.circular(18),
-      child: Container(
-        padding: EdgeInsets.all(isCompact ? 10 : 14),
-        decoration: const BoxDecoration(
-          color: Colors.transparent,
-        ),
-        child: Row(
-          children: <Widget>[
-            Container(
-              padding: EdgeInsets.all(isCompact ? 8 : 10),
-              decoration: BoxDecoration(
-                color: accentCyan.withValues(alpha: 0.18),
-                shape: BoxShape.circle,
-                boxShadow: <BoxShadow>[
-                  BoxShadow(
-                    color: accentCyan.withValues(alpha: 0.30),
-                    blurRadius: 12,
-                    spreadRadius: 2,
-                  ),
-                ],
-              ),
-              child: Icon(
-                Icons.smoke_free_rounded,
-                color: accentCyan,
-                size: isCompact ? 18 : 22,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(18),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 12.0, sigmaY: 12.0),
+          child: Container(
+            padding: EdgeInsets.all(isCompact ? 10 : 14),
+            decoration: BoxDecoration(
+              color: cardBgColor,
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(
+                color: isLight ? Colors.white.withValues(alpha: 0.4) : Colors.white.withValues(alpha: 0.1),
               ),
             ),
-            SizedBox(width: isCompact ? 10 : 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: <Widget>[
-                  FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: Alignment.centerLeft,
-                    child: Text(
-                      "İÇİLMEYEN SİGARA",
-                      maxLines: 1,
-                      softWrap: false,
-                      style: GoogleFonts.plusJakartaSans(
-                        color: accentCyan,
-                        fontWeight: FontWeight.w800,
-                        fontSize: 9,
-                        letterSpacing: 1.0,
-                        shadows: <Shadow>[
-                          Shadow(
-                            color: Colors.black.withOpacity(0.6),
-                            blurRadius: 4,
-                          ),
-                        ],
+            child: Row(
+              children: <Widget>[
+                Container(
+                  padding: EdgeInsets.all(isCompact ? 8 : 10),
+                  decoration: BoxDecoration(
+                    color: headerLabelColor.withValues(alpha: 0.18),
+                    shape: BoxShape.circle,
+                    boxShadow: <BoxShadow>[
+                      BoxShadow(
+                        color: headerLabelColor.withValues(alpha: 0.30),
+                        blurRadius: 12,
+                        spreadRadius: 2,
                       ),
-                    ),
+                    ],
                   ),
-                  const SizedBox(height: 2),
-                  FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: Alignment.centerLeft,
-                    child: Hero(
-                      tag: 'hero-avoided-metric-value',
-                      flightShuttleBuilder: metricFlightShuttleBuilder,
-                      child: Material(
-                        color: Colors.transparent,
+                  child: Icon(
+                    Icons.smoke_free_rounded,
+                    color: headerLabelColor,
+                    size: isCompact ? 18 : 22,
+                  ),
+                ),
+                SizedBox(width: isCompact ? 10 : 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
                         child: Text(
-                          "${formatTurkishNumber(notSmokedCount)} Adet",
+                          "İÇİLMEYEN SİGARA",
                           maxLines: 1,
                           softWrap: false,
                           style: GoogleFonts.plusJakartaSans(
-                            color: textColor,
-                            fontSize: isCompact ? 15 : 18,
-                            fontWeight: FontWeight.w900,
+                            color: headerLabelColor,
+                            fontWeight: FontWeight.w800,
+                            fontSize: 9,
+                            letterSpacing: 1.0,
                             shadows: <Shadow>[
                               Shadow(
-                                color: Colors.black.withOpacity(0.7),
-                                blurRadius: 6,
+                                color: Colors.black.withValues(alpha: isLight ? 0.15 : 0.6),
+                                blurRadius: 4,
                               ),
                             ],
                           ),
                         ),
                       ),
-                    ),
+                      const SizedBox(height: 2),
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Hero(
+                          tag: 'hero-avoided-metric-value',
+                          flightShuttleBuilder: metricFlightShuttleBuilder,
+                          child: Material(
+                            color: Colors.transparent,
+                            child: Text(
+                              "${formatTurkishNumber(notSmokedCount)} Adet",
+                              maxLines: 1,
+                              softWrap: false,
+                              style: GoogleFonts.plusJakartaSans(
+                                color: textColor,
+                                fontSize: isCompact ? 15 : 18,
+                                fontWeight: FontWeight.w900,
+                                shadows: <Shadow>[
+                                  Shadow(
+                                    color: Colors.black.withValues(alpha: isLight ? 0.15 : 0.7),
+                                    blurRadius: 6,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );

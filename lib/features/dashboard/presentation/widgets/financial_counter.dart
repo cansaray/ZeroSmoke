@@ -51,11 +51,12 @@ class _FinancialCounterState extends State<FinancialCounter> with SingleTickerPr
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context)!;
-    const Color profitColor = Color(0xFF10B981);
 
     final dayCycleTheme = DayCycleTheme.of(context) ?? DayCycleTheme.night;
-    final bool isLight = dayCycleTheme.topSkyColor.computeLuminance() > 0.5;
+    final bool isLight = dayCycleTheme.isLightPhase;
     final Color textColor = dayCycleTheme.textPrimary;
+    final Color headerLabelColor = isLight ? const Color(0xFF0F766E) : dayCycleTheme.accentColor;
+    final Color cardBgColor = isLight ? Colors.white.withValues(alpha: 0.35) : Colors.black.withValues(alpha: 0.3);
 
     return ClipRRect(
       borderRadius: BorderRadius.circular(28),
@@ -64,26 +65,18 @@ class _FinancialCounterState extends State<FinancialCounter> with SingleTickerPr
         child: Container(
           padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
-            color: isLight ? Colors.black.withOpacity(0.20) : Colors.white.withOpacity(0.08),
+            color: cardBgColor,
             borderRadius: BorderRadius.circular(28),
             border: Border.all(
-              color: isLight ? Colors.black.withOpacity(0.15) : Colors.white.withOpacity(0.2),
+              color: isLight ? Colors.white.withValues(alpha: 0.4) : Colors.white.withValues(alpha: 0.1),
             ),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withOpacity(isLight ? 0.20 : 0.15),
+                color: Colors.black.withValues(alpha: isLight ? 0.08 : 0.20),
                 blurRadius: 16,
                 offset: const Offset(0, 6),
               ),
             ],
-            gradient: LinearGradient(
-              colors: [
-                profitColor.withOpacity(0.18),
-                profitColor.withOpacity(0.06),
-              ],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -91,10 +84,10 @@ class _FinancialCounterState extends State<FinancialCounter> with SingleTickerPr
               Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: profitColor.withValues(alpha: 0.15),
+                  color: headerLabelColor.withValues(alpha: 0.15),
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(Icons.account_balance_wallet_rounded, color: profitColor, size: 16),
+                child: Icon(Icons.account_balance_wallet_rounded, color: headerLabelColor, size: 16),
               ),
               const SizedBox(height: 16),
               FittedBox(
@@ -103,11 +96,17 @@ class _FinancialCounterState extends State<FinancialCounter> with SingleTickerPr
                 child: Text(
                   l10n.savingsTitle.toUpperCase(),
                   style: GoogleFonts.plusJakartaSans(
-                    color: profitColor,
+                    color: headerLabelColor,
                     fontWeight: FontWeight.w800,
                     fontSize: 10,
                     letterSpacing: 1.5,
-                    shadows: [const Shadow(blurRadius: 4, color: Colors.black45, offset: Offset(0, 1))],
+                    shadows: [
+                      Shadow(
+                        blurRadius: 4,
+                        color: Colors.black.withValues(alpha: isLight ? 0.15 : 0.45),
+                        offset: const Offset(0, 1),
+                      ),
+                    ],
                   ),
                 ),
               ),
@@ -133,7 +132,13 @@ class _FinancialCounterState extends State<FinancialCounter> with SingleTickerPr
                         fontSize: 22,
                         fontWeight: FontWeight.w900,
                         letterSpacing: -0.5,
-                        shadows: [const Shadow(blurRadius: 4, color: Colors.black45, offset: Offset(0, 1))],
+                        shadows: [
+                          Shadow(
+                            blurRadius: 4,
+                            color: Colors.black.withValues(alpha: isLight ? 0.15 : 0.45),
+                            offset: const Offset(0, 1),
+                          ),
+                        ],
                       ),
                     ),
                   );

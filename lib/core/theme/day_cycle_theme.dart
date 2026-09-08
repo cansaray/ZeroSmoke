@@ -47,11 +47,11 @@ class DayCycleTheme extends ThemeExtension<DayCycleTheme> {
   /// Işık / ambiyans tonu
   final Color ambientColor;
 
-  /// Birincil metin rengi
-  final Color textPrimary;
+  /// Birincil metin rengi (taban değer)
+  final Color _textPrimary;
 
-  /// İkincil metin rengi
-  final Color textSecondary;
+  /// İkincil metin rengi (taban değer)
+  final Color _textSecondary;
 
   /// Buton ve vurgu rengi
   final Color accentColor;
@@ -60,10 +60,29 @@ class DayCycleTheme extends ThemeExtension<DayCycleTheme> {
     required this.topSkyColor,
     required this.horizonColor,
     required this.ambientColor,
-    required this.textPrimary,
-    required this.textSecondary,
+    required Color textPrimary,
+    required Color textSecondary,
     required this.accentColor,
-  });
+  })  : _textPrimary = textPrimary,
+        _textSecondary = textSecondary;
+
+  /// Gündüz / açık faz kontrolü
+  bool get isLightPhase => topSkyColor.computeLuminance() > 0.35;
+
+  /// Dinamik birincil metin rengi
+  Color get textPrimary => isLightPhase ? const Color(0xFF0F172A) : _textPrimary;
+
+  /// Dinamik ikincil metin rengi
+  Color get textSecondary => isLightPhase ? const Color(0xFF334155) : _textSecondary;
+
+  /// Dinamik yumuşak vurgu rengi
+  Color get accentSubtle => isLightPhase ? const Color(0xFF0D5C75) : accentColor;
+
+  /// Dinamik kart üst etiket rengi
+  Color get labelColor => isLightPhase ? const Color(0xFF0F766E) : accentColor;
+
+  /// Dinamik büyük başlık / sayaç metin rengi
+  Color get displayTextColor => isLightPhase ? const Color(0xFF0A2540) : accentColor;
 
   // ===========================================================================
   // Static Presets (9 Zaman Dilimi)
@@ -244,8 +263,8 @@ class DayCycleTheme extends ThemeExtension<DayCycleTheme> {
       topSkyColor: topSkyColor ?? this.topSkyColor,
       horizonColor: horizonColor ?? this.horizonColor,
       ambientColor: ambientColor ?? this.ambientColor,
-      textPrimary: textPrimary ?? this.textPrimary,
-      textSecondary: textSecondary ?? this.textSecondary,
+      textPrimary: textPrimary ?? _textPrimary,
+      textSecondary: textSecondary ?? _textSecondary,
       accentColor: accentColor ?? this.accentColor,
     );
   }
@@ -260,8 +279,8 @@ class DayCycleTheme extends ThemeExtension<DayCycleTheme> {
       topSkyColor: Color.lerp(topSkyColor, other.topSkyColor, t) ?? topSkyColor,
       horizonColor: Color.lerp(horizonColor, other.horizonColor, t) ?? horizonColor,
       ambientColor: Color.lerp(ambientColor, other.ambientColor, t) ?? ambientColor,
-      textPrimary: Color.lerp(textPrimary, other.textPrimary, t) ?? textPrimary,
-      textSecondary: Color.lerp(textSecondary, other.textSecondary, t) ?? textSecondary,
+      textPrimary: Color.lerp(_textPrimary, other._textPrimary, t) ?? _textPrimary,
+      textSecondary: Color.lerp(_textSecondary, other._textSecondary, t) ?? _textSecondary,
       accentColor: Color.lerp(accentColor, other.accentColor, t) ?? accentColor,
     );
   }
@@ -273,8 +292,8 @@ class DayCycleTheme extends ThemeExtension<DayCycleTheme> {
         other.topSkyColor == topSkyColor &&
         other.horizonColor == horizonColor &&
         other.ambientColor == ambientColor &&
-        other.textPrimary == textPrimary &&
-        other.textSecondary == textSecondary &&
+        other._textPrimary == _textPrimary &&
+        other._textSecondary == _textSecondary &&
         other.accentColor == accentColor;
   }
 
@@ -284,8 +303,8 @@ class DayCycleTheme extends ThemeExtension<DayCycleTheme> {
       topSkyColor,
       horizonColor,
       ambientColor,
-      textPrimary,
-      textSecondary,
+      _textPrimary,
+      _textSecondary,
       accentColor,
     );
   }

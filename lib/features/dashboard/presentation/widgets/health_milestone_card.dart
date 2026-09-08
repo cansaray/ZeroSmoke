@@ -78,6 +78,10 @@ class _HealthMilestoneCardState extends ConsumerState<HealthMilestoneCard> with 
 
     // Ana Ekran (Dashboard) için borderless / gömülü ve sadeleştirilmiş görünüm
     if (widget.isDashboardView) {
+      final Color subtextColor = isCompleted
+          ? const Color(0xFF10B981)
+          : (dayCycleTheme.isLightPhase ? const Color(0xFF1E293B) : const Color(0xFFE2E8F0));
+
       return Semantics(
         label: "${widget.milestone.title} iyileşmesi, süre: ${widget.milestone.timeText}, ilerleme: %${(widget.progress * 100).toInt()}",
         button: true,
@@ -88,11 +92,11 @@ class _HealthMilestoneCardState extends ConsumerState<HealthMilestoneCard> with 
           },
           borderRadius: BorderRadius.circular(20),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
             child: Row(
               children: <Widget>[
                 _buildIconStack(colorScheme, isCompleted, isInProgress, isLocked, statusColor, dayCycleTheme),
-                const SizedBox(width: 14),
+                const SizedBox(width: 10),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -107,8 +111,12 @@ class _HealthMilestoneCardState extends ConsumerState<HealthMilestoneCard> with 
                           fontSize: 14,
                           height: 1.2,
                           color: dayCycleTheme.textPrimary,
-                          shadows: const [
-                            Shadow(color: Colors.black87, blurRadius: 4, offset: Offset(0, 1)),
+                          shadows: [
+                            Shadow(
+                              color: dayCycleTheme.isLightPhase ? Colors.white24 : Colors.black87,
+                              blurRadius: 4,
+                              offset: const Offset(0, 1),
+                            ),
                           ],
                         ),
                       ),
@@ -118,32 +126,36 @@ class _HealthMilestoneCardState extends ConsumerState<HealthMilestoneCard> with 
                         style: GoogleFonts.plusJakartaSans(
                           fontSize: 12,
                           fontWeight: FontWeight.w800,
-                          color: isCompleted ? const Color(0xFF69F0AE) : dayCycleTheme.textSecondary,
-                          shadows: const [
-                            Shadow(color: Colors.black54, blurRadius: 4, offset: Offset(0, 1)),
+                          color: subtextColor,
+                          shadows: [
+                            Shadow(
+                              color: dayCycleTheme.isLightPhase ? Colors.white24 : Colors.black54,
+                              blurRadius: 4,
+                              offset: const Offset(0, 1),
+                            ),
                           ],
                         ),
                       ),
                     ],
                   ),
                 ),
-                const SizedBox(width: 10),
+                const SizedBox(width: 6),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                   decoration: BoxDecoration(
-                    color: statusColor.withValues(alpha: 0.18),
-                    borderRadius: BorderRadius.circular(12),
+                    color: subtextColor.withValues(alpha: 0.18),
+                    borderRadius: BorderRadius.circular(10),
                     border: Border.all(
-                      color: statusColor.withValues(alpha: 0.35),
+                      color: subtextColor.withValues(alpha: 0.35),
                       width: 0.8,
                     ),
                   ),
                   child: Text(
                     "%${(widget.progress * 100).toInt()}",
                     style: GoogleFonts.jetBrainsMono(
-                      color: isCompleted ? const Color(0xFF69F0AE) : statusColor,
+                      color: subtextColor,
                       fontWeight: FontWeight.w900,
-                      fontSize: 12,
+                      fontSize: 11,
                     ),
                   ),
                 ),
@@ -262,9 +274,13 @@ class _HealthMilestoneCardState extends ConsumerState<HealthMilestoneCard> with 
     Color statusColor,
     DayCycleTheme dayCycleTheme,
   ) {
+    final bool isLight = dayCycleTheme.isLightPhase;
     final Color activeRingColor = isCompleted
-        ? const Color(0xFF69F0AE)
-        : (isInProgress ? dayCycleTheme.accentColor : dayCycleTheme.textSecondary.withValues(alpha: 0.3));
+        ? const Color(0xFF10B981)
+        : (isLight ? const Color(0xFF0F766E) : dayCycleTheme.accentColor);
+    final Color iconColor = isCompleted
+        ? const Color(0xFF10B981)
+        : (isLight ? const Color(0xFF1E293B) : const Color(0xFFE2E8F0));
 
     return Stack(
       alignment: Alignment.center,
@@ -275,7 +291,7 @@ class _HealthMilestoneCardState extends ConsumerState<HealthMilestoneCard> with 
             child: CustomPaint(
               painter: RadialParticlePainter(
                 animation: _particleController,
-                color: dayCycleTheme.accentColor,
+                color: activeRingColor,
               ),
               child: const SizedBox(width: 52, height: 52),
             ),
@@ -284,7 +300,7 @@ class _HealthMilestoneCardState extends ConsumerState<HealthMilestoneCard> with 
           painter: _IconProgressGlowRingPainter(
             progress: widget.progress,
             activeColor: activeRingColor,
-            trackColor: Colors.white.withValues(alpha: 0.12),
+            trackColor: isLight ? Colors.black.withValues(alpha: 0.12) : Colors.white.withValues(alpha: 0.12),
           ),
           child: Container(
             width: 48,
@@ -292,17 +308,15 @@ class _HealthMilestoneCardState extends ConsumerState<HealthMilestoneCard> with 
             decoration: BoxDecoration(
               color: isCompleted
                   ? const Color(0xFF10B981).withValues(alpha: 0.22)
-                  : (isInProgress
-                      ? dayCycleTheme.accentColor.withValues(alpha: 0.22)
+                  : (isLight
+                      ? Colors.white.withValues(alpha: 0.40)
                       : Colors.black.withValues(alpha: 0.40)),
               shape: BoxShape.circle,
             ),
             alignment: Alignment.center,
             child: Icon(
               widget.milestone.icon,
-              color: isCompleted
-                  ? const Color(0xFF69F0AE)
-                  : (isInProgress ? dayCycleTheme.accentColor : dayCycleTheme.textSecondary),
+              color: iconColor,
               size: 22,
             ),
           ),
@@ -321,7 +335,7 @@ class _HealthMilestoneCardState extends ConsumerState<HealthMilestoneCard> with 
               padding: const EdgeInsets.all(1),
               child: const Icon(
                 Icons.check_circle_rounded,
-                color: Color(0xFF69F0AE),
+                color: Color(0xFF10B981),
                 size: 16,
               ),
             ),
@@ -339,6 +353,11 @@ class _HealthMilestoneCardState extends ConsumerState<HealthMilestoneCard> with 
     Color statusColor,
     DayCycleTheme dayCycleTheme,
   ) {
+    final bool isLight = dayCycleTheme.isLightPhase;
+    final Color subtextColor = isCompleted
+        ? const Color(0xFF10B981)
+        : (isLight ? const Color(0xFF1E293B) : const Color(0xFFE2E8F0));
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
@@ -352,8 +371,12 @@ class _HealthMilestoneCardState extends ConsumerState<HealthMilestoneCard> with 
             height: 1.25,
             letterSpacing: 0.1,
             color: dayCycleTheme.textPrimary,
-            shadows: const [
-              Shadow(color: Colors.black87, blurRadius: 4, offset: Offset(0, 1)),
+            shadows: [
+              Shadow(
+                color: isLight ? Colors.white24 : Colors.black87,
+                blurRadius: 4,
+                offset: const Offset(0, 1),
+              ),
             ],
           ),
         ),
@@ -363,11 +386,13 @@ class _HealthMilestoneCardState extends ConsumerState<HealthMilestoneCard> with 
           style: GoogleFonts.plusJakartaSans(
             fontSize: 12,
             fontWeight: FontWeight.w800,
-            color: isCompleted
-                ? const Color(0xFF69F0AE)
-                : (isInProgress ? dayCycleTheme.accentColor : dayCycleTheme.textSecondary),
-            shadows: const [
-              Shadow(color: Colors.black54, blurRadius: 3, offset: Offset(0, 1)),
+            color: subtextColor,
+            shadows: [
+              Shadow(
+                color: isLight ? Colors.white24 : Colors.black54,
+                blurRadius: 3,
+                offset: const Offset(0, 1),
+              ),
             ],
           ),
         ),
@@ -382,21 +407,22 @@ class _HealthMilestoneCardState extends ConsumerState<HealthMilestoneCard> with 
     Color statusColor,
     DayCycleTheme dayCycleTheme,
   ) {
-    Color tagColor = isCompleted
-        ? const Color(0xFF69F0AE)
-        : (isInProgress ? dayCycleTheme.accentColor : dayCycleTheme.textSecondary);
+    final bool isLight = dayCycleTheme.isLightPhase;
+    final Color tagColor = isCompleted
+        ? const Color(0xFF10B981)
+        : (isLight ? const Color(0xFF1E293B) : const Color(0xFFE2E8F0));
 
-    String tagText = isCompleted
+    final String tagText = isCompleted
         ? "TAMAMLANDI"
         : (isInProgress ? "%${(widget.progress * 100).toInt()}" : "KİLİTLİ");
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
-        color: tagColor.withValues(alpha: 0.18),
-        borderRadius: BorderRadius.circular(12),
+        color: tagColor.withValues(alpha: isLight ? 0.12 : 0.18),
+        borderRadius: BorderRadius.circular(10),
         border: Border.all(
-          color: tagColor.withValues(alpha: 0.40),
+          color: tagColor.withValues(alpha: isLight ? 0.35 : 0.40),
           width: 0.8,
         ),
       ),
@@ -405,9 +431,13 @@ class _HealthMilestoneCardState extends ConsumerState<HealthMilestoneCard> with 
         style: GoogleFonts.jetBrainsMono(
           color: tagColor,
           fontWeight: FontWeight.w900,
-          fontSize: 11,
-          shadows: const [
-            Shadow(color: Colors.black54, blurRadius: 3, offset: Offset(0, 1)),
+          fontSize: 10.5,
+          shadows: [
+            Shadow(
+              color: isLight ? Colors.white24 : Colors.black54,
+              blurRadius: 3,
+              offset: const Offset(0, 1),
+            ),
           ],
         ),
       ),
@@ -415,13 +445,17 @@ class _HealthMilestoneCardState extends ConsumerState<HealthMilestoneCard> with 
   }
 
   Widget _buildBiologicalHighlightChip(String text, DayCycleTheme theme) {
+    final bool isLight = theme.isLightPhase;
+    final Color chipBorderColor = isLight ? const Color(0xFF0F766E) : theme.accentColor;
+    final Color chipTextColor = isLight ? const Color(0xFF1E293B) : const Color(0xFFE2E8F0);
+
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
-        color: theme.accentColor.withValues(alpha: 0.20),
+        color: chipBorderColor.withValues(alpha: 0.18),
         borderRadius: BorderRadius.circular(10),
         border: Border.all(
-          color: theme.accentColor.withValues(alpha: 0.45),
+          color: chipBorderColor.withValues(alpha: 0.45),
           width: 0.8,
         ),
       ),
@@ -430,7 +464,7 @@ class _HealthMilestoneCardState extends ConsumerState<HealthMilestoneCard> with 
         children: [
           Icon(
             Icons.verified_rounded,
-            color: theme.accentColor,
+            color: chipBorderColor,
             size: 13,
           ),
           const SizedBox(width: 5),
@@ -439,7 +473,7 @@ class _HealthMilestoneCardState extends ConsumerState<HealthMilestoneCard> with 
             style: GoogleFonts.plusJakartaSans(
               fontSize: 11,
               fontWeight: FontWeight.w800,
-              color: theme.accentColor,
+              color: chipTextColor,
               shadows: const [
                 Shadow(color: Colors.black54, blurRadius: 3, offset: Offset(0, 1)),
               ],
