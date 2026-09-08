@@ -5,19 +5,44 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:zero_smoke/l10n/app_localizations.dart';
 import '../../../../core/localization/locale_provider.dart';
-import '../../../../core/navigation/app_router.dart';
-import '../../../../core/theme/app_theme.dart';
 import '../../../../core/theme/font_provider.dart';
-import '../../../../core/theme/theme_provider.dart';
 import '../../../../core/widgets/custom_app_bar.dart';
 import '../../../../core/theme/day_cycle_theme.dart';
 import '../../../../core/theme/day_cycle_controller.dart';
-import '../../../../core/widgets/day_cycle_scaffold.dart';
-import '../../../dashboard/presentation/providers/theme_provider.dart';
 import '../providers/notification_provider.dart';
 import '../widgets/custom_notification_schedule_sheet.dart';
 
-enum AppearanceThemeMode { automatic, night, day }
+class LanguageOption {
+  final String code;
+  final String flag;
+  final String name;
+  final String label;
+
+  const LanguageOption({
+    required this.code,
+    required this.flag,
+    required this.name,
+    required this.label,
+  });
+}
+
+class ThemePreviewPill {
+  final String id;
+  final String emoji;
+  final String name;
+  final Color topColor;
+  final Color horizonColor;
+  final TimeOfDay time;
+
+  const ThemePreviewPill({
+    required this.id,
+    required this.emoji,
+    required this.name,
+    required this.topColor,
+    required this.horizonColor,
+    required this.time,
+  });
+}
 
 class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});
@@ -27,10 +52,50 @@ class SettingsScreen extends ConsumerStatefulWidget {
 }
 
 class _SettingsScreenState extends ConsumerState<SettingsScreen> {
-  static const Map<String, String> languages = <String, String>{
-    'en': 'English',
-    'tr': 'Türkçe',
-  };
+  static const List<LanguageOption> supportedLanguages = <LanguageOption>[
+    LanguageOption(code: 'tr', flag: '🇹🇷', name: 'Türkçe', label: 'Türkçe (TR)'),
+    LanguageOption(code: 'en', flag: '🇬🇧', name: 'English', label: 'English (EN)'),
+    LanguageOption(code: 'fr', flag: '🇫🇷', name: 'Français', label: 'Français (FR)'),
+    LanguageOption(code: 'de', flag: '🇩🇪', name: 'Deutsch', label: 'Deutsch (DE)'),
+    LanguageOption(code: 'es', flag: '🇪🇸', name: 'Español', label: 'Español (ES)'),
+    LanguageOption(code: 'it', flag: '🇮🇹', name: 'Italiano', label: 'Italiano (IT)'),
+    LanguageOption(code: 'ja', flag: '🇯🇵', name: '日本語', label: '日本語 (JA)'),
+  ];
+
+  static const List<ThemePreviewPill> previewPills = <ThemePreviewPill>[
+    ThemePreviewPill(
+      id: 'morning',
+      emoji: '🌅',
+      name: 'Morning',
+      topColor: Color(0xFF4B90E2),
+      horizonColor: Color(0xFFBDE0FE),
+      time: TimeOfDay(hour: 8, minute: 0),
+    ),
+    ThemePreviewPill(
+      id: 'noon',
+      emoji: '☀️',
+      name: 'Noon',
+      topColor: Color(0xFF1E70BF),
+      horizonColor: Color(0xFF87CEEB),
+      time: TimeOfDay(hour: 12, minute: 0),
+    ),
+    ThemePreviewPill(
+      id: 'sunset',
+      emoji: '🌇',
+      name: 'Sunset',
+      topColor: Color(0xFF2C3E50),
+      horizonColor: Color(0xFFE65C00),
+      time: TimeOfDay(hour: 18, minute: 30),
+    ),
+    ThemePreviewPill(
+      id: 'night',
+      emoji: '🌙',
+      name: 'Night',
+      topColor: Color(0xFF0B1026),
+      horizonColor: Color(0xFF1B2735),
+      time: TimeOfDay(hour: 1, minute: 0),
+    ),
+  ];
 
   static const List<String> availableFonts = <String>[
     'Plus Jakarta Sans',
@@ -63,248 +128,200 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     );
   }
 
-  void _showCustomThemeBuilderModal(BuildContext context, Color activeColor) {
+  void _showLanguageSelectionModal(
+    BuildContext context,
+    WidgetRef ref,
+    DayCycleTheme theme,
+    String currentCode,
+  ) {
     HapticFeedback.mediumImpact();
-
-    final TextEditingController nameController = TextEditingController();
-    Color selectedBg = const Color(0xFF0F172A);
-    Color selectedAccent = const Color(0xFF38BDF8);
-
-    const List<Color> bgPresets = <Color>[
-      Color(0xFF0D0F12),
-      Color(0xFF0F172A),
-      Color(0xFF022C22),
-      Color(0xFF2A0800),
-      Color(0xFF1B1B2F),
-      Color(0xFF1A0923),
-    ];
-
-    const List<Color> accentPresets = <Color>[
-      Color(0xFFD4AF37),
-      Color(0xFF38BDF8),
-      Color(0xFF10B981),
-      Color(0xFFF59E0B),
-      Color(0xFF00E5FF),
-      Color(0xFFFF4081),
-    ];
 
     showModalBottomSheet<void>(
       context: context,
       backgroundColor: Colors.transparent,
       isScrollControlled: true,
       builder: (BuildContext ctx) {
-        return StatefulBuilder(
-          builder: (BuildContext ctx, StateSetter setModalState) {
-            final double ratio = AppTheme.calculateContrastRatio(selectedAccent, selectedBg);
-            final bool isCompliant = ratio >= 4.5;
-
-            return Padding(
-              padding: EdgeInsets.only(
-                bottom: MediaQuery.of(ctx).viewInsets.bottom,
+        return ClipRRect(
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+            child: Container(
+              padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
+              decoration: BoxDecoration(
+                color: theme.ambientColor.withValues(alpha: 0.85),
+                borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+                border: Border.all(color: Colors.white.withValues(alpha: 0.12), width: 0.8),
               ),
-              child: ClipRRect(
-                borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
-                child: BackdropFilter(
-                  filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
-                  child: Container(
-                    padding: const EdgeInsets.all(24),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF0D0F12),
-                      borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
-                      border: Border.all(color: Colors.white12, width: 0.8),
-                    ),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: <Widget>[
-                        Center(
-                          child: Container(
-                            width: 36,
-                            height: 4,
-                            decoration: BoxDecoration(
-                              color: Colors.white30,
-                              borderRadius: BorderRadius.circular(2),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 16),
-                        Text(
-                          "ÖZEL TEMA OLUŞTUR",
-                          style: GoogleFonts.plusJakartaSans(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w900,
-                            color: Colors.white,
-                            letterSpacing: 1.2,
-                          ),
-                        ),
-                        const SizedBox(height: 16),
-
-                        TextField(
-                          controller: nameController,
-                          style: GoogleFonts.plusJakartaSans(fontSize: 13, color: Colors.white),
-                          decoration: InputDecoration(
-                            hintText: "Tema Adı (ör. Mavi Gece)",
-                            hintStyle: GoogleFonts.plusJakartaSans(fontSize: 12, color: Colors.white38),
-                            filled: true,
-                            fillColor: Colors.white.withValues(alpha: 0.05),
-                            border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide.none),
-                            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                          ),
-                        ),
-                        const SizedBox(height: 16),
-
-                        Text(
-                          "Arka Plan Rengi:",
-                          style: GoogleFonts.plusJakartaSans(fontSize: 12, fontWeight: FontWeight.w700, color: Colors.white70),
-                        ),
-                        const SizedBox(height: 8),
-                        Row(
-                          children: bgPresets.map((Color c) {
-                            final bool isSel = selectedBg == c;
-                            return GestureDetector(
-                              onTap: () => setModalState(() => selectedBg = c),
-                              child: Container(
-                                margin: const EdgeInsets.only(right: 10),
-                                width: 36,
-                                height: 36,
-                                decoration: BoxDecoration(
-                                  color: c,
-                                  shape: BoxShape.circle,
-                                  border: Border.all(
-                                    color: isSel ? Colors.white : Colors.white24,
-                                    width: isSel ? 2.5 : 1.0,
-                                  ),
-                                ),
-                                child: isSel ? const Icon(Icons.check, size: 18, color: Colors.white) : null,
-                              ),
-                            );
-                          }).toList(),
-                        ),
-                        const SizedBox(height: 16),
-
-                        Text(
-                          "Vurgu Rengi:",
-                          style: GoogleFonts.plusJakartaSans(fontSize: 12, fontWeight: FontWeight.w700, color: Colors.white70),
-                        ),
-                        const SizedBox(height: 8),
-                        Row(
-                          children: accentPresets.map((Color c) {
-                            final bool isSel = selectedAccent == c;
-                            return GestureDetector(
-                              onTap: () => setModalState(() => selectedAccent = c),
-                              child: Container(
-                                margin: const EdgeInsets.only(right: 10),
-                                width: 36,
-                                height: 36,
-                                decoration: BoxDecoration(
-                                  color: c,
-                                  shape: BoxShape.circle,
-                                  border: Border.all(
-                                    color: isSel ? Colors.white : Colors.white24,
-                                    width: isSel ? 2.5 : 1.0,
-                                  ),
-                                ),
-                                child: isSel ? const Icon(Icons.check, size: 18, color: Colors.black) : null,
-                              ),
-                            );
-                          }).toList(),
-                        ),
-                        const SizedBox(height: 20),
-
-                        Container(
-                          width: double.infinity,
-                          padding: const EdgeInsets.all(12),
-                          decoration: BoxDecoration(
-                            color: isCompliant
-                                ? const Color(0xFF10B981).withValues(alpha: 0.15)
-                                : Colors.orangeAccent.withValues(alpha: 0.15),
-                            borderRadius: BorderRadius.circular(14),
-                            border: Border.all(
-                              color: isCompliant ? const Color(0xFF10B981) : Colors.orangeAccent,
-                              width: 0.8,
-                            ),
-                          ),
-                          child: Row(
-                            children: <Widget>[
-                              Icon(
-                                isCompliant ? Icons.check_circle_rounded : Icons.warning_amber_rounded,
-                                color: isCompliant ? const Color(0xFF10B981) : Colors.orangeAccent,
-                                size: 20,
-                              ),
-                              const SizedBox(width: 10),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: <Widget>[
-                                    Text(
-                                      isCompliant
-                                          ? "WCAG 2.1 Yüksek Kontrast (${ratio.toStringAsFixed(1)}:1) ✓"
-                                          : "WCAG 2.1 Düşük Kontrast (${ratio.toStringAsFixed(1)}:1) ⚠️",
-                                      style: GoogleFonts.plusJakartaSans(
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.w800,
-                                        color: isCompliant ? const Color(0xFF10B981) : Colors.orangeAccent,
-                                      ),
-                                    ),
-                                    Text(
-                                      isCompliant ? "Metin Okunabilirliği Mükemmel" : "Yazıların okunması zor olabilir",
-                                      style: GoogleFonts.plusJakartaSans(fontSize: 10, color: Colors.white70),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(height: 20),
-
-                        SizedBox(
-                          width: double.infinity,
-                          child: ElevatedButton.icon(
-                            onPressed: () async {
-                              final String name = nameController.text.trim().isNotEmpty
-                                  ? nameController.text.trim()
-                                  : "Özel Tema";
-                              final String id = "custom_${DateTime.now().millisecondsSinceEpoch}";
-
-                              final newCustomTheme = AppThemeModel(
-                                id: id,
-                                name: name,
-                                primaryColor: selectedAccent,
-                                accentColor: selectedAccent.withValues(alpha: 0.8),
-                                backgroundColor: selectedBg,
-                                gradientColors: <Color>[selectedBg, selectedBg.withValues(alpha: 0.8)],
-                                isDark: true,
-                                isCustom: true,
-                              );
-
-                              await ref.read(themeProvider.notifier).addCustomTheme(newCustomTheme);
-                              if (ctx.mounted) {
-                                Navigator.pop(ctx);
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(content: Text("'$name' teması kaydedildi ve uygulandı!")),
-                                );
-                              }
-                            },
-                            icon: const Icon(Icons.palette_rounded, color: Colors.black),
-                            label: Text(
-                              "Kaydet ve Uygula",
-                              style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w800, color: Colors.black),
-                            ),
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: selectedAccent,
-                              padding: const EdgeInsets.symmetric(vertical: 14),
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                            ),
-                          ),
-                        ),
-                      ],
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Center(
+                    child: Container(
+                      width: 36,
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: theme.textSecondary.withValues(alpha: 0.30),
+                        borderRadius: BorderRadius.circular(2),
+                      ),
                     ),
                   ),
-                ),
+                  const SizedBox(height: 16),
+                  Text(
+                    "DİL VE BÖLGE SEÇİMİ",
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w900,
+                      color: theme.textPrimary,
+                      letterSpacing: 1.2,
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  ...supportedLanguages.map((LanguageOption lang) {
+                    final bool isSelected = lang.code == currentCode;
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color: isSelected
+                              ? theme.accentColor.withValues(alpha: 0.15)
+                              : Colors.white.withValues(alpha: 0.04),
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(
+                            color: isSelected ? theme.accentColor : Colors.white12,
+                            width: isSelected ? 1.2 : 0.8,
+                          ),
+                        ),
+                        child: ListTile(
+                          dense: true,
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
+                          leading: Text(
+                            lang.flag,
+                            style: const TextStyle(fontSize: 22),
+                          ),
+                          title: Text(
+                            lang.label,
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 13,
+                              fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
+                              color: isSelected ? theme.accentColor : theme.textPrimary,
+                            ),
+                          ),
+                          trailing: isSelected
+                              ? Icon(Icons.check_circle_rounded, color: theme.accentColor, size: 20)
+                              : null,
+                          onTap: () {
+                            HapticFeedback.mediumImpact();
+                            ref.read(localeProvider.notifier).setLocale(Locale(lang.code));
+                            Navigator.pop(ctx);
+                          },
+                        ),
+                      ),
+                    );
+                  }),
+                ],
               ),
-            );
-          },
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  void _showFontSelectionModal(
+    BuildContext context,
+    WidgetRef ref,
+    DayCycleTheme theme,
+    String currentFont,
+  ) {
+    HapticFeedback.mediumImpact();
+
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: Colors.transparent,
+      isScrollControlled: true,
+      builder: (BuildContext ctx) {
+        return ClipRRect(
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+            child: Container(
+              padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
+              decoration: BoxDecoration(
+                color: theme.ambientColor.withValues(alpha: 0.85),
+                borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+                border: Border.all(color: Colors.white.withValues(alpha: 0.12), width: 0.8),
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Center(
+                    child: Container(
+                      width: 36,
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: theme.textSecondary.withValues(alpha: 0.30),
+                        borderRadius: BorderRadius.circular(2),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    "TYPOGRAPHY FONT",
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w900,
+                      color: theme.textPrimary,
+                      letterSpacing: 1.2,
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  ...availableFonts.map((String font) {
+                    final bool isSelected = font == currentFont;
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color: isSelected
+                              ? theme.accentColor.withValues(alpha: 0.15)
+                              : Colors.white.withValues(alpha: 0.04),
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(
+                            color: isSelected ? theme.accentColor : Colors.white12,
+                            width: isSelected ? 1.2 : 0.8,
+                          ),
+                        ),
+                        child: ListTile(
+                          dense: true,
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
+                          title: Text(
+                            font,
+                            style: GoogleFonts.getFont(
+                              font,
+                              fontSize: 14,
+                              fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
+                              color: isSelected ? theme.accentColor : theme.textPrimary,
+                            ),
+                          ),
+                          trailing: isSelected
+                              ? Icon(Icons.check_circle_rounded, color: theme.accentColor, size: 20)
+                              : null,
+                          onTap: () {
+                            HapticFeedback.mediumImpact();
+                            ref.read(fontProvider.notifier).setFont(font);
+                            Navigator.pop(ctx);
+                          },
+                        ),
+                      ),
+                    );
+                  }),
+                ],
+              ),
+            ),
+          ),
         );
       },
     );
@@ -315,9 +332,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final AppLocalizations l10n = AppLocalizations.of(context)!;
     final Locale currentLocale = ref.watch(localeProvider);
     final String currentFont = ref.watch(fontProvider);
-    final bool isMaster = ref.watch(isMasterThemeEnabledProvider);
     final notificationSettings = ref.watch(notificationProvider);
-    final themeState = ref.watch(themeProvider);
 
     final DayCycleTheme theme = DayCycleTheme.of(context) ??
         ref.watch(dayCycleThemeProvider) ??
@@ -325,15 +340,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
     final dayCycleController = ref.watch(dayCycleControllerProvider);
     final TimeOfDay? simTime = dayCycleController.simulatedTime;
+    final bool isAutomatic = simTime == null;
 
-    AppearanceThemeMode currentAppearanceMode = AppearanceThemeMode.automatic;
-    if (simTime != null) {
-      if (simTime.hour >= 11 && simTime.hour <= 16) {
-        currentAppearanceMode = AppearanceThemeMode.day;
-      } else {
-        currentAppearanceMode = AppearanceThemeMode.night;
-      }
-    }
+    final LanguageOption currentLang = supportedLanguages.firstWhere(
+      (LanguageOption l) => l.code == currentLocale.languageCode,
+      orElse: () => supportedLanguages[0],
+    );
 
     final double bottomInset = MediaQuery.of(context).padding.bottom;
 
@@ -397,112 +409,44 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           icon: Icons.palette_outlined,
                           theme: theme,
                           children: <Widget>[
-                            // Appearance & Theme Selector (Dynamic Cycle Controller)
-                            Text(
-                              "GÖRÜNÜM VE TEMA MODU",
-                              style: GoogleFonts.plusJakartaSans(
-                                fontSize: 10,
-                                fontWeight: FontWeight.w800,
-                                color: theme.accentColor,
-                                letterSpacing: 1.0,
-                              ),
-                            ),
-                            const SizedBox(height: 8),
-
-                            _buildThemeModeTile(
-                              title: "Otomatik (Günün Saatine Göre Dinamik Döngü)",
-                              subtitle: "Sistem saatine göre otomatik değişir",
-                              emoji: "🌅",
-                              isSelected: currentAppearanceMode == AppearanceThemeMode.automatic,
-                              theme: theme,
-                              onTap: () {
-                                HapticFeedback.selectionClick();
-                                ref.read(dayCycleControllerProvider).clearSimulatedTime();
-                                ref.read(themeProvider.notifier).setTheme('night');
-                              },
-                            ),
-                            const SizedBox(height: 6),
-                            _buildThemeModeTile(
-                              title: "Sabit Gece Modu (Koyu)",
-                              subtitle: "Koyu obsidyen gece teması",
-                              emoji: "🌙",
-                              isSelected: currentAppearanceMode == AppearanceThemeMode.night,
-                              theme: theme,
-                              onTap: () {
-                                HapticFeedback.selectionClick();
-                                ref.read(dayCycleControllerProvider).setSimulatedTime(const TimeOfDay(hour: 1, minute: 0));
-                                ref.read(themeProvider.notifier).setTheme('night');
-                              },
-                            ),
-                            const SizedBox(height: 6),
-                            _buildThemeModeTile(
-                              title: "Sabit Gündüz Modu (Açık)",
-                              subtitle: "Aydınlık ferah gökyüzü teması",
-                              emoji: "☀️",
-                              isSelected: currentAppearanceMode == AppearanceThemeMode.day,
-                              theme: theme,
-                              onTap: () {
-                                HapticFeedback.selectionClick();
-                                ref.read(dayCycleControllerProvider).setSimulatedTime(const TimeOfDay(hour: 12, minute: 0));
-                                ref.read(themeProvider.notifier).setTheme('noon');
-                              },
-                            ),
-
-                            const SizedBox(height: 16),
-
-                            // Dinamik 24 Saatlik Gökyüzü Döngüsü Simülatörü
-                            Text(
-                              "DİNAMİK GÖKYÜZÜ SİMÜLATÖRÜ",
-                              style: GoogleFonts.plusJakartaSans(
-                                fontSize: 10,
-                                fontWeight: FontWeight.w800,
-                                color: theme.accentColor,
-                                letterSpacing: 1.0,
-                              ),
-                            ),
-                            const SizedBox(height: 8),
-                            SizedBox(
-                              width: double.infinity,
-                              child: OutlinedButton.icon(
-                                onPressed: () => Navigator.pushNamed(context, AppRouter.dayCycleDemo),
-                                icon: const Icon(Icons.wb_twilight_rounded, size: 18),
-                                label: FittedBox(
-                                  fit: BoxFit.scaleDown,
-                                  child: Text(
-                                    "Dinamik Gökyüzü Ekranını Aç (DayCycleScaffold)",
-                                    style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w800, fontSize: 12),
-                                  ),
-                                ),
-                                style: OutlinedButton.styleFrom(
-                                  foregroundColor: theme.accentColor,
-                                  side: BorderSide(color: theme.accentColor.withValues(alpha: 0.4)),
-                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                            // 1. Automatic Day Cycle Switch
+                            ListTile(
+                              dense: true,
+                              contentPadding: EdgeInsets.zero,
+                              title: Text(
+                                "Automatic Day Cycle (24-Hour Simulation)",
+                                style: GoogleFonts.plusJakartaSans(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w700,
+                                  color: theme.textPrimary,
                                 ),
                               ),
-                            ),
-                            const SizedBox(height: 12),
-                            const DayCycleTimeControlCard(),
-                            const SizedBox(height: 16),
-
-                            // Custom Theme Builder Button
-                            OutlinedButton.icon(
-                              onPressed: () => _showCustomThemeBuilderModal(context, theme.accentColor),
-                              icon: const Icon(Icons.add_reaction_rounded, size: 18),
-                              label: Text(
-                                "Özel Tema Oluştur (Custom Builder)",
-                                style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w800, fontSize: 12),
+                              subtitle: Text(
+                                "Sistem saatine göre otomatik lerp geçişi",
+                                style: GoogleFonts.plusJakartaSans(
+                                  fontSize: 11,
+                                  color: theme.textSecondary,
+                                ),
                               ),
-                              style: OutlinedButton.styleFrom(
-                                foregroundColor: theme.accentColor,
-                                side: BorderSide(color: theme.accentColor.withValues(alpha: 0.4)),
-                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                              trailing: Switch.adaptive(
+                                value: isAutomatic,
+                                activeColor: theme.accentColor,
+                                onChanged: (bool value) {
+                                  HapticFeedback.lightImpact();
+                                  if (value) {
+                                    ref.read(dayCycleControllerProvider).clearSimulatedTime();
+                                  } else {
+                                    ref.read(dayCycleControllerProvider).setSimulatedTime(const TimeOfDay(hour: 12, minute: 0));
+                                  }
+                                },
                               ),
                             ),
 
-                            if (themeState.customThemes.isNotEmpty) ...<Widget>[
-                              const SizedBox(height: 10),
+                            // 2. Horizontal Color Preview Pills (Only when Automatic is OFF)
+                            if (!isAutomatic) ...<Widget>[
+                              const SizedBox(height: 12),
                               Text(
-                                "ÖZEL TEMALARINIZ",
+                                "TEMA PRESETLERİ (MANUEL)",
                                 style: GoogleFonts.plusJakartaSans(
                                   fontSize: 10,
                                   fontWeight: FontWeight.w800,
@@ -510,12 +454,87 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                   letterSpacing: 1.0,
                                 ),
                               ),
-                              ...themeState.customThemes.map(
-                                (AppThemeModel t) => _buildSelectionItem(
-                                  t.name,
-                                  themeState.currentTheme.id == t.id,
-                                  theme,
-                                  () => ref.read(themeProvider.notifier).setTheme(t.id),
+                              const SizedBox(height: 8),
+                              SingleChildScrollView(
+                                scrollDirection: Axis.horizontal,
+                                physics: const BouncingScrollPhysics(),
+                                child: Row(
+                                  children: previewPills.map((ThemePreviewPill pill) {
+                                    final bool isSelected = simTime.hour == pill.time.hour;
+                                    return Padding(
+                                      padding: const EdgeInsets.only(right: 8),
+                                      child: InkWell(
+                                        onTap: () {
+                                          HapticFeedback.lightImpact();
+                                          ref.read(dayCycleControllerProvider).setSimulatedTime(pill.time);
+                                        },
+                                        borderRadius: BorderRadius.circular(16),
+                                        child: AnimatedContainer(
+                                          duration: const Duration(milliseconds: 200),
+                                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                                          decoration: BoxDecoration(
+                                            color: isSelected
+                                                ? theme.accentColor.withValues(alpha: 0.15)
+                                                : Colors.white.withValues(alpha: 0.04),
+                                            borderRadius: BorderRadius.circular(16),
+                                            border: Border.all(
+                                              color: isSelected ? theme.accentColor : Colors.white12,
+                                              width: isSelected ? 1.5 : 0.8,
+                                            ),
+                                            boxShadow: isSelected
+                                                ? <BoxShadow>[
+                                                    BoxShadow(
+                                                      color: theme.accentColor.withValues(alpha: 0.25),
+                                                      blurRadius: 8,
+                                                      spreadRadius: 1,
+                                                    ),
+                                                  ]
+                                                : null,
+                                          ),
+                                          child: Row(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: <Widget>[
+                                              Text(
+                                                pill.emoji,
+                                                style: const TextStyle(fontSize: 16),
+                                              ),
+                                              const SizedBox(width: 6),
+                                              Text(
+                                                pill.name,
+                                                style: GoogleFonts.plusJakartaSans(
+                                                  fontSize: 12,
+                                                  fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
+                                                  color: isSelected ? theme.accentColor : theme.textPrimary,
+                                                ),
+                                              ),
+                                              const SizedBox(width: 8),
+
+                                              // 14dp Dual-Colored Circle
+                                              Container(
+                                                width: 14,
+                                                height: 14,
+                                                decoration: BoxDecoration(
+                                                  shape: BoxShape.circle,
+                                                  gradient: LinearGradient(
+                                                    begin: Alignment.topCenter,
+                                                    end: Alignment.bottomCenter,
+                                                    colors: <Color>[
+                                                      pill.topColor,
+                                                      pill.horizonColor,
+                                                    ],
+                                                  ),
+                                                  border: Border.all(
+                                                    color: Colors.white.withValues(alpha: 0.30),
+                                                    width: 0.8,
+                                                  ),
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                    );
+                                  }).toList(),
                                 ),
                               ),
                             ],
@@ -523,32 +542,43 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                             const SizedBox(height: 12),
                             Divider(color: Colors.white.withValues(alpha: 0.05), height: 16),
 
-                            _buildGlassSwitchCard(
-                              title: "Ustalık Teması",
-                              subtitle: "Altın varaklı premium tasarım",
-                              icon: Icons.auto_awesome,
-                              value: isMaster,
-                              theme: theme,
-                              onChanged: (bool value) {
-                                ref.read(themeProvider.notifier).toggleMasterTheme();
-                              },
-                            ),
-                            const SizedBox(height: 10),
-                            _buildGlassExpansionCard(
-                              icon: Icons.font_download_outlined,
-                              title: "Tipografi Fontu",
-                              value: currentFont,
-                              theme: theme,
-                              children: availableFonts
-                                  .map(
-                                    (String font) => _buildSelectionItem(
-                                      font,
-                                      currentFont == font,
-                                      theme,
-                                      () => ref.read(fontProvider.notifier).setFont(font),
+                            // 3. Compact Typography Font Row
+                            ListTile(
+                              dense: true,
+                              contentPadding: EdgeInsets.zero,
+                              leading: Icon(
+                                Icons.font_download_outlined,
+                                size: 20,
+                                color: theme.accentColor,
+                              ),
+                              title: Text(
+                                "Typography Font",
+                                style: GoogleFonts.plusJakartaSans(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w700,
+                                  color: theme.textPrimary,
+                                ),
+                              ),
+                              trailing: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: <Widget>[
+                                  Text(
+                                    currentFont,
+                                    style: GoogleFonts.plusJakartaSans(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w600,
+                                      color: theme.textSecondary,
                                     ),
-                                  )
-                                  .toList(),
+                                  ),
+                                  const SizedBox(width: 4),
+                                  Icon(
+                                    Icons.chevron_right_rounded,
+                                    color: theme.textSecondary,
+                                    size: 20,
+                                  ),
+                                ],
+                              ),
+                              onTap: () => _showFontSelectionModal(context, ref, theme, currentFont),
                             ),
                           ],
                         ),
@@ -559,7 +589,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           thickness: 0.8,
                         ),
 
-                        // Group 2: Notifications and Alerts with Modern Toggle Switch on the right
+                        // Group 2: Notifications and Alerts with Flat ListTiles
                         _buildAccordionRow(
                           categoryId: 'notifications',
                           title: "Notifications and Alerts",
@@ -574,22 +604,66 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                             },
                           ),
                           children: <Widget>[
-                            _buildGlassSwitchCard(
-                              title: "Anlık Bildirimler",
-                              subtitle: "Önemli kilometre taşlarında bildirim al",
-                              icon: Icons.emoji_events_outlined,
-                              value: notificationSettings.isEnabled,
-                              theme: theme,
-                              onChanged: (bool value) {
-                                ref.read(notificationProvider.notifier).toggleNotifications(value);
-                              },
+                            ListTile(
+                              dense: true,
+                              contentPadding: EdgeInsets.zero,
+                              leading: Icon(
+                                Icons.emoji_events_outlined,
+                                size: 20,
+                                color: notificationSettings.isEnabled ? theme.accentColor : theme.textSecondary,
+                              ),
+                              title: Text(
+                                "Anlık Bildirimler",
+                                style: GoogleFonts.plusJakartaSans(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w700,
+                                  color: theme.textPrimary,
+                                ),
+                              ),
+                              subtitle: Text(
+                                "Önemli kilometre taşlarında bildirim al",
+                                style: GoogleFonts.plusJakartaSans(
+                                  fontSize: 11,
+                                  color: theme.textSecondary,
+                                ),
+                              ),
+                              trailing: Switch.adaptive(
+                                value: notificationSettings.isEnabled,
+                                activeColor: theme.accentColor,
+                                onChanged: (bool value) {
+                                  ref.read(notificationProvider.notifier).toggleNotifications(value);
+                                },
+                              ),
                             ),
-                            const SizedBox(height: 10),
-                            _buildGlassTile(
-                              icon: Icons.schedule_rounded,
-                              title: "Özel Bildirim Takvimi",
-                              subtitle: "Günün özel saatlerinde destek mesajı al",
-                              theme: theme,
+                            Divider(color: Colors.white.withValues(alpha: 0.05), height: 12),
+                            ListTile(
+                              dense: true,
+                              contentPadding: EdgeInsets.zero,
+                              leading: Icon(
+                                Icons.schedule_rounded,
+                                size: 20,
+                                color: theme.accentColor,
+                              ),
+                              title: Text(
+                                "Özel Bildirim Takvimi",
+                                style: GoogleFonts.plusJakartaSans(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w700,
+                                  color: theme.textPrimary,
+                                ),
+                              ),
+                              subtitle: Text(
+                                "Günün özel saatlerinde destek mesajı al",
+                                style: GoogleFonts.plusJakartaSans(
+                                  fontSize: 11,
+                                  color: theme.textSecondary,
+                                ),
+                              ),
+                              trailing: Icon(
+                                Icons.chevron_right_rounded,
+                                color: theme.textSecondary,
+                                size: 20,
+                              ),
                               onTap: () => _openCustomScheduleSheet(context),
                             ),
                           ],
@@ -601,85 +675,74 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           thickness: 0.8,
                         ),
 
-                        // Group 3: Language and Region with Minimal Badge & Right Arrow on the right
-                        _buildAccordionRow(
-                          categoryId: 'language',
-                          title: "Language and Region",
-                          subtitle: "Uygulama dil ayarları",
-                          icon: Icons.language_rounded,
-                          theme: theme,
-                          trailing: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: <Widget>[
-                              Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                                decoration: BoxDecoration(
-                                  color: Colors.white.withValues(alpha: 0.08),
-                                  borderRadius: BorderRadius.circular(8),
-                                  border: Border.all(color: Colors.white12, width: 0.8),
-                                ),
-                                child: Text(
-                                  currentLocale.languageCode.toUpperCase(),
-                                  style: GoogleFonts.plusJakartaSans(
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w700,
-                                    color: theme.textSecondary,
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(width: 6),
-                              Icon(
-                                Icons.chevron_right_rounded,
-                                color: theme.textSecondary,
-                                size: 20,
-                              ),
-                            ],
+                        // Group 3: Language and Region - Single Clean ListTile
+                        InkWell(
+                          onTap: () => _showLanguageSelectionModal(
+                            context,
+                            ref,
+                            theme,
+                            currentLocale.languageCode,
                           ),
-                          children: languages.entries.map((MapEntry<String, String> entry) {
-                            final bool isSelected = currentLocale.languageCode == entry.key;
-                            return Padding(
-                              padding: const EdgeInsets.only(bottom: 6),
-                              child: Container(
-                                decoration: BoxDecoration(
-                                  color: isSelected
-                                      ? theme.accentColor.withValues(alpha: 0.12)
-                                      : Colors.white.withValues(alpha: 0.04),
-                                  borderRadius: BorderRadius.circular(16),
-                                  border: Border.all(
-                                    color: isSelected
-                                        ? theme.accentColor.withValues(alpha: 0.50)
-                                        : Colors.white12,
-                                    width: 0.8,
+                          borderRadius: const BorderRadius.only(
+                            bottomLeft: Radius.circular(20),
+                            bottomRight: Radius.circular(20),
+                          ),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                            child: Row(
+                              children: <Widget>[
+                                // Circular Icon Slot
+                                Container(
+                                  padding: const EdgeInsets.all(10),
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    color: theme.accentColor.withValues(alpha: 0.15),
                                   ),
-                                ),
-                                child: ListTile(
-                                  dense: true,
-                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                                  contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
-                                  leading: Icon(
-                                    Icons.translate_rounded,
+                                  child: Icon(
+                                    Icons.language_rounded,
                                     size: 20,
-                                    color: isSelected ? theme.accentColor : theme.textSecondary,
+                                    color: theme.accentColor,
                                   ),
-                                  title: Text(
-                                    entry.value,
-                                    style: GoogleFonts.plusJakartaSans(
-                                      fontSize: 13,
-                                      fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
-                                      color: isSelected ? theme.accentColor : theme.textPrimary,
-                                    ),
-                                  ),
-                                  trailing: isSelected
-                                      ? Icon(Icons.check_circle_rounded, color: theme.accentColor, size: 20)
-                                      : null,
-                                  onTap: () {
-                                    HapticFeedback.lightImpact();
-                                    ref.read(localeProvider.notifier).setLocale(Locale(entry.key));
-                                  },
                                 ),
-                              ),
-                            );
-                          }).toList(),
+                                const SizedBox(width: 14),
+
+                                // Title and Active Selected Language
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: <Widget>[
+                                      Text(
+                                        "Language and Region",
+                                        style: GoogleFonts.plusJakartaSans(
+                                          fontWeight: FontWeight.w800,
+                                          fontSize: 13,
+                                          color: theme.textPrimary,
+                                          letterSpacing: 0.5,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 2),
+                                      Text(
+                                        "${currentLang.flag} ${currentLang.name}",
+                                        style: GoogleFonts.plusJakartaSans(
+                                          fontSize: 11,
+                                          fontWeight: FontWeight.w500,
+                                          color: theme.textSecondary,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+
+                                // Trailing Right Arrow Icon
+                                Icon(
+                                  Icons.chevron_right_rounded,
+                                  color: theme.textSecondary,
+                                  size: 20,
+                                ),
+                              ],
+                            ),
+                          ),
                         ),
                       ],
                     ),
@@ -689,56 +752,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             ],
           ),
         ),
-      ),
-    );
-  }
-
-  Widget _buildThemeModeTile({
-    required String title,
-    required String subtitle,
-    required String emoji,
-    required bool isSelected,
-    required DayCycleTheme theme,
-    required VoidCallback onTap,
-  }) {
-    return Container(
-      decoration: BoxDecoration(
-        color: isSelected ? theme.accentColor.withValues(alpha: 0.15) : Colors.white.withValues(alpha: 0.04),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: isSelected ? theme.accentColor : Colors.white12,
-          width: isSelected ? 1.2 : 0.8,
-        ),
-      ),
-      child: ListTile(
-        dense: true,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
-        leading: Text(
-          emoji,
-          style: const TextStyle(fontSize: 20),
-        ),
-        title: Text(
-          title,
-          style: GoogleFonts.plusJakartaSans(
-            fontSize: 12,
-            fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
-            color: isSelected ? theme.accentColor : theme.textPrimary,
-          ),
-        ),
-        subtitle: Text(
-          subtitle,
-          style: GoogleFonts.plusJakartaSans(
-            fontSize: 10,
-            color: isSelected ? theme.accentColor.withValues(alpha: 0.8) : theme.textSecondary,
-          ),
-        ),
-        trailing: Icon(
-          isSelected ? Icons.radio_button_checked_rounded : Icons.radio_button_unchecked_rounded,
-          color: isSelected ? theme.accentColor : theme.textSecondary,
-          size: 20,
-        ),
-        onTap: onTap,
       ),
     );
   }
@@ -839,184 +852,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           ),
         ),
       ],
-    );
-  }
-
-  Widget _buildGlassSwitchCard({
-    required String title,
-    required String subtitle,
-    required IconData icon,
-    required bool value,
-    required DayCycleTheme theme,
-    required ValueChanged<bool> onChanged,
-  }) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.04),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: Colors.white12,
-          width: 0.8,
-        ),
-      ),
-      child: Row(
-        children: <Widget>[
-          Icon(icon, size: 18, color: value ? theme.accentColor : theme.textSecondary),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Text(
-                  title,
-                  style: GoogleFonts.plusJakartaSans(
-                    fontWeight: FontWeight.w700,
-                    fontSize: 12,
-                    color: theme.textPrimary,
-                  ),
-                ),
-                Text(
-                  subtitle,
-                  style: GoogleFonts.plusJakartaSans(
-                    fontSize: 10,
-                    color: theme.textSecondary,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Switch.adaptive(
-            value: value,
-            activeColor: theme.accentColor,
-            onChanged: onChanged,
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildGlassExpansionCard({
-    required IconData icon,
-    required String title,
-    required String value,
-    required DayCycleTheme theme,
-    required List<Widget> children,
-  }) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.04),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: Colors.white12,
-          width: 0.8,
-        ),
-      ),
-      child: Theme(
-        data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
-        child: ExpansionTile(
-          leading: Icon(icon, size: 18, color: theme.accentColor),
-          title: Text(
-            title,
-            style: GoogleFonts.plusJakartaSans(
-              fontWeight: FontWeight.w700,
-              fontSize: 12,
-              color: theme.textPrimary,
-            ),
-          ),
-          trailing: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              Text(
-                value,
-                style: GoogleFonts.plusJakartaSans(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
-                  color: theme.accentColor,
-                ),
-              ),
-              const SizedBox(width: 4),
-              Icon(Icons.chevron_right_rounded, color: theme.textSecondary, size: 18),
-            ],
-          ),
-          children: children,
-        ),
-      ),
-    );
-  }
-
-  Widget _buildGlassTile({
-    required IconData icon,
-    required String title,
-    required String subtitle,
-    required DayCycleTheme theme,
-    required VoidCallback onTap,
-  }) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(16),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-        decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.04),
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: Colors.white12, width: 0.8),
-        ),
-        child: Row(
-          children: <Widget>[
-            Icon(icon, size: 18, color: theme.accentColor),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Text(
-                    title,
-                    style: GoogleFonts.plusJakartaSans(
-                      fontWeight: FontWeight.w700,
-                      fontSize: 12,
-                      color: theme.textPrimary,
-                    ),
-                  ),
-                  Text(
-                    subtitle,
-                    style: GoogleFonts.plusJakartaSans(
-                      fontSize: 10,
-                      color: theme.textSecondary,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            Icon(Icons.chevron_right_rounded, color: theme.textSecondary, size: 18),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildSelectionItem(
-    String title,
-    bool isSelected,
-    DayCycleTheme theme,
-    VoidCallback onTap,
-  ) {
-    return ListTile(
-      dense: true,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16),
-      title: Text(
-        title,
-        style: GoogleFonts.plusJakartaSans(
-          fontSize: 12,
-          fontWeight: isSelected ? FontWeight.w800 : FontWeight.w500,
-          color: isSelected ? theme.accentColor : theme.textPrimary,
-        ),
-      ),
-      trailing: isSelected ? Icon(Icons.check_circle_rounded, color: theme.accentColor, size: 18) : null,
-      onTap: () {
-        HapticFeedback.lightImpact();
-        onTap();
-      },
     );
   }
 }
