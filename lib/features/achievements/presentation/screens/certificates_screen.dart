@@ -5,6 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:printing/printing.dart';
 import '../../../../core/services/certificate_service.dart';
+import '../../../../core/theme/day_cycle_controller.dart';
+import '../../../../core/theme/day_cycle_theme.dart';
 import '../../../../core/widgets/custom_app_bar.dart';
 import '../../../../features/auth/providers/auth_provider.dart';
 import '../../../../features/dashboard/presentation/providers/stats_provider.dart';
@@ -234,6 +236,9 @@ class _CertificatesScreenState extends ConsumerState<CertificatesScreen> {
     final QuitStats? stats = ref.watch(quitStatsProvider).value;
     final Duration currentDuration = stats?.duration ?? Duration.zero;
     final List<Certificate> filteredCertificates = _getFilteredAndSortedCertificates(stats);
+    final DayCycleTheme theme = DayCycleTheme.of(context) ??
+        ref.watch(dayCycleThemeProvider) ??
+        DayCycleTheme.night;
 
     return PopScope(
       onPopInvokedWithResult: (bool didPop, dynamic result) {
@@ -241,8 +246,19 @@ class _CertificatesScreenState extends ConsumerState<CertificatesScreen> {
           _handleBackNavigation(context);
         }
       },
-      child: Scaffold(
-        backgroundColor: Colors.transparent,
+      child: Container(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: <Color>[
+              theme.topSkyColor,
+              theme.horizonColor,
+            ],
+          ),
+        ),
+        child: Scaffold(
+          backgroundColor: Colors.transparent,
         appBar: CustomAppBar(
           title: "SERTİFİKALARIM",
           titleStyle: GoogleFonts.plusJakartaSans(
@@ -260,17 +276,8 @@ class _CertificatesScreenState extends ConsumerState<CertificatesScreen> {
         body: SafeArea(
           child: Column(
             children: <Widget>[
-              // Header Controls (Filter Bar, Search & Sort)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
-                child: Column(
-                  children: <Widget>[
-                    _buildFilterBar(currentDuration),
-                    const SizedBox(height: 12),
-                    _buildSearchAndSortBar(),
-                  ],
-                ),
-              ),
+              // Top Control & Filter Area (Consolidated Search, Sort & Chips)
+              _buildTopControlArea(theme, currentDuration),
 
               const Divider(color: Colors.white10, height: 1, thickness: 0.8),
 
@@ -297,6 +304,7 @@ class _CertificatesScreenState extends ConsumerState<CertificatesScreen> {
                               isUnlocked: isUnlocked,
                               isExpanded: isExpanded,
                               stats: stats,
+                              theme: theme,
                               onToggleExpand: () => _toggleExpand(cert.id),
                               onPreview: () => _openCertificateViewer(context, ref, cert, stats),
                               onShare: () => _shareCertificate(context, ref, cert, stats),
@@ -310,47 +318,147 @@ class _CertificatesScreenState extends ConsumerState<CertificatesScreen> {
           ),
         ),
       ),
-    );
-  }
+    ),
+  );
+}
 
-  Widget _buildFilterBar(Duration currentDuration) {
+  Widget _buildTopControlArea(DayCycleTheme theme, Duration currentDuration) {
     final int totalCount = allCertificates.length;
     final int earnedCount = allCertificates.where((c) => c.isUnlocked(currentDuration)).length;
     final int lockedCount = allCertificates.where((c) => !c.isUnlocked(currentDuration)).length;
 
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      physics: const BouncingScrollPhysics(),
-      child: Row(
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          _buildFilterChip(
-            label: "Tüm Sertifikalar",
-            count: totalCount,
-            isSelected: _selectedFilter == CertificateFilterTab.all,
-            onTap: () {
-              HapticFeedback.selectionClick();
-              setState(() => _selectedFilter = CertificateFilterTab.all);
-            },
+          // Top row: Enlarged search bar and compact sorting icon (IconButton)
+          Row(
+            children: <Widget>[
+              Expanded(
+                child: Container(
+                  height: 48,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF12161F),
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(
+                      color: _searchFocusNode.hasFocus
+                          ? theme.accentColor.withValues(alpha: 0.50)
+                          : Colors.white.withValues(alpha: 0.12),
+                      width: 0.8,
+                    ),
+                  ),
+                  child: TextField(
+                    controller: _searchController,
+                    focusNode: _searchFocusNode,
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 14,
+                      color: theme.textPrimary,
+                      fontWeight: FontWeight.w500,
+                    ),
+                    cursorColor: theme.accentColor,
+                    decoration: InputDecoration(
+                      isDense: true,
+                      contentPadding: const EdgeInsets.symmetric(vertical: 12),
+                      hintText: "Sertifika veya gün ara...",
+                      hintStyle: GoogleFonts.plusJakartaSans(
+                        fontSize: 13,
+                        color: theme.textSecondary.withValues(alpha: 0.60),
+                      ),
+                      prefixIcon: Icon(
+                        Icons.search_rounded,
+                        color: theme.accentColor,
+                        size: 22,
+                      ),
+                      suffixIcon: _searchController.text.isNotEmpty
+                          ? IconButton(
+                              icon: Icon(
+                                Icons.close_rounded,
+                                color: theme.textSecondary,
+                                size: 18,
+                              ),
+                              onPressed: () {
+                                _searchController.clear();
+                              },
+                            )
+                          : null,
+                      border: InputBorder.none,
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 10),
+
+              // Compact sorting icon (IconButton)
+              Container(
+                height: 48,
+                width: 48,
+                decoration: BoxDecoration(
+                  color: const Color(0xFF12161F),
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(
+                    color: theme.accentColor.withValues(alpha: 0.30),
+                    width: 0.8,
+                  ),
+                ),
+                child: IconButton(
+                  onPressed: () {
+                    HapticFeedback.lightImpact();
+                    setState(() {
+                      _selectedSort = _selectedSort == CertificateSortMode.requiredDays
+                          ? CertificateSortMode.earnedDate
+                          : CertificateSortMode.requiredDays;
+                    });
+                  },
+                  tooltip: _selectedSort == CertificateSortMode.requiredDays ? "Süreye Göre" : "Tarihe Göre",
+                  icon: Icon(
+                    Icons.swap_vert_rounded,
+                    color: theme.accentColor,
+                    size: 22,
+                  ),
+                ),
+              ),
+            ],
           ),
-          const SizedBox(width: 8),
-          _buildFilterChip(
-            label: "Kazanılanlar",
-            count: earnedCount,
-            isSelected: _selectedFilter == CertificateFilterTab.earned,
-            onTap: () {
-              HapticFeedback.selectionClick();
-              setState(() => _selectedFilter = CertificateFilterTab.earned);
-            },
-          ),
-          const SizedBox(width: 8),
-          _buildFilterChip(
-            label: "Kilitliler",
-            count: lockedCount,
-            isSelected: _selectedFilter == CertificateFilterTab.locked,
-            onTap: () {
-              HapticFeedback.selectionClick();
-              setState(() => _selectedFilter = CertificateFilterTab.locked);
-            },
+          const SizedBox(height: 10),
+
+          // Bottom row: Horizontally scrollable minimal chips (ChoiceChip / FilterChip)
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            physics: const BouncingScrollPhysics(),
+            child: Row(
+              children: <Widget>[
+                _buildFilterChip(
+                  label: "Tümü ($totalCount)",
+                  isSelected: _selectedFilter == CertificateFilterTab.all,
+                  theme: theme,
+                  onSelected: (_) {
+                    HapticFeedback.selectionClick();
+                    setState(() => _selectedFilter = CertificateFilterTab.all);
+                  },
+                ),
+                const SizedBox(width: 8),
+                _buildFilterChip(
+                  label: "Kazanılanlar ($earnedCount)",
+                  isSelected: _selectedFilter == CertificateFilterTab.earned,
+                  theme: theme,
+                  onSelected: (_) {
+                    HapticFeedback.selectionClick();
+                    setState(() => _selectedFilter = CertificateFilterTab.earned);
+                  },
+                ),
+                const SizedBox(width: 8),
+                _buildFilterChip(
+                  label: "Kilitliler ($lockedCount)",
+                  isSelected: _selectedFilter == CertificateFilterTab.locked,
+                  theme: theme,
+                  onSelected: (_) {
+                    HapticFeedback.selectionClick();
+                    setState(() => _selectedFilter = CertificateFilterTab.locked);
+                  },
+                ),
+              ],
+            ),
           ),
         ],
       ),
@@ -359,160 +467,34 @@ class _CertificatesScreenState extends ConsumerState<CertificatesScreen> {
 
   Widget _buildFilterChip({
     required String label,
-    required int count,
     required bool isSelected,
-    required VoidCallback onTap,
+    required DayCycleTheme theme,
+    required ValueChanged<bool> onSelected,
   }) {
-    final Color bgColor = isSelected
-        ? const Color(0xFFD4AF37).withValues(alpha: 0.15)
-        : const Color(0xFF12161F);
-    final Color borderColor = isSelected
-        ? const Color(0xFFD4AF37).withValues(alpha: 0.20)
-        : Colors.white.withValues(alpha: 0.12);
-    final Color textColor = isSelected ? const Color(0xFFD4AF37) : Colors.white60;
-
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(16),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-        decoration: BoxDecoration(
-          color: bgColor,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: borderColor, width: isSelected ? 1.2 : 0.8),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            Text(
-              label,
-              style: GoogleFonts.plusJakartaSans(
-                fontSize: 12,
-                fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
-                color: textColor,
-              ),
-            ),
-            const SizedBox(width: 6),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-              decoration: BoxDecoration(
-                color: isSelected
-                    ? const Color(0xFFD4AF37).withValues(alpha: 0.25)
-                    : Colors.white.withValues(alpha: 0.08),
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Text(
-                "$count",
-                style: GoogleFonts.plusJakartaSans(
-                  fontSize: 10,
-                  fontWeight: FontWeight.w800,
-                  color: isSelected ? const Color(0xFFD4AF37) : Colors.white54,
-                ),
-              ),
-            ),
-          ],
+    return FilterChip(
+      label: Text(
+        label,
+        style: GoogleFonts.plusJakartaSans(
+          fontSize: 12,
+          fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+          color: isSelected ? theme.accentColor : theme.textSecondary,
         ),
       ),
-    );
-  }
-
-  Widget _buildSearchAndSortBar() {
-    return Row(
-      children: <Widget>[
-        // Compact Search Input Field
-        Expanded(
-          child: Container(
-            height: 44,
-            decoration: BoxDecoration(
-              color: const Color(0xFF12161F),
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(
-                color: _searchFocusNode.hasFocus
-                    ? const Color(0xFFD4AF37).withValues(alpha: 0.40)
-                    : Colors.white.withValues(alpha: 0.12),
-                width: 0.8,
-              ),
-            ),
-            child: TextField(
-              controller: _searchController,
-              focusNode: _searchFocusNode,
-              style: GoogleFonts.plusJakartaSans(
-                fontSize: 13,
-                color: Colors.white,
-                fontWeight: FontWeight.w500,
-              ),
-              cursorColor: const Color(0xFFD4AF37),
-              decoration: InputDecoration(
-                isDense: true,
-                contentPadding: const EdgeInsets.symmetric(vertical: 12),
-                hintText: "Sertifika veya gün ara...",
-                hintStyle: GoogleFonts.plusJakartaSans(
-                  fontSize: 12,
-                  color: Colors.white38,
-                ),
-                prefixIcon: const Icon(
-                  Icons.search_rounded,
-                  color: Color(0xFFD4AF37),
-                  size: 20,
-                ),
-                suffixIcon: _searchController.text.isNotEmpty
-                    ? IconButton(
-                        icon: const Icon(Icons.close_rounded, color: Colors.white54, size: 18),
-                        onPressed: () {
-                          _searchController.clear();
-                        },
-                      )
-                    : null,
-                border: InputBorder.none,
-              ),
-            ),
-          ),
+      selected: isSelected,
+      onSelected: onSelected,
+      showCheckmark: false,
+      backgroundColor: Colors.transparent,
+      selectedColor: theme.accentColor.withValues(alpha: 0.20),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(20),
+        side: BorderSide(
+          color: isSelected
+              ? theme.accentColor
+              : theme.textSecondary.withValues(alpha: 0.25),
+          width: isSelected ? 1.2 : 0.8,
         ),
-        const SizedBox(width: 10),
-
-        // Multi-Criteria Sort Action Button
-        InkWell(
-          onTap: () {
-            HapticFeedback.lightImpact();
-            setState(() {
-              _selectedSort = _selectedSort == CertificateSortMode.requiredDays
-                  ? CertificateSortMode.earnedDate
-                  : CertificateSortMode.requiredDays;
-            });
-          },
-          borderRadius: BorderRadius.circular(16),
-          child: Container(
-            height: 44,
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            decoration: BoxDecoration(
-              color: const Color(0xFF12161F),
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(
-                color: const Color(0xFFD4AF37).withValues(alpha: 0.30),
-                width: 0.8,
-              ),
-            ),
-            child: Row(
-              children: <Widget>[
-                const Icon(
-                  Icons.swap_vert_rounded,
-                  color: Color(0xFFD4AF37),
-                  size: 18,
-                ),
-                const SizedBox(width: 6),
-                Text(
-                  _selectedSort == CertificateSortMode.requiredDays ? "Süreye Göre" : "Tarihe Göre",
-                  style: GoogleFonts.plusJakartaSans(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                    color: const Color(0xFFD4AF37),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ],
+      ),
     );
   }
 
@@ -588,6 +570,7 @@ class CertificateAccordionCard extends StatelessWidget {
   final bool isExpanded;
   final VoidCallback onToggleExpand;
   final QuitStats? stats;
+  final DayCycleTheme theme;
   final VoidCallback onPreview;
   final VoidCallback onShare;
   final VoidCallback onDownload;
@@ -599,6 +582,7 @@ class CertificateAccordionCard extends StatelessWidget {
     required this.isExpanded,
     required this.onToggleExpand,
     required this.stats,
+    required this.theme,
     required this.onPreview,
     required this.onShare,
     required this.onDownload,
@@ -606,11 +590,113 @@ class CertificateAccordionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color glassCardBg = isUnlocked ? const Color(0xFF12161F) : const Color(0xFF12161F).withValues(alpha: 0.6);
-    final Color borderColor = isUnlocked
-        ? const Color(0xFFD4AF37).withValues(alpha: 0.25)
-        : Colors.white.withValues(alpha: 0.12);
+    if (!isUnlocked) {
+      return Opacity(
+        opacity: 0.5,
+        child: _buildLockedCard(context),
+      );
+    }
 
+    return _buildEarnedCard(context);
+  }
+
+  Widget _buildLockedCard(BuildContext context) {
+    final Duration currentDuration = stats?.duration ?? Duration.zero;
+    double progress = 0.0;
+    if (cert.requiredHours > 0 && cert.requiredDays == 0) {
+      progress = (currentDuration.inHours / cert.requiredHours).clamp(0.0, 1.0);
+    } else if (cert.requiredDays > 0) {
+      progress = (currentDuration.inDays / cert.requiredDays).clamp(0.0, 1.0);
+    }
+
+    final String targetText = cert.requiredHours > 0 && cert.requiredDays == 0
+        ? "1 SAAT"
+        : "${cert.requiredDays} GÜN";
+
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: const Color(0xFF12161F).withValues(alpha: 0.50),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: Colors.white.withValues(alpha: 0.08),
+          width: 0.8,
+        ),
+      ),
+      child: Row(
+        children: <Widget>[
+          // Lock Icon on Far Left
+          Container(
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: Colors.white.withValues(alpha: 0.05),
+              border: Border.all(
+                color: Colors.white10,
+                width: 0.8,
+              ),
+            ),
+            child: Icon(
+              Icons.lock_outline_rounded,
+              size: 20,
+              color: theme.textSecondary,
+            ),
+          ),
+          const SizedBox(width: 14),
+
+          // Certificate Name, Target Day & Completion Progress
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                Row(
+                  children: <Widget>[
+                    Expanded(
+                      child: Text(
+                        cert.title,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w600,
+                          color: theme.textSecondary,
+                          letterSpacing: 0.3,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Text(
+                      targetText,
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        color: theme.textSecondary.withValues(alpha: 0.80),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(2),
+                  child: LinearProgressIndicator(
+                    value: progress,
+                    minHeight: 4,
+                    backgroundColor: theme.horizonColor.withValues(alpha: 0.40),
+                    valueColor: AlwaysStoppedAnimation<Color>(
+                      theme.accentColor.withValues(alpha: 0.70),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildEarnedCard(BuildContext context) {
     return RepaintBoundary(
       child: ClipRRect(
         borderRadius: BorderRadius.circular(20),
@@ -620,30 +706,26 @@ class CertificateAccordionCard extends StatelessWidget {
             duration: const Duration(milliseconds: 250),
             curve: Curves.easeInOut,
             decoration: BoxDecoration(
-              color: glassCardBg,
+              color: const Color(0xFF12161F).withValues(alpha: 0.75),
               borderRadius: BorderRadius.circular(20),
               border: Border.all(
-                color: isExpanded && isUnlocked
-                    ? const Color(0xFFD4AF37).withValues(alpha: 0.5)
-                    : borderColor,
+                color: theme.accentColor.withValues(alpha: isExpanded ? 0.50 : 0.30),
                 width: isExpanded ? 1.2 : 0.8,
               ),
-              boxShadow: isUnlocked && isExpanded
-                  ? <BoxShadow>[
-                      BoxShadow(
-                        color: const Color(0xFFD4AF37).withValues(alpha: 0.12),
-                        blurRadius: 16,
-                        spreadRadius: 1,
-                      )
-                    ]
-                  : null,
+              boxShadow: <BoxShadow>[
+                BoxShadow(
+                  color: theme.accentColor.withValues(alpha: isExpanded ? 0.25 : 0.12),
+                  blurRadius: isExpanded ? 20 : 12,
+                  spreadRadius: 1,
+                ),
+              ],
             ),
             child: Material(
               color: Colors.transparent,
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: <Widget>[
-                  // Collapsed Header Row (Always Visible & Tap Target)
+                  // Collapsed Header Row
                   InkWell(
                     onTap: onToggleExpand,
                     borderRadius: BorderRadius.circular(20),
@@ -656,69 +738,64 @@ class CertificateAccordionCard extends StatelessWidget {
                             padding: const EdgeInsets.all(10),
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
-                              color: isUnlocked
-                                  ? const Color(0xFFD4AF37).withValues(alpha: 0.18)
-                                  : Colors.white.withValues(alpha: 0.05),
+                              color: theme.accentColor.withValues(alpha: 0.18),
                               border: Border.all(
-                                color: isUnlocked
-                                    ? const Color(0xFFD4AF37).withValues(alpha: 0.40)
-                                    : Colors.white10,
+                                color: theme.accentColor.withValues(alpha: 0.40),
                                 width: 0.8,
                               ),
                             ),
                             child: Icon(
                               cert.icon,
                               size: 22,
-                              color: isUnlocked
-                                  ? const Color(0xFFD4AF37)
-                                  : Colors.white38,
+                              color: theme.accentColor,
                             ),
                           ),
                           const SizedBox(width: 14),
 
                           // Certificate Title
                           Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: <Widget>[
-                                Text(
-                                  cert.title,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: GoogleFonts.plusJakartaSans(
-                                    fontWeight: FontWeight.w800,
-                                    fontSize: 14,
-                                    color: isUnlocked ? Colors.white : Colors.white70,
-                                    letterSpacing: 0.5,
-                                  ),
-                                ),
-                                if (!isUnlocked) ...<Widget>[
-                                  const SizedBox(height: 2),
-                                  Text(
-                                    cert.requiredHours > 0 && cert.requiredDays == 0
-                                        ? "1 SAAT HEDEFİ"
-                                        : "${cert.requiredDays} GÜN HEDEFİ",
-                                    style: GoogleFonts.plusJakartaSans(
-                                      fontSize: 10,
-                                      fontWeight: FontWeight.w700,
-                                      color: const Color(0xFFD4AF37).withValues(alpha: 0.80),
-                                      letterSpacing: 0.4,
-                                    ),
-                                  ),
-                                ],
-                              ],
+                            child: Text(
+                              cert.title,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: GoogleFonts.plusJakartaSans(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w600,
+                                color: theme.textPrimary,
+                                letterSpacing: 0.3,
+                              ),
                             ),
                           ),
                           const SizedBox(width: 10),
 
-                          // Dynamic Trailing Control
-                          _buildTrailingControl(),
+                          // Medal Icon on the Right
+                          Container(
+                            padding: const EdgeInsets.all(6),
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: theme.accentColor.withValues(alpha: 0.20),
+                              border: Border.all(
+                                color: theme.accentColor.withValues(alpha: 0.50),
+                              ),
+                              boxShadow: <BoxShadow>[
+                                BoxShadow(
+                                  color: theme.accentColor.withValues(alpha: 0.25),
+                                  blurRadius: 8,
+                                ),
+                              ],
+                            ),
+                            child: Icon(
+                              Icons.military_tech_rounded,
+                              color: theme.accentColor,
+                              size: 20,
+                            ),
+                          ),
                         ],
                       ),
                     ),
                   ),
 
-                  // Collapsible Body Section (Expanded Content)
+                  // Collapsible Body Section
                   AnimatedCrossFade(
                     duration: const Duration(milliseconds: 250),
                     firstCurve: Curves.easeInOut,
@@ -739,20 +816,20 @@ class CertificateAccordionCard extends StatelessWidget {
                             cert.description,
                             style: GoogleFonts.plusJakartaSans(
                               fontSize: 12,
-                              color: Colors.white.withValues(alpha: 0.75),
+                              color: Colors.white.withValues(alpha: 0.85),
                               height: 1.45,
                               fontWeight: FontWeight.w500,
                             ),
                           ),
                           const SizedBox(height: 14),
 
-                          // Milestone Threshold Badge
-                          _buildMilestoneBadge(),
+                          // Earned Badge
+                          _buildEarnedBadge(),
 
                           const SizedBox(height: 16),
 
-                          // Dual-State Action Controls Row (Preview, Share, Download)
-                          _buildActionButtons(context),
+                          // Action Buttons Row (Preview, Share, Download)
+                          _buildEarnedActionButtons(context),
                         ],
                       ),
                     ),
@@ -766,224 +843,107 @@ class CertificateAccordionCard extends StatelessWidget {
     );
   }
 
-  Widget _buildTrailingControl() {
-    if (isUnlocked) {
-      // Prestigious Metallic Gold Medal Badge serving as tap target
-      return Container(
-        padding: const EdgeInsets.all(6),
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: const Color(0xFFD4AF37).withValues(alpha: 0.20),
-          border: Border.all(
-            color: const Color(0xFFD4AF37).withValues(alpha: 0.50),
-          ),
-          boxShadow: <BoxShadow>[
-            BoxShadow(
-              color: const Color(0xFFD4AF37).withValues(alpha: 0.25),
-              blurRadius: 8,
-            ),
-          ],
-        ),
-        child: const Icon(
-          Icons.military_tech_rounded,
-          color: Color(0xFFD4AF37),
-          size: 20,
-        ),
-      );
-    } else {
-      // Animated rotating down chevron
-      return AnimatedRotation(
-        turns: isExpanded ? 0.5 : 0.0,
-        duration: const Duration(milliseconds: 250),
-        curve: Curves.easeInOut,
-        child: Container(
-          padding: const EdgeInsets.all(6),
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: Colors.white.withValues(alpha: 0.06),
-            border: Border.all(color: Colors.white12, width: 0.8),
-          ),
-          child: const Icon(
-            Icons.keyboard_arrow_down_rounded,
-            color: Colors.white70,
-            size: 20,
-          ),
-        ),
-      );
-    }
-  }
-
-  Widget _buildMilestoneBadge() {
+  Widget _buildEarnedBadge() {
     final String timeLabel = cert.requiredHours > 0 && cert.requiredDays == 0
         ? "1 SAAT"
         : "${cert.requiredDays} GÜN";
 
-    if (isUnlocked) {
-      return Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-        decoration: BoxDecoration(
-          color: const Color(0xFF10B981).withValues(alpha: 0.15),
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: const Color(0xFF10B981).withValues(alpha: 0.4), width: 0.8),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            const Icon(Icons.check_circle_rounded, color: Color(0xFF10B981), size: 14),
-            const SizedBox(width: 6),
-            Flexible(
-              child: Text(
-                "KAZANILDI • $timeLabel",
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: GoogleFonts.plusJakartaSans(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w800,
-                  color: const Color(0xFF10B981),
-                  letterSpacing: 0.5,
-                ),
-              ),
-            ),
-          ],
-        ),
-      );
-    } else {
-      final Duration currentDuration = stats?.duration ?? Duration.zero;
-      String remainingText;
-      if (cert.requiredHours > 0 && cert.requiredDays == 0) {
-        final int remainingHours = (cert.requiredHours - currentDuration.inHours).clamp(1, 24);
-        remainingText = "$remainingHours SAAT KALDI (1 SAAT HEDEFİ)";
-      } else {
-        final int remainingDays = (cert.requiredDays - currentDuration.inDays).clamp(1, 9999);
-        remainingText = "$remainingDays GÜN KALDI (${cert.requiredDays} GÜN HEDEFİ)";
-      }
-
-      return Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-        decoration: BoxDecoration(
-          color: const Color(0xFFD4AF37).withValues(alpha: 0.10),
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: const Color(0xFFD4AF37).withValues(alpha: 0.3), width: 0.8),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            const Icon(Icons.lock_clock_rounded, color: Color(0xFFD4AF37), size: 14),
-            const SizedBox(width: 6),
-            Flexible(
-              child: Text(
-                "KİLİTLİ • $remainingText",
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: GoogleFonts.plusJakartaSans(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w800,
-                  color: const Color(0xFFD4AF37),
-                  letterSpacing: 0.5,
-                ),
-              ),
-            ),
-          ],
-        ),
-      );
-    }
-  }
-
-  Widget _buildActionButtons(BuildContext context) {
-    if (isUnlocked) {
-      return Row(
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      decoration: BoxDecoration(
+        color: theme.accentColor.withValues(alpha: 0.15),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: theme.accentColor.withValues(alpha: 0.40), width: 0.8),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          Expanded(
-            child: _ActionButton(
-              icon: Icons.visibility_rounded,
-              label: "Önizle",
-              isPrimary: false,
-              onTap: onPreview,
-            ),
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: _ActionButton(
-              icon: Icons.share_rounded,
-              label: "Paylaş",
-              isPrimary: true,
-              onTap: onShare,
-            ),
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: _ActionButton(
-              icon: Icons.file_download_rounded,
-              label: "İndir",
-              isPrimary: false,
-              onTap: onDownload,
+          Icon(Icons.check_circle_rounded, color: theme.accentColor, size: 14),
+          const SizedBox(width: 6),
+          Flexible(
+            child: Text(
+              "KAZANILDI • $timeLabel",
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: GoogleFonts.plusJakartaSans(
+                fontSize: 11,
+                fontWeight: FontWeight.w800,
+                color: theme.accentColor,
+                letterSpacing: 0.5,
+              ),
             ),
           ),
         ],
-      );
-    } else {
-      final Duration currentDuration = stats?.duration ?? Duration.zero;
-      final String timeRequirementText = cert.requiredHours > 0 && cert.requiredDays == 0
-          ? "1 saat"
-          : "${cert.requiredDays - currentDuration.inDays} gün";
+      ),
+    );
+  }
 
-      return Container(
-        width: double.infinity,
-        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
-        decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.04),
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: Colors.white10, width: 0.8),
+  Widget _buildEarnedActionButtons(BuildContext context) {
+    return Row(
+      children: <Widget>[
+        // Preview: neutral glass style
+        Expanded(
+          child: _ActionButton(
+            icon: Icons.visibility_rounded,
+            label: "Önizle",
+            bgColor: Colors.white.withValues(alpha: 0.08),
+            textColor: theme.textPrimary,
+            iconColor: theme.textPrimary,
+            border: Border.all(color: Colors.white.withValues(alpha: 0.12), width: 0.8),
+            onTap: onPreview,
+          ),
         ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: <Widget>[
-            const Icon(Icons.lock_rounded, color: Colors.white38, size: 16),
-            const SizedBox(width: 8),
-            Flexible(
-              child: Text(
-                "Açmak için $timeRequirementText daha dumansız kalın",
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                textAlign: TextAlign.center,
-                style: GoogleFonts.plusJakartaSans(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.white54,
-                ),
-              ),
-            ),
-          ],
+        const SizedBox(width: 8),
+        // Share: primary action button with theme.accentColor fill and theme.textPrimary contrast
+        Expanded(
+          child: _ActionButton(
+            icon: Icons.share_rounded,
+            label: "Paylaş",
+            bgColor: theme.accentColor,
+            textColor: theme.textPrimary,
+            iconColor: theme.textPrimary,
+            onTap: onShare,
+          ),
         ),
-      );
-    }
+        const SizedBox(width: 8),
+        // Download: neutral glass style
+        Expanded(
+          child: _ActionButton(
+            icon: Icons.file_download_rounded,
+            label: "İndir",
+            bgColor: Colors.white.withValues(alpha: 0.08),
+            textColor: theme.textPrimary,
+            iconColor: theme.textPrimary,
+            border: Border.all(color: Colors.white.withValues(alpha: 0.12), width: 0.8),
+            onTap: onDownload,
+          ),
+        ),
+      ],
+    );
   }
 }
 
 class _ActionButton extends StatelessWidget {
   final IconData icon;
   final String label;
-  final bool isPrimary;
+  final Color bgColor;
+  final Color textColor;
+  final Color iconColor;
+  final BoxBorder? border;
   final VoidCallback onTap;
 
   const _ActionButton({
     required this.icon,
     required this.label,
-    required this.isPrimary,
+    required this.bgColor,
+    required this.textColor,
+    required this.iconColor,
+    this.border,
     required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    final Color bgColor = isPrimary
-        ? const Color(0xFFD4AF37)
-        : const Color(0xFFD4AF37).withValues(alpha: 0.12);
-    final Color textColor = isPrimary ? const Color(0xFF0D0F12) : const Color(0xFFD4AF37);
-    final Color iconColor = isPrimary ? const Color(0xFF0D0F12) : const Color(0xFFD4AF37);
-    final Border? border = isPrimary
-        ? null
-        : Border.all(color: const Color(0xFFD4AF37).withValues(alpha: 0.35), width: 0.8);
-
     return InkWell(
       onTap: () {
         HapticFeedback.lightImpact();

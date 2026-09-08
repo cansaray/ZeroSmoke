@@ -160,7 +160,7 @@ class DayCycleController extends ChangeNotifier {
   }
 
   /// Test veya geliştirme amaçlı elle saat simülasyonu ayarla
-  void setSimulatedTime(TimeOfDay time) {
+  void setSimulatedTime(TimeOfDay? time) {
     _simulatedTime = time;
     updateTheme();
   }
