@@ -1241,6 +1241,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Good day, {userName}; have you had a glass of water to refresh your lungs and body? 💧'**
   String greetingWaterReminder(String userName);
+
+  /// No description provided for @greetingMorning.
+  ///
+  /// In en, this message translates to:
+  /// **'Good morning, {userName}'**
+  String greetingMorning(String userName);
+
+  /// No description provided for @greetingAfternoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Good afternoon, {userName}'**
+  String greetingAfternoon(String userName);
+
+  /// No description provided for @greetingEvening.
+  ///
+  /// In en, this message translates to:
+  /// **'Good evening, {userName}'**
+  String greetingEvening(String userName);
+
+  /// No description provided for @greetingNight.
+  ///
+  /// In en, this message translates to:
+  /// **'Have a peaceful night, {userName}'**
+  String greetingNight(String userName);
+
+  /// No description provided for @greetingWelcome.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome'**
+  String get greetingWelcome;
 }
 
 class _AppLocalizationsDelegate

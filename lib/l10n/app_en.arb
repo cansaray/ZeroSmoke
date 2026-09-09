@@ -364,5 +364,38 @@
         "type": "String"
       }
     }
+  },
+  "greetingMorning": "Good morning, {userName}",
+  "greetingAfternoon": "Good afternoon, {userName}",
+  "greetingEvening": "Good evening, {userName}",
+  "greetingNight": "Have a peaceful night, {userName}",
+  "greetingWelcome": "Welcome",
+  "@greetingMorning": {
+    "placeholders": {
+      "userName": {
+        "type": "String"
+      }
+    }
+  },
+  "@greetingAfternoon": {
+    "placeholders": {
+      "userName": {
+        "type": "String"
+      }
+    }
+  },
+  "@greetingEvening": {
+    "placeholders": {
+      "userName": {
+        "type": "String"
+      }
+    }
+  },
+  "@greetingNight": {
+    "placeholders": {
+      "userName": {
+        "type": "String"
+      }
+    }
   }
 }

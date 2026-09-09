@@ -11,7 +11,7 @@ import '../theme/day_cycle_controller.dart';
 import '../../features/dashboard/presentation/screens/main_navigation_screen.dart';
 import '../../features/dashboard/presentation/providers/focus_provider.dart';
 import '../../features/dashboard/presentation/providers/willpower_score_provider.dart';
-import '../../features/dashboard/presentation/widgets/smart_greeting_widget.dart';
+import '../../features/dashboard/presentation/widgets/dynamic_greeting_widget.dart';
 
 class CustomAppBar extends ConsumerStatefulWidget implements PreferredSizeWidget {
   final String title;
@@ -201,6 +201,9 @@ class _CustomAppBarState extends ConsumerState<CustomAppBar> with TickerProvider
                               crossAxisAlignment: CrossAxisAlignment.start,
                               mainAxisSize: MainAxisSize.min,
                               children: [
+                                if (widget.showLogo) ...[
+                                  const DynamicGreetingWidget(),
+                                ],
                                 FittedBox(
                                   fit: BoxFit.scaleDown,
                                   alignment: Alignment.centerLeft,
@@ -210,17 +213,13 @@ class _CustomAppBarState extends ConsumerState<CustomAppBar> with TickerProvider
                                     overflow: TextOverflow.ellipsis,
                                     style: widget.titleStyle ??
                                         GoogleFonts.plusJakartaSans(
-                                          fontWeight: FontWeight.w900,
+                                          fontWeight: FontWeight.w800,
                                           fontSize: 18,
                                           color: adaptiveTextColor,
                                           letterSpacing: 0.5,
                                         ),
                                   ),
                                 ),
-                                if (widget.showLogo) ...[
-                                  const SizedBox(height: 2),
-                                  const SmartGreetingWidget(),
-                                ],
                               ],
                             ),
                           );

@@ -648,4 +648,27 @@ class AppLocalizationsTr extends AppLocalizations {
   String greetingWaterReminder(String userName) {
     return 'İyi günler $userName; ciğerlerini ve bedenini tazelemek için bir bardak su içtin mi? 💧';
   }
+
+  @override
+  String greetingMorning(String userName) {
+    return 'Günaydın, $userName';
+  }
+
+  @override
+  String greetingAfternoon(String userName) {
+    return 'Tünaydın, $userName';
+  }
+
+  @override
+  String greetingEvening(String userName) {
+    return 'İyi akşamlar, $userName';
+  }
+
+  @override
+  String greetingNight(String userName) {
+    return 'Huzurlu geceler, $userName';
+  }
+
+  @override
+  String get greetingWelcome => 'Hoş Geldiniz';
 }

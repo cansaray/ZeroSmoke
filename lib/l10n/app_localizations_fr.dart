@@ -653,4 +653,27 @@ class AppLocalizationsFr extends AppLocalizations {
   String greetingWaterReminder(String userName) {
     return 'Good day, $userName; have you had a glass of water to refresh your lungs and body? 💧';
   }
+
+  @override
+  String greetingMorning(String userName) {
+    return 'Good morning, $userName';
+  }
+
+  @override
+  String greetingAfternoon(String userName) {
+    return 'Good afternoon, $userName';
+  }
+
+  @override
+  String greetingEvening(String userName) {
+    return 'Good evening, $userName';
+  }
+
+  @override
+  String greetingNight(String userName) {
+    return 'Have a peaceful night, $userName';
+  }
+
+  @override
+  String get greetingWelcome => 'Welcome';
 }

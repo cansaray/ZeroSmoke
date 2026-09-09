@@ -239,5 +239,38 @@
   "greetingNight3": "Rest easy, {userName}. Your body is healing while you sleep.",
   "greetingNight4": "Sweet dreams, {userName}. Tomorrow is another step forward.",
   "greetingCrisisApproaching": "The critical hour is approaching {userName}; grab a glass of water and focus on your willpower! 🛡️",
-  "greetingWaterReminder": "Good day, {userName}; have you had a glass of water to refresh your lungs and body? 💧"
+  "greetingWaterReminder": "Good day, {userName}; have you had a glass of water to refresh your lungs and body? 💧",
+  "greetingMorning": "Good morning, {userName}",
+  "greetingAfternoon": "Good afternoon, {userName}",
+  "greetingEvening": "Good evening, {userName}",
+  "greetingNight": "Have a peaceful night, {userName}",
+  "greetingWelcome": "Welcome",
+  "@greetingMorning": {
+    "placeholders": {
+      "userName": {
+        "type": "String"
+      }
+    }
+  },
+  "@greetingAfternoon": {
+    "placeholders": {
+      "userName": {
+        "type": "String"
+      }
+    }
+  },
+  "@greetingEvening": {
+    "placeholders": {
+      "userName": {
+        "type": "String"
+      }
+    }
+  },
+  "@greetingNight": {
+    "placeholders": {
+      "userName": {
+        "type": "String"
+      }
+    }
+  }
 }

@@ -186,5 +186,38 @@
   "greetingNight3": "Rahat uyu {userName}. Sen uyurken bedenin iyileşiyor.",
   "greetingNight4": "Tatlı rüyalar {userName}. Yarın ileriye doğru yeni bir adım.",
   "greetingCrisisApproaching": "Kritik saat yaklaşıyor {userName}; bir bardak su al ve iradene odaklan! 🛡️",
-  "greetingWaterReminder": "İyi günler {userName}; ciğerlerini ve bedenini tazelemek için bir bardak su içtin mi? 💧"
+  "greetingWaterReminder": "İyi günler {userName}; ciğerlerini ve bedenini tazelemek için bir bardak su içtin mi? 💧",
+  "greetingMorning": "Günaydın, {userName}",
+  "greetingAfternoon": "Tünaydın, {userName}",
+  "greetingEvening": "İyi akşamlar, {userName}",
+  "greetingNight": "Huzurlu geceler, {userName}",
+  "greetingWelcome": "Hoş Geldiniz",
+  "@greetingMorning": {
+    "placeholders": {
+      "userName": {
+        "type": "String"
+      }
+    }
+  },
+  "@greetingAfternoon": {
+    "placeholders": {
+      "userName": {
+        "type": "String"
+      }
+    }
+  },
+  "@greetingEvening": {
+    "placeholders": {
+      "userName": {
+        "type": "String"
+      }
+    }
+  },
+  "@greetingNight": {
+    "placeholders": {
+      "userName": {
+        "type": "String"
+      }
+    }
+  }
 }
