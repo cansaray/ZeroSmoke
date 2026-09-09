@@ -10,6 +10,7 @@ import '../../../../core/theme/day_cycle_theme.dart';
 import '../../../../core/widgets/custom_app_bar.dart';
 import '../../../../features/auth/providers/auth_provider.dart';
 import '../../../../features/dashboard/presentation/providers/stats_provider.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../domain/models/certificate_model.dart';
 import 'certificate_viewer_screen.dart';
 
@@ -239,6 +240,7 @@ class _CertificatesScreenState extends ConsumerState<CertificatesScreen> {
     final DayCycleTheme theme = DayCycleTheme.of(context) ??
         ref.watch(dayCycleThemeProvider) ??
         DayCycleTheme.night;
+    final l10n = AppLocalizations.of(context)!;
 
     return PopScope(
       onPopInvokedWithResult: (bool didPop, dynamic result) {
@@ -260,7 +262,7 @@ class _CertificatesScreenState extends ConsumerState<CertificatesScreen> {
         child: Scaffold(
           backgroundColor: Colors.transparent,
         appBar: CustomAppBar(
-          title: "SERTİFİKALARIM",
+          title: l10n.certificatesTitle,
           titleStyle: GoogleFonts.plusJakartaSans(
             fontSize: 18,
             fontWeight: FontWeight.w900,
@@ -429,7 +431,7 @@ class _CertificatesScreenState extends ConsumerState<CertificatesScreen> {
             child: Row(
               children: <Widget>[
                 _buildFilterChip(
-                  label: "Tümü ($totalCount)",
+                  label: "${AppLocalizations.of(context)!.filterAll} ($totalCount)",
                   isSelected: _selectedFilter == CertificateFilterTab.all,
                   theme: theme,
                   onSelected: (_) {
@@ -439,7 +441,7 @@ class _CertificatesScreenState extends ConsumerState<CertificatesScreen> {
                 ),
                 const SizedBox(width: 8),
                 _buildFilterChip(
-                  label: "Kazanılanlar ($earnedCount)",
+                  label: "${AppLocalizations.of(context)!.filterEarned} ($earnedCount)",
                   isSelected: _selectedFilter == CertificateFilterTab.earned,
                   theme: theme,
                   onSelected: (_) {
@@ -449,7 +451,7 @@ class _CertificatesScreenState extends ConsumerState<CertificatesScreen> {
                 ),
                 const SizedBox(width: 8),
                 _buildFilterChip(
-                  label: "Kilitliler ($lockedCount)",
+                  label: "${AppLocalizations.of(context)!.filterLocked} ($lockedCount)",
                   isSelected: _selectedFilter == CertificateFilterTab.locked,
                   theme: theme,
                   onSelected: (_) {
@@ -550,7 +552,7 @@ class _CertificatesScreenState extends ConsumerState<CertificatesScreen> {
               },
               icon: const Icon(Icons.refresh_rounded, color: Color(0xFFD4AF37), size: 18),
               label: Text(
-                "Filtreleri Temizle",
+                AppLocalizations.of(context)!.clearFilters,
                 style: GoogleFonts.plusJakartaSans(
                   color: const Color(0xFFD4AF37),
                   fontWeight: FontWeight.w700,
@@ -613,14 +615,22 @@ class CertificateAccordionCard extends StatelessWidget {
         ? "1 SAAT"
         : "${cert.requiredDays} GÜN";
 
+    final Color cardBg = theme.isLightPhase
+        ? Colors.white.withValues(alpha: 0.55)
+        : Colors.white.withValues(alpha: 0.08);
+
+    final Color titleColor = theme.isLightPhase
+        ? const Color(0xFF0F172A)
+        : Colors.white;
+
     return Container(
-      padding: const EdgeInsets.all(16),
+      constraints: const BoxConstraints(minHeight: 76),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(
-        color: const Color(0xFF12161F).withValues(alpha: 0.50),
+        color: cardBg,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
-          color: Colors.white.withValues(alpha: 0.08),
-          width: 0.8,
+          color: theme.glassBorderColor,
         ),
       ),
       child: Row(
@@ -630,65 +640,74 @@ class CertificateAccordionCard extends StatelessWidget {
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: Colors.white.withValues(alpha: 0.05),
+              color: theme.accentColor.withValues(alpha: 0.12),
               border: Border.all(
-                color: Colors.white10,
-                width: 0.8,
+                color: theme.accentColor.withValues(alpha: 0.3),
               ),
             ),
             child: Icon(
-              Icons.lock_outline_rounded,
+              cert.icon,
               size: 20,
               color: theme.textSecondary,
             ),
           ),
-          const SizedBox(width: 14),
+          const SizedBox(width: 12),
 
-          // Certificate Name, Target Day & Completion Progress
+          // Certificate Title & Progress Detail
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
               mainAxisSize: MainAxisSize.min,
               children: <Widget>[
-                Row(
-                  children: <Widget>[
-                    Expanded(
-                      child: Text(
-                        cert.title,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: GoogleFonts.plusJakartaSans(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w600,
-                          color: theme.textSecondary,
-                          letterSpacing: 0.3,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Text(
-                      targetText,
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
-                        color: theme.textSecondary.withValues(alpha: 0.80),
-                      ),
-                    ),
-                  ],
+                Text(
+                  cert.title,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: GoogleFonts.plusJakartaSans(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                    color: titleColor,
+                    height: 1.25,
+                  ),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: 3),
+                Text(
+                  "Hedef: $targetText • %${(progress * 100).toInt()} Tamamlandı",
+                  style: GoogleFonts.plusJakartaSans(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w500,
+                    color: theme.textSecondary,
+                  ),
+                ),
+                const SizedBox(height: 6),
                 ClipRRect(
                   borderRadius: BorderRadius.circular(2),
                   child: LinearProgressIndicator(
                     value: progress,
                     minHeight: 4,
-                    backgroundColor: theme.horizonColor.withValues(alpha: 0.40),
+                    backgroundColor: theme.textSecondary.withValues(alpha: 0.15),
                     valueColor: AlwaysStoppedAnimation<Color>(
-                      theme.accentColor.withValues(alpha: 0.70),
+                      theme.accentColor,
                     ),
                   ),
                 ),
               ],
+            ),
+          ),
+          const SizedBox(width: 10),
+
+          // Vertically Centered Lock Badge
+          Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: theme.textSecondary.withValues(alpha: 0.12),
+            ),
+            child: Icon(
+              Icons.lock_rounded,
+              color: theme.textSecondary,
+              size: 18,
             ),
           ),
         ],
@@ -697,24 +716,36 @@ class CertificateAccordionCard extends StatelessWidget {
   }
 
   Widget _buildEarnedCard(BuildContext context) {
+    final String timeLabel = cert.requiredHours > 0 && cert.requiredDays == 0
+        ? "1 SAAT"
+        : "${cert.requiredDays} GÜN";
+
+    final Color cardBg = theme.isLightPhase
+        ? Colors.white.withValues(alpha: 0.55)
+        : Colors.white.withValues(alpha: 0.08);
+
+    final Color titleColor = theme.isLightPhase
+        ? const Color(0xFF0F172A)
+        : Colors.white;
+
     return RepaintBoundary(
       child: ClipRRect(
         borderRadius: BorderRadius.circular(20),
         child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 12.0, sigmaY: 12.0),
+          filter: ImageFilter.blur(sigmaX: 16.0, sigmaY: 16.0),
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 250),
             curve: Curves.easeInOut,
             decoration: BoxDecoration(
-              color: const Color(0xFF12161F).withValues(alpha: 0.75),
+              color: cardBg,
               borderRadius: BorderRadius.circular(20),
               border: Border.all(
-                color: theme.accentColor.withValues(alpha: isExpanded ? 0.50 : 0.30),
-                width: isExpanded ? 1.2 : 0.8,
+                color: theme.accentColor.withValues(alpha: isExpanded ? 0.60 : 0.35),
+                width: isExpanded ? 1.2 : 1.0,
               ),
               boxShadow: <BoxShadow>[
                 BoxShadow(
-                  color: theme.accentColor.withValues(alpha: isExpanded ? 0.25 : 0.12),
+                  color: theme.accentColor.withValues(alpha: isExpanded ? 0.25 : 0.10),
                   blurRadius: isExpanded ? 20 : 12,
                   spreadRadius: 1,
                 ),
@@ -725,12 +756,13 @@ class CertificateAccordionCard extends StatelessWidget {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: <Widget>[
-                  // Collapsed Header Row
+                  // Collapsed Header Row (76 dp min height)
                   InkWell(
                     onTap: onToggleExpand,
                     borderRadius: BorderRadius.circular(20),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                    child: Container(
+                      constraints: const BoxConstraints(minHeight: 76),
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                       child: Row(
                         children: <Widget>[
                           // Category Icon Avatar
@@ -740,8 +772,7 @@ class CertificateAccordionCard extends StatelessWidget {
                               shape: BoxShape.circle,
                               color: theme.accentColor.withValues(alpha: 0.18),
                               border: Border.all(
-                                color: theme.accentColor.withValues(alpha: 0.40),
-                                width: 0.8,
+                                color: theme.accentColor.withValues(alpha: 0.4),
                               ),
                             ),
                             child: Icon(
@@ -750,27 +781,43 @@ class CertificateAccordionCard extends StatelessWidget {
                               color: theme.accentColor,
                             ),
                           ),
-                          const SizedBox(width: 14),
+                          const SizedBox(width: 12),
 
-                          // Certificate Title
+                          // Certificate Title & Achievement Detail
                           Expanded(
-                            child: Text(
-                              cert.title,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: GoogleFonts.plusJakartaSans(
-                                fontSize: 15,
-                                fontWeight: FontWeight.w600,
-                                color: theme.textPrimary,
-                                letterSpacing: 0.3,
-                              ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              mainAxisSize: MainAxisSize.min,
+                              children: <Widget>[
+                                Text(
+                                  cert.title,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: GoogleFonts.plusJakartaSans(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w700,
+                                    color: titleColor,
+                                    height: 1.25,
+                                  ),
+                                ),
+                                const SizedBox(height: 3),
+                                Text(
+                                  "$timeLabel Tamamlandı",
+                                  style: GoogleFonts.plusJakartaSans(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w500,
+                                    color: theme.textSecondary,
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
                           const SizedBox(width: 10),
 
-                          // Medal Icon on the Right
+                          // Medal Icon on Right (Vertically Centered)
                           Container(
-                            padding: const EdgeInsets.all(6),
+                            padding: const EdgeInsets.all(8),
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
                               color: theme.accentColor.withValues(alpha: 0.20),
@@ -879,13 +926,14 @@ class CertificateAccordionCard extends StatelessWidget {
   }
 
   Widget _buildEarnedActionButtons(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Row(
       children: <Widget>[
         // Preview: neutral glass style
         Expanded(
           child: _ActionButton(
             icon: Icons.visibility_rounded,
-            label: "Önizle",
+            label: l10n.preview,
             bgColor: Colors.white.withValues(alpha: 0.08),
             textColor: theme.textPrimary,
             iconColor: theme.textPrimary,
@@ -898,7 +946,7 @@ class CertificateAccordionCard extends StatelessWidget {
         Expanded(
           child: _ActionButton(
             icon: Icons.share_rounded,
-            label: "Paylaş",
+            label: l10n.share,
             bgColor: theme.accentColor,
             textColor: theme.textPrimary,
             iconColor: theme.textPrimary,
@@ -910,7 +958,7 @@ class CertificateAccordionCard extends StatelessWidget {
         Expanded(
           child: _ActionButton(
             icon: Icons.file_download_rounded,
-            label: "İndir",
+            label: l10n.download,
             bgColor: Colors.white.withValues(alpha: 0.08),
             textColor: theme.textPrimary,
             iconColor: theme.textPrimary,

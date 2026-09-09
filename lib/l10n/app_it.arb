@@ -1,0 +1,224 @@
+{
+  "appTitle": "ZeroSmoke",
+  "onboardingTitle": "A New Beginning",
+  "onboardingSubtitle": "We are here for a stronger 'you' with every breath on this journey to freedom. Take your first step into a healthy, long life filled with your limitless potential.",
+  "quitDateLabel": "Quit Date",
+  "dailyConsumptionLabel": "Daily Usage",
+  "packSizeLabel": "Pack Size",
+  "packPriceLabel": "Pack Price",
+  "minutesPerCigaretteLabel": "Duration per Cigarette",
+  "startJourneyButton": "Start the Journey",
+  "settingsTitle": "General Settings",
+  "languageLabel": "Language",
+  "fontLabel": "Font Family",
+  "navPanel": "PANEL",
+  "navHealth": "HEALTH",
+  "onboardingQuitDateHint": "When exactly did you embark on this meaningful journey?",
+  "onboardingConsumptionHint": "How many cigarettes did you average per day?",
+  "onboardingPackSizeHint": "How many cigarettes are in the pack?",
+  "onboardingYearsHint": "How many years have you been smoking?",
+  "onboardingPriceHint": "What is the current price of a pack?",
+  "navStats": "STATISTICS",
+  "navAchievements": "ACHIEVEMENTS",
+  "navSettings": "SETTINGS",
+  "tourTitle": "INTERACTIVE TOUR",
+  "tourSubtitle": "Shall we take a quick tour to explore the app?",
+  "tourStart": "START TOUR",
+  "tourSkip": "SKIP",
+  "onboardingSectionStrategy": "STRATEGY",
+  "onboardingSectionMetrics": "CONSUMPTION METRICS",
+  "onboardingSectionEconomics": "ECONOMICS",
+  "onboardingSectionReward": "REWARD SYSTEM (DREAM CHEST)",
+  "yearsSmokedLabel": "Duration of Addiction (Years)",
+  "dreamGoalLabel": "Your Goal (e.g. iPhone 16)",
+  "dreamCostLabel": "Target Price ($)",
+  "requiredField": "Required",
+  "dashboardTotalVolume": "TOTAL VOLUME: {days} DAYS",
+  "@dashboardTotalVolume": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardBiologicalRecovery": "BIOLOGICAL RECOVERY",
+  "showcaseSettings": "Manage application settings from here.",
+  "showcaseStreak": "Track your smoke-free time instantly.",
+  "showcaseUrge": "Press this button for support when you have an urge to smoke.",
+  "streakTitle": "STREAK DURATION",
+  "yearUnit": "YEAR",
+  "monthUnit": "MONTH",
+  "weekUnit": "WK",
+  "dayUnit": "DAY",
+  "hourShort": "h",
+  "minuteShort": "m",
+  "secondShort": "s",
+  "deficitTitle": "HISTORICAL BALANCE",
+  "burntMoney": "BURNT MONEY",
+  "savingsTitle": "FINANCIAL GAIN",
+  "errorPrefix": "Error",
+  "dreamGoalDefault": "Apple Watch",
+  "errorSavingData": "Error saving data: {error}",
+  "@errorSavingData": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "healthBloodPressure": "Blood Pressure",
+  "healthOxygenLevel": "Oxygen Level",
+  "healthTasteSmell": "Taste & Smell",
+  "healthLungCapacity": "Lung Capacity",
+  "achievementsTitle": "Achievements",
+  "daysCount": "{count} Days",
+  "@daysCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "achievement_title_first_day": "First Step",
+  "achievement_desc_first_day": "First 24 hours without smoking!",
+  "achievement_title_three_days": "Determined",
+  "achievement_desc_three_days": "You've been clean for 3 days. Your body is getting used to oxygen.",
+  "achievement_title_one_week": "Sprouting",
+  "achievement_desc_one_week": "A full week! Your willpower is starting to take root.",
+  "achievement_title_one_month": "Iron Will",
+  "achievement_desc_one_month": "You haven't smoked for a month. Your mental strength is impressive.",
+  "achievement_title_two_months": "Freedom of Breath",
+  "achievement_desc_two_months": "2 months! Your lung capacity has significantly increased.",
+  "achievement_title_three_months": "Mental Transformation",
+  "achievement_desc_three_months": "3 months! Your self-investment and mental clarity are at a great point.",
+  "achievement_title_six_months": "Halfway There",
+  "achievement_desc_six_months": "6 months! Smoking is now a distant memory for you.",
+  "achievement_title_nine_months": "Regeneration",
+  "achievement_desc_nine_months": "9 months! Your body has almost completely renewed itself.",
+  "achievement_title_one_year": "Golden Year",
+  "achievement_desc_one_year": "A full year! You've opened a brand new page in your life.",
+  "achievement_title_two_years": "Master of Will",
+  "achievement_desc_two_years": "2 years! You have built an unshakable character and discipline.",
+  "achievement_title_three_years": "Unlock Potential",
+  "achievement_desc_three_years": "3 years! You've pushed your limits and reached a whole new level.",
+  "achievement_title_five_years": "Lifetime Freedom",
+  "achievement_desc_five_years": "5 years! Your risks are now almost the same as non-smokers.",
+  "achievement_title_ten_years": "Legend",
+  "achievement_desc_ten_years": "10 years! You are now a legend of this struggle.",
+  "achievement_title_fifteen_years": "Unshakable Legacy",
+  "achievement_desc_fifteen_years": "15 years! Your success will be an undying light and inspiration for generations.",
+  "login": "Login",
+  "signUp": "Sign Up",
+  "welcomeBackSubtitle": "Welcome back please login to your account",
+  "signUpSubtitle": "Create a new account to join ZeroSmoke",
+  "emailHint": "User Name / Email",
+  "passwordHint": "Password",
+  "rememberMe": "Remember me",
+  "orContinueWith": "or continue with",
+  "signInWithGoogle": "Sign in with Google",
+  "dontHaveAccount": "Don't have an account? ",
+  "alreadyHaveAccount": "Already have an account? ",
+  "signupText": "Signup",
+  "createdBy": "Created by ZeroSmoke",
+  "motivationOptionHealth": "Health (IT)",
+  "motivationOptionSavings": "Savings (IT)",
+  "motivationOptionFamily": "Family & Loved Ones (IT)",
+  "motivationOptionPerformance": "Sports / Performance (IT)",
+  "crisisOptionMorningCoffee": "Morning Coffee (IT)",
+  "crisisOptionAfterMeal": "After Meal (IT)",
+  "crisisOptionWorkStress": "Work Stress (IT)",
+  "crisisOptionNight": "Night (IT)",
+  "onboardingStep1Title": "Clear the Smoke, Discover Life (IT)",
+  "onboardingStep1Desc": "Take your first step for a stronger you. Unlock your potential on this path to freedom. (IT)",
+  "onboardingStep2Title": "Personal Info & Quit Date (IT)",
+  "onboardingStep3Title": "Daily Consumption Details (IT)",
+  "onboardingStep4Title": "Economic Values & History (IT)",
+  "onboardingStep5Title": "Your Main Motivation (IT)",
+  "onboardingStep5Desc": "Select the reason that most encouraged you to make this decision: (IT)",
+  "onboardingStep6Title": "Your Critical Crisis Hour (IT)",
+  "onboardingStep6Desc": "Select the moment when your urge to smoke is most intense: (IT)",
+  "nameHint": "e.g. Kadir Can (IT)",
+  "nameLabel": "Your First and Last Name (IT)",
+  "cigarettesPerDayHint": "20 (IT)",
+  "cigarettesPerDayLabel": "How many cigarettes did you smoke a day? (IT)",
+  "packPriceLabel2": "Current pack price (IT)",
+  "yearsSmokedLabel2": "How many years have you been smoking? (IT)",
+  "datePickerLabel": "Quit Date and Time (IT)",
+  "selectDate": "Select Date (IT)",
+  "buttonContinue": "Continue (IT)",
+  "buttonGetStarted": "Get Started (IT)",
+  "certificatesTitle": "MY CERTIFICATES (IT)",
+  "searchCertificateHint": "Search certificate or day... (IT)",
+  "filterAll": "All (IT)",
+  "filterEarned": "Earned (IT)",
+  "filterLocked": "Locked (IT)",
+  "certificateNotFound": "Certificate Not Found (IT)",
+  "certificateNotFoundQuery": "No certificate found for '{query}'. (IT)",
+  "certificateNotFoundFilter": "No certificate to show in the selected filter category. (IT)",
+  "clearFilters": "Clear Filters (IT)",
+  "targetTime": "Target: {target} • {percent}% Completed (IT)",
+  "earnedTime": "EARNED • {target} (IT)",
+  "completed": "COMPLETED (IT)",
+  "locked": "LOCKED (IT)",
+  "inProgress": "IN PROGRESS (IT)",
+  "preview": "Preview (IT)",
+  "share": "Share (IT)",
+  "download": "Download (IT)",
+  "shareSuccess": "Certificate is being prepared for sharing... 📄 (IT)",
+  "downloadSuccess": "Certificate is downloading in high quality... 🖼️ (IT)",
+  "biologicalTarget": "UPCOMING BIOLOGICAL TARGET (IT)",
+  "suppressUrge": "SUPPRESS URGE (IT)",
+  "totalSavingsEarned": "TOTAL SAVINGS EARNED (IT)",
+  "totalNotSmoked": "TOTAL CIGARETTES NOT SMOKED (IT)",
+  "totalNotSmokedSub": "Not Smoked (IT)",
+  "savingsEarned": "SAVINGS EARNED (IT)",
+  "shareAchievement": "SHARE ACHIEVEMENT (IT)",
+  "achievementShared": "{title} achievement shared (IT)",
+  "target": "Target (IT)",
+  "cancel": "Cancel (IT)",
+  "update": "Update (IT)",
+  "save": "Save (IT)",
+  "@certificateNotFoundQuery": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "@targetTime": {
+    "placeholders": {
+      "target": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "@earnedTime": {
+    "placeholders": {
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "@achievementShared": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "financialSavingsCardTitle": "FINANCIAL GAIN",
+  "cigarettesNotSmokedCardTitle": "CIGARETTES NOT SMOKED",
+  "pieces": "Pieces",
+  "upcomingBiologicalTarget": "UPCOMING BIOLOGICAL TARGET",
+  "dreamChest": "DREAM CHEST",
+  "cravingsSuppression": "SUPPRESS URGE",
+  "oneMinuteDeepBreathing": "1 Minute Deep Breathing",
+  "start": "Start",
+  "days": "Days",
+  "weeks": "Weeks",
+  "months": "Months",
+  "years": "Years"
+}

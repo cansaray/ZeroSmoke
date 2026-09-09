@@ -313,4 +313,222 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get createdBy => '由 ZeroSmoke 创建';
+
+  @override
+  String get motivationOptionHealth => '健康';
+
+  @override
+  String get motivationOptionSavings => '储蓄';
+
+  @override
+  String get motivationOptionFamily => '家人和所爱之人';
+
+  @override
+  String get motivationOptionPerformance => '运动 / 表现';
+
+  @override
+  String get crisisOptionMorningCoffee => '早晨咖啡';
+
+  @override
+  String get crisisOptionAfterMeal => '饭后';
+
+  @override
+  String get crisisOptionWorkStress => '工作压力';
+
+  @override
+  String get crisisOptionNight => '夜晚';
+
+  @override
+  String get onboardingStep1Title => '清除烟雾，发现生活';
+
+  @override
+  String get onboardingStep1Desc => '为更强大的自己迈出第一步。在这条自由之路上释放你的潜能。';
+
+  @override
+  String get onboardingStep2Title => '个人信息与戒烟日期';
+
+  @override
+  String get onboardingStep3Title => '每日消耗详情';
+
+  @override
+  String get onboardingStep4Title => '经济价值与历史';
+
+  @override
+  String get onboardingStep5Title => '你的主要动力';
+
+  @override
+  String get onboardingStep5Desc => '请选择最鼓励你做出这个决定的原因：';
+
+  @override
+  String get onboardingStep6Title => '你的关键危机时刻';
+
+  @override
+  String get onboardingStep6Desc => '请选择你最想吸烟的时刻：';
+
+  @override
+  String get nameHint => '如：Kadir Can';
+
+  @override
+  String get nameLabel => '你的姓名';
+
+  @override
+  String get cigarettesPerDayHint => '20';
+
+  @override
+  String get cigarettesPerDayLabel => '你每天抽多少根烟？';
+
+  @override
+  String get packPriceLabel2 => '当前一包烟的价格';
+
+  @override
+  String get yearsSmokedLabel2 => '你吸烟多少年了？';
+
+  @override
+  String get datePickerLabel => '戒烟日期和时间';
+
+  @override
+  String get selectDate => '选择日期';
+
+  @override
+  String get buttonContinue => '继续';
+
+  @override
+  String get buttonGetStarted => '开始使用';
+
+  @override
+  String get certificatesTitle => '我的证书';
+
+  @override
+  String get searchCertificateHint => '搜索证书或天数...';
+
+  @override
+  String get filterAll => '全部';
+
+  @override
+  String get filterEarned => '已获得';
+
+  @override
+  String get filterLocked => '已锁定';
+
+  @override
+  String get certificateNotFound => '未找到证书';
+
+  @override
+  String certificateNotFoundQuery(String query) {
+    return '未找到“$query”的证书。';
+  }
+
+  @override
+  String get certificateNotFoundFilter => '所选筛选类别下无证书可显示。';
+
+  @override
+  String get clearFilters => '清除筛选';
+
+  @override
+  String targetTime(String target, int percent) {
+    return '目标：$target • 已完成 $percent%';
+  }
+
+  @override
+  String earnedTime(String target) {
+    return '已获得 • $target';
+  }
+
+  @override
+  String get completed => '已完成';
+
+  @override
+  String get locked => '已锁定';
+
+  @override
+  String get inProgress => '进行中';
+
+  @override
+  String get preview => '预览';
+
+  @override
+  String get share => '分享';
+
+  @override
+  String get download => '下载';
+
+  @override
+  String get shareSuccess => '证书正在准备分享... 📄';
+
+  @override
+  String get downloadSuccess => '证书正在以高质量下载... 🖼️';
+
+  @override
+  String get biologicalTarget => '下一个生理目标';
+
+  @override
+  String get suppressUrge => '压制冲动';
+
+  @override
+  String get totalSavingsEarned => '累计储蓄';
+
+  @override
+  String get totalNotSmoked => '未吸烟总数';
+
+  @override
+  String get totalNotSmokedSub => '未吸烟';
+
+  @override
+  String get savingsEarned => '已获得储蓄';
+
+  @override
+  String get shareAchievement => '分享成就';
+
+  @override
+  String achievementShared(String title) {
+    return '$title 成就已分享';
+  }
+
+  @override
+  String get target => '目标';
+
+  @override
+  String get cancel => '取消';
+
+  @override
+  String get update => '更新';
+
+  @override
+  String get save => '保存';
+
+  @override
+  String get financialSavingsCardTitle => '经济收益';
+
+  @override
+  String get cigarettesNotSmokedCardTitle => '未吸烟支数';
+
+  @override
+  String get pieces => '支';
+
+  @override
+  String get upcomingBiologicalTarget => '下一个生理目标';
+
+  @override
+  String get dreamChest => '梦想宝箱';
+
+  @override
+  String get cravingsSuppression => '压制冲动';
+
+  @override
+  String get oneMinuteDeepBreathing => '1分钟深呼吸';
+
+  @override
+  String get start => '开始';
+
+  @override
+  String get days => 'Days';
+
+  @override
+  String get weeks => 'Weeks';
+
+  @override
+  String get months => 'Months';
+
+  @override
+  String get years => 'Years';
 }

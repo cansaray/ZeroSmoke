@@ -338,4 +338,229 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get createdBy => 'Erstellt von ZeroSmoke';
+
+  @override
+  String get motivationOptionHealth => 'Health (DE)';
+
+  @override
+  String get motivationOptionSavings => 'Savings (DE)';
+
+  @override
+  String get motivationOptionFamily => 'Family & Loved Ones (DE)';
+
+  @override
+  String get motivationOptionPerformance => 'Sports / Performance (DE)';
+
+  @override
+  String get crisisOptionMorningCoffee => 'Morning Coffee (DE)';
+
+  @override
+  String get crisisOptionAfterMeal => 'After Meal (DE)';
+
+  @override
+  String get crisisOptionWorkStress => 'Work Stress (DE)';
+
+  @override
+  String get crisisOptionNight => 'Night (DE)';
+
+  @override
+  String get onboardingStep1Title => 'Clear the Smoke, Discover Life (DE)';
+
+  @override
+  String get onboardingStep1Desc =>
+      'Take your first step for a stronger you. Unlock your potential on this path to freedom. (DE)';
+
+  @override
+  String get onboardingStep2Title => 'Personal Info & Quit Date (DE)';
+
+  @override
+  String get onboardingStep3Title => 'Daily Consumption Details (DE)';
+
+  @override
+  String get onboardingStep4Title => 'Economic Values & History (DE)';
+
+  @override
+  String get onboardingStep5Title => 'Your Main Motivation (DE)';
+
+  @override
+  String get onboardingStep5Desc =>
+      'Select the reason that most encouraged you to make this decision: (DE)';
+
+  @override
+  String get onboardingStep6Title => 'Your Critical Crisis Hour (DE)';
+
+  @override
+  String get onboardingStep6Desc =>
+      'Select the moment when your urge to smoke is most intense: (DE)';
+
+  @override
+  String get nameHint => 'e.g. Kadir Can (DE)';
+
+  @override
+  String get nameLabel => 'Your First and Last Name (DE)';
+
+  @override
+  String get cigarettesPerDayHint => '20 (DE)';
+
+  @override
+  String get cigarettesPerDayLabel =>
+      'How many cigarettes did you smoke a day? (DE)';
+
+  @override
+  String get packPriceLabel2 => 'Current pack price (DE)';
+
+  @override
+  String get yearsSmokedLabel2 => 'How many years have you been smoking? (DE)';
+
+  @override
+  String get datePickerLabel => 'Quit Date and Time (DE)';
+
+  @override
+  String get selectDate => 'Select Date (DE)';
+
+  @override
+  String get buttonContinue => 'Continue (DE)';
+
+  @override
+  String get buttonGetStarted => 'Get Started (DE)';
+
+  @override
+  String get certificatesTitle => 'MY CERTIFICATES (DE)';
+
+  @override
+  String get searchCertificateHint => 'Search certificate or day... (DE)';
+
+  @override
+  String get filterAll => 'All (DE)';
+
+  @override
+  String get filterEarned => 'Earned (DE)';
+
+  @override
+  String get filterLocked => 'Locked (DE)';
+
+  @override
+  String get certificateNotFound => 'Certificate Not Found (DE)';
+
+  @override
+  String certificateNotFoundQuery(String query) {
+    return 'No certificate found for \'$query\'. (DE)';
+  }
+
+  @override
+  String get certificateNotFoundFilter =>
+      'No certificate to show in the selected filter category. (DE)';
+
+  @override
+  String get clearFilters => 'Clear Filters (DE)';
+
+  @override
+  String targetTime(String target, int percent) {
+    return 'Target: $target • $percent% Completed (DE)';
+  }
+
+  @override
+  String earnedTime(String target) {
+    return 'EARNED • $target (DE)';
+  }
+
+  @override
+  String get completed => 'COMPLETED (DE)';
+
+  @override
+  String get locked => 'LOCKED (DE)';
+
+  @override
+  String get inProgress => 'IN PROGRESS (DE)';
+
+  @override
+  String get preview => 'Preview (DE)';
+
+  @override
+  String get share => 'Share (DE)';
+
+  @override
+  String get download => 'Download (DE)';
+
+  @override
+  String get shareSuccess =>
+      'Certificate is being prepared for sharing... 📄 (DE)';
+
+  @override
+  String get downloadSuccess =>
+      'Certificate is downloading in high quality... 🖼️ (DE)';
+
+  @override
+  String get biologicalTarget => 'UPCOMING BIOLOGICAL TARGET (DE)';
+
+  @override
+  String get suppressUrge => 'SUPPRESS URGE (DE)';
+
+  @override
+  String get totalSavingsEarned => 'TOTAL SAVINGS EARNED (DE)';
+
+  @override
+  String get totalNotSmoked => 'TOTAL CIGARETTES NOT SMOKED (DE)';
+
+  @override
+  String get totalNotSmokedSub => 'Not Smoked (DE)';
+
+  @override
+  String get savingsEarned => 'SAVINGS EARNED (DE)';
+
+  @override
+  String get shareAchievement => 'SHARE ACHIEVEMENT (DE)';
+
+  @override
+  String achievementShared(String title) {
+    return '$title achievement shared (DE)';
+  }
+
+  @override
+  String get target => 'Target (DE)';
+
+  @override
+  String get cancel => 'Cancel (DE)';
+
+  @override
+  String get update => 'Update (DE)';
+
+  @override
+  String get save => 'Save (DE)';
+
+  @override
+  String get financialSavingsCardTitle => 'FINANCIAL GAIN';
+
+  @override
+  String get cigarettesNotSmokedCardTitle => 'CIGARETTES NOT SMOKED';
+
+  @override
+  String get pieces => 'Pieces';
+
+  @override
+  String get upcomingBiologicalTarget => 'UPCOMING BIOLOGICAL TARGET';
+
+  @override
+  String get dreamChest => 'DREAM CHEST';
+
+  @override
+  String get cravingsSuppression => 'SUPPRESS URGE';
+
+  @override
+  String get oneMinuteDeepBreathing => '1 Minute Deep Breathing';
+
+  @override
+  String get start => 'Start';
+
+  @override
+  String get days => 'Days';
+
+  @override
+  String get weeks => 'Weeks';
+
+  @override
+  String get months => 'Months';
+
+  @override
+  String get years => 'Years';
 }

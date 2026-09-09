@@ -336,4 +336,226 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get createdBy => 'ZeroSmoke tarafından oluşturuldu';
+
+  @override
+  String get motivationOptionHealth => 'Sağlık';
+
+  @override
+  String get motivationOptionSavings => 'Tasarruf';
+
+  @override
+  String get motivationOptionFamily => 'Aile & Sevdiklerim';
+
+  @override
+  String get motivationOptionPerformance => 'Spor / Performans';
+
+  @override
+  String get crisisOptionMorningCoffee => 'Sabah Kahvesi';
+
+  @override
+  String get crisisOptionAfterMeal => 'Yemek Sonrası';
+
+  @override
+  String get crisisOptionWorkStress => 'İş Stresi';
+
+  @override
+  String get crisisOptionNight => 'Gece Yalnızlığı';
+
+  @override
+  String get onboardingStep1Title => 'Dumanı Dağıt, Yaşamı Keşfet';
+
+  @override
+  String get onboardingStep1Desc =>
+      'Daha güçlü bir sen için ilk adımı at. Özgürlüğe giden bu yolda potansiyelini ortaya çıkar.';
+
+  @override
+  String get onboardingStep2Title => 'Kişisel Bilgiler & Bırakma Tarihi';
+
+  @override
+  String get onboardingStep3Title => 'Günlük Tüketim Detayları';
+
+  @override
+  String get onboardingStep4Title => 'Ekonomik Değerler & Geçmiş';
+
+  @override
+  String get onboardingStep5Title => 'Ana Bırakma Motivasyonunuz';
+
+  @override
+  String get onboardingStep5Desc =>
+      'Sizi bu kararı almaya en çok teşvik eden nedeni seçin:';
+
+  @override
+  String get onboardingStep6Title => 'En Kritik Kriz Saatiniz';
+
+  @override
+  String get onboardingStep6Desc =>
+      'Sigara isteğinizin en yoğun olduğu anı seçin:';
+
+  @override
+  String get nameHint => 'Örn. Kadir Can';
+
+  @override
+  String get nameLabel => 'Adınız ve Soyadınız';
+
+  @override
+  String get cigarettesPerDayHint => '20';
+
+  @override
+  String get cigarettesPerDayLabel => 'Günde kaç adet sigara içiyordunuz?';
+
+  @override
+  String get packPriceLabel2 => 'Güncel paket fiyatı (₺)';
+
+  @override
+  String get yearsSmokedLabel2 => 'Kaç yıldır sigara kullanıyorsunuz?';
+
+  @override
+  String get datePickerLabel => 'Bırakma Tarihi ve Saati';
+
+  @override
+  String get selectDate => 'Tarih Seçin';
+
+  @override
+  String get buttonContinue => 'İLERLE';
+
+  @override
+  String get buttonGetStarted => 'YOLCULUĞA BAŞLA';
+
+  @override
+  String get certificatesTitle => 'SERTİFİKALARIM';
+
+  @override
+  String get searchCertificateHint => 'Sertifika veya gün ara...';
+
+  @override
+  String get filterAll => 'Tümü';
+
+  @override
+  String get filterEarned => 'Kazanılanlar';
+
+  @override
+  String get filterLocked => 'Kilitliler';
+
+  @override
+  String get certificateNotFound => 'Sertifika Bulunamadı';
+
+  @override
+  String certificateNotFoundQuery(String query) {
+    return '\'$query\' aramasına uygun sertifika bulunamadı.';
+  }
+
+  @override
+  String get certificateNotFoundFilter =>
+      'Seçili filtre kategorisinde gösterilecek sertifika yok.';
+
+  @override
+  String get clearFilters => 'Filtreleri Temizle';
+
+  @override
+  String targetTime(String target, int percent) {
+    return 'Hedef: $target • %$percent Tamamlandı';
+  }
+
+  @override
+  String earnedTime(String target) {
+    return 'KAZANILDI • $target';
+  }
+
+  @override
+  String get completed => 'TAMAMLANDI';
+
+  @override
+  String get locked => 'KİLİTLİ';
+
+  @override
+  String get inProgress => 'DEVAM EDİYOR';
+
+  @override
+  String get preview => 'Önizle';
+
+  @override
+  String get share => 'Paylaş';
+
+  @override
+  String get download => 'İndir';
+
+  @override
+  String get shareSuccess => 'Sertifika paylaşım için hazırlanıyor... 📄';
+
+  @override
+  String get downloadSuccess => 'Sertifika yüksek kalitede indiriliyor... 🖼️';
+
+  @override
+  String get biologicalTarget => 'YAKLAŞAN BİYOLOJİK HEDEF';
+
+  @override
+  String get suppressUrge => 'İSTEK BASTIRMA';
+
+  @override
+  String get totalSavingsEarned => 'KAZANILAN TASARRUF';
+
+  @override
+  String get totalNotSmoked => 'İÇİLMEYEN SİGARA';
+
+  @override
+  String get totalNotSmokedSub => 'İçilmeyen';
+
+  @override
+  String get savingsEarned => 'Kazanılan Tasarruf';
+
+  @override
+  String get shareAchievement => 'BAŞARIYI PAYLAŞ';
+
+  @override
+  String achievementShared(String title) {
+    return '$title başarısı paylaşıldı';
+  }
+
+  @override
+  String get target => 'Hedef';
+
+  @override
+  String get cancel => 'İptal';
+
+  @override
+  String get update => 'Güncelle';
+
+  @override
+  String get save => 'Kaydet';
+
+  @override
+  String get financialSavingsCardTitle => 'KAZANILAN TASARRUF';
+
+  @override
+  String get cigarettesNotSmokedCardTitle => 'İÇİLMEYEN SİGARA';
+
+  @override
+  String get pieces => 'Adet';
+
+  @override
+  String get upcomingBiologicalTarget => 'YAKLAŞAN BİYOLOJİK HEDEF';
+
+  @override
+  String get dreamChest => 'HAYAL SANDIĞI';
+
+  @override
+  String get cravingsSuppression => 'İSTEK BASTIRMA';
+
+  @override
+  String get oneMinuteDeepBreathing => '1 Dakikalık Derin Nefes';
+
+  @override
+  String get start => 'Başlat';
+
+  @override
+  String get days => 'Gün';
+
+  @override
+  String get weeks => 'Hafta';
+
+  @override
+  String get months => 'Ay';
+
+  @override
+  String get years => 'Yıl';
 }

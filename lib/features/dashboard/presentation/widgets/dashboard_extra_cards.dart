@@ -9,6 +9,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/theme/day_cycle_theme.dart';
 import '../../../../core/theme/day_cycle_controller.dart';
 import '../../../../core/widgets/shimmer_loading.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../../core/navigation/app_router.dart';
 import '../../../../core/services/currency_rate_service.dart';
 import '../../../../core/services/notification_service.dart';
@@ -88,7 +89,7 @@ class FinancialSavingsCard extends ConsumerWidget {
                         fit: BoxFit.scaleDown,
                         alignment: Alignment.centerLeft,
                         child: Text(
-                          "KAZANILAN TASARRUF",
+                          AppLocalizations.of(context)!.financialSavingsCardTitle.toUpperCase(),
                           maxLines: 1,
                           softWrap: false,
                           style: GoogleFonts.plusJakartaSans(
@@ -199,7 +200,7 @@ class CigarettesNotSmokedCard extends ConsumerWidget {
                         fit: BoxFit.scaleDown,
                         alignment: Alignment.centerLeft,
                         child: Text(
-                          "İÇİLMEYEN SİGARA",
+                          AppLocalizations.of(context)!.cigarettesNotSmokedCardTitle.toUpperCase(),
                           maxLines: 1,
                           softWrap: false,
                           style: GoogleFonts.plusJakartaSans(
@@ -227,7 +228,7 @@ class CigarettesNotSmokedCard extends ConsumerWidget {
                           child: Material(
                             color: Colors.transparent,
                             child: Text(
-                              "${formatTurkishNumber(cigarettesNotSmoked)} Adet",
+                              "${formatTurkishNumber(cigarettesNotSmoked)} ${AppLocalizations.of(context)!.pieces}",
                               maxLines: 1,
                               softWrap: false,
                               style: GoogleFonts.plusJakartaSans(
@@ -1326,7 +1327,7 @@ class NextMilestoneCard extends ConsumerWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          "YAKLAŞAN BİYOLOJİK HEDEF",
+                          AppLocalizations.of(context)!.upcomingBiologicalTarget.toUpperCase(),
                           style: GoogleFonts.plusJakartaSans(
                             color: activeColor,
                             fontWeight: FontWeight.w800,
@@ -1406,7 +1407,7 @@ class DreamChestPreviewCard extends ConsumerWidget {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  "HAYAL SANDIĞI • $goalName",
+                  "${AppLocalizations.of(context)!.dreamChest} • $goalName",
                   style: GoogleFonts.plusJakartaSans(
                     color: amberColor,
                     fontWeight: FontWeight.w900,
@@ -1488,7 +1489,7 @@ class QuickReliefCard extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      "İSTEK BASTIRMA",
+                      AppLocalizations.of(context)!.cravingsSuppression.toUpperCase(),
                       style: GoogleFonts.plusJakartaSans(
                         color: reliefColor,
                         fontWeight: FontWeight.w800,
@@ -1498,7 +1499,7 @@ class QuickReliefCard extends ConsumerWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      "1 Dakikalık Derin Nefes",
+                      AppLocalizations.of(context)!.oneMinuteDeepBreathing,
                       style: GoogleFonts.plusJakartaSans(
                         color: textColor,
                         fontSize: 14,
@@ -1515,7 +1516,7 @@ class QuickReliefCard extends ConsumerWidget {
                 },
                 icon: const Icon(Icons.play_arrow_rounded, size: 18, color: Colors.black),
                 label: Text(
-                  "Başlat",
+                  AppLocalizations.of(context)!.start,
                   style: GoogleFonts.plusJakartaSans(
                     fontWeight: FontWeight.w800,
                     fontSize: 12,

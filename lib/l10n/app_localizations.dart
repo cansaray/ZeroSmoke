@@ -5,10 +5,14 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/intl.dart' as intl;
 
+import 'app_localizations_ar.dart';
 import 'app_localizations_de.dart';
 import 'app_localizations_en.dart';
 import 'app_localizations_es.dart';
 import 'app_localizations_fr.dart';
+import 'app_localizations_it.dart';
+import 'app_localizations_ja.dart';
+import 'app_localizations_ru.dart';
 import 'app_localizations_tr.dart';
 import 'app_localizations_zh.dart';
 
@@ -98,10 +102,14 @@ abstract class AppLocalizations {
 
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
+    Locale('ar'),
     Locale('de'),
     Locale('en'),
     Locale('es'),
     Locale('fr'),
+    Locale('it'),
+    Locale('ja'),
+    Locale('ru'),
     Locale('tr'),
     Locale('zh')
   ];
@@ -705,6 +713,426 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Created by ZeroSmoke'**
   String get createdBy;
+
+  /// No description provided for @motivationOptionHealth.
+  ///
+  /// In en, this message translates to:
+  /// **'Health'**
+  String get motivationOptionHealth;
+
+  /// No description provided for @motivationOptionSavings.
+  ///
+  /// In en, this message translates to:
+  /// **'Savings'**
+  String get motivationOptionSavings;
+
+  /// No description provided for @motivationOptionFamily.
+  ///
+  /// In en, this message translates to:
+  /// **'Family & Loved Ones'**
+  String get motivationOptionFamily;
+
+  /// No description provided for @motivationOptionPerformance.
+  ///
+  /// In en, this message translates to:
+  /// **'Sports / Performance'**
+  String get motivationOptionPerformance;
+
+  /// No description provided for @crisisOptionMorningCoffee.
+  ///
+  /// In en, this message translates to:
+  /// **'Morning Coffee'**
+  String get crisisOptionMorningCoffee;
+
+  /// No description provided for @crisisOptionAfterMeal.
+  ///
+  /// In en, this message translates to:
+  /// **'After Meal'**
+  String get crisisOptionAfterMeal;
+
+  /// No description provided for @crisisOptionWorkStress.
+  ///
+  /// In en, this message translates to:
+  /// **'Work Stress'**
+  String get crisisOptionWorkStress;
+
+  /// No description provided for @crisisOptionNight.
+  ///
+  /// In en, this message translates to:
+  /// **'Night'**
+  String get crisisOptionNight;
+
+  /// No description provided for @onboardingStep1Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear the Smoke, Discover Life'**
+  String get onboardingStep1Title;
+
+  /// No description provided for @onboardingStep1Desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Take your first step for a stronger you. Unlock your potential on this path to freedom.'**
+  String get onboardingStep1Desc;
+
+  /// No description provided for @onboardingStep2Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Personal Info & Quit Date'**
+  String get onboardingStep2Title;
+
+  /// No description provided for @onboardingStep3Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily Consumption Details'**
+  String get onboardingStep3Title;
+
+  /// No description provided for @onboardingStep4Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Economic Values & History'**
+  String get onboardingStep4Title;
+
+  /// No description provided for @onboardingStep5Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Main Motivation'**
+  String get onboardingStep5Title;
+
+  /// No description provided for @onboardingStep5Desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Select the reason that most encouraged you to make this decision:'**
+  String get onboardingStep5Desc;
+
+  /// No description provided for @onboardingStep6Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Critical Crisis Hour'**
+  String get onboardingStep6Title;
+
+  /// No description provided for @onboardingStep6Desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Select the moment when your urge to smoke is most intense:'**
+  String get onboardingStep6Desc;
+
+  /// No description provided for @nameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Kadir Can'**
+  String get nameHint;
+
+  /// No description provided for @nameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Your First and Last Name'**
+  String get nameLabel;
+
+  /// No description provided for @cigarettesPerDayHint.
+  ///
+  /// In en, this message translates to:
+  /// **'20'**
+  String get cigarettesPerDayHint;
+
+  /// No description provided for @cigarettesPerDayLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'How many cigarettes did you smoke a day?'**
+  String get cigarettesPerDayLabel;
+
+  /// No description provided for @packPriceLabel2.
+  ///
+  /// In en, this message translates to:
+  /// **'Current pack price'**
+  String get packPriceLabel2;
+
+  /// No description provided for @yearsSmokedLabel2.
+  ///
+  /// In en, this message translates to:
+  /// **'How many years have you been smoking?'**
+  String get yearsSmokedLabel2;
+
+  /// No description provided for @datePickerLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Quit Date and Time'**
+  String get datePickerLabel;
+
+  /// No description provided for @selectDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Select Date'**
+  String get selectDate;
+
+  /// No description provided for @buttonContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get buttonContinue;
+
+  /// No description provided for @buttonGetStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'Get Started'**
+  String get buttonGetStarted;
+
+  /// No description provided for @certificatesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'MY CERTIFICATES'**
+  String get certificatesTitle;
+
+  /// No description provided for @searchCertificateHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search certificate or day...'**
+  String get searchCertificateHint;
+
+  /// No description provided for @filterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get filterAll;
+
+  /// No description provided for @filterEarned.
+  ///
+  /// In en, this message translates to:
+  /// **'Earned'**
+  String get filterEarned;
+
+  /// No description provided for @filterLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Locked'**
+  String get filterLocked;
+
+  /// No description provided for @certificateNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Certificate Not Found'**
+  String get certificateNotFound;
+
+  /// No description provided for @certificateNotFoundQuery.
+  ///
+  /// In en, this message translates to:
+  /// **'No certificate found for \'{query}\'.'**
+  String certificateNotFoundQuery(String query);
+
+  /// No description provided for @certificateNotFoundFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'No certificate to show in the selected filter category.'**
+  String get certificateNotFoundFilter;
+
+  /// No description provided for @clearFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear Filters'**
+  String get clearFilters;
+
+  /// No description provided for @targetTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Target: {target} • {percent}% Completed'**
+  String targetTime(String target, int percent);
+
+  /// No description provided for @earnedTime.
+  ///
+  /// In en, this message translates to:
+  /// **'EARNED • {target}'**
+  String earnedTime(String target);
+
+  /// No description provided for @completed.
+  ///
+  /// In en, this message translates to:
+  /// **'COMPLETED'**
+  String get completed;
+
+  /// No description provided for @locked.
+  ///
+  /// In en, this message translates to:
+  /// **'LOCKED'**
+  String get locked;
+
+  /// No description provided for @inProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'IN PROGRESS'**
+  String get inProgress;
+
+  /// No description provided for @preview.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get preview;
+
+  /// No description provided for @share.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get share;
+
+  /// No description provided for @download.
+  ///
+  /// In en, this message translates to:
+  /// **'Download'**
+  String get download;
+
+  /// No description provided for @shareSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Certificate is being prepared for sharing... 📄'**
+  String get shareSuccess;
+
+  /// No description provided for @downloadSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Certificate is downloading in high quality... 🖼️'**
+  String get downloadSuccess;
+
+  /// No description provided for @biologicalTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'UPCOMING BIOLOGICAL TARGET'**
+  String get biologicalTarget;
+
+  /// No description provided for @suppressUrge.
+  ///
+  /// In en, this message translates to:
+  /// **'SUPPRESS URGE'**
+  String get suppressUrge;
+
+  /// No description provided for @totalSavingsEarned.
+  ///
+  /// In en, this message translates to:
+  /// **'TOTAL SAVINGS EARNED'**
+  String get totalSavingsEarned;
+
+  /// No description provided for @totalNotSmoked.
+  ///
+  /// In en, this message translates to:
+  /// **'TOTAL CIGARETTES NOT SMOKED'**
+  String get totalNotSmoked;
+
+  /// No description provided for @totalNotSmokedSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Not Smoked'**
+  String get totalNotSmokedSub;
+
+  /// No description provided for @savingsEarned.
+  ///
+  /// In en, this message translates to:
+  /// **'SAVINGS EARNED'**
+  String get savingsEarned;
+
+  /// No description provided for @shareAchievement.
+  ///
+  /// In en, this message translates to:
+  /// **'SHARE ACHIEVEMENT'**
+  String get shareAchievement;
+
+  /// No description provided for @achievementShared.
+  ///
+  /// In en, this message translates to:
+  /// **'{title} achievement shared'**
+  String achievementShared(String title);
+
+  /// No description provided for @target.
+  ///
+  /// In en, this message translates to:
+  /// **'Target'**
+  String get target;
+
+  /// No description provided for @cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
+
+  /// No description provided for @update.
+  ///
+  /// In en, this message translates to:
+  /// **'Update'**
+  String get update;
+
+  /// No description provided for @save.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get save;
+
+  /// No description provided for @financialSavingsCardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'FINANCIAL GAIN'**
+  String get financialSavingsCardTitle;
+
+  /// No description provided for @cigarettesNotSmokedCardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'CIGARETTES NOT SMOKED'**
+  String get cigarettesNotSmokedCardTitle;
+
+  /// No description provided for @pieces.
+  ///
+  /// In en, this message translates to:
+  /// **'Pieces'**
+  String get pieces;
+
+  /// No description provided for @upcomingBiologicalTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'UPCOMING BIOLOGICAL TARGET'**
+  String get upcomingBiologicalTarget;
+
+  /// No description provided for @dreamChest.
+  ///
+  /// In en, this message translates to:
+  /// **'DREAM CHEST'**
+  String get dreamChest;
+
+  /// No description provided for @cravingsSuppression.
+  ///
+  /// In en, this message translates to:
+  /// **'SUPPRESS URGE'**
+  String get cravingsSuppression;
+
+  /// No description provided for @oneMinuteDeepBreathing.
+  ///
+  /// In en, this message translates to:
+  /// **'1 Minute Deep Breathing'**
+  String get oneMinuteDeepBreathing;
+
+  /// No description provided for @start.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get start;
+
+  /// No description provided for @days.
+  ///
+  /// In en, this message translates to:
+  /// **'Days'**
+  String get days;
+
+  /// No description provided for @weeks.
+  ///
+  /// In en, this message translates to:
+  /// **'Weeks'**
+  String get weeks;
+
+  /// No description provided for @months.
+  ///
+  /// In en, this message translates to:
+  /// **'Months'**
+  String get months;
+
+  /// No description provided for @years.
+  ///
+  /// In en, this message translates to:
+  /// **'Years'**
+  String get years;
 }
 
 class _AppLocalizationsDelegate
@@ -718,10 +1146,14 @@ class _AppLocalizationsDelegate
 
   @override
   bool isSupported(Locale locale) => <String>[
+        'ar',
         'de',
         'en',
         'es',
         'fr',
+        'it',
+        'ja',
+        'ru',
         'tr',
         'zh'
       ].contains(locale.languageCode);
@@ -733,6 +1165,8 @@ class _AppLocalizationsDelegate
 AppLocalizations lookupAppLocalizations(Locale locale) {
   // Lookup logic when only language code is specified.
   switch (locale.languageCode) {
+    case 'ar':
+      return AppLocalizationsAr();
     case 'de':
       return AppLocalizationsDe();
     case 'en':
@@ -741,6 +1175,12 @@ AppLocalizations lookupAppLocalizations(Locale locale) {
       return AppLocalizationsEs();
     case 'fr':
       return AppLocalizationsFr();
+    case 'it':
+      return AppLocalizationsIt();
+    case 'ja':
+      return AppLocalizationsJa();
+    case 'ru':
+      return AppLocalizationsRu();
     case 'tr':
       return AppLocalizationsTr();
     case 'zh':

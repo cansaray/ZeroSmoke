@@ -402,6 +402,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
 
   // STEP 1: Welcome & Vision
   Widget _buildStep1Welcome(DayCycleTheme theme) {
+    final l10n = AppLocalizations.of(context)!;
     return Column(
       children: <Widget>[
         const SizedBox(height: 10),
@@ -418,7 +419,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
         ),
         const SizedBox(height: 24),
         Text(
-          "Dumanı Dağıt, Yaşamı Keşfet",
+          l10n.onboardingStep1Title,
           textAlign: TextAlign.center,
           style: GoogleFonts.plusJakartaSans(
             fontSize: 24,
@@ -428,7 +429,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
         ),
         const SizedBox(height: 12),
         Text(
-          "Daha güçlü bir sen için ilk adımı at. Özgürlüğe giden bu yolda potansiyelini ortaya çıkar.",
+          l10n.onboardingStep1Desc,
           textAlign: TextAlign.center,
           style: GoogleFonts.plusJakartaSans(
             fontSize: 14,
@@ -442,15 +443,16 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
 
   // STEP 2: Name & Decision Time
   Widget _buildStep2NameAndDate(DayCycleTheme theme) {
+    final l10n = AppLocalizations.of(context)!;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        _buildSectionTitle("Kişisel Bilgiler & Bırakma Tarihi", theme),
+        _buildSectionTitle(l10n.onboardingStep2Title, theme),
         const SizedBox(height: 16),
         _buildGlassTextField(
           controller: _nameController,
-          label: "Adınız ve Soyadınız",
-          hint: "Örn. Kadir Can",
+          label: l10n.nameLabel,
+          hint: l10n.nameHint,
           icon: Icons.person_outline_rounded,
           theme: theme,
         ),
@@ -462,15 +464,16 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
 
   // STEP 3: Consumption Details
   Widget _buildStep3Consumption(DayCycleTheme theme) {
+    final l10n = AppLocalizations.of(context)!;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        _buildSectionTitle("Günlük Tüketim Detayları", theme),
+        _buildSectionTitle(l10n.onboardingStep3Title, theme),
         const SizedBox(height: 16),
         _buildGlassTextField(
           controller: _countController,
-          label: "Günde kaç adet sigara içiyordunuz?",
-          hint: "20",
+          label: l10n.cigarettesPerDayLabel,
+          hint: l10n.cigarettesPerDayHint,
           icon: Icons.smoking_rooms_rounded,
           keyboardType: TextInputType.number,
           theme: theme,
@@ -478,8 +481,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
         const SizedBox(height: 18),
         _buildGlassTextField(
           controller: _packSizeController,
-          label: "Bir pakette kaç adet sigara var?",
-          hint: "20",
+          label: l10n.onboardingPackSizeHint,
+          hint: l10n.cigarettesPerDayHint,
           icon: Icons.inventory_2_rounded,
           keyboardType: TextInputType.number,
           theme: theme,
@@ -490,14 +493,15 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
 
   // STEP 4: Financial Balance Sheet
   Widget _buildStep4Financial(DayCycleTheme theme) {
+    final l10n = AppLocalizations.of(context)!;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        _buildSectionTitle("Ekonomik Değerler & Geçmiş", theme),
+        _buildSectionTitle(l10n.onboardingStep4Title, theme),
         const SizedBox(height: 16),
         _buildGlassTextField(
           controller: _priceController,
-          label: "Güncel paket fiyatı (₺)",
+          label: l10n.packPriceLabel2,
           hint: "60.0",
           icon: Icons.payments_rounded,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
@@ -506,7 +510,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
         const SizedBox(height: 18),
         _buildGlassTextField(
           controller: _yearsController,
-          label: "Kaç yıldır sigara kullanıyorsunuz?",
+          label: l10n.yearsSmokedLabel2,
           hint: "5",
           icon: Icons.history_rounded,
           keyboardType: TextInputType.number,
@@ -516,15 +520,27 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
     );
   }
 
+  String _getMotivationLabel(BuildContext context, String item) {
+    final AppLocalizations l10n = AppLocalizations.of(context)!;
+    switch (item) {
+      case 'Sağlık': return l10n.motivationOptionHealth;
+      case 'Tasarruf': return l10n.motivationOptionSavings;
+      case 'Aile & Sevdiklerim': return l10n.motivationOptionFamily;
+      case 'Spor / Performans': return l10n.motivationOptionPerformance;
+      default: return item;
+    }
+  }
+
   // STEP 5: Main Motivation Chips
   Widget _buildStep5Motivation(DayCycleTheme theme) {
+    final l10n = AppLocalizations.of(context)!;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        _buildSectionTitle("Ana Bırakma Motivasyonunuz", theme),
+        _buildSectionTitle(l10n.onboardingStep5Title, theme),
         const SizedBox(height: 8),
         Text(
-          "Sizi bu kararı almaya en çok teşvik eden nedeni seçin:",
+          l10n.onboardingStep5Desc,
           style: GoogleFonts.plusJakartaSans(fontSize: 13, color: theme.textSecondary),
         ),
         const SizedBox(height: 16),
@@ -534,7 +550,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
           children: _motivationOptions.map((String item) {
             final bool isSelected = _selectedMotivation == item;
             return ChoiceChip(
-              label: Text(item),
+              label: Text(_getMotivationLabel(context, item)),
               selected: isSelected,
               onSelected: (bool selected) {
                 if (selected) setState(() => _selectedMotivation = item);
@@ -558,15 +574,27 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
     );
   }
 
+  String _getCrisisHourLabel(BuildContext context, String item) {
+    final AppLocalizations l10n = AppLocalizations.of(context)!;
+    switch (item) {
+      case 'Sabah Kahvesi': return l10n.crisisOptionMorningCoffee;
+      case 'Yemek Sonrası': return l10n.crisisOptionAfterMeal;
+      case 'İş Stresi': return l10n.crisisOptionWorkStress;
+      case 'Gece Yalnızlığı': return l10n.crisisOptionNight;
+      default: return item;
+    }
+  }
+
   // STEP 6: Critical Crisis Hour Chips
   Widget _buildStep6CrisisHour(DayCycleTheme theme) {
+    final l10n = AppLocalizations.of(context)!;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        _buildSectionTitle("En Kritik Kriz Saatiniz", theme),
+        _buildSectionTitle(l10n.onboardingStep6Title, theme),
         const SizedBox(height: 8),
         Text(
-          "Sigara isteğinizin en yoğun olduğu anı seçin:",
+          l10n.onboardingStep6Desc,
           style: GoogleFonts.plusJakartaSans(fontSize: 13, color: theme.textSecondary),
         ),
         const SizedBox(height: 16),
@@ -576,7 +604,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
           children: _crisisHourOptions.map((String item) {
             final bool isSelected = _selectedCrisisHour == item;
             return ChoiceChip(
-              label: Text(item),
+              label: Text(_getCrisisHourLabel(context, item)),
               selected: isSelected,
               onSelected: (bool selected) {
                 if (selected) setState(() => _selectedCrisisHour = item);
@@ -674,11 +702,12 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
 
   // Date Picker Field
   Widget _buildDatePickerField(DayCycleTheme theme) {
+    final l10n = AppLocalizations.of(context)!;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         Text(
-          "Bırakma Tarihi ve Saati",
+          l10n.datePickerLabel,
           style: GoogleFonts.plusJakartaSans(
             fontSize: 13,
             fontWeight: FontWeight.w600,
@@ -724,7 +753,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
                     const SizedBox(width: 12),
                     Text(
                       _selectedDate == null
-                          ? "Tarih Seçin"
+                          ? l10n.selectDate
                           : DateFormat('dd MMMM yyyy, HH:mm').format(_selectedDate!),
                       style: GoogleFonts.plusJakartaSans(
                         color: theme.textPrimary,
@@ -744,6 +773,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
 
   /// 4. Bottom Navigation & Primary Action Button
   Widget _buildBottomNavigation(DayCycleTheme theme) {
+    final l10n = AppLocalizations.of(context)!;
     final bool isLastStep = _currentStep == _totalSteps - 1;
 
     return SafeArea(
@@ -804,7 +834,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
                           ),
                         )
                       : Text(
-                          isLastStep ? "Get Started" : "Continue",
+                          isLastStep ? l10n.buttonGetStarted : l10n.buttonContinue,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: GoogleFonts.plusJakartaSans(

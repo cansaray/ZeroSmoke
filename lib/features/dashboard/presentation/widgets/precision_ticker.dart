@@ -14,6 +14,7 @@ import 'package:zero_smoke/features/dashboard/presentation/providers/ticker_prov
 import 'package:zero_smoke/features/dashboard/presentation/widgets/celebration_overlay.dart';
 import 'package:zero_smoke/core/theme/day_cycle_theme.dart';
 import 'package:zero_smoke/core/theme/day_cycle_controller.dart';
+import 'package:zero_smoke/l10n/app_localizations.dart';
 
 class PrecisionTicker extends ConsumerStatefulWidget {
   final DateTime startDate;
@@ -131,8 +132,10 @@ class _PrecisionTickerState extends ConsumerState<PrecisionTicker>
 
   ({String mainHeader, String subLine}) _calculateCounterText(DateTime startDate) {
     final DateTime now = DateTime.now();
+    final l10n = AppLocalizations.of(context)!;
+    
     if (startDate.isAfter(now)) {
-      return (mainHeader: "0 GÜN", subLine: "0s 0d 0sn");
+      return (mainHeader: "0 ${l10n.days}", subLine: "0s 0d 0sn");
     }
 
     final Duration duration = now.difference(startDate);
@@ -143,15 +146,15 @@ class _PrecisionTickerState extends ConsumerState<PrecisionTicker>
 
     if (totalDays < 7) {
       return (
-        mainHeader: "$totalDays GÜN",
+        mainHeader: "$totalDays ${l10n.days.toUpperCase()}",
         subLine: "${h}s ${m}d ${s}sn",
       );
     } else if (totalDays < 30) {
       final int weeks = totalDays ~/ 7;
       final int days = totalDays % 7;
       return (
-        mainHeader: "$weeks HAFTA",
-        subLine: "$days Gün • ${h}s ${m}d",
+        mainHeader: "$weeks ${l10n.weeks.toUpperCase()}",
+        subLine: "$days ${l10n.days} • ${h}s ${m}d",
       );
     } else if (totalDays < 365) {
       final int months = totalDays ~/ 30;
@@ -159,8 +162,8 @@ class _PrecisionTickerState extends ConsumerState<PrecisionTicker>
       final int weeks = remainingDays ~/ 7;
       final int days = remainingDays % 7;
       return (
-        mainHeader: "$months AY",
-        subLine: "$weeks Hafta • $days Gün • ${h}s",
+        mainHeader: "$months ${l10n.months.toUpperCase()}",
+        subLine: "$weeks ${l10n.weeks} • $days ${l10n.days} • ${h}s",
       );
     } else {
       final int years = totalDays ~/ 365;
@@ -168,8 +171,8 @@ class _PrecisionTickerState extends ConsumerState<PrecisionTicker>
       final int months = remainingDays ~/ 30;
       final int days = remainingDays % 30;
       return (
-        mainHeader: "$years YIL",
-        subLine: "$months Ay • $days Gün",
+        mainHeader: "$years ${l10n.years.toUpperCase()}",
+        subLine: "$months ${l10n.months} • $days ${l10n.days}",
       );
     }
   }

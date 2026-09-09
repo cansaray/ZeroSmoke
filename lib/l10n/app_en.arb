@@ -119,5 +119,106 @@
   "dontHaveAccount": "Don't have an account? ",
   "alreadyHaveAccount": "Already have an account? ",
   "signupText": "Signup",
-  "createdBy": "Created by ZeroSmoke"
+  "createdBy": "Created by ZeroSmoke",
+  "motivationOptionHealth": "Health",
+  "motivationOptionSavings": "Savings",
+  "motivationOptionFamily": "Family & Loved Ones",
+  "motivationOptionPerformance": "Sports / Performance",
+  "crisisOptionMorningCoffee": "Morning Coffee",
+  "crisisOptionAfterMeal": "After Meal",
+  "crisisOptionWorkStress": "Work Stress",
+  "crisisOptionNight": "Night",
+  "onboardingStep1Title": "Clear the Smoke, Discover Life",
+  "onboardingStep1Desc": "Take your first step for a stronger you. Unlock your potential on this path to freedom.",
+  "onboardingStep2Title": "Personal Info & Quit Date",
+  "onboardingStep3Title": "Daily Consumption Details",
+  "onboardingStep4Title": "Economic Values & History",
+  "onboardingStep5Title": "Your Main Motivation",
+  "onboardingStep5Desc": "Select the reason that most encouraged you to make this decision:",
+  "onboardingStep6Title": "Your Critical Crisis Hour",
+  "onboardingStep6Desc": "Select the moment when your urge to smoke is most intense:",
+  "nameHint": "e.g. Kadir Can",
+  "nameLabel": "Your First and Last Name",
+  "cigarettesPerDayHint": "20",
+  "cigarettesPerDayLabel": "How many cigarettes did you smoke a day?",
+  "packPriceLabel2": "Current pack price",
+  "yearsSmokedLabel2": "How many years have you been smoking?",
+  "datePickerLabel": "Quit Date and Time",
+  "selectDate": "Select Date",
+  "buttonContinue": "Continue",
+  "buttonGetStarted": "Get Started",
+  "certificatesTitle": "MY CERTIFICATES",
+  "searchCertificateHint": "Search certificate or day...",
+  "filterAll": "All",
+  "filterEarned": "Earned",
+  "filterLocked": "Locked",
+  "certificateNotFound": "Certificate Not Found",
+  "certificateNotFoundQuery": "No certificate found for '{query}'.",
+  "certificateNotFoundFilter": "No certificate to show in the selected filter category.",
+  "clearFilters": "Clear Filters",
+  "targetTime": "Target: {target} • {percent}% Completed",
+  "earnedTime": "EARNED • {target}",
+  "completed": "COMPLETED",
+  "locked": "LOCKED",
+  "inProgress": "IN PROGRESS",
+  "preview": "Preview",
+  "share": "Share",
+  "download": "Download",
+  "shareSuccess": "Certificate is being prepared for sharing... 📄",
+  "downloadSuccess": "Certificate is downloading in high quality... 🖼️",
+  "biologicalTarget": "UPCOMING BIOLOGICAL TARGET",
+  "suppressUrge": "SUPPRESS URGE",
+  "totalSavingsEarned": "TOTAL SAVINGS EARNED",
+  "totalNotSmoked": "TOTAL CIGARETTES NOT SMOKED",
+  "totalNotSmokedSub": "Not Smoked",
+  "savingsEarned": "SAVINGS EARNED",
+  "shareAchievement": "SHARE ACHIEVEMENT",
+  "achievementShared": "{title} achievement shared",
+  "target": "Target",
+  "cancel": "Cancel",
+  "update": "Update",
+  "save": "Save",
+  "@certificateNotFoundQuery": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "@targetTime": {
+    "placeholders": {
+      "target": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "@earnedTime": {
+    "placeholders": {
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "@achievementShared": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "financialSavingsCardTitle": "FINANCIAL GAIN",
+  "cigarettesNotSmokedCardTitle": "CIGARETTES NOT SMOKED",
+  "pieces": "Pieces",
+  "upcomingBiologicalTarget": "UPCOMING BIOLOGICAL TARGET",
+  "dreamChest": "DREAM CHEST",
+  "cravingsSuppression": "SUPPRESS URGE",
+  "oneMinuteDeepBreathing": "1 Minute Deep Breathing",
+  "start": "Start",
+  "days": "Days",
+  "weeks": "Weeks",
+  "months": "Months",
+  "years": "Years"
 }

@@ -120,5 +120,106 @@
   "onboardingPackSizeHint": "Combien de cigarettes contient le paquet ?",
   "onboardingConsumptionHint": "Combien de cigarettes fumiez-vous en moyenne par jour ?",
   "onboardingYearsHint": "Depuis combien d'années fumez-vous ?",
-  "weekUnit": "SEM"
+  "weekUnit": "SEM",
+  "motivationOptionHealth": "Health (FR)",
+  "motivationOptionSavings": "Savings (FR)",
+  "motivationOptionFamily": "Family & Loved Ones (FR)",
+  "motivationOptionPerformance": "Sports / Performance (FR)",
+  "crisisOptionMorningCoffee": "Morning Coffee (FR)",
+  "crisisOptionAfterMeal": "After Meal (FR)",
+  "crisisOptionWorkStress": "Work Stress (FR)",
+  "crisisOptionNight": "Night (FR)",
+  "onboardingStep1Title": "Clear the Smoke, Discover Life (FR)",
+  "onboardingStep1Desc": "Take your first step for a stronger you. Unlock your potential on this path to freedom. (FR)",
+  "onboardingStep2Title": "Personal Info & Quit Date (FR)",
+  "onboardingStep3Title": "Daily Consumption Details (FR)",
+  "onboardingStep4Title": "Economic Values & History (FR)",
+  "onboardingStep5Title": "Your Main Motivation (FR)",
+  "onboardingStep5Desc": "Select the reason that most encouraged you to make this decision: (FR)",
+  "onboardingStep6Title": "Your Critical Crisis Hour (FR)",
+  "onboardingStep6Desc": "Select the moment when your urge to smoke is most intense: (FR)",
+  "nameHint": "e.g. Kadir Can (FR)",
+  "nameLabel": "Your First and Last Name (FR)",
+  "cigarettesPerDayHint": "20 (FR)",
+  "cigarettesPerDayLabel": "How many cigarettes did you smoke a day? (FR)",
+  "packPriceLabel2": "Current pack price (FR)",
+  "yearsSmokedLabel2": "How many years have you been smoking? (FR)",
+  "datePickerLabel": "Quit Date and Time (FR)",
+  "selectDate": "Select Date (FR)",
+  "buttonContinue": "Continue (FR)",
+  "buttonGetStarted": "Get Started (FR)",
+  "certificatesTitle": "MY CERTIFICATES (FR)",
+  "searchCertificateHint": "Search certificate or day... (FR)",
+  "filterAll": "All (FR)",
+  "filterEarned": "Earned (FR)",
+  "filterLocked": "Locked (FR)",
+  "certificateNotFound": "Certificate Not Found (FR)",
+  "certificateNotFoundQuery": "No certificate found for '{query}'. (FR)",
+  "@certificateNotFoundQuery": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "certificateNotFoundFilter": "No certificate to show in the selected filter category. (FR)",
+  "clearFilters": "Clear Filters (FR)",
+  "targetTime": "Target: {target} • {percent}% Completed (FR)",
+  "@targetTime": {
+    "placeholders": {
+      "target": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "earnedTime": "EARNED • {target} (FR)",
+  "@earnedTime": {
+    "placeholders": {
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "completed": "COMPLETED (FR)",
+  "locked": "LOCKED (FR)",
+  "inProgress": "IN PROGRESS (FR)",
+  "preview": "Preview (FR)",
+  "share": "Share (FR)",
+  "download": "Download (FR)",
+  "shareSuccess": "Certificate is being prepared for sharing... 📄 (FR)",
+  "downloadSuccess": "Certificate is downloading in high quality... 🖼️ (FR)",
+  "biologicalTarget": "UPCOMING BIOLOGICAL TARGET (FR)",
+  "suppressUrge": "SUPPRESS URGE (FR)",
+  "totalSavingsEarned": "TOTAL SAVINGS EARNED (FR)",
+  "totalNotSmoked": "TOTAL CIGARETTES NOT SMOKED (FR)",
+  "totalNotSmokedSub": "Not Smoked (FR)",
+  "savingsEarned": "SAVINGS EARNED (FR)",
+  "shareAchievement": "SHARE ACHIEVEMENT (FR)",
+  "achievementShared": "{title} achievement shared (FR)",
+  "@achievementShared": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "target": "Target (FR)",
+  "cancel": "Cancel (FR)",
+  "update": "Update (FR)",
+  "save": "Save (FR)",
+  "financialSavingsCardTitle": "FINANCIAL GAIN",
+  "cigarettesNotSmokedCardTitle": "CIGARETTES NOT SMOKED",
+  "pieces": "Pieces",
+  "upcomingBiologicalTarget": "UPCOMING BIOLOGICAL TARGET",
+  "dreamChest": "DREAM CHEST",
+  "cravingsSuppression": "SUPPRESS URGE",
+  "oneMinuteDeepBreathing": "1 Minute Deep Breathing",
+  "start": "Start",
+  "days": "Days",
+  "weeks": "Weeks",
+  "months": "Months",
+  "years": "Years"
 }
