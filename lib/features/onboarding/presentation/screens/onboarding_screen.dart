@@ -10,6 +10,7 @@ import 'package:intl/intl.dart';
 import '../../../../core/database/isar_service.dart';
 import '../../../../core/database/firestore_service.dart';
 import '../../../../core/theme/day_cycle_theme.dart';
+import '../../../../core/theme/day_cycle_controller.dart';
 import '../../../dashboard/domain/models/user_stats.dart';
 import '../../../dashboard/presentation/screens/main_navigation_screen.dart';
 import 'package:zero_smoke/features/auth/providers/auth_provider.dart';
@@ -193,7 +194,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
 
   @override
   Widget build(BuildContext context) {
-    final DayCycleTheme dayCycleTheme = DayCycleTheme.ofTime();
+    final DayCycleTheme dayCycleTheme = ref.watch(dayCycleThemeProvider);
 
     return Scaffold(
       backgroundColor: Colors.transparent,
@@ -270,7 +271,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
         children: List<Widget>.generate(_totalSteps, (int index) {
           final bool isActive = index <= _currentStep;
           return Expanded(
-            child: Container(
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 300),
               height: 4,
               margin: EdgeInsets.only(right: index == _totalSteps - 1 ? 0 : 6),
               decoration: BoxDecoration(
@@ -335,11 +337,14 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
       child: BackdropFilter(
         filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
         child: Container(
+          width: double.infinity,
           padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
-            color: theme.glassCardColor,
+            color: theme.ambientColor.withValues(alpha: 0.15),
             borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: theme.glassBorderColor, width: 0.8),
+            border: Border.all(
+              color: Colors.white.withValues(alpha: 0.08),
+            ),
           ),
           child: RichText(
             text: TextSpan(
@@ -757,6 +762,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
                 height: 52,
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
                     colors: <Color>[
                       theme.accentColor,
                       theme.accentColor.withValues(alpha: 0.8),
@@ -790,10 +797,12 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
                           ),
                         )
                       : Text(
-                          isLastStep ? "YOLCULUĞA BAŞLA" : "İLERLE",
+                          isLastStep ? "Get Started" : "Continue",
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                           style: GoogleFonts.plusJakartaSans(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w800,
+                            fontSize: 16,
+                            fontWeight: FontWeight.w700,
                             color: Colors.white,
                             letterSpacing: 0.5,
                           ),

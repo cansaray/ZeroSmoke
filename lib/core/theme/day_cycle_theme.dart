@@ -84,6 +84,16 @@ class DayCycleTheme extends ThemeExtension<DayCycleTheme> {
   /// Dinamik büyük başlık / sayaç metin rengi
   Color get displayTextColor => isLightPhase ? const Color(0xFF0A2540) : accentColor;
 
+  /// Glass card background color
+  Color get glassCardColor => isLightPhase
+      ? Colors.white.withValues(alpha: 0.65)
+      : ambientColor.withValues(alpha: 0.15);
+
+  /// Glass card border color
+  Color get glassBorderColor => isLightPhase
+      ? Colors.black.withValues(alpha: 0.10)
+      : Colors.white.withValues(alpha: 0.08);
+
   // ===========================================================================
   // Static Presets (9 Zaman Dilimi)
   // ===========================================================================
