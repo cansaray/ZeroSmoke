@@ -181,9 +181,10 @@ class _PrecisionTickerState extends ConsumerState<PrecisionTicker>
 
     final dayCycleTheme = DayCycleTheme.of(context) ?? ref.watch(dayCycleThemeProvider) ?? DayCycleTheme.night;
     final bool isLight = dayCycleTheme.isLightPhase;
-    final Color mainHeaderColor = isLight ? const Color(0xFF0F172A) : dayCycleTheme.accentColor;
+    final Color mainHeaderColor = dayCycleTheme.accentText;
     final Color subLineColor = dayCycleTheme.textSecondary;
-    final Color cardBgColor = isLight ? Colors.white.withValues(alpha: 0.35) : Colors.black.withValues(alpha: 0.3);
+    final Color cardBgColor = dayCycleTheme.glassCardColor;
+    final Color cardBorderColor = dayCycleTheme.glassBorderColor;
 
     final counterText = _calculateCounterText(widget.startDate);
 
@@ -208,14 +209,14 @@ class _PrecisionTickerState extends ConsumerState<PrecisionTicker>
           child: ClipRRect(
             borderRadius: BorderRadius.circular(24),
             child: BackdropFilter(
-              filter: ImageFilter.blur(sigmaX: 12.0, sigmaY: 12.0),
+              filter: ImageFilter.blur(sigmaX: 16.0, sigmaY: 16.0),
               child: Container(
                 padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
                 decoration: BoxDecoration(
                   color: cardBgColor,
                   borderRadius: BorderRadius.circular(24),
                   border: Border.all(
-                    color: isLight ? Colors.white.withValues(alpha: 0.4) : Colors.white.withValues(alpha: 0.1),
+                    color: cardBorderColor,
                   ),
                   boxShadow: <BoxShadow>[
                     BoxShadow(

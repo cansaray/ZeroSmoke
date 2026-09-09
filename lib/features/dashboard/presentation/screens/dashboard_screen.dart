@@ -495,15 +495,11 @@ class _MotivationPosterWidgetState extends ConsumerState<MotivationPosterWidget>
     final cleanContent = currentItem.content.replaceAll('**', '').trim();
 
     final dayCycleTheme = DayCycleTheme.of(context) ?? ref.watch(dayCycleThemeProvider) ?? DayCycleTheme.night;
-    final bool isLight = dayCycleTheme.isLightPhase;
 
-    final Color cardBgColor = isLight
-        ? Colors.white.withValues(alpha: 0.4)
-        : Colors.white.withValues(alpha: 0.08);
-    final Color textColor = isLight
-        ? const Color(0xFF1E293B)
-        : Colors.white.withValues(alpha: 0.9);
-    final Color accentColor = dayCycleTheme.accentColor;
+    final Color cardBgColor = dayCycleTheme.glassCardColor;
+    final Color borderColor = dayCycleTheme.glassBorderColor;
+    final Color textColor = dayCycleTheme.textPrimary;
+    final Color accentColor = dayCycleTheme.accentText;
 
     return RepaintBoundary(
       child: GestureDetector(
@@ -530,12 +526,12 @@ class _MotivationPosterWidgetState extends ConsumerState<MotivationPosterWidget>
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(16),
                 child: BackdropFilter(
-                  filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+                  filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
                   child: Container(
                     decoration: BoxDecoration(
                       color: cardBgColor,
                       borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
+                      border: Border.all(color: borderColor),
                     ),
                     child: IntrinsicHeight(
                       child: Row(

@@ -66,33 +66,36 @@ class DayCycleTheme extends ThemeExtension<DayCycleTheme> {
   })  : _textPrimary = textPrimary,
         _textSecondary = textSecondary;
 
-  /// Gündüz / açık faz kontrolü
-  bool get isLightPhase => topSkyColor.computeLuminance() > 0.35;
+  /// Gündüz / açık faz kontrolü (Luminance > 0.4)
+  bool get isLightPhase => topSkyColor.computeLuminance() > 0.4;
 
-  /// Dinamik birincil metin rengi
-  Color get textPrimary => isLightPhase ? const Color(0xFF0F172A) : _textPrimary;
+  /// Dinamik birincil metin rengi (High-Contrast)
+  Color get textPrimary => isLightPhase ? const Color(0xFF0F172A) : Colors.white;
 
   /// Dinamik ikincil metin rengi
-  Color get textSecondary => isLightPhase ? const Color(0xFF334155) : _textSecondary;
+  Color get textSecondary => isLightPhase ? const Color(0xFF475569) : Colors.white70;
+
+  /// Dynamic accent text color for counter headings and icons
+  Color get accentText => isLightPhase ? const Color(0xFF0284C7) : const Color(0xFF38BDF8);
 
   /// Dinamik yumuşak vurgu rengi
-  Color get accentSubtle => isLightPhase ? const Color(0xFF0D5C75) : accentColor;
+  Color get accentSubtle => isLightPhase ? const Color(0xFF0284C7) : accentColor;
 
   /// Dinamik kart üst etiket rengi
-  Color get labelColor => isLightPhase ? const Color(0xFF0F766E) : accentColor;
+  Color get labelColor => isLightPhase ? const Color(0xFF0284C7) : accentColor;
 
   /// Dinamik büyük başlık / sayaç metin rengi
-  Color get displayTextColor => isLightPhase ? const Color(0xFF0A2540) : accentColor;
+  Color get displayTextColor => isLightPhase ? const Color(0xFF0284C7) : const Color(0xFF38BDF8);
 
   /// Glass card background color
   Color get glassCardColor => isLightPhase
       ? Colors.white.withValues(alpha: 0.65)
-      : ambientColor.withValues(alpha: 0.15);
+      : Colors.black.withValues(alpha: 0.40);
 
   /// Glass card border color
   Color get glassBorderColor => isLightPhase
-      ? Colors.black.withValues(alpha: 0.10)
-      : Colors.white.withValues(alpha: 0.08);
+      ? Colors.white.withValues(alpha: 0.8)
+      : Colors.white.withValues(alpha: 0.15);
 
   // ===========================================================================
   // Static Presets (9 Zaman Dilimi)

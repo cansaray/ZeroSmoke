@@ -8,7 +8,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/theme/day_cycle_theme.dart';
 import '../../../../core/theme/day_cycle_controller.dart';
-import '../../../../core/theme/adaptive_color_service.dart';
 import '../../../../core/widgets/shimmer_loading.dart';
 import '../../../../core/navigation/app_router.dart';
 import '../../../../core/services/currency_rate_service.dart';
@@ -49,8 +48,9 @@ class FinancialSavingsCard extends ConsumerWidget {
     final dayCycleTheme = DayCycleTheme.of(context) ?? ref.watch(dayCycleThemeProvider) ?? DayCycleTheme.night;
     final bool isLight = dayCycleTheme.isLightPhase;
     final Color textColor = dayCycleTheme.textPrimary;
-    final Color headerLabelColor = isLight ? const Color(0xFF0F766E) : dayCycleTheme.accentColor;
-    final Color cardBgColor = isLight ? Colors.white.withValues(alpha: 0.35) : Colors.black.withValues(alpha: 0.3);
+    final Color headerLabelColor = dayCycleTheme.accentText;
+    final Color cardBgColor = dayCycleTheme.glassCardColor;
+    final Color cardBorderColor = dayCycleTheme.glassBorderColor;
 
     return InkWell(
       onTap: () => SavingsDetailScreen.navigateTo(context),
@@ -58,14 +58,14 @@ class FinancialSavingsCard extends ConsumerWidget {
       child: ClipRRect(
         borderRadius: BorderRadius.circular(16),
         child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 12.0, sigmaY: 12.0),
+          filter: ImageFilter.blur(sigmaX: 16.0, sigmaY: 16.0),
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
             decoration: BoxDecoration(
               color: cardBgColor,
               borderRadius: BorderRadius.circular(16),
               border: Border.all(
-                color: isLight ? Colors.white.withValues(alpha: 0.4) : Colors.white.withValues(alpha: 0.1),
+                color: cardBorderColor,
               ),
             ),
             child: Row(
@@ -159,8 +159,9 @@ class CigarettesNotSmokedCard extends ConsumerWidget {
     final dayCycleTheme = DayCycleTheme.of(context) ?? ref.watch(dayCycleThemeProvider) ?? DayCycleTheme.night;
     final bool isLight = dayCycleTheme.isLightPhase;
     final Color textColor = dayCycleTheme.textPrimary;
-    final Color headerLabelColor = isLight ? const Color(0xFF0F766E) : dayCycleTheme.accentColor;
-    final Color cardBgColor = isLight ? Colors.white.withValues(alpha: 0.35) : Colors.black.withValues(alpha: 0.3);
+    final Color headerLabelColor = dayCycleTheme.accentText;
+    final Color cardBgColor = dayCycleTheme.glassCardColor;
+    final Color cardBorderColor = dayCycleTheme.glassBorderColor;
 
     return InkWell(
       onTap: () => AvoidedDetailScreen.navigateTo(context),
@@ -168,14 +169,14 @@ class CigarettesNotSmokedCard extends ConsumerWidget {
       child: ClipRRect(
         borderRadius: BorderRadius.circular(16),
         child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 12.0, sigmaY: 12.0),
+          filter: ImageFilter.blur(sigmaX: 16.0, sigmaY: 16.0),
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
             decoration: BoxDecoration(
               color: cardBgColor,
               borderRadius: BorderRadius.circular(16),
               border: Border.all(
-                color: isLight ? Colors.white.withValues(alpha: 0.4) : Colors.white.withValues(alpha: 0.1),
+                color: cardBorderColor,
               ),
             ),
             child: Row(
@@ -1288,24 +1289,22 @@ class NextMilestoneCard extends ConsumerWidget {
     }
 
     final dayCycleTheme = DayCycleTheme.of(context) ?? ref.watch(dayCycleThemeProvider) ?? DayCycleTheme.night;
-    final Color bgColor = dayCycleTheme.topSkyColor;
     final Color textColor = dayCycleTheme.textPrimary;
-    final Color glassFill = getAdaptiveGlassColor(bgColor);
-    final bool isLight = bgColor.computeLuminance() > 0.5;
-    const Color activeColor = Color(0xFF00E5FF);
+    final Color glassFill = dayCycleTheme.glassCardColor;
+    final Color glassBorder = dayCycleTheme.glassBorderColor;
+    final Color activeColor = dayCycleTheme.accentText;
 
     return ClipRRect(
       borderRadius: BorderRadius.circular(24),
       child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+        filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
         child: Container(
           padding: const EdgeInsets.all(18),
           decoration: BoxDecoration(
             color: glassFill,
             borderRadius: BorderRadius.circular(24),
             border: Border.all(
-              color: isLight ? Colors.black.withOpacity(0.12) : Colors.white.withOpacity(0.18),
-              width: 0.8,
+              color: glassBorder,
             ),
           ),
           child: Column(
@@ -1364,7 +1363,7 @@ class NextMilestoneCard extends ConsumerWidget {
                   value: progress,
                   minHeight: 6,
                   backgroundColor: Colors.white12,
-                  valueColor: const AlwaysStoppedAnimation<Color>(activeColor),
+                  valueColor: AlwaysStoppedAnimation<Color>(activeColor),
                 ),
               ),
             ],
@@ -1455,24 +1454,22 @@ class QuickReliefCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final dayCycleTheme = DayCycleTheme.of(context) ?? ref.watch(dayCycleThemeProvider) ?? DayCycleTheme.night;
-    final Color bgColor = dayCycleTheme.topSkyColor;
     final Color textColor = dayCycleTheme.textPrimary;
-    final Color glassFill = getAdaptiveGlassColor(bgColor);
-    final bool isLight = bgColor.computeLuminance() > 0.5;
-    const Color reliefColor = Color(0xFF69F0AE);
+    final Color glassFill = dayCycleTheme.glassCardColor;
+    final Color glassBorder = dayCycleTheme.glassBorderColor;
+    final Color reliefColor = dayCycleTheme.accentText;
 
     return ClipRRect(
       borderRadius: BorderRadius.circular(24),
       child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+        filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
         child: Container(
           padding: const EdgeInsets.all(18),
           decoration: BoxDecoration(
             color: glassFill,
             borderRadius: BorderRadius.circular(24),
             border: Border.all(
-              color: isLight ? Colors.black.withOpacity(0.12) : Colors.white.withOpacity(0.18),
-              width: 0.8,
+              color: glassBorder,
             ),
           ),
           child: Row(
@@ -1483,7 +1480,7 @@ class QuickReliefCard extends ConsumerWidget {
                   color: reliefColor.withOpacity(0.18),
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(Icons.air_rounded, color: reliefColor, size: 22),
+                child: Icon(Icons.air_rounded, color: reliefColor, size: 22),
               ),
               const SizedBox(width: 14),
               Expanded(

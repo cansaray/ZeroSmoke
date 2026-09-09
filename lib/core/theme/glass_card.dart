@@ -1,36 +1,33 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'day_cycle_theme.dart';
-import 'adaptive_color_service.dart';
 
 class GlassCard extends StatelessWidget {
   final Widget child;
   final double blur;
-  final double opacity;
   final double borderRadius;
   final EdgeInsetsGeometry? padding;
   final EdgeInsetsGeometry? margin;
   final Color? color;
+  final Color? borderColor;
 
   const GlassCard({
     super.key,
     required this.child,
-    this.blur = 15.0,
-    this.opacity = 0.1,
+    this.blur = 16.0,
     this.borderRadius = 24.0,
     this.padding,
     this.margin,
     this.color,
+    this.borderColor,
   });
 
   @override
   Widget build(BuildContext context) {
     final dayCycleTheme = DayCycleTheme.of(context) ?? DayCycleTheme.night;
-    final Color bgColor = dayCycleTheme.topSkyColor;
-    final themeData = CardColorProvider.deriveTheme(bgColor);
 
-    final Color effectiveFillColor = color ?? themeData.surfaceColor;
-    final Color effectiveBorderColor = themeData.borderColor;
+    final Color effectiveFillColor = color ?? dayCycleTheme.glassCardColor;
+    final Color effectiveBorderColor = borderColor ?? dayCycleTheme.glassBorderColor;
 
     return Container(
       margin: margin,
@@ -38,7 +35,7 @@ class GlassCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(borderRadius),
         boxShadow: <BoxShadow>[
           BoxShadow(
-            color: Colors.black.withOpacity(themeData.cardOpacity > 0.8 ? 0.08 : 0.18),
+            color: Colors.black.withValues(alpha: dayCycleTheme.isLightPhase ? 0.06 : 0.18),
             blurRadius: 18,
             offset: const Offset(0, 6),
           ),
@@ -48,8 +45,8 @@ class GlassCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(borderRadius),
         child: BackdropFilter(
           filter: ImageFilter.blur(
-            sigmaX: themeData.useBlur ? blur : 0.0,
-            sigmaY: themeData.useBlur ? blur : 0.0,
+            sigmaX: blur,
+            sigmaY: blur,
           ),
           child: Container(
             padding: padding,
@@ -61,9 +58,9 @@ class GlassCard extends StatelessWidget {
               ),
             ),
             child: DefaultTextStyle(
-              style: TextStyle(color: themeData.primaryTextColor),
+              style: TextStyle(color: dayCycleTheme.textPrimary),
               child: IconTheme(
-                data: IconThemeData(color: themeData.accentColor),
+                data: IconThemeData(color: dayCycleTheme.accentText),
                 child: child,
               ),
             ),
