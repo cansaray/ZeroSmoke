@@ -671,4 +671,20 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get greetingWelcome => 'Hoş Geldiniz';
+
+  @override
+  String get setRewardTitle => 'Birikimlerinle Kendine Bir Ödül Koy';
+
+  @override
+  String get setRewardDesc => 'Biriken paranla hedefini seçmek için dokun.';
+
+  @override
+  String goalRemainingInfo(String amount, int percent) {
+    return 'Kalan: $amount (%$percent tamamlandı)';
+  }
+
+  @override
+  String goalReachedInfo(int percent) {
+    return 'Hedefe Ulaşıldı! 🎉 (%$percent tamamlandı)';
+  }
 }

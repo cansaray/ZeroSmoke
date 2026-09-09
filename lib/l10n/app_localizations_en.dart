@@ -667,4 +667,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get greetingWelcome => 'Welcome';
+
+  @override
+  String get setRewardTitle => 'Set a Reward for Yourself with Your Savings';
+
+  @override
+  String get setRewardDesc =>
+      'Tap to select your goal using your accumulated funds.';
+
+  @override
+  String goalRemainingInfo(String amount, int percent) {
+    return 'Remaining: $amount ($percent% completed)';
+  }
+
+  @override
+  String goalReachedInfo(int percent) {
+    return 'Goal Reached! 🎉 ($percent% completed)';
+  }
 }

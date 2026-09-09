@@ -1271,6 +1271,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Welcome'**
   String get greetingWelcome;
+
+  /// No description provided for @setRewardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Set a Reward for Yourself with Your Savings'**
+  String get setRewardTitle;
+
+  /// No description provided for @setRewardDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to select your goal using your accumulated funds.'**
+  String get setRewardDesc;
+
+  /// No description provided for @goalRemainingInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Remaining: {amount} ({percent}% completed)'**
+  String goalRemainingInfo(String amount, int percent);
+
+  /// No description provided for @goalReachedInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal Reached! 🎉 ({percent}% completed)'**
+  String goalReachedInfo(int percent);
 }
 
 class _AppLocalizationsDelegate

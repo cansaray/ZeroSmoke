@@ -24,6 +24,7 @@ import 'package:zero_smoke/features/dashboard/presentation/providers/dashboard_l
 import 'package:zero_smoke/features/dashboard/presentation/providers/health_milestone_lock_engine.dart';
 import 'package:zero_smoke/features/dashboard/presentation/widgets/dashboard_extra_cards.dart';
 import 'package:zero_smoke/features/dashboard/presentation/widgets/health_milestone_card.dart';
+import 'package:zero_smoke/features/dashboard/presentation/widgets/financial_goal_smart_card.dart';
 import 'package:zero_smoke/features/dashboard/models/health_milestone.dart';
 import 'package:zero_smoke/l10n/app_localizations.dart';
 import '../../domain/motivation_service.dart';
@@ -349,6 +350,8 @@ class _DashboardCardSlot extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
             DashboardSavingsAndAvoidedRow(),
+            SizedBox(height: 6),
+            FinancialGoalSmartCard(),
             SizedBox(height: 6),
             ClosestHealthMilestoneCard(),
           ],

@@ -219,5 +219,9 @@
         "type": "String"
       }
     }
-  }
+  },
+  "setRewardTitle": "Birikimlerinle Kendine Bir Ödül Koy",
+  "setRewardDesc": "Biriken paranla hedefini seçmek için dokun.",
+  "goalRemainingInfo": "Kalan: {amount} (%{percent} tamamlandı)",
+  "goalReachedInfo": "Hedefe Ulaşıldı! 🎉 (%{percent} tamamlandı)"
 }

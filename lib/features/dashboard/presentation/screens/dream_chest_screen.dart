@@ -18,6 +18,14 @@ const List<Shadow> kSubtleTextShadow = <Shadow>[
 class DreamChestScreen extends ConsumerStatefulWidget {
   const DreamChestScreen({super.key});
 
+  static Future<void> navigateTo(BuildContext context) {
+    HapticFeedback.mediumImpact();
+    return Navigator.push<void>(
+      context,
+      MaterialPageRoute<void>(builder: (BuildContext context) => const DreamChestScreen()),
+    );
+  }
+
   @override
   ConsumerState<DreamChestScreen> createState() => _DreamChestScreenState();
 }

@@ -397,5 +397,26 @@
         "type": "String"
       }
     }
+  },
+  "setRewardTitle": "Set a Reward for Yourself with Your Savings",
+  "setRewardDesc": "Tap to select your goal using your accumulated funds.",
+  "goalRemainingInfo": "Remaining: {amount} ({percent}% completed)",
+  "@goalRemainingInfo": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "goalReachedInfo": "Goal Reached! 🎉 ({percent}% completed)",
+  "@goalReachedInfo": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
   }
 }
