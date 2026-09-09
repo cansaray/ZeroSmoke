@@ -5,11 +5,14 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../core/theme/day_cycle_theme.dart';
 import '../../../../core/theme/day_cycle_controller.dart';
 import '../../../../core/widgets/custom_app_bar.dart';
+import '../../../dashboard/domain/models/user_stats.dart';
 import '../../../dashboard/presentation/providers/dashboard_provider.dart';
+import '../../../dashboard/presentation/providers/stats_provider.dart';
 
 class EditSettingsScreen extends ConsumerStatefulWidget {
   const EditSettingsScreen({super.key});
@@ -27,8 +30,11 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
   late TextEditingController _packPriceController;
   late TextEditingController _timePerCigaretteController;
   late TextEditingController _yearsSmokedController;
+  late TextEditingController _motivationNoteController;
 
   String _selectedCurrency = '₺';
+  String _selectedMotivation = 'Sağlık';
+  String _selectedCrisisHour = 'Sabah Kahvesi';
 
   @override
   void initState() {
@@ -41,6 +47,26 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
     _packPriceController = TextEditingController(text: currentState.packPrice.toString());
     _timePerCigaretteController = TextEditingController(text: currentState.minutesPerCigarette.toString());
     _yearsSmokedController = TextEditingController(text: currentState.yearsSmoked.toString());
+    _motivationNoteController = TextEditingController(text: currentState.personalGoal);
+
+    _loadSavedPreferences();
+  }
+
+  Future<void> _loadSavedPreferences() async {
+    final prefs = await SharedPreferences.getInstance();
+    final savedMotivation = prefs.getString('user_main_motivation');
+    final savedCrisis = prefs.getString('user_critical_crisis_hour');
+
+    if (mounted) {
+      setState(() {
+        if (savedMotivation != null && savedMotivation.isNotEmpty) {
+          _selectedMotivation = savedMotivation;
+        }
+        if (savedCrisis != null && savedCrisis.isNotEmpty) {
+          _selectedCrisisHour = savedCrisis;
+        }
+      });
+    }
   }
 
   @override
@@ -50,6 +76,7 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
     _packPriceController.dispose();
     _timePerCigaretteController.dispose();
     _yearsSmokedController.dispose();
+    _motivationNoteController.dispose();
     super.dispose();
   }
 
@@ -97,6 +124,62 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
     );
   }
 
+  Future<void> _saveSettings() async {
+    HapticFeedback.mediumImpact();
+    if (!(_formKey.currentState?.validate() ?? false)) return;
+
+    final int dailyCount = int.tryParse(_dailyCountController.text) ?? 20;
+    final int packSize = int.tryParse(_packSizeController.text) ?? 20;
+    final double packPrice = double.tryParse(_packPriceController.text) ?? 130.0;
+    final int timePerCigarette = int.tryParse(_timePerCigaretteController.text) ?? 5;
+    final int yearsSmoked = int.tryParse(_yearsSmokedController.text) ?? 5;
+    final String motivationNote = _motivationNoteController.text.trim();
+
+    // 1. Save to SharedPreferences
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('user_main_motivation', _selectedMotivation);
+    await prefs.setString('user_critical_crisis_hour', _selectedCrisisHour);
+
+    // 2. Update DashboardState
+    final DashboardState currentState = ref.read(dashboardNotifierProvider);
+    final DashboardState updatedState = currentState.copyWith(
+      quitDate: _selectedDate,
+      dailyCigaretteCount: dailyCount,
+      cigarettesPerPack: packSize,
+      packPrice: packPrice,
+      minutesPerCigarette: timePerCigarette,
+      yearsSmoked: yearsSmoked,
+      personalGoal: motivationNote,
+    );
+    ref.read(dashboardNotifierProvider.notifier).updateState(updatedState);
+
+    // 3. Update UserStats in Isar & Firestore
+    final UserStats? stats = await ref.read(userStatsNotifierProvider.future);
+    if (stats != null) {
+      final UserStats updatedStats = stats
+        ..quitDate = _selectedDate
+        ..dailyConsumption = dailyCount
+        ..cigarettesInPacket = packSize
+        ..packetCost = packPrice
+        ..yearsSmoked = yearsSmoked
+        ..mainMotivation = _selectedMotivation
+        ..criticalCrisisHour = _selectedCrisisHour;
+      await ref.read(userStatsNotifierProvider.notifier).updateStats(updatedStats);
+    }
+
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: const Text("Bilgileriniz başarıyla güncellendi! 🎉"),
+          backgroundColor: Colors.green.shade800,
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        ),
+      );
+      Navigator.pop(context);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final dayCycleTheme = DayCycleTheme.of(context) ?? ref.watch(dayCycleThemeProvider) ?? DayCycleTheme.night;
@@ -117,7 +200,7 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
         appBar: const CustomAppBar(title: "Bırakma Bilgilerim"),
         body: SingleChildScrollView(
           physics: const BouncingScrollPhysics(),
-          padding: const EdgeInsets.fromLTRB(20, 16, 20, 40),
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 95),
           child: Form(
             key: _formKey,
             child: Column(
@@ -128,10 +211,15 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
 
                 // Card 2: Financial Settings
                 _buildCard2FinancialSettings(dayCycleTheme),
+                const SizedBox(height: 16),
+
+                // Card 3: Psychology & Notification Strategy
+                _buildCard3PsychologyAndMotivation(dayCycleTheme),
               ],
             ),
           ),
         ),
+        bottomNavigationBar: _buildStickySaveButton(dayCycleTheme),
       ),
     );
   }
@@ -344,6 +432,224 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
     );
   }
 
+  /// 4. Card 3 - Psychology & Notification Strategy
+  Widget _buildCard3PsychologyAndMotivation(DayCycleTheme theme) {
+    final Color cardBg = theme.ambientColor.withValues(alpha: 0.15);
+    final Color borderColor = theme.glassBorderColor;
+    final Color titleColor = theme.isLightPhase ? const Color(0xFF0F172A) : theme.textPrimary;
+
+    final List<String> crisisHourOptions = <String>[
+      'Sabah Kahvesi',
+      'Yemek Sonrası',
+      'İş Stresi',
+      'Gece Yalnızlığı',
+    ];
+
+    final List<String> motivationOptions = <String>[
+      'Sağlık',
+      'Tasarruf',
+      'Aile & Sevdiklerim',
+      'Spor / Performans',
+    ];
+
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(24),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+        child: Container(
+          padding: const EdgeInsets.all(18),
+          decoration: BoxDecoration(
+            color: cardBg,
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(color: borderColor, width: 0.8),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              // Section Title
+              Row(
+                children: <Widget>[
+                  Icon(Icons.psychology_rounded, color: theme.accentColor, size: 20),
+                  const SizedBox(width: 8),
+                  Text(
+                    "Psikoloji & Bildirim Stratejisi",
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w800,
+                      color: titleColor,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
+
+              // 1. Most Critical Craving Time
+              Text(
+                "En Kritik Kriz Saatiniz",
+                style: GoogleFonts.plusJakartaSans(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  color: theme.textSecondary,
+                ),
+              ),
+              const SizedBox(height: 8),
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                physics: const BouncingScrollPhysics(),
+                child: Row(
+                  children: crisisHourOptions.map((String item) {
+                    final bool isSelected = _selectedCrisisHour == item;
+                    return Padding(
+                      padding: const EdgeInsets.only(right: 8),
+                      child: ChoiceChip(
+                        label: Text(
+                          item,
+                          style: GoogleFonts.plusJakartaSans(
+                            fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+                            color: isSelected ? theme.accentColor : theme.textPrimary,
+                          ),
+                        ),
+                        selected: isSelected,
+                        onSelected: (bool selected) {
+                          if (selected) setState(() => _selectedCrisisHour = item);
+                        },
+                        selectedColor: theme.accentColor.withValues(alpha: 0.20),
+                        backgroundColor: Colors.white.withValues(alpha: 0.05),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(16),
+                          side: BorderSide(
+                            color: isSelected ? theme.accentColor : theme.glassBorderColor,
+                            width: isSelected ? 1.5 : 0.8,
+                          ),
+                        ),
+                        showCheckmark: false,
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                      ),
+                    );
+                  }).toList(),
+                ),
+              ),
+              const SizedBox(height: 16),
+
+              // 2. Primary Quitting Motivation
+              Text(
+                "Ana Bırakma Motivasyonunuz",
+                style: GoogleFonts.plusJakartaSans(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  color: theme.textSecondary,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: motivationOptions.map((String item) {
+                  final bool isSelected = _selectedMotivation == item;
+                  return ChoiceChip(
+                    label: Text(
+                      item,
+                      style: GoogleFonts.plusJakartaSans(
+                        fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+                        color: isSelected ? theme.accentColor : theme.textPrimary,
+                      ),
+                    ),
+                    selected: isSelected,
+                    onSelected: (bool selected) {
+                      if (selected) setState(() => _selectedMotivation = item);
+                    },
+                    selectedColor: theme.accentColor.withValues(alpha: 0.20),
+                    backgroundColor: Colors.white.withValues(alpha: 0.05),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                      side: BorderSide(
+                        color: isSelected ? theme.accentColor : theme.glassBorderColor,
+                        width: isSelected ? 1.5 : 0.8,
+                      ),
+                    ),
+                    showCheckmark: false,
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                  );
+                }).toList(),
+              ),
+              const SizedBox(height: 16),
+
+              // 3. Personal Victory Note
+              _buildGlassMultiLineInputTile(
+                label: "Kişisel Zafer Notunuz",
+                controller: _motivationNoteController,
+                icon: Icons.flag_rounded,
+                theme: theme,
+                hintText: "Kendinize verdiğiniz sözü buraya yazın...",
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// 5. Sticky Bottom Save Button
+  Widget _buildStickySaveButton(DayCycleTheme theme) {
+    return SafeArea(
+      top: false,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+        decoration: BoxDecoration(
+          color: Colors.transparent,
+          boxShadow: <BoxShadow>[
+            BoxShadow(
+              color: theme.accentColor.withValues(alpha: 0.25),
+              blurRadius: 16,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        child: Container(
+          width: double.infinity,
+          height: 52,
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: <Color>[
+                theme.accentColor,
+                theme.accentColor.withValues(alpha: 0.80),
+              ],
+            ),
+            borderRadius: BorderRadius.circular(16),
+          ),
+          child: ElevatedButton(
+            onPressed: _saveSettings,
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.transparent,
+              shadowColor: Colors.transparent,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+              ),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: <Widget>[
+                const Icon(Icons.check_circle_outline_rounded, size: 20, color: Colors.white),
+                const SizedBox(width: 8),
+                Text(
+                  "Değişiklikleri Kaydet",
+                  style: GoogleFonts.plusJakartaSans(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w800,
+                    color: Colors.white,
+                    letterSpacing: 0.5,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _buildGlassDatePickerTile(DayCycleTheme theme) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -440,6 +746,66 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
               enabledBorder: InputBorder.none,
               border: InputBorder.none,
               contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildGlassMultiLineInputTile({
+    required String label,
+    required TextEditingController controller,
+    required IconData icon,
+    required DayCycleTheme theme,
+    String? hintText,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Text(
+          label,
+          style: GoogleFonts.plusJakartaSans(
+            fontSize: 12,
+            fontWeight: FontWeight.w600,
+            color: theme.textSecondary,
+          ),
+        ),
+        const SizedBox(height: 8),
+        Container(
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.05),
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: theme.glassBorderColor, width: 0.8),
+          ),
+          child: TextFormField(
+            controller: controller,
+            keyboardType: TextInputType.multiline,
+            maxLines: 3,
+            style: GoogleFonts.plusJakartaSans(
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+              color: theme.isLightPhase ? const Color(0xFF0F172A) : theme.textPrimary,
+            ),
+            cursorColor: theme.accentColor,
+            decoration: InputDecoration(
+              isDense: true,
+              prefixIcon: Padding(
+                padding: const EdgeInsets.only(bottom: 28),
+                child: Icon(icon, color: theme.accentColor, size: 20),
+              ),
+              hintText: hintText,
+              hintStyle: GoogleFonts.plusJakartaSans(
+                fontSize: 13,
+                color: theme.textSecondary.withValues(alpha: 0.5),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(16),
+                borderSide: BorderSide(color: theme.accentColor, width: 1.5),
+              ),
+              enabledBorder: InputBorder.none,
+              border: InputBorder.none,
+              contentPadding: const EdgeInsets.all(12),
             ),
           ),
         ),
