@@ -6,10 +6,11 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
+
 import '../../../../core/database/isar_service.dart';
 import '../../../../core/database/firestore_service.dart';
+import '../../../../core/theme/day_cycle_theme.dart';
 import '../../../dashboard/domain/models/user_stats.dart';
-import '../../../dashboard/presentation/providers/theme_provider.dart';
 import '../../../dashboard/presentation/screens/main_navigation_screen.dart';
 import 'package:zero_smoke/features/auth/providers/auth_provider.dart';
 import 'package:zero_smoke/l10n/app_localizations.dart';
@@ -26,8 +27,6 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
   DateTime? _selectedDate;
   
   late final AnimationController _appearanceController;
-  late final AnimationController _pulseController;
-  late final Animation<double> _pulseAnimation;
 
   final TextEditingController _nameController = TextEditingController();
   final TextEditingController _countController = TextEditingController();
@@ -35,44 +34,51 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
   final TextEditingController _priceController = TextEditingController();
   final TextEditingController _yearsController = TextEditingController();
 
+  // Selected Option Chips
+  String _selectedMotivation = 'Sağlık';
+  String _selectedCrisisHour = 'Sabah Kahvesi';
+
   int _currentStep = 0;
-  final int _totalSteps = 7;
+  final int _totalSteps = 6;
   bool _isLoading = false;
+
+  final List<String> _motivationOptions = <String>[
+    'Sağlık',
+    'Tasarruf',
+    'Aile & Sevdiklerim',
+    'Spor / Performans',
+  ];
+
+  final List<String> _crisisHourOptions = <String>[
+    'Sabah Kahvesi',
+    'Yemek Sonrası',
+    'İş Stresi',
+    'Gece Yalnızlığı',
+  ];
 
   @override
   void initState() {
     super.initState();
+    _selectedDate = DateTime.now();
+
     _appearanceController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 1200),
     )..forward();
 
-    _pulseController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 1500),
-    )..repeat(reverse: true);
-
-    _pulseAnimation = Tween<double>(begin: 0.92, end: 1.08).animate(
-      CurvedAnimation(parent: _pulseController, curve: Curves.easeInOut),
-    );
-
-    // Prefill name if user already has display name
     WidgetsBinding.instance.addPostFrameCallback((_) {
       try {
         final User? user = ref.read(currentUserProvider);
         if (user?.displayName != null && user!.displayName!.isNotEmpty) {
           _nameController.text = user.displayName!;
         }
-      } catch (_) {
-        // Safe fallback for test environments without Firebase
-      }
+      } catch (_) {}
     });
   }
 
   @override
   void dispose() {
     _appearanceController.dispose();
-    _pulseController.dispose();
     _nameController.dispose();
     _countController.dispose();
     _packSizeController.dispose();
@@ -82,30 +88,30 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
   }
 
   void _nextStep() {
-    if (_currentStep == 0 && _selectedDate == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Lütfen önce bir tarih seçin"), backgroundColor: Colors.orange),
-      );
-      return;
-    }
-
-    if (_currentStep == 1 && _nameController.text.trim().isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Lütfen adınızı ve soyadınızı girin"), backgroundColor: Colors.orange),
-      );
-      return;
-    }
-    
-    if (_currentStep > 1 && _currentStep < 6) {
-      final List<TextEditingController> controllers = <TextEditingController>[
-        _countController,
-        _packSizeController,
-        _yearsController,
-        _priceController,
-      ];
-      if (controllers[_currentStep - 2].text.trim().isEmpty) {
+    if (_currentStep == 1) {
+      if (_nameController.text.trim().isEmpty) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text("Lütfen geçerli bir değer girin"), backgroundColor: Colors.orange),
+          const SnackBar(content: Text("Lütfen adınızı girin"), backgroundColor: Colors.orange),
+        );
+        return;
+      }
+      if (_selectedDate == null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text("Lütfen bırakma tarihinizi seçin"), backgroundColor: Colors.orange),
+        );
+        return;
+      }
+    } else if (_currentStep == 2) {
+      if (_countController.text.trim().isEmpty || _packSizeController.text.trim().isEmpty) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text("Lütfen tüketim bilgilerini eksiksiz doldurun"), backgroundColor: Colors.orange),
+        );
+        return;
+      }
+    } else if (_currentStep == 3) {
+      if (_priceController.text.trim().isEmpty || _yearsController.text.trim().isEmpty) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text("Lütfen maliyet ve kullanım süresini girin"), backgroundColor: Colors.orange),
         );
         return;
       }
@@ -114,7 +120,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
     if (_currentStep < _totalSteps - 1) {
       setState(() => _currentStep++);
       HapticFeedback.lightImpact();
-    } else if (_currentStep == _totalSteps - 1) {
+    } else {
       _startJourney();
     }
   }
@@ -127,7 +133,6 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
   }
 
   Future<void> _startJourney() async {
-    if (_selectedDate == null) return;
     if (!_formKey.currentState!.validate()) return;
     
     setState(() => _isLoading = true);
@@ -147,7 +152,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
       
       final UserStats stats = UserStats()
         ..uid = user?.uid
-        ..quitDate = _selectedDate!
+        ..quitDate = _selectedDate ?? DateTime.now()
         ..dailyConsumption = int.tryParse(_countController.text) ?? 20
         ..cigarettesInPacket = int.tryParse(_packSizeController.text) ?? 20
         ..packetCost = double.tryParse(_priceController.text) ?? 60.0
@@ -176,7 +181,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(AppLocalizations.of(context)!.errorSavingData(e.toString())), 
+            content: Text(AppLocalizations.of(context)?.errorSavingData(e.toString()) ?? "Veri kaydetme hatası: $e"), 
             backgroundColor: Colors.red
           ),
         );
@@ -186,488 +191,70 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
     }
   }
 
-  Widget _buildPickerTheme(
-    BuildContext context,
-    Widget? child,
-    bool isLightGlobal,
-    Color accentColor,
-    ThemeData theme,
-  ) {
-    final bool isDark = !isLightGlobal;
-    final Color dialogBg = isDark ? const Color(0xFF16202C) : const Color(0xFFF4F6F8);
-    final Color surfaceBg = isDark ? const Color(0xFF1E2C3A) : Colors.white;
-    final Color onSurfaceText = isDark ? Colors.white : const Color(0xFF1A1A1A);
-
-    return Theme(
-      data: theme.copyWith(
-        colorScheme: isDark
-            ? ColorScheme.dark(
-                primary: accentColor,
-                onPrimary: const Color(0xFF0D1B2A),
-                surface: surfaceBg,
-                onSurface: onSurfaceText,
-                secondary: accentColor,
-              )
-            : ColorScheme.light(
-                primary: accentColor == Colors.amberAccent ? Colors.orange.shade800 : const Color(0xFF00838F),
-                surface: surfaceBg,
-                onSurface: onSurfaceText,
-                secondary: accentColor,
-              ),
-        dialogTheme: DialogThemeData(
-          backgroundColor: dialogBg,
-          elevation: 24,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(28),
-            side: BorderSide(
-              color: isDark ? Colors.white.withOpacity(0.12) : Colors.black.withOpacity(0.1),
-              width: 0.8,
-            ),
-          ),
-        ),
-        textButtonTheme: TextButtonThemeData(
-          style: TextButton.styleFrom(
-            foregroundColor: isDark ? accentColor : (accentColor == Colors.amberAccent ? Colors.orange.shade800 : const Color(0xFF00838F)),
-            textStyle: GoogleFonts.plusJakartaSans(
-              fontWeight: FontWeight.bold,
-              fontSize: 15,
-            ),
-          ),
-        ),
-      ),
-      child: child!,
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
-    final AppLocalizations l10n = AppLocalizations.of(context)!;
-    final ThemeData theme = Theme.of(context);
-    final isMaster = ref.watch(isMasterThemeEnabledProvider);
-
-    final int hour = DateTime.now().hour;
-    final bool isLightGlobal = hour >= 6 && hour < 18;
-
-    final Color textColor = isLightGlobal ? const Color(0xFF1A1A1A) : Colors.white;
-    final Color subtitleColor = isLightGlobal ? Colors.black87 : Colors.white70;
-    final Color hintColor = isLightGlobal ? Colors.black45 : Colors.white54;
-    final Color glassFill = isLightGlobal ? Colors.black.withOpacity(0.12) : Colors.white.withOpacity(0.08);
-    final Color glassBorderColor = isLightGlobal ? Colors.black.withOpacity(0.15) : Colors.white.withOpacity(0.15);
-    final Color accentColor = isMaster ? Colors.amberAccent : const Color(0xFF00E5FF);
+    final DayCycleTheme dayCycleTheme = DayCycleTheme.ofTime();
 
     return Scaffold(
       backgroundColor: Colors.transparent,
-        extendBodyBehindAppBar: true,
-        body: SafeArea(
-          child: Column(
-            children: <Widget>[
-              Expanded(
-                child: Center(
-                  child: SingleChildScrollView(
-                    physics: const BouncingScrollPhysics(),
-                    padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
-                    child: Form(
-                      key: _formKey,
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: <Widget>[
-                          AnimatedSwitcher(
-                            duration: const Duration(milliseconds: 600),
-                            transitionBuilder: (Widget child, Animation<double> animation) {
-                              return FadeTransition(
-                                opacity: animation,
-                                child: SlideTransition(
-                                  position: Tween<Offset>(
-                                    begin: const Offset(0.0, 0.15),
-                                    end: Offset.zero,
-                                  ).animate(
-                                    CurvedAnimation(
-                                      parent: animation,
-                                      curve: Curves.easeOutCubic,
-                                    ),
-                                  ),
-                                  child: child,
-                                ),
-                              );
-                            },
-                            child: KeyedSubtree(
-                              key: ValueKey<int>(_currentStep),
-                              child: _buildHeader(l10n, theme, textColor, isMaster),
-                            ),
-                          ),
-                          const SizedBox(height: 50),
-                          
-                          AnimatedSwitcher(
-                            duration: const Duration(milliseconds: 500),
-                            transitionBuilder: (Widget child, Animation<double> animation) {
-                              return FadeTransition(
-                                opacity: animation,
-                                child: SlideTransition(
-                                  position: Tween<Offset>(
-                                    begin: const Offset(0.1, 0),
-                                    end: Offset.zero,
-                                  ).animate(animation),
-                                  child: child,
-                                ),
-                              );
-                            },
-                            child: KeyedSubtree(
-                              key: ValueKey<int>(_currentStep),
-                              child: _buildCurrentQuestion(
-                                l10n,
-                                theme,
-                                textColor,
-                                subtitleColor,
-                                hintColor,
-                                glassFill,
-                                glassBorderColor,
-                                isLightGlobal,
-                                accentColor,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-              
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 16.0),
-                child: Row(
-                  children: <Widget>[
-                    if (_currentStep > 0)
-                      Material(
-                        color: Colors.transparent,
-                        child: InkWell(
-                          onTap: _previousStep,
-                          borderRadius: BorderRadius.circular(16),
-                          child: Container(
-                            padding: const EdgeInsets.all(12),
-                            child: Icon(Icons.arrow_back_ios_new_rounded, color: textColor, size: 22),
-                          ),
-                        ),
-                      )
-                    else
-                      const SizedBox(width: 48),
-                    
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Align(
-                        alignment: Alignment.centerRight,
-                        child: _buildSubmitButton(
-                          l10n,
-                          theme,
-                          textColor,
-                          glassFill,
-                          glassBorderColor,
-                          accentColor,
-                          isMaster,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+      body: Container(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: <Color>[
+              dayCycleTheme.topSkyColor,
+              dayCycleTheme.horizonColor,
             ],
           ),
         ),
-      );
-  }
+        child: SafeArea(
+          child: Column(
+            children: <Widget>[
+              // 1. Dynamic Stepper (Progress Indicator)
+              _buildStepper(dayCycleTheme),
+              
+              Expanded(
+                child: SingleChildScrollView(
+                  physics: const BouncingScrollPhysics(),
+                  padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
+                  child: Form(
+                    key: _formKey,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        // Modern Glass Quote Panel
+                        _buildQuotePanel(dayCycleTheme),
+                        const SizedBox(height: 28),
 
-  Widget _buildCurrentQuestion(
-    AppLocalizations l10n,
-    ThemeData theme,
-    Color textColor,
-    Color subtitleColor,
-    Color hintColor,
-    Color glassFill,
-    Color glassBorderColor,
-    bool isLightGlobal,
-    Color accentColor,
-  ) {
-    switch (_currentStep) {
-      case 0:
-        return _buildStepLayout(
-          question: "Hangi tarihte bırakmaya karar verdiniz?",
-          textColor: textColor,
-          input: _buildDatePicker(
-            l10n,
-            theme,
-            textColor,
-            glassFill,
-            glassBorderColor,
-            isLightGlobal,
-            accentColor,
-          ),
-        );
-      case 1:
-        return _buildStepLayout(
-          question: "Adınız ve Soyadınız?",
-          textColor: textColor,
-          input: _buildTextInputField(
-            controller: _nameController,
-            icon: Icons.person_outline_rounded,
-            hint: "Örn. Kadir Can",
-            textColor: textColor,
-            hintColor: hintColor,
-            glassFill: glassFill,
-            glassBorderColor: glassBorderColor,
-            textCapitalization: TextCapitalization.words,
-            keyboardType: TextInputType.name,
-          ),
-        );
-      case 2:
-        return _buildStepLayout(
-          question: "Günde kaç adet sigara içiyordunuz?",
-          textColor: textColor,
-          input: _buildTextInputField(
-            controller: _countController,
-            icon: Icons.smoking_rooms_rounded,
-            hint: "0",
-            textColor: textColor,
-            hintColor: hintColor,
-            glassFill: glassFill,
-            glassBorderColor: glassBorderColor,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          ),
-        );
-      case 3:
-        return _buildStepLayout(
-          question: "Bir pakette kaç adet sigara var?",
-          textColor: textColor,
-          input: _buildTextInputField(
-            controller: _packSizeController,
-            icon: Icons.inventory_2_rounded,
-            hint: "0",
-            textColor: textColor,
-            hintColor: hintColor,
-            glassFill: glassFill,
-            glassBorderColor: glassBorderColor,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          ),
-        );
-      case 4:
-        return _buildStepLayout(
-          question: "Kaç yıldır sigara kullanıyorsunuz?",
-          textColor: textColor,
-          input: _buildTextInputField(
-            controller: _yearsController,
-            icon: Icons.history_rounded,
-            hint: "0",
-            textColor: textColor,
-            hintColor: hintColor,
-            glassFill: glassFill,
-            glassBorderColor: glassBorderColor,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            onSecondaryAction: () async {
-              final DateTime? date = await showDatePicker(
-                context: context,
-                initialDate: DateTime.now().subtract(const Duration(days: 365 * 5)),
-                firstDate: DateTime(1950),
-                lastDate: DateTime.now(),
-                builder: (context, child) => _buildPickerTheme(context, child, isLightGlobal, accentColor, theme),
-              );
-              if (date != null) {
-                final int years = DateTime.now().year - date.year;
-                _yearsController.text = years.toString();
-              }
-            },
-          ),
-        );
-      case 5:
-        final String currencySymbol = NumberFormat.simpleCurrency(
-          locale: Localizations.localeOf(context).toString(),
-        ).currencySymbol;
-        return _buildStepLayout(
-          question: "Bir paketin güncel fiyatı nedir?",
-          textColor: textColor,
-          input: _buildTextInputField(
-            controller: _priceController,
-            icon: Icons.payments_rounded,
-            hint: "0",
-            textColor: textColor,
-            hintColor: hintColor,
-            glassFill: glassFill,
-            glassBorderColor: glassBorderColor,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            suffixText: currencySymbol,
-          ),
-        );
-      case 6:
-        return ClipRRect(
-          borderRadius: BorderRadius.circular(28),
-          child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 18.0, sigmaY: 18.0),
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 28),
-              decoration: BoxDecoration(
-                color: glassFill,
-                borderRadius: BorderRadius.circular(28),
-                border: Border.all(
-                  color: glassBorderColor,
-                  width: 0.8,
-                ),
-                boxShadow: <BoxShadow>[
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.12),
-                    blurRadius: 20,
-                    offset: const Offset(0, 8),
-                  ),
-                ],
-              ),
-              child: Column(
-                children: <Widget>[
-                  TweenAnimationBuilder<double>(
-                    tween: Tween<double>(begin: 0.0, end: 1.0),
-                    duration: const Duration(milliseconds: 1500),
-                    curve: Curves.easeOutCubic,
-                    builder: (BuildContext context, double value, Widget? child) {
-                      return Transform.scale(
-                        scale: 0.88 + (value * 0.12),
-                        child: ShaderMask(
-                          shaderCallback: (Rect bounds) => LinearGradient(
-                            colors: <Color>[textColor, accentColor],
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                          ).createShader(bounds),
-                          child: Icon(
-                            Icons.air_rounded,
-                            size: 76,
-                            color: textColor,
+                        // Animated Step Contents
+                        AnimatedSwitcher(
+                          duration: const Duration(milliseconds: 400),
+                          transitionBuilder: (Widget child, Animation<double> animation) {
+                            return FadeTransition(
+                              opacity: animation,
+                              child: SlideTransition(
+                                position: Tween<Offset>(
+                                  begin: const Offset(0.08, 0),
+                                  end: Offset.zero,
+                                ).animate(animation),
+                                child: child,
+                              ),
+                            );
+                          },
+                          child: KeyedSubtree(
+                            key: ValueKey<int>(_currentStep),
+                            child: _buildStepContent(dayCycleTheme),
                           ),
                         ),
-                      );
-                    },
-                  ),
-                  const SizedBox(height: 18),
-                  Text(
-                    "Dumanı Dağıt, Renkleri Yaşa.",
-                    textAlign: TextAlign.center,
-                    style: GoogleFonts.plusJakartaSans(
-                      fontSize: 22,
-                      fontWeight: FontWeight.w800,
-                      color: accentColor,
-                      letterSpacing: 0.4,
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  Text(
-                    "Gri alışkanlıkları geride bırak; artık dumanı dağıtma, iradeni çelikleştirme ve yaşamın canlı renklerini yeniden keşfetme zamanı. Özgürlüğe giden bu yolda irade ve sabır ile yazacağın bu hikayede ilk zaferini kazanmaya hazırsın.",
-                    textAlign: TextAlign.center,
-                    style: GoogleFonts.plusJakartaSans(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w500,
-                      color: subtitleColor,
-                      height: 1.55,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        );
-      default:
-        return const SizedBox.shrink();
-    }
-  }
-
-  Widget _buildStepLayout({
-    required String question,
-    required Widget input,
-    required Color textColor,
-  }) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        Text(
-          question,
-          style: GoogleFonts.plusJakartaSans(
-            fontSize: 22,
-            fontWeight: FontWeight.w800,
-            color: textColor,
-            height: 1.3,
-          ),
-        ),
-        const SizedBox(height: 24),
-        input,
-      ],
-    );
-  }
-
-  Widget _buildTextInputField({
-    required TextEditingController controller,
-    required IconData icon,
-    required String hint,
-    required Color textColor,
-    required Color hintColor,
-    required Color glassFill,
-    required Color glassBorderColor,
-    TextInputType keyboardType = TextInputType.text,
-    TextCapitalization textCapitalization = TextCapitalization.none,
-    VoidCallback? onSecondaryAction,
-    String? suffixText,
-  }) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(24),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-          decoration: BoxDecoration(
-            color: glassFill,
-            borderRadius: BorderRadius.circular(24),
-            border: Border.all(color: glassBorderColor, width: 0.8),
-          ),
-          child: Row(
-            children: <Widget>[
-              Icon(icon, color: textColor.withOpacity(0.85), size: 28),
-              const SizedBox(width: 16),
-              Expanded(
-                child: TextFormField(
-                  controller: controller,
-                  autofocus: true,
-                  keyboardType: keyboardType,
-                  textCapitalization: textCapitalization,
-                  style: GoogleFonts.plusJakartaSans(
-                    color: textColor,
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
-                  ),
-                  cursorColor: textColor,
-                  decoration: InputDecoration(
-                    border: InputBorder.none,
-                    enabledBorder: InputBorder.none,
-                    focusedBorder: InputBorder.none,
-                    errorBorder: InputBorder.none,
-                    disabledBorder: InputBorder.none,
-                    isDense: true,
-                    contentPadding: EdgeInsets.zero,
-                    hintText: hint,
-                    hintStyle: GoogleFonts.plusJakartaSans(
-                      color: hintColor,
-                      fontSize: 18,
-                      fontWeight: FontWeight.w500,
-                    ),
-                    filled: false,
-                    suffixText: suffixText,
-                    suffixStyle: GoogleFonts.plusJakartaSans(
-                      color: textColor.withOpacity(0.7),
-                      fontSize: 18,
-                      fontWeight: FontWeight.w600,
+                      ],
                     ),
                   ),
                 ),
               ),
-              if (onSecondaryAction != null)
-                IconButton(
-                  onPressed: onSecondaryAction,
-                  icon: Icon(Icons.calendar_month_rounded, color: textColor, size: 24),
-                  padding: EdgeInsets.zero,
-                  constraints: const BoxConstraints(),
-                ),
+
+              // Bottom Navigation Bar & Action Button
+              _buildBottomNavigation(dayCycleTheme),
             ],
           ),
         ),
@@ -675,77 +262,104 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
     );
   }
 
-  Widget _buildDatePicker(
-    AppLocalizations l10n,
-    ThemeData theme,
-    Color textColor,
-    Color glassFill,
-    Color glassBorderColor,
-    bool isLightGlobal,
-    Color accentColor,
-  ) {
-    return InkWell(
-      onTap: () async {
-        HapticFeedback.mediumImpact();
-        final DateTime? date = await showDatePicker(
-          context: context,
-          initialDate: _selectedDate ?? DateTime.now(),
-          firstDate: DateTime(2000),
-          lastDate: DateTime.now().add(const Duration(days: 1)),
-          builder: (BuildContext context, Widget? child) =>
-              _buildPickerTheme(context, child, isLightGlobal, accentColor, theme),
-        );
-        
-        if (date != null && mounted) {
-          final TimeOfDay? time = await showTimePicker(
-            context: context,
-            initialTime: TimeOfDay.fromDateTime(_selectedDate ?? DateTime.now()),
-            builder: (BuildContext context, Widget? child) =>
-                _buildPickerTheme(context, child, isLightGlobal, accentColor, theme),
-          );
-          
-          if (time != null) {
-            setState(() {
-              _selectedDate = DateTime(
-                date.year,
-                date.month,
-                date.day,
-                time.hour,
-                time.minute,
-              );
-            });
-          }
-        }
-      },
-      borderRadius: BorderRadius.circular(24),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(24),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
-            decoration: BoxDecoration(
-              color: glassFill,
-              borderRadius: BorderRadius.circular(24),
-              border: Border.all(color: glassBorderColor, width: 0.8),
+  /// 1. Dynamic Stepper Component
+  Widget _buildStepper(DayCycleTheme theme) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+      child: Row(
+        children: List<Widget>.generate(_totalSteps, (int index) {
+          final bool isActive = index <= _currentStep;
+          return Expanded(
+            child: Container(
+              height: 4,
+              margin: EdgeInsets.only(right: index == _totalSteps - 1 ? 0 : 6),
+              decoration: BoxDecoration(
+                color: isActive ? theme.accentColor : Colors.white.withValues(alpha: 0.15),
+                borderRadius: BorderRadius.circular(2),
+                boxShadow: isActive
+                    ? <BoxShadow>[
+                        BoxShadow(
+                          color: theme.accentColor.withValues(alpha: 0.4),
+                          blurRadius: 6,
+                          offset: const Offset(0, 1),
+                        ),
+                      ]
+                    : null,
+              ),
             ),
-            child: Row(
-              children: <Widget>[
-                Icon(Icons.calendar_today_rounded, color: textColor.withOpacity(0.85), size: 28),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: Text(
-                    _selectedDate == null 
-                      ? "Tarih ve Saat Seçin"
-                      : DateFormat('dd MMMM yyyy, HH:mm').format(_selectedDate!),
-                    style: GoogleFonts.plusJakartaSans(
-                      fontSize: 18,
-                      color: textColor,
-                      fontWeight: FontWeight.bold,
-                    ),
+          );
+        }),
+      ),
+    );
+  }
+
+  /// 2. Glass Quote Panel Component
+  Widget _buildQuotePanel(DayCycleTheme theme) {
+    final List<Map<String, String>> stepQuotes = <Map<String, String>>[
+      {
+        'normal1': 'Hiç kimse geriye gidip yeni bir başlangıç yapamaz; ama bugün ',
+        'highlight': 'YENİ BİR SON',
+        'normal2': ' yapıp yeniden başlayabilirsin.',
+      },
+      {
+        'normal1': 'Güçlü bir yolculuk, ',
+        'highlight': 'KENDİNE VERDİĞİN İSİMLE',
+        'normal2': ' ve kararlılıkla başlar.',
+      },
+      {
+        'normal1': 'Yapabileceğin en büyük hata, ',
+        'highlight': 'BAŞARAMAYACAĞINI',
+        'normal2': ' düşünmektir.',
+      },
+      {
+        'normal1': 'Öne geçmenin sırrı sadece ',
+        'highlight': 'BAŞLAMAKTIR.',
+        'normal2': ' Geleceğini inşa et.',
+      },
+      {
+        'normal1': 'Seni en çok ne güçlendirir? ',
+        'highlight': 'MOTİVASYONUNU',
+        'normal2': ' seç ve hedefine odaklan.',
+      },
+      {
+        'normal1': 'Zor anlarını önceden bil, ',
+        'highlight': 'İRADENİ ÇELİKLEŞTİR',
+        'normal2': ' ve dumanı tamamen dağıt.',
+      },
+    ];
+
+    final Map<String, String> currentQuote = stepQuotes[_currentStep];
+
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(20),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+        child: Container(
+          padding: const EdgeInsets.all(20),
+          decoration: BoxDecoration(
+            color: theme.glassCardColor,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: theme.glassBorderColor, width: 0.8),
+          ),
+          child: RichText(
+            text: TextSpan(
+              style: GoogleFonts.plusJakartaSans(
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+                color: theme.textPrimary,
+                height: 1.45,
+              ),
+              children: <InlineSpan>[
+                TextSpan(text: currentQuote['normal1']),
+                TextSpan(
+                  text: currentQuote['highlight'],
+                  style: GoogleFonts.plusJakartaSans(
+                    fontWeight: FontWeight.w900,
+                    color: theme.accentColor,
+                    letterSpacing: 0.5,
                   ),
                 ),
-                Icon(Icons.edit_calendar_rounded, color: accentColor, size: 22),
+                TextSpan(text: currentQuote['normal2']),
               ],
             ),
           ),
@@ -754,469 +368,426 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
     );
   }
 
-  Widget _buildSubmitButton(
-    AppLocalizations l10n,
-    ThemeData theme,
-    Color textColor,
-    Color glassFill,
-    Color glassBorderColor,
-    Color accentColor,
-    bool isMaster,
-  ) {
-    final bool isLastStep = _currentStep == _totalSteps - 1;
-    final List<Color> buttonGradient = isMaster
-        ? <Color>[Colors.amberAccent, Colors.orangeAccent]
-        : <Color>[const Color(0xFFB5C92B), const Color(0xFF38B273)];
-    
-    return GestureDetector(
-      onTap: _isLoading ? null : _nextStep,
-      child: TweenAnimationBuilder<double>(
-        tween: Tween<double>(begin: 0.0, end: 1.0),
-        duration: const Duration(milliseconds: 1500),
-        curve: Curves.easeOutCubic,
-        builder: (BuildContext context, double value, Widget? child) {
-          final double pulseGlow = isLastStep
-              ? 0.35 + (value * 0.20)
-              : 0.35;
-
-          return ClipRRect(
-            borderRadius: BorderRadius.circular(22),
-            child: BackdropFilter(
-              filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 300),
-                padding: EdgeInsets.symmetric(
-                  horizontal: isLastStep ? 26 : 24,
-                  vertical: isLastStep ? 16 : 14,
-                ),
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: buttonGradient,
-                  ),
-                  borderRadius: BorderRadius.circular(22),
-                  boxShadow: <BoxShadow>[
-                    BoxShadow(
-                      color: accentColor.withValues(alpha: pulseGlow),
-                      blurRadius: isLastStep ? 20 : 14,
-                      spreadRadius: isLastStep ? 2 : 0,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
-                ),
-                child: _isLoading
-                    ? const SizedBox(
-                        height: 20,
-                        width: 20,
-                        child: CircularProgressIndicator(color: Color(0xFF0D1B2A), strokeWidth: 2.5),
-                      )
-                    : Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: <Widget>[
-                          Flexible(
-                            child: Text(
-                              isLastStep ? "Dumanı Dağıt, Başla" : "İLERLE",
-                              overflow: TextOverflow.ellipsis,
-                              style: GoogleFonts.plusJakartaSans(
-                                color: const Color(0xFF0D1B2A),
-                                fontWeight: FontWeight.w900,
-                                fontSize: isLastStep ? 16 : 15,
-                                letterSpacing: 0.6,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Icon(
-                            isLastStep ? Icons.rocket_launch_rounded : Icons.arrow_forward_ios_rounded,
-                            color: const Color(0xFF0D1B2A),
-                            size: 18,
-                          ),
-                        ],
-                      ),
-              ),
-            ),
-          );
-        },
-      ),
-    );
+  /// 3. Step Content Router
+  Widget _buildStepContent(DayCycleTheme theme) {
+    switch (_currentStep) {
+      case 0:
+        return _buildStep1Welcome(theme);
+      case 1:
+        return _buildStep2NameAndDate(theme);
+      case 2:
+        return _buildStep3Consumption(theme);
+      case 3:
+        return _buildStep4Financial(theme);
+      case 4:
+        return _buildStep5Motivation(theme);
+      case 5:
+        return _buildStep6CrisisHour(theme);
+      default:
+        return const SizedBox.shrink();
+    }
   }
 
-  Widget _buildPosterBanner({
-    required Color accentColor,
-    required InlineSpan textSpan,
-  }) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
-      child: IntrinsicHeight(
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            ScaleTransition(
-              scale: _pulseAnimation,
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 400),
-                width: 5,
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      accentColor,
-                      accentColor.withOpacity(0.4),
-                    ],
-                  ),
-                  borderRadius: BorderRadius.circular(3),
-                  boxShadow: [
-                    BoxShadow(
-                      color: accentColor.withOpacity(0.95),
-                      blurRadius: 14,
-                      spreadRadius: 2,
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: RichText(
-                text: textSpan,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildHeader(AppLocalizations l10n, ThemeData theme, Color textColor, bool isMaster) {
-    if (_currentStep == 0) {
-      final Color accent = isMaster ? Colors.amberAccent : const Color(0xFFB5C92B);
-      final TextStyle baseStyle = GoogleFonts.plusJakartaSans(
-        fontSize: 24,
-        height: 1.35,
-        color: Colors.white,
-        fontWeight: FontWeight.w600,
-        shadows: const [
-          Shadow(color: Colors.black87, blurRadius: 6, offset: Offset(0, 2)),
-        ],
-      );
-
-      return _buildPosterBanner(
-        accentColor: accent,
-        textSpan: TextSpan(
-          style: baseStyle,
-          children: <InlineSpan>[
-            const TextSpan(text: "Hiç kimse geriye gidip, "),
-            TextSpan(
-              text: "yeni bir başlangıç",
-              style: GoogleFonts.outfit(
-                fontSize: 25,
-                fontStyle: FontStyle.italic,
-                fontWeight: FontWeight.w600,
-                color: const Color(0xFF00E5FF),
-              ),
-            ),
-            const TextSpan(text: " yapamaz; ama bugün, şu anda "),
-            TextSpan(
-              text: "YENİ BİR SON",
-              style: GoogleFonts.plusJakartaSans(
-                fontSize: 29,
-                fontWeight: FontWeight.w900,
-                color: isMaster ? Colors.amberAccent : const Color(0xFFB5C92B),
-                letterSpacing: 0.8,
-              ),
-            ),
-            const TextSpan(text: " yapıp "),
-            TextSpan(
-              text: "yeniden başlayabilirsin.",
-              style: GoogleFonts.plusJakartaSans(
-                fontSize: 29,
-                fontWeight: FontWeight.w900,
-                color: const Color(0xFF38B273),
-              ),
-            ),
-          ],
-        ),
-      );
-    }
-
-    if (_currentStep == 1) {
-      final Color accent = isMaster ? Colors.amberAccent : const Color(0xFF00E5FF);
-      final TextStyle baseStyle = GoogleFonts.plusJakartaSans(
-        fontSize: 24,
-        height: 1.35,
-        color: Colors.white,
-        fontWeight: FontWeight.w600,
-        shadows: const [
-          Shadow(color: Colors.black87, blurRadius: 6, offset: Offset(0, 2)),
-        ],
-      );
-
-      return _buildPosterBanner(
-        accentColor: accent,
-        textSpan: TextSpan(
-          style: baseStyle,
-          children: <InlineSpan>[
-            const TextSpan(text: "Güçlü bir yolculuk, "),
-            TextSpan(
-              text: "KENDİNE VERDİĞİN İSİMLE",
-              style: GoogleFonts.plusJakartaSans(
-                fontSize: 30,
-                fontWeight: FontWeight.w900,
-                color: isMaster ? Colors.amberAccent : const Color(0xFF00E5FF),
-                letterSpacing: 0.8,
-              ),
-            ),
-            const TextSpan(text: " ve kararlılıkla başlar."),
-          ],
-        ),
-      );
-    }
-
-    if (_currentStep == 2) {
-      const Color accent = Color(0xFF38B273);
-      final TextStyle baseStyle = GoogleFonts.plusJakartaSans(
-        fontSize: 24,
-        height: 1.35,
-        color: Colors.white,
-        fontWeight: FontWeight.w600,
-        shadows: const [
-          Shadow(color: Colors.black87, blurRadius: 6, offset: Offset(0, 2)),
-        ],
-      );
-
-      return _buildPosterBanner(
-        accentColor: accent,
-        textSpan: TextSpan(
-          style: baseStyle,
-          children: <InlineSpan>[
-            const TextSpan(text: "Yapabileceğin "),
-            TextSpan(
-              text: "en büyük hata",
-              style: GoogleFonts.plusJakartaSans(
-                fontSize: 28,
-                fontWeight: FontWeight.w800,
-                color: const Color(0xFFB5C92B),
-              ),
-            ),
-            const TextSpan(text: ", "),
-            TextSpan(
-              text: "YAPAMAYACAĞINI",
-              style: GoogleFonts.plusJakartaSans(
-                fontSize: 30,
-                fontWeight: FontWeight.w900,
-                color: const Color(0xFF38B273),
-                letterSpacing: 1.2,
-              ),
-            ),
-            const TextSpan(text: " düşünmektir."),
-          ],
-        ),
-      );
-    }
-
-    if (_currentStep == 3) {
-      final Color accent = isMaster ? Colors.amberAccent : const Color(0xFFB5C92B);
-      final TextStyle baseStyle = GoogleFonts.plusJakartaSans(
-        fontSize: 24,
-        height: 1.35,
-        color: Colors.white,
-        fontWeight: FontWeight.w600,
-        shadows: const [
-          Shadow(color: Colors.black87, blurRadius: 6, offset: Offset(0, 2)),
-        ],
-      );
-
-      return _buildPosterBanner(
-        accentColor: accent,
-        textSpan: TextSpan(
-          style: baseStyle,
-          children: <InlineSpan>[
-            const TextSpan(text: "Öne geçmenin "),
-            TextSpan(
-              text: "SIRRI",
-              style: GoogleFonts.plusJakartaSans(
-                fontSize: 30,
-                fontWeight: FontWeight.w900,
-                color: isMaster ? Colors.amberAccent : const Color(0xFFB5C92B),
-                letterSpacing: 1.0,
-              ),
-            ),
-            const TextSpan(text: " sadece "),
-            TextSpan(
-              text: "BAŞLAMAKTIR.",
-              style: GoogleFonts.plusJakartaSans(
-                fontSize: 30,
-                fontWeight: FontWeight.w900,
-                color: const Color(0xFF38B273),
-                letterSpacing: 0.8,
-              ),
-            ),
-          ],
-        ),
-      );
-    }
-
-    if (_currentStep == 4) {
-      final Color accent = isMaster ? Colors.amberAccent : const Color(0xFFB5C92B);
-      final TextStyle baseStyle = GoogleFonts.plusJakartaSans(
-        fontSize: 24,
-        height: 1.35,
-        color: Colors.white,
-        fontWeight: FontWeight.w600,
-        shadows: const [
-          Shadow(color: Colors.black87, blurRadius: 6, offset: Offset(0, 2)),
-        ],
-      );
-
-      return _buildPosterBanner(
-        accentColor: accent,
-        textSpan: TextSpan(
-          style: baseStyle,
-          children: <InlineSpan>[
-            TextSpan(
-              text: "NEGATİF",
-              style: GoogleFonts.plusJakartaSans(
-                fontSize: 30,
-                fontWeight: FontWeight.w900,
-                color: isMaster ? Colors.amberAccent : const Color(0xFFB5C92B),
-                letterSpacing: 0.8,
-                shadows: const [
-                  Shadow(
-                    blurRadius: 8,
-                    offset: Offset(0, 2),
-                  ),
-                ],
-              ),
-            ),
-            const TextSpan(text: " bir zihin sana asla "),
-            TextSpan(
-              text: "POZİTİF",
-              style: GoogleFonts.plusJakartaSans(
-                fontSize: 30,
-                fontWeight: FontWeight.w900,
-                color: const Color(0xFF00E5FF),
-                letterSpacing: 0.8,
-                shadows: const [
-                  Shadow(
-                    blurRadius: 8,
-                    offset: Offset(0, 2),
-                  ),
-                ],
-              ),
-            ),
-            const TextSpan(text: " bir hayat vermez."),
-          ],
-        ),
-      );
-    }
-
-    if (_currentStep == 5) {
-      final Color accent = isMaster ? Colors.amberAccent : const Color(0xFFB5C92B);
-      final TextStyle baseStyle = GoogleFonts.plusJakartaSans(
-        fontSize: 24,
-        height: 1.35,
-        color: Colors.white,
-        fontWeight: FontWeight.w600,
-        shadows: const [
-          Shadow(color: Colors.black87, blurRadius: 6, offset: Offset(0, 2)),
-        ],
-      );
-
-      return _buildPosterBanner(
-        accentColor: accent,
-        textSpan: TextSpan(
-          style: baseStyle,
-          children: <InlineSpan>[
-            const TextSpan(text: "Başarabilirsin, başarmalısın, ve bu adımı atacak kadar "),
-            TextSpan(
-              text: "CESURSAN",
-              style: GoogleFonts.plusJakartaSans(
-                fontSize: 29,
-                fontWeight: FontWeight.w900,
-                color: isMaster ? Colors.amberAccent : const Color(0xFFB5C92B),
-                letterSpacing: 0.8,
-              ),
-            ),
-            const TextSpan(text: ", "),
-            TextSpan(
-              text: "BAŞARACAKSIN.",
-              style: GoogleFonts.plusJakartaSans(
-                fontSize: 30,
-                fontWeight: FontWeight.w900,
-                color: const Color(0xFF38B273),
-                letterSpacing: 1.0,
-              ),
-            ),
-          ],
-        ),
-      );
-    }
-
-    if (_currentStep == 6) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Text(
-            "Yeni Bir Başlangıç,\nYeni Bir Yolculuk",
-            style: GoogleFonts.plusJakartaSans(
-              fontSize: 32,
-              fontWeight: FontWeight.w900,
-              color: textColor,
-              height: 1.15,
-              letterSpacing: -0.5,
-            ),
-          ),
-          const SizedBox(height: 12),
-          Container(
-            width: 60,
-            height: 5,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(3),
-              gradient: LinearGradient(
-                colors: isMaster
-                    ? <Color>[Colors.amberAccent, Colors.orangeAccent]
-                    : <Color>[const Color(0xFFB5C92B), const Color(0xFF38B273)],
-              ),
-            ),
-          ),
-        ],
-      );
-    }
-
+  // STEP 1: Welcome & Vision
+  Widget _buildStep1Welcome(DayCycleTheme theme) {
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        Text(
-          l10n.onboardingTitle,
-          style: GoogleFonts.plusJakartaSans(
-            fontSize: 38,
-            fontWeight: FontWeight.bold,
-            color: textColor,
-          ),
-        ),
-        const SizedBox(height: 12),
-        Container(
-          width: 60,
-          height: 6,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(3),
-            gradient: LinearGradient(
-              colors: isMaster
-                  ? <Color>[Colors.amberAccent, Colors.orangeAccent]
-                  : <Color>[const Color(0xFFB5C92B), const Color(0xFF38B273)],
+        const SizedBox(height: 10),
+        Center(
+          child: Container(
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: theme.accentColor.withValues(alpha: 0.15),
+              border: Border.all(color: theme.accentColor.withValues(alpha: 0.3)),
             ),
+            child: Icon(Icons.air_rounded, size: 72, color: theme.accentColor),
           ),
         ),
         const SizedBox(height: 24),
         Text(
-          l10n.onboardingSubtitle,
+          "Dumanı Dağıt, Yaşamı Keşfet",
+          textAlign: TextAlign.center,
           style: GoogleFonts.plusJakartaSans(
-            fontSize: 16,
-            color: textColor.withOpacity(0.9),
+            fontSize: 24,
+            fontWeight: FontWeight.w800,
+            color: theme.textPrimary,
+          ),
+        ),
+        const SizedBox(height: 12),
+        Text(
+          "Daha güçlü bir sen için ilk adımı at. Özgürlüğe giden bu yolda potansiyelini ortaya çıkar.",
+          textAlign: TextAlign.center,
+          style: GoogleFonts.plusJakartaSans(
+            fontSize: 14,
+            color: theme.textSecondary,
             height: 1.5,
           ),
         ),
       ],
     );
   }
-}
+
+  // STEP 2: Name & Decision Time
+  Widget _buildStep2NameAndDate(DayCycleTheme theme) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        _buildSectionTitle("Kişisel Bilgiler & Bırakma Tarihi", theme),
+        const SizedBox(height: 16),
+        _buildGlassTextField(
+          controller: _nameController,
+          label: "Adınız ve Soyadınız",
+          hint: "Örn. Kadir Can",
+          icon: Icons.person_outline_rounded,
+          theme: theme,
+        ),
+        const SizedBox(height: 18),
+        _buildDatePickerField(theme),
+      ],
+    );
+  }
+
+  // STEP 3: Consumption Details
+  Widget _buildStep3Consumption(DayCycleTheme theme) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        _buildSectionTitle("Günlük Tüketim Detayları", theme),
+        const SizedBox(height: 16),
+        _buildGlassTextField(
+          controller: _countController,
+          label: "Günde kaç adet sigara içiyordunuz?",
+          hint: "20",
+          icon: Icons.smoking_rooms_rounded,
+          keyboardType: TextInputType.number,
+          theme: theme,
+        ),
+        const SizedBox(height: 18),
+        _buildGlassTextField(
+          controller: _packSizeController,
+          label: "Bir pakette kaç adet sigara var?",
+          hint: "20",
+          icon: Icons.inventory_2_rounded,
+          keyboardType: TextInputType.number,
+          theme: theme,
+        ),
+      ],
+    );
+  }
+
+  // STEP 4: Financial Balance Sheet
+  Widget _buildStep4Financial(DayCycleTheme theme) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        _buildSectionTitle("Ekonomik Değerler & Geçmiş", theme),
+        const SizedBox(height: 16),
+        _buildGlassTextField(
+          controller: _priceController,
+          label: "Güncel paket fiyatı (₺)",
+          hint: "60.0",
+          icon: Icons.payments_rounded,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          theme: theme,
+        ),
+        const SizedBox(height: 18),
+        _buildGlassTextField(
+          controller: _yearsController,
+          label: "Kaç yıldır sigara kullanıyorsunuz?",
+          hint: "5",
+          icon: Icons.history_rounded,
+          keyboardType: TextInputType.number,
+          theme: theme,
+        ),
+      ],
+    );
+  }
+
+  // STEP 5: Main Motivation Chips
+  Widget _buildStep5Motivation(DayCycleTheme theme) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        _buildSectionTitle("Ana Bırakma Motivasyonunuz", theme),
+        const SizedBox(height: 8),
+        Text(
+          "Sizi bu kararı almaya en çok teşvik eden nedeni seçin:",
+          style: GoogleFonts.plusJakartaSans(fontSize: 13, color: theme.textSecondary),
+        ),
+        const SizedBox(height: 16),
+        Wrap(
+          spacing: 12,
+          runSpacing: 12,
+          children: _motivationOptions.map((String item) {
+            final bool isSelected = _selectedMotivation == item;
+            return ChoiceChip(
+              label: Text(item),
+              selected: isSelected,
+              onSelected: (bool selected) {
+                if (selected) setState(() => _selectedMotivation = item);
+              },
+              selectedColor: theme.accentColor.withValues(alpha: 0.25),
+              backgroundColor: theme.glassCardColor,
+              labelStyle: GoogleFonts.plusJakartaSans(
+                fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+                color: isSelected ? theme.accentColor : theme.textPrimary,
+              ),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+                side: BorderSide(
+                  color: isSelected ? theme.accentColor : theme.glassBorderColor,
+                ),
+              ),
+            );
+          }).toList(),
+        ),
+      ],
+    );
+  }
+
+  // STEP 6: Critical Crisis Hour Chips
+  Widget _buildStep6CrisisHour(DayCycleTheme theme) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        _buildSectionTitle("En Kritik Kriz Saatiniz", theme),
+        const SizedBox(height: 8),
+        Text(
+          "Sigara isteğinizin en yoğun olduğu anı seçin:",
+          style: GoogleFonts.plusJakartaSans(fontSize: 13, color: theme.textSecondary),
+        ),
+        const SizedBox(height: 16),
+        Wrap(
+          spacing: 12,
+          runSpacing: 12,
+          children: _crisisHourOptions.map((String item) {
+            final bool isSelected = _selectedCrisisHour == item;
+            return ChoiceChip(
+              label: Text(item),
+              selected: isSelected,
+              onSelected: (bool selected) {
+                if (selected) setState(() => _selectedCrisisHour = item);
+              },
+              selectedColor: theme.accentColor.withValues(alpha: 0.25),
+              backgroundColor: theme.glassCardColor,
+              labelStyle: GoogleFonts.plusJakartaSans(
+                fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+                color: isSelected ? theme.accentColor : theme.textPrimary,
+              ),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+                side: BorderSide(
+                  color: isSelected ? theme.accentColor : theme.glassBorderColor,
+                ),
+              ),
+            );
+          }).toList(),
+        ),
+      ],
+    );
+  }
+
+  // Shared Section Title
+  Widget _buildSectionTitle(String title, DayCycleTheme theme) {
+    return Text(
+      title,
+      style: GoogleFonts.plusJakartaSans(
+        fontSize: 18,
+        fontWeight: FontWeight.w800,
+        color: theme.textPrimary,
+      ),
+    );
+  }
+
+  // Shared Glass TextField Component
+  Widget _buildGlassTextField({
+    required TextEditingController controller,
+    required String label,
+    required String hint,
+    required IconData icon,
+    required DayCycleTheme theme,
+    TextInputType keyboardType = TextInputType.text,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Text(
+          label,
+          style: GoogleFonts.plusJakartaSans(
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+            color: theme.textSecondary,
+          ),
+        ),
+        const SizedBox(height: 8),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(16),
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+            child: Container(
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.05),
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: theme.glassBorderColor, width: 0.8),
+              ),
+              child: TextFormField(
+                controller: controller,
+                keyboardType: keyboardType,
+                style: GoogleFonts.plusJakartaSans(
+                  color: theme.textPrimary,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 16,
+                ),
+                decoration: InputDecoration(
+                  prefixIcon: Icon(icon, color: theme.accentColor),
+                  hintText: hint,
+                  hintStyle: GoogleFonts.plusJakartaSans(
+                    color: theme.textSecondary.withValues(alpha: 0.5),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(16),
+                    borderSide: BorderSide(color: theme.accentColor, width: 1.5),
+                  ),
+                  enabledBorder: InputBorder.none,
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  // Date Picker Field
+  Widget _buildDatePickerField(DayCycleTheme theme) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Text(
+          "Bırakma Tarihi ve Saati",
+          style: GoogleFonts.plusJakartaSans(
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+            color: theme.textSecondary,
+          ),
+        ),
+        const SizedBox(height: 8),
+        InkWell(
+          onTap: () async {
+            final DateTime? date = await showDatePicker(
+              context: context,
+              initialDate: _selectedDate ?? DateTime.now(),
+              firstDate: DateTime(2000),
+              lastDate: DateTime.now(),
+            );
+            if (date != null && mounted) {
+              final TimeOfDay? time = await showTimePicker(
+                context: context,
+                initialTime: TimeOfDay.fromDateTime(_selectedDate ?? DateTime.now()),
+              );
+              if (time != null) {
+                setState(() {
+                  _selectedDate = DateTime(date.year, date.month, date.day, time.hour, time.minute);
+                });
+              }
+            }
+          },
+          borderRadius: BorderRadius.circular(16),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(16),
+            child: BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.05),
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: theme.glassBorderColor, width: 0.8),
+                ),
+                child: Row(
+                  children: <Widget>[
+                    Icon(Icons.calendar_month_rounded, color: theme.accentColor),
+                    const SizedBox(width: 12),
+                    Text(
+                      _selectedDate == null
+                          ? "Tarih Seçin"
+                          : DateFormat('dd MMMM yyyy, HH:mm').format(_selectedDate!),
+                      style: GoogleFonts.plusJakartaSans(
+                        color: theme.textPrimary,
+                        fontWeight: FontWeight.w700,
+                        fontSize: 16,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// 4. Bottom Navigation & Primary Action Button
+  Widget _buildBottomNavigation(DayCycleTheme theme) {
+    final bool isLastStep = _currentStep == _totalSteps - 1;
+
+    return SafeArea(
+      top: false,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+        child: Row(
+          children: <Widget>[
+            if (_currentStep > 0)
+              IconButton(
+                onPressed: _previousStep,
+                icon: const Icon(Icons.arrow_back_ios_new_rounded),
+                color: theme.textPrimary,
+                tooltip: "Geri",
+              )
+            else
+              const SizedBox(width: 48),
+
+            const SizedBox(width: 12),
+
+            Expanded(
+              child: Container(
+                height: 52,
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: <Color>[
+                      theme.accentColor,
+                      theme.accentColor.withValues(alpha: 0.8),
+                    ],
+                  ),
+                  borderRadius: BorderRadius.circular(16),
+                  boxShadow: <BoxShadow>[
+                    BoxShadow(
+                      color: theme.accentColor.withValues(alpha: 0.35),
+                      blurRadius: 12,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
+                ),
+                child: ElevatedButton(
+                  onPressed: _isLoading ? null : _nextStep,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.transparent,
+                    shadowColor: Colors.transparent,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                  ),
+                  child: _isLoading
+                      ? const SizedBox(
+                          height: 22,
+                          width: 22,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2.5,
+                            valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF0F172A)),
+                          ),
+                        )
+                      : Text(
+                          isLastStep ? "YOLCULUĞA BAŞLA"
