@@ -10,7 +10,6 @@ import '../theme/day_cycle_theme.dart';
 import '../theme/day_cycle_controller.dart';
 import '../../features/dashboard/presentation/screens/main_navigation_screen.dart';
 import '../../features/dashboard/presentation/providers/focus_provider.dart';
-import '../../features/dashboard/presentation/providers/willpower_score_provider.dart';
 import '../../features/dashboard/presentation/widgets/dynamic_greeting_widget.dart';
 
 class CustomAppBar extends ConsumerStatefulWidget implements PreferredSizeWidget {
@@ -74,33 +73,10 @@ class _CustomAppBarState extends ConsumerState<CustomAppBar> with TickerProvider
     await _audioPlayer.play(AssetSource('audio/success.mp3'));
   }
 
-  Widget _buildTopCompactBadge(WillpowerScoreData willpowerData) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(
-        color: Colors.black.withValues(alpha: 0.25),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.18), width: 0.8),
-      ),
-      child: Text(
-        "🏆 ${willpowerData.willpowerScore}P • ${willpowerData.resilienceTier}",
-        style: GoogleFonts.plusJakartaSans(
-          fontSize: 10,
-          fontWeight: FontWeight.w800,
-          color: Colors.white,
-          shadows: const [
-            Shadow(color: Colors.black54, blurRadius: 2, offset: Offset(0, 1)),
-          ],
-        ),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final bool canPop = Navigator.of(context).canPop();
     final int currentIndex = ref.watch(navigationIndexProvider);
-    final willpowerData = ref.watch(willpowerScoreProvider);
     final isFocusMode = ref.watch(isFocusModeProvider);
 
     final dayCycleTheme = DayCycleTheme.of(context) ?? ref.watch(dayCycleThemeProvider) ?? DayCycleTheme.night;
@@ -226,10 +202,6 @@ class _CustomAppBarState extends ConsumerState<CustomAppBar> with TickerProvider
                         },
                       ),
                     ),
-                    if (widget.showLogo) ...[
-                      const SizedBox(width: 6),
-                      _buildTopCompactBadge(willpowerData),
-                    ],
                   ],
                 ),
                 actions: [

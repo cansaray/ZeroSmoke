@@ -2,6 +2,10 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:google_fonts/google_fonts.dart';
+import '../../../../core/theme/day_cycle_theme.dart';
+import '../../../../core/theme/day_cycle_controller.dart';
+import '../../../dashboard/presentation/providers/willpower_score_provider.dart';
 import '../../../dashboard/presentation/providers/stats_provider.dart';
 import '../../domain/models/achievement_model.dart';
 import '../../../../core/widgets/custom_app_bar.dart';
@@ -49,6 +53,8 @@ class _AchievementsScreenState extends ConsumerState<AchievementsScreen> with Ti
   @override
   Widget build(BuildContext context) {
     final AsyncValue<QuitStats> statsAsync = ref.watch(quitStatsProvider);
+    final willpowerData = ref.watch(willpowerScoreProvider);
+    final dayCycleTheme = DayCycleTheme.of(context) ?? ref.watch(dayCycleThemeProvider) ?? DayCycleTheme.night;
     final ThemeData theme = Theme.of(context);
     final ColorScheme colorScheme = theme.colorScheme;
     final AppLocalizations l10n = AppLocalizations.of(context)!;
@@ -89,6 +95,7 @@ class _AchievementsScreenState extends ConsumerState<AchievementsScreen> with Ti
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      _buildWillpowerScoreHeader(willpowerData, dayCycleTheme),
                       GridView.builder(
                         shrinkWrap: true,
                         physics: const NeverScrollableScrollPhysics(),
@@ -130,6 +137,87 @@ class _AchievementsScreenState extends ConsumerState<AchievementsScreen> with Ti
               ),
             ),
             error: (Object e, StackTrace s) => Center(child: Text("${l10n.errorPrefix}: $e", style: TextStyle(color: colorScheme.error))),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildWillpowerScoreHeader(WillpowerScoreData willpowerData, DayCycleTheme theme) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      margin: const EdgeInsets.only(bottom: 20),
+      decoration: BoxDecoration(
+        color: theme.isLightPhase
+            ? Colors.white.withValues(alpha: 0.55)
+            : Colors.white.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: theme.isLightPhase
+              ? Colors.white.withValues(alpha: 0.8)
+              : Colors.white.withValues(alpha: 0.15),
+        ),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: <Widget>[
+          Row(
+            children: <Widget>[
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: theme.accentColor.withValues(alpha: 0.18),
+                ),
+                child: Icon(
+                  Icons.emoji_events_rounded,
+                  color: theme.accentColor,
+                  size: 22,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text(
+                    "İrade Puanı & Seviye",
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                      color: theme.textSecondary,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    "${willpowerData.willpowerScore} Puan • ${willpowerData.resilienceTier}",
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w800,
+                      color: theme.isLightPhase ? const Color(0xFF0F172A) : theme.textPrimary,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+            decoration: BoxDecoration(
+              color: theme.accentColor.withValues(alpha: 0.20),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(
+                color: theme.accentColor.withValues(alpha: 0.40),
+              ),
+            ),
+            child: Text(
+              "🏆 ${willpowerData.willpowerScore}P",
+              style: GoogleFonts.jetBrainsMono(
+                fontSize: 12,
+                fontWeight: FontWeight.w900,
+                color: theme.accentColor,
+              ),
+            ),
           ),
         ],
       ),
