@@ -790,4 +790,20 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
                           ),
                         )
                       : Text(
-                          isLastStep ? "YOLCULUĞA BAŞLA"
+                          isLastStep ? "YOLCULUĞA BAŞLA" : "İLERLE",
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w800,
+                            color: Colors.white,
+                            letterSpacing: 0.5,
+                          ),
+                        ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
