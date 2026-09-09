@@ -14,7 +14,10 @@ class UserStats {
   late double packetCost;
   late int cigarettesInPacket;
   late int yearsSmoked;
-  
+
+  String? mainMotivation;
+  String? criticalCrisisHour;
+
   String? dreamChestName;
   double? dreamChestCost;
 
@@ -33,6 +36,8 @@ class UserStats {
       'packetCost': packetCost,
       'cigarettesInPacket': cigarettesInPacket,
       'yearsSmoked': yearsSmoked,
+      'mainMotivation': mainMotivation,
+      'criticalCrisisHour': criticalCrisisHour,
       'dreamChestName': dreamChestName,
       'dreamChestCost': dreamChestCost,
       'longestStreakDays': longestStreakDays,
@@ -49,6 +54,8 @@ class UserStats {
       ..packetCost = (map['packetCost'] as num).toDouble()
       ..cigarettesInPacket = map['cigarettesInPacket'] as int
       ..yearsSmoked = map['yearsSmoked'] as int? ?? 0
+      ..mainMotivation = map['mainMotivation'] as String?
+      ..criticalCrisisHour = map['criticalCrisisHour'] as String?
       ..dreamChestName = map['dreamChestName'] as String?
       ..dreamChestCost = (map['dreamChestCost'] as num?)?.toDouble()
       ..longestStreakDays = map['longestStreakDays'] as int? ?? 0

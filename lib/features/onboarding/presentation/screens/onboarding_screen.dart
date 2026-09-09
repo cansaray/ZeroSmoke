@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../core/database/isar_service.dart';
 import '../../../../core/database/firestore_service.dart';
@@ -151,6 +152,10 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
         }
       }
       
+      final SharedPreferences prefs = await SharedPreferences.getInstance();
+      await prefs.setString('user_main_motivation', _selectedMotivation);
+      await prefs.setString('user_critical_crisis_hour', _selectedCrisisHour);
+
       final UserStats stats = UserStats()
         ..uid = user?.uid
         ..quitDate = _selectedDate ?? DateTime.now()
@@ -158,6 +163,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
         ..cigarettesInPacket = int.tryParse(_packSizeController.text) ?? 20
         ..packetCost = double.tryParse(_priceController.text) ?? 60.0
         ..yearsSmoked = int.tryParse(_yearsController.text) ?? 5
+        ..mainMotivation = _selectedMotivation
+        ..criticalCrisisHour = _selectedCrisisHour
         ..dreamChestName = ""
         ..dreamChestCost = 0.0;
 
@@ -533,7 +540,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
                 if (selected) setState(() => _selectedMotivation = item);
               },
               selectedColor: theme.accentColor.withValues(alpha: 0.25),
-              backgroundColor: theme.glassCardColor,
+              backgroundColor: Colors.white.withValues(alpha: 0.05),
               labelStyle: GoogleFonts.plusJakartaSans(
                 fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
                 color: isSelected ? theme.accentColor : theme.textPrimary,
@@ -575,7 +582,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
                 if (selected) setState(() => _selectedCrisisHour = item);
               },
               selectedColor: theme.accentColor.withValues(alpha: 0.25),
-              backgroundColor: theme.glassCardColor,
+              backgroundColor: Colors.white.withValues(alpha: 0.05),
               labelStyle: GoogleFonts.plusJakartaSans(
                 fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
                 color: isSelected ? theme.accentColor : theme.textPrimary,
