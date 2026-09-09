@@ -558,4 +558,94 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get years => 'Yıl';
+
+  @override
+  String greetingMorning1(String userName) {
+    return 'Günaydın $userName! Bugün dumansız harika bir gün olsun.';
+  }
+
+  @override
+  String greetingMorning2(String userName) {
+    return 'Günaydın $userName! Güne taptaze ve sağlıklı başla.';
+  }
+
+  @override
+  String greetingMorning3(String userName) {
+    return 'Yeni bir gün, yeni bir zafer! Aynen böyle devam et $userName.';
+  }
+
+  @override
+  String greetingMorning4(String userName) {
+    return 'Günaydın $userName; ciğerlerin bugün temiz hava için sana teşekkür ediyor.';
+  }
+
+  @override
+  String greetingNoon1(String userName) {
+    return 'İyi öğleden sonraları $userName! Harika iş çıkarıyorsun.';
+  }
+
+  @override
+  String greetingNoon2(String userName) {
+    return 'Günün yarısı bitti! Güçlü kal $userName.';
+  }
+
+  @override
+  String greetingNoon3(String userName) {
+    return 'İyi günler $userName; özgürlüğe giden yolda her saat çok değerli.';
+  }
+
+  @override
+  String greetingNoon4(String userName) {
+    return 'Bugün harika gidiyorsun $userName!';
+  }
+
+  @override
+  String greetingEvening1(String userName) {
+    return 'İyi akşamlar $userName! Başarılı bir günü daha geride bıraktın.';
+  }
+
+  @override
+  String greetingEvening2(String userName) {
+    return 'Gün batıyor. Temiz kalmaya devam ettiğin için tebrikler $userName.';
+  }
+
+  @override
+  String greetingEvening3(String userName) {
+    return 'İyi akşamlar $userName; iyi dinlen ve ilerlemeni kutla.';
+  }
+
+  @override
+  String greetingEvening4(String userName) {
+    return 'Bugünü de fethettin $userName. Huzurlu bir akşam dileriz.';
+  }
+
+  @override
+  String greetingNight1(String userName) {
+    return 'İyi geceler $userName! İyi uyu ve yarın daha güçlü uyan.';
+  }
+
+  @override
+  String greetingNight2(String userName) {
+    return 'Dumansız bir gün daha bitti. İyi geceler $userName.';
+  }
+
+  @override
+  String greetingNight3(String userName) {
+    return 'Rahat uyu $userName. Sen uyurken bedenin iyileşiyor.';
+  }
+
+  @override
+  String greetingNight4(String userName) {
+    return 'Tatlı rüyalar $userName. Yarın ileriye doğru yeni bir adım.';
+  }
+
+  @override
+  String greetingCrisisApproaching(String userName) {
+    return 'Kritik saat yaklaşıyor $userName; bir bardak su al ve iradene odaklan! 🛡️';
+  }
+
+  @override
+  String greetingWaterReminder(String userName) {
+    return 'İyi günler $userName; ciğerlerini ve bedenini tazelemek için bir bardak su içtin mi? 💧';
+  }
 }

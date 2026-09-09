@@ -1133,6 +1133,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Years'**
   String get years;
+
+  /// No description provided for @greetingMorning1.
+  ///
+  /// In en, this message translates to:
+  /// **'Good morning, {userName}! Let\'s make today a great smoke-free day.'**
+  String greetingMorning1(String userName);
+
+  /// No description provided for @greetingMorning2.
+  ///
+  /// In en, this message translates to:
+  /// **'Rise and shine, {userName}! Start your day fresh and healthy.'**
+  String greetingMorning2(String userName);
+
+  /// No description provided for @greetingMorning3.
+  ///
+  /// In en, this message translates to:
+  /// **'A new day, a new victory! Keep it up, {userName}.'**
+  String greetingMorning3(String userName);
+
+  /// No description provided for @greetingMorning4.
+  ///
+  /// In en, this message translates to:
+  /// **'Good morning {userName}; your lungs are thanking you for fresh air today.'**
+  String greetingMorning4(String userName);
+
+  /// No description provided for @greetingNoon1.
+  ///
+  /// In en, this message translates to:
+  /// **'Good afternoon, {userName}! Keep up the great work.'**
+  String greetingNoon1(String userName);
+
+  /// No description provided for @greetingNoon2.
+  ///
+  /// In en, this message translates to:
+  /// **'Halfway through the day! Stay strong, {userName}.'**
+  String greetingNoon2(String userName);
+
+  /// No description provided for @greetingNoon3.
+  ///
+  /// In en, this message translates to:
+  /// **'Good afternoon {userName}; every hour counts toward your freedom.'**
+  String greetingNoon3(String userName);
+
+  /// No description provided for @greetingNoon4.
+  ///
+  /// In en, this message translates to:
+  /// **'You are doing amazing today, {userName}!'**
+  String greetingNoon4(String userName);
+
+  /// No description provided for @greetingEvening1.
+  ///
+  /// In en, this message translates to:
+  /// **'Good evening, {userName}! Another successful day in the books.'**
+  String greetingEvening1(String userName);
+
+  /// No description provided for @greetingEvening2.
+  ///
+  /// In en, this message translates to:
+  /// **'The day is winding down. Great job staying clean, {userName}.'**
+  String greetingEvening2(String userName);
+
+  /// No description provided for @greetingEvening3.
+  ///
+  /// In en, this message translates to:
+  /// **'Good evening {userName}; rest well and celebrate your progress.'**
+  String greetingEvening3(String userName);
+
+  /// No description provided for @greetingEvening4.
+  ///
+  /// In en, this message translates to:
+  /// **'You conquered today, {userName}. Have a peaceful evening.'**
+  String greetingEvening4(String userName);
+
+  /// No description provided for @greetingNight1.
+  ///
+  /// In en, this message translates to:
+  /// **'Good night, {userName}! Sleep well and wake up stronger.'**
+  String greetingNight1(String userName);
+
+  /// No description provided for @greetingNight2.
+  ///
+  /// In en, this message translates to:
+  /// **'Another day smoke-free. Good night, {userName}.'**
+  String greetingNight2(String userName);
+
+  /// No description provided for @greetingNight3.
+  ///
+  /// In en, this message translates to:
+  /// **'Rest easy, {userName}. Your body is healing while you sleep.'**
+  String greetingNight3(String userName);
+
+  /// No description provided for @greetingNight4.
+  ///
+  /// In en, this message translates to:
+  /// **'Sweet dreams, {userName}. Tomorrow is another step forward.'**
+  String greetingNight4(String userName);
+
+  /// No description provided for @greetingCrisisApproaching.
+  ///
+  /// In en, this message translates to:
+  /// **'The critical hour is approaching {userName}; grab a glass of water and focus on your willpower! 🛡️'**
+  String greetingCrisisApproaching(String userName);
+
+  /// No description provided for @greetingWaterReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Good day, {userName}; have you had a glass of water to refresh your lungs and body? 💧'**
+  String greetingWaterReminder(String userName);
 }
 
 class _AppLocalizationsDelegate

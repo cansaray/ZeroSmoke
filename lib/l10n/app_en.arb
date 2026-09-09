@@ -220,5 +220,149 @@
   "days": "Days",
   "weeks": "Weeks",
   "months": "Months",
-  "years": "Years"
+  "years": "Years",
+  "greetingMorning1": "Good morning, {userName}! Let's make today a great smoke-free day.",
+  "greetingMorning2": "Rise and shine, {userName}! Start your day fresh and healthy.",
+  "greetingMorning3": "A new day, a new victory! Keep it up, {userName}.",
+  "greetingMorning4": "Good morning {userName}; your lungs are thanking you for fresh air today.",
+  "greetingNoon1": "Good afternoon, {userName}! Keep up the great work.",
+  "greetingNoon2": "Halfway through the day! Stay strong, {userName}.",
+  "greetingNoon3": "Good afternoon {userName}; every hour counts toward your freedom.",
+  "greetingNoon4": "You are doing amazing today, {userName}!",
+  "greetingEvening1": "Good evening, {userName}! Another successful day in the books.",
+  "greetingEvening2": "The day is winding down. Great job staying clean, {userName}.",
+  "greetingEvening3": "Good evening {userName}; rest well and celebrate your progress.",
+  "greetingEvening4": "You conquered today, {userName}. Have a peaceful evening.",
+  "greetingNight1": "Good night, {userName}! Sleep well and wake up stronger.",
+  "greetingNight2": "Another day smoke-free. Good night, {userName}.",
+  "greetingNight3": "Rest easy, {userName}. Your body is healing while you sleep.",
+  "greetingNight4": "Sweet dreams, {userName}. Tomorrow is another step forward.",
+  "greetingCrisisApproaching": "The critical hour is approaching {userName}; grab a glass of water and focus on your willpower! 🛡️",
+  "greetingWaterReminder": "Good day, {userName}; have you had a glass of water to refresh your lungs and body? 💧",
+  "@greetingMorning1": {
+    "placeholders": {
+      "userName": {
+        "type": "String"
+      }
+    }
+  },
+  "@greetingMorning2": {
+    "placeholders": {
+      "userName": {
+        "type": "String"
+      }
+    }
+  },
+  "@greetingMorning3": {
+    "placeholders": {
+      "userName": {
+        "type": "String"
+      }
+    }
+  },
+  "@greetingMorning4": {
+    "placeholders": {
+      "userName": {
+        "type": "String"
+      }
+    }
+  },
+  "@greetingNoon1": {
+    "placeholders": {
+      "userName": {
+        "type": "String"
+      }
+    }
+  },
+  "@greetingNoon2": {
+    "placeholders": {
+      "userName": {
+        "type": "String"
+      }
+    }
+  },
+  "@greetingNoon3": {
+    "placeholders": {
+      "userName": {
+        "type": "String"
+      }
+    }
+  },
+  "@greetingNoon4": {
+    "placeholders": {
+      "userName": {
+        "type": "String"
+      }
+    }
+  },
+  "@greetingEvening1": {
+    "placeholders": {
+      "userName": {
+        "type": "String"
+      }
+    }
+  },
+  "@greetingEvening2": {
+    "placeholders": {
+      "userName": {
+        "type": "String"
+      }
+    }
+  },
+  "@greetingEvening3": {
+    "placeholders": {
+      "userName": {
+        "type": "String"
+      }
+    }
+  },
+  "@greetingEvening4": {
+    "placeholders": {
+      "userName": {
+        "type": "String"
+      }
+    }
+  },
+  "@greetingNight1": {
+    "placeholders": {
+      "userName": {
+        "type": "String"
+      }
+    }
+  },
+  "@greetingNight2": {
+    "placeholders": {
+      "userName": {
+        "type": "String"
+      }
+    }
+  },
+  "@greetingNight3": {
+    "placeholders": {
+      "userName": {
+        "type": "String"
+      }
+    }
+  },
+  "@greetingNight4": {
+    "placeholders": {
+      "userName": {
+        "type": "String"
+      }
+    }
+  },
+  "@greetingCrisisApproaching": {
+    "placeholders": {
+      "userName": {
+        "type": "String"
+      }
+    }
+  },
+  "@greetingWaterReminder": {
+    "placeholders": {
+      "userName": {
+        "type": "String"
+      }
+    }
+  }
 }

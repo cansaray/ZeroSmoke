@@ -555,4 +555,94 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get years => 'Years';
+
+  @override
+  String greetingMorning1(String userName) {
+    return 'Good morning, $userName! Let\'s make today a great smoke-free day.';
+  }
+
+  @override
+  String greetingMorning2(String userName) {
+    return 'Rise and shine, $userName! Start your day fresh and healthy.';
+  }
+
+  @override
+  String greetingMorning3(String userName) {
+    return 'A new day, a new victory! Keep it up, $userName.';
+  }
+
+  @override
+  String greetingMorning4(String userName) {
+    return 'Good morning $userName; your lungs are thanking you for fresh air today.';
+  }
+
+  @override
+  String greetingNoon1(String userName) {
+    return 'Good afternoon, $userName! Keep up the great work.';
+  }
+
+  @override
+  String greetingNoon2(String userName) {
+    return 'Halfway through the day! Stay strong, $userName.';
+  }
+
+  @override
+  String greetingNoon3(String userName) {
+    return 'Good afternoon $userName; every hour counts toward your freedom.';
+  }
+
+  @override
+  String greetingNoon4(String userName) {
+    return 'You are doing amazing today, $userName!';
+  }
+
+  @override
+  String greetingEvening1(String userName) {
+    return 'Good evening, $userName! Another successful day in the books.';
+  }
+
+  @override
+  String greetingEvening2(String userName) {
+    return 'The day is winding down. Great job staying clean, $userName.';
+  }
+
+  @override
+  String greetingEvening3(String userName) {
+    return 'Good evening $userName; rest well and celebrate your progress.';
+  }
+
+  @override
+  String greetingEvening4(String userName) {
+    return 'You conquered today, $userName. Have a peaceful evening.';
+  }
+
+  @override
+  String greetingNight1(String userName) {
+    return 'Good night, $userName! Sleep well and wake up stronger.';
+  }
+
+  @override
+  String greetingNight2(String userName) {
+    return 'Another day smoke-free. Good night, $userName.';
+  }
+
+  @override
+  String greetingNight3(String userName) {
+    return 'Rest easy, $userName. Your body is healing while you sleep.';
+  }
+
+  @override
+  String greetingNight4(String userName) {
+    return 'Sweet dreams, $userName. Tomorrow is another step forward.';
+  }
+
+  @override
+  String greetingCrisisApproaching(String userName) {
+    return 'The critical hour is approaching $userName; grab a glass of water and focus on your willpower! 🛡️';
+  }
+
+  @override
+  String greetingWaterReminder(String userName) {
+    return 'Good day, $userName; have you had a glass of water to refresh your lungs and body? 💧';
+  }
 }
