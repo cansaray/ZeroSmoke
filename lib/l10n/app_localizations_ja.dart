@@ -12,677 +12,662 @@ class AppLocalizationsJa extends AppLocalizations {
   String get appTitle => 'ZeroSmoke';
 
   @override
-  String get onboardingTitle => 'A New Beginning';
+  String get appBrandName => 'ZeroSmoke';
+
+  @override
+  String get appSlogan => '煙を手放し、あなた本来の色を見つけよう。';
+
+  @override
+  String get appSloganSub => '自由と新しい呼吸への旅';
+
+  @override
+  String get onboardingTitle => '新しい始まり';
 
   @override
   String get onboardingSubtitle =>
-      'We are here for a stronger \'you\' with every breath on this journey to freedom. Take your first step into a healthy, long life filled with your limitless potential.';
+      '自由への旅において、一息ごとに強いあなたをサポートします。無限の可能性に満ちた健康的で長い人生への第一歩を踏み出しましょう。';
 
   @override
-  String get quitDateLabel => 'Quit Date';
+  String get quitDateLabel => '禁煙開始日';
 
   @override
-  String get dailyConsumptionLabel => 'Daily Usage';
+  String get dailyConsumptionLabel => '1日の喫煙本数';
 
   @override
-  String get packSizeLabel => 'Pack Size';
+  String get packSizeLabel => '1箱の本数';
 
   @override
-  String get packPriceLabel => 'Pack Price';
+  String get packPriceLabel => '1箱の価格';
 
   @override
-  String get minutesPerCigaretteLabel => 'Duration per Cigarette';
+  String get minutesPerCigaretteLabel => '1本あたりの時間';
 
   @override
-  String get startJourneyButton => 'Start the Journey';
+  String get startJourneyButton => '旅を始める';
 
   @override
-  String get settingsTitle => 'General Settings';
+  String get settingsTitle => '一般設定';
 
   @override
-  String get languageLabel => 'Language';
+  String get languageLabel => '言語';
 
   @override
-  String get fontLabel => 'Font Family';
+  String get fontLabel => 'フォント';
 
   @override
-  String get navPanel => 'PANEL';
+  String get navPanel => 'パネル';
 
   @override
-  String get navHealth => 'HEALTH';
+  String get navHealth => '健康';
 
   @override
-  String get onboardingQuitDateHint =>
-      'When exactly did you embark on this meaningful journey?';
+  String get onboardingQuitDateHint => 'この意義深い旅を始めたのはいつですか？';
 
   @override
-  String get onboardingConsumptionHint =>
-      'How many cigarettes did you average per day?';
+  String get onboardingConsumptionHint => '1日に平均何本タバコを吸っていましたか？';
 
   @override
-  String get onboardingPackSizeHint => 'How many cigarettes are in the pack?';
+  String get onboardingPackSizeHint => '1箱に何本入っていますか？';
 
   @override
-  String get onboardingYearsHint => 'How many years have you been smoking?';
+  String get onboardingYearsHint => '何年間タバコを吸っていましたか？';
 
   @override
-  String get onboardingPriceHint => 'What is the current price of a pack?';
+  String get onboardingPriceHint => '1箱の現在の価格はおくらですか？';
 
   @override
-  String get navStats => 'STATISTICS';
+  String get navStats => '統計';
 
   @override
-  String get navAchievements => 'ACHIEVEMENTS';
+  String get navAchievements => '実績';
 
   @override
-  String get navSettings => 'SETTINGS';
+  String get navSettings => '設定';
 
   @override
-  String get tourTitle => 'INTERACTIVE TOUR';
+  String get tourTitle => 'インタラクティブツアー';
 
   @override
-  String get tourSubtitle => 'Shall we take a quick tour to explore the app?';
+  String get tourSubtitle => 'アプリの機能を探索するためにクイックツアーを行いますか？';
 
   @override
-  String get tourStart => 'START TOUR';
+  String get tourStart => 'ツアーを開始';
 
   @override
-  String get tourSkip => 'SKIP';
+  String get tourSkip => 'スキップ';
 
   @override
-  String get onboardingSectionStrategy => 'STRATEGY';
+  String get onboardingSectionStrategy => '戦略';
 
   @override
-  String get onboardingSectionMetrics => 'CONSUMPTION METRICS';
+  String get onboardingSectionMetrics => '消費指標';
 
   @override
-  String get onboardingSectionEconomics => 'ECONOMICS';
+  String get onboardingSectionEconomics => '経済';
 
   @override
-  String get onboardingSectionReward => 'REWARD SYSTEM (DREAM CHEST)';
+  String get onboardingSectionReward => 'ご褒美システム（夢の宝箱）';
 
   @override
-  String get yearsSmokedLabel => 'Duration of Addiction (Years)';
+  String get yearsSmokedLabel => '喫煙年数（年）';
 
   @override
-  String get dreamGoalLabel => 'Your Goal (e.g. iPhone 16)';
+  String get dreamGoalLabel => 'あなたの目標（例: iPhone 16）';
 
   @override
-  String get dreamCostLabel => 'Target Price (\$)';
+  String get dreamCostLabel => '目標価格 (円)';
 
   @override
-  String get requiredField => 'Required';
+  String get requiredField => '必須';
 
   @override
   String dashboardTotalVolume(String days) {
-    return 'TOTAL VOLUME: $days DAYS';
+    return '総ボリューム: $days日';
   }
 
   @override
-  String get dashboardBiologicalRecovery => 'BIOLOGICAL RECOVERY';
+  String get dashboardBiologicalRecovery => '生物学的回復';
 
   @override
-  String get showcaseSettings => 'Manage application settings from here.';
+  String get showcaseSettings => 'ここからアプリの設定を管理できます。';
 
   @override
-  String get showcaseStreak => 'Track your smoke-free time instantly.';
+  String get showcaseStreak => '禁煙時間をリアルタイムで追跡できます。';
 
   @override
-  String get showcaseUrge =>
-      'Press this button for support when you have an urge to smoke.';
+  String get showcaseUrge => '吸いたくなったときはこのボタンを押してサポートを受けましょう。';
 
   @override
-  String get streakTitle => 'STREAK DURATION';
+  String get streakTitle => '継続期間';
 
   @override
-  String get yearUnit => 'YEAR';
+  String get yearUnit => '年';
 
   @override
-  String get monthUnit => 'MONTH';
+  String get monthUnit => 'ヶ月';
 
   @override
-  String get weekUnit => 'WK';
+  String get weekUnit => '週';
 
   @override
-  String get dayUnit => 'DAY';
+  String get dayUnit => '日';
 
   @override
-  String get hourShort => 'h';
+  String get hourShort => '時間';
 
   @override
-  String get minuteShort => 'm';
+  String get minuteShort => '分';
 
   @override
-  String get secondShort => 's';
+  String get secondShort => '秒';
 
   @override
-  String get deficitTitle => 'HISTORICAL BALANCE';
+  String get deficitTitle => '過去の収支';
 
   @override
-  String get burntMoney => 'BURNT MONEY';
+  String get burntMoney => '消費した金額';
 
   @override
-  String get savingsTitle => 'FINANCIAL GAIN';
+  String get savingsTitle => '節約できた金額';
 
   @override
-  String get errorPrefix => 'Error';
+  String get errorPrefix => 'エラー';
 
   @override
   String get dreamGoalDefault => 'Apple Watch';
 
   @override
   String errorSavingData(String error) {
-    return 'Error saving data: $error';
+    return 'データの保存中にエラーが発生しました: $error';
   }
 
   @override
-  String get healthBloodPressure => 'Blood Pressure';
+  String get healthBloodPressure => '血圧';
 
   @override
-  String get healthOxygenLevel => 'Oxygen Level';
+  String get healthOxygenLevel => '酸素レベル';
 
   @override
-  String get healthTasteSmell => 'Taste & Smell';
+  String get healthTasteSmell => '味覚と嗅覚';
 
   @override
-  String get healthLungCapacity => 'Lung Capacity';
+  String get healthLungCapacity => '肺活用量';
 
   @override
-  String get achievementsTitle => 'Achievements';
+  String get achievementsTitle => '実績';
 
   @override
   String daysCount(String count) {
-    return '$count Days';
+    return '$count日';
   }
 
   @override
-  String get achievement_title_first_day => 'First Step';
+  String get achievement_title_first_day => '最初の一歩';
 
   @override
-  String get achievement_desc_first_day => 'First 24 hours without smoking!';
+  String get achievement_desc_first_day => '最初の24時間タバコなしで過ごしました！';
 
   @override
-  String get achievement_title_three_days => 'Determined';
+  String get achievement_title_three_days => '決意';
 
   @override
-  String get achievement_desc_three_days =>
-      'You\'ve been clean for 3 days. Your body is getting used to oxygen.';
+  String get achievement_desc_three_days => '3日間達成。体が酸素に慣れてきています。';
 
   @override
-  String get achievement_title_one_week => 'Sprouting';
+  String get achievement_title_one_week => '発芽';
 
   @override
-  String get achievement_desc_one_week =>
-      'A full week! Your willpower is starting to take root.';
+  String get achievement_desc_one_week => 'まる1週間！意志の力が根付き始めました。';
 
   @override
-  String get achievement_title_one_month => 'Iron Will';
+  String get achievement_title_one_month => '鋼の意志';
 
   @override
-  String get achievement_desc_one_month =>
-      'You haven\'t smoked for a month. Your mental strength is impressive.';
+  String get achievement_desc_one_month => '1ヶ月間無煙です。あなたの精神力は素晴らしいです。';
 
   @override
-  String get achievement_title_two_months => 'Freedom of Breath';
+  String get achievement_title_two_months => '呼吸の自由';
 
   @override
-  String get achievement_desc_two_months =>
-      '2 months! Your lung capacity has significantly increased.';
+  String get achievement_desc_two_months => '2ヶ月！肺活用量が大幅に向上しました。';
 
   @override
-  String get achievement_title_three_months => 'Mental Transformation';
+  String get achievement_title_three_months => '精神的変容';
 
   @override
-  String get achievement_desc_three_months =>
-      '3 months! Your self-investment and mental clarity are at a great point.';
+  String get achievement_desc_three_months => '3ヶ月！自己投資と精神的明晰さが最高の状態です。';
 
   @override
-  String get achievement_title_six_months => 'Halfway There';
+  String get achievement_title_six_months => '中間地点';
 
   @override
-  String get achievement_desc_six_months =>
-      '6 months! Smoking is now a distant memory for you.';
+  String get achievement_desc_six_months => '6ヶ月！喫煙はすでに遠い思い出です。';
 
   @override
-  String get achievement_title_nine_months => 'Regeneration';
+  String get achievement_title_nine_months => '再生';
 
   @override
-  String get achievement_desc_nine_months =>
-      '9 months! Your body has almost completely renewed itself.';
+  String get achievement_desc_nine_months => '9ヶ月！体がほぼ完全に再生されました。';
 
   @override
-  String get achievement_title_one_year => 'Golden Year';
+  String get achievement_title_one_year => '黄金の1年';
 
   @override
-  String get achievement_desc_one_year =>
-      'A full year! You\'ve opened a brand new page in your life.';
+  String get achievement_desc_one_year => '丸1年！人生の新しいページを開きました。';
 
   @override
-  String get achievement_title_two_years => 'Master of Will';
+  String get achievement_title_two_years => '意志のマスター';
 
   @override
-  String get achievement_desc_two_years =>
-      '2 years! You have built an unshakable character and discipline.';
+  String get achievement_desc_two_years => '2年！揺るぎない規律を築き上げました。';
 
   @override
-  String get achievement_title_three_years => 'Unlock Potential';
+  String get achievement_title_three_years => '可能性の開花';
 
   @override
-  String get achievement_desc_three_years =>
-      '3 years! You\'ve pushed your limits and reached a whole new level.';
+  String get achievement_desc_three_years => '3年！自分の限界を超えて新しいステージへ。';
 
   @override
-  String get achievement_title_five_years => 'Lifetime Freedom';
+  String get achievement_title_five_years => '生涯の自由';
 
   @override
-  String get achievement_desc_five_years =>
-      '5 years! Your risks are now almost the same as non-smokers.';
+  String get achievement_desc_five_years => '5年！リスクは非喫煙者とほぼ同じレベルに下がりました。';
 
   @override
-  String get achievement_title_ten_years => 'Legend';
+  String get achievement_title_ten_years => 'レジェンド';
 
   @override
-  String get achievement_desc_ten_years =>
-      '10 years! You are now a legend of this struggle.';
+  String get achievement_desc_ten_years => '10年！あなたはこの戦いの伝説です。';
 
   @override
-  String get achievement_title_fifteen_years => 'Unshakable Legacy';
+  String get achievement_title_fifteen_years => '揺るぎない遺産';
 
   @override
-  String get achievement_desc_fifteen_years =>
-      '15 years! Your success will be an undying light and inspiration for generations.';
+  String get achievement_desc_fifteen_years => '15年！あなたの成功は永遠のインスピレーションです。';
 
   @override
-  String get login => 'Login';
+  String get login => 'ログイン';
 
   @override
-  String get signUp => 'Sign Up';
+  String get signUp => '新規登録';
 
   @override
-  String get welcomeBackSubtitle => 'Welcome back please login to your account';
+  String get welcomeBackSubtitle => 'おかえりなさい。アカウントにログインしてください';
 
   @override
-  String get signUpSubtitle => 'Create a new account to join ZeroSmoke';
+  String get signUpSubtitle => 'ZeroSmokeに参加するためのアカウントを作成';
 
   @override
-  String get emailHint => 'User Name / Email';
+  String get emailHint => 'ユーザー名 / メールアドレス';
 
   @override
-  String get passwordHint => 'Password';
+  String get passwordHint => 'パスワード';
 
   @override
-  String get rememberMe => 'Remember me';
+  String get rememberMe => 'ログイン状態を保持';
 
   @override
-  String get orContinueWith => 'or continue with';
+  String get orContinueWith => 'または以下で継続';
 
   @override
-  String get signInWithGoogle => 'Sign in with Google';
+  String get signInWithGoogle => 'Googleでサインイン';
 
   @override
-  String get dontHaveAccount => 'Don\'t have an account? ';
+  String get dontHaveAccount => 'アカウントをお持ちでないですか？ ';
 
   @override
-  String get alreadyHaveAccount => 'Already have an account? ';
+  String get alreadyHaveAccount => 'すでにアカウントをお持ちですか？ ';
 
   @override
-  String get signupText => 'Signup';
+  String get signupText => '新規登録';
 
   @override
-  String get createdBy => 'Created by ZeroSmoke';
+  String get createdBy => 'ZeroSmokeによって作成';
 
   @override
-  String get motivationOptionHealth => 'Health (JA)';
+  String get motivationOptionHealth => '健康';
 
   @override
-  String get motivationOptionSavings => 'Savings (JA)';
+  String get motivationOptionSavings => '節約・貯金';
 
   @override
-  String get motivationOptionFamily => 'Family & Loved Ones (JA)';
+  String get motivationOptionFamily => '家族・大切な人';
 
   @override
-  String get motivationOptionPerformance => 'Sports / Performance (JA)';
+  String get motivationOptionPerformance => 'スポーツ・パフォーマンス';
 
   @override
-  String get crisisOptionMorningCoffee => 'Morning Coffee (JA)';
+  String get crisisOptionMorningCoffee => '朝のコーヒー';
 
   @override
-  String get crisisOptionAfterMeal => 'After Meal (JA)';
+  String get crisisOptionAfterMeal => '食後';
 
   @override
-  String get crisisOptionWorkStress => 'Work Stress (JA)';
+  String get crisisOptionWorkStress => '仕事のストレス';
 
   @override
-  String get crisisOptionNight => 'Night (JA)';
+  String get crisisOptionNight => '夜のひととき';
 
   @override
-  String get onboardingStep1Title => 'Clear the Smoke, Discover Life (JA)';
+  String get onboardingStep1Title => '煙を払い、人生を発見しよう';
 
   @override
-  String get onboardingStep1Desc =>
-      'Take your first step for a stronger you. Unlock your potential on this path to freedom. (JA)';
+  String get onboardingStep1Desc => 'より強い自分への第一歩を踏み出そう。自由への道であなたの可能性を解き放ちましょう。';
 
   @override
-  String get onboardingStep2Title => 'Personal Info & Quit Date (JA)';
+  String get onboardingStep2Title => '個人情報と禁煙開始日';
 
   @override
-  String get onboardingStep3Title => 'Daily Consumption Details (JA)';
+  String get onboardingStep3Title => '毎日の喫煙状況';
 
   @override
-  String get onboardingStep4Title => 'Economic Values & History (JA)';
+  String get onboardingStep4Title => '経済的数値と履歴';
 
   @override
-  String get onboardingStep5Title => 'Your Main Motivation (JA)';
+  String get onboardingStep5Title => '主なモチベーション';
 
   @override
-  String get onboardingStep5Desc =>
-      'Select the reason that most encouraged you to make this decision: (JA)';
+  String get onboardingStep5Desc => 'この決断を最も後押しした理由を選択してください：';
 
   @override
-  String get onboardingStep6Title => 'Your Critical Crisis Hour (JA)';
+  String get onboardingStep6Title => '最も吸いたくなる時間帯';
 
   @override
-  String get onboardingStep6Desc =>
-      'Select the moment when your urge to smoke is most intense: (JA)';
+  String get onboardingStep6Desc => '喫煙欲求が最も強くなる瞬間を選択してください：';
 
   @override
-  String get nameHint => 'e.g. Kadir Can (JA)';
+  String get nameHint => '例: 山田 太郎';
 
   @override
-  String get nameLabel => 'Your First and Last Name (JA)';
+  String get nameLabel => 'お名前';
 
   @override
-  String get cigarettesPerDayHint => '20 (JA)';
+  String get cigarettesPerDayHint => '20';
 
   @override
-  String get cigarettesPerDayLabel =>
-      'How many cigarettes did you smoke a day? (JA)';
+  String get cigarettesPerDayLabel => '1日に何本タバコを吸っていましたか？';
 
   @override
-  String get packPriceLabel2 => 'Current pack price (JA)';
+  String get packPriceLabel2 => '現在の1箱の価格 (円)';
 
   @override
-  String get yearsSmokedLabel2 => 'How many years have you been smoking? (JA)';
+  String get yearsSmokedLabel2 => '何年間タバコを吸っていましたか？';
 
   @override
-  String get datePickerLabel => 'Quit Date and Time (JA)';
+  String get datePickerLabel => '禁煙開始日時';
 
   @override
-  String get selectDate => 'Select Date (JA)';
+  String get selectDate => '日付を選択';
 
   @override
-  String get buttonContinue => 'Continue (JA)';
+  String get buttonContinue => '次へ';
 
   @override
-  String get buttonGetStarted => 'Get Started (JA)';
+  String get buttonGetStarted => '旅を始める';
 
   @override
-  String get certificatesTitle => 'MY CERTIFICATES (JA)';
+  String get certificatesTitle => 'マイ認定証';
 
   @override
-  String get searchCertificateHint => 'Search certificate or day... (JA)';
+  String get searchCertificateHint => '認定証や日数で検索...';
 
   @override
-  String get filterAll => 'All (JA)';
+  String get filterAll => 'すべて';
 
   @override
-  String get filterEarned => 'Earned (JA)';
+  String get filterEarned => '獲得済み';
 
   @override
-  String get filterLocked => 'Locked (JA)';
+  String get filterLocked => 'ロック中';
 
   @override
-  String get certificateNotFound => 'Certificate Not Found (JA)';
+  String get certificateNotFound => '認定証が見つかりません';
 
   @override
   String certificateNotFoundQuery(String query) {
-    return 'No certificate found for \'$query\'. (JA)';
+    return '「$query」に一致する認定証はありません。';
   }
 
   @override
-  String get certificateNotFoundFilter =>
-      'No certificate to show in the selected filter category. (JA)';
+  String get certificateNotFoundFilter => '選択したカテゴリに表示できる認定証はありません。';
 
   @override
-  String get clearFilters => 'Clear Filters (JA)';
+  String get clearFilters => 'フィルターを解除';
 
   @override
   String targetTime(String target, int percent) {
-    return 'Target: $target • $percent% Completed (JA)';
+    return '目標: $target • $percent% 完了';
   }
 
   @override
   String earnedTime(String target) {
-    return 'EARNED • $target (JA)';
+    return '獲得済み • $target';
   }
 
   @override
-  String get completed => 'COMPLETED (JA)';
+  String get completed => '完了';
 
   @override
-  String get locked => 'LOCKED (JA)';
+  String get locked => 'ロック中';
 
   @override
-  String get inProgress => 'IN PROGRESS (JA)';
+  String get inProgress => '進行中';
 
   @override
-  String get preview => 'Preview (JA)';
+  String get preview => 'プレビュー';
 
   @override
-  String get share => 'Share (JA)';
+  String get share => '共有';
 
   @override
-  String get download => 'Download (JA)';
+  String get download => 'ダウンロード';
 
   @override
-  String get shareSuccess =>
-      'Certificate is being prepared for sharing... 📄 (JA)';
+  String get shareSuccess => '認定証の共有準備中... 📄';
 
   @override
-  String get downloadSuccess =>
-      'Certificate is downloading in high quality... 🖼️ (JA)';
+  String get downloadSuccess => '高品質で認定証をダウンロード中... 🖼️';
 
   @override
-  String get biologicalTarget => 'UPCOMING BIOLOGICAL TARGET (JA)';
+  String get biologicalTarget => '次の生物学的目標';
 
   @override
-  String get suppressUrge => 'SUPPRESS URGE (JA)';
+  String get suppressUrge => '吸いたい欲求を抑える';
 
   @override
-  String get totalSavingsEarned => 'TOTAL SAVINGS EARNED (JA)';
+  String get totalSavingsEarned => '節約できた総額';
 
   @override
-  String get totalNotSmoked => 'TOTAL CIGARETTES NOT SMOKED (JA)';
+  String get totalNotSmoked => '吸わなかったタバコの総本数';
 
   @override
-  String get totalNotSmokedSub => 'Not Smoked (JA)';
+  String get totalNotSmokedSub => '吸わなかった本数';
 
   @override
-  String get savingsEarned => 'SAVINGS EARNED (JA)';
+  String get savingsEarned => '節約金額';
 
   @override
-  String get shareAchievement => 'SHARE ACHIEVEMENT (JA)';
+  String get shareAchievement => '実績を共有';
 
   @override
   String achievementShared(String title) {
-    return '$title achievement shared (JA)';
+    return '実績「$title」を共有しました';
   }
 
   @override
-  String get target => 'Target (JA)';
+  String get target => '目標';
 
   @override
-  String get cancel => 'Cancel (JA)';
+  String get cancel => 'キャンセル';
 
   @override
-  String get update => 'Update (JA)';
+  String get update => '更新';
 
   @override
-  String get save => 'Save (JA)';
+  String get save => '保存';
 
   @override
-  String get financialSavingsCardTitle => 'FINANCIAL GAIN';
+  String get financialSavingsCardTitle => '節約できた金額';
 
   @override
-  String get cigarettesNotSmokedCardTitle => 'CIGARETTES NOT SMOKED';
+  String get cigarettesNotSmokedCardTitle => '吸わなかったタバコ';
 
   @override
-  String get pieces => 'Pieces';
+  String get pieces => '本';
 
   @override
-  String get upcomingBiologicalTarget => 'UPCOMING BIOLOGICAL TARGET';
+  String get upcomingBiologicalTarget => '次の生物学的目標';
 
   @override
-  String get dreamChest => 'DREAM CHEST';
+  String get dreamChest => '夢の宝箱';
 
   @override
-  String get cravingsSuppression => 'SUPPRESS URGE';
+  String get cravingsSuppression => '吸いたい欲求を抑える';
 
   @override
-  String get oneMinuteDeepBreathing => '1 Minute Deep Breathing';
+  String get oneMinuteDeepBreathing => '1分間の深呼吸';
 
   @override
-  String get start => 'Start';
+  String get start => 'スタート';
 
   @override
-  String get days => 'Days';
+  String get days => '日';
 
   @override
-  String get weeks => 'Weeks';
+  String get weeks => '週間';
 
   @override
-  String get months => 'Months';
+  String get months => 'ヶ月';
 
   @override
-  String get years => 'Years';
+  String get years => '年';
 
   @override
   String greetingMorning1(String userName) {
-    return 'Good morning, $userName! Let\'s make today a great smoke-free day.';
+    return 'おはようございます、$userNameさん！今日も素晴らしい無煙の一日にしましょう。';
   }
 
   @override
   String greetingMorning2(String userName) {
-    return 'Rise and shine, $userName! Start your day fresh and healthy.';
+    return 'おはようございます、$userNameさん！爽やかで健康的なスタートを。';
   }
 
   @override
   String greetingMorning3(String userName) {
-    return 'A new day, a new victory! Keep it up, $userName.';
+    return '新しい日、新しい勝利です！その調子で頑張りましょう、$userNameさん。';
   }
 
   @override
   String greetingMorning4(String userName) {
-    return 'Good morning $userName; your lungs are thanking you for fresh air today.';
+    return 'おはようございます、$userNameさん。肺が綺麗な空気で感謝しています。';
   }
 
   @override
   String greetingNoon1(String userName) {
-    return 'Good afternoon, $userName! Keep up the great work.';
+    return 'こんにちは、$userNameさん！素晴らしい調子です。';
   }
 
   @override
   String greetingNoon2(String userName) {
-    return 'Halfway through the day! Stay strong, $userName.';
+    return '一日の半分が過ぎました！強く持ち続けましょう、$userNameさん。';
   }
 
   @override
   String greetingNoon3(String userName) {
-    return 'Good afternoon $userName; every hour counts toward your freedom.';
+    return 'こんにちは、$userNameさん。一時間一時間が自由への前進です。';
   }
 
   @override
   String greetingNoon4(String userName) {
-    return 'You are doing amazing today, $userName!';
+    return '今日も素晴らしい成果を出していますね、$userNameさん！';
   }
 
   @override
   String greetingEvening1(String userName) {
-    return 'Good evening, $userName! Another successful day in the books.';
+    return 'こんばんは、$userNameさん！また一日成功を重ねましたね。';
   }
 
   @override
   String greetingEvening2(String userName) {
-    return 'The day is winding down. Great job staying clean, $userName.';
+    return '一日が終わろうとしています。無煙を保てて素晴らしいです、$userNameさん。';
   }
 
   @override
   String greetingEvening3(String userName) {
-    return 'Good evening $userName; rest well and celebrate your progress.';
+    return 'こんばんは、$userNameさん。ゆっくり休んで前進を祝いましょう。';
   }
 
   @override
   String greetingEvening4(String userName) {
-    return 'You conquered today, $userName. Have a peaceful evening.';
+    return '今日も一日乗り越えましたね、$userNameさん。穏やかな夜をお過ごしください。';
   }
 
   @override
   String greetingNight1(String userName) {
-    return 'Good night, $userName! Sleep well and wake up stronger.';
+    return 'おやすみなさい、$userNameさん！ぐっすり眠って明日も元気に。';
   }
 
   @override
   String greetingNight2(String userName) {
-    return 'Another day smoke-free. Good night, $userName.';
+    return 'また一日、煙のない日を終えました。おやすみなさい、$userNameさん。';
   }
 
   @override
   String greetingNight3(String userName) {
-    return 'Rest easy, $userName. Your body is healing while you sleep.';
+    return 'ゆっくりお休みください、$userNameさん。睡眠中に体が回復しています。';
   }
 
   @override
   String greetingNight4(String userName) {
-    return 'Sweet dreams, $userName. Tomorrow is another step forward.';
+    return '良い夢を、$userNameさん。明日はまた新しい前進の一歩です。';
   }
 
   @override
   String greetingCrisisApproaching(String userName) {
-    return 'The critical hour is approaching $userName; grab a glass of water and focus on your willpower! 🛡️';
+    return '注意が必要な時間帯が近づいています、$userNameさん。お水を飲んで集中しましょう！ 🛡️';
   }
 
   @override
   String greetingWaterReminder(String userName) {
-    return 'Good day, $userName; have you had a glass of water to refresh your lungs and body? 💧';
+    return 'こんにちは、$userNameさん。身体をリフレッシュするためにお水を一杯飲みましたか？ 💧';
   }
 
   @override
   String greetingMorning(String userName) {
-    return 'Good morning, $userName';
+    return 'おはようございます、$userNameさん';
   }
 
   @override
   String greetingAfternoon(String userName) {
-    return 'Good afternoon, $userName';
+    return 'こんにちは、$userNameさん';
   }
 
   @override
   String greetingEvening(String userName) {
-    return 'Good evening, $userName';
+    return 'こんばんは、$userNameさん';
   }
 
   @override
   String greetingNight(String userName) {
-    return 'Have a peaceful night, $userName';
+    return '穏やかな夜をお過ごしください、$userNameさん';
   }
 
   @override
-  String get greetingWelcome => 'Welcome';
+  String get greetingWelcome => 'ようこそ';
 
   @override
-  String get setRewardTitle => 'Set a Reward for Yourself with Your Savings';
+  String get setRewardTitle => '節約したお金で自分へのご褒美を設定しましょう';
 
   @override
-  String get setRewardDesc =>
-      'Tap to select your goal using your accumulated funds.';
+  String get setRewardDesc => 'タップして目標を選択します。';
 
   @override
   String goalRemainingInfo(String amount, int percent) {
-    return 'Remaining: $amount ($percent% completed)';
+    return '残り: $amount ($percent% 完了)';
   }
 
   @override
   String goalReachedInfo(int percent) {
-    return 'Goal Reached! 🎉 ($percent% completed)';
+    return '目標達成！ 🎉 ($percent% 完了)';
   }
 }

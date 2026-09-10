@@ -11,6 +11,8 @@ import '../../features/dashboard/presentation/screens/savings_detail_screen.dart
 import '../services/certificate_service.dart';
 import '../widgets/day_cycle_scaffold.dart';
 
+import '../../features/onboarding/presentation/screens/language_selection_screen.dart';
+
 /// Global RouteObserver for RouteAware lifecycle callbacks
 final RouteObserver<PageRoute<dynamic>> routeObserver = RouteObserver<PageRoute<dynamic>>();
 
@@ -42,6 +44,7 @@ abstract class AppRouter {
   static const String certificateViewer = '/certificate_viewer';
   static const String dayCycleDemo = '/day_cycle_demo';
   static const String analyticsDashboard = '/analytics_dashboard';
+  static const String languageSelection = '/language_selection';
 
   static Route<dynamic> onGenerateRoute(RouteSettings settings) {
     switch (settings.name) {
@@ -115,6 +118,12 @@ abstract class AppRouter {
       case analyticsDashboard:
         return CupertinoPageRoute<dynamic>(
           builder: (_) => const AnalyticsDashboard(),
+          settings: settings,
+        );
+      case languageSelection:
+        final bool isFromSettings = (settings.arguments as bool?) ?? false;
+        return CupertinoPageRoute<dynamic>(
+          builder: (_) => LanguageSelectionScreen(isFromSettings: isFromSettings),
           settings: settings,
         );
       default:

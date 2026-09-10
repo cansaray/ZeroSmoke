@@ -3,11 +3,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:zero_smoke/features/dashboard/domain/models/user_stats.dart';
+import 'package:zero_smoke/l10n/app_localizations.dart';
 import '../../../../core/database/isar_service.dart';
 import '../../../../core/services/preferences_service.dart';
 import '../../../../core/theme/day_cycle_controller.dart';
 import '../../../../core/theme/day_cycle_theme.dart';
 import '../../../dashboard/presentation/screens/main_navigation_screen.dart';
+import 'language_selection_screen.dart';
 import 'onboarding_screen.dart';
 
 class SplashScreen extends ConsumerStatefulWidget {
@@ -61,16 +63,14 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with TickerProvider
       if (!mounted) return;
 
       if (!isLanguageSelected) {
-        await prefs.setLanguageSelected();
-        if (!mounted) return;
-        unawaited(_proceedAfterLanguage());
+        _navigateToScreen(const LanguageSelectionScreen());
       } else {
         unawaited(_proceedAfterLanguage());
       }
     } catch (e) {
       debugPrint("Splash Init Error: $e");
       if (mounted) {
-        _navigateToScreen(const OnboardingScreen());
+        _navigateToScreen(const LanguageSelectionScreen());
       }
     }
   }
@@ -132,6 +132,10 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with TickerProvider
         ref.watch(dayCycleThemeProvider) ??
         DayCycleTheme.ofTime(dateTime: DateTime.now());
 
+    final AppLocalizations? l10n = AppLocalizations.of(context);
+    final String slogan = l10n?.appSlogan ?? _sloganText;
+    final String brandName = l10n?.appBrandName ?? "ZeroSmoke";
+
     return Scaffold(
       body: Container(
         decoration: BoxDecoration(
@@ -182,7 +186,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with TickerProvider
 
               // Title "ZeroSmoke" bound to theme.textPrimary with subtle text shadow
               Text(
-                "ZeroSmoke",
+                brandName,
                 style: GoogleFonts.plusJakartaSans(
                   fontSize: 38,
                   fontWeight: FontWeight.w900,
@@ -199,12 +203,13 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with TickerProvider
               ),
               const SizedBox(height: 16),
 
-              // Slogan "Dumanı geride bırak, kendi rengini keşfet." bound to theme.textSecondary
+              // Dynamic localized slogan
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 36),
                 child: Text(
-                  _sloganText,
+                  slogan,
                   textAlign: TextAlign.center,
+                  maxLines: 2,
                   style: GoogleFonts.plusJakartaSans(
                     fontSize: 15,
                     fontWeight: FontWeight.w700,

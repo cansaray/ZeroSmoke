@@ -14,7 +14,6 @@ import 'app_localizations_it.dart';
 import 'app_localizations_ja.dart';
 import 'app_localizations_ru.dart';
 import 'app_localizations_tr.dart';
-import 'app_localizations_zh.dart';
 
 // ignore_for_file: type=lint
 
@@ -110,8 +109,7 @@ abstract class AppLocalizations {
     Locale('it'),
     Locale('ja'),
     Locale('ru'),
-    Locale('tr'),
-    Locale('zh')
+    Locale('tr')
   ];
 
   /// No description provided for @appTitle.
@@ -119,6 +117,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'ZeroSmoke'**
   String get appTitle;
+
+  /// No description provided for @appBrandName.
+  ///
+  /// In en, this message translates to:
+  /// **'ZeroSmoke'**
+  String get appBrandName;
+
+  /// No description provided for @appSlogan.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave the smoke behind, discover your true colors.'**
+  String get appSlogan;
+
+  /// No description provided for @appSloganSub.
+  ///
+  /// In en, this message translates to:
+  /// **'The journey to freedom and a breath of fresh air'**
+  String get appSloganSub;
 
   /// No description provided for @onboardingTitle.
   ///
@@ -1316,8 +1332,7 @@ class _AppLocalizationsDelegate
         'it',
         'ja',
         'ru',
-        'tr',
-        'zh'
+        'tr'
       ].contains(locale.languageCode);
 
   @override
@@ -1345,8 +1360,6 @@ AppLocalizations lookupAppLocalizations(Locale locale) {
       return AppLocalizationsRu();
     case 'tr':
       return AppLocalizationsTr();
-    case 'zh':
-      return AppLocalizationsZh();
   }
 
   throw FlutterError(

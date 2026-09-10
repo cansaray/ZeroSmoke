@@ -1,5 +1,8 @@
 {
   "appTitle": "ZeroSmoke",
+  "appBrandName": "ZeroSmoke",
+  "appSlogan": "Dumanı geride bırak, kendi rengini keşfet.",
+  "appSloganSub": "Özgürlüğe ve taze bir nefese giden yolculuk",
   "onboardingTitle": "Yeni Bir Başlangıç",
   "onboardingSubtitle": "Özgürlüğe giden bu yolda, her nefeste daha güçlü bir 'siz' için buradayız. Sağlıklı, uzun ve sınırsız potansiyelinizle dolu yeni bir hayata ilk adımınızı atın.",
   "quitDateLabel": "Bırakma Tarihiniz",
@@ -192,34 +195,6 @@
   "greetingEvening": "İyi akşamlar, {userName}",
   "greetingNight": "Huzurlu geceler, {userName}",
   "greetingWelcome": "Hoş Geldiniz",
-  "@greetingMorning": {
-    "placeholders": {
-      "userName": {
-        "type": "String"
-      }
-    }
-  },
-  "@greetingAfternoon": {
-    "placeholders": {
-      "userName": {
-        "type": "String"
-      }
-    }
-  },
-  "@greetingEvening": {
-    "placeholders": {
-      "userName": {
-        "type": "String"
-      }
-    }
-  },
-  "@greetingNight": {
-    "placeholders": {
-      "userName": {
-        "type": "String"
-      }
-    }
-  },
   "setRewardTitle": "Birikimlerinle Kendine Bir Ödül Koy",
   "setRewardDesc": "Biriken paranla hedefini seçmek için dokun.",
   "goalRemainingInfo": "Kalan: {amount} (%{percent} tamamlandı)",

@@ -12,6 +12,15 @@ class AppLocalizationsTr extends AppLocalizations {
   String get appTitle => 'ZeroSmoke';
 
   @override
+  String get appBrandName => 'ZeroSmoke';
+
+  @override
+  String get appSlogan => 'Dumanı geride bırak, kendi rengini keşfet.';
+
+  @override
+  String get appSloganSub => 'Özgürlüğe ve taze bir nefese giden yolculuk';
+
+  @override
   String get onboardingTitle => 'Yeni Bir Başlangıç';
 
   @override

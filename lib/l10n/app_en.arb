@@ -1,5 +1,8 @@
 {
   "appTitle": "ZeroSmoke",
+  "appBrandName": "ZeroSmoke",
+  "appSlogan": "Leave the smoke behind, discover your true colors.",
+  "appSloganSub": "The journey to freedom and a breath of fresh air",
   "onboardingTitle": "A New Beginning",
   "onboardingSubtitle": "We are here for a stronger 'you' with every breath on this journey to freedom. Take your first step into a healthy, long life filled with your limitless potential.",
   "quitDateLabel": "Quit Date",
@@ -154,10 +157,34 @@
   "filterLocked": "Locked",
   "certificateNotFound": "Certificate Not Found",
   "certificateNotFoundQuery": "No certificate found for '{query}'.",
+  "@certificateNotFoundQuery": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
   "certificateNotFoundFilter": "No certificate to show in the selected filter category.",
   "clearFilters": "Clear Filters",
   "targetTime": "Target: {target} • {percent}% Completed",
+  "@targetTime": {
+    "placeholders": {
+      "target": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
   "earnedTime": "EARNED • {target}",
+  "@earnedTime": {
+    "placeholders": {
+      "target": {
+        "type": "String"
+      }
+    }
+  },
   "completed": "COMPLETED",
   "locked": "LOCKED",
   "inProgress": "IN PROGRESS",
@@ -174,34 +201,6 @@
   "savingsEarned": "SAVINGS EARNED",
   "shareAchievement": "SHARE ACHIEVEMENT",
   "achievementShared": "{title} achievement shared",
-  "target": "Target",
-  "cancel": "Cancel",
-  "update": "Update",
-  "save": "Save",
-  "@certificateNotFoundQuery": {
-    "placeholders": {
-      "query": {
-        "type": "String"
-      }
-    }
-  },
-  "@targetTime": {
-    "placeholders": {
-      "target": {
-        "type": "String"
-      },
-      "percent": {
-        "type": "int"
-      }
-    }
-  },
-  "@earnedTime": {
-    "placeholders": {
-      "target": {
-        "type": "String"
-      }
-    }
-  },
   "@achievementShared": {
     "placeholders": {
       "title": {
@@ -209,6 +208,10 @@
       }
     }
   },
+  "target": "Target",
+  "cancel": "Cancel",
+  "update": "Update",
+  "save": "Save",
   "financialSavingsCardTitle": "FINANCIAL GAIN",
   "cigarettesNotSmokedCardTitle": "CIGARETTES NOT SMOKED",
   "pieces": "Pieces",
@@ -222,23 +225,6 @@
   "months": "Months",
   "years": "Years",
   "greetingMorning1": "Good morning, {userName}! Let's make today a great smoke-free day.",
-  "greetingMorning2": "Rise and shine, {userName}! Start your day fresh and healthy.",
-  "greetingMorning3": "A new day, a new victory! Keep it up, {userName}.",
-  "greetingMorning4": "Good morning {userName}; your lungs are thanking you for fresh air today.",
-  "greetingNoon1": "Good afternoon, {userName}! Keep up the great work.",
-  "greetingNoon2": "Halfway through the day! Stay strong, {userName}.",
-  "greetingNoon3": "Good afternoon {userName}; every hour counts toward your freedom.",
-  "greetingNoon4": "You are doing amazing today, {userName}!",
-  "greetingEvening1": "Good evening, {userName}! Another successful day in the books.",
-  "greetingEvening2": "The day is winding down. Great job staying clean, {userName}.",
-  "greetingEvening3": "Good evening {userName}; rest well and celebrate your progress.",
-  "greetingEvening4": "You conquered today, {userName}. Have a peaceful evening.",
-  "greetingNight1": "Good night, {userName}! Sleep well and wake up stronger.",
-  "greetingNight2": "Another day smoke-free. Good night, {userName}.",
-  "greetingNight3": "Rest easy, {userName}. Your body is healing while you sleep.",
-  "greetingNight4": "Sweet dreams, {userName}. Tomorrow is another step forward.",
-  "greetingCrisisApproaching": "The critical hour is approaching {userName}; grab a glass of water and focus on your willpower! 🛡️",
-  "greetingWaterReminder": "Good day, {userName}; have you had a glass of water to refresh your lungs and body? 💧",
   "@greetingMorning1": {
     "placeholders": {
       "userName": {
@@ -246,6 +232,7 @@
       }
     }
   },
+  "greetingMorning2": "Rise and shine, {userName}! Start your day fresh and healthy.",
   "@greetingMorning2": {
     "placeholders": {
       "userName": {
@@ -253,6 +240,7 @@
       }
     }
   },
+  "greetingMorning3": "A new day, a new victory! Keep it up, {userName}.",
   "@greetingMorning3": {
     "placeholders": {
       "userName": {
@@ -260,6 +248,7 @@
       }
     }
   },
+  "greetingMorning4": "Good morning {userName}; your lungs are thanking you for fresh air today.",
   "@greetingMorning4": {
     "placeholders": {
       "userName": {
@@ -267,6 +256,7 @@
       }
     }
   },
+  "greetingNoon1": "Good afternoon, {userName}! Keep up the great work.",
   "@greetingNoon1": {
     "placeholders": {
       "userName": {
@@ -274,6 +264,7 @@
       }
     }
   },
+  "greetingNoon2": "Halfway through the day! Stay strong, {userName}.",
   "@greetingNoon2": {
     "placeholders": {
       "userName": {
@@ -281,6 +272,7 @@
       }
     }
   },
+  "greetingNoon3": "Good afternoon {userName}; every hour counts toward your freedom.",
   "@greetingNoon3": {
     "placeholders": {
       "userName": {
@@ -288,6 +280,7 @@
       }
     }
   },
+  "greetingNoon4": "You are doing amazing today, {userName}!",
   "@greetingNoon4": {
     "placeholders": {
       "userName": {
@@ -295,6 +288,7 @@
       }
     }
   },
+  "greetingEvening1": "Good evening, {userName}! Another successful day in the books.",
   "@greetingEvening1": {
     "placeholders": {
       "userName": {
@@ -302,6 +296,7 @@
       }
     }
   },
+  "greetingEvening2": "The day is winding down. Great job staying clean, {userName}.",
   "@greetingEvening2": {
     "placeholders": {
       "userName": {
@@ -309,6 +304,7 @@
       }
     }
   },
+  "greetingEvening3": "Good evening {userName}; rest well and celebrate your progress.",
   "@greetingEvening3": {
     "placeholders": {
       "userName": {
@@ -316,6 +312,7 @@
       }
     }
   },
+  "greetingEvening4": "You conquered today, {userName}. Have a peaceful evening.",
   "@greetingEvening4": {
     "placeholders": {
       "userName": {
@@ -323,6 +320,7 @@
       }
     }
   },
+  "greetingNight1": "Good night, {userName}! Sleep well and wake up stronger.",
   "@greetingNight1": {
     "placeholders": {
       "userName": {
@@ -330,6 +328,7 @@
       }
     }
   },
+  "greetingNight2": "Another day smoke-free. Good night, {userName}.",
   "@greetingNight2": {
     "placeholders": {
       "userName": {
@@ -337,6 +336,7 @@
       }
     }
   },
+  "greetingNight3": "Rest easy, {userName}. Your body is healing while you sleep.",
   "@greetingNight3": {
     "placeholders": {
       "userName": {
@@ -344,6 +344,7 @@
       }
     }
   },
+  "greetingNight4": "Sweet dreams, {userName}. Tomorrow is another step forward.",
   "@greetingNight4": {
     "placeholders": {
       "userName": {
@@ -351,6 +352,7 @@
       }
     }
   },
+  "greetingCrisisApproaching": "The critical hour is approaching {userName}; grab a glass of water and focus on your willpower! 🛡️",
   "@greetingCrisisApproaching": {
     "placeholders": {
       "userName": {
@@ -358,6 +360,7 @@
       }
     }
   },
+  "greetingWaterReminder": "Good day, {userName}; have you had a glass of water to refresh your lungs and body? 💧",
   "@greetingWaterReminder": {
     "placeholders": {
       "userName": {
@@ -366,10 +369,6 @@
     }
   },
   "greetingMorning": "Good morning, {userName}",
-  "greetingAfternoon": "Good afternoon, {userName}",
-  "greetingEvening": "Good evening, {userName}",
-  "greetingNight": "Have a peaceful night, {userName}",
-  "greetingWelcome": "Welcome",
   "@greetingMorning": {
     "placeholders": {
       "userName": {
@@ -377,6 +376,7 @@
       }
     }
   },
+  "greetingAfternoon": "Good afternoon, {userName}",
   "@greetingAfternoon": {
     "placeholders": {
       "userName": {
@@ -384,6 +384,7 @@
       }
     }
   },
+  "greetingEvening": "Good evening, {userName}",
   "@greetingEvening": {
     "placeholders": {
       "userName": {
@@ -391,6 +392,7 @@
       }
     }
   },
+  "greetingNight": "Have a peaceful night, {userName}",
   "@greetingNight": {
     "placeholders": {
       "userName": {
@@ -398,6 +400,7 @@
       }
     }
   },
+  "greetingWelcome": "Welcome",
   "setRewardTitle": "Set a Reward for Yourself with Your Savings",
   "setRewardDesc": "Tap to select your goal using your accumulated funds.",
   "goalRemainingInfo": "Remaining: {amount} ({percent}% completed)",

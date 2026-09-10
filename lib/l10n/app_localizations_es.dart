@@ -12,27 +12,37 @@ class AppLocalizationsEs extends AppLocalizations {
   String get appTitle => 'ZeroSmoke';
 
   @override
+  String get appBrandName => 'ZeroSmoke';
+
+  @override
+  String get appSlogan =>
+      'Deja atrás el humo, descubre tus verdaderos colores.';
+
+  @override
+  String get appSloganSub =>
+      'El viaje hacia la libertad y un soplo de aire fresco';
+
+  @override
   String get onboardingTitle => 'Un nuevo comienzo';
 
   @override
   String get onboardingSubtitle =>
-      'Da el primer paso para proteger la naturaleza y tu salud.';
+      'Estamos aquí para un \'tú\' más fuerte con cada respiración en este viaje hacia la libertad. Da tu primer paso hacia una vida sana y larga.';
 
   @override
-  String get quitDateLabel => '¿Cuándo dejaste de fumar? (Fecha y hora)';
+  String get quitDateLabel => 'Fecha de abandono';
 
   @override
-  String get dailyConsumptionLabel => '¿Cuántos cigarrillos al día fumabas?';
+  String get dailyConsumptionLabel => 'Uso diario';
 
   @override
-  String get packSizeLabel => '¿Cuántos cigarrillos hay en un paquete?';
+  String get packSizeLabel => 'Tamaño del paquete';
 
   @override
-  String get packPriceLabel => '¿Cuánto cuesta un paquete de cigarrillos?';
+  String get packPriceLabel => 'Precio del paquete';
 
   @override
-  String get minutesPerCigaretteLabel =>
-      '¿Cuánto tiempo se tarda en fumar un cigarrillo? (minutos)';
+  String get minutesPerCigaretteLabel => 'Duración por cigarrillo';
 
   @override
   String get startJourneyButton => 'Comenzar el viaje';
@@ -50,7 +60,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get navPanel => 'PANEL';
 
   @override
-  String get navHealth => 'Salud';
+  String get navHealth => 'SALUD';
 
   @override
   String get onboardingQuitDateHint =>
@@ -71,13 +81,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get onboardingPriceHint => '¿Cuál es el precio actual de un paquete?';
 
   @override
-  String get navStats => 'Estadísticas';
+  String get navStats => 'ESTADÍSTICAS';
 
   @override
-  String get navAchievements => 'Logros';
+  String get navAchievements => 'LOGROS';
 
   @override
-  String get navSettings => 'Ajustes';
+  String get navSettings => 'AJUSTES';
 
   @override
   String get tourTitle => 'TOUR INTERACTIVO';
@@ -106,13 +116,13 @@ class AppLocalizationsEs extends AppLocalizations {
       'SISTEMA DE RECOMPENSAS (COFRE DE SUEÑOS)';
 
   @override
-  String get yearsSmokedLabel => 'Años fumados';
+  String get yearsSmokedLabel => 'Duración de la adicción (Años)';
 
   @override
   String get dreamGoalLabel => 'Tu objetivo (ej. iPhone 16)';
 
   @override
-  String get dreamCostLabel => 'Precio objetivo (\$)';
+  String get dreamCostLabel => 'Precio objetivo (€)';
 
   @override
   String get requiredField => 'Obligatorio';
@@ -218,14 +228,14 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get achievement_desc_one_week =>
-      '¡Una semana completa! Tu árbol ahora es un retoño.';
+      '¡Una semana completa! Tu fuerza de voluntad comienza a arraigarse.';
 
   @override
   String get achievement_title_one_month => 'Voluntad de Hierro';
 
   @override
   String get achievement_desc_one_month =>
-      'No has fumado durante un mes. Tus ahorros son impresionantes.';
+      'No has fumado durante un mes. Tu fuerza mental es impresionante.';
 
   @override
   String get achievement_title_two_months => 'Libertad de Respirar';
@@ -235,18 +245,18 @@ class AppLocalizationsEs extends AppLocalizations {
       '¡2 meses! Tu capacidad pulmonar ha aumentado significativamente.';
 
   @override
-  String get achievement_title_three_months => 'Amigo de la Naturaleza';
+  String get achievement_title_three_months => 'Transformación Mental';
 
   @override
   String get achievement_desc_three_months =>
-      '¡3 meses! Tu contribución al medio ambiente y a tu salud está en un gran punto.';
+      '¡3 meses! Tu claridad mental está en un punto fantástico.';
 
   @override
   String get achievement_title_six_months => 'A Medio Camino';
 
   @override
   String get achievement_desc_six_months =>
-      '¡6 meses! Fumar es ahora un recuerdo lejano para ti.';
+      '¡6 meses! Fumar es ahora un recuerdo lejano.';
 
   @override
   String get achievement_title_nine_months => 'Regeneración';
@@ -260,48 +270,48 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get achievement_desc_one_year =>
-      '¡Un año completo! Has abierto una página completamente nueva en tu vida.';
+      '¡Un año completo! Has abierto una página totalmente nueva.';
 
   @override
-  String get achievement_title_two_years => 'Maestro Forestal';
+  String get achievement_title_two_years => 'Maestro de la Voluntad';
 
   @override
   String get achievement_desc_two_years =>
-      '¡2 años! Prácticamente has hecho crecer un pequeño bosque.';
+      '¡2 años! Has construido una disciplina inquebrantable.';
 
   @override
-  String get achievement_title_three_years => 'Protector de la Naturaleza';
+  String get achievement_title_three_years => 'Desbloquear Potencial';
 
   @override
   String get achievement_desc_three_years =>
-      '¡3 años! Tu respiración nunca ha sido tan fresca.';
+      '¡3 años! Has superado tus límites.';
 
   @override
   String get achievement_title_five_years => 'Libertad de por Vida';
 
   @override
   String get achievement_desc_five_years =>
-      '¡5 años! Tus riesgos ahora son casi los mismos que los de los no fumadores.';
+      '¡5 años! Tus riesgos son casi los mismos que los de no fumadores.';
 
   @override
   String get achievement_title_ten_years => 'Leyenda';
 
   @override
   String get achievement_desc_ten_years =>
-      '¡10 años! Ahora eres una leyenda de esta lucha.';
+      '¡10 años! Eres una leyenda de esta lucha.';
 
   @override
-  String get achievement_title_fifteen_years => 'Bosque Inmortal';
+  String get achievement_title_fifteen_years => 'Legado Inquebrantable';
 
   @override
   String get achievement_desc_fifteen_years =>
-      '¡15 años! El bosque que creaste será un ejemplo para todas las generaciones.';
+      '¡15 años! Tu éxito será una inspiración eterna.';
 
   @override
   String get login => 'Iniciar sesión';
 
   @override
-  String get signUp => 'Crear cuenta';
+  String get signUp => 'Registrarse';
 
   @override
   String get welcomeBackSubtitle =>
@@ -338,357 +348,354 @@ class AppLocalizationsEs extends AppLocalizations {
   String get createdBy => 'Creado por ZeroSmoke';
 
   @override
-  String get motivationOptionHealth => 'Health (ES)';
+  String get motivationOptionHealth => 'Salud';
 
   @override
-  String get motivationOptionSavings => 'Savings (ES)';
+  String get motivationOptionSavings => 'Ahorros';
 
   @override
-  String get motivationOptionFamily => 'Family & Loved Ones (ES)';
+  String get motivationOptionFamily => 'Familia y seres queridos';
 
   @override
-  String get motivationOptionPerformance => 'Sports / Performance (ES)';
+  String get motivationOptionPerformance => 'Deporte / Rendimiento';
 
   @override
-  String get crisisOptionMorningCoffee => 'Morning Coffee (ES)';
+  String get crisisOptionMorningCoffee => 'Café de la mañana';
 
   @override
-  String get crisisOptionAfterMeal => 'After Meal (ES)';
+  String get crisisOptionAfterMeal => 'Después de comer';
 
   @override
-  String get crisisOptionWorkStress => 'Work Stress (ES)';
+  String get crisisOptionWorkStress => 'Estrés laboral';
 
   @override
-  String get crisisOptionNight => 'Night (ES)';
+  String get crisisOptionNight => 'Noche';
 
   @override
-  String get onboardingStep1Title => 'Clear the Smoke, Discover Life (ES)';
+  String get onboardingStep1Title => 'Disipa el humo, descubre la vida';
 
   @override
   String get onboardingStep1Desc =>
-      'Take your first step for a stronger you. Unlock your potential on this path to freedom. (ES)';
+      'Da el primer paso para un tú más fuerte. Desbloquea tu potencial en este camino hacia la libertad.';
 
   @override
-  String get onboardingStep2Title => 'Personal Info & Quit Date (ES)';
+  String get onboardingStep2Title => 'Datos personales y fecha de abandono';
 
   @override
-  String get onboardingStep3Title => 'Daily Consumption Details (ES)';
+  String get onboardingStep3Title => 'Detalles del consumo diario';
 
   @override
-  String get onboardingStep4Title => 'Economic Values & History (ES)';
+  String get onboardingStep4Title => 'Valores económicos e historial';
 
   @override
-  String get onboardingStep5Title => 'Your Main Motivation (ES)';
+  String get onboardingStep5Title => 'Tu motivación principal';
 
   @override
   String get onboardingStep5Desc =>
-      'Select the reason that most encouraged you to make this decision: (ES)';
+      'Selecciona la razón que más te animó a tomar esta decisión:';
 
   @override
-  String get onboardingStep6Title => 'Your Critical Crisis Hour (ES)';
+  String get onboardingStep6Title => 'Tu hora crítica de crisis';
 
   @override
   String get onboardingStep6Desc =>
-      'Select the moment when your urge to smoke is most intense: (ES)';
+      'Selecciona el momento en que tu deseo de fumar es más intenso:';
 
   @override
-  String get nameHint => 'e.g. Kadir Can (ES)';
+  String get nameHint => 'ej. Carlos Gómez';
 
   @override
-  String get nameLabel => 'Your First and Last Name (ES)';
+  String get nameLabel => 'Tu nombre y apellido';
 
   @override
-  String get cigarettesPerDayHint => '20 (ES)';
+  String get cigarettesPerDayHint => '20';
 
   @override
-  String get cigarettesPerDayLabel =>
-      'How many cigarettes did you smoke a day? (ES)';
+  String get cigarettesPerDayLabel => '¿Cuántos cigarrillos fumabas al día?';
 
   @override
-  String get packPriceLabel2 => 'Current pack price (ES)';
+  String get packPriceLabel2 => 'Precio actual del paquete (€)';
 
   @override
-  String get yearsSmokedLabel2 => 'How many years have you been smoking? (ES)';
+  String get yearsSmokedLabel2 => '¿Cuántos años llevas fumando?';
 
   @override
-  String get datePickerLabel => 'Quit Date and Time (ES)';
+  String get datePickerLabel => 'Fecha y hora de abandono';
 
   @override
-  String get selectDate => 'Select Date (ES)';
+  String get selectDate => 'Seleccionar fecha';
 
   @override
-  String get buttonContinue => 'Continue (ES)';
+  String get buttonContinue => 'Continuar';
 
   @override
-  String get buttonGetStarted => 'Get Started (ES)';
+  String get buttonGetStarted => 'Comenzar el viaje';
 
   @override
-  String get certificatesTitle => 'MY CERTIFICATES (ES)';
+  String get certificatesTitle => 'MIS CERTIFICADOS';
 
   @override
-  String get searchCertificateHint => 'Search certificate or day... (ES)';
+  String get searchCertificateHint => 'Buscar certificado o día...';
 
   @override
-  String get filterAll => 'All (ES)';
+  String get filterAll => 'Todos';
 
   @override
-  String get filterEarned => 'Earned (ES)';
+  String get filterEarned => 'Ganados';
 
   @override
-  String get filterLocked => 'Locked (ES)';
+  String get filterLocked => 'Bloqueados';
 
   @override
-  String get certificateNotFound => 'Certificate Not Found (ES)';
+  String get certificateNotFound => 'Certificado no encontrado';
 
   @override
   String certificateNotFoundQuery(String query) {
-    return 'No certificate found for \'$query\'. (ES)';
+    return 'No se encontró certificado para \'$query\'.';
   }
 
   @override
   String get certificateNotFoundFilter =>
-      'No certificate to show in the selected filter category. (ES)';
+      'No hay certificados en esta categoría.';
 
   @override
-  String get clearFilters => 'Clear Filters (ES)';
+  String get clearFilters => 'Limpiar filtros';
 
   @override
   String targetTime(String target, int percent) {
-    return 'Target: $target • $percent% Completed (ES)';
+    return 'Objetivo: $target • $percent% Completado';
   }
 
   @override
   String earnedTime(String target) {
-    return 'EARNED • $target (ES)';
+    return 'GANADO • $target';
   }
 
   @override
-  String get completed => 'COMPLETED (ES)';
+  String get completed => 'COMPLETADO';
 
   @override
-  String get locked => 'LOCKED (ES)';
+  String get locked => 'BLOQUEADO';
 
   @override
-  String get inProgress => 'IN PROGRESS (ES)';
+  String get inProgress => 'EN PROGRESO';
 
   @override
-  String get preview => 'Preview (ES)';
+  String get preview => 'Vista previa';
 
   @override
-  String get share => 'Share (ES)';
+  String get share => 'Compartir';
 
   @override
-  String get download => 'Download (ES)';
+  String get download => 'Descargar';
 
   @override
-  String get shareSuccess =>
-      'Certificate is being prepared for sharing... 📄 (ES)';
+  String get shareSuccess => 'Preparando certificado para compartir... 📄';
 
   @override
   String get downloadSuccess =>
-      'Certificate is downloading in high quality... 🖼️ (ES)';
+      'Descargando certificado en alta calidad... 🖼️';
 
   @override
-  String get biologicalTarget => 'UPCOMING BIOLOGICAL TARGET (ES)';
+  String get biologicalTarget => 'PRÓXIMO OBJETIVO BIOLOGICO';
 
   @override
-  String get suppressUrge => 'SUPPRESS URGE (ES)';
+  String get suppressUrge => 'SUPRIMIR IMPULSO';
 
   @override
-  String get totalSavingsEarned => 'TOTAL SAVINGS EARNED (ES)';
+  String get totalSavingsEarned => 'AHORROS TOTALES GANADOS';
 
   @override
-  String get totalNotSmoked => 'TOTAL CIGARETTES NOT SMOKED (ES)';
+  String get totalNotSmoked => 'TOTAL DE CIGARRILLOS NO FUMADOS';
 
   @override
-  String get totalNotSmokedSub => 'Not Smoked (ES)';
+  String get totalNotSmokedSub => 'No fumados';
 
   @override
-  String get savingsEarned => 'SAVINGS EARNED (ES)';
+  String get savingsEarned => 'Ahorros acumulados';
 
   @override
-  String get shareAchievement => 'SHARE ACHIEVEMENT (ES)';
+  String get shareAchievement => 'COMPARTIR LOGRO';
 
   @override
   String achievementShared(String title) {
-    return '$title achievement shared (ES)';
+    return 'Logro $title compartido';
   }
 
   @override
-  String get target => 'Target (ES)';
+  String get target => 'Objetivo';
 
   @override
-  String get cancel => 'Cancel (ES)';
+  String get cancel => 'Cancelar';
 
   @override
-  String get update => 'Update (ES)';
+  String get update => 'Actualizar';
 
   @override
-  String get save => 'Save (ES)';
+  String get save => 'Guardar';
 
   @override
-  String get financialSavingsCardTitle => 'FINANCIAL GAIN';
+  String get financialSavingsCardTitle => 'GANANCIA FINANCIERA';
 
   @override
-  String get cigarettesNotSmokedCardTitle => 'CIGARETTES NOT SMOKED';
+  String get cigarettesNotSmokedCardTitle => 'CIGARRILLOS NO FUMADOS';
 
   @override
-  String get pieces => 'Pieces';
+  String get pieces => 'Unidades';
 
   @override
-  String get upcomingBiologicalTarget => 'UPCOMING BIOLOGICAL TARGET';
+  String get upcomingBiologicalTarget => 'PRÓXIMO OBJETIVO BIOLÓGICO';
 
   @override
-  String get dreamChest => 'DREAM CHEST';
+  String get dreamChest => 'COFRE DE SUEÑOS';
 
   @override
-  String get cravingsSuppression => 'SUPPRESS URGE';
+  String get cravingsSuppression => 'SUPRIMIR IMPULSO';
 
   @override
-  String get oneMinuteDeepBreathing => '1 Minute Deep Breathing';
+  String get oneMinuteDeepBreathing => '1 minuto de respiración profunda';
 
   @override
-  String get start => 'Start';
+  String get start => 'Iniciar';
 
   @override
-  String get days => 'Days';
+  String get days => 'Días';
 
   @override
-  String get weeks => 'Weeks';
+  String get weeks => 'Semanas';
 
   @override
-  String get months => 'Months';
+  String get months => 'Meses';
 
   @override
-  String get years => 'Years';
+  String get years => 'Años';
 
   @override
   String greetingMorning1(String userName) {
-    return 'Good morning, $userName! Let\'s make today a great smoke-free day.';
+    return '¡Buenos días, $userName! Hagamos de hoy un gran día sin humo.';
   }
 
   @override
   String greetingMorning2(String userName) {
-    return 'Rise and shine, $userName! Start your day fresh and healthy.';
+    return '¡Arriba, $userName! Empieza el día fresco y sano.';
   }
 
   @override
   String greetingMorning3(String userName) {
-    return 'A new day, a new victory! Keep it up, $userName.';
+    return '¡Un nuevo día, una nueva victoria! Sigue así, $userName.';
   }
 
   @override
   String greetingMorning4(String userName) {
-    return 'Good morning $userName; your lungs are thanking you for fresh air today.';
+    return 'Buenos días $userName; tus pulmones te agradecen el aire fresco.';
   }
 
   @override
   String greetingNoon1(String userName) {
-    return 'Good afternoon, $userName! Keep up the great work.';
+    return '¡Buenas tardes, $userName! Sigue con el gran trabajo.';
   }
 
   @override
   String greetingNoon2(String userName) {
-    return 'Halfway through the day! Stay strong, $userName.';
+    return '¡Mitad del día completada! Mantente fuerte, $userName.';
   }
 
   @override
   String greetingNoon3(String userName) {
-    return 'Good afternoon $userName; every hour counts toward your freedom.';
+    return 'Buenas tardes $userName; cada hora cuenta.';
   }
 
   @override
   String greetingNoon4(String userName) {
-    return 'You are doing amazing today, $userName!';
+    return '¡Lo estás haciendo genial hoy, $userName!';
   }
 
   @override
   String greetingEvening1(String userName) {
-    return 'Good evening, $userName! Another successful day in the books.';
+    return '¡Buenas noches, $userName! Otro día exitoso.';
   }
 
   @override
   String greetingEvening2(String userName) {
-    return 'The day is winding down. Great job staying clean, $userName.';
+    return 'El día termina. Gran trabajo manteniéndote limpio, $userName.';
   }
 
   @override
   String greetingEvening3(String userName) {
-    return 'Good evening $userName; rest well and celebrate your progress.';
+    return 'Buenas noches $userName; descansa y celebra tu progreso.';
   }
 
   @override
   String greetingEvening4(String userName) {
-    return 'You conquered today, $userName. Have a peaceful evening.';
+    return 'Hoy triunfaste, $userName. Que tengas una noche tranquila.';
   }
 
   @override
   String greetingNight1(String userName) {
-    return 'Good night, $userName! Sleep well and wake up stronger.';
+    return 'Buenas noches, $userName! Duerme bien.';
   }
 
   @override
   String greetingNight2(String userName) {
-    return 'Another day smoke-free. Good night, $userName.';
+    return 'Otro día sin humo. Buenas noches, $userName.';
   }
 
   @override
   String greetingNight3(String userName) {
-    return 'Rest easy, $userName. Your body is healing while you sleep.';
+    return 'Descansa, $userName. Tu cuerpo se recupera mientras duermes.';
   }
 
   @override
   String greetingNight4(String userName) {
-    return 'Sweet dreams, $userName. Tomorrow is another step forward.';
+    return 'Dulces sueños, $userName. Mañana es otro paso adelante.';
   }
 
   @override
   String greetingCrisisApproaching(String userName) {
-    return 'The critical hour is approaching $userName; grab a glass of water and focus on your willpower! 🛡️';
+    return 'Se acerca la hora crítica, $userName; ¡bebe un vaso de agua y concéntrate! 🛡️';
   }
 
   @override
   String greetingWaterReminder(String userName) {
-    return 'Good day, $userName; have you had a glass of water to refresh your lungs and body? 💧';
+    return 'Buen día, $userName; ¿has bebido un vaso de agua para refrescarte? 💧';
   }
 
   @override
   String greetingMorning(String userName) {
-    return 'Good morning, $userName';
+    return 'Buenos días, $userName';
   }
 
   @override
   String greetingAfternoon(String userName) {
-    return 'Good afternoon, $userName';
+    return 'Buenas tardes, $userName';
   }
 
   @override
   String greetingEvening(String userName) {
-    return 'Good evening, $userName';
+    return 'Buenas noches, $userName';
   }
 
   @override
   String greetingNight(String userName) {
-    return 'Have a peaceful night, $userName';
+    return 'Feliz noche, $userName';
   }
 
   @override
-  String get greetingWelcome => 'Welcome';
+  String get greetingWelcome => 'Bienvenido';
 
   @override
-  String get setRewardTitle => 'Set a Reward for Yourself with Your Savings';
+  String get setRewardTitle => 'Establece una recompensa con tus ahorros';
 
   @override
-  String get setRewardDesc =>
-      'Tap to select your goal using your accumulated funds.';
+  String get setRewardDesc => 'Toca para seleccionar tu objetivo.';
 
   @override
   String goalRemainingInfo(String amount, int percent) {
-    return 'Remaining: $amount ($percent% completed)';
+    return 'Restante: $amount ($percent% completado)';
   }
 
   @override
   String goalReachedInfo(int percent) {
-    return 'Goal Reached! 🎉 ($percent% completed)';
+    return '¡Objetivo alcanzado! 🎉 ($percent% completado)';
   }
 }

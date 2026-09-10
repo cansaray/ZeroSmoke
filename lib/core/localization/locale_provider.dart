@@ -1,5 +1,6 @@
 import 'dart:async';
-import 'dart:ui';
+import 'dart:ui' show PlatformDispatcher;
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../l10n/app_localizations.dart';
@@ -7,8 +8,50 @@ import '../database/isar_service.dart';
 import '../settings/domain/models/settings_model.dart';
 import '../database/sync_service.dart';
 
-final StateNotifierProvider<LocaleNotifier, Locale> localeProvider = StateNotifierProvider<LocaleNotifier, Locale>((StateNotifierProviderRef<LocaleNotifier, Locale> ref) {
+class AppLanguage {
+  final String code;
+  final String name;
+  final String nativeName;
+  final String flag;
+  final bool isRtl;
+
+  const AppLanguage({
+    required this.code,
+    required this.name,
+    required this.nativeName,
+    required this.flag,
+    this.isRtl = false,
+  });
+}
+
+const List<AppLanguage> supportedAppLanguages = <AppLanguage>[
+  AppLanguage(code: 'tr', name: 'Turkish', nativeName: 'Türkçe', flag: '🇹🇷'),
+  AppLanguage(code: 'en', name: 'English', nativeName: 'English', flag: '🇬🇧'),
+  AppLanguage(code: 'de', name: 'German', nativeName: 'Deutsch', flag: '🇩🇪'),
+  AppLanguage(code: 'fr', name: 'French', nativeName: 'Français', flag: '🇫🇷'),
+  AppLanguage(code: 'es', name: 'Spanish', nativeName: 'Español', flag: '🇪🇸'),
+  AppLanguage(code: 'it', name: 'Italian', nativeName: 'Italiano', flag: '🇮🇹'),
+  AppLanguage(code: 'ru', name: 'Russian', nativeName: 'Русский', flag: '🇷🇺'),
+  AppLanguage(code: 'ja', name: 'Japanese', nativeName: '日本語', flag: '🇯🇵'),
+  AppLanguage(code: 'ar', name: 'Arabic', nativeName: 'العربية', flag: '🇸🇦', isRtl: true),
+];
+
+final StateNotifierProvider<LocaleNotifier, Locale> localeProvider =
+    StateNotifierProvider<LocaleNotifier, Locale>((StateNotifierProviderRef<LocaleNotifier, Locale> ref) {
   return LocaleNotifier(ref);
+});
+
+final Provider<bool> isRtlProvider = Provider<bool>((ProviderRef<bool> ref) {
+  final Locale currentLocale = ref.watch(localeProvider);
+  return currentLocale.languageCode == 'ar';
+});
+
+final Provider<AppLanguage> currentLanguageProvider = Provider<AppLanguage>((ProviderRef<AppLanguage> ref) {
+  final Locale currentLocale = ref.watch(localeProvider);
+  return supportedAppLanguages.firstWhere(
+    (AppLanguage lang) => lang.code == currentLocale.languageCode,
+    orElse: () => supportedAppLanguages.firstWhere((AppLanguage lang) => lang.code == 'en'),
+  );
 });
 
 class LocaleNotifier extends StateNotifier<Locale> {
@@ -20,7 +63,8 @@ class LocaleNotifier extends StateNotifier<Locale> {
 
   static Locale _getInitialLocale() {
     final Locale systemLocale = PlatformDispatcher.instance.locale;
-    final List<String> supportedCodes = AppLocalizations.supportedLocales.map((Locale l) => l.languageCode).toList();
+    final List<String> supportedCodes =
+        AppLocalizations.supportedLocales.map((Locale l) => l.languageCode).toList();
 
     if (supportedCodes.contains(systemLocale.languageCode)) {
       return Locale(systemLocale.languageCode);
@@ -29,7 +73,7 @@ class LocaleNotifier extends StateNotifier<Locale> {
   }
 
   Future<void> _loadLocale() async {
-    final prefs = await SharedPreferences.getInstance();
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
     final String? savedLang = prefs.getString('selected_language_code');
 
     if (savedLang != null && savedLang.isNotEmpty) {
@@ -45,9 +89,9 @@ class LocaleNotifier extends StateNotifier<Locale> {
 
   Future<void> setLocale(Locale locale) async {
     state = locale;
-    
+
     // Save to SharedPreferences
-    final prefs = await SharedPreferences.getInstance();
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
     await prefs.setString('selected_language_code', locale.languageCode);
 
     // Save to Isar Database
@@ -56,7 +100,11 @@ class LocaleNotifier extends StateNotifier<Locale> {
     settings.languageCode = locale.languageCode;
     settings.lastModified = DateTime.now();
     await isarService.saveSettings(settings);
-    
+
     unawaited(ref.read(syncServiceProvider).syncAll());
+  }
+
+  Future<void> setLanguageCode(String code) async {
+    await setLocale(Locale(code));
   }
 }

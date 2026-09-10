@@ -1,230 +1,343 @@
+import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/localization/locale_provider.dart';
 import '../../../../core/services/preferences_service.dart';
+import '../../../../core/theme/day_cycle_controller.dart';
+import '../../../../core/theme/day_cycle_theme.dart';
 import 'onboarding_screen.dart';
 
 class LanguageSelectionScreen extends ConsumerStatefulWidget {
-  const LanguageSelectionScreen({super.key});
+  final bool isFromSettings;
+
+  const LanguageSelectionScreen({
+    super.key,
+    this.isFromSettings = false,
+  });
 
   @override
   ConsumerState<LanguageSelectionScreen> createState() => _LanguageSelectionScreenState();
 }
 
-class _LanguageSelectionScreenState extends ConsumerState<LanguageSelectionScreen> with SingleTickerProviderStateMixin {
-  late final AnimationController _appearanceController;
+class _LanguageSelectionScreenState extends ConsumerState<LanguageSelectionScreen> {
+  late String _selectedLanguageCode;
 
   @override
   void initState() {
     super.initState();
-    _appearanceController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 1000),
-    )..forward();
+    _selectedLanguageCode = _determineInitialLanguage();
   }
 
-  @override
-  void dispose() {
-    _appearanceController.dispose();
-    super.dispose();
+  /// Determines initial pre-selected language code:
+  /// Current app locale or system locale if supported, fallback to 'en'.
+  String _determineInitialLanguage() {
+    final Locale currentLocale = ref.read(localeProvider);
+    final String currentCode = currentLocale.languageCode;
+
+    final bool isCurrentSupported = supportedAppLanguages.any((AppLanguage l) => l.code == currentCode);
+    if (isCurrentSupported) {
+      return currentCode;
+    }
+
+    final Locale systemLocale = WidgetsBinding.instance.platformDispatcher.locale;
+    final String systemCode = systemLocale.languageCode;
+    final bool isSystemSupported = supportedAppLanguages.any((AppLanguage l) => l.code == systemCode);
+
+    if (isSystemSupported) {
+      return systemCode;
+    }
+
+    return 'en';
+  }
+
+  Future<void> _saveAndProceed() async {
+    HapticFeedback.mediumImpact();
+
+    final Locale newLocale = Locale(_selectedLanguageCode);
+    await ref.read(localeProvider.notifier).setLocale(newLocale);
+
+    final PreferencesService prefs = ref.read(preferencesServiceProvider);
+    await prefs.setLanguageSelected();
+
+    if (!mounted) return;
+
+    if (widget.isFromSettings) {
+      Navigator.of(context).pop();
+    } else {
+      Navigator.of(context).pushReplacement(
+        PageRouteBuilder<void>(
+          transitionDuration: const Duration(milliseconds: 450),
+          reverseTransitionDuration: const Duration(milliseconds: 450),
+          pageBuilder: (
+            BuildContext context,
+            Animation<double> animation,
+            Animation<double> secondaryAnimation,
+          ) {
+            return const OnboardingScreen();
+          },
+          transitionsBuilder: (
+            BuildContext context,
+            Animation<double> animation,
+            Animation<double> secondaryAnimation,
+            Widget child,
+          ) {
+            return FadeTransition(
+              opacity: CurvedAnimation(
+                parent: animation,
+                curve: Curves.easeInOut,
+              ),
+              child: child,
+            );
+          },
+        ),
+      );
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    final ThemeData theme = Theme.of(context);
-    final ColorScheme colorScheme = theme.colorScheme;
+    final DayCycleTheme theme = DayCycleTheme.of(context) ??
+        ref.watch(dayCycleThemeProvider) ??
+        DayCycleTheme.ofTime(dateTime: DateTime.now());
 
     return Scaffold(
-      body: Stack(
-        children: <Widget>[
-          // Background subtle gradient
-          Positioned.fill(
-            child: Container(
-              decoration: BoxDecoration(
-                color: theme.scaffoldBackgroundColor,
-                gradient: LinearGradient(
-                  begin: Alignment.topRight,
-                  end: Alignment.bottomLeft,
-                  colors: <Color>[
-                    colorScheme.primary.withValues(alpha: 0.05),
-                    theme.scaffoldBackgroundColor,
-                    colorScheme.secondary.withValues(alpha: 0.05),
+      body: Container(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: <Color>[
+              theme.topSkyColor,
+              theme.horizonColor,
+            ],
+          ),
+        ),
+        child: SafeArea(
+          child: Column(
+            children: <Widget>[
+              // Header Section
+              Padding(
+                padding: const EdgeInsets.fromLTRB(24, 20, 24, 12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Row(
+                      children: <Widget>[
+                        if (widget.isFromSettings) ...<Widget>[
+                          IconButton(
+                            icon: Icon(
+                              Icons.arrow_back_ios_new_rounded,
+                              color: theme.textPrimary,
+                              size: 20,
+                            ),
+                            onPressed: () => Navigator.of(context).pop(),
+                          ),
+                          const SizedBox(width: 8),
+                        ],
+                        Expanded(
+                          child: Text(
+                            "Dilinizi Seçin / Choose Your Language",
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 20,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: -0.3,
+                              color: theme.textPrimary,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      "Lütfen tercih ettiğiniz dili seçin / Select your preferred language",
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w500,
+                        color: theme.textSecondary,
+                        height: 1.3,
+                      ),
+                    ),
                   ],
                 ),
               ),
-            ),
-          ),
-          
-          SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  _buildAnimatedItem(0, _buildHeader(theme)),
-                  const SizedBox(height: 56),
-                  _buildAnimatedItem(1, 
-                    _buildLanguageOption(
-                      context,
-                      ref,
-                      'Türkçe',
-                      'tr',
-                      'Türkiye',
-                      Icons.language_rounded,
-                      theme,
+
+              const SizedBox(height: 8),
+
+              // 9-Language Glassmorphism Grid
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  child: GridView.builder(
+                    physics: const BouncingScrollPhysics(),
+                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: 2,
+                      childAspectRatio: 1.45,
+                      crossAxisSpacing: 12,
+                      mainAxisSpacing: 12,
                     ),
+                    itemCount: supportedAppLanguages.length,
+                    itemBuilder: (BuildContext context, int index) {
+                      final AppLanguage lang = supportedAppLanguages[index];
+                      final bool isSelected = lang.code == _selectedLanguageCode;
+
+                      return _buildLanguageCard(lang, isSelected, theme);
+                    },
                   ),
-                  const SizedBox(height: 16),
-                  _buildAnimatedItem(2, 
-                    _buildLanguageOption(
-                      context,
-                      ref,
-                      'English',
-                      'en',
-                      'United States',
-                      Icons.language_rounded,
-                      theme,
+                ),
+              ),
+
+              // Bottom Continue Action Button
+              Padding(
+                padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
+                child: Container(
+                  width: double.infinity,
+                  height: 56,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(20),
+                    boxShadow: <BoxShadow>[
+                      BoxShadow(
+                        color: theme.accentColor.withValues(alpha: 0.35),
+                        blurRadius: 18,
+                        offset: const Offset(0, 6),
+                      ),
+                    ],
+                  ),
+                  child: ElevatedButton(
+                    onPressed: _saveAndProceed,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: theme.accentColor,
+                      foregroundColor: theme.isLightPhase ? Colors.white : Colors.black87,
+                      elevation: 0,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(20),
+                      ),
                     ),
-                  ),
-                  const Spacer(),
-                  _buildAnimatedItem(3, 
-                    Text(
-                      "You can change this later in settings.",
-                      style: theme.textTheme.labelSmall?.copyWith(
-                        color: colorScheme.onSurface.withValues(alpha: 0.3),
+                    child: Text(
+                      widget.isFromSettings ? "Kaydet / Save" : "Devam Et / Continue",
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 0.5,
                       ),
                     ),
                   ),
-                ],
+                ),
               ),
-            ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
 
-  Widget _buildAnimatedItem(int index, Widget child) {
-    return AnimatedBuilder(
-      animation: _appearanceController,
-      builder: (BuildContext context, _) {
-        final double start = index * 0.1;
-        final double end = start + 0.5;
-        final CurvedAnimation curve = CurvedAnimation(
-          parent: _appearanceController,
-          curve: Interval(start.clamp(0.0, 1.0), end.clamp(0.0, 1.0), curve: Curves.easeOutQuart),
-        );
-
-        return Opacity(
-          opacity: curve.value,
-          child: Transform.translate(
-            offset: Offset(0, 20 * (1 - curve.value)),
-            child: child,
-          ),
-        );
-      },
-    );
-  }
-
-  Widget _buildHeader(ThemeData theme) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        Text(
-          "CHOOSE\nLANGUAGE",
-          style: theme.textTheme.displayMedium?.copyWith(
-            color: theme.colorScheme.onSurface,
-            letterSpacing: -1.5,
-          ),
-        ),
-        const SizedBox(height: 16),
-        Container(
-          width: 48,
-          height: 6,
-          decoration: BoxDecoration(
-            color: theme.colorScheme.primary,
-            borderRadius: BorderRadius.circular(3),
-            boxShadow: <BoxShadow>[
-              BoxShadow(
-                color: theme.colorScheme.primary.withValues(alpha: 0.3),
-                blurRadius: 10,
-                offset: const Offset(0, 4),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildLanguageOption(
-    BuildContext context,
-    WidgetRef ref,
-    String name,
-    String code,
-    String region,
-    IconData icon,
-    ThemeData theme,
+  Widget _buildLanguageCard(
+    AppLanguage lang,
+    bool isSelected,
+    DayCycleTheme theme,
   ) {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: () async {
-          HapticFeedback.mediumImpact();
-          await ref.read(localeProvider.notifier).setLocale(Locale(code));
-          await ref.read(preferencesServiceProvider).setLanguageSelected();
-          
-          if (context.mounted) {
-            Navigator.of(context).pushReplacement(
-              MaterialPageRoute(builder: (_) => const OnboardingScreen()),
-            );
-          }
-        },
-        borderRadius: BorderRadius.circular(24),
-        child: Container(
-          width: double.infinity,
-          padding: const EdgeInsets.all(24),
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(20),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 250),
+          curve: Curves.easeInOut,
           decoration: BoxDecoration(
-            color: theme.cardTheme.color,
-            borderRadius: BorderRadius.circular(24),
-            border: Border.all(color: theme.colorScheme.onSurface.withValues(alpha: 0.08)),
+            color: isSelected
+                ? theme.accentColor.withValues(alpha: theme.isLightPhase ? 0.22 : 0.28)
+                : theme.glassCardColor,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(
+              color: isSelected ? theme.accentColor : theme.glassBorderColor,
+              width: isSelected ? 2.5 : 1.0,
+            ),
+            boxShadow: isSelected
+                ? <BoxShadow>[
+                    BoxShadow(
+                      color: theme.accentColor.withValues(alpha: 0.35),
+                      blurRadius: 16,
+                      spreadRadius: 1,
+                    ),
+                  ]
+                : <BoxShadow>[],
           ),
-          child: Row(
-            children: <Widget>[
-              Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: theme.colorScheme.primary.withValues(alpha: 0.1),
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(icon, color: theme.colorScheme.primary, size: 24),
-              ),
-              const SizedBox(width: 20),
-              Column(
+          child: InkWell(
+            onTap: () {
+              HapticFeedback.selectionClick();
+              setState(() {
+                _selectedLanguageCode = lang.code;
+              });
+            },
+            borderRadius: BorderRadius.circular(20),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: <Widget>[
-                  Text(
-                    name,
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
+                  // Top Row: Flag and Check indicator
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: <Widget>[
+                      Text(
+                        lang.flag,
+                        style: const TextStyle(fontSize: 26),
+                      ),
+                      AnimatedContainer(
+                        duration: const Duration(milliseconds: 200),
+                        width: 22,
+                        height: 22,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: isSelected ? theme.accentColor : Colors.transparent,
+                          border: Border.all(
+                            color: isSelected ? theme.accentColor : theme.textSecondary.withValues(alpha: 0.4),
+                            width: 1.5,
+                          ),
+                        ),
+                        child: isSelected
+                            ? Icon(
+                                Icons.check_rounded,
+                                size: 14,
+                                color: theme.isLightPhase ? Colors.white : Colors.black,
+                              )
+                            : null,
+                      ),
+                    ],
                   ),
-                  Text(
-                    region,
-                    style: theme.textTheme.labelSmall?.copyWith(
-                      color: theme.colorScheme.onSurface.withValues(alpha: 0.4),
-                    ),
+
+                  // Bottom Column: Native Name & English Name
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Text(
+                        lang.nativeName,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 15,
+                          fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
+                          color: isSelected ? theme.textPrimary : theme.textPrimary.withValues(alpha: 0.9),
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        lang.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w500,
+                          color: theme.textSecondary,
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),
-              const Spacer(),
-              Icon(
-                Icons.arrow_forward_ios_rounded,
-                color: theme.colorScheme.onSurface.withValues(alpha: 0.2),
-                size: 16,
-              ),
-            ],
+            ),
           ),
         ),
       ),
