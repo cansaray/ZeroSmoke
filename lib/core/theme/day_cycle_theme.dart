@@ -66,14 +66,14 @@ class DayCycleTheme extends ThemeExtension<DayCycleTheme> {
   })  : _textPrimary = textPrimary,
         _textSecondary = textSecondary;
 
-  /// Gündüz / açık faz kontrolü (Luminance > 0.4)
-  bool get isLightPhase => topSkyColor.computeLuminance() > 0.4;
+  /// Gündüz / açık faz kontrolü (Luminance > 0.30)
+  bool get isLightPhase => topSkyColor.computeLuminance() > 0.30;
 
   /// Dinamik birincil metin rengi (High-Contrast)
   Color get textPrimary => isLightPhase ? const Color(0xFF0F172A) : Colors.white;
 
   /// Dinamik ikincil metin rengi
-  Color get textSecondary => isLightPhase ? const Color(0xFF475569) : Colors.white70;
+  Color get textSecondary => isLightPhase ? const Color(0xFF334155) : Colors.white70;
 
   /// Dynamic accent text color for counter headings and icons
   Color get accentText => isLightPhase ? const Color(0xFF0284C7) : const Color(0xFF38BDF8);
@@ -87,14 +87,20 @@ class DayCycleTheme extends ThemeExtension<DayCycleTheme> {
   /// Dinamik büyük başlık / sayaç metin rengi
   Color get displayTextColor => isLightPhase ? const Color(0xFF0284C7) : const Color(0xFF38BDF8);
 
+  /// High-contrast deep sapphire for the counter main title
+  Color get displayAccent => isLightPhase ? const Color(0xFF0A2540) : accentColor;
+
+  /// Clear teal/petrol blue for counter sub-headings / badges
+  Color get badgeLabelColor => isLightPhase ? const Color(0xFF0F766E) : accentColor;
+
   /// Glass card background color
   Color get glassCardColor => isLightPhase
-      ? Colors.white.withValues(alpha: 0.65)
+      ? Colors.white.withValues(alpha: 0.55)
       : Colors.black.withValues(alpha: 0.40);
 
   /// Glass card border color
   Color get glassBorderColor => isLightPhase
-      ? Colors.white.withValues(alpha: 0.8)
+      ? Colors.white.withValues(alpha: 0.45)
       : Colors.white.withValues(alpha: 0.15);
 
   // ===========================================================================

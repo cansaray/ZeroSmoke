@@ -5,8 +5,9 @@ import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/theme/day_cycle_controller.dart';
 import '../../../../core/theme/day_cycle_theme.dart';
 import '../../domain/analytics_calculation_engine.dart';
+import '../providers/willpower_score_provider.dart';
 
-/// Bento Grid Metric Showcase displaying 2x2 frosted glassmorphism cards.
+/// Bento Grid Metric Showcase displaying compact 2x2 frosted glassmorphism cards.
 class BentoGridShowcase extends ConsumerWidget {
   final AnalyticsData analyticsData;
 
@@ -21,67 +22,127 @@ class BentoGridShowcase extends ConsumerWidget {
         ref.watch(dayCycleThemeProvider) ??
         DayCycleTheme.night;
 
+    final WillpowerScoreData willpowerData = ref.watch(willpowerScoreProvider);
+
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        // Row 1: Life Gained & Budget Saved
+        // Row 1: Card 1 (Past Balance) & Card 2 (Nicotine Load)
         Row(
           children: <Widget>[
             Expanded(
-              child: _buildGlassCard(
+              child: _buildBentoCard(
                 context: context,
                 theme: theme,
-                emoji: "⏳",
-                title: "Life Gained",
-                valueText: analyticsData.formattedLifeGained,
-                valueColor: theme.accentColor,
-                iconColor: theme.accentColor,
-                icon: Icons.hourglass_top_rounded,
+                iconData: Icons.account_balance_wallet_rounded,
+                title: "Past Balance",
+                valueWidget: Text(
+                  analyticsData.formattedHistoricalExpenditure.isEmpty
+                      ? "₺474,500"
+                      : analyticsData.formattedHistoricalExpenditure,
+                  maxLines: 1,
+                  softWrap: false,
+                  style: GoogleFonts.plusJakartaSans(
+                    fontSize: 21,
+                    fontWeight: FontWeight.w700,
+                    color: theme.isLightPhase ? const Color(0xFF0F172A) : Colors.white,
+                    letterSpacing: -0.5,
+                    fontFeatures: const <FontFeature>[
+                      FontFeature.tabularFigures(),
+                    ],
+                  ),
+                ),
               ),
             ),
             const SizedBox(width: 12),
             Expanded(
-              child: _buildGlassCard(
+              child: _buildBentoCard(
                 context: context,
                 theme: theme,
-                emoji: "💰",
-                title: "Budget Saved",
-                valueText: analyticsData.formattedMoneySaved,
-                valueColor: theme.textPrimary,
-                iconColor: theme.accentColor,
-                icon: Icons.account_balance_wallet_rounded,
+                iconData: Icons.speed_rounded,
+                title: "Nicotine Load",
+                valueWidget: Text(
+                  "${willpowerData.packYears.toStringAsFixed(1)} Pack/Year",
+                  maxLines: 1,
+                  softWrap: false,
+                  style: GoogleFonts.plusJakartaSans(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w700,
+                    color: theme.isLightPhase ? const Color(0xFF0F172A) : Colors.white,
+                    letterSpacing: -0.3,
+                  ),
+                ),
+                subBadge: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                  decoration: BoxDecoration(
+                    color: (theme.isLightPhase ? const Color(0xFF0284C7) : theme.accentColor)
+                        .withValues(alpha: 0.15),
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(
+                      color: (theme.isLightPhase ? const Color(0xFF0284C7) : theme.accentColor)
+                          .withValues(alpha: 0.3),
+                      width: 0.5,
+                    ),
+                  ),
+                  child: Text(
+                    willpowerData.exposureCategory.isNotEmpty
+                        ? willpowerData.exposureCategory
+                        : "High Exposure",
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 10,
+                      fontWeight: FontWeight.w700,
+                      color: theme.isLightPhase ? const Color(0xFF0284C7) : theme.accentColor,
+                    ),
+                  ),
+                ),
               ),
             ),
           ],
         ),
         const SizedBox(height: 12),
 
-        // Row 2: Free Time Gained & Tar Avoided
+        // Row 2: Card 3 (Crave Control) & Card 4 (Willpower Performance)
         Row(
           children: <Widget>[
             Expanded(
-              child: _buildGlassCard(
+              child: _buildBentoCard(
                 context: context,
                 theme: theme,
-                emoji: "⏱️",
-                title: "Free Time Gained",
-                valueText: analyticsData.formattedFreeTimeGained,
-                valueColor: theme.accentColor,
-                iconColor: theme.accentColor,
-                icon: Icons.schedule_rounded,
+                iconData: Icons.shield_rounded,
+                title: "Crave Control",
+                valueWidget: Text(
+                  "Resisted: ${willpowerData.totalCrisesResisted} • Urge: ${willpowerData.averageResistedIntensity.toStringAsFixed(1)}/10",
+                  maxLines: 1,
+                  softWrap: false,
+                  style: GoogleFonts.plusJakartaSans(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    color: theme.isLightPhase ? const Color(0xFF0F172A) : Colors.white,
+                    letterSpacing: -0.3,
+                  ),
+                ),
               ),
             ),
             const SizedBox(width: 12),
             Expanded(
-              child: _buildGlassCard(
+              child: _buildBentoCard(
                 context: context,
                 theme: theme,
-                emoji: "🫁",
-                title: "Tar Avoided",
-                valueText: analyticsData.formattedTarAvoided,
-                valueColor: theme.textSecondary,
-                iconColor: theme.accentColor,
-                icon: Icons.air_rounded,
+                iconData: Icons.workspace_premium_rounded,
+                title: "Willpower Performance",
+                valueWidget: Text(
+                  "${willpowerData.willpowerScore} Points • ${willpowerData.resilienceTier}",
+                  maxLines: 1,
+                  softWrap: false,
+                  style: GoogleFonts.plusJakartaSans(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    color: theme.isLightPhase ? const Color(0xFF0F172A) : Colors.white,
+                    letterSpacing: -0.3,
+                  ),
+                ),
               ),
             ),
           ],
@@ -90,77 +151,89 @@ class BentoGridShowcase extends ConsumerWidget {
     );
   }
 
-  Widget _buildGlassCard({
+  Widget _buildBentoCard({
     required BuildContext context,
     required DayCycleTheme theme,
-    required String emoji,
+    required IconData iconData,
     required String title,
-    required String valueText,
-    required Color valueColor,
-    required Color iconColor,
-    required IconData icon,
+    required Widget valueWidget,
+    Widget? subBadge,
   }) {
+    final Color cardBg = theme.isLightPhase
+        ? Colors.white.withValues(alpha: 0.4)
+        : Colors.white.withValues(alpha: 0.08);
+
+    final Color borderColor = theme.isLightPhase
+        ? Colors.black.withValues(alpha: 0.06)
+        : Colors.white.withValues(alpha: 0.12);
+
+    final Color iconColor = theme.isLightPhase
+        ? const Color(0xFF0284C7)
+        : theme.accentColor;
+
     return ClipRRect(
       borderRadius: BorderRadius.circular(20),
       child: BackdropFilter(
         filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
         child: Container(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(14),
           constraints: const BoxConstraints(minHeight: 110),
           decoration: BoxDecoration(
-            color: theme.ambientColor.withValues(alpha: 0.15),
+            color: cardBg,
             borderRadius: BorderRadius.circular(20),
-            border: Border.all(
-              color: Colors.white.withValues(alpha: 0.08),
-              width: 0.8,
-            ),
+            border: Border.all(color: borderColor, width: 0.8),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: <Widget>[
+              // Header Row: Icon + Title (Single line protected)
               Row(
                 children: <Widget>[
-                  Text(
-                    emoji,
-                    style: const TextStyle(fontSize: 16),
+                  Icon(
+                    iconData,
+                    size: 16,
+                    color: iconColor,
                   ),
                   const SizedBox(width: 6),
                   Expanded(
-                    child: Text(
-                      title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
-                        color: theme.textSecondary,
-                        letterSpacing: 0.3,
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        title,
+                        maxLines: 1,
+                        softWrap: false,
+                        overflow: TextOverflow.ellipsis,
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: theme.textSecondary,
+                          letterSpacing: 0.2,
+                        ),
                       ),
                     ),
                   ),
-                  Icon(
-                    icon,
-                    size: 16,
-                    color: iconColor.withValues(alpha: 0.7),
-                  ),
                 ],
               ),
-              const SizedBox(height: 16),
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  valueText,
-                  style: GoogleFonts.plusJakartaSans(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w900,
-                    color: valueColor,
-                    letterSpacing: -0.5,
-                    fontFeatures: const <FontFeature>[
-                      FontFeature.tabularFigures(),
+              const SizedBox(height: 10),
+
+              // Value & Optional Badge Area
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: <Widget>[
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: valueWidget,
+                    ),
+                    if (subBadge != null) ...<Widget>[
+                      const SizedBox(height: 4),
+                      subBadge,
                     ],
-                  ),
+                  ],
                 ),
               ),
             ],

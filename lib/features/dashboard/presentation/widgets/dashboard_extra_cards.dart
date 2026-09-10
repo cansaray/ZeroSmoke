@@ -49,7 +49,7 @@ class FinancialSavingsCard extends ConsumerWidget {
     final dayCycleTheme = DayCycleTheme.of(context) ?? ref.watch(dayCycleThemeProvider) ?? DayCycleTheme.night;
     final bool isLight = dayCycleTheme.isLightPhase;
     final Color textColor = dayCycleTheme.textPrimary;
-    final Color headerLabelColor = dayCycleTheme.accentText;
+    final Color headerLabelColor = dayCycleTheme.badgeLabelColor;
     final Color cardBgColor = dayCycleTheme.glassCardColor;
     final Color cardBorderColor = dayCycleTheme.glassBorderColor;
 
@@ -160,7 +160,7 @@ class CigarettesNotSmokedCard extends ConsumerWidget {
     final dayCycleTheme = DayCycleTheme.of(context) ?? ref.watch(dayCycleThemeProvider) ?? DayCycleTheme.night;
     final bool isLight = dayCycleTheme.isLightPhase;
     final Color textColor = dayCycleTheme.textPrimary;
-    final Color headerLabelColor = dayCycleTheme.accentText;
+    final Color headerLabelColor = dayCycleTheme.badgeLabelColor;
     final Color cardBgColor = dayCycleTheme.glassCardColor;
     final Color cardBorderColor = dayCycleTheme.glassBorderColor;
 

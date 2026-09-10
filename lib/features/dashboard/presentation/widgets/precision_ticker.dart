@@ -184,8 +184,8 @@ class _PrecisionTickerState extends ConsumerState<PrecisionTicker>
 
     final dayCycleTheme = DayCycleTheme.of(context) ?? ref.watch(dayCycleThemeProvider) ?? DayCycleTheme.night;
     final bool isLight = dayCycleTheme.isLightPhase;
-    final Color mainHeaderColor = dayCycleTheme.accentText;
-    final Color subLineColor = dayCycleTheme.textSecondary;
+    final Color mainHeaderColor = isLight ? dayCycleTheme.displayAccent : dayCycleTheme.accentColor;
+    final Color subLineColor = isLight ? dayCycleTheme.textSecondary : Colors.white70;
     final Color cardBgColor = dayCycleTheme.glassCardColor;
     final Color cardBorderColor = dayCycleTheme.glassBorderColor;
 

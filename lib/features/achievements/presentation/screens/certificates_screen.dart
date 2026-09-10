@@ -615,102 +615,108 @@ class CertificateAccordionCard extends StatelessWidget {
         ? "1 SAAT"
         : "${cert.requiredDays} GÜN";
 
-    final Color cardBg = theme.isLightPhase
-        ? Colors.white.withValues(alpha: 0.55)
-        : Colors.white.withValues(alpha: 0.08);
+    final Color cardBg = theme.glassCardColor;
+    final Color titleColor = theme.textPrimary;
+    final Color iconCircleBg = theme.isLightPhase
+        ? const Color(0xFF0284C7).withValues(alpha: 0.15)
+        : Colors.white10;
 
-    final Color titleColor = theme.isLightPhase
-        ? const Color(0xFF0F172A)
-        : Colors.white;
-
-    return Container(
-      constraints: const BoxConstraints(minHeight: 76),
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      decoration: BoxDecoration(
-        color: cardBg,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: theme.glassBorderColor,
-        ),
-      ),
-      child: Row(
-        children: <Widget>[
-          // Lock Icon on Far Left
-          Container(
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: theme.accentColor.withValues(alpha: 0.12),
-              border: Border.all(
-                color: theme.accentColor.withValues(alpha: 0.3),
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(20),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 10.0, sigmaY: 10.0),
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 76),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          decoration: BoxDecoration(
+            color: cardBg,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(
+              color: theme.glassBorderColor,
+            ),
+          ),
+          child: Row(
+            children: <Widget>[
+              // Lock Icon on Far Left
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: iconCircleBg,
+                  border: Border.all(
+                    color: theme.isLightPhase
+                        ? const Color(0xFF0284C7).withValues(alpha: 0.3)
+                        : theme.accentColor.withValues(alpha: 0.3),
+                  ),
+                ),
+                child: Icon(
+                  cert.icon,
+                  size: 20,
+                  color: theme.textSecondary,
+                ),
               ),
-            ),
-            child: Icon(
-              cert.icon,
-              size: 20,
-              color: theme.textSecondary,
-            ),
-          ),
-          const SizedBox(width: 12),
+              const SizedBox(width: 12),
 
-          // Certificate Title & Progress Detail
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.center,
-              mainAxisSize: MainAxisSize.min,
-              children: <Widget>[
-                Text(
-                  cert.title,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: GoogleFonts.plusJakartaSans(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w700,
-                    color: titleColor,
-                    height: 1.25,
-                  ),
-                ),
-                const SizedBox(height: 3),
-                Text(
-                  "Hedef: $targetText • %${(progress * 100).toInt()} Tamamlandı",
-                  style: GoogleFonts.plusJakartaSans(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w500,
-                    color: theme.textSecondary,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(2),
-                  child: LinearProgressIndicator(
-                    value: progress,
-                    minHeight: 4,
-                    backgroundColor: theme.textSecondary.withValues(alpha: 0.15),
-                    valueColor: AlwaysStoppedAnimation<Color>(
-                      theme.accentColor,
+              // Certificate Title & Progress Detail
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    Text(
+                      cert.title,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                        color: titleColor,
+                        height: 1.25,
+                      ),
                     ),
-                  ),
+                    const SizedBox(height: 3),
+                    Text(
+                      "Hedef: $targetText • %${(progress * 100).toInt()} Tamamlandı",
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w500,
+                        color: theme.textSecondary,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(2),
+                      child: LinearProgressIndicator(
+                        value: progress,
+                        minHeight: 4,
+                        backgroundColor: theme.textSecondary.withValues(alpha: 0.15),
+                        valueColor: AlwaysStoppedAnimation<Color>(
+                          theme.isLightPhase ? const Color(0xFF0284C7) : theme.accentColor,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 10),
+              ),
+              const SizedBox(width: 10),
 
-          // Vertically Centered Lock Badge
-          Container(
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: theme.textSecondary.withValues(alpha: 0.12),
-            ),
-            child: Icon(
-              Icons.lock_rounded,
-              color: theme.textSecondary,
-              size: 18,
-            ),
+              // Vertically Centered Lock Badge
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: theme.textSecondary.withValues(alpha: 0.12),
+                ),
+                child: Icon(
+                  Icons.lock_rounded,
+                  color: theme.textSecondary,
+                  size: 18,
+                ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
@@ -720,19 +726,21 @@ class CertificateAccordionCard extends StatelessWidget {
         ? "1 SAAT"
         : "${cert.requiredDays} GÜN";
 
-    final Color cardBg = theme.isLightPhase
-        ? Colors.white.withValues(alpha: 0.55)
-        : Colors.white.withValues(alpha: 0.08);
+    final Color cardBg = theme.glassCardColor;
+    final Color titleColor = theme.textPrimary;
+    final Color iconCircleBg = theme.isLightPhase
+        ? const Color(0xFF0284C7).withValues(alpha: 0.15)
+        : Colors.white10;
 
-    final Color titleColor = theme.isLightPhase
-        ? const Color(0xFF0F172A)
-        : Colors.white;
+    final Color iconColor = theme.isLightPhase
+        ? const Color(0xFF0284C7)
+        : theme.accentColor;
 
     return RepaintBoundary(
       child: ClipRRect(
         borderRadius: BorderRadius.circular(20),
         child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 16.0, sigmaY: 16.0),
+          filter: ImageFilter.blur(sigmaX: 10.0, sigmaY: 10.0),
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 250),
             curve: Curves.easeInOut,
@@ -740,12 +748,16 @@ class CertificateAccordionCard extends StatelessWidget {
               color: cardBg,
               borderRadius: BorderRadius.circular(20),
               border: Border.all(
-                color: theme.accentColor.withValues(alpha: isExpanded ? 0.60 : 0.35),
+                color: theme.isLightPhase
+                    ? Colors.white.withValues(alpha: 0.45)
+                    : theme.accentColor.withValues(alpha: isExpanded ? 0.60 : 0.35),
                 width: isExpanded ? 1.2 : 1.0,
               ),
               boxShadow: <BoxShadow>[
                 BoxShadow(
-                  color: theme.accentColor.withValues(alpha: isExpanded ? 0.25 : 0.10),
+                  color: theme.isLightPhase
+                      ? Colors.black.withValues(alpha: 0.06)
+                      : theme.accentColor.withValues(alpha: isExpanded ? 0.25 : 0.10),
                   blurRadius: isExpanded ? 20 : 12,
                   spreadRadius: 1,
                 ),
@@ -770,15 +782,15 @@ class CertificateAccordionCard extends StatelessWidget {
                             padding: const EdgeInsets.all(10),
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
-                              color: theme.accentColor.withValues(alpha: 0.18),
+                              color: iconCircleBg,
                               border: Border.all(
-                                color: theme.accentColor.withValues(alpha: 0.4),
+                                color: iconColor.withValues(alpha: 0.4),
                               ),
                             ),
                             child: Icon(
                               cert.icon,
                               size: 22,
-                              color: theme.accentColor,
+                              color: iconColor,
                             ),
                           ),
                           const SizedBox(width: 12),

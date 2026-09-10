@@ -33,8 +33,8 @@ class FinancialSavingsCard extends ConsumerWidget {
     final dayCycleTheme = DayCycleTheme.of(context) ?? ref.watch(dayCycleThemeProvider) ?? DayCycleTheme.night;
     final bool isLight = dayCycleTheme.isLightPhase;
     final Color textColor = dayCycleTheme.textPrimary;
-    final Color headerLabelColor = isLight ? const Color(0xFF0F766E) : dayCycleTheme.accentColor;
-    final Color cardBgColor = isLight ? Colors.white.withValues(alpha: 0.35) : Colors.black.withValues(alpha: 0.3);
+    final Color headerLabelColor = dayCycleTheme.badgeLabelColor;
+    final Color cardBgColor = dayCycleTheme.glassCardColor;
 
     return InkWell(
       onTap: () => SavingsDetailScreen.navigateTo(context),

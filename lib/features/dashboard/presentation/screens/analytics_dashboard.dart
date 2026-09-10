@@ -4,21 +4,67 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import '../../../../core/services/pdf_report_service.dart';
 import '../../../../core/theme/day_cycle_controller.dart';
 import '../../../../core/theme/day_cycle_theme.dart';
 import '../../../../core/widgets/custom_app_bar.dart';
 import '../../domain/analytics_calculation_engine.dart';
 import '../providers/analytics_provider.dart';
+import '../providers/mood_history_provider.dart';
+import '../providers/stats_provider.dart';
+import '../providers/willpower_score_provider.dart';
 import '../widgets/bento_grid_showcase.dart';
+import '../widgets/mood_trend_chart.dart';
 
 /// Advanced Analysis & Statistics Screen (AnalyticsDashboard)
-class AnalyticsDashboard extends ConsumerWidget {
+class AnalyticsDashboard extends ConsumerStatefulWidget {
   static const String routeName = '/analytics_dashboard';
 
   const AnalyticsDashboard({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<AnalyticsDashboard> createState() => _AnalyticsDashboardState();
+}
+
+class _AnalyticsDashboardState extends ConsumerState<AnalyticsDashboard> {
+  bool _isExportingPdf = false;
+
+  Future<void> _handlePdfExport() async {
+    HapticFeedback.mediumImpact();
+    setState(() => _isExportingPdf = true);
+    try {
+      final QuitStats? metrics = ref.read(quitStatsProvider).value;
+      final WillpowerScoreData willpowerData = ref.read(willpowerScoreProvider);
+      final List<MoodEntry> moodHistory = ref.read(moodHistoryProvider);
+
+      if (metrics != null && mounted) {
+        await PdfReportService.exportHealthAndMoodReport(
+          stats: metrics,
+          willpowerData: willpowerData,
+          moodEntries: moodHistory,
+        );
+
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text("Resmi sağlık, finans & mod raporu (PDF) dışa aktarıldı!"),
+              backgroundColor: Color(0xFF10B981),
+              behavior: SnackBarBehavior.floating,
+            ),
+          );
+        }
+      }
+    } catch (e) {
+      debugPrint("PDF export error: $e");
+    } finally {
+      if (mounted) {
+        setState(() => _isExportingPdf = false);
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final DayCycleTheme theme = DayCycleTheme.of(context) ??
         ref.watch(dayCycleThemeProvider) ??
         DayCycleTheme.night;
@@ -56,6 +102,26 @@ class AnalyticsDashboard extends ConsumerWidget {
               Navigator.pop(context);
             },
           ),
+          actions: <Widget>[
+            IconButton(
+              icon: _isExportingPdf
+                  ? SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: theme.isLightPhase ? const Color(0xFF0284C7) : theme.accentColor,
+                      ),
+                    )
+                  : Icon(
+                      Icons.picture_as_pdf_rounded,
+                      color: theme.isLightPhase ? const Color(0xFF0284C7) : theme.accentColor,
+                      size: 20,
+                    ),
+              tooltip: 'Raporu Dışa Aktar (PDF)',
+              onPressed: _isExportingPdf ? null : _handlePdfExport,
+            ),
+          ],
         ),
         body: SafeArea(
           child: analyticsAsync.when(
@@ -73,16 +139,16 @@ class AnalyticsDashboard extends ConsumerWidget {
                   FutureSavingsForecastCard(analyticsData: analytics),
                   const SizedBox(height: 12),
 
-                  // 3. Historical Expenditure Showcase Card
-                  _buildHistoricalExpenditureCard(context, theme, analytics),
+                  // 3. Willpower & Mood History Chart Card
+                  const MoodTrendChartCard(),
                   const SizedBox(height: 12),
 
                   // 4. "The Heavy Cost of the Past" Comparison Badge
                   HeavyCostOfPastBadge(analyticsData: analytics),
                   const SizedBox(height: 12),
 
-                  // 5. Sub-Charts Section (Blank Canvas Area)
-                  const BlankSubChartsSection(),
+                  // 5. Historical Expenditure Showcase Card
+                  _buildHistoricalExpenditureCard(context, theme, analytics),
                 ],
               ),
             ),
@@ -107,17 +173,21 @@ class AnalyticsDashboard extends ConsumerWidget {
     AnalyticsData analytics,
   ) {
     return ClipRRect(
-      borderRadius: BorderRadius.circular(24),
+      borderRadius: BorderRadius.circular(20),
       child: BackdropFilter(
         filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
         child: Container(
           width: double.infinity,
           padding: const EdgeInsets.all(18),
           decoration: BoxDecoration(
-            color: theme.ambientColor.withValues(alpha: 0.15),
-            borderRadius: BorderRadius.circular(24),
+            color: theme.isLightPhase
+                ? Colors.white.withValues(alpha: 0.4)
+                : Colors.white.withValues(alpha: 0.08),
+            borderRadius: BorderRadius.circular(20),
             border: Border.all(
-              color: Colors.white.withValues(alpha: 0.08),
+              color: theme.isLightPhase
+                  ? Colors.black.withValues(alpha: 0.06)
+                  : Colors.white.withValues(alpha: 0.12),
               width: 0.8,
             ),
           ),
@@ -127,15 +197,16 @@ class AnalyticsDashboard extends ConsumerWidget {
               Row(
                 children: <Widget>[
                   Container(
-                    padding: const EdgeInsets.all(10),
+                    padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
-                      color: theme.accentColor.withValues(alpha: 0.15),
-                      borderRadius: BorderRadius.circular(14),
+                      color: (theme.isLightPhase ? const Color(0xFF0284C7) : theme.accentColor)
+                          .withValues(alpha: 0.15),
+                      borderRadius: BorderRadius.circular(12),
                     ),
                     child: Icon(
                       Icons.history_toggle_off_rounded,
-                      color: theme.accentColor,
-                      size: 22,
+                      color: theme.isLightPhase ? const Color(0xFF0284C7) : theme.accentColor,
+                      size: 20,
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -149,7 +220,7 @@ class AnalyticsDashboard extends ConsumerWidget {
                             fontSize: 10,
                             fontWeight: FontWeight.w900,
                             letterSpacing: 1.2,
-                            color: theme.accentColor,
+                            color: theme.isLightPhase ? const Color(0xFF0284C7) : theme.accentColor,
                           ),
                         ),
                         const SizedBox(height: 2),

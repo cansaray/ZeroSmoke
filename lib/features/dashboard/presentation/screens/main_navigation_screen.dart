@@ -189,12 +189,16 @@ class TopDownMenuSheet extends ConsumerWidget {
                 maxHeight: MediaQuery.of(context).size.height * 0.82,
               ),
               decoration: BoxDecoration(
-                color: dayCycleTheme.ambientColor.withValues(alpha: 0.70),
+                color: dayCycleTheme.isLightPhase
+                    ? Colors.white.withValues(alpha: 0.90)
+                    : const Color(0xFF1E293B),
                 borderRadius: const BorderRadius.vertical(
                   bottom: Radius.circular(28),
                 ),
                 border: Border.all(
-                  color: Colors.white.withValues(alpha: 0.12),
+                  color: dayCycleTheme.isLightPhase
+                      ? Colors.black.withValues(alpha: 0.08)
+                      : Colors.white.withValues(alpha: 0.12),
                   width: 0.8,
                 ),
                 boxShadow: <BoxShadow>[
@@ -457,7 +461,9 @@ class TopDownMenuSheet extends ConsumerWidget {
     required DayCycleTheme dayCycleTheme,
     required bool isLast,
   }) {
-    final Color activeColor = isMaster ? AppThemeTokens.metallicGold : dayCycleTheme.accentColor;
+    final Color activeColor = dayCycleTheme.isLightPhase
+        ? const Color(0xFF0284C7)
+        : (isMaster ? AppThemeTokens.metallicGold : dayCycleTheme.accentColor);
 
     return Column(
       mainAxisSize: MainAxisSize.min,
