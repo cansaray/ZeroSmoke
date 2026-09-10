@@ -10,7 +10,6 @@ class UserModel {
   int streakDays = 0;
   int totalVolumeDays = 0; // Cumulative clean days (XP system)
   bool isPremium = false;
-  List<String> unlockedTrees = <String>['Cherry Tree'];
   DateTime? lastModified;
 
   UserModel({
@@ -18,7 +17,6 @@ class UserModel {
     this.streakDays = 0,
     this.totalVolumeDays = 0,
     this.isPremium = false,
-    this.unlockedTrees = const <String>['Cherry Tree'],
     this.lastModified,
   });
 
@@ -28,7 +26,6 @@ class UserModel {
     int? streakDays,
     int? totalVolumeDays,
     bool? isPremium,
-    List<String>? unlockedTrees,
     DateTime? lastModified,
   }) {
     return UserModel(
@@ -36,7 +33,6 @@ class UserModel {
       streakDays: streakDays ?? this.streakDays,
       totalVolumeDays: totalVolumeDays ?? this.totalVolumeDays,
       isPremium: isPremium ?? this.isPremium,
-      unlockedTrees: unlockedTrees ?? this.unlockedTrees,
       lastModified: lastModified ?? this.lastModified,
     )..id = id ?? this.id;
   }
@@ -47,7 +43,6 @@ class UserModel {
       'streakDays': streakDays,
       'totalVolumeDays': totalVolumeDays,
       'isPremium': isPremium,
-      'unlockedTrees': unlockedTrees,
       'lastModified': lastModified?.toIso8601String(),
     };
   }
@@ -58,7 +53,6 @@ class UserModel {
       streakDays: map['streakDays'] ?? 0,
       totalVolumeDays: map['totalVolumeDays'] ?? 0,
       isPremium: map['isPremium'] ?? false,
-      unlockedTrees: List<String>.from(map['unlockedTrees'] ?? <dynamic>['Cherry Tree']),
       lastModified: map['lastModified'] != null ? DateTime.parse(map['lastModified']) : null,
     );
   }

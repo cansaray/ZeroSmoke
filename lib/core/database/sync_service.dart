@@ -1,7 +1,6 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zero_smoke/core/settings/domain/models/settings_model.dart';
-import 'package:zero_smoke/features/dashboard/domain/models/tree_model.dart';
 import '../auth/data/auth_service.dart';
 import 'firestore_service.dart';
 import 'isar_service.dart';
@@ -23,29 +22,8 @@ class SyncService {
     final IsarService isar = ref.read(isarServiceProvider);
     final FirestoreService firestore = ref.read(firestoreServiceProvider);
 
-    await _syncTree(uid, isar, firestore);
     await _syncSettings(uid, isar, firestore);
     await _syncUser(uid, isar, firestore);
-  }
-
-  Future<void> _syncTree(String uid, IsarService isar, FirestoreService firestore) async {
-    final TreeModel? localTree = await isar.getTreeState();
-    final TreeModel? remoteTree = await firestore.getTreeModel(uid);
-
-    if (localTree == null && remoteTree != null) {
-      await isar.saveTreeState(remoteTree);
-    } else if (localTree != null && remoteTree == null) {
-      await firestore.saveTreeModel(uid, localTree);
-    } else if (localTree != null && remoteTree != null) {
-      final DateTime localMod = localTree.lastModified ?? DateTime(2000);
-      final DateTime remoteMod = remoteTree.lastModified ?? DateTime(2000);
-
-      if (localMod.isAfter(remoteMod)) {
-        await firestore.saveTreeModel(uid, localTree);
-      } else if (remoteMod.isAfter(localMod)) {
-        await isar.saveTreeState(remoteTree);
-      }
-    }
   }
 
   Future<void> _syncSettings(String uid, IsarService isar, FirestoreService firestore) async {

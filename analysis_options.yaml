@@ -19,6 +19,7 @@ analyzer:
     - android/**
   errors:
     deprecated_member_use: ignore
+    analysis_options_deprecated_plugins: ignore
     # Pipeline-based severity optimization
     always_specify_types: ignore
     prefer_final_locals: ignore

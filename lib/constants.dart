@@ -2,10 +2,6 @@ class AppAssets {
   static const String cdnBaseUrl = 'https://pub-f86ab16df9e34447a917abb80746e4b9.r2.dev';
   
   static String getThemeUrl(String themeId) {
-    // Specifically handling the cherry_tree theme name provided by user
-    if (themeId == 'cherry_tree') {
-      return '$cdnBaseUrl/themes/cherry_tree_60frames.zip';
-    }
     return '$cdnBaseUrl/themes/$themeId.zip';
   }
 }

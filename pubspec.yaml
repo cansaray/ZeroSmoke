@@ -80,7 +80,6 @@ flutter:
   generate: true
   uses-material-design: true
   assets:
-    - assets/tree_frames/
     - assets/icon.png
     - assets/zeroSmoke_soz.json
     - assets/quotes.json

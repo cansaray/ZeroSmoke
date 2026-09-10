@@ -46,7 +46,7 @@ class _DreamChestScreenState extends ConsumerState<DreamChestScreen> with Single
 
   @override
   Widget build(BuildContext context) {
-    final DashboardState treeState = ref.watch(dashboardNotifierProvider);
+    final DashboardState dashboardState = ref.watch(dashboardNotifierProvider);
     final AsyncValue<QuitStats> statsAsync = ref.watch(quitStatsProvider);
     final dayCycleTheme = DayCycleTheme.of(context) ?? ref.watch(dayCycleThemeProvider) ?? DayCycleTheme.night;
     final ThemeData theme = Theme.of(context);
@@ -143,14 +143,14 @@ class _DreamChestScreenState extends ConsumerState<DreamChestScreen> with Single
                       ),
                     ),
                     Expanded(
-                      child: treeState.savingsGoals.isEmpty
+                      child: dashboardState.savingsGoals.isEmpty
                           ? _buildEmptyState(dayCycleTheme, context, ref)
                           : ListView.builder(
                               padding: const EdgeInsets.only(bottom: 120, top: 16),
                               physics: const BouncingScrollPhysics(),
-                              itemCount: treeState.savingsGoals.length,
+                              itemCount: dashboardState.savingsGoals.length,
                               itemBuilder: (BuildContext context, int index) {
-                                final DreamChestGoal goal = treeState.savingsGoals[index];
+                                final DreamChestGoal goal = dashboardState.savingsGoals[index];
                                 return _buildAnimatedItem(
                                   index + 2,
                                   _GoalCard(

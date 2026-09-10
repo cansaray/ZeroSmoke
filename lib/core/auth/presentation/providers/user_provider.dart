@@ -32,30 +32,11 @@ class UserNotifier extends StateNotifier<UserModel?> {
 
   Future<void> setPremium(bool value) async {
     if (state == null) return;
-    state = UserModel(
-      uid: state!.uid,
-      streakDays: state!.streakDays,
+    state = state!.copyWith(
       isPremium: value,
-      unlockedTrees: state!.unlockedTrees,
       lastModified: DateTime.now(),
     );
     _save();
-  }
-
-  Future<void> unlockTree(String treeName) async {
-    if (state == null) return;
-    final List<String> newList = List<String>.from(state!.unlockedTrees);
-    if (!newList.contains(treeName)) {
-      newList.add(treeName);
-      state = UserModel(
-        uid: state!.uid,
-        streakDays: state!.streakDays,
-        isPremium: state!.isPremium,
-        unlockedTrees: newList,
-        lastModified: DateTime.now(),
-      );
-      _save();
-    }
   }
 
   void _save() async {

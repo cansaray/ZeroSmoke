@@ -7,7 +7,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../features/dashboard/domain/models/user_stats.dart';
 import '../../features/dashboard/domain/models/urge_log.dart';
 import '../../features/dashboard/domain/models/relapse_log.dart';
-import '../../features/dashboard/domain/models/tree_model.dart';
 import '../../features/dashboard/domain/models/dream_chest_goal.dart';
 import '../settings/domain/models/settings_model.dart';
 import '../auth/domain/models/user_model.dart';
@@ -48,7 +47,6 @@ class IsarService {
           UserStatsSchema,
           UrgeLogSchema,
           RelapseLogSchema,
-          TreeModelSchema,
           SettingsModelSchema,
           UserModelSchema,
           DreamChestGoalSchema,
@@ -102,19 +100,6 @@ class IsarService {
   Future<SettingsModel?> getSettings() async {
     final Isar isar = await db;
     return await isar.settingsModels.where().findFirst();
-  }
-
-  // Tree State
-  Future<void> saveTreeState(TreeModel tree) async {
-    final Isar isar = await db;
-    await isar.writeTxn(() async {
-      await isar.treeModels.put(tree);
-    });
-  }
-
-  Future<TreeModel?> getTreeState() async {
-    final Isar isar = await db;
-    return await isar.treeModels.where().findFirst();
   }
 
   // Urge Logs with Keyed Pagination & Offset

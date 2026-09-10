@@ -1,6 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../features/dashboard/domain/models/tree_model.dart';
 import '../../features/dashboard/domain/models/user_stats.dart';
 import '../settings/domain/models/settings_model.dart';
 import '../auth/domain/models/user_model.dart';
@@ -16,10 +15,6 @@ class FirestoreService {
   }
 
   // Specific methods for models
-  Future<void> saveTreeModel(String uid, TreeModel tree) async {
-    await _db.collection('users').doc(uid).collection('tree').doc('current').set(tree.toMap());
-  }
-
   Future<void> saveSettingsModel(String uid, SettingsModel settings) async {
     await _db.collection('users').doc(uid).collection('settings').doc('current').set(settings.toMap());
   }
@@ -33,12 +28,6 @@ class FirestoreService {
   }
 
   // Fetching methods
-  Future<TreeModel?> getTreeModel(String uid) async {
-    final DocumentSnapshot<Map<String, dynamic>> doc = await _db.collection('users').doc(uid).collection('tree').doc('current').get();
-    if (doc.exists) return TreeModel.fromMap(doc.data()!);
-    return null;
-  }
-
   Future<SettingsModel?> getSettingsModel(String uid) async {
     final DocumentSnapshot<Map<String, dynamic>> doc = await _db.collection('users').doc(uid).collection('settings').doc('current').get();
     if (doc.exists) return SettingsModel.fromMap(doc.data()!);
