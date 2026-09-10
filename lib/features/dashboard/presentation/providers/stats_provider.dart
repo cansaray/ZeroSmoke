@@ -120,16 +120,9 @@ class QuitStats {
 Stream<QuitStats> quitStats(QuitStatsRef ref) async* {
   debugPrint("quitStatsProvider: Starting stream...");
   
-  // Use .future to ensure we wait for the first value and propagate errors
-  UserStats? stats;
-  try {
-    stats = await ref.watch(userStatsNotifierProvider.future);
-    debugPrint("quitStatsProvider: Stats received: ${stats != null}");
-  } catch (e, stack) {
-    debugPrint("quitStatsProvider: Error from userStatsNotifierProvider: $e");
-    debugPrint(stack.toString());
-    rethrow;
-  }
+  final statsAsync = ref.watch(userStatsNotifierProvider);
+  final UserStats? stats = statsAsync.value;
+  debugPrint("quitStatsProvider: Stats received: ${stats != null}");
   
   if (stats == null) {
     debugPrint("quitStatsProvider: Stats is null, yielding empty stats");

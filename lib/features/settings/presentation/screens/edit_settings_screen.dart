@@ -23,6 +23,9 @@ class EditSettingsScreen extends ConsumerStatefulWidget {
 
 class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
   final _formKey = GlobalKey<FormState>();
+  Timer? _debounceTimer;
+  bool _isSaving = false;
+  bool _isSavedSuccess = false;
 
   late DateTime _selectedDate;
   late TextEditingController _dailyCountController;
@@ -33,8 +36,8 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
   late TextEditingController _motivationNoteController;
 
   String _selectedCurrency = '₺';
-  String _selectedMotivation = 'Sağlık';
-  String _selectedCrisisHour = 'Sabah Kahvesi';
+  Set<String> _selectedMotivations = <String>{'Sağlık'};
+  Set<String> _selectedCrisisHours = <String>{'Sabah Kahvesi'};
 
   @override
   void initState() {
@@ -60,10 +63,10 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
     if (mounted) {
       setState(() {
         if (savedMotivation != null && savedMotivation.isNotEmpty) {
-          _selectedMotivation = savedMotivation;
+          _selectedMotivations = savedMotivation.split(', ').toSet();
         }
         if (savedCrisis != null && savedCrisis.isNotEmpty) {
-          _selectedCrisisHour = savedCrisis;
+          _selectedCrisisHours = savedCrisis.split(', ').toSet();
         }
       });
     }
@@ -71,6 +74,7 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
 
   @override
   void dispose() {
+    _debounceTimer?.cancel();
     _dailyCountController.dispose();
     _packSizeController.dispose();
     _packPriceController.dispose();
@@ -125,59 +129,84 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
   }
 
   Future<void> _saveSettings() async {
+    if (_isSaving) return;
     HapticFeedback.mediumImpact();
     if (!(_formKey.currentState?.validate() ?? false)) return;
 
-    final int dailyCount = int.tryParse(_dailyCountController.text) ?? 20;
-    final int packSize = int.tryParse(_packSizeController.text) ?? 20;
-    final double packPrice = double.tryParse(_packPriceController.text) ?? 130.0;
-    final int timePerCigarette = int.tryParse(_timePerCigaretteController.text) ?? 5;
-    final int yearsSmoked = int.tryParse(_yearsSmokedController.text) ?? 5;
-    final String motivationNote = _motivationNoteController.text.trim();
+    setState(() => _isSaving = true);
 
-    // 1. Save to SharedPreferences
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString('user_main_motivation', _selectedMotivation);
-    await prefs.setString('user_critical_crisis_hour', _selectedCrisisHour);
+    _debounceTimer?.cancel();
+    _debounceTimer = Timer(const Duration(milliseconds: 300), () async {
+      try {
+        final int dailyCount = int.tryParse(_dailyCountController.text) ?? 20;
+        final int packSize = int.tryParse(_packSizeController.text) ?? 20;
+        final double packPrice = double.tryParse(_packPriceController.text) ?? 130.0;
+        final int timePerCigarette = int.tryParse(_timePerCigaretteController.text) ?? 5;
+        final int yearsSmoked = int.tryParse(_yearsSmokedController.text) ?? 5;
+        final String motivationNote = _motivationNoteController.text.trim();
 
-    // 2. Update DashboardState
-    final DashboardState currentState = ref.read(dashboardNotifierProvider);
-    final DashboardState updatedState = currentState.copyWith(
-      quitDate: _selectedDate,
-      dailyCigaretteCount: dailyCount,
-      cigarettesPerPack: packSize,
-      packPrice: packPrice,
-      minutesPerCigarette: timePerCigarette,
-      yearsSmoked: yearsSmoked,
-      personalGoal: motivationNote,
-    );
-    ref.read(dashboardNotifierProvider.notifier).updateState(updatedState);
+        final String motivationStr = _selectedMotivations.join(', ');
+        final String crisisStr = _selectedCrisisHours.join(', ');
 
-    // 3. Update UserStats in Isar & Firestore
-    final UserStats? stats = await ref.read(userStatsNotifierProvider.future);
-    if (stats != null) {
-      final UserStats updatedStats = stats
-        ..quitDate = _selectedDate
-        ..dailyConsumption = dailyCount
-        ..cigarettesInPacket = packSize
-        ..packetCost = packPrice
-        ..yearsSmoked = yearsSmoked
-        ..mainMotivation = _selectedMotivation
-        ..criticalCrisisHour = _selectedCrisisHour;
-      await ref.read(userStatsNotifierProvider.notifier).updateStats(updatedStats);
-    }
+        // 1. Save to SharedPreferences
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.setString('user_main_motivation', motivationStr);
+        await prefs.setString('user_critical_crisis_hour', crisisStr);
 
-    if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: const Text("Bilgileriniz başarıyla güncellendi! 🎉"),
-          backgroundColor: Colors.green.shade800,
-          behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        ),
-      );
-      Navigator.pop(context);
-    }
+        // 2. Update DashboardState
+        final DashboardState currentState = ref.read(dashboardNotifierProvider);
+        final DashboardState updatedState = currentState.copyWith(
+          quitDate: _selectedDate,
+          dailyCigaretteCount: dailyCount,
+          cigarettesPerPack: packSize,
+          packPrice: packPrice,
+          minutesPerCigarette: timePerCigarette,
+          yearsSmoked: yearsSmoked,
+          personalGoal: motivationNote,
+        );
+        ref.read(dashboardNotifierProvider.notifier).updateState(updatedState);
+
+        // 3. Update UserStats in Isar & Firestore
+        UserStats? stats = await ref.read(userStatsNotifierProvider.future);
+        stats ??= UserStats();
+
+        stats.quitDate = _selectedDate;
+        stats.dailyConsumption = dailyCount;
+        stats.cigarettesInPacket = packSize;
+        stats.packetCost = packPrice;
+        stats.yearsSmoked = yearsSmoked;
+        stats.mainMotivation = motivationStr;
+        stats.criticalCrisisHour = crisisStr;
+
+        await ref.read(userStatsNotifierProvider.notifier).updateStats(stats);
+
+        if (mounted) {
+          setState(() {
+            _isSaving = false;
+            _isSavedSuccess = true;
+          });
+          HapticFeedback.mediumImpact();
+          await Future.delayed(const Duration(milliseconds: 600));
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: const Text("Bilgileriniz başarıyla güncellendi! 🎉"),
+                backgroundColor: Colors.green.shade800,
+                behavior: SnackBarBehavior.floating,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              ),
+            );
+            Navigator.pop(context);
+          }
+        }
+      } catch (e) {
+        debugPrint("Error saving settings: $e");
+      } finally {
+        if (mounted) {
+          setState(() => _isSaving = false);
+        }
+      }
+    });
   }
 
   @override
@@ -485,7 +514,7 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
 
               // 1. Most Critical Craving Time
               Text(
-                "En Kritik Kriz Saatiniz",
+                "En Kritik Kriz Saatleriniz",
                 style: GoogleFonts.plusJakartaSans(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
@@ -493,47 +522,50 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
                 ),
               ),
               const SizedBox(height: 8),
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                physics: const BouncingScrollPhysics(),
-                child: Row(
-                  children: crisisHourOptions.map((String item) {
-                    final bool isSelected = _selectedCrisisHour == item;
-                    return Padding(
-                      padding: const EdgeInsets.only(right: 8),
-                      child: ChoiceChip(
-                        label: Text(
-                          item,
-                          style: GoogleFonts.plusJakartaSans(
-                            fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                            color: isSelected ? theme.accentColor : theme.textPrimary,
-                          ),
-                        ),
-                        selected: isSelected,
-                        onSelected: (bool selected) {
-                          if (selected) setState(() => _selectedCrisisHour = item);
-                        },
-                        selectedColor: theme.accentColor.withValues(alpha: 0.20),
-                        backgroundColor: Colors.white.withValues(alpha: 0.05),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16),
-                          side: BorderSide(
-                            color: isSelected ? theme.accentColor : theme.glassBorderColor,
-                            width: isSelected ? 1.5 : 0.8,
-                          ),
-                        ),
-                        showCheckmark: false,
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: crisisHourOptions.map((String item) {
+                  final bool isSelected = _selectedCrisisHours.contains(item);
+                  return FilterChip(
+                    label: Text(
+                      item,
+                      style: GoogleFonts.plusJakartaSans(
+                        fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+                        color: isSelected ? theme.accentColor : theme.textPrimary,
                       ),
-                    );
-                  }).toList(),
-                ),
+                    ),
+                    selected: isSelected,
+                    onSelected: (bool selected) {
+                      setState(() {
+                        if (selected) {
+                          _selectedCrisisHours.add(item);
+                        } else {
+                          if (_selectedCrisisHours.length > 1) {
+                            _selectedCrisisHours.remove(item);
+                          }
+                        }
+                      });
+                    },
+                    selectedColor: theme.accentColor.withValues(alpha: 0.20),
+                    backgroundColor: Colors.white.withValues(alpha: 0.05),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                      side: BorderSide(
+                        color: isSelected ? theme.accentColor : theme.glassBorderColor,
+                        width: isSelected ? 1.5 : 0.8,
+                      ),
+                    ),
+                    showCheckmark: false,
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                  );
+                }).toList(),
               ),
               const SizedBox(height: 16),
 
               // 2. Primary Quitting Motivation
               Text(
-                "Ana Bırakma Motivasyonunuz",
+                "Ana Bırakma Motivasyonlarınız",
                 style: GoogleFonts.plusJakartaSans(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
@@ -545,8 +577,8 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
                 spacing: 8,
                 runSpacing: 8,
                 children: motivationOptions.map((String item) {
-                  final bool isSelected = _selectedMotivation == item;
-                  return ChoiceChip(
+                  final bool isSelected = _selectedMotivations.contains(item);
+                  return FilterChip(
                     label: Text(
                       item,
                       style: GoogleFonts.plusJakartaSans(
@@ -556,7 +588,15 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
                     ),
                     selected: isSelected,
                     onSelected: (bool selected) {
-                      if (selected) setState(() => _selectedMotivation = item);
+                      setState(() {
+                        if (selected) {
+                          _selectedMotivations.add(item);
+                        } else {
+                          if (_selectedMotivations.length > 1) {
+                            _selectedMotivations.remove(item);
+                          }
+                        }
+                      });
                     },
                     selectedColor: theme.accentColor.withValues(alpha: 0.20),
                     backgroundColor: Colors.white.withValues(alpha: 0.05),
@@ -594,7 +634,7 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
     return SafeArea(
       top: false,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+        padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
         decoration: BoxDecoration(
           color: Colors.transparent,
           boxShadow: <BoxShadow>[
@@ -620,29 +660,66 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
             borderRadius: BorderRadius.circular(16),
           ),
           child: ElevatedButton(
-            onPressed: _saveSettings,
+            onPressed: (_isSaving || _isSavedSuccess) ? null : _saveSettings,
             style: ElevatedButton.styleFrom(
               backgroundColor: Colors.transparent,
               shadowColor: Colors.transparent,
+              padding: const EdgeInsets.symmetric(horizontal: 16),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(16),
               ),
             ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: <Widget>[
-                const Icon(Icons.check_circle_outline_rounded, size: 20, color: Colors.white),
-                const SizedBox(width: 8),
-                Text(
-                  "Değişiklikleri Kaydet",
-                  style: GoogleFonts.plusJakartaSans(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w800,
-                    color: Colors.white,
-                    letterSpacing: 0.5,
-                  ),
-                ),
-              ],
+            child: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 250),
+              child: _isSavedSuccess
+                  ? const Row(
+                      key: ValueKey('success'),
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: <Widget>[
+                        Icon(Icons.check_circle_rounded, size: 22, color: Colors.white),
+                        SizedBox(width: 8),
+                        Text(
+                          "Kaydedildi!",
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w800,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ],
+                    )
+                  : _isSaving
+                      ? const SizedBox(
+                          key: ValueKey('loading'),
+                          width: 22,
+                          height: 22,
+                          child: CircularProgressIndicator(
+                            color: Colors.white,
+                            strokeWidth: 2.5,
+                          ),
+                        )
+                      : Row(
+                          key: const ValueKey('idle'),
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: <Widget>[
+                            const Icon(Icons.check_circle_outline_rounded, size: 20, color: Colors.white),
+                            const SizedBox(width: 8),
+                            Flexible(
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Text(
+                                  "Değişiklikleri Kaydet",
+                                  style: GoogleFonts.plusJakartaSans(
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.w800,
+                                    color: Colors.white,
+                                    letterSpacing: 0.5,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
             ),
           ),
         ),

@@ -72,7 +72,7 @@ class SunCycleService {
         final savedLat = prefs.getDouble(_keyLat);
         final savedLng = prefs.getDouble(_keyLng);
         if (savedLat != null && savedLng != null) {
-          return _calculateAndSaveSunTimes(savedLat, savedLng, todayKey, prefs);
+          return await _calculateAndSaveSunTimes(savedLat, savedLng, todayKey, prefs);
         }
         return null;
       }

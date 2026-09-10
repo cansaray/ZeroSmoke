@@ -23,7 +23,6 @@ import 'package:zero_smoke/core/widgets/custom_app_bar.dart';
 import 'package:zero_smoke/features/dashboard/presentation/providers/dashboard_layout_provider.dart';
 import 'package:zero_smoke/features/dashboard/presentation/providers/health_milestone_lock_engine.dart';
 import 'package:zero_smoke/features/dashboard/presentation/widgets/dashboard_extra_cards.dart';
-import 'package:zero_smoke/features/dashboard/presentation/widgets/health_milestone_card.dart';
 import 'package:zero_smoke/features/dashboard/presentation/widgets/financial_goal_smart_card.dart';
 import 'package:zero_smoke/features/dashboard/presentation/widgets/smart_focus_banner.dart';
 import 'package:zero_smoke/features/dashboard/presentation/widgets/hydration_macro_card.dart';
@@ -331,9 +330,21 @@ class _DashboardCardSlot extends StatelessWidget {
       case 'willpower':
         return const WillpowerTrackerCard();
       case 'ticker':
-        return PrecisionTicker(
-          startDate: metrics.startDate,
-          totalVolumeSeconds: metrics.totalVolumeDuration.inSeconds - metrics.duration.inSeconds,
+        return Row(
+          children: [
+            Expanded(
+              flex: 3,
+              child: PrecisionTicker(
+                startDate: metrics.startDate,
+                totalVolumeSeconds: metrics.totalVolumeDuration.inSeconds - metrics.duration.inSeconds,
+              ),
+            ),
+            const SizedBox(width: 8),
+            const Expanded(
+              flex: 2,
+              child: HydrationMacroCard(),
+            ),
+          ],
         );
       case 'financial':
         return const Column(
@@ -341,8 +352,6 @@ class _DashboardCardSlot extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
             DashboardSavingsAndAvoidedRow(),
-            SizedBox(height: 6),
-            MilestoneAndHydrationRow(),
             SizedBox(height: 6),
             NearestFinancialGoalCard(),
           ],
@@ -370,21 +379,7 @@ class DashboardSavingsAndAvoidedRow extends StatelessWidget {
   }
 }
 
-class MilestoneAndHydrationRow extends StatelessWidget {
-  const MilestoneAndHydrationRow({super.key});
 
-  @override
-  Widget build(BuildContext context) {
-    return const Row(
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: <Widget>[
-        Expanded(child: ClosestHealthMilestoneCard()),
-        SizedBox(width: 8),
-        Expanded(child: HydrationMacroCard()),
-      ],
-    );
-  }
-}
 
 class ClosestHealthMilestoneCard extends ConsumerWidget {
   const ClosestHealthMilestoneCard({super.key});

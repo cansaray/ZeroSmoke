@@ -177,7 +177,7 @@ class _SmartFocusBannerState extends ConsumerState<SmartFocusBanner>
 
       case SmartCoachingPriority.manifesto:
         leftStripColor = dayCycleTheme.accentColor;
-        headerLabel = "⚡ MANIFESTO OF THE DAY";
+        headerLabel = "";
         if (_quotes.isNotEmpty) {
           bodyText = _quotes[_quoteIndex].content.replaceAll('**', '').trim();
         } else {
@@ -242,82 +242,83 @@ class _SmartFocusBannerState extends ConsumerState<SmartFocusBanner>
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 mainAxisSize: MainAxisSize.min,
                                 children: <Widget>[
-                                  // Header Label: 11 sp, w800
-                                  Row(
-                                    children: [
-                                      Text(
-                                        headerLabel,
-                                        style: GoogleFonts.plusJakartaSans(
-                                          fontSize: 11,
-                                          fontWeight: FontWeight.w800,
-                                          color: leftStripColor,
-                                          letterSpacing: 0.8,
-                                        ),
-                                      ),
-                                      const Spacer(),
-                                      if (priority == SmartCoachingPriority.hydration)
-                                        Container(
-                                          padding: const EdgeInsets.symmetric(
-                                            horizontal: 8,
-                                            vertical: 3,
-                                          ),
-                                          decoration: BoxDecoration(
-                                            color: leftStripColor.withOpacity(0.15),
-                                            borderRadius: BorderRadius.circular(12),
-                                          ),
-                                          child: Row(
-                                            mainAxisSize: MainAxisSize.min,
-                                            children: [
-                                              Icon(
-                                                Icons.add_rounded,
-                                                size: 12,
-                                                color: leftStripColor,
-                                              ),
-                                              const SizedBox(width: 2),
-                                              Text(
-                                                "+250 ml",
-                                                style: GoogleFonts.plusJakartaSans(
-                                                  fontSize: 10,
-                                                  fontWeight: FontWeight.w700,
-                                                  color: leftStripColor,
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        )
-                                      else if (priority == SmartCoachingPriority.morning)
-                                        Container(
-                                          padding: const EdgeInsets.symmetric(
-                                            horizontal: 8,
-                                            vertical: 3,
-                                          ),
-                                          decoration: BoxDecoration(
-                                            color: leftStripColor.withOpacity(0.15),
-                                            borderRadius: BorderRadius.circular(12),
-                                          ),
-                                          child: Row(
-                                            mainAxisSize: MainAxisSize.min,
-                                            children: [
-                                              Icon(
-                                                Icons.play_arrow_rounded,
-                                                size: 12,
-                                                color: leftStripColor,
-                                              ),
-                                              const SizedBox(width: 2),
-                                              Text(
-                                                "Nefes Egzersizi",
-                                                style: GoogleFonts.plusJakartaSans(
-                                                  fontSize: 10,
-                                                  fontWeight: FontWeight.w700,
-                                                  color: leftStripColor,
-                                                ),
-                                              ),
-                                            ],
+                                  if (headerLabel.isNotEmpty) ...[
+                                    Row(
+                                      children: [
+                                        Text(
+                                          headerLabel,
+                                          style: GoogleFonts.plusJakartaSans(
+                                            fontSize: 11,
+                                            fontWeight: FontWeight.w800,
+                                            color: leftStripColor,
+                                            letterSpacing: 0.8,
                                           ),
                                         ),
-                                    ],
-                                  ),
-                                  const SizedBox(height: 10),
+                                        const Spacer(),
+                                        if (priority == SmartCoachingPriority.hydration)
+                                          Container(
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 8,
+                                              vertical: 3,
+                                            ),
+                                            decoration: BoxDecoration(
+                                              color: leftStripColor.withOpacity(0.15),
+                                              borderRadius: BorderRadius.circular(12),
+                                            ),
+                                            child: Row(
+                                              mainAxisSize: MainAxisSize.min,
+                                              children: [
+                                                Icon(
+                                                  Icons.add_rounded,
+                                                  size: 12,
+                                                  color: leftStripColor,
+                                                ),
+                                                const SizedBox(width: 2),
+                                                Text(
+                                                  "+250 ml",
+                                                  style: GoogleFonts.plusJakartaSans(
+                                                    fontSize: 10,
+                                                    fontWeight: FontWeight.w700,
+                                                    color: leftStripColor,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          )
+                                        else if (priority == SmartCoachingPriority.morning)
+                                          Container(
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 8,
+                                              vertical: 3,
+                                            ),
+                                            decoration: BoxDecoration(
+                                              color: leftStripColor.withOpacity(0.15),
+                                              borderRadius: BorderRadius.circular(12),
+                                            ),
+                                            child: Row(
+                                              mainAxisSize: MainAxisSize.min,
+                                              children: [
+                                                Icon(
+                                                  Icons.play_arrow_rounded,
+                                                  size: 12,
+                                                  color: leftStripColor,
+                                                ),
+                                                const SizedBox(width: 2),
+                                                Text(
+                                                  "Nefes Egzersizi",
+                                                  style: GoogleFonts.plusJakartaSans(
+                                                    fontSize: 10,
+                                                    fontWeight: FontWeight.w700,
+                                                    color: leftStripColor,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                      ],
+                                    ),
+                                    const SizedBox(height: 10),
+                                  ],
                                   // Body Text: 16 sp, w600, theme.textPrimary
                                   Text(
                                     bodyText,

@@ -11,8 +11,10 @@ import '../../../../core/navigation/navigation_provider.dart';
 import '../../../../core/services/auth_cleanup_service.dart';
 import '../../../achievements/presentation/screens/certificates_screen.dart';
 import '../../../settings/presentation/screens/about_screen.dart';
+import '../../../settings/presentation/screens/edit_settings_screen.dart';
 import '../../../settings/presentation/screens/profile_screen.dart';
 import '../../../settings/presentation/screens/settings_screen.dart';
+import '../../../spotter/presentation/screens/spotter_screen.dart';
 import '../providers/breathing_provider.dart';
 import '../providers/focus_provider.dart';
 import '../providers/theme_provider.dart';
@@ -152,18 +154,33 @@ class TopDownMenuSheet extends ConsumerWidget {
 
   static const List<_DrawerMenuItem> _menuItems = <_DrawerMenuItem>[
     _DrawerMenuItem(
+      icon: Icons.person_rounded,
+      label: "Profilim",
+      routeKey: "profile",
+    ),
+    _DrawerMenuItem(
+      icon: Icons.edit_note_rounded,
+      label: "Bilgilerimi Düzenle",
+      routeKey: "edit_settings",
+    ),
+    _DrawerMenuItem(
       icon: Icons.workspace_premium_rounded,
-      label: "My Certificates",
+      label: "Sertifikalarım",
       routeKey: "certificates",
     ),
     _DrawerMenuItem(
+      icon: Icons.people_alt_rounded,
+      label: "Spotter (Partner Sistemi)",
+      routeKey: "spotter",
+    ),
+    _DrawerMenuItem(
       icon: Icons.tune_rounded,
-      label: "App Settings",
+      label: "Uygulama Ayarları",
       routeKey: "settings",
     ),
     _DrawerMenuItem(
       icon: Icons.info_outline_rounded,
-      label: "About",
+      label: "Hakkında",
       routeKey: "about",
     ),
   ];
@@ -272,7 +289,7 @@ class TopDownMenuSheet extends ConsumerWidget {
                               ref: ref,
                               emoji: "💧",
                               icon: Icons.water_drop_rounded,
-                              label: "Water Log",
+                              label: "Su Kaydı",
                               dayCycleTheme: dayCycleTheme,
                               onTap: () {
                                 Navigator.pop(context);
@@ -290,7 +307,7 @@ class TopDownMenuSheet extends ConsumerWidget {
                               ref: ref,
                               emoji: "🧘",
                               icon: Icons.self_improvement_rounded,
-                              label: "Quick Breath",
+                              label: "Nefes Egzersizi",
                               dayCycleTheme: dayCycleTheme,
                               onTap: () {
                                 Navigator.pop(context);
@@ -305,7 +322,7 @@ class TopDownMenuSheet extends ConsumerWidget {
                               ref: ref,
                               emoji: "📝",
                               icon: Icons.edit_note_rounded,
-                              label: "Quick Note",
+                              label: "Hızlı Not",
                               dayCycleTheme: dayCycleTheme,
                               onTap: () {
                                 Navigator.pop(context);
@@ -328,19 +345,21 @@ class TopDownMenuSheet extends ConsumerWidget {
                         physics: const BouncingScrollPhysics(),
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: <Widget>[
-                            ..._menuItems.asMap().entries.map((entry) {
-                              final int index = entry.key;
-                              final _DrawerMenuItem item = entry.value;
-                              final bool isLast = index == _menuItems.length - 1;
-                              return _buildEliteMenuItem(
-                                context,
-                                item: item,
-                                isMaster: isMaster,
-                                dayCycleTheme: dayCycleTheme,
-                                isLast: isLast,
-                              );
-                            }),
+                            _buildSectionHeader("HESAP & PROFİL", dayCycleTheme),
+                            _buildEliteMenuItem(context, item: _menuItems[0], isMaster: isMaster, dayCycleTheme: dayCycleTheme, isLast: false),
+                            _buildEliteMenuItem(context, item: _menuItems[1], isMaster: isMaster, dayCycleTheme: dayCycleTheme, isLast: true),
+
+                            const SizedBox(height: 6),
+                            _buildSectionHeader("BAŞARI & SOSYAL", dayCycleTheme),
+                            _buildEliteMenuItem(context, item: _menuItems[2], isMaster: isMaster, dayCycleTheme: dayCycleTheme, isLast: false),
+                            _buildEliteMenuItem(context, item: _menuItems[3], isMaster: isMaster, dayCycleTheme: dayCycleTheme, isLast: true),
+
+                            const SizedBox(height: 6),
+                            _buildSectionHeader("UYGULAMA & SİSTEM", dayCycleTheme),
+                            _buildEliteMenuItem(context, item: _menuItems[4], isMaster: isMaster, dayCycleTheme: dayCycleTheme, isLast: false),
+                            _buildEliteMenuItem(context, item: _menuItems[5], isMaster: isMaster, dayCycleTheme: dayCycleTheme, isLast: true),
                           ],
                         ),
                       ),
@@ -363,7 +382,7 @@ class TopDownMenuSheet extends ConsumerWidget {
                               color: dayCycleTheme.textSecondary,
                             ),
                             label: Text(
-                              "Log Out",
+                              "Güvenli Çıkış",
                               style: GoogleFonts.plusJakartaSans(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w600,
@@ -379,6 +398,21 @@ class TopDownMenuSheet extends ConsumerWidget {
               ),
             ),
           ),
+        ),
+      ),
+    );
+  }
+
+  static Widget _buildSectionHeader(String title, DayCycleTheme theme) {
+    return Padding(
+      padding: const EdgeInsets.only(left: 8, top: 10, bottom: 4),
+      child: Text(
+        title,
+        style: GoogleFonts.plusJakartaSans(
+          fontSize: 10,
+          fontWeight: FontWeight.w800,
+          color: theme.accentText,
+          letterSpacing: 1.2,
         ),
       ),
     );
@@ -468,8 +502,26 @@ class TopDownMenuSheet extends ConsumerWidget {
             Navigator.pop(context);
 
             switch (item.routeKey) {
+              case 'profile':
+                Navigator.push(
+                  context,
+                  MaterialPageRoute<void>(builder: (_) => const ProfileScreen()),
+                );
+                break;
+              case 'edit_settings':
+                Navigator.push(
+                  context,
+                  MaterialPageRoute<void>(builder: (_) => const EditSettingsScreen()),
+                );
+                break;
               case 'certificates':
                 CertificatesScreen.navigateTo(context);
+                break;
+              case 'spotter':
+                Navigator.push(
+                  context,
+                  MaterialPageRoute<void>(builder: (_) => const SpotterScreen()),
+                );
                 break;
               case 'settings':
                 Navigator.push(
@@ -490,11 +542,23 @@ class TopDownMenuSheet extends ConsumerWidget {
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
             child: Row(
               children: <Widget>[
-                Icon(
-                  item.icon,
-                  size: 20,
-                  color: activeColor,
-                ),
+                item.routeKey == 'profile'
+                    ? Hero(
+                        tag: 'profile_avatar_hero',
+                        child: Material(
+                          color: Colors.transparent,
+                          child: Icon(
+                            item.icon,
+                            size: 20,
+                            color: activeColor,
+                          ),
+                        ),
+                      )
+                    : Icon(
+                        item.icon,
+                        size: 20,
+                        color: activeColor,
+                      ),
                 const SizedBox(width: 14),
                 Expanded(
                   child: Text(

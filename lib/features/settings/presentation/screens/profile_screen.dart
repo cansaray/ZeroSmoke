@@ -7,13 +7,14 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../../core/widgets/custom_app_bar.dart';
+import '../../../../core/theme/day_cycle_theme.dart';
+import '../../../../core/theme/day_cycle_controller.dart';
 import '../../../../core/security/biometric_auth_service.dart';
 import '../../../../core/services/auth_cleanup_service.dart';
 import '../../../auth/providers/auth_provider.dart';
 import '../../../dashboard/presentation/providers/stats_provider.dart';
 import '../../../dashboard/presentation/providers/willpower_score_provider.dart';
 import '../../../dashboard/presentation/providers/theme_provider.dart';
-import 'edit_settings_screen.dart';
 
 class ProfileScreen extends ConsumerStatefulWidget {
   const ProfileScreen({super.key});
@@ -263,6 +264,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final bool isMaster = ref.watch(isMasterThemeEnabledProvider);
     final Color activeColor = isMaster ? Colors.amberAccent : const Color(0xFF00E5FF);
 
+    final dayTheme = DayCycleTheme.of(context) ??
+        ref.watch(dayCycleThemeProvider) ??
+        DayCycleTheme.night;
+
     final int hour = DateTime.now().hour;
     final bool isLightGlobal = hour >= 6 && hour < 18;
 
@@ -275,87 +280,99 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final String fullName = user?.displayName ?? "Kadir Can Saray";
     final String email = user?.email ?? "cansaray@gmail.com";
 
-    return Scaffold(
-      backgroundColor: Colors.transparent,
-      appBar: CustomAppBar(
-        title: "PROFİL",
-        titleStyle: GoogleFonts.plusJakartaSans(
-          fontWeight: FontWeight.w900,
-          letterSpacing: 1.5,
-          color: Colors.white,
-          fontSize: 16,
+    return Container(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: <Color>[
+            dayTheme.topSkyColor,
+            dayTheme.horizonColor,
+          ],
         ),
       ),
-      body: CustomScrollView(
-        physics: const BouncingScrollPhysics(),
-        slivers: [
-          SliverPadding(
-            padding: const EdgeInsets.fromLTRB(20, 10, 20, 100),
-            sliver: SliverToBoxAdapter(
-              child: Column(
-                children: [
-                  // 1. Interactive Avatar Section
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        appBar: CustomAppBar(
+          title: "PROFİL",
+          titleStyle: GoogleFonts.plusJakartaSans(
+            fontWeight: FontWeight.w900,
+            letterSpacing: 1.5,
+            color: Colors.white,
+            fontSize: 16,
+          ),
+        ),
+      body: SafeArea(
+        child: SingleChildScrollView(
+          physics: const BouncingScrollPhysics(),
+          padding: const EdgeInsets.fromLTRB(20, 10, 20, 100),
+          child: Column(
+            children: [
+              // 1. Interactive Avatar Section
                   Center(
                     child: Column(
                       children: [
-                        GestureDetector(
-                          onTap: _showAvatarPickerModal,
-                          child: Stack(
-                            children: [
-                              Container(
-                                padding: const EdgeInsets.all(3.5),
-                                decoration: BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  gradient: LinearGradient(
-                                    colors: [
-                                      activeColor,
-                                      Colors.purpleAccent.shade100,
-                                    ],
-                                  ),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: activeColor.withOpacity(0.35),
-                                      blurRadius: 20,
-                                      spreadRadius: 2,
-                                    ),
-                                  ],
-                                ),
-                                child: CircleAvatar(
-                                  radius: 48,
-                                  backgroundColor: Colors.black26,
-                                  backgroundImage: (_avatarPath != null &&
-                                          File(_avatarPath!).existsSync())
-                                      ? FileImage(File(_avatarPath!))
-                                          as ImageProvider
-                                      : null,
-                                  child: (_avatarPath == null ||
-                                          !File(_avatarPath!).existsSync())
-                                      ? Text(
-                                          fullName.substring(0, 1).toUpperCase(),
-                                          style: GoogleFonts.plusJakartaSans(
-                                            fontSize: 38,
-                                            color: Colors.white,
-                                            fontWeight: FontWeight.bold,
-                                          ),
-                                        )
-                                      : null,
-                                ),
-                              ),
-                              Positioned(
-                                bottom: 2,
-                                right: 2,
-                                child: Container(
-                                  padding: const EdgeInsets.all(7),
+                        Hero(
+                          tag: 'profile_avatar_hero',
+                          child: GestureDetector(
+                            onTap: _showAvatarPickerModal,
+                            child: Stack(
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.all(3.5),
                                   decoration: BoxDecoration(
                                     shape: BoxShape.circle,
-                                    color: activeColor,
-                                    border: Border.all(width: 2),
+                                    gradient: LinearGradient(
+                                      colors: [
+                                        activeColor,
+                                        Colors.purpleAccent.shade100,
+                                      ],
+                                    ),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: activeColor.withOpacity(0.35),
+                                        blurRadius: 20,
+                                        spreadRadius: 2,
+                                      ),
+                                    ],
                                   ),
-                                  child: const Icon(Icons.camera_alt_rounded,
-                                      size: 15, color: Colors.black),
+                                  child: CircleAvatar(
+                                    radius: 48,
+                                    backgroundColor: Colors.black26,
+                                    backgroundImage: (_avatarPath != null &&
+                                            File(_avatarPath!).existsSync())
+                                        ? FileImage(File(_avatarPath!))
+                                            as ImageProvider
+                                        : null,
+                                    child: (_avatarPath == null ||
+                                            !File(_avatarPath!).existsSync())
+                                        ? Text(
+                                            fullName.substring(0, 1).toUpperCase(),
+                                            style: GoogleFonts.plusJakartaSans(
+                                              fontSize: 38,
+                                              color: Colors.white,
+                                              fontWeight: FontWeight.bold,
+                                            ),
+                                          )
+                                        : null,
+                                  ),
                                 ),
-                              ),
-                            ],
+                                Positioned(
+                                  bottom: 2,
+                                  right: 2,
+                                  child: Container(
+                                    padding: const EdgeInsets.all(7),
+                                    decoration: BoxDecoration(
+                                      shape: BoxShape.circle,
+                                      color: activeColor,
+                                      border: Border.all(width: 2),
+                                    ),
+                                    child: const Icon(Icons.camera_alt_rounded,
+                                        size: 15, color: Colors.black),
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                         const SizedBox(height: 14),
@@ -428,27 +445,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 
                   const SizedBox(height: 20),
 
-                  // Edit Quit Info Section
-                  _buildGlassSectionCard(
-                    glassFill: glassFill,
-                    glassBorderColor: glassBorderColor,
-                    children: [
-                      _buildProfileTile(
-                        icon: Icons.edit_note_rounded,
-                        title: "Bilgilerimi Düzenle",
-                        activeColor: activeColor,
-                        onTap: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute<void>(builder: (_) => const EditSettingsScreen()),
-                          );
-                        },
-                      ),
-                    ],
-                  ),
-
-                  const SizedBox(height: 20),
-
                   // 3. Security & Actions Glass Card
                   _buildGlassSectionCard(
                     glassFill: glassFill,
@@ -512,9 +508,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               ),
             ),
           ),
-        ],
-      ),
-    );
+        ),
+      );
   }
 
   Widget _buildSummaryBadgeStrip(

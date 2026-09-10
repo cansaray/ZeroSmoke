@@ -2,11 +2,9 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/navigation/navigation_provider.dart';
 import '../../../../core/theme/day_cycle_theme.dart';
 import '../../../../core/theme/day_cycle_controller.dart';
-import '../../../../l10n/app_localizations.dart';
 import 'glass_sphere_sos_button.dart';
 
 class ModernBottomBar extends ConsumerWidget {
@@ -27,7 +25,6 @@ class ModernBottomBar extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final AppLocalizations l10n = AppLocalizations.of(context)!;
     final DayCycleTheme dayCycleTheme = DayCycleTheme.of(context) ??
         ref.watch(dayCycleThemeProvider) ??
         DayCycleTheme.night;
@@ -78,8 +75,7 @@ class ModernBottomBar extends ConsumerWidget {
                               children: <Widget>[
                                 _NavItemWidget(
                                   index: 0,
-                                  icon: Icons.grid_view_rounded,
-                                  label: l10n.navPanel,
+                                  icon: Icons.space_dashboard_rounded,
                                   isSelected: selectedIndex == 0,
                                   accentColor: activeAccentColor,
                                   inactiveColor: inactiveColor,
@@ -87,8 +83,7 @@ class ModernBottomBar extends ConsumerWidget {
                                 ),
                                 _NavItemWidget(
                                   index: 1,
-                                  icon: Icons.favorite_rounded,
-                                  label: l10n.navHealth,
+                                  icon: Icons.monitor_heart_rounded,
                                   isSelected: selectedIndex == 1,
                                   accentColor: activeAccentColor,
                                   inactiveColor: inactiveColor,
@@ -108,8 +103,7 @@ class ModernBottomBar extends ConsumerWidget {
                               children: <Widget>[
                                 _NavItemWidget(
                                   index: 2,
-                                  icon: Icons.insights_rounded,
-                                  label: l10n.navStats,
+                                  icon: Icons.analytics_rounded,
                                   isSelected: selectedIndex == 2,
                                   accentColor: activeAccentColor,
                                   inactiveColor: inactiveColor,
@@ -117,8 +111,7 @@ class ModernBottomBar extends ConsumerWidget {
                                 ),
                                 _NavItemWidget(
                                   index: 3,
-                                  icon: Icons.emoji_events_rounded,
-                                  label: l10n.navAchievements,
+                                  icon: Icons.workspace_premium_rounded,
                                   isSelected: selectedIndex == 3,
                                   accentColor: activeAccentColor,
                                   inactiveColor: inactiveColor,
@@ -156,7 +149,6 @@ class ModernBottomBar extends ConsumerWidget {
 class _NavItemWidget extends StatefulWidget {
   final int index;
   final IconData icon;
-  final String label;
   final bool isSelected;
   final Color accentColor;
   final Color inactiveColor;
@@ -165,7 +157,6 @@ class _NavItemWidget extends StatefulWidget {
   const _NavItemWidget({
     required this.index,
     required this.icon,
-    required this.label,
     required this.isSelected,
     required this.accentColor,
     required this.inactiveColor,
@@ -200,40 +191,24 @@ class _NavItemWidgetState extends State<_NavItemWidget> {
           children: <Widget>[
             Icon(
               widget.icon,
-              size: widget.isSelected ? 22 : 20,
+              size: widget.isSelected ? 26 : 24,
               color: widget.isSelected ? widget.accentColor : widget.inactiveColor,
               shadows: widget.isSelected
                   ? <Shadow>[
                       Shadow(
                         color: widget.accentColor.withValues(alpha: 0.65),
-                        blurRadius: 8,
+                        blurRadius: 10,
                       ),
                     ]
                   : null,
             ),
-            const SizedBox(height: 3),
-            AnimatedDefaultTextStyle(
-              duration: const Duration(milliseconds: 200),
-              curve: Curves.easeOutCubic,
-              style: GoogleFonts.plusJakartaSans(
-                fontSize: 10,
-                fontWeight: widget.isSelected ? FontWeight.w800 : FontWeight.w600,
-                color: widget.isSelected ? widget.accentColor : widget.inactiveColor,
-                letterSpacing: 0.2,
-              ),
-              child: Text(
-                widget.label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-            const SizedBox(height: 2),
+            const SizedBox(height: 6),
 
             // Sleek mini capsule indicator under selected tab
             AnimatedContainer(
               duration: const Duration(milliseconds: 250),
               curve: Curves.easeOutCubic,
-              width: widget.isSelected ? 12 : 0,
+              width: widget.isSelected ? 14 : 0,
               height: 3.5,
               decoration: BoxDecoration(
                 color: widget.isSelected ? widget.accentColor : Colors.transparent,

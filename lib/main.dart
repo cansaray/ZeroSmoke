@@ -40,10 +40,10 @@ void callbackDispatcher() {
       await Firebase.initializeApp();
       final ProviderContainer container = ProviderContainer();
       await container.read(remoteConfigServiceProvider).initialize();
-      return Future.value(true);
+      return true;
     } catch (e) {
       debugPrint("Background task error: $e");
-      return Future.value(false);
+      return false;
     }
   });
 }

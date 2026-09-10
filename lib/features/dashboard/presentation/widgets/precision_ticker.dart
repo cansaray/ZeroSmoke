@@ -16,6 +16,8 @@ import 'package:zero_smoke/core/theme/day_cycle_theme.dart';
 import 'package:zero_smoke/core/theme/day_cycle_controller.dart';
 import 'package:zero_smoke/l10n/app_localizations.dart';
 
+import 'package:zero_smoke/features/dashboard/presentation/widgets/full_precision_ticker_dialog.dart';
+
 class PrecisionTicker extends ConsumerStatefulWidget {
   final DateTime startDate;
   final int totalVolumeSeconds;
@@ -213,25 +215,32 @@ class _PrecisionTickerState extends ConsumerState<PrecisionTicker>
             borderRadius: BorderRadius.circular(24),
             child: BackdropFilter(
               filter: ImageFilter.blur(sigmaX: 16.0, sigmaY: 16.0),
-              child: Container(
-                padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
-                decoration: BoxDecoration(
-                  color: cardBgColor,
+              child: Material(
+                color: Colors.transparent,
+                child: InkWell(
+                  onTap: () {
+                    FullPrecisionTickerDialog.show(context, widget.startDate);
+                  },
                   borderRadius: BorderRadius.circular(24),
-                  border: Border.all(
-                    color: cardBorderColor,
-                  ),
-                  boxShadow: <BoxShadow>[
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: isLight ? 0.08 : 0.25),
-                      blurRadius: 16,
-                      offset: const Offset(0, 6),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
+                    decoration: BoxDecoration(
+                      color: cardBgColor,
+                      borderRadius: BorderRadius.circular(24),
+                      border: Border.all(
+                        color: cardBorderColor,
+                      ),
+                      boxShadow: <BoxShadow>[
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: isLight ? 0.08 : 0.25),
+                          blurRadius: 16,
+                          offset: const Offset(0, 6),
+                        ),
+                      ],
                     ),
-                  ],
-                ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: <Widget>[
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
                     // 1. Kademeli Ana Başlık (34 sp, w800 thickness)
                     FittedBox(
                       fit: BoxFit.scaleDown,
@@ -285,7 +294,9 @@ class _PrecisionTickerState extends ConsumerState<PrecisionTicker>
           ),
         ),
       ),
-    );
+    ),
+  ),
+);
   }
 }
 

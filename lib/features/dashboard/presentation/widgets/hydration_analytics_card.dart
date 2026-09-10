@@ -132,10 +132,8 @@ class HydrationAnalyticsCard extends ConsumerWidget {
                           ),
                         ),
                         titlesData: FlTitlesData(
-                          show: true,
                           bottomTitles: AxisTitles(
                             sideTitles: SideTitles(
-                              showTitles: true,
                               getTitlesWidget: (double value, TitleMeta meta) {
                                 final int idx = value.toInt();
                                 if (idx < 0 || idx >= stats.dailyData.length) {
@@ -159,7 +157,6 @@ class HydrationAnalyticsCard extends ConsumerWidget {
                           ),
                           leftTitles: AxisTitles(
                             sideTitles: SideTitles(
-                              showTitles: true,
                               reservedSize: 28,
                               getTitlesWidget: (double value, TitleMeta meta) {
                                 if (value == 0 || value == 1.5 || value == 3.0) {
@@ -176,13 +173,10 @@ class HydrationAnalyticsCard extends ConsumerWidget {
                               },
                             ),
                           ),
-                          topTitles: const AxisTitles(
-                              sideTitles: SideTitles(showTitles: false)),
-                          rightTitles: const AxisTitles(
-                              sideTitles: SideTitles(showTitles: false)),
+                          topTitles: const AxisTitles(),
+                          rightTitles: const AxisTitles(),
                         ),
                         gridData: FlGridData(
-                          show: true,
                           drawVerticalLine: false,
                           horizontalInterval: 1.0,
                           getDrawingHorizontalLine: (value) => FlLine(

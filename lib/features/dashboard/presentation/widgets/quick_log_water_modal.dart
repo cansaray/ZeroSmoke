@@ -100,11 +100,10 @@ class _QuickLogWaterModalState extends ConsumerState<QuickLogWaterModal> {
           decoration: BoxDecoration(
             color: cardBg,
             borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
-            border: Border.all(color: borderColor, width: 1.0),
+            border: Border.all(color: borderColor),
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.center,
             children: <Widget>[
               // Top drag indicator
               Container(
