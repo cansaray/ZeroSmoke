@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:math';
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -10,6 +9,9 @@ import 'package:zero_smoke/core/navigation/app_router.dart';
 import 'package:zero_smoke/core/providers/haptic_provider.dart';
 import 'package:zero_smoke/core/services/auth_cleanup_service.dart';
 import 'package:zero_smoke/core/widgets/custom_error_boundary.dart';
+import 'package:zero_smoke/core/theme/day_cycle_theme.dart';
+import 'package:zero_smoke/core/theme/day_cycle_controller.dart';
+import 'package:zero_smoke/features/dashboard/presentation/screens/health_gains_screen.dart';
 import 'package:zero_smoke/features/dashboard/presentation/providers/stats_provider.dart';
 import 'package:zero_smoke/features/dashboard/presentation/providers/milestone_provider.dart';
 import 'package:zero_smoke/features/dashboard/presentation/providers/focus_provider.dart';
@@ -18,16 +20,15 @@ import 'package:zero_smoke/features/dashboard/presentation/widgets/precision_tic
 import 'package:zero_smoke/core/ui/animations/breathing_circle.dart';
 import 'package:zero_smoke/core/widgets/shimmer_loading.dart';
 import 'package:zero_smoke/core/widgets/custom_app_bar.dart';
-import 'package:zero_smoke/core/theme/day_cycle_theme.dart';
-import 'package:zero_smoke/core/theme/day_cycle_controller.dart';
 import 'package:zero_smoke/features/dashboard/presentation/providers/dashboard_layout_provider.dart';
 import 'package:zero_smoke/features/dashboard/presentation/providers/health_milestone_lock_engine.dart';
 import 'package:zero_smoke/features/dashboard/presentation/widgets/dashboard_extra_cards.dart';
 import 'package:zero_smoke/features/dashboard/presentation/widgets/health_milestone_card.dart';
 import 'package:zero_smoke/features/dashboard/presentation/widgets/financial_goal_smart_card.dart';
+import 'package:zero_smoke/features/dashboard/presentation/widgets/smart_focus_banner.dart';
+import 'package:zero_smoke/features/dashboard/presentation/widgets/hydration_macro_card.dart';
 import 'package:zero_smoke/features/dashboard/models/health_milestone.dart';
 import 'package:zero_smoke/l10n/app_localizations.dart';
-import '../../domain/motivation_service.dart';
 
 class DashboardScreen extends ConsumerStatefulWidget {
   const DashboardScreen({super.key});
@@ -188,12 +189,18 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
     });
 
     final metricsAsync = ref.watch(quitStatsProvider);
-    final visibleCardKeys = ref.watch(
-      dashboardLayoutProvider.select((s) {
-        final layoutNotifier = ref.read(dashboardLayoutProvider.notifier);
-        return s.cardOrder.where((key) => layoutNotifier.isCardVisible(key)).toList();
-      }),
-    );
+    final dashboardState = ref.watch(dashboardLayoutProvider);
+    final visibleCardKeys = dashboardState.cardOrder
+        .toSet()
+        .where((key) => ref.read(dashboardLayoutProvider.notifier).isCardVisible(key))
+        .toList();
+
+    final List<String> cardKeys = visibleCardKeys.isNotEmpty
+        ? visibleCardKeys
+        : DashboardLayoutState.defaultCardOrder;
+        
+    debugPrint("DashboardScreen: metricsAsync is ${metricsAsync.runtimeType}");
+    debugPrint("DashboardScreen: cardKeys are $cardKeys");
 
     return metricsAsync.when(
       data: (QuitStats metrics) {
@@ -238,9 +245,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                       HapticFeedback.mediumImpact();
                       ref.read(dashboardLayoutProvider.notifier).reorderVisibleCards(oldIndex, newIndex);
                     },
-                    itemCount: visibleCardKeys.length,
+                    itemCount: cardKeys.length,
                     itemBuilder: (BuildContext context, int index) {
-                      final String cardKey = visibleCardKeys[index];
+                      final String cardKey = cardKeys[index];
                       return Padding(
                         key: ValueKey<String>(cardKey),
                         padding: const EdgeInsets.only(bottom: 6),
@@ -260,10 +267,13 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
         );
       },
       loading: () => _buildLoadingSkeleton(theme),
-      error: (Object e, StackTrace s) => CustomErrorBoundary(
-        skeleton: _buildLoadingSkeleton(theme),
-        child: const SizedBox.shrink(),
-      ),
+      error: (Object e, StackTrace s) {
+        debugPrint("Dashboard Error: $e\n$s");
+        return CustomErrorBoundary(
+          skeleton: _buildLoadingSkeleton(theme),
+          child: Center(child: Text('Hata oluştu: $e', style: const TextStyle(color: Colors.red))),
+        );
+      },
     );
   }
 
@@ -310,33 +320,14 @@ class _DashboardCardSlot extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return RepaintBoundary(
-      child: AnimatedBuilder(
-        animation: appearanceController,
-        builder: (BuildContext context, Widget? child) {
-          final double start = 0.1 + (index * 0.08);
-          final double end = start + 0.4;
-          final CurvedAnimation curve = CurvedAnimation(
-            parent: appearanceController,
-            curve: Interval(start.clamp(0.0, 1.0), end.clamp(0.0, 1.0), curve: Curves.easeOutQuart),
-          );
-
-          return Opacity(
-            opacity: curve.value,
-            child: Transform.translate(
-              offset: Offset(0, 20 * (1 - curve.value)),
-              child: child,
-            ),
-          );
-        },
-        child: _buildCardContent(cardKey, metrics),
-      ),
+      child: _buildCardContent(cardKey, metrics),
     );
   }
 
   Widget _buildCardContent(String key, QuitStats metrics) {
     switch (key) {
       case 'motivation':
-        return const MotivationPosterWidget();
+        return const SmartFocusBanner();
       case 'willpower':
         return const WillpowerTrackerCard();
       case 'ticker':
@@ -351,11 +342,9 @@ class _DashboardCardSlot extends StatelessWidget {
           children: <Widget>[
             DashboardSavingsAndAvoidedRow(),
             SizedBox(height: 6),
-            ClosestHealthMilestoneCard(),
+            MilestoneAndHydrationRow(),
             SizedBox(height: 6),
             NearestFinancialGoalCard(),
-            SizedBox(height: 6),
-            CompactWaterTrackerCard(),
           ],
         );
       case 'cigarettes':
@@ -381,6 +370,22 @@ class DashboardSavingsAndAvoidedRow extends StatelessWidget {
   }
 }
 
+class MilestoneAndHydrationRow extends StatelessWidget {
+  const MilestoneAndHydrationRow({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: <Widget>[
+        Expanded(child: ClosestHealthMilestoneCard()),
+        SizedBox(width: 8),
+        Expanded(child: HydrationMacroCard()),
+      ],
+    );
+  }
+}
+
 class ClosestHealthMilestoneCard extends ConsumerWidget {
   const ClosestHealthMilestoneCard({super.key});
 
@@ -401,173 +406,108 @@ class ClosestHealthMilestoneCard extends ConsumerWidget {
       closestMilestone = milestones.last;
     }
 
-    final double computedProgress = closestMilestone.progress ?? 0.0;
+    final double computedProgress = (closestMilestone.progress ?? 0.0).clamp(0.0, 1.0);
+    final dayCycleTheme = DayCycleTheme.of(context) ??
+        ref.watch(dayCycleThemeProvider) ??
+        DayCycleTheme.night;
 
-    return HealthMilestoneCard(
-      key: ValueKey<String>("closest_${closestMilestone.title}"),
-      milestone: closestMilestone,
-      progress: computedProgress,
-      onTap: () {},
-      isDashboardView: true,
-    );
-  }
-}
-
-/// 1. Purely Typographic Manifesto Poster
-class MotivationPosterWidget extends ConsumerStatefulWidget {
-  const MotivationPosterWidget({super.key});
-
-  @override
-  ConsumerState<MotivationPosterWidget> createState() => _MotivationPosterWidgetState();
-}
-
-class _MotivationPosterWidgetState extends ConsumerState<MotivationPosterWidget> with TickerProviderStateMixin {
-  late List<MotivationItem> _items;
-  int _currentIndex = 0;
-  late AnimationController _controller;
-
-  @override
-  void initState() {
-    super.initState();
-    _items = MotivationService.getAllItems();
-    if (_items.isNotEmpty) {
-      _currentIndex = Random().nextInt(_items.length);
-    }
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 500),
-    )..forward();
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  void _cycleQuote() {
-    HapticFeedback.lightImpact();
-    _controller.reverse().then((_) {
-      if (!mounted) return;
-      setState(() {
-        _currentIndex = (_currentIndex + 1) % _items.length;
-      });
-      _controller.forward();
-    });
-  }
-
-  Widget _buildHighlightedText(String text, BuildContext context, DayCycleTheme dayCycleTheme) {
-    final cleanText = text.replaceAll('**', '').trim();
-
-    const List<String> highlightKeywords = [
-      'özgür', 'nefes', 'renk', 'renkler', 'güç', 'irade', 'başarı', 'temiz',
-      'yaşam', 'zafer', 'ışık', 'mutluluk', 'temel', 'gelecek', 'adım', 'değişim',
-      'duman', 'hiç', 'asla', 'bugün', 'yarın', 'karar', 'disiplin', 'zihin', 'beden',
-      'negatif', 'pozitif', 'gölge', 'güneş', 'öz', 'özgürlük', 'özgürlüğün',
-      'sigarasız', 'sağlık', 'sağlıklı', 'huzur', 'zaferdir', 'kararlılık'
-    ];
-
-    final bool isLight = dayCycleTheme.isLightPhase;
-    final Color textColor = isLight ? const Color(0xFF0F172A) : Colors.white;
-    final Color accentColor = isLight ? const Color(0xFF0F766E) : dayCycleTheme.accentColor;
-
-    final words = cleanText.split(' ');
-    final spans = <TextSpan>[];
-
-    for (int i = 0; i < words.length; i++) {
-      final word = words[i];
-      final cleanWord = word.replaceAll(RegExp(r'[^\w\s]'), '').toLowerCase();
-      final bool isKeyword = highlightKeywords.contains(cleanWord) || (word == word.toUpperCase() && word.length > 3);
-
-      spans.add(
-        TextSpan(
-          text: "$word ",
-          style: GoogleFonts.plusJakartaSans(
-            fontSize: 18,
-            height: 1.35,
-            fontWeight: FontWeight.w700,
-            color: isKeyword ? accentColor : textColor,
-          ),
-        ),
-      );
-    }
-
-    return RichText(
-      text: TextSpan(children: spans),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    if (_items.isEmpty) return const SizedBox.shrink();
-    final currentItem = _items[_currentIndex];
-    final cleanContent = currentItem.content.replaceAll('**', '').trim();
-
-    final dayCycleTheme = DayCycleTheme.of(context) ?? ref.watch(dayCycleThemeProvider) ?? DayCycleTheme.night;
-
-    final Color cardBgColor = dayCycleTheme.glassCardColor;
+    final Color cardBg = dayCycleTheme.glassCardColor;
     final Color borderColor = dayCycleTheme.glassBorderColor;
-    final bool isLight = dayCycleTheme.isLightPhase;
-    final Color accentStripeColor = isLight ? const Color(0xFF0F766E) : dayCycleTheme.accentColor;
+    final Color titleColor = dayCycleTheme.textPrimary;
+    final Color accentGreen = dayCycleTheme.isLightPhase
+        ? const Color(0xFF047857)
+        : const Color(0xFF10B981);
 
-    return RepaintBoundary(
-      child: GestureDetector(
-        onTap: _cycleQuote,
-        onLongPress: () {
-          HapticFeedback.mediumImpact();
-          Clipboard.setData(ClipboardData(text: cleanContent));
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text("Motivasyon sözü panoya kopyalandı!"),
-              duration: Duration(seconds: 2),
-            ),
-          );
-        },
-        child: SlideTransition(
-          position: Tween<Offset>(
-            begin: const Offset(0.0, 0.05),
-            end: Offset.zero,
-          ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic)),
-          child: FadeTransition(
-            opacity: _controller,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 4),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(16),
-                child: BackdropFilter(
-                  filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
-                  child: Container(
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(20),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: () {
+              HapticFeedback.lightImpact();
+              HealthGainsScreen.navigateTo(context);
+            },
+            borderRadius: BorderRadius.circular(20),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+              decoration: BoxDecoration(
+                color: cardBg,
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: borderColor, width: 0.8),
+              ),
+              child: Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
-                      color: cardBgColor,
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: borderColor),
+                      color: accentGreen.withValues(alpha: 0.15),
+                      shape: BoxShape.circle,
                     ),
-                    child: IntrinsicHeight(
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: <Widget>[
-                          // Sol Dikey Aksan Çizgisi (4 dp kalınlığında stripe)
-                          Container(
-                            width: 4,
-                            decoration: BoxDecoration(
-                              color: accentStripeColor,
-                              borderRadius: const BorderRadius.only(
-                                topLeft: Radius.circular(16),
-                                bottomLeft: Radius.circular(16),
-                              ),
+                    child: Icon(
+                      closestMilestone.icon,
+                      color: accentGreen,
+                      size: 20,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          closestMilestone.title.toUpperCase(),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 10,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: 0.8,
+                            color: accentGreen,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerLeft,
+                          child: Text(
+                            closestMilestone.timeText,
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w700,
+                              color: titleColor,
+                              fontFeatures: const <FontFeature>[
+                                FontFeature.tabularFigures(),
+                              ],
                             ),
                           ),
-                          Expanded(
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                              child: _buildHighlightedText(cleanContent, context, dayCycleTheme),
-                            ),
-                          ),
-                        ],
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 4),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+                    decoration: BoxDecoration(
+                      color: accentGreen.withValues(alpha: 0.18),
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(
+                        color: accentGreen.withValues(alpha: 0.35),
+                        width: 0.8,
+                      ),
+                    ),
+                    child: Text(
+                      "%${(computedProgress * 100).toInt()}",
+                      style: GoogleFonts.jetBrainsMono(
+                        color: accentGreen,
+                        fontWeight: FontWeight.w900,
+                        fontSize: 10,
                       ),
                     ),
                   ),
-                ),
+                ],
               ),
             ),
           ),

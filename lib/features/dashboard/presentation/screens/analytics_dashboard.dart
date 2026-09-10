@@ -15,6 +15,7 @@ import '../providers/stats_provider.dart';
 import '../providers/willpower_score_provider.dart';
 import '../widgets/bento_grid_showcase.dart';
 import '../widgets/mood_trend_chart.dart';
+import '../widgets/hydration_analytics_card.dart';
 
 /// Advanced Analysis & Statistics Screen (AnalyticsDashboard)
 class AnalyticsDashboard extends ConsumerStatefulWidget {
@@ -135,7 +136,11 @@ class _AnalyticsDashboardState extends ConsumerState<AnalyticsDashboard> {
                   BentoGridShowcase(analyticsData: analytics),
                   const SizedBox(height: 12),
 
-                  // 2. Future Savings Projection Card (1 Month / 6 Months / 1 Year Simulator)
+                  // 2. Hydration and Recovery Bento Card
+                  const HydrationAnalyticsCard(),
+                  const SizedBox(height: 12),
+
+                  // 3. Future Savings Projection Card (1 Month / 6 Months / 1 Year Simulator)
                   FutureSavingsForecastCard(analyticsData: analytics),
                   const SizedBox(height: 12),
 

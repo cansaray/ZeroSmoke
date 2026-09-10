@@ -70,6 +70,7 @@ class DashboardLayoutNotifier extends StateNotifier<DashboardLayoutState> {
     if (savedOrder != null && savedOrder.isNotEmpty) {
       final validOrder = savedOrder
           .where((k) => DashboardLayoutState.defaultCardOrder.contains(k))
+          .toSet()
           .toList();
       for (final defaultKey in DashboardLayoutState.defaultCardOrder) {
         if (!validOrder.contains(defaultKey)) {
