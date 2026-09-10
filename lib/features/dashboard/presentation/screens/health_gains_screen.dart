@@ -1,7 +1,6 @@
 import 'dart:math' as math;
 import 'dart:ui';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:confetti/confetti.dart';
@@ -82,8 +81,6 @@ class _HealthGainsScreenState extends ConsumerState<HealthGainsScreen> with Tick
   Widget build(BuildContext context) {
     final AsyncValue<QuitStats> metricsAsync = ref.watch(quitStatsProvider);
     final WillpowerScoreData willpowerData = ref.watch(willpowerScoreProvider);
-    final ThemeData theme = Theme.of(context);
-    final ColorScheme colorScheme = theme.colorScheme;
     final DayCycleTheme dayCycleTheme = DayCycleTheme.of(context) ??
         ref.watch(dayCycleThemeProvider) ??
         DayCycleTheme.night;
@@ -110,12 +107,12 @@ class _HealthGainsScreenState extends ConsumerState<HealthGainsScreen> with Tick
               fontWeight: FontWeight.w900,
               fontSize: 10,
               letterSpacing: 1.2,
-              color: Colors.white,
+              color: dayCycleTheme.textSecondary,
             ),
-            titleStyle: const TextStyle(
+            titleStyle: GoogleFonts.plusJakartaSans(
               fontWeight: FontWeight.w900,
               letterSpacing: 1.5,
-              color: Colors.white,
+              color: dayCycleTheme.textPrimary,
               fontSize: 18,
             ),
           );
@@ -173,27 +170,21 @@ class _HealthGainsScreenState extends ConsumerState<HealthGainsScreen> with Tick
                               child: ClipRRect(
                                 borderRadius: BorderRadius.circular(20),
                                 child: BackdropFilter(
-                                  filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+                                  filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
                                   child: Container(
                                     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                                     decoration: BoxDecoration(
-                                      color: dayCycleTheme.ambientColor.withValues(alpha: 0.18),
+                                      color: dayCycleTheme.glassCardColor,
                                       borderRadius: BorderRadius.circular(20),
                                       border: Border.all(
-                                        color: Colors.white.withValues(alpha: 0.12),
-                                      ),
-                                      gradient: LinearGradient(
-                                        colors: [
-                                          dayCycleTheme.topSkyColor.withValues(alpha: 0.30),
-                                          dayCycleTheme.horizonColor.withValues(alpha: 0.30),
-                                        ],
+                                        color: dayCycleTheme.glassBorderColor,
                                       ),
                                     ),
                                     child: Row(
                                       children: [
                                         Icon(
                                           Icons.health_and_safety_rounded,
-                                          color: dayCycleTheme.accentColor,
+                                          color: dayCycleTheme.accentText,
                                           size: 22,
                                         ),
                                         const SizedBox(width: 10),
@@ -203,9 +194,6 @@ class _HealthGainsScreenState extends ConsumerState<HealthGainsScreen> with Tick
                                             fontSize: 13,
                                             fontWeight: FontWeight.w800,
                                             color: dayCycleTheme.textPrimary,
-                                            shadows: const [
-                                              Shadow(color: Colors.black54, blurRadius: 3, offset: Offset(0, 1)),
-                                            ],
                                           ),
                                         ),
                                         const SizedBox(width: 12),
@@ -215,8 +203,8 @@ class _HealthGainsScreenState extends ConsumerState<HealthGainsScreen> with Tick
                                             child: LinearProgressIndicator(
                                               value: avgProgress.clamp(0.0, 1.0),
                                               minHeight: 8,
-                                              backgroundColor: Colors.white.withValues(alpha: 0.12),
-                                              valueColor: AlwaysStoppedAnimation<Color>(dayCycleTheme.accentColor),
+                                              backgroundColor: dayCycleTheme.accentText.withValues(alpha: 0.15),
+                                              valueColor: AlwaysStoppedAnimation<Color>(dayCycleTheme.accentText),
                                             ),
                                           ),
                                         ),
@@ -238,8 +226,8 @@ class _HealthGainsScreenState extends ConsumerState<HealthGainsScreen> with Tick
                               final bool isCurrentCompleted = progress >= 1.0;
                               final bool isPrevCompleted = index > 0 && progressValues[index - 1] >= 1.0;
 
-                              final Color activeTrackColor = dayCycleTheme.accentColor;
-                              final Color inactiveTrackColor = dayCycleTheme.horizonColor.withValues(alpha: 0.30);
+                              final Color activeTrackColor = dayCycleTheme.accentText;
+                              final Color inactiveTrackColor = dayCycleTheme.textSecondary.withValues(alpha: 0.25);
 
                               final Color topTrackColor = (isPrevCompleted || isCurrentCompleted) ? activeTrackColor : inactiveTrackColor;
                               final Color bottomTrackColor = isCurrentCompleted ? activeTrackColor : inactiveTrackColor;
@@ -255,32 +243,20 @@ class _HealthGainsScreenState extends ConsumerState<HealthGainsScreen> with Tick
                                         width: 18,
                                         child: Column(
                                           children: <Widget>[
-                                            // Top Line
                                             Expanded(
                                               child: Container(
                                                 width: 2,
                                                 color: isFirst ? Colors.transparent : topTrackColor,
                                               ),
                                             ),
-                                            // Timeline Node Dot
                                             Container(
                                               width: 10,
                                               height: 10,
                                               decoration: BoxDecoration(
                                                 shape: BoxShape.circle,
                                                 color: (isCurrentCompleted || progress > 0) ? activeTrackColor : inactiveTrackColor,
-                                                boxShadow: (isCurrentCompleted || progress > 0)
-                                                    ? <BoxShadow>[
-                                                        BoxShadow(
-                                                          color: activeTrackColor.withValues(alpha: 0.60),
-                                                          blurRadius: 6,
-                                                          spreadRadius: 1,
-                                                        ),
-                                                      ]
-                                                    : null,
                                               ),
                                             ),
-                                            // Bottom Line
                                             Expanded(
                                               child: Container(
                                                 width: 2,
@@ -300,7 +276,7 @@ class _HealthGainsScreenState extends ConsumerState<HealthGainsScreen> with Tick
                                             key: ValueKey<String>(milestone.title),
                                             milestone: milestone,
                                             progress: progress,
-                                            onTap: () => _showMilestoneDetails(milestone, progress, theme),
+                                            onTap: () {},
                                           ),
                                         ),
                                       ),
@@ -317,26 +293,8 @@ class _HealthGainsScreenState extends ConsumerState<HealthGainsScreen> with Tick
                 ),
               );
             },
-            loading: () => ListView.builder(
-              padding: const EdgeInsets.fromLTRB(20, 20, 20, 120),
-              physics: const NeverScrollableScrollPhysics(),
-              itemCount: 5,
-              itemBuilder: (context, index) => Padding(
-                padding: const EdgeInsets.only(bottom: 16),
-                child: ShimmerWidget.rounded(height: 160, borderRadius: 28),
-              ),
-            ),
-            error: (Object e, StackTrace s) =>
-                Center(child: Text("Hata: $e", style: TextStyle(color: colorScheme.error))),
-          ),
-          IgnorePointer(
-            child: Align(
-              child: ConfettiWidget(
-                confettiController: _confettiController,
-                colors: const [Colors.greenAccent, Colors.white, Colors.blueAccent],
-                numberOfParticles: 30,
-              ),
-            ),
+            loading: () => const _HealthGainsSkeleton(),
+            error: (Object e, StackTrace s) => Center(child: Text("Hata: $e", style: TextStyle(color: dayCycleTheme.textPrimary))),
           ),
         ],
       ),
@@ -347,8 +305,8 @@ class _HealthGainsScreenState extends ConsumerState<HealthGainsScreen> with Tick
     return AnimatedBuilder(
       animation: _appearanceController,
       builder: (BuildContext context, _) {
-        final double start = (index * 0.05).clamp(0.0, 0.5);
-        final double end = (start + 0.5).clamp(0.0, 1.0);
+        final double start = (index * 0.05).clamp(0.0, 0.8);
+        final double end = (start + 0.3).clamp(0.0, 1.0);
         final CurvedAnimation curve = CurvedAnimation(
           parent: _appearanceController,
           curve: Interval(start, end, curve: Curves.easeOutQuart),
@@ -357,69 +315,27 @@ class _HealthGainsScreenState extends ConsumerState<HealthGainsScreen> with Tick
         return Opacity(
           opacity: curve.value,
           child: Transform.translate(
-            offset: Offset(0, 30 * (1 - curve.value)),
+            offset: Offset(0, 15 * (1 - curve.value)),
             child: child,
           ),
         );
       },
+      child: child,
     );
   }
+}
 
-  void _showMilestoneDetails(HealthMilestone milestone, double progress, ThemeData theme) {
-    HapticFeedback.heavyImpact();
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: Colors.transparent,
-      isScrollControlled: true,
-      builder: (context) => Container(
-        padding: const EdgeInsets.all(32),
-        decoration: BoxDecoration(
-          color: theme.colorScheme.surface,
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 40,
-              height: 4,
-              decoration: BoxDecoration(
-                color: theme.colorScheme.onSurface.withOpacity(0.1),
-                borderRadius: BorderRadius.circular(2),
-              ),
-            ),
-            const SizedBox(height: 24),
-            Icon(milestone.icon, size: 48, color: theme.colorScheme.primary),
-            const SizedBox(height: 16),
-            Text(
-              milestone.title,
-              style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w900),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 12),
-            Text(
-              milestone.description,
-              style: theme.textTheme.bodyLarge?.copyWith(
-                color: theme.colorScheme.onSurface.withOpacity(0.7),
-                height: 1.5,
-              ),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 32),
-            ElevatedButton(
-              onPressed: () => Navigator.pop(context),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: theme.colorScheme.primary,
-                foregroundColor: theme.colorScheme.onPrimary,
-                minimumSize: const Size(double.infinity, 56),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                elevation: 0,
-              ),
-              child: const Text("ANLADIM", style: TextStyle(fontWeight: FontWeight.bold, letterSpacing: 1)),
-            ),
-            const SizedBox(height: 16),
-          ],
-        ),
+class _HealthGainsSkeleton extends StatelessWidget {
+  const _HealthGainsSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView.builder(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 100),
+      itemCount: 6,
+      itemBuilder: (_, __) => Padding(
+        padding: const EdgeInsets.only(bottom: 12),
+        child: ShimmerWidget.rounded(height: 90, borderRadius: 24),
       ),
     );
   }
@@ -427,23 +343,21 @@ class _HealthGainsScreenState extends ConsumerState<HealthGainsScreen> with Tick
 
 class NoisePainter extends CustomPainter {
   final double opacity;
-  final Paint _paint = Paint();
-  final math.Random _random = math.Random(42); // Deterministic seed to prevent continuous reallocation
-
-  NoisePainter({required this.opacity});
+  NoisePainter({this.opacity = 0.05});
 
   @override
   void paint(Canvas canvas, Size size) {
-    for (var i = 0; i < 1500; i++) {
-      _paint.color = Colors.white.withValues(alpha: _random.nextDouble() * opacity);
-      canvas.drawCircle(
-        Offset(_random.nextDouble() * size.width, _random.nextDouble() * size.height),
-        0.4,
-        _paint,
-      );
+    final math.Random random = math.Random(42);
+    final Paint paint = Paint()..style = PaintingStyle.fill;
+
+    for (int i = 0; i < 600; i++) {
+      paint.color = Colors.white.withValues(alpha: random.nextDouble() * opacity);
+      final double x = random.nextDouble() * size.width;
+      final double y = random.nextDouble() * size.height;
+      canvas.drawCircle(Offset(x, y), random.nextDouble() * 1.5, paint);
     }
   }
 
   @override
-  bool shouldRepaint(CustomPainter oldDelegate) => false;
+  bool shouldRepaint(covariant NoisePainter oldDelegate) => false;
 }

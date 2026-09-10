@@ -9,6 +9,7 @@ import '../../../../core/theme/font_provider.dart';
 import '../../../../core/widgets/custom_app_bar.dart';
 import '../../../../core/theme/day_cycle_theme.dart';
 import '../../../../core/theme/day_cycle_controller.dart';
+import '../../../../core/services/sun_cycle_service.dart';
 import '../providers/notification_provider.dart';
 import '../widgets/custom_notification_schedule_sheet.dart';
 
@@ -106,6 +107,64 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   ];
 
   final Set<String> _expandedCategoryIds = <String>{};
+  bool _isRealTimeSkyEnabled = false;
+  bool _isLoadingLocation = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadRealTimeSkyState();
+  }
+
+  Future<void> _loadRealTimeSkyState() async {
+    final enabled = await SunCycleService.isRealTimeSkyEnabled();
+    if (mounted) {
+      setState(() {
+        _isRealTimeSkyEnabled = enabled;
+      });
+    }
+  }
+
+  Future<void> _handleRealTimeSkyToggle(bool value) async {
+    HapticFeedback.lightImpact();
+    if (value) {
+      setState(() {
+        _isLoadingLocation = true;
+      });
+      final success = await SunCycleService.requestLocationPermissionAndSync();
+      if (mounted) {
+        setState(() {
+          _isLoadingLocation = false;
+          _isRealTimeSkyEnabled = success;
+        });
+
+        if (success) {
+          ref.read(dayCycleControllerProvider).syncSunTimes(forceRefresh: true);
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text("Gerçek Zamanlı Gökyüzü aktifleştirildi. Güneş saatleri senkronize edildi."),
+              duration: Duration(seconds: 3),
+            ),
+          );
+        } else {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text("Konum izni alınamadı. Gerçek Zamanlı Gökyüzü için konum izni gereklidir."),
+              duration: Duration(seconds: 3),
+            ),
+          );
+        }
+      }
+    } else {
+      await SunCycleService.setRealTimeSkyEnabled(false);
+      if (mounted) {
+        setState(() {
+          _isRealTimeSkyEnabled = false;
+        });
+        ref.read(dayCycleControllerProvider).syncSunTimes();
+      }
+    }
+  }
 
   void _toggleCategory(String categoryId) {
     HapticFeedback.lightImpact();
@@ -440,6 +499,41 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                   }
                                 },
                               ),
+                            ),
+
+                            // 2. Real-Time Sky Switch (Requires Location)
+                            ListTile(
+                              dense: true,
+                              contentPadding: EdgeInsets.zero,
+                              title: Text(
+                                "Real-Time Sky (Requires Location)",
+                                style: GoogleFonts.plusJakartaSans(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w700,
+                                  color: theme.textPrimary,
+                                ),
+                              ),
+                              subtitle: Text(
+                                "Synchronizes sky colors with your current city.",
+                                style: GoogleFonts.plusJakartaSans(
+                                  fontSize: 11,
+                                  color: theme.textSecondary,
+                                ),
+                              ),
+                              trailing: _isLoadingLocation
+                                  ? SizedBox(
+                                      width: 24,
+                                      height: 24,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                        color: theme.accentColor,
+                                      ),
+                                    )
+                                  : Switch.adaptive(
+                                      value: _isRealTimeSkyEnabled,
+                                      activeColor: theme.accentColor,
+                                      onChanged: (bool value) => _handleRealTimeSkyToggle(value),
+                                    ),
                             ),
 
                             // 2. Horizontal Color Preview Pills (Only when Automatic is OFF)

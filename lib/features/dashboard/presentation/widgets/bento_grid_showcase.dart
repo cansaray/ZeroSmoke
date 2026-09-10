@@ -45,7 +45,7 @@ class BentoGridShowcase extends ConsumerWidget {
                   style: GoogleFonts.plusJakartaSans(
                     fontSize: 21,
                     fontWeight: FontWeight.w700,
-                    color: theme.isLightPhase ? const Color(0xFF0F172A) : Colors.white,
+                    color: theme.textPrimary,
                     letterSpacing: -0.5,
                     fontFeatures: const <FontFeature>[
                       FontFeature.tabularFigures(),
@@ -68,19 +68,17 @@ class BentoGridShowcase extends ConsumerWidget {
                   style: GoogleFonts.plusJakartaSans(
                     fontSize: 20,
                     fontWeight: FontWeight.w700,
-                    color: theme.isLightPhase ? const Color(0xFF0F172A) : Colors.white,
+                    color: theme.textPrimary,
                     letterSpacing: -0.3,
                   ),
                 ),
                 subBadge: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                   decoration: BoxDecoration(
-                    color: (theme.isLightPhase ? const Color(0xFF0284C7) : theme.accentColor)
-                        .withValues(alpha: 0.15),
+                    color: theme.accentColor.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(8),
                     border: Border.all(
-                      color: (theme.isLightPhase ? const Color(0xFF0284C7) : theme.accentColor)
-                          .withValues(alpha: 0.3),
+                      color: theme.accentColor.withValues(alpha: 0.3),
                       width: 0.5,
                     ),
                   ),
@@ -93,7 +91,7 @@ class BentoGridShowcase extends ConsumerWidget {
                     style: GoogleFonts.plusJakartaSans(
                       fontSize: 10,
                       fontWeight: FontWeight.w700,
-                      color: theme.isLightPhase ? const Color(0xFF0284C7) : theme.accentColor,
+                      color: theme.accentText,
                     ),
                   ),
                 ),
@@ -119,7 +117,7 @@ class BentoGridShowcase extends ConsumerWidget {
                   style: GoogleFonts.plusJakartaSans(
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
-                    color: theme.isLightPhase ? const Color(0xFF0F172A) : Colors.white,
+                    color: theme.textPrimary,
                     letterSpacing: -0.3,
                   ),
                 ),
@@ -139,7 +137,7 @@ class BentoGridShowcase extends ConsumerWidget {
                   style: GoogleFonts.plusJakartaSans(
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
-                    color: theme.isLightPhase ? const Color(0xFF0F172A) : Colors.white,
+                    color: theme.textPrimary,
                     letterSpacing: -0.3,
                   ),
                 ),
@@ -159,22 +157,14 @@ class BentoGridShowcase extends ConsumerWidget {
     required Widget valueWidget,
     Widget? subBadge,
   }) {
-    final Color cardBg = theme.isLightPhase
-        ? Colors.white.withValues(alpha: 0.4)
-        : Colors.white.withValues(alpha: 0.08);
-
-    final Color borderColor = theme.isLightPhase
-        ? Colors.black.withValues(alpha: 0.06)
-        : Colors.white.withValues(alpha: 0.12);
-
-    final Color iconColor = theme.isLightPhase
-        ? const Color(0xFF0284C7)
-        : theme.accentColor;
+    final Color cardBg = theme.glassCardColor;
+    final Color borderColor = theme.glassBorderColor;
+    final Color iconColor = theme.accentText;
 
     return ClipRRect(
       borderRadius: BorderRadius.circular(20),
       child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+        filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
         child: Container(
           padding: const EdgeInsets.all(14),
           constraints: const BoxConstraints(minHeight: 110),
@@ -187,7 +177,7 @@ class BentoGridShowcase extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: <Widget>[
-              // Header Row: Icon + Title (Single line protected)
+              // Header Row: Icon + Title
               Row(
                 children: <Widget>[
                   Icon(
@@ -277,15 +267,15 @@ class FutureSavingsForecastCard extends ConsumerWidget {
     return ClipRRect(
       borderRadius: BorderRadius.circular(24),
       child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+        filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
         child: Container(
           width: double.infinity,
           padding: const EdgeInsets.all(18),
           decoration: BoxDecoration(
-            color: theme.ambientColor.withValues(alpha: 0.15),
+            color: theme.glassCardColor,
             borderRadius: BorderRadius.circular(24),
             border: Border.all(
-              color: Colors.white.withValues(alpha: 0.08),
+              color: theme.glassBorderColor,
               width: 0.8,
             ),
           ),
@@ -303,17 +293,10 @@ class FutureSavingsForecastCard extends ConsumerWidget {
                         decoration: BoxDecoration(
                           color: theme.accentColor.withValues(alpha: 0.15),
                           borderRadius: BorderRadius.circular(12),
-                          boxShadow: <BoxShadow>[
-                            BoxShadow(
-                              color: theme.accentColor.withValues(alpha: 0.35),
-                              blurRadius: 10,
-                              spreadRadius: 1,
-                            ),
-                          ],
                         ),
                         child: Icon(
                           Icons.auto_graph_rounded,
-                          color: theme.accentColor,
+                          color: theme.accentText,
                           size: 20,
                         ),
                       ),
@@ -333,11 +316,10 @@ class FutureSavingsForecastCard extends ConsumerWidget {
               ),
               const SizedBox(height: 20),
 
-              // Horizontal Progress Line with Glowing Steps
+              // Horizontal Progress Line with Steps
               Stack(
                 alignment: Alignment.center,
                 children: <Widget>[
-                  // Glowing Horizontal Progress Line
                   Positioned(
                     left: 24,
                     right: 24,
@@ -346,20 +328,7 @@ class FutureSavingsForecastCard extends ConsumerWidget {
                       height: 3,
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(2),
-                        gradient: LinearGradient(
-                          colors: <Color>[
-                            theme.accentColor.withValues(alpha: 0.5),
-                            theme.accentColor,
-                            theme.accentColor.withValues(alpha: 0.5),
-                          ],
-                        ),
-                        boxShadow: <BoxShadow>[
-                          BoxShadow(
-                            color: theme.accentColor.withValues(alpha: 0.6),
-                            blurRadius: 10,
-                            spreadRadius: 2,
-                          ),
-                        ],
+                        color: theme.accentText.withValues(alpha: 0.5),
                       ),
                     ),
                   ),
@@ -371,24 +340,16 @@ class FutureSavingsForecastCard extends ConsumerWidget {
                       return Column(
                         mainAxisSize: MainAxisSize.min,
                         children: <Widget>[
-                          // Glowing Step Circle
                           Container(
                             width: 40,
                             height: 40,
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
-                              color: theme.ambientColor.withValues(alpha: 0.90),
+                              color: theme.glassCardColor,
                               border: Border.all(
-                                color: theme.accentColor,
+                                color: theme.accentText,
                                 width: 2,
                               ),
-                              boxShadow: <BoxShadow>[
-                                BoxShadow(
-                                  color: theme.accentColor.withValues(alpha: 0.55),
-                                  blurRadius: 12,
-                                  spreadRadius: 2,
-                                ),
-                              ],
                             ),
                             child: Center(
                               child: Text(
@@ -397,14 +358,13 @@ class FutureSavingsForecastCard extends ConsumerWidget {
                                 style: GoogleFonts.plusJakartaSans(
                                   fontSize: 9,
                                   fontWeight: FontWeight.w900,
-                                  color: theme.accentColor,
+                                  color: theme.accentText,
                                 ),
                               ),
                             ),
                           ),
                           const SizedBox(height: 10),
 
-                          // Monetary Amount
                           Text(
                             step.amountStr,
                             style: GoogleFonts.plusJakartaSans(
@@ -459,15 +419,15 @@ class HeavyCostOfPastBadge extends ConsumerWidget {
     return ClipRRect(
       borderRadius: BorderRadius.circular(16),
       child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
+        filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
         child: Container(
           width: double.infinity,
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           decoration: BoxDecoration(
-            color: theme.ambientColor.withValues(alpha: 0.12),
+            color: theme.glassCardColor,
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
-              color: theme.accentColor.withValues(alpha: 0.18),
+              color: theme.glassBorderColor,
               width: 0.8,
             ),
           ),
@@ -483,7 +443,7 @@ class HeavyCostOfPastBadge extends ConsumerWidget {
                 child: Icon(
                   Icons.stars_rounded,
                   size: 18,
-                  color: theme.accentColor,
+                  color: theme.accentText,
                 ),
               ),
               const SizedBox(width: 12),
@@ -520,189 +480,6 @@ class HeavyCostOfPastBadge extends ConsumerWidget {
           ),
         ),
       ),
-    );
-  }
-}
-
-/// Glassmorphism sub-charts section placeholder card (blank canvas for sub-charts).
-class BlankSubChartsSection extends ConsumerWidget {
-  const BlankSubChartsSection({super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final DayCycleTheme theme = DayCycleTheme.of(context) ??
-        ref.watch(dayCycleThemeProvider) ??
-        DayCycleTheme.night;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-          child: Row(
-            children: <Widget>[
-              Container(
-                width: 4,
-                height: 16,
-                decoration: BoxDecoration(
-                  color: theme.accentColor,
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-              const SizedBox(width: 10),
-              Text(
-                "DETAYLI GRAFİK VE BÖLGE DETAYLARI",
-                style: GoogleFonts.plusJakartaSans(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w900,
-                  color: theme.textSecondary,
-                  letterSpacing: 1.5,
-                ),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 8),
-
-        // Sub-chart 1 Placeholder Card
-        ClipRRect(
-          borderRadius: BorderRadius.circular(24),
-          child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-            child: Container(
-              width: double.infinity,
-              height: 160,
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                color: theme.ambientColor.withValues(alpha: 0.15),
-                borderRadius: BorderRadius.circular(24),
-                border: Border.all(
-                  color: Colors.white.withValues(alpha: 0.08),
-                  width: 0.8,
-                ),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: <Widget>[
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: <Widget>[
-                      Text(
-                        "Gelişmiş İyileşme Zaman Çizelgesi",
-                        style: GoogleFonts.plusJakartaSans(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w800,
-                          color: theme.textPrimary,
-                        ),
-                      ),
-                      Icon(
-                        Icons.show_chart_rounded,
-                        size: 20,
-                        color: theme.accentColor,
-                      ),
-                    ],
-                  ),
-                  Expanded(
-                    child: Center(
-                      child: Container(
-                        height: 2,
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            colors: <Color>[
-                              theme.accentColor.withValues(alpha: 0.1),
-                              theme.accentColor.withValues(alpha: 0.5),
-                              theme.accentColor.withValues(alpha: 0.1),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                  Text(
-                    "Alt Grafik Alanı (Boş)",
-                    style: GoogleFonts.plusJakartaSans(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w500,
-                      color: theme.textSecondary.withValues(alpha: 0.6),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-        const SizedBox(height: 12),
-
-        // Sub-chart 2 Placeholder Card
-        ClipRRect(
-          borderRadius: BorderRadius.circular(24),
-          child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-            child: Container(
-              width: double.infinity,
-              height: 160,
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                color: theme.ambientColor.withValues(alpha: 0.15),
-                borderRadius: BorderRadius.circular(24),
-                border: Border.all(
-                  color: Colors.white.withValues(alpha: 0.08),
-                  width: 0.8,
-                ),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: <Widget>[
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: <Widget>[
-                      Text(
-                        "Aylık Bütçe ve Harcama Tahmini",
-                        style: GoogleFonts.plusJakartaSans(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w800,
-                          color: theme.textPrimary,
-                        ),
-                      ),
-                      Icon(
-                        Icons.bar_chart_rounded,
-                        size: 20,
-                        color: theme.accentColor,
-                      ),
-                    ],
-                  ),
-                  Expanded(
-                    child: Center(
-                      child: Container(
-                        height: 2,
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            colors: <Color>[
-                              theme.accentColor.withValues(alpha: 0.1),
-                              theme.accentColor.withValues(alpha: 0.5),
-                              theme.accentColor.withValues(alpha: 0.1),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                  Text(
-                    "Alt Grafik Alanı (Boş)",
-                    style: GoogleFonts.plusJakartaSans(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w500,
-                      color: theme.textSecondary.withValues(alpha: 0.6),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ],
     );
   }
 }

@@ -351,9 +351,11 @@ class _DashboardCardSlot extends StatelessWidget {
           children: <Widget>[
             DashboardSavingsAndAvoidedRow(),
             SizedBox(height: 6),
-            FinancialGoalSmartCard(),
-            SizedBox(height: 6),
             ClosestHealthMilestoneCard(),
+            SizedBox(height: 6),
+            NearestFinancialGoalCard(),
+            SizedBox(height: 6),
+            CompactWaterTrackerCard(),
           ],
         );
       case 'cigarettes':
@@ -389,7 +391,6 @@ class ClosestHealthMilestoneCard extends ConsumerWidget {
 
     if (milestones.isEmpty) return const SizedBox.shrink();
 
-    // Find the uncompleted milestone closest to 100% completion (highest progress < 1.0)
     final uncompleted = milestones.where((m) => (m.progress ?? 0.0) < 1.0).toList();
 
     HealthMilestone closestMilestone;
@@ -412,6 +413,7 @@ class ClosestHealthMilestoneCard extends ConsumerWidget {
   }
 }
 
+/// 1. Purely Typographic Manifesto Poster
 class MotivationPosterWidget extends ConsumerStatefulWidget {
   const MotivationPosterWidget({super.key});
 
@@ -454,7 +456,7 @@ class _MotivationPosterWidgetState extends ConsumerState<MotivationPosterWidget>
     });
   }
 
-  Widget _buildHighlightedText(String text, BuildContext context, Color accentColor, Color defaultTextColor) {
+  Widget _buildHighlightedText(String text, BuildContext context, DayCycleTheme dayCycleTheme) {
     final cleanText = text.replaceAll('**', '').trim();
 
     const List<String> highlightKeywords = [
@@ -464,6 +466,10 @@ class _MotivationPosterWidgetState extends ConsumerState<MotivationPosterWidget>
       'negatif', 'pozitif', 'gölge', 'güneş', 'öz', 'özgürlük', 'özgürlüğün',
       'sigarasız', 'sağlık', 'sağlıklı', 'huzur', 'zaferdir', 'kararlılık'
     ];
+
+    final bool isLight = dayCycleTheme.isLightPhase;
+    final Color textColor = isLight ? const Color(0xFF0F172A) : Colors.white;
+    final Color accentColor = isLight ? const Color(0xFF0F766E) : dayCycleTheme.accentColor;
 
     final words = cleanText.split(' ');
     final spans = <TextSpan>[];
@@ -477,10 +483,10 @@ class _MotivationPosterWidgetState extends ConsumerState<MotivationPosterWidget>
         TextSpan(
           text: "$word ",
           style: GoogleFonts.plusJakartaSans(
-            fontSize: 15,
-            height: 1.4,
-            fontWeight: isKeyword ? FontWeight.bold : FontWeight.w500,
-            color: isKeyword ? accentColor : defaultTextColor,
+            fontSize: 18,
+            height: 1.35,
+            fontWeight: FontWeight.w700,
+            color: isKeyword ? accentColor : textColor,
           ),
         ),
       );
@@ -501,8 +507,8 @@ class _MotivationPosterWidgetState extends ConsumerState<MotivationPosterWidget>
 
     final Color cardBgColor = dayCycleTheme.glassCardColor;
     final Color borderColor = dayCycleTheme.glassBorderColor;
-    final Color textColor = dayCycleTheme.textPrimary;
-    final Color accentColor = dayCycleTheme.accentText;
+    final bool isLight = dayCycleTheme.isLightPhase;
+    final Color accentStripeColor = isLight ? const Color(0xFF0F766E) : dayCycleTheme.accentColor;
 
     return RepaintBoundary(
       child: GestureDetector(
@@ -540,11 +546,11 @@ class _MotivationPosterWidgetState extends ConsumerState<MotivationPosterWidget>
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: <Widget>[
-                          // Sol Dikey Aksan Çizgisi (4 dp kalınlığında, DayCycle accentColor)
+                          // Sol Dikey Aksan Çizgisi (4 dp kalınlığında stripe)
                           Container(
                             width: 4,
                             decoration: BoxDecoration(
-                              color: accentColor,
+                              color: accentStripeColor,
                               borderRadius: const BorderRadius.only(
                                 topLeft: Radius.circular(16),
                                 bottomLeft: Radius.circular(16),
@@ -553,8 +559,8 @@ class _MotivationPosterWidgetState extends ConsumerState<MotivationPosterWidget>
                           ),
                           Expanded(
                             child: Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                              child: _buildHighlightedText(cleanContent, context, accentColor, textColor),
+                              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                              child: _buildHighlightedText(cleanContent, context, dayCycleTheme),
                             ),
                           ),
                         ],

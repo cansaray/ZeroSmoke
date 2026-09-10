@@ -54,32 +54,31 @@ class _DeficitEngineCardState extends State<DeficitEngineCard> with SingleTicker
     const Color lossColor = Color(0xFFEF4444);
 
     final dayCycleTheme = DayCycleTheme.of(context) ?? DayCycleTheme.night;
-    final bool isLight = dayCycleTheme.topSkyColor.computeLuminance() > 0.5;
     final Color textColor = dayCycleTheme.textPrimary;
 
     return ClipRRect(
       borderRadius: BorderRadius.circular(28),
       child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 12.0, sigmaY: 12.0),
+        filter: ImageFilter.blur(sigmaX: 16.0, sigmaY: 16.0),
         child: Container(
           padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
-            color: isLight ? Colors.black.withOpacity(0.20) : Colors.white.withOpacity(0.08),
+            color: dayCycleTheme.glassCardColor,
             borderRadius: BorderRadius.circular(28),
             border: Border.all(
-              color: isLight ? Colors.black.withOpacity(0.15) : Colors.white.withOpacity(0.2),
+              color: dayCycleTheme.glassBorderColor,
             ),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withOpacity(isLight ? 0.20 : 0.15),
+                color: Colors.black.withValues(alpha: dayCycleTheme.isLightPhase ? 0.08 : 0.20),
                 blurRadius: 16,
                 offset: const Offset(0, 6),
               ),
             ],
             gradient: LinearGradient(
               colors: [
-                lossColor.withOpacity(0.18),
-                lossColor.withOpacity(0.06),
+                lossColor.withValues(alpha: 0.12),
+                lossColor.withValues(alpha: 0.04),
               ],
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
@@ -107,7 +106,6 @@ class _DeficitEngineCardState extends State<DeficitEngineCard> with SingleTicker
                     fontWeight: FontWeight.w800,
                     fontSize: 10,
                     letterSpacing: 1.5,
-                    shadows: [const Shadow(blurRadius: 4, color: Colors.black45, offset: Offset(0, 1))],
                   ),
                 ),
               ),
@@ -125,7 +123,6 @@ class _DeficitEngineCardState extends State<DeficitEngineCard> with SingleTicker
                         fontSize: 24,
                         fontWeight: FontWeight.w900,
                         letterSpacing: -0.5,
-                        shadows: [const Shadow(blurRadius: 4, color: Colors.black45, offset: Offset(0, 1))],
                       ),
                     ),
                   );

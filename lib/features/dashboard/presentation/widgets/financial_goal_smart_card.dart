@@ -1,23 +1,29 @@
+import 'dart:ui';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:zero_smoke/l10n/app_localizations.dart';
 import '../../../../core/theme/day_cycle_theme.dart';
 import '../../../../core/theme/day_cycle_controller.dart';
 import '../providers/stats_provider.dart';
 import '../providers/dashboard_provider.dart';
+import '../providers/water_intake_provider.dart';
 import '../screens/dream_chest_screen.dart';
 
-class FinancialGoalSmartCard extends ConsumerWidget {
-  const FinancialGoalSmartCard({super.key});
+/// 2. Nearest Financial Goal Card (En Yakın Finansal Hedef Kartı)
+class NearestFinancialGoalCard extends ConsumerWidget {
+  const NearestFinancialGoalCard({super.key});
 
   String _formatCurrency(double amount) {
-    return "₺${amount.toStringAsFixed(0)}";
+    final parts = amount.toStringAsFixed(0).replaceAllMapped(
+      RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
+      (Match m) => '${m[1]}.',
+    );
+    return "$parts ₺";
   }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context)!;
     final dayCycleTheme = DayCycleTheme.of(context) ?? ref.watch(dayCycleThemeProvider) ?? DayCycleTheme.night;
     final bool isLight = dayCycleTheme.isLightPhase;
 
@@ -26,211 +32,129 @@ class FinancialGoalSmartCard extends ConsumerWidget {
 
     final double moneySaved = stats?.savedMoney ?? 0.0;
 
-    // Query active goal from UserStats or savingsGoals
-    String? goalName = stats?.dreamChestName;
-    double? goalCost = stats?.dreamChestCost;
+    // Retrieve goal closest to current savings amount from user's database goals
+    String? goalName;
+    double? goalCost;
 
-    if ((goalName == null || goalName.trim().isEmpty || goalCost == null || goalCost <= 0) &&
-        dashboardState.savingsGoals.isNotEmpty) {
-      final uncompleted = dashboardState.savingsGoals.where((g) => g.targetAmount > moneySaved).toList();
+    final goals = dashboardState.savingsGoals;
+    if (goals.isNotEmpty) {
+      final uncompleted = goals.where((g) => g.targetAmount > moneySaved).toList();
       if (uncompleted.isNotEmpty) {
+        uncompleted.sort((a, b) => (a.targetAmount - moneySaved).compareTo(b.targetAmount - moneySaved));
         goalName = uncompleted.first.title;
         goalCost = uncompleted.first.targetAmount;
       } else {
-        goalName = dashboardState.savingsGoals.last.title;
-        goalCost = dashboardState.savingsGoals.last.targetAmount;
+        final sorted = List.of(goals)..sort((a, b) => (moneySaved - a.targetAmount).abs().compareTo((moneySaved - b.targetAmount).abs()));
+        goalName = sorted.first.title;
+        goalCost = sorted.first.targetAmount;
       }
+    } else if (stats?.dreamChestName != null && stats!.dreamChestName!.trim().isNotEmpty && (stats.dreamChestCost ?? 0) > 0) {
+      goalName = stats.dreamChestName;
+      goalCost = stats.dreamChestCost;
+    } else {
+      goalName = "Yeni Koşu Ayakkabısı";
+      goalCost = 2500.0;
     }
 
-    final bool hasGoal = goalName != null && goalName.trim().isNotEmpty && goalCost != null && goalCost > 0;
-
-    final Color cardBg = dayCycleTheme.glassCardColor;
-    final Color titleColor = isLight ? const Color(0xFF0F172A) : dayCycleTheme.textPrimary;
-    final Color subtitleColor = dayCycleTheme.textSecondary;
-
-    if (!hasGoal) {
-      // STATE A: No Goal (Empty / CTA State - Tap to Add Goal)
-      return RepaintBoundary(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 4),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(20),
-            child: Material(
-              color: Colors.transparent,
-              child: InkWell(
-                onTap: () => DreamChestScreen.navigateTo(context),
-                borderRadius: BorderRadius.circular(20),
-                child: Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: cardBg,
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(
-                      color: dayCycleTheme.accentColor.withValues(alpha: 0.40),
-                    ),
-                  ),
-                  child: Row(
-                    children: <Widget>[
-                      // Left Circle Icon
-                      Container(
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: dayCycleTheme.accentColor.withValues(alpha: 0.15),
-                        ),
-                        child: Icon(
-                          Icons.track_changes_rounded,
-                          color: dayCycleTheme.accentColor,
-                          size: 22,
-                        ),
-                      ),
-                      const SizedBox(width: 14),
-
-                      // Center Column
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisSize: MainAxisSize.min,
-                          children: <Widget>[
-                            Text(
-                              l10n.setRewardTitle,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: GoogleFonts.plusJakartaSans(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w700,
-                                color: titleColor,
-                                height: 1.25,
-                              ),
-                            ),
-                            const SizedBox(height: 3),
-                            Text(
-                              l10n.setRewardDesc,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: GoogleFonts.plusJakartaSans(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w500,
-                                color: subtitleColor,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-
-                      // Right Forward Chevron Icon
-                      Icon(
-                        Icons.chevron_right_rounded,
-                        color: subtitleColor,
-                        size: 22,
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-      );
-    }
-
-    // STATE B: Goal Exists (Active Tracking State)
-    final double safeGoalCost = goalCost;
+    final double safeGoalCost = goalCost ?? 2500.0;
     final double remainingAmount = (safeGoalCost - moneySaved).clamp(0.0, safeGoalCost);
     final double progress = (moneySaved / safeGoalCost).clamp(0.0, 1.0);
     final int percent = (progress * 100).toInt();
-    final bool isCompleted = progress >= 1.0;
+
+    final Color cardBg = dayCycleTheme.glassCardColor;
+    final Color titleColor = isLight ? const Color(0xFF0F172A) : Colors.white;
+    final Color accentColor = isLight ? const Color(0xFF0F766E) : dayCycleTheme.accentColor;
+    final Color textColor = isLight ? const Color(0xFF0F766E) : dayCycleTheme.textSecondary;
 
     return RepaintBoundary(
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 4),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(20),
-          child: Material(
-            color: Colors.transparent,
-            child: InkWell(
-              onTap: () => DreamChestScreen.navigateTo(context),
-              borderRadius: BorderRadius.circular(20),
-              child: Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: cardBg,
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(
-                    color: dayCycleTheme.glassBorderColor,
+          borderRadius: BorderRadius.circular(16),
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+            child: Material(
+              color: Colors.transparent,
+              child: InkWell(
+                onTap: () => DreamChestScreen.navigateTo(context),
+                borderRadius: BorderRadius.circular(16),
+                child: Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: cardBg,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(
+                      color: dayCycleTheme.glassBorderColor,
+                    ),
                   ),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: <Widget>[
-                    // Top Row: Goal Name & Target Amount
-                    Row(
-                      children: <Widget>[
-                        Container(
-                          padding: const EdgeInsets.all(8),
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: isCompleted
-                                ? const Color(0xFF10B981).withValues(alpha: 0.18)
-                                : dayCycleTheme.accentColor.withValues(alpha: 0.15),
-                          ),
-                          child: Icon(
-                            isCompleted ? Icons.workspace_premium_rounded : Icons.inventory_2_rounded,
-                            color: isCompleted ? const Color(0xFF10B981) : dayCycleTheme.accentColor,
-                            size: 18,
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Text(
-                            "$goalName (${_formatCurrency(safeGoalCost)})",
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: GoogleFonts.plusJakartaSans(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w700,
-                              color: titleColor,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      // Title: Goal Name + Goal Amount
+                      Row(
+                        children: <Widget>[
+                          Container(
+                            padding: const EdgeInsets.all(8),
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: accentColor.withValues(alpha: 0.15),
+                            ),
+                            child: Icon(
+                              Icons.flag_rounded,
+                              color: accentColor,
+                              size: 18,
                             ),
                           ),
-                        ),
-                        const SizedBox(width: 6),
-                        Icon(
-                          Icons.chevron_right_rounded,
-                          color: subtitleColor,
-                          size: 20,
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              "$goalName - ${_formatCurrency(safeGoalCost)}",
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: GoogleFonts.plusJakartaSans(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w700,
+                                color: titleColor,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                          Icon(
+                            Icons.chevron_right_rounded,
+                            color: textColor,
+                            size: 20,
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
 
-                    // Progress Bar
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(6),
-                      child: LinearProgressIndicator(
-                        value: progress,
-                        minHeight: 8,
-                        backgroundColor: subtitleColor.withValues(alpha: 0.15),
-                        valueColor: AlwaysStoppedAnimation<Color>(
-                          isCompleted ? const Color(0xFF10B981) : dayCycleTheme.accentColor,
+                      // Thin Linear Progress Bar
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(4),
+                        child: LinearProgressIndicator(
+                          value: progress,
+                          minHeight: 6,
+                          backgroundColor: accentColor.withValues(alpha: 0.15),
+                          valueColor: AlwaysStoppedAnimation<Color>(accentColor),
                         ),
                       ),
-                    ),
-                    const SizedBox(height: 10),
+                      const SizedBox(height: 10),
 
-                    // Bottom Line Info
-                    Text(
-                      isCompleted
-                          ? l10n.goalReachedInfo(percent)
-                          : l10n.goalRemainingInfo(_formatCurrency(remainingAmount), percent),
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: isCompleted ? const Color(0xFF10B981) : subtitleColor,
+                      // Bottom-right text: "Remaining to Goal: X ₺ (%Y completed)"
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: Text(
+                          "Hedefe Kalan: ${_formatCurrency(remainingAmount)} (%$percent tamamlandı)",
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: textColor,
+                          ),
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -240,3 +164,161 @@ class FinancialGoalSmartCard extends ConsumerWidget {
     );
   }
 }
+
+/// 3. Compact Water Tracker Card (Quick Water Logger)
+class CompactWaterTrackerCard extends ConsumerStatefulWidget {
+  const CompactWaterTrackerCard({super.key});
+
+  @override
+  ConsumerState<CompactWaterTrackerCard> createState() => _CompactWaterTrackerCardState();
+}
+
+class _CompactWaterTrackerCardState extends ConsumerState<CompactWaterTrackerCard>
+    with SingleTickerProviderStateMixin {
+  late AnimationController _scaleController;
+  late Animation<double> _scaleAnimation;
+
+  @override
+  void initState() {
+    super.initState();
+    _scaleController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 150),
+    );
+    _scaleAnimation = Tween<double>(begin: 1.0, end: 1.25).animate(
+      CurvedAnimation(parent: _scaleController, curve: Curves.easeOutBack),
+    );
+  }
+
+  @override
+  void dispose() {
+    _scaleController.dispose();
+    super.dispose();
+  }
+
+  void _onAddWater() {
+    HapticFeedback.lightImpact();
+    _scaleController.forward().then((_) {
+      if (mounted) {
+        _scaleController.reverse();
+      }
+    });
+    ref.read(waterIntakeProvider.notifier).addWater(0.25);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final waterAmount = ref.watch(waterIntakeProvider);
+    const double targetWater = 2.50;
+    final double waterProgress = (waterAmount / targetWater).clamp(0.0, 1.0);
+
+    final dayCycleTheme = DayCycleTheme.of(context) ?? ref.watch(dayCycleThemeProvider) ?? DayCycleTheme.night;
+    final bool isLight = dayCycleTheme.isLightPhase;
+
+    final Color cardBg = dayCycleTheme.glassCardColor;
+    final Color titleColor = isLight ? const Color(0xFF0F172A) : Colors.white;
+    final Color accentColor = isLight ? const Color(0xFF0F766E) : dayCycleTheme.accentColor;
+    final Color labelColor = isLight ? const Color(0xFF0F766E) : dayCycleTheme.textSecondary;
+
+    return RepaintBoundary(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(16),
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+            child: Container(
+              decoration: BoxDecoration(
+                color: cardBg,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(
+                  color: dayCycleTheme.glassBorderColor,
+                ),
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                    child: Row(
+                      children: <Widget>[
+                        // Left: Clickable water glass icon with micro-scale animation
+                        GestureDetector(
+                          onTap: _onAddWater,
+                          child: ScaleTransition(
+                            scale: _scaleAnimation,
+                            child: Container(
+                              padding: const EdgeInsets.all(10),
+                              decoration: BoxDecoration(
+                                color: accentColor.withValues(alpha: 0.15),
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                  color: accentColor.withValues(alpha: 0.3),
+                                ),
+                              ),
+                              child: Icon(
+                                Icons.local_drink_rounded,
+                                color: accentColor,
+                                size: 20,
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 14),
+
+                        // Center/Right: "Daily Water Intake" label with current amount displayed in large figures below
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
+                            children: <Widget>[
+                              Text(
+                                "Günlük Su Tüketimi",
+                                style: GoogleFonts.plusJakartaSans(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w600,
+                                  color: labelColor,
+                                  letterSpacing: 0.5,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                "${waterAmount.toStringAsFixed(2)} L / ${targetWater.toStringAsFixed(2)} L",
+                                style: GoogleFonts.plusJakartaSans(
+                                  fontSize: 17,
+                                  fontWeight: FontWeight.w800,
+                                  color: titleColor,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  // A thin bottom-line indicator that fills up as the amount increases
+                  ClipRRect(
+                    borderRadius: const BorderRadius.only(
+                      bottomLeft: Radius.circular(16),
+                      bottomRight: Radius.circular(16),
+                    ),
+                    child: LinearProgressIndicator(
+                      value: waterProgress,
+                      minHeight: 4,
+                      backgroundColor: accentColor.withValues(alpha: 0.12),
+                      valueColor: AlwaysStoppedAnimation<Color>(accentColor),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// Alias for backwards compatibility
+typedef FinancialGoalSmartCard = NearestFinancialGoalCard;

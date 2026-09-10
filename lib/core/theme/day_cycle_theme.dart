@@ -54,7 +54,13 @@ class DayCycleTheme extends ThemeExtension<DayCycleTheme> {
   final Color _textSecondary;
 
   /// Buton ve vurgu rengi
-  final Color accentColor;
+  final Color _accentColor;
+
+  /// Calculated sunrise time for real-time sky (optional)
+  final DateTime? calculatedSunrise;
+
+  /// Calculated sunset time for real-time sky (optional)
+  final DateTime? calculatedSunset;
 
   const DayCycleTheme({
     required this.topSkyColor,
@@ -62,45 +68,62 @@ class DayCycleTheme extends ThemeExtension<DayCycleTheme> {
     required this.ambientColor,
     required Color textPrimary,
     required Color textSecondary,
-    required this.accentColor,
+    required Color accentColor,
+    this.calculatedSunrise,
+    this.calculatedSunset,
   })  : _textPrimary = textPrimary,
-        _textSecondary = textSecondary;
+        _textSecondary = textSecondary,
+        _accentColor = accentColor;
 
-  /// Gündüz / açık faz kontrolü (Luminance > 0.30)
-  bool get isLightPhase => topSkyColor.computeLuminance() > 0.30;
+  /// Gündüz / açık faz kontrolü
+  /// - IF calculated sunrise and sunset times exist:
+  ///   return now.isAfter(calculatedSunrise!) && now.isBefore(calculatedSunset!);
+  /// - IF location permission not granted or data missing (Fallback):
+  ///   return now.hour >= 6 && now.hour < 18;
+  bool get isLightPhase {
+    final now = DateTime.now();
+    if (calculatedSunrise != null && calculatedSunset != null) {
+      return now.isAfter(calculatedSunrise!) && now.isBefore(calculatedSunset!);
+    }
+    final hour = now.hour;
+    return hour >= 6 && hour < 18;
+  }
 
-  /// Dinamik birincil metin rengi (High-Contrast)
+  /// Dinamik birincil metin rengi (High-Contrast Graphite)
   Color get textPrimary => isLightPhase ? const Color(0xFF0F172A) : Colors.white;
 
-  /// Dinamik ikincil metin rengi
-  Color get textSecondary => isLightPhase ? const Color(0xFF334155) : Colors.white70;
+  /// Dinamik ikincil metin rengi (Slate)
+  Color get textSecondary => isLightPhase ? const Color(0xFF475569) : Colors.white70;
 
   /// Dynamic accent text color for counter headings and icons
-  Color get accentText => isLightPhase ? const Color(0xFF0284C7) : const Color(0xFF38BDF8);
+  Color get accentText => isLightPhase ? const Color(0xFF0369A1) : const Color(0xFF38BDF8);
+
+  /// Dynamic accent color
+  Color get accentColor => isLightPhase ? const Color(0xFF0369A1) : _accentColor;
 
   /// Dinamik yumuşak vurgu rengi
-  Color get accentSubtle => isLightPhase ? const Color(0xFF0284C7) : accentColor;
+  Color get accentSubtle => isLightPhase ? const Color(0xFF0369A1) : _accentColor;
 
   /// Dinamik kart üst etiket rengi
-  Color get labelColor => isLightPhase ? const Color(0xFF0284C7) : accentColor;
+  Color get labelColor => isLightPhase ? const Color(0xFF0369A1) : _accentColor;
 
   /// Dinamik büyük başlık / sayaç metin rengi
-  Color get displayTextColor => isLightPhase ? const Color(0xFF0284C7) : const Color(0xFF38BDF8);
+  Color get displayTextColor => isLightPhase ? const Color(0xFF0369A1) : const Color(0xFF38BDF8);
 
   /// High-contrast deep sapphire for the counter main title
-  Color get displayAccent => isLightPhase ? const Color(0xFF0A2540) : accentColor;
+  Color get displayAccent => isLightPhase ? const Color(0xFF0F172A) : _accentColor;
 
-  /// Clear teal/petrol blue for counter sub-headings / badges
-  Color get badgeLabelColor => isLightPhase ? const Color(0xFF0F766E) : accentColor;
+  /// Clear teal/emerald for counter sub-headings / badges (Dark Emerald in light phase)
+  Color get badgeLabelColor => isLightPhase ? const Color(0xFF047857) : const Color(0xFF10B981);
 
-  /// Glass card background color
+  /// Global Glass card background color
   Color get glassCardColor => isLightPhase
-      ? Colors.white.withValues(alpha: 0.55)
-      : Colors.black.withValues(alpha: 0.40);
+      ? Colors.white.withValues(alpha: 0.65)
+      : Colors.black.withValues(alpha: 0.35);
 
-  /// Glass card border color
+  /// Global Glass card border color
   Color get glassBorderColor => isLightPhase
-      ? Colors.white.withValues(alpha: 0.45)
+      ? Colors.white.withValues(alpha: 0.60)
       : Colors.white.withValues(alpha: 0.15);
 
   // ===========================================================================
@@ -201,7 +224,6 @@ class DayCycleTheme extends ThemeExtension<DayCycleTheme> {
   // Map / Time Lookup Helpers
   // ===========================================================================
 
-  /// Bütün aşamalar ve temalarının eşlemesi.
   static const Map<DayCycleStage, DayCycleTheme> stageMap = {
     DayCycleStage.night: DayCycleTheme.night,
     DayCycleStage.dawn: DayCycleTheme.dawn,
@@ -214,55 +236,41 @@ class DayCycleTheme extends ThemeExtension<DayCycleTheme> {
     DayCycleStage.twilight: DayCycleTheme.twilight,
   };
 
-  /// Verilen [dateTime] veya [timeOfDay] değerinin gece yarısından itibaren toplam dakikasına göre
-  /// [DayCycleStage] aşamasını tespit eder.
   static DayCycleStage stageFromTime({int? hour, int? minute, DateTime? dateTime}) {
     final int h = hour ?? dateTime?.hour ?? DateTime.now().hour;
     final int m = minute ?? dateTime?.minute ?? DateTime.now().minute;
     final int totalMinutes = h * 60 + m;
 
     if (totalMinutes < 270) {
-      // 00:00 - 04:30
       return DayCycleStage.night;
     } else if (totalMinutes < 360) {
-      // 04:30 - 06:00
       return DayCycleStage.dawn;
     } else if (totalMinutes < 450) {
-      // 06:00 - 07:30
       return DayCycleStage.sunrise;
     } else if (totalMinutes < 690) {
-      // 07:30 - 11:30
       return DayCycleStage.morning;
     } else if (totalMinutes < 960) {
-      // 11:30 - 16:00
       return DayCycleStage.noon;
     } else if (totalMinutes < 1110) {
-      // 16:00 - 18:30
       return DayCycleStage.goldenHour;
     } else if (totalMinutes < 1185) {
-      // 18:30 - 19:45
       return DayCycleStage.sunset;
     } else if (totalMinutes < 1260) {
-      // 19:45 - 21:00
       return DayCycleStage.blueHour;
     } else {
-      // 21:00 - 24:00
       return DayCycleStage.twilight;
     }
   }
 
-  /// Verilen zamana karşılık gelen [DayCycleTheme] örneğini döndüren factory/statik metot.
   factory DayCycleTheme.ofTime({int? hour, int? minute, DateTime? dateTime}) {
     final stage = stageFromTime(hour: hour, minute: minute, dateTime: dateTime);
     return stageMap[stage]!;
   }
 
-  /// [BuildContext] üzerinden `Theme.of(context).extension<DayCycleTheme>()` erişimi sağlar.
   static DayCycleTheme? of(BuildContext context) {
     return Theme.of(context).extension<DayCycleTheme>();
   }
 
-  /// Varsayılan fallback teması ([DayCycleTheme.night]).
   static DayCycleTheme fallback() => night;
 
   // ===========================================================================
@@ -277,6 +285,8 @@ class DayCycleTheme extends ThemeExtension<DayCycleTheme> {
     Color? textPrimary,
     Color? textSecondary,
     Color? accentColor,
+    DateTime? calculatedSunrise,
+    DateTime? calculatedSunset,
   }) {
     return DayCycleTheme(
       topSkyColor: topSkyColor ?? this.topSkyColor,
@@ -284,7 +294,9 @@ class DayCycleTheme extends ThemeExtension<DayCycleTheme> {
       ambientColor: ambientColor ?? this.ambientColor,
       textPrimary: textPrimary ?? _textPrimary,
       textSecondary: textSecondary ?? _textSecondary,
-      accentColor: accentColor ?? this.accentColor,
+      accentColor: accentColor ?? _accentColor,
+      calculatedSunrise: calculatedSunrise ?? this.calculatedSunrise,
+      calculatedSunset: calculatedSunset ?? this.calculatedSunset,
     );
   }
 
@@ -300,7 +312,9 @@ class DayCycleTheme extends ThemeExtension<DayCycleTheme> {
       ambientColor: Color.lerp(ambientColor, other.ambientColor, t) ?? ambientColor,
       textPrimary: Color.lerp(_textPrimary, other._textPrimary, t) ?? _textPrimary,
       textSecondary: Color.lerp(_textSecondary, other._textSecondary, t) ?? _textSecondary,
-      accentColor: Color.lerp(accentColor, other.accentColor, t) ?? accentColor,
+      accentColor: Color.lerp(_accentColor, other._accentColor, t) ?? _accentColor,
+      calculatedSunrise: t < 0.5 ? calculatedSunrise : other.calculatedSunrise ?? calculatedSunrise,
+      calculatedSunset: t < 0.5 ? calculatedSunset : other.calculatedSunset ?? calculatedSunset,
     );
   }
 
@@ -313,7 +327,7 @@ class DayCycleTheme extends ThemeExtension<DayCycleTheme> {
         other.ambientColor == ambientColor &&
         other._textPrimary == _textPrimary &&
         other._textSecondary == _textSecondary &&
-        other.accentColor == accentColor;
+        other._accentColor == _accentColor;
   }
 
   @override
@@ -324,7 +338,7 @@ class DayCycleTheme extends ThemeExtension<DayCycleTheme> {
       ambientColor,
       _textPrimary,
       _textSecondary,
-      accentColor,
+      _accentColor,
     );
   }
 }

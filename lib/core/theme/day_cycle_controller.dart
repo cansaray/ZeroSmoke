@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../services/sun_cycle_service.dart';
 import 'day_cycle_theme.dart';
 
 /// Zaman dilimi keyframe model dosyası.
@@ -113,12 +114,29 @@ class DayCycleController extends ChangeNotifier {
     ),
   ];
 
+  SunTimes? _sunTimes;
+
   DayCycleController({
     this.updateInterval = const Duration(minutes: 1),
     TimeOfDay? initialSimulatedTime,
   }) : _simulatedTime = initialSimulatedTime {
     _updateState();
+    _initSunTimes();
     _startPeriodicTimer();
+  }
+
+  Future<void> _initSunTimes() async {
+    _sunTimes = await SunCycleService.getTodaySunTimes();
+    if (_sunTimes != null) {
+      _updateState();
+      notifyListeners();
+    }
+  }
+
+  Future<void> syncSunTimes({bool forceRefresh = false}) async {
+    _sunTimes = await SunCycleService.getTodaySunTimes(forceRefresh: forceRefresh);
+    _updateState();
+    notifyListeners();
   }
 
   /// Mevcut durum
@@ -141,6 +159,79 @@ class DayCycleController extends ChangeNotifier {
 
   /// Şubandaki simüle edilmiş zaman (varsa)
   TimeOfDay? get simulatedTime => _simulatedTime;
+
+  /// Calculated sun times if available
+  SunTimes? get sunTimes => _sunTimes;
+
+  /// Returns effective keyframes (dynamic if real-time sun times are available)
+  List<TimeKeyframe> _getEffectiveKeyframes() {
+    if (_sunTimes == null) {
+      return keyframes;
+    }
+
+    final sunriseMinutes = _sunTimes!.sunrise.hour * 60 + _sunTimes!.sunrise.minute;
+    final sunsetMinutes = _sunTimes!.sunset.hour * 60 + _sunTimes!.sunset.minute;
+
+    final dawnMinutes = (sunriseMinutes - 90).clamp(180, 420);
+    final morningMinutes = (sunriseMinutes + 90).clamp(sunriseMinutes + 30, 720);
+    final noonMinutes = ((sunriseMinutes + sunsetMinutes) ~/ 2).clamp(660, 840);
+    final goldenMinutes = (sunsetMinutes - 90).clamp(noonMinutes + 30, sunsetMinutes - 15);
+    final blueMinutes = (sunsetMinutes + 45).clamp(sunsetMinutes + 15, 1260);
+    final twilightMinutes = (sunsetMinutes + 120).clamp(blueMinutes + 15, 1380);
+
+    return [
+      const TimeKeyframe(
+        minutesFromMidnight: 0,
+        stage: DayCycleStage.night,
+        theme: DayCycleTheme.night,
+      ),
+      TimeKeyframe(
+        minutesFromMidnight: dawnMinutes,
+        stage: DayCycleStage.dawn,
+        theme: DayCycleTheme.dawn,
+      ),
+      TimeKeyframe(
+        minutesFromMidnight: sunriseMinutes,
+        stage: DayCycleStage.sunrise,
+        theme: DayCycleTheme.sunrise,
+      ),
+      TimeKeyframe(
+        minutesFromMidnight: morningMinutes,
+        stage: DayCycleStage.morning,
+        theme: DayCycleTheme.morning,
+      ),
+      TimeKeyframe(
+        minutesFromMidnight: noonMinutes,
+        stage: DayCycleStage.noon,
+        theme: DayCycleTheme.noon,
+      ),
+      TimeKeyframe(
+        minutesFromMidnight: goldenMinutes,
+        stage: DayCycleStage.goldenHour,
+        theme: DayCycleTheme.goldenHour,
+      ),
+      TimeKeyframe(
+        minutesFromMidnight: sunsetMinutes,
+        stage: DayCycleStage.sunset,
+        theme: DayCycleTheme.sunset,
+      ),
+      TimeKeyframe(
+        minutesFromMidnight: blueMinutes,
+        stage: DayCycleStage.blueHour,
+        theme: DayCycleTheme.blueHour,
+      ),
+      TimeKeyframe(
+        minutesFromMidnight: twilightMinutes,
+        stage: DayCycleStage.twilight,
+        theme: DayCycleTheme.twilight,
+      ),
+      const TimeKeyframe(
+        minutesFromMidnight: 1440,
+        stage: DayCycleStage.night,
+        theme: DayCycleTheme.night,
+      ),
+    ];
+  }
 
   /// 5 dakikada bir çalışacak arka plan timer'ı başlatır.
   void _startPeriodicTimer() {
@@ -177,12 +268,14 @@ class DayCycleController extends ChangeNotifier {
     final TimeOfDay activeTime = _simulatedTime ?? TimeOfDay.now();
     final double totalCurrentMinutes = activeTime.hour * 60.0 + activeTime.minute;
 
-    TimeKeyframe startKeyframe = keyframes.first;
-    TimeKeyframe endKeyframe = keyframes.last;
+    final effectiveKeyframes = _getEffectiveKeyframes();
 
-    for (int i = 0; i < keyframes.length - 1; i++) {
-      final current = keyframes[i];
-      final next = keyframes[i + 1];
+    TimeKeyframe startKeyframe = effectiveKeyframes.first;
+    TimeKeyframe endKeyframe = effectiveKeyframes.last;
+
+    for (int i = 0; i < effectiveKeyframes.length - 1; i++) {
+      final current = effectiveKeyframes[i];
+      final next = effectiveKeyframes[i + 1];
 
       if (totalCurrentMinutes >= current.minutesFromMidnight &&
           totalCurrentMinutes < next.minutesFromMidnight) {
@@ -200,10 +293,17 @@ class DayCycleController extends ChangeNotifier {
             .clamp(0.0, 1.0)
         : 0.0;
 
-    final DayCycleTheme interpolatedTheme = startKeyframe.theme.lerp(
+    DayCycleTheme interpolatedTheme = startKeyframe.theme.lerp(
       endKeyframe.theme,
       progress,
     );
+
+    if (_sunTimes != null) {
+      interpolatedTheme = interpolatedTheme.copyWith(
+        calculatedSunrise: _sunTimes!.sunrise,
+        calculatedSunset: _sunTimes!.sunset,
+      );
+    }
 
     _state = DayCycleThemeState(
       currentTheme: interpolatedTheme,

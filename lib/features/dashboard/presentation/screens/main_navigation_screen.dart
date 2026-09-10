@@ -31,7 +31,7 @@ Future<void> showTopDownNavigationMenu(BuildContext context, WidgetRef ref) asyn
     context: context,
     barrierDismissible: true,
     barrierLabel: 'TopDownMenu',
-    barrierColor: Colors.black.withValues(alpha: 0.65),
+    barrierColor: Colors.black.withValues(alpha: 0.50),
     transitionDuration: const Duration(milliseconds: 300),
     pageBuilder: (BuildContext context, Animation<double> anim1, Animation<double> anim2) {
       return const TopDownMenuSheet();
@@ -43,7 +43,7 @@ Future<void> showTopDownNavigationMenu(BuildContext context, WidgetRef ref) asyn
       );
       return SlideTransition(
         position: Tween<Offset>(
-          begin: const Offset(0.0, -1.0), // Top-to-bottom slide animation
+          begin: const Offset(0.0, -1.0),
           end: Offset.zero,
         ).animate(curvedAnimation),
         child: child,
@@ -128,7 +128,7 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> {
       ),
       child: Scaffold(
         key: MainNavigationScreen.scaffoldKey,
-        backgroundColor: Colors.transparent, // KRİTİK: Zemin şeffaf olmalı
+        backgroundColor: Colors.transparent,
         body: currentBodyWidget,
         bottomNavigationBar: (isFocusMode || isBreathing)
             ? null
@@ -189,21 +189,17 @@ class TopDownMenuSheet extends ConsumerWidget {
                 maxHeight: MediaQuery.of(context).size.height * 0.82,
               ),
               decoration: BoxDecoration(
-                color: dayCycleTheme.isLightPhase
-                    ? Colors.white.withValues(alpha: 0.90)
-                    : const Color(0xFF1E293B),
+                color: dayCycleTheme.glassCardColor,
                 borderRadius: const BorderRadius.vertical(
                   bottom: Radius.circular(28),
                 ),
                 border: Border.all(
-                  color: dayCycleTheme.isLightPhase
-                      ? Colors.black.withValues(alpha: 0.08)
-                      : Colors.white.withValues(alpha: 0.12),
+                  color: dayCycleTheme.glassBorderColor,
                   width: 0.8,
                 ),
                 boxShadow: <BoxShadow>[
                   BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.35),
+                    color: Colors.black.withValues(alpha: dayCycleTheme.isLightPhase ? 0.10 : 0.35),
                     blurRadius: 32,
                     spreadRadius: 4,
                     offset: const Offset(0, 10),
@@ -238,7 +234,7 @@ class TopDownMenuSheet extends ConsumerWidget {
                               Icon(
                                 Icons.tune_rounded,
                                 size: 20,
-                                color: isMaster ? AppThemeTokens.metallicGold : dayCycleTheme.accentColor,
+                                color: isMaster ? AppThemeTokens.metallicGold : dayCycleTheme.accentText,
                               ),
                               const SizedBox(width: 8),
                               Text(
@@ -263,7 +259,7 @@ class TopDownMenuSheet extends ConsumerWidget {
                         ],
                       ),
                     ),
-                    Divider(color: Colors.white.withValues(alpha: 0.08), height: 1, thickness: 0.8),
+                    Divider(color: dayCycleTheme.glassBorderColor, height: 1, thickness: 0.8),
 
                     // Quick Action Chips
                     Padding(
@@ -323,7 +319,7 @@ class TopDownMenuSheet extends ConsumerWidget {
                         ],
                       ),
                     ),
-                    Divider(color: Colors.white.withValues(alpha: 0.05), height: 1, thickness: 0.8),
+                    Divider(color: dayCycleTheme.glassBorderColor, height: 1, thickness: 0.8),
 
                     // Navigation Menu Rows
                     Flexible(
@@ -408,10 +404,10 @@ class TopDownMenuSheet extends ConsumerWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
           decoration: BoxDecoration(
-            color: dayCycleTheme.ambientColor.withValues(alpha: 0.20),
+            color: dayCycleTheme.glassCardColor,
             borderRadius: BorderRadius.circular(14),
             border: Border.all(
-              color: Colors.white.withValues(alpha: 0.08),
+              color: dayCycleTheme.glassBorderColor,
               width: 0.8,
             ),
           ),
@@ -431,7 +427,7 @@ class TopDownMenuSheet extends ConsumerWidget {
                   Icon(
                     icon,
                     size: 16,
-                    color: dayCycleTheme.accentColor,
+                    color: dayCycleTheme.accentText,
                   ),
                 ],
               ),
@@ -461,9 +457,7 @@ class TopDownMenuSheet extends ConsumerWidget {
     required DayCycleTheme dayCycleTheme,
     required bool isLast,
   }) {
-    final Color activeColor = dayCycleTheme.isLightPhase
-        ? const Color(0xFF0284C7)
-        : (isMaster ? AppThemeTokens.metallicGold : dayCycleTheme.accentColor);
+    final Color activeColor = isMaster ? AppThemeTokens.metallicGold : dayCycleTheme.accentText;
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -523,7 +517,7 @@ class TopDownMenuSheet extends ConsumerWidget {
         ),
         if (!isLast)
           Divider(
-            color: Colors.white.withValues(alpha: 0.05),
+            color: dayCycleTheme.glassBorderColor,
             height: 1,
             thickness: 0.8,
           ),
@@ -557,8 +551,7 @@ class _KeepAliveTabWrapper extends StatefulWidget {
   State<_KeepAliveTabWrapper> createState() => _KeepAliveTabWrapperState();
 }
 
-class _KeepAliveTabWrapperState extends State<_KeepAliveTabWrapper>
-    with AutomaticKeepAliveClientMixin {
+class _KeepAliveTabWrapperState extends State<_KeepAliveTabWrapper> with AutomaticKeepAliveClientMixin {
   @override
   bool get wantKeepAlive => true;
 
@@ -568,4 +561,3 @@ class _KeepAliveTabWrapperState extends State<_KeepAliveTabWrapper>
     return widget.child;
   }
 }
-

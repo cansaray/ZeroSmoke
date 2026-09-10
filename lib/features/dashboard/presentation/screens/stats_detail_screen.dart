@@ -3,8 +3,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:intl/intl.dart';
+
 import '../../../../core/theme/day_cycle_controller.dart';
 import '../../../../core/theme/day_cycle_theme.dart';
+import '../../../../core/widgets/custom_app_bar.dart';
+import '../../../../core/services/pdf_report_service.dart';
 import '../widgets/deficit_engine_card.dart';
 import '../widgets/mood_trend_chart.dart';
 import '../widgets/bento_grid_showcase.dart';
@@ -15,9 +19,6 @@ import '../providers/mood_history_provider.dart';
 import '../providers/financial_analytics_provider.dart';
 import '../providers/analytics_provider.dart';
 import '../../domain/models/urge_log.dart';
-import '../../../../core/widgets/custom_app_bar.dart';
-import '../../../../core/services/pdf_report_service.dart';
-import 'package:intl/intl.dart';
 
 class StatsDetailScreen extends ConsumerStatefulWidget {
   const StatsDetailScreen({super.key});
@@ -95,7 +96,6 @@ class _StatsDetailScreenState extends ConsumerState<StatsDetailScreen> with Tick
     final AsyncValue<QuitStats> metricsAsync = ref.watch(quitStatsProvider);
     final AsyncValue<List<UrgeLog>> logsAsync = ref.watch(crisisLogNotifierProvider);
     final ThemeData theme = Theme.of(context);
-    final ColorScheme colorScheme = theme.colorScheme;
     final DayCycleTheme dayTheme = DayCycleTheme.of(context) ??
         ref.watch(dayCycleThemeProvider) ??
         DayCycleTheme.night;
@@ -121,12 +121,12 @@ class _StatsDetailScreenState extends ConsumerState<StatsDetailScreen> with Tick
                     height: 18,
                     child: CircularProgressIndicator(
                       strokeWidth: 2,
-                      color: dayTheme.isLightPhase ? const Color(0xFF0284C7) : dayTheme.accentColor,
+                      color: dayTheme.accentText,
                     ),
                   )
                 : Icon(
                     Icons.picture_as_pdf_rounded,
-                    color: dayTheme.isLightPhase ? const Color(0xFF0284C7) : dayTheme.accentColor,
+                    color: dayTheme.accentText,
                     size: 20,
                   ),
             tooltip: 'Raporu Dışa Aktar (PDF)',
@@ -147,115 +147,115 @@ class _StatsDetailScreenState extends ConsumerState<StatsDetailScreen> with Tick
               controller: _scrollController,
               physics: const BouncingScrollPhysics(),
               padding: EdgeInsets.fromLTRB(20, 10, 20, scrollBottomMargin),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                // Bento Grid Metric Showcase (2x2 Glassmorphism Cards)
-                _buildAnimatedItem(
-                  0,
-                  Consumer(
-                    builder: (context, ref, child) {
-                      final analyticsAsync = ref.watch(analyticsEngineProvider);
-                      return analyticsAsync.when(
-                        data: (analyticsData) => Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            BentoGridShowcase(analyticsData: analyticsData),
-                            const SizedBox(height: 12),
-                            FutureSavingsForecastCard(analyticsData: analyticsData),
-                            const SizedBox(height: 12),
-                            HeavyCostOfPastBadge(analyticsData: analyticsData),
-                          ],
-                        ),
-                        loading: () => const SizedBox.shrink(),
-                        error: (_, __) => const SizedBox.shrink(),
-                      );
-                    },
-                  ),
-                ),
-                const SizedBox(height: 12),
-
-                // Financial Loss Summary Counter
-                _buildAnimatedItem(
-                  1,
-                  Opacity(
-                    opacity: (1 - (_scrollOffset / 300)).clamp(0.0, 1.0),
-                    child: Transform.scale(
-                      scale: (1 - (_scrollOffset / 1000)).clamp(0.9, 1.0),
-                      child: DeficitEngineCard(amount: metrics.historicalLoss),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  // Bento Grid Metric Showcase (2x2 Glassmorphism Cards)
+                  _buildAnimatedItem(
+                    0,
+                    Consumer(
+                      builder: (context, ref, child) {
+                        final analyticsAsync = ref.watch(analyticsEngineProvider);
+                        return analyticsAsync.when(
+                          data: (analyticsData) => Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              BentoGridShowcase(analyticsData: analyticsData),
+                              const SizedBox(height: 12),
+                              FutureSavingsForecastCard(analyticsData: analyticsData),
+                              const SizedBox(height: 12),
+                              HeavyCostOfPastBadge(analyticsData: analyticsData),
+                            ],
+                          ),
+                          loading: () => const SizedBox.shrink(),
+                          error: (_, __) => const SizedBox.shrink(),
+                        );
+                      },
                     ),
                   ),
-                ),
-                const SizedBox(height: 16),
+                  const SizedBox(height: 12),
 
-                // Historical Inflation & FX Purchasing Power Card
-                _buildAnimatedItem(
-                  1,
-                  _buildPurchasingPowerCard(dayTheme, ref.watch(purchasingPowerAnalyticsProvider)),
-                ),
-                const SizedBox(height: 16),
-
-                // 7-Day Willpower & Mood Trend Chart Card
-                _buildAnimatedItem(
-                  2,
-                  const MoodTrendChartCard(),
-                ),
-
-                const SizedBox(height: 32),
-
-                // 3. Past Crises Header
-                _buildAnimatedItem(
-                  3,
-                  Row(
-                    children: <Widget>[
-                      Container(
-                        width: 4,
-                        height: 16,
-                        decoration: BoxDecoration(
-                          color: dayTheme.isLightPhase ? const Color(0xFF0284C7) : colorScheme.primary,
-                          borderRadius: BorderRadius.circular(2),
-                        ),
+                  // Financial Loss Summary Counter
+                  _buildAnimatedItem(
+                    1,
+                    Opacity(
+                      opacity: (1 - (_scrollOffset / 300)).clamp(0.0, 1.0),
+                      child: Transform.scale(
+                        scale: (1 - (_scrollOffset / 1000)).clamp(0.9, 1.0),
+                        child: DeficitEngineCard(amount: metrics.historicalLoss),
                       ),
-                      const SizedBox(width: 12),
-                      Text(
-                        "GEÇMİŞ KRİZLER",
-                        style: GoogleFonts.plusJakartaSans(
-                          fontSize: 12,
-                          color: dayTheme.textSecondary,
-                          fontWeight: FontWeight.w900,
-                          letterSpacing: 2.0,
-                        ),
-                      ),
-                    ],
+                    ),
                   ),
-                ),
-                const SizedBox(height: 16),
+                  const SizedBox(height: 16),
 
-                // Crisis Log List
-                logsAsync.when(
-                  data: (logs) => logs.isEmpty
-                      ? _buildAnimatedItem(4, _buildEmptyLogPlaceholder(dayTheme))
-                      : ListView.builder(
-                          shrinkWrap: true,
-                          physics: const NeverScrollableScrollPhysics(),
-                          itemCount: logs.length,
-                          itemBuilder: (context, index) => _buildAnimatedItem(
-                            index + 4,
-                            _buildLogCard(logs[index], theme),
+                  // Historical Inflation & FX Purchasing Power Card
+                  _buildAnimatedItem(
+                    1,
+                    _buildPurchasingPowerCard(dayTheme, ref.watch(purchasingPowerAnalyticsProvider)),
+                  ),
+                  const SizedBox(height: 16),
+
+                  // 7-Day Willpower & Mood Trend Chart Card
+                  _buildAnimatedItem(
+                    2,
+                    const MoodTrendChartCard(),
+                  ),
+
+                  const SizedBox(height: 32),
+
+                  // 3. Past Crises Header
+                  _buildAnimatedItem(
+                    3,
+                    Row(
+                      children: <Widget>[
+                        Container(
+                          width: 4,
+                          height: 16,
+                          decoration: BoxDecoration(
+                            color: dayTheme.accentText,
+                            borderRadius: BorderRadius.circular(2),
                           ),
                         ),
-                  loading: () => const Center(child: CircularProgressIndicator()),
-                  error: (e, s) => const SizedBox.shrink(),
-                ),
-              ],
+                        const SizedBox(width: 12),
+                        Text(
+                          "GEÇMİŞ KRİZLER",
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 12,
+                            color: dayTheme.textSecondary,
+                            fontWeight: FontWeight.w900,
+                            letterSpacing: 2.0,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+
+                  // Crisis Log List
+                  logsAsync.when(
+                    data: (logs) => logs.isEmpty
+                        ? _buildAnimatedItem(4, _buildEmptyLogPlaceholder(dayTheme))
+                        : ListView.builder(
+                            shrinkWrap: true,
+                            physics: const NeverScrollableScrollPhysics(),
+                            itemCount: logs.length,
+                            itemBuilder: (context, index) => _buildAnimatedItem(
+                              index + 4,
+                              _buildLogCard(logs[index], theme, dayTheme),
+                            ),
+                          ),
+                    loading: () => const Center(child: CircularProgressIndicator()),
+                    error: (e, s) => const SizedBox.shrink(),
+                  ),
+                ],
+              ),
             ),
           ),
+          loading: () => const Center(child: CircularProgressIndicator()),
+          error: (Object e, StackTrace s) =>
+              Center(child: Text("Hata: $e", style: TextStyle(color: dayTheme.textPrimary))),
         ),
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (Object e, StackTrace s) =>
-            Center(child: Text("Hata: $e", style: const TextStyle(color: Colors.white))),
       ),
-    ),
     );
   }
 
@@ -263,34 +263,24 @@ class _StatsDetailScreenState extends ConsumerState<StatsDetailScreen> with Tick
     DayCycleTheme dayTheme,
     PurchasingPowerAnalysis power,
   ) {
-    final Color numberColor = dayTheme.isLightPhase
-        ? const Color(0xFF065F46)
-        : dayTheme.accentColor;
+    final Color numberColor = dayTheme.accentText;
 
-    final Color chipBg = dayTheme.isLightPhase
-        ? Colors.white.withValues(alpha: 0.5)
-        : Colors.white.withValues(alpha: 0.08);
+    final Color chipBg = dayTheme.accentText.withValues(alpha: 0.12);
 
-    final Color chipBorder = dayTheme.isLightPhase
-        ? const Color(0xFF065F46).withValues(alpha: 0.2)
-        : dayTheme.accentColor.withValues(alpha: 0.3);
+    final Color chipBorder = dayTheme.accentText.withValues(alpha: 0.30);
 
     return ClipRRect(
       borderRadius: BorderRadius.circular(20),
       child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+        filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
         child: Container(
           width: double.infinity,
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: dayTheme.isLightPhase
-                ? Colors.white.withValues(alpha: 0.4)
-                : Colors.white.withValues(alpha: 0.08),
+            color: dayTheme.glassCardColor,
             borderRadius: BorderRadius.circular(20),
             border: Border.all(
-              color: dayTheme.isLightPhase
-                  ? Colors.black.withValues(alpha: 0.06)
-                  : Colors.white.withValues(alpha: 0.12),
+              color: dayTheme.glassBorderColor,
               width: 0.8,
             ),
           ),
@@ -303,7 +293,7 @@ class _StatsDetailScreenState extends ConsumerState<StatsDetailScreen> with Tick
                   Icon(
                     Icons.account_balance_rounded,
                     size: 16,
-                    color: dayTheme.isLightPhase ? const Color(0xFF0284C7) : dayTheme.accentColor,
+                    color: dayTheme.accentText,
                   ),
                   const SizedBox(width: 8),
                   Text(
@@ -426,7 +416,7 @@ class _StatsDetailScreenState extends ConsumerState<StatsDetailScreen> with Tick
     );
   }
 
-  Widget _buildLogCard(UrgeLog log, ThemeData theme) {
+  Widget _buildLogCard(UrgeLog log, ThemeData theme, DayCycleTheme dayTheme) {
     final dateStr = DateFormat('dd MMM, HH:mm').format(log.timestamp);
 
     return Container(
@@ -434,13 +424,13 @@ class _StatsDetailScreenState extends ConsumerState<StatsDetailScreen> with Tick
       child: ClipRRect(
         borderRadius: BorderRadius.circular(24),
         child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 12.0, sigmaY: 12.0),
+          filter: ImageFilter.blur(sigmaX: 16.0, sigmaY: 16.0),
           child: Container(
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.08),
+              color: dayTheme.glassCardColor,
               borderRadius: BorderRadius.circular(24),
-              border: Border.all(color: Colors.white.withOpacity(0.2), width: 0.5),
+              border: Border.all(color: dayTheme.glassBorderColor, width: 0.8),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -451,7 +441,7 @@ class _StatsDetailScreenState extends ConsumerState<StatsDetailScreen> with Tick
                     Text(
                       dateStr.toUpperCase(),
                       style: GoogleFonts.plusJakartaSans(
-                        color: Colors.white70,
+                        color: dayTheme.textSecondary,
                         fontSize: 10,
                         fontWeight: FontWeight.w800,
                         letterSpacing: 1,
@@ -461,7 +451,7 @@ class _StatsDetailScreenState extends ConsumerState<StatsDetailScreen> with Tick
                       padding:
                           const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                       decoration: BoxDecoration(
-                        color: Colors.redAccent.withOpacity(0.15),
+                        color: Colors.redAccent.withValues(alpha: 0.15),
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Text(
@@ -480,8 +470,8 @@ class _StatsDetailScreenState extends ConsumerState<StatsDetailScreen> with Tick
                     padding: const EdgeInsets.only(bottom: 8),
                     child: Text(
                       "#${log.trigger}",
-                      style: const TextStyle(
-                          color: Colors.amberAccent,
+                      style: TextStyle(
+                          color: dayTheme.accentText,
                           fontSize: 12,
                           fontWeight: FontWeight.w600),
                     ),
@@ -489,17 +479,17 @@ class _StatsDetailScreenState extends ConsumerState<StatsDetailScreen> with Tick
                 if (log.notes != null && log.notes!.isNotEmpty)
                   Text(
                     log.notes!,
-                    style: const TextStyle(
-                        color: Colors.white, fontSize: 14, height: 1.4),
+                    style: TextStyle(
+                        color: dayTheme.textPrimary, fontSize: 14, height: 1.4),
                   ),
                 const SizedBox(height: 16),
                 Row(
                   children: [
-                    _buildMetaTag(Icons.psychology_outlined, log.sentiment ?? "Neutral"),
+                    _buildMetaTag(Icons.psychology_outlined, log.sentiment ?? "Neutral", dayTheme),
                     const SizedBox(width: 8),
-                    _buildMetaTag(Icons.wb_sunny_outlined, log.weather ?? "Güneşli"),
+                    _buildMetaTag(Icons.wb_sunny_outlined, log.weather ?? "Güneşli", dayTheme),
                     const SizedBox(width: 8),
-                    _buildMetaTag(Icons.location_on_outlined, log.location ?? "Ev"),
+                    _buildMetaTag(Icons.location_on_outlined, log.location ?? "Ev", dayTheme),
                   ],
                 ),
                 if (log.hrv != null || log.heartRate != null) ...[
@@ -525,42 +515,45 @@ class _StatsDetailScreenState extends ConsumerState<StatsDetailScreen> with Tick
     );
   }
 
-  Widget _buildBioTag(IconData icon, String label, Color color) {
+  Widget _buildMetaTag(IconData icon, String label, DayCycleTheme dayTheme) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.05),
+        color: dayTheme.textSecondary.withValues(alpha: 0.10),
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: color.withOpacity(0.1)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 12, color: color.withOpacity(0.7)),
+          Icon(icon, size: 12, color: dayTheme.textSecondary),
           const SizedBox(width: 4),
-          Text(label,
-              style: TextStyle(
-                  color: color.withOpacity(0.7),
-                  fontSize: 10,
-                  fontWeight: FontWeight.bold)),
+          Text(label, style: TextStyle(color: dayTheme.textSecondary, fontSize: 10)),
         ],
       ),
     );
   }
 
-  Widget _buildMetaTag(IconData icon, String label) {
+  Widget _buildBioTag(IconData icon, String label, Color color) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.03),
+        color: color.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: color.withValues(alpha: 0.3), width: 0.8),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 12, color: Colors.white24),
+          Icon(icon, size: 12, color: color),
           const SizedBox(width: 4),
-          Text(label, style: const TextStyle(color: Colors.white24, fontSize: 10)),
+          Text(
+            label,
+            style: TextStyle(
+              color: color,
+              fontSize: 10,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
         ],
       ),
     );
@@ -570,19 +563,15 @@ class _StatsDetailScreenState extends ConsumerState<StatsDetailScreen> with Tick
     return ClipRRect(
       borderRadius: BorderRadius.circular(14),
       child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 8.0, sigmaY: 8.0),
+        filter: ImageFilter.blur(sigmaX: 16.0, sigmaY: 16.0),
         child: Container(
           width: double.infinity,
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           decoration: BoxDecoration(
-            color: dayTheme.isLightPhase
-                ? Colors.white.withValues(alpha: 0.35)
-                : Colors.white.withValues(alpha: 0.08),
+            color: dayTheme.glassCardColor,
             borderRadius: BorderRadius.circular(14),
             border: Border.all(
-              color: dayTheme.isLightPhase
-                  ? Colors.black.withValues(alpha: 0.06)
-                  : Colors.white.withValues(alpha: 0.12),
+              color: dayTheme.glassBorderColor,
               width: 0.8,
             ),
           ),
@@ -591,7 +580,7 @@ class _StatsDetailScreenState extends ConsumerState<StatsDetailScreen> with Tick
               Icon(
                 Icons.check_circle_outline_rounded,
                 size: 16,
-                color: dayTheme.isLightPhase ? const Color(0xFF0284C7) : dayTheme.accentColor,
+                color: dayTheme.accentText,
               ),
               const SizedBox(width: 8),
               Expanded(

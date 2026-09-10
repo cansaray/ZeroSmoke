@@ -11,10 +11,6 @@ import '../../domain/models/dream_chest_goal.dart';
 import '../providers/dashboard_provider.dart';
 import '../providers/stats_provider.dart';
 
-const List<Shadow> kSubtleTextShadow = <Shadow>[
-  Shadow(color: Colors.black38, blurRadius: 3, offset: Offset(0, 1)),
-];
-
 class DreamChestScreen extends ConsumerStatefulWidget {
   const DreamChestScreen({super.key});
 
@@ -75,7 +71,6 @@ class _DreamChestScreenState extends ConsumerState<DreamChestScreen> with Single
             fontWeight: FontWeight.w900,
             letterSpacing: 1.5,
             fontSize: 16,
-            shadows: kSubtleTextShadow,
           ),
         ),
         extendBodyBehindAppBar: true,
@@ -117,7 +112,6 @@ class _DreamChestScreenState extends ConsumerState<DreamChestScreen> with Single
                                   fontWeight: FontWeight.w900,
                                   fontSize: 13,
                                   letterSpacing: 1.5,
-                                  shadows: kSubtleTextShadow,
                                 ),
                               ),
                             ],
@@ -177,7 +171,7 @@ class _DreamChestScreenState extends ConsumerState<DreamChestScreen> with Single
             );
           },
           loading: () => Center(child: CircularProgressIndicator(color: dayCycleTheme.accentColor)),
-          error: (Object e, StackTrace s) => Center(child: Text("Hata: $e", style: TextStyle(color: theme.colorScheme.error))),
+          error: (Object e, StackTrace s) => Center(child: Text("Hata: $e", style: TextStyle(color: dayCycleTheme.textPrimary))),
         ),
       ),
     );
@@ -209,15 +203,15 @@ class _DreamChestScreenState extends ConsumerState<DreamChestScreen> with Single
     return ClipRRect(
       borderRadius: BorderRadius.circular(28),
       child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+        filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
         child: Container(
           width: double.infinity,
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 28),
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.05),
+            color: dayCycleTheme.glassCardColor,
             borderRadius: BorderRadius.circular(28),
             border: Border.all(
-              color: Colors.white.withValues(alpha: 0.10),
+              color: dayCycleTheme.glassBorderColor,
             ),
           ),
           child: Column(
@@ -229,7 +223,6 @@ class _DreamChestScreenState extends ConsumerState<DreamChestScreen> with Single
                   letterSpacing: 2,
                   fontSize: 12,
                   color: dayCycleTheme.textSecondary,
-                  shadows: kSubtleTextShadow,
                 ),
               ),
               const SizedBox(height: 10),
@@ -240,7 +233,6 @@ class _DreamChestScreenState extends ConsumerState<DreamChestScreen> with Single
                   fontWeight: FontWeight.w900,
                   color: dayCycleTheme.textPrimary,
                   letterSpacing: -1.5,
-                  shadows: kSubtleTextShadow,
                 ),
               ),
               const SizedBox(height: 14),
@@ -260,7 +252,7 @@ class _DreamChestScreenState extends ConsumerState<DreamChestScreen> with Single
                     Icon(
                       Icons.trending_up_rounded,
                       size: 14,
-                      color: dayCycleTheme.accentColor,
+                      color: dayCycleTheme.accentText,
                     ),
                     const SizedBox(width: 6),
                     Text(
@@ -268,8 +260,7 @@ class _DreamChestScreenState extends ConsumerState<DreamChestScreen> with Single
                       style: GoogleFonts.plusJakartaSans(
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
-                        color: dayCycleTheme.accentColor,
-                        shadows: kSubtleTextShadow,
+                        color: dayCycleTheme.accentText,
                       ),
                     ),
                   ],
@@ -309,7 +300,7 @@ class _DreamChestScreenState extends ConsumerState<DreamChestScreen> with Single
               child: Icon(
                 Icons.workspace_premium_rounded,
                 size: 48,
-                color: dayCycleTheme.accentColor,
+                color: dayCycleTheme.accentText,
               ),
             ),
             const SizedBox(height: 20),
@@ -319,7 +310,6 @@ class _DreamChestScreenState extends ConsumerState<DreamChestScreen> with Single
                 color: dayCycleTheme.textPrimary,
                 fontSize: 20,
                 fontWeight: FontWeight.w900,
-                shadows: kSubtleTextShadow,
               ),
             ),
             const SizedBox(height: 8),
@@ -332,7 +322,6 @@ class _DreamChestScreenState extends ConsumerState<DreamChestScreen> with Single
                   color: dayCycleTheme.textSecondary,
                   fontSize: 13,
                   fontWeight: FontWeight.w500,
-                  shadows: kSubtleTextShadow,
                 ),
               ),
             ),
@@ -349,11 +338,10 @@ class _DreamChestScreenState extends ConsumerState<DreamChestScreen> with Single
                     color: dayCycleTheme.textPrimary,
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
-                    shadows: kSubtleTextShadow,
                   ),
-                  backgroundColor: Colors.white.withValues(alpha: 0.08),
+                  backgroundColor: dayCycleTheme.glassCardColor,
                   side: BorderSide(
-                    color: Colors.white.withValues(alpha: 0.12),
+                    color: dayCycleTheme.glassBorderColor,
                     width: 0.8,
                   ),
                   shape: RoundedRectangleBorder(
@@ -394,11 +382,11 @@ class _DreamChestScreenState extends ConsumerState<DreamChestScreen> with Single
     showDialog(
       context: context,
       builder: (BuildContext context) => AlertDialog(
-        backgroundColor: dayCycleTheme.topSkyColor,
+        backgroundColor: dayCycleTheme.isLightPhase ? Colors.white : dayCycleTheme.topSkyColor,
         surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(24),
-          side: BorderSide(color: Colors.white.withValues(alpha: 0.15)),
+          side: BorderSide(color: dayCycleTheme.glassBorderColor),
         ),
         title: Text(
           "YENİ HEDEF EKLE",
@@ -517,17 +505,17 @@ class _GoalCardState extends State<_GoalCard> {
         child: ClipRRect(
           borderRadius: BorderRadius.circular(24),
           child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
+            filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
             child: Container(
               margin: const EdgeInsets.only(bottom: 16),
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
-                color: dayCycleTheme.ambientColor.withValues(alpha: 0.15),
+                color: dayCycleTheme.glassCardColor,
                 borderRadius: BorderRadius.circular(24),
                 border: Border.all(
                   color: isCompleted
-                      ? dayCycleTheme.accentColor.withValues(alpha: 0.50)
-                      : Colors.white.withValues(alpha: 0.08),
+                      ? dayCycleTheme.accentText.withValues(alpha: 0.60)
+                      : dayCycleTheme.glassBorderColor,
                   width: isCompleted ? 1.5 : 1.0,
                 ),
               ),
@@ -543,9 +531,7 @@ class _GoalCardState extends State<_GoalCard> {
                             Container(
                               padding: const EdgeInsets.all(10),
                               decoration: BoxDecoration(
-                                color: isCompleted
-                                    ? dayCycleTheme.accentColor.withValues(alpha: 0.15)
-                                    : Colors.white.withValues(alpha: 0.08),
+                                color: dayCycleTheme.accentColor.withValues(alpha: 0.15),
                                 shape: BoxShape.circle,
                               ),
                               child: Text(widget.goal.iconPath ?? "🎁", style: const TextStyle(fontSize: 22)),
@@ -561,7 +547,6 @@ class _GoalCardState extends State<_GoalCard> {
                                       fontWeight: FontWeight.w900,
                                       color: dayCycleTheme.textPrimary,
                                       fontSize: 15,
-                                      shadows: kSubtleTextShadow,
                                     ),
                                     overflow: TextOverflow.ellipsis,
                                   ),
@@ -572,7 +557,6 @@ class _GoalCardState extends State<_GoalCard> {
                                       color: dayCycleTheme.textSecondary,
                                       fontWeight: FontWeight.w700,
                                       fontSize: 12,
-                                      shadows: kSubtleTextShadow,
                                     ),
                                   ),
                                 ],
@@ -598,100 +582,31 @@ class _GoalCardState extends State<_GoalCard> {
                         style: GoogleFonts.jetBrainsMono(
                           fontWeight: FontWeight.w900,
                           fontSize: 16,
-                          color: isCompleted ? dayCycleTheme.accentColor : dayCycleTheme.textPrimary,
-                          shadows: kSubtleTextShadow,
+                          color: isCompleted ? dayCycleTheme.badgeLabelColor : dayCycleTheme.accentText,
                         ),
                       ),
-                      if (isCompleted)
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                          decoration: BoxDecoration(
-                            color: dayCycleTheme.accentColor.withValues(alpha: 0.15),
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: <Widget>[
-                              SuccessCheckmark(size: 14, color: dayCycleTheme.accentColor),
-                              const SizedBox(width: 6),
-                              Text(
-                                "BAŞARILDI!",
-                                style: GoogleFonts.plusJakartaSans(
-                                  fontWeight: FontWeight.w900,
-                                  color: dayCycleTheme.accentColor,
-                                  letterSpacing: 0.5,
-                                  fontSize: 11,
-                                  shadows: kSubtleTextShadow,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                    ],
-                  ),
-                  const SizedBox(height: 10),
-
-                  // Glowing Linear Progress Bar
-                  LayoutBuilder(
-                    builder: (BuildContext context, BoxConstraints constraints) {
-                      return Stack(
-                        children: <Widget>[
-                          Container(
-                            height: 10,
-                            width: constraints.maxWidth,
-                            decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.08),
-                              borderRadius: BorderRadius.circular(5),
-                            ),
-                          ),
-                          AnimatedContainer(
-                            duration: const Duration(milliseconds: 800),
-                            curve: Curves.easeOutCubic,
-                            height: 10,
-                            width: constraints.maxWidth * progress,
-                            decoration: BoxDecoration(
-                              color: dayCycleTheme.accentColor,
-                              borderRadius: BorderRadius.circular(5),
-                              boxShadow: <BoxShadow>[
-                                BoxShadow(
-                                  color: dayCycleTheme.accentColor.withValues(alpha: 0.50),
-                                  blurRadius: 8,
-                                  spreadRadius: 1,
-                                  offset: const Offset(0, 2),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      );
-                    },
-                  ),
-
-                  const SizedBox(height: 14),
-
-                  // Bottom-Right Dynamic Motivational Pace Badge
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                      decoration: BoxDecoration(
-                        color: dayCycleTheme.accentColor.withValues(alpha: 0.15),
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(
-                          color: dayCycleTheme.accentColor.withValues(alpha: 0.35),
-                          width: 0.8,
-                        ),
-                      ),
-                      child: Text(
+                      Text(
                         isCompleted
-                            ? "🎉 Hedefine Ulaştın!"
-                            : (remainingDays == 1 ? "Yarın senin!" : "Bu hızla $remainingDays gün içinde senin!"),
+                            ? "HEDEFE ULAŞILDI!"
+                            : (remainingDays > 0 ? "Tahmini $remainingDays Gün Kaldı" : "Devam Ediyor"),
                         style: GoogleFonts.plusJakartaSans(
-                          color: dayCycleTheme.accentColor,
                           fontWeight: FontWeight.w800,
                           fontSize: 11,
-                          shadows: kSubtleTextShadow,
+                          color: isCompleted ? dayCycleTheme.badgeLabelColor : dayCycleTheme.textSecondary,
                         ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(6),
+                    child: LinearProgressIndicator(
+                      value: progress,
+                      minHeight: 8,
+                      backgroundColor: dayCycleTheme.accentText.withValues(alpha: 0.15),
+                      valueColor: AlwaysStoppedAnimation<Color>(
+                        isCompleted ? dayCycleTheme.badgeLabelColor : dayCycleTheme.accentText,
                       ),
                     ),
                   ),
