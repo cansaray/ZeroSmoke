@@ -296,7 +296,7 @@ class _TickerRingPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final center = Offset(size.width / 2, size.height / 2);
-    final radius = math.min(size.width, size.height) / 2 - 12;
+    final radius = math.min(size.width, size.height) / 2 - 4;
 
     final trackPaint = Paint()
       ..color = accentColor.withValues(alpha: 0.15)

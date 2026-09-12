@@ -262,7 +262,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               SizedBox(
-                                height: 28,
+                                height: 24,
                                 child: Center(
                                   child: Text(
                                     "DUMANSIZ ZAMAN",
@@ -277,12 +277,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                                 ),
                               ),
                               const SizedBox(height: 8),
-                              AspectRatio(
-                                aspectRatio: 1.0,
-                                child: PrecisionTicker(
-                                  startDate: metrics.startDate,
-                                  totalVolumeSeconds: metrics.totalVolumeDuration.inSeconds - metrics.duration.inSeconds,
-                                ),
+                              PrecisionTicker(
+                                startDate: metrics.startDate,
+                                totalVolumeSeconds: metrics.totalVolumeDuration.inSeconds - metrics.duration.inSeconds,
                               ),
                             ],
                           ),
@@ -293,7 +290,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               SizedBox(
-                                height: 28,
+                                height: 24,
                                 child: Center(
                                   child: Text(
                                     "GÜNLÜK SU TAKİBİ",
@@ -391,20 +388,13 @@ class AnimatedGreetingToMoodPromptHeader extends ConsumerStatefulWidget {
 }
 
 class _AnimatedGreetingToMoodPromptHeaderState
-    extends ConsumerState<AnimatedGreetingToMoodPromptHeader>
-    with SingleTickerProviderStateMixin {
+    extends ConsumerState<AnimatedGreetingToMoodPromptHeader> {
   bool _showGreeting = true;
   Timer? _greetingTimer;
-  late final AnimationController _pulseController;
 
   @override
   void initState() {
     super.initState();
-    _pulseController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 1500),
-    )..repeat(reverse: true);
-
     _greetingTimer = Timer(const Duration(seconds: 5), () {
       if (mounted) {
         setState(() {
@@ -417,7 +407,6 @@ class _AnimatedGreetingToMoodPromptHeaderState
   @override
   void dispose() {
     _greetingTimer?.cancel();
-    _pulseController.dispose();
     super.dispose();
   }
 
@@ -452,59 +441,27 @@ class _AnimatedGreetingToMoodPromptHeaderState
                 letterSpacing: 0.3,
               ),
             )
-          : Row(
+          : FittedBox(
               key: const ValueKey<String>('mood_prompt_stage'),
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                AnimatedBuilder(
-                  animation: _pulseController,
-                  builder: (context, child) {
-                    return Transform.scale(
-                      scale: 0.90 + (_pulseController.value * 0.18),
-                      child: Container(
-                        padding: const EdgeInsets.all(4),
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: const Color(0xFF69F0AE).withValues(alpha: 0.18),
-                          boxShadow: [
-                            BoxShadow(
-                              color: const Color(0xFF69F0AE).withValues(
-                                alpha: 0.30 + (_pulseController.value * 0.30),
-                              ),
-                              blurRadius: 8,
-                            ),
-                          ],
-                        ),
-                        child: const Icon(
-                          Icons.auto_awesome_rounded,
-                          size: 14,
-                          color: Color(0xFF69F0AE),
-                        ),
-                      ),
-                    );
-                  },
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    "Bugün nasıl hissediyorsun?",
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: GoogleFonts.plusJakartaSans(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
-                      color: const Color(0xFF69F0AE),
-                      letterSpacing: 0.2,
-                      shadows: [
-                        Shadow(
-                          color: const Color(0xFF69F0AE).withValues(alpha: 0.45),
-                          blurRadius: 10,
-                        ),
-                      ],
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Text(
+                "Bugün nasıl hissediyorsun?",
+                maxLines: 1,
+                softWrap: false,
+                style: GoogleFonts.plusJakartaSans(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                  color: const Color(0xFF69F0AE),
+                  letterSpacing: 0.2,
+                  shadows: [
+                    Shadow(
+                      color: const Color(0xFF69F0AE).withValues(alpha: 0.45),
+                      blurRadius: 10,
                     ),
-                  ),
+                  ],
                 ),
-              ],
+              ),
             ),
     );
   }
