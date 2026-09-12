@@ -135,54 +135,51 @@ class _PrecisionTickerState extends ConsumerState<PrecisionTicker>
     } catch (_) {}
   }
 
-  ({String mainHeader, String subLine}) _calculateCounterText(DateTime start) {
+  ({String value, String unit}) _calculateCounterText(DateTime start) {
     final AppLocalizations l10n = AppLocalizations.of(context)!;
     final Duration diff = DateTime.now().difference(start);
     final int totalSeconds = diff.inSeconds;
     final int totalDays = diff.inDays;
-    final int h = diff.inHours % 24;
-    final int m = diff.inMinutes % 60;
-    final int s = diff.inSeconds % 60;
 
     if (totalSeconds < 60) {
       return (
-        mainHeader: "$totalSeconds SN",
-        subLine: "${totalSeconds}sn",
+        value: "$totalSeconds",
+        unit: "SN",
       );
     } else if (totalSeconds < 3600) {
+      final int m = diff.inMinutes;
       return (
-        mainHeader: "$m DK",
-        subLine: "${m}d ${s}sn",
+        value: "$m",
+        unit: "DK",
+      );
+    } else if (totalDays < 1) {
+      final int h = diff.inHours;
+      return (
+        value: "$h",
+        unit: "SAAT",
       );
     } else if (totalDays < 7) {
       return (
-        mainHeader: "$totalDays ${l10n.days.toUpperCase()}",
-        subLine: "${h}s ${m}d ${s}sn",
+        value: "$totalDays",
+        unit: l10n.days.toUpperCase(),
       );
     } else if (totalDays < 30) {
       final int weeks = totalDays ~/ 7;
-      final int days = totalDays % 7;
       return (
-        mainHeader: "$weeks ${l10n.weeks.toUpperCase()}",
-        subLine: "$days ${l10n.days} • ${h}s ${m}d",
+        value: "$weeks",
+        unit: l10n.weeks.toUpperCase(),
       );
     } else if (totalDays < 365) {
       final int months = totalDays ~/ 30;
-      final int remainingDays = totalDays % 30;
-      final int weeks = remainingDays ~/ 7;
-      final int days = remainingDays % 7;
       return (
-        mainHeader: "$months ${l10n.months.toUpperCase()}",
-        subLine: "$weeks ${l10n.weeks} • $days ${l10n.days} • ${h}s",
+        value: "$months",
+        unit: l10n.months.toUpperCase(),
       );
     } else {
       final int years = totalDays ~/ 365;
-      final int remainingDays = totalDays % 365;
-      final int months = remainingDays ~/ 30;
-      final int days = remainingDays % 30;
       return (
-        mainHeader: "$years ${l10n.years.toUpperCase()}",
-        subLine: "$months ${l10n.months} • $days ${l10n.days}",
+        value: "$years",
+        unit: l10n.years.toUpperCase(),
       );
     }
   }
@@ -216,8 +213,8 @@ class _PrecisionTickerState extends ConsumerState<PrecisionTicker>
         controller: ref.watch(celebrationProvider).controller,
         child: RepaintBoundary(
           child: SizedBox(
-            width: 120,
-            height: 120,
+            width: 95,
+            height: 95,
             child: Material(
               color: Colors.transparent,
               child: InkWell(
@@ -237,7 +234,7 @@ class _PrecisionTickerState extends ConsumerState<PrecisionTicker>
                         ),
                       ),
                     ),
-                    // Center Content: Main Header & Subline
+                    // Center Content: Numeric Value (Top) & Time Unit (Bottom)
                     Padding(
                       padding: const EdgeInsets.all(8.0),
                       child: Column(
@@ -247,9 +244,9 @@ class _PrecisionTickerState extends ConsumerState<PrecisionTicker>
                           FittedBox(
                             fit: BoxFit.scaleDown,
                             child: Text(
-                              counterText.mainHeader,
+                              counterText.value,
                               style: GoogleFonts.plusJakartaSans(
-                                fontSize: 22,
+                                fontSize: 28,
                                 fontWeight: FontWeight.w900,
                                 color: isLight ? const Color(0xFF0F172A) : Colors.white,
                                 letterSpacing: -0.5,
@@ -263,16 +260,16 @@ class _PrecisionTickerState extends ConsumerState<PrecisionTicker>
                               ),
                             ),
                           ),
-                          const SizedBox(height: 2),
+                          const SizedBox(height: 1),
                           FittedBox(
                             fit: BoxFit.scaleDown,
                             child: Text(
-                              counterText.subLine,
+                              counterText.unit,
                               style: GoogleFonts.plusJakartaSans(
-                                fontSize: 10,
-                                fontWeight: FontWeight.w600,
+                                fontSize: 12,
+                                fontWeight: FontWeight.w800,
                                 color: Colors.white70,
-                                fontFeatures: const [FontFeature.tabularFigures()],
+                                letterSpacing: 1.0,
                               ),
                             ),
                           ),

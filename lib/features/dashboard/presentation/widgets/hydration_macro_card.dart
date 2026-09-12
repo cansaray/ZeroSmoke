@@ -56,8 +56,8 @@ class _HydrationMacroCardState extends ConsumerState<HydrationMacroCard>
       mainAxisSize: MainAxisSize.min,
       children: [
         SizedBox(
-          width: 120,
-          height: 120,
+          width: 95,
+          height: 95,
           child: Semantics(
             label: "Su Takibi Kartı, Mevcut: ${waterAmount.toStringAsFixed(2)} litre, Hedef: ${targetWater.toStringAsFixed(1)} litre",
             button: true,

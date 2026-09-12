@@ -35,17 +35,18 @@ class CigarettesNotSmokedCard extends ConsumerWidget {
     final Color textColor = dayCycleTheme.textPrimary;
     final Color headerLabelColor = dayCycleTheme.badgeLabelColor;
     final Color cardBgColor = dayCycleTheme.glassCardColor;
+    final Color iconAccentColor = isLight ? headerLabelColor : const Color(0xFF69F0AE);
 
     final Widget contentRow = Row(
       children: <Widget>[
         Container(
           padding: EdgeInsets.all(isCompact ? 8 : 10),
           decoration: BoxDecoration(
-            color: headerLabelColor.withValues(alpha: 0.18),
+            color: iconAccentColor.withValues(alpha: 0.18),
             shape: BoxShape.circle,
             boxShadow: <BoxShadow>[
               BoxShadow(
-                color: headerLabelColor.withValues(alpha: 0.30),
+                color: iconAccentColor.withValues(alpha: 0.35),
                 blurRadius: 12,
                 spreadRadius: 2,
               ),
@@ -53,7 +54,7 @@ class CigarettesNotSmokedCard extends ConsumerWidget {
           ),
           child: Icon(
             Icons.smoke_free_rounded,
-            color: headerLabelColor,
+            color: iconAccentColor,
             size: isCompact ? 18 : 22,
           ),
         ),

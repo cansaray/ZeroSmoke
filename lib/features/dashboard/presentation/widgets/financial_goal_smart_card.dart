@@ -8,16 +8,22 @@ import '../../../../core/theme/day_cycle_controller.dart';
 import '../providers/stats_provider.dart';
 import '../providers/dashboard_provider.dart';
 import '../providers/water_intake_provider.dart';
-import '../screens/dream_chest_screen.dart';
 
-/// 2. Nearest Financial Goal Card (En Yakın Finansal Hedef Kartı)
-class NearestFinancialGoalCard extends ConsumerWidget {
+/// 2. Nearest Financial Goal Card (En Yakın Finansal Hedef Kartı) - Collapsible
+class NearestFinancialGoalCard extends ConsumerStatefulWidget {
   final bool isFrameless;
 
   const NearestFinancialGoalCard({
     super.key,
     this.isFrameless = true,
   });
+
+  @override
+  ConsumerState<NearestFinancialGoalCard> createState() => _NearestFinancialGoalCardState();
+}
+
+class _NearestFinancialGoalCardState extends ConsumerState<NearestFinancialGoalCard> {
+  bool _isExpanded = false;
 
   String _formatCurrency(double amount) {
     final parts = amount.toStringAsFixed(0).replaceAllMapped(
@@ -28,7 +34,7 @@ class NearestFinancialGoalCard extends ConsumerWidget {
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final dayCycleTheme = DayCycleTheme.of(context) ?? ref.watch(dayCycleThemeProvider) ?? DayCycleTheme.night;
     final bool isLight = dayCycleTheme.isLightPhase;
 
@@ -37,7 +43,6 @@ class NearestFinancialGoalCard extends ConsumerWidget {
 
     final double moneySaved = stats?.savedMoney ?? 0.0;
 
-    // Retrieve goal closest to current savings amount from user's database goals
     String? goalName;
     double? goalCost;
 
@@ -66,119 +71,123 @@ class NearestFinancialGoalCard extends ConsumerWidget {
     final double progress = (moneySaved / safeGoalCost).clamp(0.0, 1.0);
     final int percent = (progress * 100).toInt();
 
-    final Color cardBg = dayCycleTheme.glassCardColor;
     final Color titleColor = isLight ? const Color(0xFF0F172A) : Colors.white;
     final Color accentColor = isLight ? const Color(0xFF0F766E) : dayCycleTheme.accentColor;
     final Color textColor = isLight ? const Color(0xFF0F766E) : dayCycleTheme.textSecondary;
 
-    final Widget contentColumn = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      children: <Widget>[
-        // Title: Goal Name + Goal Amount
-        Row(
-          children: <Widget>[
-            Container(
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: accentColor.withValues(alpha: 0.15),
-              ),
-              child: Icon(
-                Icons.flag_rounded,
-                color: accentColor,
-                size: 18,
-              ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Text(
-                "$goalName - ${_formatCurrency(safeGoalCost)}",
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: GoogleFonts.plusJakartaSans(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w700,
-                  color: titleColor,
-                ),
-              ),
-            ),
-            const SizedBox(width: 6),
-            Icon(
-              Icons.chevron_right_rounded,
-              color: textColor,
-              size: 20,
-            ),
-          ],
-        ),
-        const SizedBox(height: 12),
-
-        // Thin Linear Progress Bar
-        ClipRRect(
-          borderRadius: BorderRadius.circular(4),
-          child: LinearProgressIndicator(
-            value: progress,
-            minHeight: 6,
-            backgroundColor: accentColor.withValues(alpha: 0.15),
-            valueColor: AlwaysStoppedAnimation<Color>(accentColor),
-          ),
-        ),
-        const SizedBox(height: 10),
-
-        // Bottom-right text: "Remaining to Goal: X ₺ (%Y completed)"
-        Align(
-          alignment: Alignment.centerRight,
-          child: Text(
-            "Hedefe Kalan: ${_formatCurrency(remainingAmount)} (%$percent tamamlandı)",
-            style: GoogleFonts.plusJakartaSans(
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-              color: textColor,
-            ),
-          ),
-        ),
-      ],
-    );
-
-    if (isFrameless) {
-      return RepaintBoundary(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 4),
-          child: InkWell(
-            onTap: () => DreamChestScreen.navigateTo(context),
-            borderRadius: BorderRadius.circular(16),
-            child: Padding(
-              padding: const EdgeInsets.all(8),
-              child: contentColumn,
-            ),
-          ),
-        ),
-      );
-    }
-
     return RepaintBoundary(
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 4),
-        child: ClipRRect(
+        padding: const EdgeInsets.symmetric(vertical: 2),
+        child: InkWell(
+          onTap: () {
+            HapticFeedback.lightImpact();
+            setState(() {
+              _isExpanded = !_isExpanded;
+            });
+          },
           borderRadius: BorderRadius.circular(16),
-          child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
-            child: Material(
-              color: Colors.transparent,
-              child: InkWell(
-                onTap: () => DreamChestScreen.navigateTo(context),
-                borderRadius: BorderRadius.circular(16),
-                child: Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: cardBg,
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(
-                      color: dayCycleTheme.glassBorderColor,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+            child: AnimatedCrossFade(
+              duration: const Duration(milliseconds: 250),
+              crossFadeState: _isExpanded ? CrossFadeState.showSecond : CrossFadeState.showFirst,
+              // Collapsed View: Icon + Goal Name + Chevron Down
+              firstChild: Row(
+                children: <Widget>[
+                  Container(
+                    padding: const EdgeInsets.all(6),
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: accentColor.withValues(alpha: 0.15),
+                    ),
+                    child: Icon(
+                      Icons.flag_rounded,
+                      color: accentColor,
+                      size: 16,
                     ),
                   ),
-                  child: contentColumn,
-                ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      goalName ?? "Finansal Hedef",
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                        color: titleColor,
+                      ),
+                    ),
+                  ),
+                  Icon(
+                    Icons.keyboard_arrow_down_rounded,
+                    color: textColor,
+                    size: 18,
+                  ),
+                ],
+              ),
+              // Expanded View: Header + Progress Bar + Hedefe Kalan
+              secondChild: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  Row(
+                    children: <Widget>[
+                      Container(
+                        padding: const EdgeInsets.all(6),
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: accentColor.withValues(alpha: 0.15),
+                        ),
+                        child: Icon(
+                          Icons.flag_rounded,
+                          color: accentColor,
+                          size: 16,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          "$goalName - ${_formatCurrency(safeGoalCost)}",
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w700,
+                            color: titleColor,
+                          ),
+                        ),
+                      ),
+                      Icon(
+                        Icons.keyboard_arrow_up_rounded,
+                        color: textColor,
+                        size: 18,
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(4),
+                    child: LinearProgressIndicator(
+                      value: progress,
+                      minHeight: 5,
+                      backgroundColor: accentColor.withValues(alpha: 0.15),
+                      valueColor: AlwaysStoppedAnimation<Color>(accentColor),
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: Text(
+                      "Hedefe Kalan: ${_formatCurrency(remainingAmount)} (%$percent tamamlandı)",
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                        color: textColor,
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
           ),

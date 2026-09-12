@@ -29,6 +29,7 @@ import 'package:zero_smoke/features/dashboard/models/health_milestone.dart';
 import 'package:zero_smoke/l10n/app_localizations.dart';
 import 'package:zero_smoke/features/auth/providers/auth_provider.dart';
 import 'package:zero_smoke/features/dashboard/presentation/widgets/dashboard_extra_cards.dart';
+import 'package:zero_smoke/features/dashboard/presentation/widgets/smart_focus_banner.dart';
 
 class DashboardScreen extends ConsumerStatefulWidget {
   const DashboardScreen({super.key});
@@ -61,9 +62,13 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
   String _getGreetingText(WidgetRef ref) {
     final user = ref.watch(currentUserProvider);
     final String? rawName = user?.displayName;
-    final String userName = (rawName != null && rawName.trim().isNotEmpty)
-        ? rawName.trim().split(' ').first
-        : "Kadir";
+    String userName;
+    if (rawName != null && rawName.trim().isNotEmpty) {
+      final first = rawName.trim().split(' ').first;
+      userName = first[0].toUpperCase() + first.substring(1).toLowerCase();
+    } else {
+      userName = "Kadir";
+    }
 
     final now = DateTime.now();
     final int currentHour = now.hour;
@@ -219,45 +224,32 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
             title: l10n.appTitle,
             showLogo: true,
             scrollController: _scrollController,
-          ),
-          body: SafeArea(
+          ),body: SafeArea(
             child: SingleChildScrollView(
               controller: _scrollController,
               physics: const BouncingScrollPhysics(),
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 90),
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 120),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  // 1. Top Section (Free-floating): Greeting (90% opacity white)
-                  Text(
-                    _getGreetingText(ref),
-                    style: GoogleFonts.plusJakartaSans(
-                      fontSize: 22,
-                      fontWeight: FontWeight.w700,
-                      color: Colors.white.withValues(alpha: 0.90),
-                      letterSpacing: 0.5,
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  // Frameless minimalist mood emojis floating directly on background
-                  const WillpowerTrackerCard(),
-                  const SizedBox(height: 14),
-
-                  // 2. Mid-Top Section (Free-floating): Motivational slogan in clean modern sans-serif typography (70% opacity white)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 4),
-                    child: Text(
-                      l10n.appSlogan,
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w400,
-                        color: Colors.white.withValues(alpha: 0.70),
-                        letterSpacing: 0.3,
+                  // 1. Top Section Header: Dynamic 5s Greeting -> Mood Prompt + Compact Mood Dropdown Chip
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Expanded(
+                        child: AnimatedGreetingToMoodPromptHeader(
+                          greetingText: _getGreetingText(ref),
+                        ),
                       ),
-                    ),
+                      const SizedBox(width: 8),
+                      const CompactMoodSelectorChip(),
+                    ],
                   ),
+                  const SizedBox(height: 12),
+
+                  // 2. Frameless Wall Writing / Graffiti Poster Manifesto Card
+                  const SmartFocusBanner(),
                   const SizedBox(height: 16),
-                  const SizedBox(height: 14),
 
                   // 2. Middle Section: Counter & Water Tracker inside spacious rounded frosted glass card
                   GlassContainer(
@@ -269,16 +261,22 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Text(
-                                "DUMANSIZ ZAMAN",
-                                style: GoogleFonts.plusJakartaSans(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w800,
-                                  color: Colors.white70,
-                                  letterSpacing: 1.0,
+                              SizedBox(
+                                height: 28,
+                                child: Center(
+                                  child: Text(
+                                    "DUMANSIZ ZAMAN",
+                                    textAlign: TextAlign.center,
+                                    style: GoogleFonts.plusJakartaSans(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w800,
+                                      color: Colors.white70,
+                                      letterSpacing: 0.8,
+                                    ),
+                                  ),
                                 ),
                               ),
-                              const SizedBox(height: 12),
+                              const SizedBox(height: 8),
                               AspectRatio(
                                 aspectRatio: 1.0,
                                 child: PrecisionTicker(
@@ -294,16 +292,22 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Text(
-                                "GÜNLÜK SU TAKİBİ",
-                                style: GoogleFonts.plusJakartaSans(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w800,
-                                  color: Colors.white70,
-                                  letterSpacing: 1.0,
+                              SizedBox(
+                                height: 28,
+                                child: Center(
+                                  child: Text(
+                                    "GÜNLÜK SU TAKİBİ",
+                                    textAlign: TextAlign.center,
+                                    style: GoogleFonts.plusJakartaSans(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w800,
+                                      color: Colors.white70,
+                                      letterSpacing: 0.8,
+                                    ),
+                                  ),
                                 ),
                               ),
-                              const SizedBox(height: 12),
+                              const SizedBox(height: 8),
                               const HydrationMacroCard(),
                             ],
                           ),
@@ -313,28 +317,18 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                   ),
                   const SizedBox(height: 14),
 
-                  // 3. Lower Section: Two side-by-side rounded glass cards for Financial Savings & Cigarettes Not Smoked
-                  const GlassContainer(
-                    padding: EdgeInsets.all(16),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        DashboardSavingsAndAvoidedRow(),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 14),
-
-                  // 4. Larger glass card containing Felç Riski and Yeni Koşu Ayakkabısı
+                  // 3. Lower Section: Unified Glass Container containing Savings/Avoided row, Biyolojik Health Milestone, and Financial Goal Card
                   const GlassContainer(
                     padding: EdgeInsets.all(16),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        ClosestHealthMilestoneCard(isFrameless: false),
+                        DashboardSavingsAndAvoidedRow(),
+                        SizedBox(height: 14),
+                        ClosestHealthMilestoneCard(),
                         SizedBox(height: 12),
-                        NearestFinancialGoalCard(isFrameless: false),
+                        NearestFinancialGoalCard(),
                       ],
                     ),
                   ),
@@ -379,6 +373,139 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
           SizedBox(height: 24),
         ],
       ),
+    );
+  }
+}
+
+class AnimatedGreetingToMoodPromptHeader extends ConsumerStatefulWidget {
+  final String greetingText;
+
+  const AnimatedGreetingToMoodPromptHeader({
+    super.key,
+    required this.greetingText,
+  });
+
+  @override
+  ConsumerState<AnimatedGreetingToMoodPromptHeader> createState() =>
+      _AnimatedGreetingToMoodPromptHeaderState();
+}
+
+class _AnimatedGreetingToMoodPromptHeaderState
+    extends ConsumerState<AnimatedGreetingToMoodPromptHeader>
+    with SingleTickerProviderStateMixin {
+  bool _showGreeting = true;
+  Timer? _greetingTimer;
+  late final AnimationController _pulseController;
+
+  @override
+  void initState() {
+    super.initState();
+    _pulseController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1500),
+    )..repeat(reverse: true);
+
+    _greetingTimer = Timer(const Duration(seconds: 5), () {
+      if (mounted) {
+        setState(() {
+          _showGreeting = false;
+        });
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _greetingTimer?.cancel();
+    _pulseController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedSwitcher(
+      duration: const Duration(milliseconds: 700),
+      switchInCurve: Curves.easeOutCubic,
+      switchOutCurve: Curves.easeInCubic,
+      transitionBuilder: (Widget child, Animation<double> animation) {
+        return FadeTransition(
+          opacity: animation,
+          child: SlideTransition(
+            position: Tween<Offset>(
+              begin: const Offset(0.0, 0.25),
+              end: Offset.zero,
+            ).animate(animation),
+            child: child,
+          ),
+        );
+      },
+      child: _showGreeting
+          ? Text(
+              key: const ValueKey<String>('greeting_stage'),
+              widget.greetingText,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: GoogleFonts.plusJakartaSans(
+                fontSize: 15,
+                fontWeight: FontWeight.w700,
+                color: Colors.white.withValues(alpha: 0.90),
+                letterSpacing: 0.3,
+              ),
+            )
+          : Row(
+              key: const ValueKey<String>('mood_prompt_stage'),
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                AnimatedBuilder(
+                  animation: _pulseController,
+                  builder: (context, child) {
+                    return Transform.scale(
+                      scale: 0.90 + (_pulseController.value * 0.18),
+                      child: Container(
+                        padding: const EdgeInsets.all(4),
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: const Color(0xFF69F0AE).withValues(alpha: 0.18),
+                          boxShadow: [
+                            BoxShadow(
+                              color: const Color(0xFF69F0AE).withValues(
+                                alpha: 0.30 + (_pulseController.value * 0.30),
+                              ),
+                              blurRadius: 8,
+                            ),
+                          ],
+                        ),
+                        child: const Icon(
+                          Icons.auto_awesome_rounded,
+                          size: 14,
+                          color: Color(0xFF69F0AE),
+                        ),
+                      ),
+                    );
+                  },
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    "Bugün nasıl hissediyorsun?",
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      color: const Color(0xFF69F0AE),
+                      letterSpacing: 0.2,
+                      shadows: [
+                        Shadow(
+                          color: const Color(0xFF69F0AE).withValues(alpha: 0.45),
+                          blurRadius: 10,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
     );
   }
 }

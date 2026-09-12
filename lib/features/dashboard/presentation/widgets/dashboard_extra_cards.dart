@@ -1624,21 +1624,15 @@ class _Tactile3DMoodButtonState extends State<Tactile3DMoodButton>
                 padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
                 decoration: BoxDecoration(
                   color: widget.isSelected
-                      ? widget.accentColor.withValues(alpha: 0.18)
+                      ? widget.accentColor.withValues(alpha: 0.08)
                       : Colors.transparent,
                   borderRadius: BorderRadius.circular(16),
-                  border: Border.all(
-                    color: widget.isSelected
-                        ? widget.accentColor.withValues(alpha: 0.5)
-                        : Colors.transparent,
-                    width: widget.isSelected ? 1.2 : 0.0,
-                  ),
                   boxShadow: widget.isSelected
                       ? <BoxShadow>[
                           BoxShadow(
-                            color: widget.accentColor.withValues(alpha: 0.3),
-                            blurRadius: 10,
-                            spreadRadius: 1,
+                            color: widget.accentColor.withValues(alpha: 0.35),
+                            blurRadius: 14,
+                            spreadRadius: 2,
                           ),
                         ]
                       : null,
@@ -1825,6 +1819,155 @@ class _WillpowerTrackerCardState extends ConsumerState<WillpowerTrackerCard>
             ),
           ),
       ],
+    );
+  }
+}
+
+/// Senior Designer Compact Header Mood Dropdown Chip
+class CompactMoodSelectorChip extends ConsumerStatefulWidget {
+  const CompactMoodSelectorChip({super.key});
+
+  @override
+  ConsumerState<CompactMoodSelectorChip> createState() => _CompactMoodSelectorChipState();
+}
+
+class _CompactMoodSelectorChipState extends ConsumerState<CompactMoodSelectorChip> {
+  int _selectedMood = 0;
+
+  static const List<Map<String, dynamic>> _moods = <Map<String, dynamic>>[
+    {"label": "Güçlü", "emoji": "😎", "color": Color(0xFF69F0AE), "level": 4},
+    {"label": "Kararlı", "emoji": "😤", "color": Color(0xFF00E5FF), "level": 3},
+    {"label": "Zor", "emoji": "😓", "color": Colors.orangeAccent, "level": 2},
+    {"label": "Zayıf", "emoji": "🥺", "color": Color(0xFFFF5252), "level": 1},
+  ];
+
+  void _selectMood(int index) {
+    final mood = _moods[index];
+    final String label = mood["label"] as String;
+    final String emoji = mood["emoji"] as String;
+    final int level = mood["level"] as int;
+
+    if (label == "Güçlü") {
+      HapticFeedback.heavyImpact();
+    } else if (label == "Kararlı") {
+      HapticFeedback.mediumImpact();
+    } else {
+      HapticFeedback.selectionClick();
+    }
+
+    setState(() {
+      _selectedMood = index;
+    });
+
+    ref.read(willpowerStreakProvider.notifier).recordMood(label, emoji, level);
+    NotificationService.suppressUpcomingMoodReminderForSlot(DateTime.now());
+
+    if (label == "Zayıf") {
+      ref.read(breathingProvider.notifier).startExercise();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final currentMood = _moods[_selectedMood];
+    final Color accentColor = currentMood["color"] as Color;
+
+    return Theme(
+      data: Theme.of(context).copyWith(
+        popupMenuTheme: PopupMenuThemeData(
+          color: const Color(0xFF0F172A).withValues(alpha: 0.94),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+            side: BorderSide(color: Colors.white.withValues(alpha: 0.15), width: 0.5),
+          ),
+          elevation: 12,
+        ),
+      ),
+      child: PopupMenuButton<int>(
+        onSelected: _selectMood,
+        offset: const Offset(0, 42),
+        itemBuilder: (context) {
+          return List.generate(_moods.length, (index) {
+            final item = _moods[index];
+            final bool isSelected = index == _selectedMood;
+            final Color itemColor = item["color"] as Color;
+
+            return PopupMenuItem<int>(
+              value: index,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    item["emoji"] as String,
+                    style: const TextStyle(fontSize: 20),
+                  ),
+                  const SizedBox(width: 10),
+                  Text(
+                    item["label"] as String,
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 13,
+                      fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
+                      color: isSelected ? itemColor : Colors.white70,
+                    ),
+                  ),
+                  if (isSelected) ...[
+                    const SizedBox(width: 8),
+                    Icon(Icons.check_rounded, color: itemColor, size: 16),
+                  ],
+                ],
+              ),
+            );
+          });
+        },
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(20),
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              decoration: BoxDecoration(
+                color: Colors.black.withValues(alpha: 0.35),
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(
+                  color: accentColor.withValues(alpha: 0.40),
+                  width: 0.8,
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: accentColor.withValues(alpha: 0.25),
+                    blurRadius: 10,
+                    spreadRadius: 1,
+                  ),
+                ],
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    currentMood["emoji"] as String,
+                    style: const TextStyle(fontSize: 18),
+                  ),
+                  const SizedBox(width: 6),
+                  Text(
+                    currentMood["label"] as String,
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w800,
+                      color: accentColor,
+                    ),
+                  ),
+                  const SizedBox(width: 2),
+                  Icon(
+                    Icons.keyboard_arrow_down_rounded,
+                    color: accentColor.withValues(alpha: 0.80),
+                    size: 16,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
