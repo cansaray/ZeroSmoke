@@ -312,7 +312,7 @@ class _SavingsDetailScreenState extends ConsumerState<SavingsDetailScreen> {
                 const SizedBox(height: 20),
 
                 Text(
-                  "GELECEK PROJEKSİYONU & MİLESTONE HEDEFLERİ",
+                  "GELECEK PROJEKSİYONU",
                   style: GoogleFonts.plusJakartaSans(
                     fontSize: 12,
                     fontWeight: FontWeight.w800,
@@ -372,7 +372,7 @@ class _SavingsDetailScreenState extends ConsumerState<SavingsDetailScreen> {
 
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: AppThemeTokens.darkSlate,
         borderRadius: BorderRadius.circular(16),
@@ -386,10 +386,14 @@ class _SavingsDetailScreenState extends ConsumerState<SavingsDetailScreen> {
       child: Row(
         children: <Widget>[
           Expanded(
+            flex: 3,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                Row(
+                Wrap(
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 6,
+                  runSpacing: 2,
                   children: <Widget>[
                     Text(
                       title,
@@ -399,8 +403,7 @@ class _SavingsDetailScreenState extends ConsumerState<SavingsDetailScreen> {
                         color: Colors.white,
                       ),
                     ),
-                    if (isAchieved) ...<Widget>[
-                      const SizedBox(width: 8),
+                    if (isAchieved)
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                         decoration: BoxDecoration(
@@ -417,7 +420,7 @@ class _SavingsDetailScreenState extends ConsumerState<SavingsDetailScreen> {
                             const Icon(
                               Icons.check_circle_rounded,
                               color: emeraldColor,
-                              size: 13,
+                              size: 12,
                             ),
                             const SizedBox(width: 3),
                             Text(
@@ -432,7 +435,6 @@ class _SavingsDetailScreenState extends ConsumerState<SavingsDetailScreen> {
                           ],
                         ),
                       ),
-                    ],
                   ],
                 ),
                 const SizedBox(height: 2),
@@ -446,17 +448,21 @@ class _SavingsDetailScreenState extends ConsumerState<SavingsDetailScreen> {
               ],
             ),
           ),
-          const SizedBox(width: 12),
-          Flexible(
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
+          const SizedBox(width: 8),
+          Expanded(
+            flex: 2,
+            child: Align(
               alignment: Alignment.centerRight,
-              child: Text(
-                "${_formatNumber(amount)} $symbol",
-                style: GoogleFonts.jetBrainsMono(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w800,
-                  color: isAchieved ? emeraldColor : Colors.white70,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerRight,
+                child: Text(
+                  "${_formatNumber(amount)} $symbol",
+                  style: GoogleFonts.jetBrainsMono(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w800,
+                    color: isAchieved ? emeraldColor : Colors.white70,
+                  ),
                 ),
               ),
             ),

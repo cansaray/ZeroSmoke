@@ -2,10 +2,10 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:intl/intl.dart';
 
 import '../../../../core/theme/day_cycle_controller.dart';
 import '../../../../core/theme/day_cycle_theme.dart';
+import '../../domain/analytics_calculation_engine.dart';
 import '../providers/mood_history_provider.dart';
 
 /// 7-Day Willpower & Mood Trend Chart Component
@@ -19,9 +19,11 @@ class MoodTrendChartCard extends ConsumerWidget {
         DayCycleTheme.night;
 
     final List<MoodEntry> history = ref.watch(moodHistoryProvider);
-    final List<MoodEntry> recent7 = history.length > 7
-        ? history.sublist(history.length - 7)
-        : history;
+    
+    // Domain Isolation: Process mood chart data via AnalyticsCalculationEngine
+    final List<MoodChartBarData> chartBars = AnalyticsCalculationEngine.processRecentMoodHistory(
+      history,
+    );
 
     final Color barColor = theme.isLightPhase
         ? const Color(0xFF0284C7)
@@ -65,7 +67,7 @@ class MoodTrendChartCard extends ConsumerWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
                         Text(
-                          "WILLPOWER & MOOD HISTORY",
+                          "İRADESEL MOOD GEÇMİŞİ",
                           style: GoogleFonts.plusJakartaSans(
                             fontSize: 10,
                             fontWeight: FontWeight.w900,
@@ -75,7 +77,7 @@ class MoodTrendChartCard extends ConsumerWidget {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          "Weekly Emotion Trend",
+                          "Haftalık Duygu Trendi",
                           style: GoogleFonts.plusJakartaSans(
                             fontSize: 14,
                             fontWeight: FontWeight.w800,
@@ -93,12 +95,12 @@ class MoodTrendChartCard extends ConsumerWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceAround,
                 crossAxisAlignment: CrossAxisAlignment.end,
-                children: recent7.isEmpty
+                children: chartBars.isEmpty
                     ? <Widget>[
                         Padding(
                           padding: const EdgeInsets.symmetric(vertical: 12),
                           child: Text(
-                            "No mood history recorded yet",
+                            "Henüz kaydedilmiş mood geçmişiniz bulunmuyor.",
                             style: GoogleFonts.plusJakartaSans(
                               fontSize: 11,
                               color: theme.textSecondary,
@@ -106,16 +108,14 @@ class MoodTrendChartCard extends ConsumerWidget {
                           ),
                         )
                       ]
-                    : List.generate(recent7.length, (int index) {
-                        final MoodEntry entry = recent7[index];
-                        final String dayName = DateFormat('E', 'en_US').format(entry.timestamp);
-                        final double barHeightFactor = (entry.level / 4.0).clamp(0.2, 1.0);
+                    : List.generate(chartBars.length, (int index) {
+                        final MoodChartBarData item = chartBars[index];
 
                         return Column(
                           mainAxisSize: MainAxisSize.min,
                           children: <Widget>[
                             Text(
-                              entry.emoji,
+                              item.emoji,
                               style: const TextStyle(fontSize: 16),
                             ),
                             const SizedBox(height: 6),
@@ -124,13 +124,13 @@ class MoodTrendChartCard extends ConsumerWidget {
                               alignment: Alignment.bottomCenter,
                               child: Container(
                                 width: 8,
-                                height: 48 * barHeightFactor,
+                                height: 48 * item.heightFactor,
                                 decoration: BoxDecoration(
-                                  color: barColor.withValues(alpha: 0.4 + (0.6 * barHeightFactor)),
+                                  color: barColor.withValues(alpha: 0.4 + (0.6 * item.heightFactor)),
                                   borderRadius: BorderRadius.circular(4),
                                   boxShadow: <BoxShadow>[
                                     BoxShadow(
-                                      color: barColor.withValues(alpha: 0.3 * barHeightFactor),
+                                      color: barColor.withValues(alpha: 0.3 * item.heightFactor),
                                       blurRadius: 6,
                                     ),
                                   ],
@@ -139,7 +139,7 @@ class MoodTrendChartCard extends ConsumerWidget {
                             ),
                             const SizedBox(height: 6),
                             Text(
-                              dayName.toUpperCase(),
+                              item.dayName,
                               style: GoogleFonts.plusJakartaSans(
                                 fontSize: 10,
                                 fontWeight: FontWeight.w700,

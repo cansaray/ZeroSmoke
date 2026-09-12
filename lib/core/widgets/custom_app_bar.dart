@@ -10,6 +10,7 @@ import '../theme/day_cycle_theme.dart';
 import '../theme/day_cycle_controller.dart';
 import '../../features/dashboard/presentation/screens/main_navigation_screen.dart';
 import '../../features/dashboard/presentation/providers/focus_provider.dart';
+import '../../features/dashboard/presentation/providers/stats_provider.dart';
 import '../../features/dashboard/presentation/widgets/app_bar_greeting_banner.dart';
 
 class CustomAppBar extends ConsumerStatefulWidget implements PreferredSizeWidget {
@@ -203,13 +204,39 @@ class _CustomAppBarState extends ConsumerState<CustomAppBar> with TickerProvider
                 ),
                 actions: [
                   if (widget.actions != null) ...widget.actions!,
-                  if (!canPop)
+                  if (!canPop) ...[
+                    Builder(
+                      builder: (context) {
+                        final stats = ref.watch(quitStatsProvider).value;
+                        final int streakDays = stats?.duration.inDays ?? 0;
+                        return Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 4),
+                          child: Text(
+                            "🔥 $streakDays Gün",
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w900,
+                              color: dayCycleTheme.accentText,
+                              letterSpacing: 0.3,
+                              shadows: [
+                                Shadow(
+                                  color: dayCycleTheme.accentText.withValues(alpha: 0.45),
+                                  blurRadius: 8,
+                                ),
+                              ],
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                    const SizedBox(width: 4),
                     IconButton(
                       icon: Icon(Icons.menu_rounded, size: 28, color: adaptiveTextColor),
                       onPressed: () {
                         showTopDownNavigationMenu(context, ref);
                       },
                     ),
+                  ],
                   const SizedBox(width: 8),
                 ],
               ),

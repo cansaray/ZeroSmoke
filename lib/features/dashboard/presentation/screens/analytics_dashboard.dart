@@ -104,30 +104,62 @@ class _AnalyticsDashboardState extends ConsumerState<AnalyticsDashboard> {
             },
           ),
           actions: <Widget>[
-            IconButton(
-              icon: _isExportingPdf
-                  ? SizedBox(
-                      width: 18,
-                      height: 18,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: theme.isLightPhase ? const Color(0xFF0284C7) : theme.accentColor,
+            Padding(
+              padding: const EdgeInsets.only(right: 8),
+              child: Center(
+                child: InkWell(
+                  onTap: _isExportingPdf ? null : _handlePdfExport,
+                  borderRadius: BorderRadius.circular(12),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                    decoration: BoxDecoration(
+                      color: (theme.isLightPhase ? const Color(0xFF0284C7) : theme.accentColor)
+                          .withValues(alpha: 0.15),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                        color: (theme.isLightPhase ? const Color(0xFF0284C7) : theme.accentColor)
+                            .withValues(alpha: 0.35),
+                        width: 0.8,
                       ),
-                    )
-                  : Icon(
-                      Icons.picture_as_pdf_rounded,
-                      color: theme.isLightPhase ? const Color(0xFF0284C7) : theme.accentColor,
-                      size: 20,
                     ),
-              tooltip: 'Raporu Dışa Aktar (PDF)',
-              onPressed: _isExportingPdf ? null : _handlePdfExport,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        _isExportingPdf
+                            ? SizedBox(
+                                width: 14,
+                                height: 14,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: theme.isLightPhase ? const Color(0xFF0284C7) : theme.accentColor,
+                                ),
+                              )
+                            : Icon(
+                                Icons.picture_as_pdf_rounded,
+                                color: theme.isLightPhase ? const Color(0xFF0284C7) : theme.accentColor,
+                                size: 16,
+                              ),
+                        const SizedBox(width: 4),
+                        Text(
+                          "PDF Raporu",
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w800,
+                            color: theme.isLightPhase ? const Color(0xFF0284C7) : theme.accentColor,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
             ),
           ],
         ),
         body: SafeArea(
           child: analyticsAsync.when(
             data: (AnalyticsData analytics) => SingleChildScrollView(
-              padding: EdgeInsets.fromLTRB(20, 12, 20, 24 + bottomInset),
+              padding: EdgeInsets.fromLTRB(20, 12, 20, 120 + bottomInset),
               physics: const BouncingScrollPhysics(),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

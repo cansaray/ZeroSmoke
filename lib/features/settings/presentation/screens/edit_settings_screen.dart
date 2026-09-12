@@ -133,16 +133,119 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
     HapticFeedback.mediumImpact();
     if (!(_formKey.currentState?.validate() ?? false)) return;
 
+    final dayCycleTheme = DayCycleTheme.of(context) ?? ref.watch(dayCycleThemeProvider) ?? DayCycleTheme.night;
+
+    // 1. Validate Quit Date/Time - Cannot be in the future
+    if (_selectedDate.isAfter(DateTime.now())) {
+      setState(() => _isSaving = false);
+      HapticFeedback.heavyImpact();
+      showDialog<void>(
+        context: context,
+        builder: (context) => AlertDialog(
+          backgroundColor: dayCycleTheme.isLightPhase ? Colors.white : dayCycleTheme.topSkyColor,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+            side: BorderSide(color: dayCycleTheme.glassBorderColor),
+          ),
+          title: Row(
+            children: [
+              const Icon(Icons.warning_amber_rounded, color: Colors.orangeAccent, size: 24),
+              const SizedBox(width: 8),
+              Text(
+                "Geçersiz Bırakma Tarihi",
+                style: GoogleFonts.plusJakartaSans(
+                  fontWeight: FontWeight.bold,
+                  color: dayCycleTheme.textPrimary,
+                  fontSize: 16,
+                ),
+              ),
+            ],
+          ),
+          content: Text(
+            "Sigara bırakma tarihi ve saati gelecek bir zaman olamaz. Lütfen bugünü veya geçmiş bir tarihi seçiniz.",
+            style: GoogleFonts.plusJakartaSans(
+              fontSize: 13,
+              color: dayCycleTheme.textSecondary,
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: Text(
+                "Tamam",
+                style: GoogleFonts.plusJakartaSans(
+                  fontWeight: FontWeight.bold,
+                  color: dayCycleTheme.accentColor,
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+      return;
+    }
+
+    // 2. Validate Numerical Values - Must be positive
+    final int dailyCount = int.tryParse(_dailyCountController.text) ?? 0;
+    final int packSize = int.tryParse(_packSizeController.text) ?? 0;
+    final double packPrice = double.tryParse(_packPriceController.text) ?? 0.0;
+    final int yearsSmoked = int.tryParse(_yearsSmokedController.text) ?? 0;
+
+    if (dailyCount <= 0 || packSize <= 0 || packPrice <= 0 || yearsSmoked < 0) {
+      setState(() => _isSaving = false);
+      HapticFeedback.heavyImpact();
+      showDialog<void>(
+        context: context,
+        builder: (context) => AlertDialog(
+          backgroundColor: dayCycleTheme.isLightPhase ? Colors.white : dayCycleTheme.topSkyColor,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+            side: BorderSide(color: dayCycleTheme.glassBorderColor),
+          ),
+          title: Row(
+            children: [
+              const Icon(Icons.warning_amber_rounded, color: Colors.redAccent, size: 24),
+              const SizedBox(width: 8),
+              Text(
+                "Hatalı Bilgi Girişi",
+                style: GoogleFonts.plusJakartaSans(
+                  fontWeight: FontWeight.bold,
+                  color: dayCycleTheme.textPrimary,
+                  fontSize: 16,
+                ),
+              ),
+            ],
+          ),
+          content: Text(
+            "Günde içilen sigara, paket adedi ve paket fiyatı eksi veya 0 değerinde olamaz. Lütfen geçerli pozitif sayılar giriniz.",
+            style: GoogleFonts.plusJakartaSans(
+              fontSize: 13,
+              color: dayCycleTheme.textSecondary,
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: Text(
+                "Tamam",
+                style: GoogleFonts.plusJakartaSans(
+                  fontWeight: FontWeight.bold,
+                  color: dayCycleTheme.accentColor,
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+      return;
+    }
+
     setState(() => _isSaving = true);
 
     _debounceTimer?.cancel();
-    _debounceTimer = Timer(const Duration(milliseconds: 300), () async {
+    _debounceTimer = Timer(const Duration(milliseconds: 200), () async {
       try {
-        final int dailyCount = int.tryParse(_dailyCountController.text) ?? 20;
-        final int packSize = int.tryParse(_packSizeController.text) ?? 20;
-        final double packPrice = double.tryParse(_packPriceController.text) ?? 130.0;
         final int timePerCigarette = int.tryParse(_timePerCigaretteController.text) ?? 5;
-        final int yearsSmoked = int.tryParse(_yearsSmokedController.text) ?? 5;
         final String motivationNote = _motivationNoteController.text.trim();
 
         final String motivationStr = _selectedMotivations.join(', ');

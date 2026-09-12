@@ -1,4 +1,5 @@
 import 'package:intl/intl.dart';
+import '../presentation/providers/mood_history_provider.dart';
 
 /// Immutable model representing calculated health and financial metrics
 /// based on onboarding inputs and elapsed smoke-free time.
@@ -29,31 +30,31 @@ class AnalyticsData {
     required this.packPrice,
   });
 
-  /// Formats Life Gained to "+X Hours" or "+X Days" format.
+  /// Formats Life Gained to "+X Saat" or "+X Gün" format.
   String get formattedLifeGained {
     final double hours = lifeGainedMinutes / 60.0;
     if (hours < 24.0) {
-      return "+${hours.toStringAsFixed(1)} Hours";
+      return "+${hours.toStringAsFixed(1)} Saat";
     } else {
       final double days = hours / 24.0;
-      return "+${days.toStringAsFixed(1)} Days";
+      return "+${days.toStringAsFixed(1)} Gün";
     }
   }
 
-  /// Formats Money Saved with currency symbol.
+  /// Formats Money Saved with currency symbol on the right.
   String get formattedMoneySaved {
     final NumberFormat formatter = NumberFormat.currency(
-      symbol: '₺',
+      symbol: '',
       decimalDigits: 2,
       locale: 'tr_TR',
     );
-    return formatter.format(moneySaved);
+    return "${formatter.format(moneySaved).trim()} ₺";
   }
 
-  /// Formats Free Time Gained to "+X Hours".
+  /// Formats Free Time Gained to "+X Saat".
   String get formattedFreeTimeGained {
     final double hours = reclaimedFreeTimeMinutes / 60.0;
-    return "+${hours.toStringAsFixed(1)} Hours";
+    return "+${hours.toStringAsFixed(1)} Saat";
   }
 
   /// Formats Tar Avoided as ~X mg or ~X g.
@@ -66,14 +67,14 @@ class AnalyticsData {
     }
   }
 
-  /// Formats Historical Expenditure with currency symbol.
+  /// Formats Historical Expenditure with currency symbol on the right in tr_TR format.
   String get formattedHistoricalExpenditure {
     final NumberFormat formatter = NumberFormat.currency(
-      symbol: '₺',
+      symbol: '',
       decimalDigits: 0,
       locale: 'tr_TR',
     );
-    return formatter.format(historicalExpenditure);
+    return "${formatter.format(historicalExpenditure).trim()} ₺";
   }
 
   /// Daily smoking cost based on onboarding packs per day and pack price.
@@ -90,25 +91,31 @@ class AnalyticsData {
 
   static String _formatAmount(double amount) {
     final NumberFormat formatter = NumberFormat.currency(
-      symbol: '₺',
+      symbol: '',
       decimalDigits: 0,
       locale: 'tr_TR',
     );
-    return formatter.format(amount);
+    return "${formatter.format(amount).trim()} ₺";
   }
+}
+
+class MoodChartBarData {
+  final String dayName;
+  final String emoji;
+  final double heightFactor;
+  final DateTime timestamp;
+
+  const MoodChartBarData({
+    required this.dayName,
+    required this.emoji,
+    required this.heightFactor,
+    required this.timestamp,
+  });
 }
 
 /// Mathematical Health Model Calculation Engine
 class AnalyticsCalculationEngine {
   /// Calculates all analytics metrics based on user onboarding parameters.
-  ///
-  /// Mathematical Formulas:
-  /// - Cigarettes Not Smoked = (Elapsed Time / 24 Hours) * (Packs Per Day * Cigarettes Per Pack)
-  /// - Money Saved = (Cigarettes Not Smoked / Cigarettes Per Pack) * Pack Price
-  /// - Life Gained = Cigarettes Not Smoked * 11 Minutes
-  /// - Reclaimed Free Time = Cigarettes Not Smoked * 6 Minutes
-  /// - Tar Avoided = Cigarettes Not Smoked * 10 mg (average tar per cigarette)
-  /// - Historical Expenditure = Years Smoked * 365 * Packs Per Day * Current Pack Price
   static AnalyticsData calculate({
     required DateTime quitDate,
     required int yearsSmoked,
@@ -160,5 +167,26 @@ class AnalyticsCalculationEngine {
       cigarettesPerPack: safeCigarettesPerPack,
       packPrice: safePackPrice,
     );
+  }
+
+  /// Processes recent mood entries into domain chart data for the mood trend visualizer.
+  static List<MoodChartBarData> processRecentMoodHistory(
+    List<MoodEntry> history, {
+    String locale = 'tr_TR',
+  }) {
+    final List<MoodEntry> recent7 = history.length > 7
+        ? history.sublist(history.length - 7)
+        : history;
+
+    return recent7.map((entry) {
+      final String dayName = DateFormat('E', locale).format(entry.timestamp).toUpperCase();
+      final double barHeightFactor = (entry.level / 4.0).clamp(0.2, 1.0);
+      return MoodChartBarData(
+        dayName: dayName,
+        emoji: entry.emoji,
+        heightFactor: barHeightFactor,
+        timestamp: entry.timestamp,
+      );
+    }).toList();
   }
 }

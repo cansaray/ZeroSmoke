@@ -35,15 +35,15 @@ class BentoGridShowcase extends ConsumerWidget {
                 context: context,
                 theme: theme,
                 iconData: Icons.account_balance_wallet_rounded,
-                title: "Past Balance",
+                title: "Geçmiş Bilanço",
                 valueWidget: Text(
                   analyticsData.formattedHistoricalExpenditure.isEmpty
-                      ? "₺474,500"
+                      ? "474.500,00 ₺"
                       : analyticsData.formattedHistoricalExpenditure,
                   maxLines: 1,
                   softWrap: false,
                   style: GoogleFonts.plusJakartaSans(
-                    fontSize: 21,
+                    fontSize: 20,
                     fontWeight: FontWeight.w700,
                     color: theme.textPrimary,
                     letterSpacing: -0.5,
@@ -60,13 +60,13 @@ class BentoGridShowcase extends ConsumerWidget {
                 context: context,
                 theme: theme,
                 iconData: Icons.speed_rounded,
-                title: "Nicotine Load",
+                title: "Nikotin Yükü",
                 valueWidget: Text(
-                  "${willpowerData.packYears.toStringAsFixed(1)} Pack/Year",
+                  "${willpowerData.packYears.toStringAsFixed(1)} Paket/Yıl",
                   maxLines: 1,
                   softWrap: false,
                   style: GoogleFonts.plusJakartaSans(
-                    fontSize: 20,
+                    fontSize: 18,
                     fontWeight: FontWeight.w700,
                     color: theme.textPrimary,
                     letterSpacing: -0.3,
@@ -85,7 +85,7 @@ class BentoGridShowcase extends ConsumerWidget {
                   child: Text(
                     willpowerData.exposureCategory.isNotEmpty
                         ? willpowerData.exposureCategory
-                        : "High Exposure",
+                        : "Yüksek Maruziyet",
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: GoogleFonts.plusJakartaSans(
@@ -109,13 +109,13 @@ class BentoGridShowcase extends ConsumerWidget {
                 context: context,
                 theme: theme,
                 iconData: Icons.shield_rounded,
-                title: "Crave Control",
+                title: "Kriz Kontrolü",
                 valueWidget: Text(
-                  "Resisted: ${willpowerData.totalCrisesResisted} • Urge: ${willpowerData.averageResistedIntensity.toStringAsFixed(1)}/10",
+                  "Engellenen: ${willpowerData.totalCrisesResisted} • Şiddet: ${willpowerData.averageResistedIntensity.toStringAsFixed(1)}/10",
                   maxLines: 1,
                   softWrap: false,
                   style: GoogleFonts.plusJakartaSans(
-                    fontSize: 15,
+                    fontSize: 13,
                     fontWeight: FontWeight.w700,
                     color: theme.textPrimary,
                     letterSpacing: -0.3,
@@ -129,13 +129,13 @@ class BentoGridShowcase extends ConsumerWidget {
                 context: context,
                 theme: theme,
                 iconData: Icons.workspace_premium_rounded,
-                title: "Willpower Performance",
+                title: "İrade Performansı",
                 valueWidget: Text(
-                  "${willpowerData.willpowerScore} Points • ${willpowerData.resilienceTier}",
+                  "${willpowerData.willpowerScore} Puan • ${willpowerData.resilienceTier}",
                   maxLines: 1,
                   softWrap: false,
                   style: GoogleFonts.plusJakartaSans(
-                    fontSize: 15,
+                    fontSize: 13,
                     fontWeight: FontWeight.w700,
                     color: theme.textPrimary,
                     letterSpacing: -0.3,
@@ -251,15 +251,15 @@ class FutureSavingsForecastCard extends ConsumerWidget {
 
     final List<_SavingsStep> steps = <_SavingsStep>[
       _SavingsStep(
-        periodLabel: "1 Month",
+        periodLabel: "1 Ay",
         amountStr: analyticsData.formattedFutureSavings30Days,
       ),
       _SavingsStep(
-        periodLabel: "6 Months",
+        periodLabel: "6 Ay",
         amountStr: analyticsData.formattedFutureSavings6Months,
       ),
       _SavingsStep(
-        periodLabel: "1 Year",
+        periodLabel: "1 Yıl",
         amountStr: analyticsData.formattedFutureSavings1Year,
       ),
     ];
@@ -302,7 +302,7 @@ class FutureSavingsForecastCard extends ConsumerWidget {
                       ),
                       const SizedBox(width: 10),
                       Text(
-                        "Smoke-Free Future Forecast",
+                        "Dumansız Gelecek Projeksiyonu",
                         style: GoogleFonts.plusJakartaSans(
                           fontSize: 14,
                           fontWeight: FontWeight.w800,
@@ -341,7 +341,7 @@ class FutureSavingsForecastCard extends ConsumerWidget {
                         mainAxisSize: MainAxisSize.min,
                         children: <Widget>[
                           Container(
-                            width: 40,
+                            width: 42,
                             height: 40,
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
@@ -356,7 +356,7 @@ class FutureSavingsForecastCard extends ConsumerWidget {
                                 step.periodLabel,
                                 textAlign: TextAlign.center,
                                 style: GoogleFonts.plusJakartaSans(
-                                  fontSize: 9,
+                                  fontSize: 10,
                                   fontWeight: FontWeight.w900,
                                   color: theme.accentText,
                                 ),
@@ -457,7 +457,7 @@ class HeavyCostOfPastBadge extends ConsumerWidget {
                     ),
                     children: <TextSpan>[
                       const TextSpan(
-                        text: "You spent approximately ",
+                        text: "Geçmişte tütüne yaklaşık ",
                       ),
                       TextSpan(
                         text: analyticsData.formattedHistoricalExpenditure,
@@ -470,7 +470,7 @@ class HeavyCostOfPastBadge extends ConsumerWidget {
                         ),
                       ),
                       const TextSpan(
-                        text: " on cigarettes in the past. Now, this money flows into your future!",
+                        text: " harcadınız. Artık bu para geleceğinize akıyor!",
                       ),
                     ],
                   ),

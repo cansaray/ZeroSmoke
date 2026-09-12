@@ -143,7 +143,7 @@ class AvoidedDetailScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: 12),
 
-                _buildDetailCard(
+                _CollapsibleDetailCard(
                   title: "Engellenen Katran",
                   value: "${(notSmokedCount * 0.01).toStringAsFixed(1)} gram",
                   subtitle: "Akciğerlerinize çekilmeyen zararlı katran birikimi",
@@ -151,7 +151,7 @@ class AvoidedDetailScreen extends ConsumerWidget {
                   color: const Color(0xFF10B981),
                 ),
                 const SizedBox(height: 10),
-                _buildDetailCard(
+                _CollapsibleDetailCard(
                   title: "Engellenen Nikotin",
                   value: "${(notSmokedCount * 1.2).toStringAsFixed(0)} mg",
                   subtitle: "Kanda emilmesi engellenen toksik nikotin miktarı",
@@ -159,7 +159,7 @@ class AvoidedDetailScreen extends ConsumerWidget {
                   color: accentCyan,
                 ),
                 const SizedBox(height: 10),
-                _buildDetailCard(
+                _CollapsibleDetailCard(
                   title: "Önlenen Paketteki Sigaralar",
                   value: "${(notSmokedCount / 20).toStringAsFixed(1)} paket",
                   subtitle: "Satın alınmayarak engellenen toplam paket sayısı",
@@ -169,7 +169,7 @@ class AvoidedDetailScreen extends ConsumerWidget {
                 const SizedBox(height: 20),
 
                 Text(
-                  "GELECEK PROJEKSİYONU & HEDEF KAZANIMLARI",
+                  "HEDEFLENEN PROJEKSİYON",
                   style: GoogleFonts.plusJakartaSans(
                     fontSize: 12,
                     fontWeight: FontWeight.w800,
@@ -204,75 +204,6 @@ class AvoidedDetailScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildDetailCard({
-    required String title,
-    required String value,
-    required String subtitle,
-    required IconData icon,
-    required Color color,
-  }) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppThemeTokens.darkSlate,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppThemeTokens.borderSubtleWhite, width: 0.8),
-      ),
-      child: Row(
-        children: <Widget>[
-          Container(
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: color.withValues(alpha: 0.15),
-            ),
-            child: Icon(icon, color: color, size: 20),
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Text(
-                  title,
-                  style: GoogleFonts.plusJakartaSans(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w800,
-                    color: Colors.white,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  subtitle,
-                  style: GoogleFonts.plusJakartaSans(
-                    fontSize: 11,
-                    color: Colors.white54,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 10),
-          Flexible(
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: Alignment.centerRight,
-              child: Text(
-                value,
-                style: GoogleFonts.jetBrainsMono(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w800,
-                  color: color,
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
   Widget _buildProjectionCard({
     required String title,
     required int count,
@@ -282,7 +213,7 @@ class AvoidedDetailScreen extends ConsumerWidget {
 
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: AppThemeTokens.darkSlate,
         borderRadius: BorderRadius.circular(16),
@@ -296,7 +227,10 @@ class AvoidedDetailScreen extends ConsumerWidget {
       child: Row(
         children: <Widget>[
           Expanded(
-            child: Row(
+            child: Wrap(
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 8,
+              runSpacing: 4,
               children: <Widget>[
                 Text(
                   title,
@@ -306,8 +240,7 @@ class AvoidedDetailScreen extends ConsumerWidget {
                     color: Colors.white70,
                   ),
                 ),
-                if (isAchieved) ...<Widget>[
-                  const SizedBox(width: 8),
+                if (isAchieved)
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                     decoration: BoxDecoration(
@@ -324,7 +257,7 @@ class AvoidedDetailScreen extends ConsumerWidget {
                         const Icon(
                           Icons.check_circle_rounded,
                           color: cyanColor,
-                          size: 13,
+                          size: 12,
                         ),
                         const SizedBox(width: 3),
                         Text(
@@ -339,26 +272,161 @@ class AvoidedDetailScreen extends ConsumerWidget {
                       ],
                     ),
                   ),
-                ],
               ],
             ),
           ),
-          const SizedBox(width: 12),
-          Flexible(
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: Alignment.centerRight,
-              child: Text(
-                "${_formatNumber(count)} Adet",
-                style: GoogleFonts.jetBrainsMono(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w800,
-                  color: isAchieved ? cyanColor : Colors.white70,
-                ),
+          const SizedBox(width: 8),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerRight,
+            child: Text(
+              "${_formatNumber(count)} Adet",
+              style: GoogleFonts.jetBrainsMono(
+                fontSize: 14,
+                fontWeight: FontWeight.w800,
+                color: isAchieved ? cyanColor : Colors.white70,
               ),
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _CollapsibleDetailCard extends StatefulWidget {
+  final String title;
+  final String value;
+  final String subtitle;
+  final IconData icon;
+  final Color color;
+
+  const _CollapsibleDetailCard({
+    required this.title,
+    required this.value,
+    required this.subtitle,
+    required this.icon,
+    required this.color,
+  });
+
+  @override
+  State<_CollapsibleDetailCard> createState() => _CollapsibleDetailCardState();
+}
+
+class _CollapsibleDetailCardState extends State<_CollapsibleDetailCard> {
+  bool _isExpanded = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      decoration: BoxDecoration(
+        color: AppThemeTokens.darkSlate,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppThemeTokens.borderSubtleWhite, width: 0.8),
+      ),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: () {
+            HapticFeedback.lightImpact();
+            setState(() {
+              _isExpanded = !_isExpanded;
+            });
+          },
+          borderRadius: BorderRadius.circular(16),
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                Row(
+                  children: <Widget>[
+                    Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: widget.color.withValues(alpha: 0.15),
+                      ),
+                      child: Icon(widget.icon, color: widget.color, size: 18),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        widget.title,
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w800,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    AnimatedRotation(
+                      turns: _isExpanded ? 0.5 : 0.0,
+                      duration: const Duration(milliseconds: 250),
+                      child: const Icon(
+                        Icons.keyboard_arrow_down_rounded,
+                        color: Colors.white70,
+                        size: 20,
+                      ),
+                    ),
+                  ],
+                ),
+                AnimatedCrossFade(
+                  firstChild: const SizedBox(width: double.infinity, height: 0),
+                  secondChild: Padding(
+                    padding: const EdgeInsets.only(top: 12),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Divider(color: Colors.white.withValues(alpha: 0.15), height: 1),
+                        const SizedBox(height: 10),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: <Widget>[
+                            Expanded(
+                              child: Text(
+                                widget.subtitle,
+                                style: GoogleFonts.plusJakartaSans(
+                                  fontSize: 12,
+                                  color: Colors.white70,
+                                  height: 1.4,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                              decoration: BoxDecoration(
+                                color: widget.color.withValues(alpha: 0.15),
+                                borderRadius: BorderRadius.circular(8),
+                                border: Border.all(
+                                  color: widget.color.withValues(alpha: 0.35),
+                                  width: 0.8,
+                                ),
+                              ),
+                              child: Text(
+                                widget.value,
+                                style: GoogleFonts.jetBrainsMono(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w900,
+                                  color: widget.color,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                  crossFadeState: _isExpanded ? CrossFadeState.showSecond : CrossFadeState.showFirst,
+                  duration: const Duration(milliseconds: 250),
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }
