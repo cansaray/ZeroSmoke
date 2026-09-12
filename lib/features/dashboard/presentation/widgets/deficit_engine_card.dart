@@ -2,6 +2,7 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:zero_smoke/core/theme/day_cycle_theme.dart';
+import 'package:zero_smoke/core/utils/currency_formatter.dart';
 import 'package:zero_smoke/l10n/app_localizations.dart';
 
 class DeficitEngineCard extends StatefulWidget {
@@ -117,7 +118,7 @@ class _DeficitEngineCardState extends State<DeficitEngineCard> with SingleTicker
                     fit: BoxFit.scaleDown,
                     alignment: Alignment.centerLeft,
                     child: Text(
-                      "₺${_animation.value.toStringAsFixed(0)}",
+                      CurrencyFormatter.format(_animation.value, decimals: 0),
                       style: GoogleFonts.plusJakartaSans(
                         color: textColor,
                         fontSize: 24,

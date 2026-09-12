@@ -1,19 +1,12 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../../../core/navigation/app_router.dart';
 import '../../../../../core/theme/day_cycle_theme.dart';
 import '../../../../../core/theme/day_cycle_controller.dart';
+import '../../../../../core/utils/currency_formatter.dart';
 import '../../providers/stats_provider.dart';
 import '../../screens/avoided_detail_screen.dart';
-
-String formatTurkishNumber(int number) {
-  return number.toString().replaceAllMapped(
-    RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
-    (Match m) => '${m[1]}.',
-  );
-}
 
 class CigarettesNotSmokedCard extends ConsumerWidget {
   final bool isCompact;
@@ -21,7 +14,7 @@ class CigarettesNotSmokedCard extends ConsumerWidget {
 
   const CigarettesNotSmokedCard({
     super.key,
-    this.isCompact = true,
+    this.isCompact = false,
     this.isFrameless = true,
   });
 
@@ -33,56 +26,37 @@ class CigarettesNotSmokedCard extends ConsumerWidget {
     final dayCycleTheme = DayCycleTheme.of(context) ?? ref.watch(dayCycleThemeProvider) ?? DayCycleTheme.night;
     final bool isLight = dayCycleTheme.isLightPhase;
     final Color textColor = dayCycleTheme.textPrimary;
-    final Color headerLabelColor = dayCycleTheme.badgeLabelColor;
-    final Color cardBgColor = dayCycleTheme.glassCardColor;
-    final Color iconAccentColor = isLight ? headerLabelColor : const Color(0xFF69F0AE);
+    final Color iconAccentColor = isLight ? const Color(0xFF0369A1) : const Color(0xFF00E5FF);
 
     final Widget contentRow = Row(
       children: <Widget>[
         Container(
-          padding: EdgeInsets.all(isCompact ? 8 : 10),
+          padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
-            color: iconAccentColor.withValues(alpha: 0.18),
+            color: iconAccentColor.withValues(alpha: 0.15),
             shape: BoxShape.circle,
-            boxShadow: <BoxShadow>[
-              BoxShadow(
-                color: iconAccentColor.withValues(alpha: 0.35),
-                blurRadius: 12,
-                spreadRadius: 2,
-              ),
-            ],
           ),
           child: Icon(
             Icons.smoke_free_rounded,
             color: iconAccentColor,
-            size: isCompact ? 18 : 22,
+            size: 20,
           ),
         ),
-        SizedBox(width: isCompact ? 10 : 14),
+        const SizedBox(width: 10),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  "İÇİLMEYEN SİGARA",
-                  maxLines: 1,
-                  softWrap: false,
-                  style: GoogleFonts.plusJakartaSans(
-                    color: headerLabelColor,
-                    fontWeight: FontWeight.w800,
-                    fontSize: 9,
-                    letterSpacing: 1.0,
-                    shadows: <Shadow>[
-                      Shadow(
-                        color: Colors.black.withValues(alpha: isLight ? 0.15 : 0.6),
-                        blurRadius: 4,
-                      ),
-                    ],
-                  ),
+              Text(
+                "İÇİLMEYEN SİGARA",
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: GoogleFonts.plusJakartaSans(
+                  color: iconAccentColor,
+                  fontWeight: FontWeight.w800,
+                  fontSize: 10,
+                  letterSpacing: 0.8,
                 ),
               ),
               const SizedBox(height: 2),
@@ -95,19 +69,12 @@ class CigarettesNotSmokedCard extends ConsumerWidget {
                   child: Material(
                     color: Colors.transparent,
                     child: Text(
-                      "${formatTurkishNumber(notSmokedCount)} Adet",
+                      CurrencyFormatter.formatInteger(notSmokedCount, suffix: 'Adet'),
                       maxLines: 1,
-                      softWrap: false,
                       style: GoogleFonts.plusJakartaSans(
                         color: textColor,
-                        fontSize: isCompact ? 15 : 18,
+                        fontSize: 16,
                         fontWeight: FontWeight.w900,
-                        shadows: <Shadow>[
-                          Shadow(
-                            color: Colors.black.withValues(alpha: isLight ? 0.15 : 0.7),
-                            blurRadius: 6,
-                          ),
-                        ],
                       ),
                     ),
                   ),
@@ -116,39 +83,20 @@ class CigarettesNotSmokedCard extends ConsumerWidget {
             ],
           ),
         ),
+        Icon(
+          Icons.arrow_forward_ios_rounded,
+          size: 12,
+          color: dayCycleTheme.textSecondary,
+        ),
       ],
     );
 
-    if (isFrameless) {
-      return InkWell(
-        onTap: () => AvoidedDetailScreen.navigateTo(context),
-        borderRadius: BorderRadius.circular(18),
-        child: Padding(
-          padding: EdgeInsets.all(isCompact ? 4 : 8),
-          child: contentRow,
-        ),
-      );
-    }
-
     return InkWell(
       onTap: () => AvoidedDetailScreen.navigateTo(context),
-      borderRadius: BorderRadius.circular(18),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(18),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 12.0, sigmaY: 12.0),
-          child: Container(
-            padding: EdgeInsets.all(isCompact ? 10 : 14),
-            decoration: BoxDecoration(
-              color: cardBgColor,
-              borderRadius: BorderRadius.circular(18),
-              border: Border.all(
-                color: isLight ? Colors.white.withValues(alpha: 0.4) : Colors.white.withValues(alpha: 0.1),
-              ),
-            ),
-            child: contentRow,
-          ),
-        ),
+      borderRadius: BorderRadius.circular(16),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+        child: contentRow,
       ),
     );
   }

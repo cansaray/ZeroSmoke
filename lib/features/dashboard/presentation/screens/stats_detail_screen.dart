@@ -297,7 +297,7 @@ class _StatsDetailScreenState extends ConsumerState<StatsDetailScreen> with Tick
                   ),
                   const SizedBox(width: 8),
                   Text(
-                    "Recovered Resource Equivalent",
+                    "Kazanılan Kaynak Eşdeğeri",
                     style: GoogleFonts.plusJakartaSans(
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
@@ -314,7 +314,7 @@ class _StatsDetailScreenState extends ConsumerState<StatsDetailScreen> with Tick
                   Expanded(
                     child: _buildResourceChip(
                       emoji: "💵",
-                      text: "\$${power.usdValueIfConverted.toStringAsFixed(2)}",
+                      text: "${power.usdValueIfConverted.toStringAsFixed(2)} \$",
                       numberColor: numberColor,
                       chipBg: chipBg,
                       chipBorder: chipBorder,
@@ -326,7 +326,7 @@ class _StatsDetailScreenState extends ConsumerState<StatsDetailScreen> with Tick
                   Expanded(
                     child: _buildResourceChip(
                       emoji: "🪙",
-                      text: "${power.goldGramsIfConverted.toStringAsFixed(2)}g Gold",
+                      text: "${power.goldGramsIfConverted.toStringAsFixed(2)} gr Altın",
                       numberColor: numberColor,
                       chipBg: chipBg,
                       chipBorder: chipBorder,
@@ -338,7 +338,7 @@ class _StatsDetailScreenState extends ConsumerState<StatsDetailScreen> with Tick
                   Expanded(
                     child: _buildResourceChip(
                       emoji: "📈",
-                      text: "Real Purchasing Power",
+                      text: "Gerçek Alım Gücü",
                       numberColor: numberColor,
                       chipBg: chipBg,
                       chipBorder: chipBorder,
@@ -585,7 +585,7 @@ class _StatsDetailScreenState extends ConsumerState<StatsDetailScreen> with Tick
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  "No crisis logs recorded yet — keep up the strong willpower!",
+                  "Henüz kriz kaydı bulunmuyor — güçlü kalmaya devam edin!",
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: GoogleFonts.plusJakartaSans(

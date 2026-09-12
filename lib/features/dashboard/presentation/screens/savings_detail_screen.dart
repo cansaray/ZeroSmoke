@@ -5,6 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/navigation/app_router.dart';
 import '../../../../core/services/currency_rate_service.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
+import '../../../../core/utils/currency_formatter.dart';
 import '../../../../core/widgets/custom_app_bar.dart';
 import '../providers/stats_provider.dart';
 
@@ -80,12 +81,7 @@ class _SavingsDetailScreenState extends ConsumerState<SavingsDetailScreen> {
   }
 
   String _formatNumber(double amount) {
-    final parts = amount.toStringAsFixed(2).split('.');
-    final integerPart = parts[0].replaceAllMapped(
-      RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
-      (Match m) => '${m[1]}.',
-    );
-    return "$integerPart,${parts[1]}";
+    return CurrencyFormatter.format(amount, symbol: '').trim();
   }
 
   double _convertAmount(double tryAmount) {

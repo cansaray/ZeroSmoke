@@ -204,7 +204,7 @@ class _CustomAppBarState extends ConsumerState<CustomAppBar> with TickerProvider
                 ),
                 actions: [
                   if (widget.actions != null) ...widget.actions!,
-                  if (!canPop) ...[
+                  if (!canPop && currentIndex == 0) ...[
                     Builder(
                       builder: (context) {
                         final stats = ref.watch(quitStatsProvider).value;
@@ -230,13 +230,14 @@ class _CustomAppBarState extends ConsumerState<CustomAppBar> with TickerProvider
                       },
                     ),
                     const SizedBox(width: 4),
+                  ],
+                  if (!canPop)
                     IconButton(
                       icon: Icon(Icons.menu_rounded, size: 28, color: adaptiveTextColor),
                       onPressed: () {
                         showTopDownNavigationMenu(context, ref);
                       },
                     ),
-                  ],
                   const SizedBox(width: 8),
                 ],
               ),

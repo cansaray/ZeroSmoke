@@ -4,11 +4,10 @@ import 'package:google_fonts/google_fonts.dart';
 import '../../../../../core/navigation/app_router.dart';
 import '../../../../../core/theme/day_cycle_theme.dart';
 import '../../../../../core/theme/day_cycle_controller.dart';
+import '../../../../../core/utils/currency_formatter.dart';
 import '../../providers/stats_provider.dart';
 import '../../screens/savings_detail_screen.dart';
 import '../../screens/avoided_detail_screen.dart';
-import 'financial_savings_card.dart';
-import 'cigarettes_not_smoked_card.dart';
 
 class PremierMetricsRow extends ConsumerWidget {
   const PremierMetricsRow({super.key});
@@ -88,7 +87,7 @@ class PremierMetricsRow extends ConsumerWidget {
                                         child: Material(
                                           color: Colors.transparent,
                                           child: Text(
-                                            formatTurkishCurrency(moneySaved),
+                                            CurrencyFormatter.format(moneySaved),
                                             style: GoogleFonts.jetBrainsMono(
                                               color: textColor,
                                               fontSize: 14,
@@ -162,7 +161,7 @@ class PremierMetricsRow extends ConsumerWidget {
                                         child: Material(
                                           color: Colors.transparent,
                                           child: Text(
-                                            "${formatTurkishNumber(cigarettesNotSmoked)} Adet",
+                                            CurrencyFormatter.formatInteger(cigarettesNotSmoked, suffix: 'Adet'),
                                             style: GoogleFonts.jetBrainsMono(
                                               color: textColor,
                                               fontSize: 14,

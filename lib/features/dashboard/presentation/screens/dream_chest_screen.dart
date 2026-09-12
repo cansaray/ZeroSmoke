@@ -4,22 +4,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:intl/intl.dart';
 import 'package:zero_smoke/core/widgets/procedural_animations.dart';
 import '../../../../core/theme/day_cycle_controller.dart';
 import '../../../../core/theme/day_cycle_theme.dart';
+import '../../../../core/utils/currency_formatter.dart';
 import '../../../../core/widgets/custom_app_bar.dart';
 import '../../domain/models/dream_chest_goal.dart';
 import '../providers/dashboard_provider.dart';
 import '../providers/stats_provider.dart';
 
 String formatCurrency(double amount, {String symbol = '₺', int decimals = 2}) {
-  final NumberFormat formatter = NumberFormat.currency(
-    locale: 'tr_TR',
-    symbol: '',
-    decimalDigits: decimals,
-  );
-  return '${formatter.format(amount).trim()} $symbol';
+  return CurrencyFormatter.format(amount, symbol: symbol, decimals: decimals);
 }
 
 class DreamChestScreen extends ConsumerStatefulWidget {
