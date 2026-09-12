@@ -14,7 +14,6 @@ import '../../../settings/presentation/screens/about_screen.dart';
 import '../../../settings/presentation/screens/edit_settings_screen.dart';
 import '../../../settings/presentation/screens/profile_screen.dart';
 import '../../../settings/presentation/screens/settings_screen.dart';
-import '../../../spotter/presentation/screens/spotter_screen.dart';
 import '../providers/breathing_provider.dart';
 import '../providers/focus_provider.dart';
 import '../providers/theme_provider.dart';
@@ -168,11 +167,6 @@ class TopDownMenuSheet extends ConsumerWidget {
       routeKey: "certificates",
     ),
     _DrawerMenuItem(
-      icon: Icons.people_alt_rounded,
-      label: "Spotter (Partner Sistemi)",
-      routeKey: "spotter",
-    ),
-    _DrawerMenuItem(
       icon: Icons.tune_rounded,
       label: "Uygulama Ayarları",
       routeKey: "settings",
@@ -291,14 +285,13 @@ class TopDownMenuSheet extends ConsumerWidget {
                             _buildEliteMenuItem(context, item: _menuItems[1], isMaster: isMaster, dayCycleTheme: dayCycleTheme, isLast: true),
 
                             const SizedBox(height: 6),
-                            _buildSectionHeader("BAŞARI & SOSYAL", dayCycleTheme),
-                            _buildEliteMenuItem(context, item: _menuItems[2], isMaster: isMaster, dayCycleTheme: dayCycleTheme, isLast: false),
-                            _buildEliteMenuItem(context, item: _menuItems[3], isMaster: isMaster, dayCycleTheme: dayCycleTheme, isLast: true),
+                            _buildSectionHeader("BAŞARI", dayCycleTheme),
+                            _buildEliteMenuItem(context, item: _menuItems[2], isMaster: isMaster, dayCycleTheme: dayCycleTheme, isLast: true),
 
                             const SizedBox(height: 6),
                             _buildSectionHeader("UYGULAMA & SİSTEM", dayCycleTheme),
-                            _buildEliteMenuItem(context, item: _menuItems[4], isMaster: isMaster, dayCycleTheme: dayCycleTheme, isLast: false),
-                            _buildEliteMenuItem(context, item: _menuItems[5], isMaster: isMaster, dayCycleTheme: dayCycleTheme, isLast: true),
+                            _buildEliteMenuItem(context, item: _menuItems[3], isMaster: isMaster, dayCycleTheme: dayCycleTheme, isLast: false),
+                            _buildEliteMenuItem(context, item: _menuItems[4], isMaster: isMaster, dayCycleTheme: dayCycleTheme, isLast: true),
                           ],
                         ),
                       ),
@@ -391,12 +384,6 @@ class TopDownMenuSheet extends ConsumerWidget {
                 break;
               case 'certificates':
                 CertificatesScreen.navigateTo(context);
-                break;
-              case 'spotter':
-                Navigator.push(
-                  context,
-                  MaterialPageRoute<void>(builder: (_) => const SpotterScreen()),
-                );
                 break;
               case 'settings':
                 Navigator.push(

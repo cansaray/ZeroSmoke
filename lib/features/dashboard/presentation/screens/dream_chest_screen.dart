@@ -1,8 +1,10 @@
+import 'dart:math' as math;
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:intl/intl.dart';
 import 'package:zero_smoke/core/widgets/procedural_animations.dart';
 import '../../../../core/theme/day_cycle_controller.dart';
 import '../../../../core/theme/day_cycle_theme.dart';
@@ -10,6 +12,15 @@ import '../../../../core/widgets/custom_app_bar.dart';
 import '../../domain/models/dream_chest_goal.dart';
 import '../providers/dashboard_provider.dart';
 import '../providers/stats_provider.dart';
+
+String formatCurrency(double amount, {String symbol = '₺', int decimals = 2}) {
+  final NumberFormat formatter = NumberFormat.currency(
+    locale: 'tr_TR',
+    symbol: '',
+    decimalDigits: decimals,
+  );
+  return '${formatter.format(amount).trim()} $symbol';
+}
 
 class DreamChestScreen extends ConsumerStatefulWidget {
   const DreamChestScreen({super.key});
@@ -65,7 +76,7 @@ class _DreamChestScreenState extends ConsumerState<DreamChestScreen> with Single
       child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: CustomAppBar(
-          title: "REWARDS & GOALS",
+          title: "BAŞARI & HEDEFLER",
           titleStyle: GoogleFonts.plusJakartaSans(
             color: dayCycleTheme.textPrimary,
             fontWeight: FontWeight.w900,
@@ -80,15 +91,29 @@ class _DreamChestScreenState extends ConsumerState<DreamChestScreen> with Single
                 ? (stats.cigarettesPerDay / stats.cigarettesPerPack) * stats.pricePerPack
                 : 75.0;
 
+            // Sort Goals: Goals closest to completion (highest progress < 100%) listed FIRST
+            final List<DreamChestGoal> sortedGoals = List<DreamChestGoal>.from(dashboardState.savingsGoals);
+            sortedGoals.sort((a, b) {
+              final double progressA = (stats.savedMoney / a.targetAmount).clamp(0.0, 1.0);
+              final double progressB = (stats.savedMoney / b.targetAmount).clamp(0.0, 1.0);
+
+              final bool aCompleted = progressA >= 1.0;
+              final bool bCompleted = progressB >= 1.0;
+
+              if (aCompleted && !bCompleted) return 1;
+              if (!aCompleted && bCompleted) return -1;
+              return progressB.compareTo(progressA); // Higher progress first
+            });
+
             return Container(
               width: double.infinity,
-              padding: const EdgeInsets.symmetric(horizontal: 24),
+              padding: const EdgeInsets.symmetric(horizontal: 20),
               child: SafeArea(
                 child: Column(
                   children: <Widget>[
-                    const SizedBox(height: 20),
+                    const SizedBox(height: 16),
                     _buildAnimatedItem(0, _buildSavingsSummary(stats, dayCycleTheme, dailyCost)),
-                    const SizedBox(height: 32),
+                    const SizedBox(height: 24),
                     _buildAnimatedItem(
                       1,
                       Row(
@@ -104,14 +129,14 @@ class _DreamChestScreenState extends ConsumerState<DreamChestScreen> with Single
                                   borderRadius: BorderRadius.circular(2),
                                 ),
                               ),
-                              const SizedBox(width: 12),
+                              const SizedBox(width: 10),
                               Text(
-                                "TARGETS",
+                                "HEDEFLERİM",
                                 style: GoogleFonts.plusJakartaSans(
                                   color: dayCycleTheme.textSecondary,
                                   fontWeight: FontWeight.w900,
                                   fontSize: 13,
-                                  letterSpacing: 1.5,
+                                  letterSpacing: 1.2,
                                 ),
                               ),
                             ],
@@ -120,7 +145,7 @@ class _DreamChestScreenState extends ConsumerState<DreamChestScreen> with Single
                             onPressed: () => _showAddGoalDialog(context, ref, dayCycleTheme),
                             icon: const Icon(Icons.add_rounded, size: 16, color: Colors.white),
                             label: Text(
-                              "+ New Target",
+                              "+ Yeni Hedef",
                               style: GoogleFonts.plusJakartaSans(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w800,
@@ -143,17 +168,18 @@ class _DreamChestScreenState extends ConsumerState<DreamChestScreen> with Single
                       ),
                     ),
                     Expanded(
-                      child: dashboardState.savingsGoals.isEmpty
+                      child: sortedGoals.isEmpty
                           ? _buildEmptyState(dayCycleTheme, context, ref)
                           : ListView.builder(
-                              padding: const EdgeInsets.only(bottom: 120, top: 16),
+                              padding: const EdgeInsets.only(bottom: 120, top: 14),
                               physics: const BouncingScrollPhysics(),
-                              itemCount: dashboardState.savingsGoals.length,
+                              itemCount: sortedGoals.length,
                               itemBuilder: (BuildContext context, int index) {
-                                final DreamChestGoal goal = dashboardState.savingsGoals[index];
+                                final DreamChestGoal goal = sortedGoals[index];
                                 return _buildAnimatedItem(
                                   index + 2,
                                   _GoalCard(
+                                    key: ValueKey<int>(goal.id),
                                     goal: goal,
                                     currentSavings: stats.savedMoney,
                                     dailyCost: dailyCost,
@@ -181,35 +207,36 @@ class _DreamChestScreenState extends ConsumerState<DreamChestScreen> with Single
     return AnimatedBuilder(
       animation: _appearanceController,
       builder: (BuildContext context, _) {
-        final double start = index * 0.1;
-        final double end = start + 0.5;
+        final double start = (index * 0.08).clamp(0.0, 0.8);
+        final double end = (start + 0.4).clamp(0.0, 1.0);
         final CurvedAnimation curve = CurvedAnimation(
           parent: _appearanceController,
-          curve: Interval(start.clamp(0.0, 1.0), end.clamp(0.0, 1.0), curve: Curves.easeOutQuart),
+          curve: Interval(start, end, curve: Curves.easeOutQuart),
         );
 
         return Opacity(
           opacity: curve.value,
           child: Transform.translate(
-            offset: Offset(0, 20 * (1 - curve.value)),
+            offset: Offset(0, 15 * (1 - curve.value)),
             child: child,
           ),
         );
       },
+      child: child,
     );
   }
 
   Widget _buildSavingsSummary(QuitStats stats, DayCycleTheme dayCycleTheme, double dailyCost) {
     return ClipRRect(
-      borderRadius: BorderRadius.circular(28),
+      borderRadius: BorderRadius.circular(24),
       child: BackdropFilter(
         filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
         child: Container(
           width: double.infinity,
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 28),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 22),
           decoration: BoxDecoration(
             color: dayCycleTheme.glassCardColor,
-            borderRadius: BorderRadius.circular(28),
+            borderRadius: BorderRadius.circular(24),
             border: Border.all(
               color: dayCycleTheme.glassBorderColor,
             ),
@@ -217,27 +244,30 @@ class _DreamChestScreenState extends ConsumerState<DreamChestScreen> with Single
           child: Column(
             children: <Widget>[
               Text(
-                "TOTAL SAVINGS",
+                "TOPLAM TASARRUF",
                 style: GoogleFonts.plusJakartaSans(
                   fontWeight: FontWeight.w900,
-                  letterSpacing: 2,
+                  letterSpacing: 1.5,
                   fontSize: 12,
                   color: dayCycleTheme.textSecondary,
                 ),
               ),
-              const SizedBox(height: 10),
-              Text(
-                "₺${stats.savedMoney.toStringAsFixed(2)}",
-                style: GoogleFonts.jetBrainsMono(
-                  fontSize: 40,
-                  fontWeight: FontWeight.w900,
-                  color: dayCycleTheme.textPrimary,
-                  letterSpacing: -1.5,
+              const SizedBox(height: 8),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  formatCurrency(stats.savedMoney),
+                  style: GoogleFonts.jetBrainsMono(
+                    fontSize: 36,
+                    fontWeight: FontWeight.w900,
+                    color: dayCycleTheme.textPrimary,
+                    letterSpacing: -1.0,
+                  ),
                 ),
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: 12),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
                 decoration: BoxDecoration(
                   color: dayCycleTheme.accentColor.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(12),
@@ -256,7 +286,7 @@ class _DreamChestScreenState extends ConsumerState<DreamChestScreen> with Single
                     ),
                     const SizedBox(width: 6),
                     Text(
-                      "Adding ~₺${dailyCost.toStringAsFixed(0)} per day",
+                      "Günlük ~${formatCurrency(dailyCost, decimals: 0)} birikiyor",
                       style: GoogleFonts.plusJakartaSans(
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
@@ -459,6 +489,7 @@ class _GoalCard extends StatefulWidget {
   final VoidCallback onDelete;
 
   const _GoalCard({
+    super.key,
     required this.goal,
     required this.currentSavings,
     required this.dailyCost,
@@ -472,6 +503,7 @@ class _GoalCard extends StatefulWidget {
 }
 
 class _GoalCardState extends State<_GoalCard> {
+  bool _isExpanded = false;
   bool _animateBurst = false;
 
   void _triggerBurst() {
@@ -497,125 +529,294 @@ class _GoalCardState extends State<_GoalCard> {
     final double remainingAmount = (widget.goal.targetAmount - widget.currentSavings).clamp(0.0, double.infinity);
     final int remainingDays = widget.dailyCost > 0 ? (remainingAmount / widget.dailyCost).ceil() : 0;
 
+    final Color percentColor = isCompleted
+        ? dayCycleTheme.badgeLabelColor
+        : (dayCycleTheme.isLightPhase ? const Color(0xFF0369A1) : dayCycleTheme.accentColor);
+
     return GestureDetector(
       onTap: isCompleted ? _triggerBurst : null,
       child: ParticleBurst(
         trigger: _animateBurst,
         color: dayCycleTheme.accentColor,
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(24),
-          child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
-            child: Container(
-              margin: const EdgeInsets.only(bottom: 16),
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                color: dayCycleTheme.glassCardColor,
-                borderRadius: BorderRadius.circular(24),
-                border: Border.all(
-                  color: isCompleted
-                      ? dayCycleTheme.accentText.withValues(alpha: 0.60)
-                      : dayCycleTheme.glassBorderColor,
-                  width: isCompleted ? 1.5 : 1.0,
+        child: Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(20),
+            child: BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 250),
+                decoration: BoxDecoration(
+                  color: dayCycleTheme.glassCardColor,
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(
+                    color: isCompleted
+                        ? dayCycleTheme.accentText.withValues(alpha: 0.60)
+                        : dayCycleTheme.glassBorderColor,
+                    width: isCompleted ? 1.5 : 1.0,
+                  ),
                 ),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: <Widget>[
-                      Expanded(
-                        child: Row(
-                          children: <Widget>[
-                            Container(
-                              padding: const EdgeInsets.all(10),
-                              decoration: BoxDecoration(
-                                color: dayCycleTheme.accentColor.withValues(alpha: 0.15),
-                                shape: BoxShape.circle,
+                child: Material(
+                  color: Colors.transparent,
+                  child: InkWell(
+                    onTap: () {
+                      HapticFeedback.lightImpact();
+                      setState(() {
+                        _isExpanded = !_isExpanded;
+                      });
+                    },
+                    borderRadius: BorderRadius.circular(20),
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: <Widget>[
+                          // Header Row (Icon + Progress Ring, Title, Percentage, Chevron)
+                          Row(
+                            children: <Widget>[
+                              // Icon with circular progress bar
+                              CustomPaint(
+                                painter: _GoalIconProgressRingPainter(
+                                  progress: progress,
+                                  activeColor: percentColor,
+                                  trackColor: dayCycleTheme.isLightPhase
+                                      ? Colors.black.withValues(alpha: 0.12)
+                                      : Colors.white.withValues(alpha: 0.12),
+                                ),
+                                child: Container(
+                                  width: 44,
+                                  height: 44,
+                                  decoration: BoxDecoration(
+                                    color: dayCycleTheme.accentColor.withValues(alpha: 0.15),
+                                    shape: BoxShape.circle,
+                                  ),
+                                  alignment: Alignment.center,
+                                  child: Text(
+                                    widget.goal.iconPath ?? "🎁",
+                                    style: const TextStyle(fontSize: 20),
+                                  ),
+                                ),
                               ),
-                              child: Text(widget.goal.iconPath ?? "🎁", style: const TextStyle(fontSize: 22)),
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
+                              const SizedBox(width: 14),
+
+                              // Goal Title
+                              Expanded(
+                                child: Text(
+                                  widget.goal.title ?? "İsimsiz Hedef",
+                                  style: GoogleFonts.plusJakartaSans(
+                                    fontWeight: FontWeight.w800,
+                                    color: dayCycleTheme.textPrimary,
+                                    fontSize: 15,
+                                  ),
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+
+                              // Percentage Badge
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                decoration: BoxDecoration(
+                                  color: percentColor.withValues(alpha: 0.15),
+                                  borderRadius: BorderRadius.circular(8),
+                                  border: Border.all(
+                                    color: percentColor.withValues(alpha: 0.35),
+                                    width: 0.8,
+                                  ),
+                                ),
+                                child: Text(
+                                  "%${(progress * 100).toInt()}",
+                                  style: GoogleFonts.jetBrainsMono(
+                                    fontWeight: FontWeight.w900,
+                                    fontSize: 12,
+                                    color: percentColor,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+
+                              // Expand Chevron
+                              AnimatedRotation(
+                                turns: _isExpanded ? 0.5 : 0.0,
+                                duration: const Duration(milliseconds: 250),
+                                child: Icon(
+                                  Icons.keyboard_arrow_down_rounded,
+                                  color: dayCycleTheme.textSecondary,
+                                  size: 20,
+                                ),
+                              ),
+                            ],
+                          ),
+
+                          // Expanded Details Content
+                          AnimatedCrossFade(
+                            firstChild: const SizedBox(width: double.infinity, height: 0),
+                            secondChild: Padding(
+                              padding: const EdgeInsets.only(top: 14),
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: <Widget>[
-                                  Text(
-                                    widget.goal.title ?? "İsimsiz Hedef",
-                                    style: GoogleFonts.plusJakartaSans(
-                                      fontWeight: FontWeight.w900,
-                                      color: dayCycleTheme.textPrimary,
-                                      fontSize: 15,
-                                    ),
-                                    overflow: TextOverflow.ellipsis,
+                                  Divider(color: dayCycleTheme.glassBorderColor, height: 1),
+                                  const SizedBox(height: 12),
+
+                                  // Target Price & Remaining Amount
+                                  Row(
+                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    children: <Widget>[
+                                      Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: <Widget>[
+                                          Text(
+                                            "Hedef Fiyat",
+                                            style: GoogleFonts.plusJakartaSans(
+                                              fontSize: 11,
+                                              fontWeight: FontWeight.w600,
+                                              color: dayCycleTheme.textSecondary,
+                                            ),
+                                          ),
+                                          const SizedBox(height: 2),
+                                          Text(
+                                            formatCurrency(widget.goal.targetAmount),
+                                            style: GoogleFonts.jetBrainsMono(
+                                              fontSize: 14,
+                                              fontWeight: FontWeight.w800,
+                                              color: dayCycleTheme.textPrimary,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                      Column(
+                                        crossAxisAlignment: CrossAxisAlignment.end,
+                                        children: <Widget>[
+                                          Text(
+                                            isCompleted ? "Durum" : "Hedefe Kalan",
+                                            style: GoogleFonts.plusJakartaSans(
+                                              fontSize: 11,
+                                              fontWeight: FontWeight.w600,
+                                              color: dayCycleTheme.textSecondary,
+                                            ),
+                                          ),
+                                          const SizedBox(height: 2),
+                                          Text(
+                                            isCompleted
+                                                ? "HEDEFE ULAŞILDI!"
+                                                : formatCurrency(remainingAmount),
+                                            style: GoogleFonts.plusJakartaSans(
+                                              fontSize: 13,
+                                              fontWeight: FontWeight.w800,
+                                              color: isCompleted
+                                                  ? dayCycleTheme.badgeLabelColor
+                                                  : dayCycleTheme.accentText,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ],
                                   ),
-                                  const SizedBox(height: 2),
-                                  Text(
-                                    "Biriken: ₺${widget.currentSavings.toStringAsFixed(0)} / ₺${widget.goal.targetAmount.toStringAsFixed(0)}",
-                                    style: GoogleFonts.plusJakartaSans(
-                                      color: dayCycleTheme.textSecondary,
-                                      fontWeight: FontWeight.w700,
-                                      fontSize: 12,
+                                  const SizedBox(height: 12),
+
+                                  // Horizontal Progress Bar
+                                  ClipRRect(
+                                    borderRadius: BorderRadius.circular(6),
+                                    child: LinearProgressIndicator(
+                                      value: progress,
+                                      minHeight: 8,
+                                      backgroundColor: dayCycleTheme.accentText.withValues(alpha: 0.15),
+                                      valueColor: AlwaysStoppedAnimation<Color>(
+                                        isCompleted ? dayCycleTheme.badgeLabelColor : dayCycleTheme.accentText,
+                                      ),
                                     ),
+                                  ),
+                                  const SizedBox(height: 10),
+
+                                  // Remaining Days & Delete Button Row
+                                  Row(
+                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    children: <Widget>[
+                                      Text(
+                                        isCompleted
+                                            ? "Tebrikler! Ödülünüz hazır 🎉"
+                                            : (remainingDays > 0 ? "Tahmini $remainingDays gün kaldı" : "Birikim devam ediyor"),
+                                        style: GoogleFonts.plusJakartaSans(
+                                          fontSize: 11,
+                                          fontWeight: FontWeight.w700,
+                                          color: dayCycleTheme.textSecondary,
+                                        ),
+                                      ),
+                                      IconButton(
+                                        onPressed: widget.onDelete,
+                                        icon: const Icon(Icons.delete_outline_rounded, size: 20, color: Colors.redAccent),
+                                        tooltip: "Hedefi Sil",
+                                        padding: EdgeInsets.zero,
+                                        constraints: const BoxConstraints(),
+                                      ),
+                                    ],
                                   ),
                                 ],
                               ),
                             ),
-                          ],
-                        ),
-                      ),
-                      IconButton(
-                        icon: Icon(Icons.delete_sweep_rounded, size: 22, color: Colors.redAccent.withValues(alpha: 0.70)),
-                        onPressed: widget.onDelete,
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 20),
-
-                  // Progress Row
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: <Widget>[
-                      Text(
-                        "%${(progress * 100).toInt()}",
-                        style: GoogleFonts.jetBrainsMono(
-                          fontWeight: FontWeight.w900,
-                          fontSize: 16,
-                          color: isCompleted ? dayCycleTheme.badgeLabelColor : dayCycleTheme.accentText,
-                        ),
-                      ),
-                      Text(
-                        isCompleted
-                            ? "HEDEFE ULAŞILDI!"
-                            : (remainingDays > 0 ? "Tahmini $remainingDays Gün Kaldı" : "Devam Ediyor"),
-                        style: GoogleFonts.plusJakartaSans(
-                          fontWeight: FontWeight.w800,
-                          fontSize: 11,
-                          color: isCompleted ? dayCycleTheme.badgeLabelColor : dayCycleTheme.textSecondary,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(6),
-                    child: LinearProgressIndicator(
-                      value: progress,
-                      minHeight: 8,
-                      backgroundColor: dayCycleTheme.accentText.withValues(alpha: 0.15),
-                      valueColor: AlwaysStoppedAnimation<Color>(
-                        isCompleted ? dayCycleTheme.badgeLabelColor : dayCycleTheme.accentText,
+                            crossFadeState: _isExpanded ? CrossFadeState.showSecond : CrossFadeState.showFirst,
+                            duration: const Duration(milliseconds: 250),
+                          ),
+                        ],
                       ),
                     ),
                   ),
-                ],
+                ),
               ),
             ),
           ),
         ),
       ),
     );
+  }
+}
+
+class _GoalIconProgressRingPainter extends CustomPainter {
+  final double progress;
+  final Color activeColor;
+  final Color trackColor;
+
+  _GoalIconProgressRingPainter({
+    required this.progress,
+    required this.activeColor,
+    required this.trackColor,
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final Offset center = Offset(size.width / 2, size.height / 2);
+    final double radius = (size.width / 2) + 3;
+
+    final Paint trackPaint = Paint()
+      ..color = trackColor
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 3.0;
+
+    final Paint progressPaint = Paint()
+      ..color = activeColor
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 3.5
+      ..strokeCap = StrokeCap.round;
+
+    canvas.drawCircle(center, radius, trackPaint);
+
+    if (progress > 0) {
+      final double sweepAngle = 2 * math.pi * progress.clamp(0.0, 1.0);
+      canvas.drawArc(
+        Rect.fromCircle(center: center, radius: radius),
+        -math.pi / 2,
+        sweepAngle,
+        false,
+        progressPaint,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _GoalIconProgressRingPainter oldDelegate) {
+    return oldDelegate.progress != progress ||
+        oldDelegate.activeColor != activeColor ||
+        oldDelegate.trackColor != trackColor;
   }
 }

@@ -5,7 +5,6 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../../../core/database/isar_service.dart';
 import '../../../../core/database/firestore_service.dart';
 import '../../../auth/providers/auth_provider.dart';
-import '../../../spotter/data/spotter_service.dart';
 import '../../domain/models/user_stats.dart';
 
 part 'stats_provider.g.dart';
@@ -31,25 +30,22 @@ class UserStatsNotifier extends _$UserStatsNotifier {
     final IsarService isar = ref.read(isarServiceProvider);
     await isar.saveUserStats(stats);
     
-    // Sync with Firestore if possible
-    try {
-      final User? user = ref.read(currentUserProvider);
-      if (user != null) {
-        final FirestoreService firestore = ref.read(firestoreServiceProvider);
-        await firestore.saveUserStats(user.uid, stats);
-        
-        // Also update the spotter status if it's a new quit date
-        unawaited(ref.read(spotterServiceProvider).updateStatus(
-          user.uid,
-          lastRelapse: stats.quitDate,
-          isCrisis: false,
-        ));
-      }
-    } catch (e) {
-      debugPrint("StatsProvider: Firestore sync failed: $e");
-    }
-    
+    // Immediately update state locally for zero lag (< 10ms)
     state = AsyncData(stats);
+    ref.invalidate(quitStatsProvider);
+
+    // Sync with Firestore asynchronously in background without blocking UI
+    final User? user = ref.read(currentUserProvider);
+    if (user != null) {
+      unawaited(() async {
+        try {
+          final FirestoreService firestore = ref.read(firestoreServiceProvider);
+          await firestore.saveUserStats(user.uid, stats).timeout(const Duration(seconds: 5));
+        } catch (e) {
+          debugPrint("StatsProvider: Background Firestore sync warning: $e");
+        }
+      }());
+    }
   }
 
   Future<void> reportRelapse() async {
