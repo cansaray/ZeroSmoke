@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:math' as math;
-import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -103,50 +102,59 @@ class _PrecisionTickerState extends ConsumerState<PrecisionTicker>
 
   void _onParticleTick() {
     if (!mounted || !_isVisible) return;
-
-    _particles.removeWhere((_TickerParticle p) => p.life <= 0);
-    for (final _TickerParticle p in _particles) {
-      p.update();
-    }
-  }
-
-  void _checkSecondTick(int currentSecond) {
-    if (currentSecond != _prevSeconds) {
-      _prevSeconds = currentSecond;
-      HapticFeedback.selectionClick();
-      if (_particles.length < 12) {
-        for (int i = 0; i < 2; i++) {
-          _particles.add(_TickerParticle());
-        }
+    setState(() {
+      for (final particle in _particles) {
+        particle.update();
       }
-    }
+      _particles.removeWhere((p) => p.life <= 0);
+      if (_particles.length < 15 && math.Random().nextDouble() < 0.3) {
+        _particles.add(_TickerParticle());
+      }
+    });
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _stopGyroscope();
-    _particleController.removeListener(_onParticleTick);
     _particleController.dispose();
-    _particles.clear();
     super.dispose();
   }
 
-  ({String mainHeader, String subLine}) _calculateCounterText(DateTime startDate) {
-    final DateTime now = DateTime.now();
-    final l10n = AppLocalizations.of(context)!;
-    
-    if (startDate.isAfter(now)) {
-      return (mainHeader: "0 ${l10n.days}", subLine: "0s 0d 0sn");
+  void _checkSecondTick(int currentSeconds) {
+    if (_prevSeconds != -1 && currentSeconds != _prevSeconds) {
+      _triggerTickVibration();
     }
+    _prevSeconds = currentSeconds;
+  }
 
-    final Duration duration = now.difference(startDate);
-    final int totalDays = duration.inDays;
-    final int h = duration.inHours % 24;
-    final int m = duration.inMinutes % 60;
-    final int s = duration.inSeconds % 60;
+  void _triggerTickVibration() {
+    if (!_isVisible) return;
+    try {
+      HapticFeedback.selectionClick();
+    } catch (_) {}
+  }
 
-    if (totalDays < 7) {
+  ({String mainHeader, String subLine}) _calculateCounterText(DateTime start) {
+    final AppLocalizations l10n = AppLocalizations.of(context)!;
+    final Duration diff = DateTime.now().difference(start);
+    final int totalSeconds = diff.inSeconds;
+    final int totalDays = diff.inDays;
+    final int h = diff.inHours % 24;
+    final int m = diff.inMinutes % 60;
+    final int s = diff.inSeconds % 60;
+
+    if (totalSeconds < 60) {
+      return (
+        mainHeader: "$totalSeconds SN",
+        subLine: "${totalSeconds}sn",
+      );
+    } else if (totalSeconds < 3600) {
+      return (
+        mainHeader: "$m DK",
+        subLine: "${m}d ${s}sn",
+      );
+    } else if (totalDays < 7) {
       return (
         mainHeader: "$totalDays ${l10n.days.toUpperCase()}",
         subLine: "${h}s ${m}d ${s}sn",
@@ -186,10 +194,6 @@ class _PrecisionTickerState extends ConsumerState<PrecisionTicker>
 
     final dayCycleTheme = DayCycleTheme.of(context) ?? ref.watch(dayCycleThemeProvider) ?? DayCycleTheme.night;
     final bool isLight = dayCycleTheme.isLightPhase;
-    final Color mainHeaderColor = isLight ? dayCycleTheme.displayAccent : dayCycleTheme.accentColor;
-    final Color subLineColor = isLight ? dayCycleTheme.textSecondary : Colors.white70;
-    final Color cardBgColor = dayCycleTheme.glassCardColor;
-    final Color cardBorderColor = dayCycleTheme.glassBorderColor;
 
     final counterText = _calculateCounterText(widget.startDate);
 
@@ -211,80 +215,68 @@ class _PrecisionTickerState extends ConsumerState<PrecisionTicker>
       child: CelebrationOverlay(
         controller: ref.watch(celebrationProvider).controller,
         child: RepaintBoundary(
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(24),
-            child: BackdropFilter(
-              filter: ImageFilter.blur(sigmaX: 16.0, sigmaY: 16.0),
-              child: Material(
-                color: Colors.transparent,
-                child: InkWell(
-                  onTap: () {
-                    FullPrecisionTickerDialog.show(context, widget.startDate);
-                  },
-                  borderRadius: BorderRadius.circular(24),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
-                    decoration: BoxDecoration(
-                      color: cardBgColor,
-                      borderRadius: BorderRadius.circular(24),
-                      border: Border.all(
-                        color: cardBorderColor,
-                      ),
-                      boxShadow: <BoxShadow>[
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: isLight ? 0.08 : 0.25),
-                          blurRadius: 16,
-                          offset: const Offset(0, 6),
-                        ),
-                      ],
-                    ),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: <Widget>[
-                    // 1. Kademeli Ana Başlık (34 sp, w800 thickness)
-                    FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(
-                        counterText.mainHeader,
-                        style: GoogleFonts.plusJakartaSans(
-                          fontSize: 34,
-                          fontWeight: FontWeight.w800,
-                          color: mainHeaderColor,
-                          letterSpacing: -0.5,
-                          fontFeatures: const [FontFeature.tabularFigures()],
-                          shadows: <Shadow>[
-                            Shadow(
-                              color: isLight
-                                  ? const Color(0xFF0F172A).withValues(alpha: 0.15)
-                                  : dayCycleTheme.accentColor.withValues(alpha: 0.5),
-                              blurRadius: isLight ? 4 : 12,
-                            ),
-                          ],
+          child: SizedBox(
+            width: 120,
+            height: 120,
+            child: Material(
+              color: Colors.transparent,
+              child: InkWell(
+                onTap: () {
+                  FullPrecisionTickerDialog.show(context, widget.startDate);
+                },
+                borderRadius: BorderRadius.circular(60),
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    // Circular glowing neon progress ring in background
+                    Positioned.fill(
+                      child: CustomPaint(
+                        painter: _TickerRingPainter(
+                          accentColor: const Color(0xFFFF007F), // Neon pink ring for smoke-free time
+                          progress: 0.88,
                         ),
                       ),
                     ),
-
-                    const SizedBox(height: 3),
-
-                    // 2. Kademeli Alt Satır (16 sp, w600 font, Tabular Figures)
-                    FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(
-                        counterText.subLine,
-                        style: GoogleFonts.jetBrainsMono(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
-                          color: subLineColor,
-                          letterSpacing: 0.3,
-                          fontFeatures: const [FontFeature.tabularFigures()],
-                          shadows: <Shadow>[
-                            Shadow(
-                              color: Colors.black.withValues(alpha: isLight ? 0.1 : 0.4),
-                              offset: const Offset(0, 1),
-                              blurRadius: 3,
+                    // Center Content: Main Header & Subline
+                    Padding(
+                      padding: const EdgeInsets.all(8.0),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        mainAxisSize: MainAxisSize.min,
+                        children: <Widget>[
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              counterText.mainHeader,
+                              style: GoogleFonts.plusJakartaSans(
+                                fontSize: 22,
+                                fontWeight: FontWeight.w900,
+                                color: isLight ? const Color(0xFF0F172A) : Colors.white,
+                                letterSpacing: -0.5,
+                                fontFeatures: const [FontFeature.tabularFigures()],
+                                shadows: <Shadow>[
+                                  Shadow(
+                                    color: const Color(0xFFFF007F).withValues(alpha: 0.5),
+                                    blurRadius: 12,
+                                  ),
+                                ],
+                              ),
                             ),
-                          ],
-                        ),
+                          ),
+                          const SizedBox(height: 2),
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              counterText.subLine,
+                              style: GoogleFonts.plusJakartaSans(
+                                fontSize: 10,
+                                fontWeight: FontWeight.w600,
+                                color: Colors.white70,
+                                fontFeatures: const [FontFeature.tabularFigures()],
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ],
@@ -294,9 +286,52 @@ class _PrecisionTickerState extends ConsumerState<PrecisionTicker>
           ),
         ),
       ),
-    ),
-  ),
-);
+    );
+  }
+}
+
+class _TickerRingPainter extends CustomPainter {
+  final Color accentColor;
+  final double progress;
+
+  _TickerRingPainter({required this.accentColor, required this.progress});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = Offset(size.width / 2, size.height / 2);
+    final radius = math.min(size.width, size.height) / 2 - 12;
+
+    final trackPaint = Paint()
+      ..color = accentColor.withValues(alpha: 0.15)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 6.0
+      ..strokeCap = StrokeCap.round;
+
+    canvas.drawCircle(center, radius, trackPaint);
+
+    final glowPaint = Paint()
+      ..color = accentColor
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 6.0
+      ..strokeCap = StrokeCap.round
+      ..maskFilter = const MaskFilter.blur(BlurStyle.outer, 8.0);
+
+    final progressPaint = Paint()
+      ..color = accentColor
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 6.0
+      ..strokeCap = StrokeCap.round;
+
+    const startAngle = -math.pi / 2;
+    final sweepAngle = 2 * math.pi * progress.clamp(0.05, 1.0);
+
+    canvas.drawArc(Rect.fromCircle(center: center, radius: radius), startAngle, sweepAngle, false, glowPaint);
+    canvas.drawArc(Rect.fromCircle(center: center, radius: radius), startAngle, sweepAngle, false, progressPaint);
+  }
+
+  @override
+  bool shouldRepaint(covariant _TickerRingPainter oldDelegate) {
+    return oldDelegate.accentColor != accentColor || oldDelegate.progress != progress;
   }
 }
 

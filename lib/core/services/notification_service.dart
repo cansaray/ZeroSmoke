@@ -303,4 +303,32 @@ class NotificationService {
       platformChannelSpecifics,
     );
   }
+
+  /// Checks if daily water goal (3.0 L) has been reached by evening (20:00+), sends notification if not
+  static Future<void> checkAndSendEveningWaterReminder() async {
+    try {
+      final SharedPreferences prefs = await SharedPreferences.getInstance();
+      final DateTime now = DateTime.now();
+      if (now.hour < 20) return;
+
+      final String todayKey = 'water_intake_${now.year}_${now.month}_${now.day}';
+      final double todayAmount = prefs.getDouble(todayKey) ?? 0.0;
+
+      if (todayAmount < 3.0) {
+        final String lastAlertKey = 'last_water_alert_date_${now.year}_${now.month}_${now.day}';
+        final bool alreadyAlerted = prefs.getBool(lastAlertKey) ?? false;
+
+        if (!alreadyAlerted) {
+          await showNotification(
+            id: 999,
+            title: "💧 Su Hedefi Hatırlatması",
+            body: "Bugünkü 3 Litre su hedefine henüz ulaşmadın (${(todayAmount * 1000).toInt()} ml içildi). Sağlıklı bir yaşam için suyunu tamamla!",
+          );
+          await prefs.setBool(lastAlertKey, true);
+        }
+      }
+    } catch (e) {
+      debugPrint("Error checking evening water reminder: $e");
+    }
+  }
 }

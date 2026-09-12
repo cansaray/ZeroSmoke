@@ -9,6 +9,7 @@ import 'package:zero_smoke/core/navigation/app_router.dart';
 import 'package:zero_smoke/core/providers/haptic_provider.dart';
 import 'package:zero_smoke/core/services/auth_cleanup_service.dart';
 import 'package:zero_smoke/core/widgets/custom_error_boundary.dart';
+import 'package:zero_smoke/core/widgets/glass_container.dart';
 import 'package:zero_smoke/core/theme/day_cycle_theme.dart';
 import 'package:zero_smoke/core/theme/day_cycle_controller.dart';
 import 'package:zero_smoke/features/dashboard/presentation/screens/health_gains_screen.dart';
@@ -20,15 +21,14 @@ import 'package:zero_smoke/features/dashboard/presentation/widgets/precision_tic
 import 'package:zero_smoke/core/ui/animations/breathing_circle.dart';
 import 'package:zero_smoke/core/widgets/shimmer_loading.dart';
 import 'package:zero_smoke/core/widgets/custom_app_bar.dart';
-import 'package:zero_smoke/features/dashboard/presentation/providers/dashboard_layout_provider.dart';
 import 'package:zero_smoke/features/dashboard/presentation/providers/health_milestone_lock_engine.dart';
-import 'package:zero_smoke/features/dashboard/presentation/widgets/dashboard_extra_cards.dart';
 import 'package:zero_smoke/features/dashboard/presentation/widgets/financial_goal_smart_card.dart';
-import 'package:zero_smoke/features/dashboard/presentation/widgets/smart_focus_banner.dart';
 import 'package:zero_smoke/features/dashboard/presentation/widgets/hydration_macro_card.dart';
-import 'package:zero_smoke/features/dashboard/presentation/widgets/interactive_greeting_banner.dart';
+
 import 'package:zero_smoke/features/dashboard/models/health_milestone.dart';
 import 'package:zero_smoke/l10n/app_localizations.dart';
+import 'package:zero_smoke/features/auth/providers/auth_provider.dart';
+import 'package:zero_smoke/features/dashboard/presentation/widgets/dashboard_extra_cards.dart';
 
 class DashboardScreen extends ConsumerStatefulWidget {
   const DashboardScreen({super.key});
@@ -56,6 +56,26 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
 
     _initFocusSensor();
     _playMasterWelcomeHaptic();
+  }
+
+  String _getGreetingText(WidgetRef ref) {
+    final user = ref.watch(currentUserProvider);
+    final String? rawName = user?.displayName;
+    final String userName = (rawName != null && rawName.trim().isNotEmpty)
+        ? rawName.trim().split(' ').first
+        : "Kadir";
+
+    final now = DateTime.now();
+    final int currentHour = now.hour;
+    if (currentHour >= 5 && currentHour < 12) {
+      return "Günaydın, $userName";
+    } else if (currentHour >= 12 && currentHour < 18) {
+      return "İyi Günler, $userName";
+    } else if (currentHour >= 18 && currentHour < 23) {
+      return "İyi Akşamlar, $userName";
+    } else {
+      return "İyi Geceler, $userName";
+    }
   }
 
   @override
@@ -96,7 +116,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
       (AccelerometerEvent event) {
         if (!mounted) return;
         final DateTime now = DateTime.now();
-        if (now.difference(_lastAccelTime).inMilliseconds < 200) return; // Throttled to ~5 Hz
+        if (now.difference(_lastAccelTime).inMilliseconds < 200) return;
         _lastAccelTime = now;
 
         final bool isFaceDown = event.z < -8.5;
@@ -189,81 +209,139 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
     });
 
     final metricsAsync = ref.watch(quitStatsProvider);
-    final dashboardState = ref.watch(dashboardLayoutProvider);
-    final visibleCardKeys = dashboardState.cardOrder
-        .toSet()
-        .where((key) => ref.read(dashboardLayoutProvider.notifier).isCardVisible(key))
-        .toList();
-
-    final List<String> cardKeys = visibleCardKeys.isNotEmpty
-        ? visibleCardKeys
-        : DashboardLayoutState.defaultCardOrder;
-        
-    debugPrint("DashboardScreen: metricsAsync is ${metricsAsync.runtimeType}");
-    debugPrint("DashboardScreen: cardKeys are $cardKeys");
 
     return metricsAsync.when(
       data: (QuitStats metrics) {
-        return Container(
-          color: Colors.transparent,
-          child: Stack(
-            children: <Widget>[
-              Scaffold(
-                backgroundColor: Colors.transparent,
-                extendBodyBehindAppBar: true,
-                appBar: CustomAppBar(
-                  title: l10n.appTitle,
-                  showLogo: true,
-                  scrollController: _scrollController,
-                ),
-                body: SafeArea(
-                  child: ReorderableListView.builder(
-                    scrollController: _scrollController,
-                    physics: const BouncingScrollPhysics(),
-                    padding: const EdgeInsets.fromLTRB(16, 2, 16, 80),
-                    proxyDecorator: (Widget child, int index, Animation<double> animation) {
-                      return AnimatedBuilder(
-                        animation: animation,
-                        builder: (BuildContext context, Widget? child) {
-                          final double animValue = Curves.easeInOut.transform(animation.value);
-                          final double scale = 1.0 + (0.02 * animValue);
-                          return Transform.scale(
-                            scale: scale,
-                            child: Material(
-                              color: Colors.transparent,
-                              elevation: 8,
-                              shadowColor: Colors.black38,
-                              borderRadius: BorderRadius.circular(24),
-                              child: child,
-                            ),
-                          );
-                        },
-                        child: child,
-                      );
-                    },
-                    onReorder: (int oldIndex, int newIndex) {
-                      HapticFeedback.mediumImpact();
-                      ref.read(dashboardLayoutProvider.notifier).reorderVisibleCards(oldIndex, newIndex);
-                    },
-                    itemCount: cardKeys.length,
-                    itemBuilder: (BuildContext context, int index) {
-                      final String cardKey = cardKeys[index];
-                      return Padding(
-                        key: ValueKey<String>(cardKey),
-                        padding: const EdgeInsets.only(bottom: 6),
-                        child: _DashboardCardSlot(
-                          index: index + 1,
-                          cardKey: cardKey,
-                          metrics: metrics,
-                          appearanceController: _appearanceController,
-                        ),
-                      );
-                    },
+        return Scaffold(
+          backgroundColor: Colors.transparent,
+          extendBodyBehindAppBar: true,
+          appBar: CustomAppBar(
+            title: l10n.appTitle,
+            showLogo: true,
+            scrollController: _scrollController,
+          ),
+          body: SafeArea(
+            child: SingleChildScrollView(
+              controller: _scrollController,
+              physics: const BouncingScrollPhysics(),
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 90),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  // 1. Top Section (Free-floating): Greeting (90% opacity white)
+                  Text(
+                    _getGreetingText(ref),
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 22,
+                      fontWeight: FontWeight.w700,
+                      color: Colors.white.withValues(alpha: 0.90),
+                      letterSpacing: 0.5,
+                    ),
                   ),
-                ),
+                  const SizedBox(height: 10),
+                  // Frameless minimalist mood emojis floating directly on background
+                  const WillpowerTrackerCard(),
+                  const SizedBox(height: 14),
+
+                  // 2. Mid-Top Section (Free-floating): Motivational slogan in clean modern sans-serif typography (70% opacity white)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    child: Text(
+                      l10n.appSlogan,
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w400,
+                        color: Colors.white.withValues(alpha: 0.70),
+                        letterSpacing: 0.3,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  const SizedBox(height: 14),
+
+                  // 2. Middle Section: Counter & Water Tracker inside spacious rounded frosted glass card
+                  GlassContainer(
+                    padding: const EdgeInsets.all(16),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Expanded(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                "DUMANSIZ ZAMAN",
+                                style: GoogleFonts.plusJakartaSans(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w800,
+                                  color: Colors.white70,
+                                  letterSpacing: 1.0,
+                                ),
+                              ),
+                              const SizedBox(height: 12),
+                              AspectRatio(
+                                aspectRatio: 1.0,
+                                child: PrecisionTicker(
+                                  startDate: metrics.startDate,
+                                  totalVolumeSeconds: metrics.totalVolumeDuration.inSeconds - metrics.duration.inSeconds,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 16),
+                        Expanded(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                "GÜNLÜK SU TAKİBİ",
+                                style: GoogleFonts.plusJakartaSans(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w800,
+                                  color: Colors.white70,
+                                  letterSpacing: 1.0,
+                                ),
+                              ),
+                              const SizedBox(height: 12),
+                              const HydrationMacroCard(),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+
+                  // 3. Lower Section: Two side-by-side rounded glass cards for Financial Savings & Cigarettes Not Smoked
+                  const GlassContainer(
+                    padding: EdgeInsets.all(16),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        DashboardSavingsAndAvoidedRow(),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+
+                  // 4. Larger glass card containing Felç Riski and Yeni Koşu Ayakkabısı
+                  const GlassContainer(
+                    padding: EdgeInsets.all(16),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        ClosestHealthMilestoneCard(isFrameless: false),
+                        SizedBox(height: 12),
+                        NearestFinancialGoalCard(isFrameless: false),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+                ],
               ),
-              const InteractiveGreetingBanner(),
-            ],
+            ),
           ),
         );
       },
@@ -305,67 +383,6 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
   }
 }
 
-class _DashboardCardSlot extends StatelessWidget {
-  final int index;
-  final String cardKey;
-  final QuitStats metrics;
-  final AnimationController appearanceController;
-
-  const _DashboardCardSlot({
-    required this.index,
-    required this.cardKey,
-    required this.metrics,
-    required this.appearanceController,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return RepaintBoundary(
-      child: _buildCardContent(cardKey, metrics),
-    );
-  }
-
-  Widget _buildCardContent(String key, QuitStats metrics) {
-    switch (key) {
-      case 'motivation':
-        return const SmartFocusBanner();
-      case 'willpower':
-        return const WillpowerTrackerCard();
-      case 'ticker':
-        return Row(
-          children: [
-            Expanded(
-              flex: 3,
-              child: PrecisionTicker(
-                startDate: metrics.startDate,
-                totalVolumeSeconds: metrics.totalVolumeDuration.inSeconds - metrics.duration.inSeconds,
-              ),
-            ),
-            const SizedBox(width: 8),
-            const Expanded(
-              flex: 2,
-              child: HydrationMacroCard(),
-            ),
-          ],
-        );
-      case 'financial':
-        return const Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            DashboardSavingsAndAvoidedRow(),
-            SizedBox(height: 6),
-            NearestFinancialGoalCard(),
-          ],
-        );
-      case 'cigarettes':
-        return const SizedBox.shrink();
-      default:
-        return const SizedBox.shrink();
-    }
-  }
-}
-
 class DashboardSavingsAndAvoidedRow extends StatelessWidget {
   const DashboardSavingsAndAvoidedRow({super.key});
 
@@ -381,10 +398,13 @@ class DashboardSavingsAndAvoidedRow extends StatelessWidget {
   }
 }
 
-
-
 class ClosestHealthMilestoneCard extends ConsumerWidget {
-  const ClosestHealthMilestoneCard({super.key});
+  final bool isFrameless;
+
+  const ClosestHealthMilestoneCard({
+    super.key,
+    this.isFrameless = true,
+  });
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -415,6 +435,96 @@ class ClosestHealthMilestoneCard extends ConsumerWidget {
         ? const Color(0xFF047857)
         : const Color(0xFF10B981);
 
+    final Widget contentRow = Row(
+      children: [
+        Container(
+          padding: const EdgeInsets.all(8),
+          decoration: BoxDecoration(
+            color: accentGreen.withValues(alpha: 0.15),
+            shape: BoxShape.circle,
+          ),
+          child: Icon(
+            closestMilestone.icon,
+            color: accentGreen,
+            size: 20,
+          ),
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                "FELÇ RİSKİ",
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: GoogleFonts.plusJakartaSans(
+                  fontSize: 10,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: 0.8,
+                  color: accentGreen,
+                ),
+              ),
+              const SizedBox(height: 2),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  closestMilestone.timeText,
+                  style: GoogleFonts.plusJakartaSans(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                    color: titleColor,
+                    fontFeatures: const <FontFeature>[
+                      FontFeature.tabularFigures(),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(width: 4),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+          decoration: BoxDecoration(
+            color: accentGreen.withValues(alpha: 0.18),
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(
+              color: accentGreen.withValues(alpha: 0.35),
+              width: 0.8,
+            ),
+          ),
+          child: Text(
+            "%${(computedProgress * 100).toInt()}",
+            style: GoogleFonts.jetBrainsMono(
+              color: accentGreen,
+              fontWeight: FontWeight.w900,
+              fontSize: 10,
+            ),
+          ),
+        ),
+      ],
+    );
+
+    if (isFrameless) {
+      return Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: () {
+            HapticFeedback.lightImpact();
+            HealthGainsScreen.navigateTo(context);
+          },
+          borderRadius: BorderRadius.circular(16),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+            child: contentRow,
+          ),
+        ),
+      );
+    }
+
     return ClipRRect(
       borderRadius: BorderRadius.circular(20),
       child: BackdropFilter(
@@ -434,78 +544,7 @@ class ClosestHealthMilestoneCard extends ConsumerWidget {
                 borderRadius: BorderRadius.circular(20),
                 border: Border.all(color: borderColor, width: 0.8),
               ),
-              child: Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: accentGreen.withValues(alpha: 0.15),
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(
-                      closestMilestone.icon,
-                      color: accentGreen,
-                      size: 20,
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          closestMilestone.title.toUpperCase(),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: GoogleFonts.plusJakartaSans(
-                            fontSize: 10,
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: 0.8,
-                            color: accentGreen,
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        FittedBox(
-                          fit: BoxFit.scaleDown,
-                          alignment: Alignment.centerLeft,
-                          child: Text(
-                            closestMilestone.timeText,
-                            style: GoogleFonts.plusJakartaSans(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w700,
-                              color: titleColor,
-                              fontFeatures: const <FontFeature>[
-                                FontFeature.tabularFigures(),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 4),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
-                    decoration: BoxDecoration(
-                      color: accentGreen.withValues(alpha: 0.18),
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(
-                        color: accentGreen.withValues(alpha: 0.35),
-                        width: 0.8,
-                      ),
-                    ),
-                    child: Text(
-                      "%${(computedProgress * 100).toInt()}",
-                      style: GoogleFonts.jetBrainsMono(
-                        color: accentGreen,
-                        fontWeight: FontWeight.w900,
-                        fontSize: 10,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
+              child: contentRow,
             ),
           ),
         ),

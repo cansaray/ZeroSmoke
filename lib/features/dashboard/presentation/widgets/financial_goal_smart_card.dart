@@ -12,7 +12,12 @@ import '../screens/dream_chest_screen.dart';
 
 /// 2. Nearest Financial Goal Card (En Yakın Finansal Hedef Kartı)
 class NearestFinancialGoalCard extends ConsumerWidget {
-  const NearestFinancialGoalCard({super.key});
+  final bool isFrameless;
+
+  const NearestFinancialGoalCard({
+    super.key,
+    this.isFrameless = true,
+  });
 
   String _formatCurrency(double amount) {
     final parts = amount.toStringAsFixed(0).replaceAllMapped(
@@ -66,6 +71,91 @@ class NearestFinancialGoalCard extends ConsumerWidget {
     final Color accentColor = isLight ? const Color(0xFF0F766E) : dayCycleTheme.accentColor;
     final Color textColor = isLight ? const Color(0xFF0F766E) : dayCycleTheme.textSecondary;
 
+    final Widget contentColumn = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        // Title: Goal Name + Goal Amount
+        Row(
+          children: <Widget>[
+            Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: accentColor.withValues(alpha: 0.15),
+              ),
+              child: Icon(
+                Icons.flag_rounded,
+                color: accentColor,
+                size: 18,
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                "$goalName - ${_formatCurrency(safeGoalCost)}",
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: GoogleFonts.plusJakartaSans(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w700,
+                  color: titleColor,
+                ),
+              ),
+            ),
+            const SizedBox(width: 6),
+            Icon(
+              Icons.chevron_right_rounded,
+              color: textColor,
+              size: 20,
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+
+        // Thin Linear Progress Bar
+        ClipRRect(
+          borderRadius: BorderRadius.circular(4),
+          child: LinearProgressIndicator(
+            value: progress,
+            minHeight: 6,
+            backgroundColor: accentColor.withValues(alpha: 0.15),
+            valueColor: AlwaysStoppedAnimation<Color>(accentColor),
+          ),
+        ),
+        const SizedBox(height: 10),
+
+        // Bottom-right text: "Remaining to Goal: X ₺ (%Y completed)"
+        Align(
+          alignment: Alignment.centerRight,
+          child: Text(
+            "Hedefe Kalan: ${_formatCurrency(remainingAmount)} (%$percent tamamlandı)",
+            style: GoogleFonts.plusJakartaSans(
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+              color: textColor,
+            ),
+          ),
+        ),
+      ],
+    );
+
+    if (isFrameless) {
+      return RepaintBoundary(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 4),
+          child: InkWell(
+            onTap: () => DreamChestScreen.navigateTo(context),
+            borderRadius: BorderRadius.circular(16),
+            child: Padding(
+              padding: const EdgeInsets.all(8),
+              child: contentColumn,
+            ),
+          ),
+        ),
+      );
+    }
+
     return RepaintBoundary(
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 4),
@@ -87,74 +177,7 @@ class NearestFinancialGoalCard extends ConsumerWidget {
                       color: dayCycleTheme.glassBorderColor,
                     ),
                   ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: <Widget>[
-                      // Title: Goal Name + Goal Amount
-                      Row(
-                        children: <Widget>[
-                          Container(
-                            padding: const EdgeInsets.all(8),
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: accentColor.withValues(alpha: 0.15),
-                            ),
-                            child: Icon(
-                              Icons.flag_rounded,
-                              color: accentColor,
-                              size: 18,
-                            ),
-                          ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Text(
-                              "$goalName - ${_formatCurrency(safeGoalCost)}",
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: GoogleFonts.plusJakartaSans(
-                                fontSize: 15,
-                                fontWeight: FontWeight.w700,
-                                color: titleColor,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 6),
-                          Icon(
-                            Icons.chevron_right_rounded,
-                            color: textColor,
-                            size: 20,
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 12),
-
-                      // Thin Linear Progress Bar
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(4),
-                        child: LinearProgressIndicator(
-                          value: progress,
-                          minHeight: 6,
-                          backgroundColor: accentColor.withValues(alpha: 0.15),
-                          valueColor: AlwaysStoppedAnimation<Color>(accentColor),
-                        ),
-                      ),
-                      const SizedBox(height: 10),
-
-                      // Bottom-right text: "Remaining to Goal: X ₺ (%Y completed)"
-                      Align(
-                        alignment: Alignment.centerRight,
-                        child: Text(
-                          "Hedefe Kalan: ${_formatCurrency(remainingAmount)} (%$percent tamamlandı)",
-                          style: GoogleFonts.plusJakartaSans(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                            color: textColor,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
+                  child: contentColumn,
                 ),
               ),
             ),

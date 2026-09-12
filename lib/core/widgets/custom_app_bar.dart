@@ -10,7 +10,7 @@ import '../theme/day_cycle_theme.dart';
 import '../theme/day_cycle_controller.dart';
 import '../../features/dashboard/presentation/screens/main_navigation_screen.dart';
 import '../../features/dashboard/presentation/providers/focus_provider.dart';
-import '../../features/dashboard/presentation/widgets/interactive_greeting_banner.dart';
+import '../../features/dashboard/presentation/widgets/app_bar_greeting_banner.dart';
 
 class CustomAppBar extends ConsumerStatefulWidget implements PreferredSizeWidget {
   final String title;
