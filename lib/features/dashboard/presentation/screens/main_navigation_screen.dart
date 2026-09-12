@@ -20,7 +20,6 @@ import '../providers/focus_provider.dart';
 import '../providers/theme_provider.dart';
 import '../widgets/breathing_exercise_overlay.dart';
 import '../widgets/modern_bottom_bar.dart';
-import '../widgets/urge_log_dialog.dart';
 import 'dashboard_screen.dart';
 import 'dream_chest_screen.dart';
 import 'health_gains_screen.dart';
@@ -278,66 +277,6 @@ class TopDownMenuSheet extends ConsumerWidget {
                     ),
                     Divider(color: dayCycleTheme.glassBorderColor, height: 1, thickness: 0.8),
 
-                    // Quick Action Chips
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
-                      child: Row(
-                        children: <Widget>[
-                          Expanded(
-                            child: _buildQuickActionChip(
-                              context: context,
-                              ref: ref,
-                              emoji: "💧",
-                              icon: Icons.water_drop_rounded,
-                              label: "Su Kaydı",
-                              dayCycleTheme: dayCycleTheme,
-                              onTap: () {
-                                Navigator.pop(context);
-                                showDialog<void>(
-                                  context: context,
-                                  builder: (_) => const UrgeLogDialog(),
-                                );
-                              },
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: _buildQuickActionChip(
-                              context: context,
-                              ref: ref,
-                              emoji: "🧘",
-                              icon: Icons.self_improvement_rounded,
-                              label: "Nefes Egzersizi",
-                              dayCycleTheme: dayCycleTheme,
-                              onTap: () {
-                                Navigator.pop(context);
-                                ref.read(breathingProvider.notifier).startExercise();
-                              },
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: _buildQuickActionChip(
-                              context: context,
-                              ref: ref,
-                              emoji: "📝",
-                              icon: Icons.edit_note_rounded,
-                              label: "Hızlı Not",
-                              dayCycleTheme: dayCycleTheme,
-                              onTap: () {
-                                Navigator.pop(context);
-                                showDialog<void>(
-                                  context: context,
-                                  builder: (_) => const UrgeLogDialog(),
-                                );
-                              },
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    Divider(color: dayCycleTheme.glassBorderColor, height: 1, thickness: 0.8),
-
                     // Navigation Menu Rows
                     Flexible(
                       child: SingleChildScrollView(
@@ -418,71 +357,7 @@ class TopDownMenuSheet extends ConsumerWidget {
     );
   }
 
-  static Widget _buildQuickActionChip({
-    required BuildContext context,
-    required WidgetRef ref,
-    required String emoji,
-    required IconData icon,
-    required String label,
-    required DayCycleTheme dayCycleTheme,
-    required VoidCallback onTap,
-  }) {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: () {
-          HapticFeedback.lightImpact();
-          onTap();
-        },
-        borderRadius: BorderRadius.circular(14),
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
-          decoration: BoxDecoration(
-            color: dayCycleTheme.glassCardColor,
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(
-              color: dayCycleTheme.glassBorderColor,
-              width: 0.8,
-            ),
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: <Widget>[
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: <Widget>[
-                  Text(
-                    emoji,
-                    style: const TextStyle(fontSize: 14),
-                  ),
-                  const SizedBox(width: 4),
-                  Icon(
-                    icon,
-                    size: 16,
-                    color: dayCycleTheme.accentText,
-                  ),
-                ],
-              ),
-              const SizedBox(height: 4),
-              Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                textAlign: TextAlign.center,
-                style: GoogleFonts.plusJakartaSans(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
-                  color: dayCycleTheme.textPrimary,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
+
 
   static Widget _buildEliteMenuItem(
     BuildContext context, {

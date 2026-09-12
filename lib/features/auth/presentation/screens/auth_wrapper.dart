@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zero_smoke/features/auth/providers/auth_provider.dart';
 import 'login_screen.dart';
 import 'package:zero_smoke/features/onboarding/presentation/screens/splash_screen.dart';
+import 'package:zero_smoke/features/dashboard/presentation/screens/main_navigation_screen.dart';
 
 class AuthWrapper extends ConsumerWidget {
   const AuthWrapper({super.key});
@@ -15,7 +16,7 @@ class AuthWrapper extends ConsumerWidget {
     return authState.when(
       data: (User? user) {
         if (user != null) {
-          return const SplashScreen();
+          return const MainNavigationScreen();
         }
         return const LoginScreen();
       },

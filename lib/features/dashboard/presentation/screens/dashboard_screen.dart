@@ -26,6 +26,7 @@ import 'package:zero_smoke/features/dashboard/presentation/widgets/dashboard_ext
 import 'package:zero_smoke/features/dashboard/presentation/widgets/financial_goal_smart_card.dart';
 import 'package:zero_smoke/features/dashboard/presentation/widgets/smart_focus_banner.dart';
 import 'package:zero_smoke/features/dashboard/presentation/widgets/hydration_macro_card.dart';
+import 'package:zero_smoke/features/dashboard/presentation/widgets/interactive_greeting_banner.dart';
 import 'package:zero_smoke/features/dashboard/models/health_milestone.dart';
 import 'package:zero_smoke/l10n/app_localizations.dart';
 
@@ -261,6 +262,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                   ),
                 ),
               ),
+              const InteractiveGreetingBanner(),
             ],
           ),
         );

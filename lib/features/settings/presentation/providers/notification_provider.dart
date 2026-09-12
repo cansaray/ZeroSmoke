@@ -20,12 +20,6 @@ class NotificationNotifier extends StateNotifier<NotificationSettings> {
       dailyMoodEnabled: moodEnabled,
       milestonesEnabled: milestonesEnabled,
     );
-
-    if (moodEnabled) {
-      await NotificationService.scheduleDailyMoodNotifications();
-    } else {
-      await NotificationService.cancelDailyMoodNotifications();
-    }
   }
 
   Future<void> toggleDailyMood(bool value) async {

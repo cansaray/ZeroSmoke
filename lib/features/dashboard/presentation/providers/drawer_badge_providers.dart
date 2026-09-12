@@ -8,7 +8,7 @@ class UnreadNotificationsNotifier extends Notifier<int> {
   @override
   int build() {
     _initializeFcmListeners();
-    return 1;
+    return 0;
   }
 
   /// Subscribes to FCM foreground and background message streams.
@@ -73,7 +73,7 @@ final NotifierProvider<UnreadNotificationsNotifier, int> unreadNotificationsCoun
     NotifierProvider<UnreadNotificationsNotifier, int>(UnreadNotificationsNotifier.new);
 
 /// Reactive provider for unread certificates badge count.
-final StateProvider<int> unreadCertificatesCountProvider = StateProvider<int>((Ref ref) => 2);
+final StateProvider<int> unreadCertificatesCountProvider = StateProvider<int>((Ref ref) => 0);
 
 /// Reactive provider for spotter badge count.
 final StateProvider<int> spotterBadgeCountProvider = StateProvider<int>((Ref ref) => 0);

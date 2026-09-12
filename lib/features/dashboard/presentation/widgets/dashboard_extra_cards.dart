@@ -1541,6 +1541,7 @@ class QuickReliefCard extends ConsumerWidget {
 /// Frameless Tactile Mood Button (Embedded in Wallpaper with Dynamic Radial Aura & Haptic Feedback)
 class Tactile3DMoodButton extends StatefulWidget {
   final String emoji;
+  final String label;
   final Color accentColor;
   final bool isSelected;
   final VoidCallback onTap;
@@ -1548,6 +1549,7 @@ class Tactile3DMoodButton extends StatefulWidget {
   const Tactile3DMoodButton({
     super.key,
     required this.emoji,
+    required this.label,
     required this.accentColor,
     required this.isSelected,
     required this.onTap,
@@ -1607,7 +1609,7 @@ class _Tactile3DMoodButtonState extends State<Tactile3DMoodButton>
         animation: _springController,
         builder: (BuildContext context, Widget? child) {
           final double pressValue = _springController.value.clamp(0.0, 1.0);
-          final double scale = (widget.isSelected ? 1.25 : 1.0) - (pressValue * 0.12);
+          final double scale = (widget.isSelected ? 1.15 : 1.0) - (pressValue * 0.12);
 
           return GestureDetector(
             behavior: HitTestBehavior.opaque,
@@ -1616,44 +1618,69 @@ class _Tactile3DMoodButtonState extends State<Tactile3DMoodButton>
             onTapCancel: _handleTapCancel,
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 2.0),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: <Widget>[
-                  Transform.scale(
-                    scale: scale,
-                    child: AnimatedOpacity(
-                      duration: const Duration(milliseconds: 200),
-                      opacity: widget.isSelected ? 1.0 : 0.65,
-                      child: Text(
-                        widget.emoji,
-                        style: const TextStyle(
-                          fontSize: 26,
-                          fontFamilyFallback: <String>[
-                            'Noto Color Emoji',
-                            'Apple Color Emoji',
-                            'Segoe UI Emoji',
-                            'NotoColorEmoji',
-                            'sans-serif',
-                          ],
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 250),
+                curve: Curves.easeOutCubic,
+                padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
+                decoration: BoxDecoration(
+                  color: widget.isSelected
+                      ? widget.accentColor.withValues(alpha: 0.18)
+                      : Colors.transparent,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(
+                    color: widget.isSelected
+                        ? widget.accentColor.withValues(alpha: 0.5)
+                        : Colors.transparent,
+                    width: widget.isSelected ? 1.2 : 0.0,
+                  ),
+                  boxShadow: widget.isSelected
+                      ? <BoxShadow>[
+                          BoxShadow(
+                            color: widget.accentColor.withValues(alpha: 0.3),
+                            blurRadius: 10,
+                            spreadRadius: 1,
+                          ),
+                        ]
+                      : null,
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: <Widget>[
+                    Transform.scale(
+                      scale: scale,
+                      child: AnimatedOpacity(
+                        duration: const Duration(milliseconds: 200),
+                        opacity: widget.isSelected ? 1.0 : 0.65,
+                        child: Text(
+                          widget.emoji,
+                          style: const TextStyle(
+                            fontSize: 26,
+                            fontFamilyFallback: <String>[
+                              'Noto Color Emoji',
+                              'Apple Color Emoji',
+                              'Segoe UI Emoji',
+                              'NotoColorEmoji',
+                              'sans-serif',
+                            ],
+                          ),
                         ),
                       ),
                     ),
-                  ),
-
-                  const SizedBox(height: 3),
-
-                  // Zarif, minimal aktif çizgisi / noktası
-                  AnimatedContainer(
-                    duration: const Duration(milliseconds: 200),
-                    curve: Curves.easeOutCubic,
-                    width: widget.isSelected ? 10 : 0,
-                    height: 3,
-                    decoration: BoxDecoration(
-                      color: widget.isSelected ? widget.accentColor : Colors.transparent,
-                      borderRadius: BorderRadius.circular(2),
+                    const SizedBox(height: 6),
+                    Text(
+                      widget.label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.center,
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 11,
+                        fontWeight: widget.isSelected ? FontWeight.w800 : FontWeight.w600,
+                        color: widget.isSelected ? widget.accentColor : Colors.white70,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           );
@@ -1761,6 +1788,7 @@ class _WillpowerTrackerCardState extends ConsumerState<WillpowerTrackerCard>
                   ),
                   child: Tactile3DMoodButton(
                     emoji: mood["emoji"] as String,
+                    label: mood["label"] as String,
                     accentColor: moodColor,
                     isSelected: isSelected,
                     onTap: () => _handleMoodTap(index),

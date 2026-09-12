@@ -10,6 +10,7 @@ import '../theme/day_cycle_theme.dart';
 import '../theme/day_cycle_controller.dart';
 import '../../features/dashboard/presentation/screens/main_navigation_screen.dart';
 import '../../features/dashboard/presentation/providers/focus_provider.dart';
+import '../../features/dashboard/presentation/widgets/interactive_greeting_banner.dart';
 
 class CustomAppBar extends ConsumerStatefulWidget implements PreferredSizeWidget {
   final String title;
@@ -132,12 +133,40 @@ class _CustomAppBarState extends ConsumerState<CustomAppBar> with TickerProvider
                             },
                           )
                         : null),
-                title: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (widget.showLogo) ...[
-                      GestureDetector(
-                        onDoubleTap: _playVoiceMotivation,
+                title: GestureDetector(
+                  onTap: () {
+                    HapticFeedback.lightImpact();
+                    ref.read(greetingTriggerProvider.notifier).state++;
+                  },
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (widget.showLogo) ...[
+                        GestureDetector(
+                          onDoubleTap: _playVoiceMotivation,
+                          child: AnimatedBuilder(
+                            animation: _prismController,
+                            builder: (context, child) {
+                              final double v = _prismController.value;
+                              return ShaderMask(
+                                shaderCallback: (Rect bounds) => LinearGradient(
+                                  colors: prismColors,
+                                  stops: const <double>[0.0, 0.25, 0.5, 0.75, 1.0],
+                                  begin: Alignment(-2.0 + (v * 4.0), -1.0),
+                                  end: Alignment(-1.0 + (v * 4.0), 1.0),
+                                ).createShader(bounds),
+                                child: Icon(
+                                  Icons.air_rounded,
+                                  color: adaptiveTextColor,
+                                  size: 26,
+                                ),
+                              );
+                            },
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                      ],
+                      Flexible(
                         child: AnimatedBuilder(
                           animation: _prismController,
                           builder: (context, child) {
@@ -149,50 +178,28 @@ class _CustomAppBarState extends ConsumerState<CustomAppBar> with TickerProvider
                                 begin: Alignment(-2.0 + (v * 4.0), -1.0),
                                 end: Alignment(-1.0 + (v * 4.0), 1.0),
                               ).createShader(bounds),
-                              child: Icon(
-                                Icons.air_rounded,
-                                color: adaptiveTextColor,
-                                size: 26,
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                alignment: Alignment.centerLeft,
+                                child: Text(
+                                  widget.title,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: widget.titleStyle ??
+                                      GoogleFonts.plusJakartaSans(
+                                        fontWeight: FontWeight.w800,
+                                        fontSize: 18,
+                                        color: adaptiveTextColor,
+                                        letterSpacing: 0.5,
+                                      ),
+                                ),
                               ),
                             );
                           },
                         ),
                       ),
-                      const SizedBox(width: 8),
                     ],
-                    Flexible(
-                      child: AnimatedBuilder(
-                        animation: _prismController,
-                        builder: (context, child) {
-                          final double v = _prismController.value;
-                          return ShaderMask(
-                            shaderCallback: (Rect bounds) => LinearGradient(
-                              colors: prismColors,
-                              stops: const <double>[0.0, 0.25, 0.5, 0.75, 1.0],
-                              begin: Alignment(-2.0 + (v * 4.0), -1.0),
-                              end: Alignment(-1.0 + (v * 4.0), 1.0),
-                            ).createShader(bounds),
-                            child: FittedBox(
-                              fit: BoxFit.scaleDown,
-                              alignment: Alignment.centerLeft,
-                              child: Text(
-                                widget.title,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: widget.titleStyle ??
-                                    GoogleFonts.plusJakartaSans(
-                                      fontWeight: FontWeight.w800,
-                                      fontSize: 18,
-                                      color: adaptiveTextColor,
-                                      letterSpacing: 0.5,
-                                    ),
-                              ),
-                            ),
-                          );
-                        },
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
                 actions: [
                   if (widget.actions != null) ...widget.actions!,
