@@ -57,6 +57,29 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
     }
   }
 
+  String _getLargestSignificantUnit(Duration duration) {
+    final int totalDays = duration.inDays;
+    if (totalDays >= 365) {
+      final int years = totalDays ~/ 365;
+      return "$years Yıl";
+    } else if (totalDays >= 30) {
+      final int months = totalDays ~/ 30;
+      return "$months Ay";
+    } else if (totalDays >= 7) {
+      final int weeks = totalDays ~/ 7;
+      return "$weeks Hafta";
+    } else if (totalDays >= 1) {
+      return "$totalDays Gün";
+    } else {
+      final int hours = duration.inHours;
+      if (hours > 0) {
+        return "$hours Saat";
+      } else {
+        return "${duration.inMinutes} Dakika";
+      }
+    }
+  }
+
   @override
   void initState() {
     super.initState();
@@ -969,9 +992,6 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
         final int hours = metrics.duration.inHours % 24;
         final int minutes = metrics.duration.inMinutes % 60;
         final int seconds = metrics.duration.inSeconds % 60;
-        final String heroTimerText = metrics.duration.inDays > 0
-            ? "${metrics.duration.inDays}g ${hours.toString().padLeft(2, '0')}:${minutes.toString().padLeft(2, '0')}:${seconds.toString().padLeft(2, '0')}"
-            : "${hours.toString().padLeft(2, '0')}:${minutes.toString().padLeft(2, '0')}:${seconds.toString().padLeft(2, '0')}";
 
         final double progressValue = ((metrics.duration.inSeconds % 86400) / 86400.0).clamp(0.02, 1.0);
 
@@ -1093,7 +1113,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                                     borderRadius: BorderRadius.circular(20),
                                   ),
                                   child: Text(
-                                    "🔥 ${metrics.duration.inDays} Gün",
+                                    "🔥 ${_getLargestSignificantUnit(metrics.duration)}",
                                     style: const TextStyle(
                                       color: Colors.orangeAccent,
                                       fontWeight: FontWeight.bold,
@@ -1206,21 +1226,33 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                                       const SizedBox(height: 8),
                                       if (_timerViewMode == 0) ...[
                                         Text(
-                                          heroTimerText,
+                                          _getLargestSignificantUnit(metrics.duration),
                                           style: const TextStyle(
                                             color: Colors.white,
-                                            fontSize: 42,
-                                            fontWeight: FontWeight.bold,
+                                            fontSize: 32,
+                                            fontWeight: FontWeight.w900,
                                             fontFeatures: <FontFeature>[FontFeature.tabularFigures()],
                                           ),
                                         ),
-                                        const SizedBox(height: 8),
+                                        const SizedBox(height: 4),
                                         Text(
-                                          metrics.duration.inDays > 0 ? "GÜN  SAAT : DAKİKA : SANİYE" : "SAAT  DAKİKA  SANİYE",
+                                          "${metrics.duration.inDays} GÜN",
                                           style: const TextStyle(
-                                            color: Colors.white38,
-                                            fontSize: 10,
-                                            letterSpacing: 1.5,
+                                            color: Colors.white54,
+                                            fontSize: 14,
+                                            fontWeight: FontWeight.w700,
+                                            letterSpacing: 1.2,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 6),
+                                        Text(
+                                          "${hours.toString().padLeft(2, '0')}:${minutes.toString().padLeft(2, '0')}:${seconds.toString().padLeft(2, '0')}",
+                                          style: const TextStyle(
+                                            color: Colors.cyanAccent,
+                                            fontSize: 16,
+                                            fontWeight: FontWeight.bold,
+                                            fontFeatures: <FontFeature>[FontFeature.tabularFigures()],
+                                            letterSpacing: 1.0,
                                           ),
                                         ),
                                       ] else if (_timerViewMode == 1) ...[

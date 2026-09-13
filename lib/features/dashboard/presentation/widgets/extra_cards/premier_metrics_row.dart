@@ -92,6 +92,7 @@ class PremierMetricsRow extends ConsumerWidget {
                                               color: textColor,
                                               fontSize: 14,
                                               fontWeight: FontWeight.w900,
+                                              fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
                                             ),
                                           ),
                                         ),

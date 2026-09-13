@@ -75,6 +75,7 @@ class FinancialSavingsCard extends ConsumerWidget {
                         color: textColor,
                         fontSize: 16,
                         fontWeight: FontWeight.w900,
+                        fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
                       ),
                     ),
                   ),
