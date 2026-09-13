@@ -22,7 +22,7 @@ import 'package:zero_smoke/features/dashboard/presentation/providers/focus_provi
 import 'package:zero_smoke/features/dashboard/presentation/providers/milestone_provider.dart';
 import 'package:zero_smoke/features/dashboard/presentation/providers/mood_provider.dart';
 import 'package:zero_smoke/features/dashboard/presentation/providers/stats_provider.dart';
-import 'package:zero_smoke/features/dashboard/presentation/providers/theme_provider.dart';
+import 'package:zero_smoke/core/theme/day_cycle_controller.dart';
 import 'package:zero_smoke/features/dashboard/presentation/providers/water_intake_provider.dart';
 import 'package:zero_smoke/features/dashboard/presentation/providers/willpower_streak_provider.dart';
 import 'package:zero_smoke/features/dashboard/presentation/widgets/urge_log_dialog.dart';

@@ -5,7 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:zero_smoke/features/auth/services/auth_service.dart';
 import 'package:zero_smoke/features/auth/providers/auth_provider.dart';
-import 'package:zero_smoke/features/dashboard/presentation/providers/theme_provider.dart';
+import 'package:zero_smoke/core/theme/day_cycle_controller.dart';
 import '../../../../core/services/preferences_service.dart';
 import 'package:zero_smoke/l10n/app_localizations.dart';
 

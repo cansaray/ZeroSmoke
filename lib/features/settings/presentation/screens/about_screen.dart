@@ -5,8 +5,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
-import '../../../../core/theme/day_cycle_controller.dart';
-import '../../../../core/theme/day_cycle_theme.dart';
 import '../../../../core/widgets/custom_app_bar.dart';
 
 class AboutScreen extends ConsumerStatefulWidget {
@@ -36,24 +34,13 @@ class _AboutScreenState extends ConsumerState<AboutScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final DayCycleTheme theme = DayCycleTheme.of(context) ??
-        ref.watch(dayCycleThemeProvider) ??
-        DayCycleTheme.night;
-
     final String versionText = _packageInfo != null
         ? "v${_packageInfo!.version} (Build ${_packageInfo!.buildNumber})"
         : "v1.0.0 (Build 1)";
 
     return Container(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: <Color>[
-            theme.topSkyColor,
-            theme.horizonColor,
-          ],
-        ),
+      decoration: const BoxDecoration(
+        color: Color(0xFF0F1115),
       ),
       child: Scaffold(
         backgroundColor: Colors.transparent,
@@ -63,7 +50,7 @@ class _AboutScreenState extends ConsumerState<AboutScreen> {
             fontWeight: FontWeight.w900,
             fontSize: 18,
             letterSpacing: 1.2,
-            color: theme.textPrimary,
+            color: Colors.white,
           ),
           leading: IconButton(
             icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white, size: 20),
@@ -87,24 +74,24 @@ class _AboutScreenState extends ConsumerState<AboutScreen> {
                   height: 72,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: theme.ambientColor.withValues(alpha: 0.20),
+                    color: const Color(0xFF0F1115).withValues(alpha: 0.20),
                     border: Border.all(
-                      color: theme.accentColor.withValues(alpha: 0.30),
+                      color: const Color(0xFF00E5FF).withValues(alpha: 0.30),
                       width: 1.2,
                     ),
                     boxShadow: <BoxShadow>[
                       BoxShadow(
-                        color: theme.accentColor.withValues(alpha: 0.30),
+                        color: const Color(0xFF00E5FF).withValues(alpha: 0.30),
                         blurRadius: 28,
                         spreadRadius: 2,
                       ),
                     ],
                   ),
-                  child: Center(
+                  child: const Center(
                     child: Icon(
                       Icons.air_rounded,
                       size: 38,
-                      color: theme.accentColor,
+                      color: Color(0xFF00E5FF),
                     ),
                   ),
                 ),
@@ -118,7 +105,7 @@ class _AboutScreenState extends ConsumerState<AboutScreen> {
                   style: GoogleFonts.plusJakartaSans(
                     fontSize: 26,
                     fontWeight: FontWeight.w900,
-                    color: theme.textPrimary,
+                    color: Colors.white,
                     letterSpacing: 0.8,
                   ),
                 ),
@@ -129,7 +116,7 @@ class _AboutScreenState extends ConsumerState<AboutScreen> {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
                   decoration: BoxDecoration(
-                    color: theme.ambientColor.withValues(alpha: 0.15),
+                    color: const Color(0xFF0F1115).withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
                       color: Colors.white.withValues(alpha: 0.08),
@@ -142,7 +129,7 @@ class _AboutScreenState extends ConsumerState<AboutScreen> {
                     style: GoogleFonts.plusJakartaSans(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
-                      color: theme.textSecondary,
+                      color: Colors.white54,
                       letterSpacing: 0.4,
                     ),
                   ),
@@ -159,7 +146,7 @@ class _AboutScreenState extends ConsumerState<AboutScreen> {
                       width: double.infinity,
                       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
                       decoration: BoxDecoration(
-                        color: theme.ambientColor.withValues(alpha: 0.15),
+                        color: const Color(0xFF0F1115).withValues(alpha: 0.15),
                         borderRadius: BorderRadius.circular(20),
                         border: Border.all(
                           color: Colors.white.withValues(alpha: 0.08),
@@ -175,7 +162,7 @@ class _AboutScreenState extends ConsumerState<AboutScreen> {
                             style: GoogleFonts.plusJakartaSans(
                               fontSize: 16,
                               fontWeight: FontWeight.w800,
-                              color: theme.textPrimary,
+                              color: Colors.white,
                               letterSpacing: 0.4,
                             ),
                           ),
@@ -186,7 +173,7 @@ class _AboutScreenState extends ConsumerState<AboutScreen> {
                               fontSize: 13,
                               height: 1.5,
                               fontWeight: FontWeight.w500,
-                              color: theme.textSecondary,
+                              color: Colors.white54,
                             ),
                           ),
                         ],
@@ -201,7 +188,7 @@ class _AboutScreenState extends ConsumerState<AboutScreen> {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
                   decoration: BoxDecoration(
-                    color: theme.ambientColor.withValues(alpha: 0.12),
+                    color: const Color(0xFF0F1115).withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(16),
                     border: Border.all(
                       color: Colors.white.withValues(alpha: 0.06),
@@ -216,13 +203,13 @@ class _AboutScreenState extends ConsumerState<AboutScreen> {
                         style: GoogleFonts.plusJakartaSans(
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
-                          color: theme.textPrimary,
+                          color: Colors.white,
                         ),
                       ),
                       IconButton(
-                        icon: Icon(
+                        icon: const Icon(
                           Icons.mail_outline_rounded,
-                          color: theme.accentColor,
+                          color: Color(0xFF00E5FF),
                           size: 20,
                         ),
                         tooltip: "Contact Developer",
@@ -237,7 +224,7 @@ class _AboutScreenState extends ConsumerState<AboutScreen> {
                                 "Developer email copied to clipboard 📧",
                                 style: GoogleFonts.plusJakartaSans(fontSize: 12),
                               ),
-                              backgroundColor: theme.accentColor.withValues(alpha: 0.90),
+                              backgroundColor: const Color(0xFF00E5FF).withValues(alpha: 0.90),
                               behavior: SnackBarBehavior.floating,
                               duration: const Duration(seconds: 2),
                             ),
@@ -259,7 +246,7 @@ class _AboutScreenState extends ConsumerState<AboutScreen> {
                     style: GoogleFonts.plusJakartaSans(
                       fontSize: 11,
                       fontWeight: FontWeight.w500,
-                      color: theme.textSecondary.withValues(alpha: 0.60),
+                      color: Colors.white54.withValues(alpha: 0.60),
                       letterSpacing: 0.3,
                     ),
                   ),

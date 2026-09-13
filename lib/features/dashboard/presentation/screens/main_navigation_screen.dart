@@ -15,7 +15,6 @@ import '../../../settings/presentation/screens/edit_settings_screen.dart';
 import '../../../settings/presentation/screens/profile_screen.dart';
 import '../../../settings/presentation/screens/settings_screen.dart';
 import '../providers/breathing_provider.dart';
-import '../providers/theme_provider.dart';
 import '../widgets/breathing_exercise_overlay.dart';
 import 'dashboard_screen.dart';
 import 'dream_chest_screen.dart';

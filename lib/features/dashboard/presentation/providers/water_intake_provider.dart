@@ -197,6 +197,34 @@ class WaterIntakeNotifier extends StateNotifier<double> {
 
     _ref.invalidate(waterWeeklyStatsProvider);
   }
+
+  Future<void> subtractWaterMl(int amountMl) async {
+    final now = DateTime.now();
+    try {
+      final isar = _ref.read(isarServiceProvider);
+      final log = WaterLog()
+        ..amount = -amountMl
+        ..timestamp = now
+        ..dateString = _formatDateString(now);
+      await isar.saveWaterLog(log);
+    } catch (e) {
+      debugPrint("WaterIntakeNotifier Isar subtract warning: $e");
+    }
+
+    final prefs = await SharedPreferences.getInstance();
+    final newAmountLiters = (state - (amountMl / 1000.0)).clamp(0.0, 10.0);
+    state = newAmountLiters;
+    await prefs.setDouble(_todayKey, newAmountLiters);
+
+    _ref.read(lastAddedWaterMlProvider.notifier).state = -amountMl;
+    Future.delayed(const Duration(milliseconds: 1500), () {
+      if (_ref.read(lastAddedWaterMlProvider) == -amountMl) {
+        _ref.read(lastAddedWaterMlProvider.notifier).state = null;
+      }
+    });
+
+    _ref.invalidate(waterWeeklyStatsProvider);
+  }
 }
 
 final waterIntakeProvider = StateNotifierProvider<WaterIntakeNotifier, double>((ref) {
