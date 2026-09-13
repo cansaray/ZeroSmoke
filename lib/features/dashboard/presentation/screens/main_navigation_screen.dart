@@ -15,10 +15,8 @@ import '../../../settings/presentation/screens/edit_settings_screen.dart';
 import '../../../settings/presentation/screens/profile_screen.dart';
 import '../../../settings/presentation/screens/settings_screen.dart';
 import '../providers/breathing_provider.dart';
-import '../providers/focus_provider.dart';
 import '../providers/theme_provider.dart';
 import '../widgets/breathing_exercise_overlay.dart';
-import '../widgets/modern_bottom_bar.dart';
 import 'dashboard_screen.dart';
 import 'dream_chest_screen.dart';
 import 'health_gains_screen.dart';
@@ -83,8 +81,6 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final isFocusMode = ref.watch(isFocusModeProvider);
-    final isMaster = ref.watch(isMasterThemeEnabledProvider);
     final rawIndex = ref.watch(navigationIndexProvider);
     final selectedIndex = rawIndex.clamp(0, _screens.length - 1);
 
@@ -113,8 +109,6 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> {
       ],
     );
 
-    final bool isBreathing = ref.watch(breathingProvider).isBreathing;
-
     return Container(
       decoration: BoxDecoration(
         gradient: LinearGradient(
@@ -128,19 +122,10 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> {
       ),
       child: Scaffold(
         key: MainNavigationScreen.scaffoldKey,
-        backgroundColor: Colors.transparent,
-        body: currentBodyWidget,
-        bottomNavigationBar: (isFocusMode || isBreathing)
-            ? null
-            : ModernBottomBar(
-                selectedIndex: selectedIndex,
-                primaryColor: isMaster ? AppThemeTokens.metallicGold : const Color(0xFFB5C92B),
-                isMaster: isMaster,
-                onItemSelected: (int index) {
-                  HapticFeedback.selectionClick();
-                  ref.read(navigationIndexProvider.notifier).state = index;
-                },
-              ),
+        backgroundColor: const Color(0xFF0F1115),
+        body: SafeArea(
+          child: currentBodyWidget,
+        ),
       ),
     );
   }

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,7 +9,6 @@ import 'package:zero_smoke/core/navigation/app_router.dart';
 import 'package:zero_smoke/core/providers/haptic_provider.dart';
 import 'package:zero_smoke/core/services/auth_cleanup_service.dart';
 import 'package:zero_smoke/core/widgets/custom_error_boundary.dart';
-import 'package:zero_smoke/core/widgets/glass_container.dart';
 import 'package:zero_smoke/core/theme/day_cycle_theme.dart';
 import 'package:zero_smoke/core/theme/day_cycle_controller.dart';
 import 'package:zero_smoke/features/dashboard/presentation/screens/health_gains_screen.dart';
@@ -16,19 +16,13 @@ import 'package:zero_smoke/features/dashboard/presentation/providers/stats_provi
 import 'package:zero_smoke/features/dashboard/presentation/providers/milestone_provider.dart';
 import 'package:zero_smoke/features/dashboard/presentation/providers/focus_provider.dart';
 import 'package:zero_smoke/features/dashboard/presentation/providers/theme_provider.dart';
-import 'package:zero_smoke/features/dashboard/presentation/widgets/precision_ticker.dart';
 import 'package:zero_smoke/core/ui/animations/breathing_circle.dart';
 import 'package:zero_smoke/core/widgets/shimmer_loading.dart';
-import 'package:zero_smoke/core/widgets/custom_app_bar.dart';
 import 'package:zero_smoke/features/dashboard/presentation/providers/health_milestone_lock_engine.dart';
-import 'package:zero_smoke/features/dashboard/presentation/widgets/financial_goal_smart_card.dart';
-import 'package:zero_smoke/features/dashboard/presentation/widgets/hydration_macro_card.dart';
 
 import 'package:zero_smoke/features/dashboard/models/health_milestone.dart';
-import 'package:zero_smoke/l10n/app_localizations.dart';
 import 'package:zero_smoke/features/auth/providers/auth_provider.dart';
 import 'package:zero_smoke/features/dashboard/presentation/widgets/dashboard_extra_cards.dart';
-import 'package:zero_smoke/features/dashboard/presentation/widgets/smart_focus_banner.dart';
 
 class DashboardScreen extends ConsumerStatefulWidget {
   const DashboardScreen({super.key});
@@ -180,28 +174,29 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
   Widget build(BuildContext context) {
     final isFocusMode = ref.watch(isFocusModeProvider);
     final ThemeData theme = Theme.of(context);
-    final AppLocalizations l10n = AppLocalizations.of(context)!;
 
     if (isFocusMode) {
       return Scaffold(
-        backgroundColor: Colors.transparent,
-        body: Stack(
-          children: <Widget>[
-            const BreathingCircle(),
-            Positioned(
-              bottom: 40,
-              left: 0,
-              right: 0,
-              child: Center(
-                child: TextButton.icon(
-                  onPressed: _pickCustomAudio,
-                  icon: const Icon(Icons.music_note_rounded, color: Colors.cyanAccent),
-                  label: const Text("Özel Ses Seç", style: TextStyle(color: Colors.cyanAccent)),
-                  style: TextButton.styleFrom(backgroundColor: Colors.white10),
+        backgroundColor: const Color(0xFF0F1115),
+        body: SafeArea(
+          child: Stack(
+            children: <Widget>[
+              const BreathingCircle(),
+              Positioned(
+                bottom: 40,
+                left: 0,
+                right: 0,
+                child: Center(
+                  child: TextButton.icon(
+                    onPressed: _pickCustomAudio,
+                    icon: const Icon(Icons.music_note_rounded, color: Colors.cyanAccent),
+                    label: const Text("Özel Ses Seç", style: TextStyle(color: Colors.cyanAccent)),
+                    style: TextButton.styleFrom(backgroundColor: Colors.white10),
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       );
     }
@@ -217,123 +212,347 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
     return metricsAsync.when(
       data: (QuitStats metrics) {
         return Scaffold(
-          backgroundColor: Colors.transparent,
-          extendBodyBehindAppBar: true,
-          appBar: CustomAppBar(
-            title: l10n.appTitle,
-            showLogo: true,
-            scrollController: _scrollController,
-          ),body: SafeArea(
-            child: SingleChildScrollView(
-              controller: _scrollController,
-              physics: const BouncingScrollPhysics(),
-              padding: const EdgeInsets.fromLTRB(16, 2, 16, 90),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  // 1. Top Section Header: Dynamic 5s Greeting -> Mood Prompt + Compact Mood Dropdown Chip
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          backgroundColor: const Color(0xFF0F1115),
+          body: Stack(
+            children: [
+              // Layer 1: Base Container
+              Container(
+                color: const Color(0xFF0F1115),
+              ),
+
+              // Layer 2: Top-right ambient blur
+              Positioned(
+                top: -50,
+                right: -50,
+                child: ImageFiltered(
+                  imageFilter: ImageFilter.blur(sigmaX: 100, sigmaY: 100),
+                  child: Container(
+                    width: 200,
+                    height: 200,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: Colors.blueAccent.withOpacity(0.2),
+                    ),
+                  ),
+                ),
+              ),
+
+              // Layer 3: Bottom-left ambient blur
+              Positioned(
+                bottom: 150,
+                left: -80,
+                child: ImageFiltered(
+                  imageFilter: ImageFilter.blur(sigmaX: 100, sigmaY: 100),
+                  child: Container(
+                    width: 250,
+                    height: 250,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: Colors.purpleAccent.withOpacity(0.15),
+                    ),
+                  ),
+                ),
+              ),
+
+              // Layer 4: Main SafeArea Content
+              SafeArea(
+                child: SingleChildScrollView(
+                  child: Column(
                     children: [
-                      Expanded(
-                        child: AnimatedGreetingToMoodPromptHeader(
-                          greetingText: _getGreetingText(ref),
+                      // 1. Custom Header (Row)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            // Left side (Column)
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  _getGreetingText(ref),
+                                  style: const TextStyle(
+                                    color: Colors.white54,
+                                    fontSize: 13,
+                                  ),
+                                ),
+                                const SizedBox(height: 4),
+                                const Text(
+                                  "😎 Güçlü",
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 20,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            // Right side (Row)
+                            Row(
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                                  decoration: BoxDecoration(
+                                    color: Colors.orangeAccent.withOpacity(0.15),
+                                    borderRadius: BorderRadius.circular(20),
+                                  ),
+                                  child: const Text(
+                                    "🔥 0 Gün",
+                                    style: TextStyle(
+                                      color: Colors.orangeAccent,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 16),
+                                const Icon(
+                                  Icons.segment,
+                                  color: Colors.white,
+                                  size: 28,
+                                ),
+                              ],
+                            ),
+                          ],
                         ),
                       ),
-                      const SizedBox(width: 8),
-                      const CompactMoodSelectorChip(),
-                    ],
-                  ),
-                  const SizedBox(height: 6),
 
-                  // 2. Frameless Wall Writing / Graffiti Poster Manifesto Card
-                  const SmartFocusBanner(),
-                  const SizedBox(height: 6),
+                      // 2. Spacing
+                      const SizedBox(height: 32),
 
-                  // 2. Middle Section: Counter & Water Tracker inside spacious rounded frosted glass card
-                  GlassContainer(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: <Widget>[
-                        Expanded(
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              SizedBox(
-                                height: 20,
-                                child: Center(
-                                  child: Text(
-                                    "DUMANSIZ ZAMAN",
-                                    textAlign: TextAlign.center,
-                                    style: GoogleFonts.plusJakartaSans(
-                                      fontSize: 10,
-                                      fontWeight: FontWeight.w800,
-                                      color: Colors.white70,
-                                      letterSpacing: 0.8,
-                                    ),
+                      // 3. Upgraded Hero Area (Progress Ring)
+                      SizedBox(
+                        width: 280,
+                        height: 280,
+                        child: Stack(
+                          alignment: Alignment.center,
+                          children: [
+                            // Outer gradient circle track
+                            Opacity(
+                              opacity: 0.3,
+                              child: Container(
+                                width: 280,
+                                height: 280,
+                                decoration: const BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  gradient: SweepGradient(
+                                    colors: [
+                                      Colors.blueAccent,
+                                      Colors.purpleAccent,
+                                      Colors.redAccent,
+                                      Colors.blueAccent,
+                                    ],
                                   ),
                                 ),
                               ),
-                              const SizedBox(height: 4),
-                              PrecisionTicker(
-                                startDate: metrics.startDate,
-                                totalVolumeSeconds: metrics.totalVolumeDuration.inSeconds - metrics.duration.inSeconds,
+                            ),
+                            // Dynamic animated progress indicator
+                            TweenAnimationBuilder<double>(
+                              tween: Tween<double>(begin: 0.0, end: 0.65),
+                              duration: const Duration(milliseconds: 1500),
+                              curve: Curves.easeOutCirc,
+                              builder: (context, value, child) {
+                                return SizedBox(
+                                  width: 280,
+                                  height: 280,
+                                  child: Transform.scale(
+                                    scale: 1.02,
+                                    child: CircularProgressIndicator(
+                                      value: value,
+                                      strokeWidth: 8,
+                                      strokeCap: StrokeCap.round,
+                                      valueColor: const AlwaysStoppedAnimation<Color>(Colors.purpleAccent),
+                                      backgroundColor: Colors.transparent,
+                                    ),
+                                  ),
+                                );
+                              },
+                            ),
+                            // Inner dark circle for 3px gradient border
+                            Container(
+                              width: 274,
+                              height: 274,
+                              decoration: const BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: Color(0xFF0F1115),
                               ),
-                            ],
-                          ),
+                              child: Center(
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: const <Widget>[
+                                    Text(
+                                      "SAYAÇ",
+                                      style: TextStyle(
+                                        color: Colors.white54,
+                                        fontSize: 14,
+                                        letterSpacing: 2,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                    SizedBox(height: 8),
+                                    Text(
+                                      "01:57:56",
+                                      style: TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 46,
+                                        fontWeight: FontWeight.bold,
+                                        fontFeatures: const [FontFeature.tabularFigures()],
+                                      ),
+                                    ),
+                                    SizedBox(height: 8),
+                                    Text(
+                                      "SAAT  DAKİKA  SANİYE",
+                                      style: TextStyle(
+                                        color: Colors.white38,
+                                        fontSize: 10,
+                                        letterSpacing: 1.5,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              SizedBox(
-                                height: 20,
-                                child: Center(
-                                  child: Text(
-                                    "GÜNLÜK SU TAKİBİ",
-                                    textAlign: TextAlign.center,
-                                    style: GoogleFonts.plusJakartaSans(
-                                      fontSize: 10,
-                                      fontWeight: FontWeight.w800,
-                                      color: Colors.white70,
-                                      letterSpacing: 0.8,
-                                    ),
-                                  ),
-                                ),
+                      ),
+
+                  // Spacing below Hero Area
+                  const SizedBox(height: 32),
+
+                  // Glassmorphism Metric Cards Section
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 24),
+                    child: Column(
+                      children: const <Widget>[
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: const <Widget>[
+                            Expanded(
+                              child: GlassCard(
+                                title: "SU TAKİBİ",
+                                value: "8/10",
+                                icon: Icons.water_drop,
+                                accentColor: Colors.lightBlueAccent,
                               ),
-                              const SizedBox(height: 4),
-                              const HydrationMacroCard(),
-                            ],
-                          ),
+                            ),
+                            SizedBox(width: 16),
+                            Expanded(
+                              child: GlassCard(
+                                title: "TASARRUF",
+                                value: "10,66 ₺",
+                                icon: Icons.account_balance_wallet,
+                                accentColor: Colors.greenAccent,
+                              ),
+                            ),
+                          ],
+                        ),
+                        SizedBox(height: 16),
+                        GlassCard(
+                          title: "İÇİLMEYEN SİGARA",
+                          value: "1 Adet",
+                          icon: Icons.smoke_free,
+                          accentColor: Colors.redAccent,
                         ),
                       ],
                     ),
                   ),
-                  const SizedBox(height: 6),
-
-                  // 3. Lower Section: Savings/Avoided row, Biyolojik Health Milestone, and Financial Goal Card in separate GlassContainers
-                  const GlassContainer(
-                    padding: EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                    child: DashboardSavingsAndAvoidedRow(),
+                          ],
+                        ),
+                        SizedBox(height: 16),
+                        GlassCard(
+                          title: "İÇİLMEYEN SİGARA",
+                          value: "1 Adet",
+                          icon: Icons.smoke_free,
+                          accentColor: Colors.redAccent,
+                        ),
+                      ],
+                    ),
                   ),
-                  const SizedBox(height: 6),
-                  const GlassContainer(
-                    padding: EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                    child: ClosestHealthMilestoneCard(),
-                  ),
-                  const SizedBox(height: 6),
-                  const GlassContainer(
-                    padding: EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                    child: NearestFinancialGoalCard(),
-                  ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 100),
                 ],
               ),
             ),
           ),
-        );
+
+          // Layer 5: Floating Bottom Bar
+          Positioned(
+            bottom: 24,
+            left: 24,
+            right: 24,
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(35),
+              child: BackdropFilter(
+                filter: ImageFilter.blur(sigmaX: 15, sigmaY: 15),
+                child: Container(
+                  height: 70,
+                  decoration: BoxDecoration(
+                    color: Colors.white.withOpacity(0.05),
+                    border: Border.all(
+                      color: Colors.white.withOpacity(0.1),
+                    ),
+                    borderRadius: BorderRadius.circular(35),
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                    children: [
+                      const Icon(
+                        Icons.dashboard_rounded,
+                        color: Colors.white,
+                        size: 26,
+                      ),
+                      const Icon(
+                        Icons.show_chart_rounded,
+                        color: Colors.white54,
+                        size: 26,
+                      ),
+                      // Custom SOS Button
+                      Container(
+                        width: 56,
+                        height: 56,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: Colors.redAccent.withOpacity(0.2),
+                          border: Border.all(
+                            color: Colors.redAccent,
+                            width: 1.5,
+                          ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.redAccent.withOpacity(0.5),
+                              blurRadius: 15,
+                              spreadRadius: 2,
+                            ),
+                          ],
+                        ),
+                        child: const Center(
+                          child: Text(
+                            "SOS",
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 16,
+                            ),
+                          ),
+                        ),
+                      ),
+                      const Icon(
+                        Icons.leaderboard_rounded,
+                        color: Colors.white54,
+                        size: 26,
+                      ),
+                      const Icon(
+                        Icons.emoji_events_rounded,
+                        color: Colors.white54,
+                        size: 26,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
       },
       loading: () => _buildLoadingSkeleton(theme),
       error: (Object e, StackTrace s) {
@@ -711,6 +930,74 @@ class _ClosestHealthMilestoneCardState extends ConsumerState<ClosestHealthMilest
                 ),
                 crossFadeState: _isExpanded ? CrossFadeState.showSecond : CrossFadeState.showFirst,
                 duration: const Duration(milliseconds: 250),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class GlassCard extends StatelessWidget {
+  final String title;
+  final String value;
+  final IconData icon;
+  final Color accentColor;
+
+  const GlassCard({
+    super.key,
+    required this.title,
+    required this.value,
+    required this.icon,
+    required this.accentColor,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(24),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+        child: Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: Colors.white.withOpacity(0.03),
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(
+              color: Colors.white.withOpacity(0.08),
+            ),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Icon(
+                    icon,
+                    size: 20,
+                    color: accentColor,
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    title,
+                    style: const TextStyle(
+                      color: Colors.white54,
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Text(
+                value,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 22,
+                  fontWeight: FontWeight.bold,
+                  fontFeatures: [FontFeature.tabularFigures()],
+                ),
               ),
             ],
           ),
