@@ -170,7 +170,7 @@ Stream<QuitStats> quitStats(QuitStatsRef ref) async* {
       pricePerPack: stats.packetCost,
       cigarettesPerPack: stats.cigarettesInPacket,
     );
-    await Future.delayed(const Duration(milliseconds: 100)); 
+    await Future.delayed(const Duration(milliseconds: 1000)); 
   }
 }
 

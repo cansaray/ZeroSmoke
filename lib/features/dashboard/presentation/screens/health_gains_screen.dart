@@ -207,12 +207,14 @@ class _HealthGainsScreenState extends ConsumerState<HealthGainsScreen> with Tick
                                           size: 22,
                                         ),
                                         const SizedBox(width: 10),
-                                        Text(
-                                          "Toplam İyileşme: %${(avgProgress * 100).toInt()}",
-                                          style: GoogleFonts.plusJakartaSans(
-                                            fontSize: 13,
-                                            fontWeight: FontWeight.bold,
-                                            color: Colors.white,
+                                        Expanded(
+                                          child: Text(
+                                            "Toplam İyileşme: %${(avgProgress * 100).toInt()}",
+                                            style: GoogleFonts.plusJakartaSans(
+                                              fontSize: 13,
+                                              fontWeight: FontWeight.bold,
+                                              color: Colors.white,
+                                            ),
                                           ),
                                         ),
                                         const SizedBox(width: 12),

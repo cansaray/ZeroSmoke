@@ -5,9 +5,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../core/services/pdf_report_service.dart';
-import '../../../../core/theme/day_cycle_controller.dart';
-import '../../../../core/theme/day_cycle_theme.dart';
-import '../../../../core/widgets/custom_app_bar.dart';
 import '../../domain/analytics_calculation_engine.dart';
 import '../providers/analytics_provider.dart';
 import '../providers/mood_history_provider.dart';
@@ -17,7 +14,6 @@ import '../widgets/bento_grid_showcase.dart';
 import '../widgets/mood_trend_chart.dart';
 import '../widgets/hydration_analytics_card.dart';
 
-/// Advanced Analysis & Statistics Screen (AnalyticsDashboard)
 class AnalyticsDashboard extends ConsumerStatefulWidget {
   static const String routeName = '/analytics_dashboard';
 
@@ -66,149 +62,175 @@ class _AnalyticsDashboardState extends ConsumerState<AnalyticsDashboard> {
 
   @override
   Widget build(BuildContext context) {
-    final DayCycleTheme theme = DayCycleTheme.of(context) ??
-        ref.watch(dayCycleThemeProvider) ??
-        DayCycleTheme.night;
-
+    const Color accentColor = Color(0xFF38BDF8);
     final AsyncValue<AnalyticsData> analyticsAsync = ref.watch(analyticsEngineProvider);
-
     final double bottomInset = MediaQuery.of(context).padding.bottom;
 
-    return Container(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: <Color>[
-            theme.topSkyColor,
-            theme.horizonColor,
-          ],
-        ),
-      ),
-      child: Scaffold(
+    return Scaffold(
+      backgroundColor: const Color(0xFF0F1115),
+      appBar: AppBar(
         backgroundColor: Colors.transparent,
-        appBar: CustomAppBar(
-          title: "GELİŞMİŞ ANALİZ & İSTATİSTİK",
-          titleStyle: GoogleFonts.plusJakartaSans(
+        elevation: 0,
+        centerTitle: true,
+        title: Text(
+          "GELİŞMİŞ ANALİZ",
+          style: GoogleFonts.plusJakartaSans(
             fontWeight: FontWeight.w900,
-            fontSize: 14,
-            letterSpacing: 1.2,
-            color: theme.textPrimary,
+            fontSize: 15,
+            letterSpacing: 1.4,
+            color: Colors.white,
           ),
-          leading: IconButton(
-            icon: Icon(Icons.arrow_back_ios_new_rounded, color: theme.textPrimary, size: 20),
-            tooltip: "Geri Dön",
-            onPressed: () {
-              HapticFeedback.lightImpact();
-              Navigator.pop(context);
-            },
-          ),
-          actions: <Widget>[
-            Padding(
-              padding: const EdgeInsets.only(right: 8),
-              child: Center(
-                child: InkWell(
-                  onTap: _isExportingPdf ? null : _handlePdfExport,
-                  borderRadius: BorderRadius.circular(12),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                    decoration: BoxDecoration(
-                      color: (theme.isLightPhase ? const Color(0xFF0284C7) : theme.accentColor)
-                          .withValues(alpha: 0.15),
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(
-                        color: (theme.isLightPhase ? const Color(0xFF0284C7) : theme.accentColor)
-                            .withValues(alpha: 0.35),
-                        width: 0.8,
-                      ),
+        ),
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white, size: 20),
+          tooltip: "Geri Dön",
+          onPressed: () {
+            HapticFeedback.lightImpact();
+            Navigator.pop(context);
+          },
+        ),
+        actions: <Widget>[
+          Padding(
+            padding: const EdgeInsets.only(right: 12),
+            child: Center(
+              child: InkWell(
+                onTap: _isExportingPdf ? null : _handlePdfExport,
+                borderRadius: BorderRadius.circular(12),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: accentColor.withOpacity(0.15),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(
+                      color: accentColor.withOpacity(0.35),
+                      width: 0.8,
                     ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        _isExportingPdf
-                            ? SizedBox(
-                                width: 14,
-                                height: 14,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                  color: theme.isLightPhase ? const Color(0xFF0284C7) : theme.accentColor,
-                                ),
-                              )
-                            : Icon(
-                                Icons.picture_as_pdf_rounded,
-                                color: theme.isLightPhase ? const Color(0xFF0284C7) : theme.accentColor,
-                                size: 16,
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      _isExportingPdf
+                          ? const SizedBox(
+                              width: 14,
+                              height: 14,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: accentColor,
                               ),
-                        const SizedBox(width: 4),
-                        Text(
-                          "PDF Raporu",
-                          style: GoogleFonts.plusJakartaSans(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w800,
-                            color: theme.isLightPhase ? const Color(0xFF0284C7) : theme.accentColor,
-                          ),
+                            )
+                          : const Icon(
+                              Icons.picture_as_pdf_rounded,
+                              color: accentColor,
+                              size: 16,
+                            ),
+                      const SizedBox(width: 4),
+                      Text(
+                        "PDF Raporu",
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w800,
+                          color: accentColor,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+      body: Stack(
+        children: [
+          // 1. Positioned with RepaintBoundary for Ambient Glow Background
+          Positioned(
+            top: -60,
+            right: -60,
+            child: RepaintBoundary(
+              child: ImageFiltered(
+                imageFilter: ImageFilter.blur(sigmaX: 120, sigmaY: 120),
+                child: Container(
+                  width: 240,
+                  height: 240,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: accentColor.withOpacity(0.12),
+                  ),
+                ),
+              ),
+            ),
+          ),
+
+          // 2. High-Performance CustomScrollView with Slivers
+          analyticsAsync.when(
+            data: (AnalyticsData analytics) => CustomScrollView(
+              physics: const BouncingScrollPhysics(),
+              slivers: <Widget>[
+                SliverPadding(
+                  padding: EdgeInsets.fromLTRB(16, 12, 16, 120 + bottomInset),
+                  sliver: SliverList(
+                    delegate: SliverChildListDelegate(
+                      <Widget>[
+                        // Bento Grid Showcase (2x2 Glassmorphism Cards)
+                        RepaintBoundary(
+                          child: BentoGridShowcase(analyticsData: analytics),
+                        ),
+                        const SizedBox(height: 16),
+
+                        // Hydration & Recovery Bento Card
+                        const RepaintBoundary(
+                          child: HydrationAnalyticsCard(),
+                        ),
+                        const SizedBox(height: 16),
+
+                        // Future Savings Forecast Card
+                        RepaintBoundary(
+                          child: FutureSavingsForecastCard(analyticsData: analytics),
+                        ),
+                        const SizedBox(height: 16),
+
+                        // Willpower & Mood History Chart Card
+                        const RepaintBoundary(
+                          child: MoodTrendChartCard(),
+                        ),
+                        const SizedBox(height: 16),
+
+                        // "The Heavy Cost of the Past" Comparison Badge
+                        RepaintBoundary(
+                          child: HeavyCostOfPastBadge(analyticsData: analytics),
+                        ),
+                        const SizedBox(height: 16),
+
+                        // Historical Expenditure Showcase Card
+                        RepaintBoundary(
+                          child: _buildHistoricalExpenditureCard(context, analytics),
                         ),
                       ],
                     ),
                   ),
                 ),
-              ),
-            ),
-          ],
-        ),
-        body: SafeArea(
-          child: analyticsAsync.when(
-            data: (AnalyticsData analytics) => SingleChildScrollView(
-              padding: EdgeInsets.fromLTRB(20, 12, 20, 120 + bottomInset),
-              physics: const BouncingScrollPhysics(),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  // 1. Bento Grid Showcase (2x2 Glassmorphism Cards)
-                  BentoGridShowcase(analyticsData: analytics),
-                  const SizedBox(height: 12),
-
-                  // 2. Hydration and Recovery Bento Card
-                  const HydrationAnalyticsCard(),
-                  const SizedBox(height: 12),
-
-                  // 3. Future Savings Projection Card (1 Month / 6 Months / 1 Year Simulator)
-                  FutureSavingsForecastCard(analyticsData: analytics),
-                  const SizedBox(height: 12),
-
-                  // 3. Willpower & Mood History Chart Card
-                  const MoodTrendChartCard(),
-                  const SizedBox(height: 12),
-
-                  // 4. "The Heavy Cost of the Past" Comparison Badge
-                  HeavyCostOfPastBadge(analyticsData: analytics),
-                  const SizedBox(height: 12),
-
-                  // 5. Historical Expenditure Showcase Card
-                  _buildHistoricalExpenditureCard(context, theme, analytics),
-                ],
-              ),
+              ],
             ),
             loading: () => const Center(
-              child: CircularProgressIndicator(),
+              child: CircularProgressIndicator(color: accentColor),
             ),
             error: (Object err, StackTrace stack) => Center(
               child: Text(
                 "Analiz yüklenirken hata oluştu: $err",
-                style: GoogleFonts.plusJakartaSans(color: theme.textPrimary),
+                style: GoogleFonts.plusJakartaSans(color: Colors.white),
               ),
             ),
           ),
-        ),
+        ],
       ),
     );
   }
 
   Widget _buildHistoricalExpenditureCard(
     BuildContext context,
-    DayCycleTheme theme,
     AnalyticsData analytics,
   ) {
+    const Color accentColor = Color(0xFF38BDF8);
     return ClipRRect(
       borderRadius: BorderRadius.circular(20),
       child: BackdropFilter(
@@ -217,14 +239,10 @@ class _AnalyticsDashboardState extends ConsumerState<AnalyticsDashboard> {
           width: double.infinity,
           padding: const EdgeInsets.all(18),
           decoration: BoxDecoration(
-            color: theme.isLightPhase
-                ? Colors.white.withValues(alpha: 0.4)
-                : Colors.white.withValues(alpha: 0.08),
+            color: Colors.white.withOpacity(0.05),
             borderRadius: BorderRadius.circular(20),
             border: Border.all(
-              color: theme.isLightPhase
-                  ? Colors.black.withValues(alpha: 0.06)
-                  : Colors.white.withValues(alpha: 0.12),
+              color: Colors.white.withOpacity(0.08),
               width: 0.8,
             ),
           ),
@@ -236,13 +254,12 @@ class _AnalyticsDashboardState extends ConsumerState<AnalyticsDashboard> {
                   Container(
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
-                      color: (theme.isLightPhase ? const Color(0xFF0284C7) : theme.accentColor)
-                          .withValues(alpha: 0.15),
+                      color: accentColor.withOpacity(0.15),
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    child: Icon(
+                    child: const Icon(
                       Icons.history_toggle_off_rounded,
-                      color: theme.isLightPhase ? const Color(0xFF0284C7) : theme.accentColor,
+                      color: accentColor,
                       size: 20,
                     ),
                   ),
@@ -257,7 +274,7 @@ class _AnalyticsDashboardState extends ConsumerState<AnalyticsDashboard> {
                             fontSize: 10,
                             fontWeight: FontWeight.w900,
                             letterSpacing: 1.2,
-                            color: theme.isLightPhase ? const Color(0xFF0284C7) : theme.accentColor,
+                            color: accentColor,
                           ),
                         ),
                         const SizedBox(height: 2),
@@ -266,7 +283,7 @@ class _AnalyticsDashboardState extends ConsumerState<AnalyticsDashboard> {
                           style: GoogleFonts.plusJakartaSans(
                             fontSize: 22,
                             fontWeight: FontWeight.w900,
-                            color: theme.textPrimary,
+                            color: Colors.white,
                             letterSpacing: -0.5,
                             fontFeatures: const <FontFeature>[
                               FontFeature.tabularFigures(),
@@ -283,7 +300,7 @@ class _AnalyticsDashboardState extends ConsumerState<AnalyticsDashboard> {
                 "${analytics.yearsSmoked} Yıl boyunca günde ${analytics.packsPerDay.toStringAsFixed(1)} paket (${analytics.cigarettesPerPack} sigara/paket) tütüne harcanan tahmini toplam tutar.",
                 style: GoogleFonts.plusJakartaSans(
                   fontSize: 11,
-                  color: theme.textSecondary,
+                  color: Colors.white70,
                   height: 1.4,
                 ),
               ),

@@ -4,8 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-import '../../../../core/theme/day_cycle_controller.dart';
-import '../../../../core/theme/day_cycle_theme.dart';
 import '../providers/water_intake_provider.dart';
 
 /// Glass Bento Card for Advanced Analytics: Hydration & Recovery Performance
@@ -35,15 +33,11 @@ class HydrationAnalyticsCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final dayCycleTheme = DayCycleTheme.of(context) ??
-        ref.watch(dayCycleThemeProvider) ??
-        DayCycleTheme.night;
-
-    final Color cardBg = dayCycleTheme.glassCardColor;
-    final Color borderColor = dayCycleTheme.glassBorderColor;
-    final Color textColor = dayCycleTheme.textPrimary;
-    final Color subtextColor = dayCycleTheme.textSecondary;
-    final Color accentBlue = dayCycleTheme.accentText;
+    const Color cardBg = Color(0x0DFFFFFF); // Colors.white.withValues(alpha: 0.05)
+    const Color borderColor = Color(0x19FFFFFF); // Colors.white.withValues(alpha: 0.1)
+    const Color textColor = Colors.white;
+    const Color subtextColor = Colors.white70;
+    const Color accentBlue = Color(0xFF38BDF8);
 
     final AsyncValue<WaterWeeklyStats> statsAsync = ref.watch(waterWeeklyStatsProvider);
 
@@ -72,7 +66,7 @@ class HydrationAnalyticsCard extends ConsumerWidget {
                           color: accentBlue.withValues(alpha: 0.15),
                           borderRadius: BorderRadius.circular(12),
                         ),
-                        child: Icon(
+                        child: const Icon(
                           Icons.water_drop_rounded,
                           color: accentBlue,
                           size: 20,
@@ -211,12 +205,9 @@ class HydrationAnalyticsCard extends ConsumerWidget {
                           final data = entry.value;
                           final bool isTargetMet = data.isTargetMet;
 
-                          // Neon Blue for target met (PR), Matte Blue for short
                           final Color barColor = isTargetMet
-                              ? accentBlue // Neon Blue / High Contrast Accent
-                              : (dayCycleTheme.isLightPhase
-                                  ? const Color(0xFF0284C7).withValues(alpha: 0.35)
-                                  : const Color(0xFF334155)); // Matte Blue
+                              ? accentBlue
+                              : const Color(0xFF334155);
 
                           return BarChartGroupData(
                             x: idx,
@@ -292,7 +283,7 @@ class HydrationAnalyticsCard extends ConsumerWidget {
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Icon(
+                        const Icon(
                           Icons.insights_rounded,
                           color: accentBlue,
                           size: 18,
@@ -317,7 +308,7 @@ class HydrationAnalyticsCard extends ConsumerWidget {
             },
             loading: () => const SizedBox(
               height: 200,
-              child: Center(child: CircularProgressIndicator()),
+              child: Center(child: CircularProgressIndicator(color: accentBlue)),
             ),
             error: (err, stack) => Text(
               "Hidrasyon verileri yüklenirken hata oluştu: $err",

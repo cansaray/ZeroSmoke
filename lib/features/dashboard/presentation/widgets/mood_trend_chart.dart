@@ -3,8 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-import '../../../../core/theme/day_cycle_controller.dart';
-import '../../../../core/theme/day_cycle_theme.dart';
 import '../../domain/analytics_calculation_engine.dart';
 import '../providers/mood_history_provider.dart';
 
@@ -14,9 +12,9 @@ class MoodTrendChartCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final DayCycleTheme theme = DayCycleTheme.of(context) ??
-        ref.watch(dayCycleThemeProvider) ??
-        DayCycleTheme.night;
+    const Color barColor = Color(0xFF38BDF8);
+    const Color cardBg = Color(0x0DFFFFFF); // Colors.white.withValues(alpha: 0.05)
+    const Color borderColor = Color(0x19FFFFFF); // Colors.white.withValues(alpha: 0.1)
 
     final List<MoodEntry> history = ref.watch(moodHistoryProvider);
     
@@ -24,18 +22,6 @@ class MoodTrendChartCard extends ConsumerWidget {
     final List<MoodChartBarData> chartBars = AnalyticsCalculationEngine.processRecentMoodHistory(
       history,
     );
-
-    final Color barColor = theme.isLightPhase
-        ? const Color(0xFF0284C7)
-        : theme.accentColor;
-
-    final Color cardBg = theme.isLightPhase
-        ? Colors.white.withValues(alpha: 0.4)
-        : Colors.white.withValues(alpha: 0.08);
-
-    final Color borderColor = theme.isLightPhase
-        ? Colors.black.withValues(alpha: 0.06)
-        : Colors.white.withValues(alpha: 0.12);
 
     return ClipRRect(
       borderRadius: BorderRadius.circular(20),
@@ -59,7 +45,7 @@ class MoodTrendChartCard extends ConsumerWidget {
                       color: barColor.withValues(alpha: 0.15),
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    child: Icon(Icons.show_chart_rounded, color: barColor, size: 20),
+                    child: const Icon(Icons.show_chart_rounded, color: barColor, size: 20),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -81,7 +67,7 @@ class MoodTrendChartCard extends ConsumerWidget {
                           style: GoogleFonts.plusJakartaSans(
                             fontSize: 14,
                             fontWeight: FontWeight.w800,
-                            color: theme.textPrimary,
+                            color: Colors.white,
                           ),
                         ),
                       ],
@@ -103,7 +89,7 @@ class MoodTrendChartCard extends ConsumerWidget {
                             "Henüz kaydedilmiş mood geçmişiniz bulunmuyor.",
                             style: GoogleFonts.plusJakartaSans(
                               fontSize: 11,
-                              color: theme.textSecondary,
+                              color: Colors.white70,
                             ),
                           ),
                         )
@@ -143,7 +129,7 @@ class MoodTrendChartCard extends ConsumerWidget {
                               style: GoogleFonts.plusJakartaSans(
                                 fontSize: 10,
                                 fontWeight: FontWeight.w700,
-                                color: theme.textSecondary,
+                                color: Colors.white70,
                               ),
                             ),
                           ],

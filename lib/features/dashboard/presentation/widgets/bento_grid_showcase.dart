@@ -2,8 +2,6 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
-import '../../../../core/theme/day_cycle_controller.dart';
-import '../../../../core/theme/day_cycle_theme.dart';
 import '../../domain/analytics_calculation_engine.dart';
 import '../providers/willpower_score_provider.dart';
 
@@ -18,10 +16,7 @@ class BentoGridShowcase extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final DayCycleTheme theme = DayCycleTheme.of(context) ??
-        ref.watch(dayCycleThemeProvider) ??
-        DayCycleTheme.night;
-
+    const Color accentColor = Color(0xFF38BDF8);
     final WillpowerScoreData willpowerData = ref.watch(willpowerScoreProvider);
 
     return Column(
@@ -33,7 +28,7 @@ class BentoGridShowcase extends ConsumerWidget {
             Expanded(
               child: _buildBentoCard(
                 context: context,
-                theme: theme,
+                accentColor: accentColor,
                 iconData: Icons.account_balance_wallet_rounded,
                 title: "Geçmiş Bilanço",
                 valueWidget: Text(
@@ -45,7 +40,7 @@ class BentoGridShowcase extends ConsumerWidget {
                   style: GoogleFonts.plusJakartaSans(
                     fontSize: 20,
                     fontWeight: FontWeight.w700,
-                    color: theme.textPrimary,
+                    color: Colors.white,
                     letterSpacing: -0.5,
                     fontFeatures: const <FontFeature>[
                       FontFeature.tabularFigures(),
@@ -58,7 +53,7 @@ class BentoGridShowcase extends ConsumerWidget {
             Expanded(
               child: _buildBentoCard(
                 context: context,
-                theme: theme,
+                accentColor: accentColor,
                 iconData: Icons.speed_rounded,
                 title: "Nikotin Yükü",
                 valueWidget: Text(
@@ -68,17 +63,17 @@ class BentoGridShowcase extends ConsumerWidget {
                   style: GoogleFonts.plusJakartaSans(
                     fontSize: 18,
                     fontWeight: FontWeight.w700,
-                    color: theme.textPrimary,
+                    color: Colors.white,
                     letterSpacing: -0.3,
                   ),
                 ),
                 subBadge: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                   decoration: BoxDecoration(
-                    color: theme.accentColor.withValues(alpha: 0.15),
+                    color: accentColor.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(8),
                     border: Border.all(
-                      color: theme.accentColor.withValues(alpha: 0.3),
+                      color: accentColor.withValues(alpha: 0.3),
                       width: 0.5,
                     ),
                   ),
@@ -91,7 +86,7 @@ class BentoGridShowcase extends ConsumerWidget {
                     style: GoogleFonts.plusJakartaSans(
                       fontSize: 10,
                       fontWeight: FontWeight.w700,
-                      color: theme.accentText,
+                      color: accentColor,
                     ),
                   ),
                 ),
@@ -107,7 +102,7 @@ class BentoGridShowcase extends ConsumerWidget {
             Expanded(
               child: _buildBentoCard(
                 context: context,
-                theme: theme,
+                accentColor: accentColor,
                 iconData: Icons.shield_rounded,
                 title: "Kriz Kontrolü",
                 valueWidget: Text(
@@ -117,7 +112,7 @@ class BentoGridShowcase extends ConsumerWidget {
                   style: GoogleFonts.plusJakartaSans(
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
-                    color: theme.textPrimary,
+                    color: Colors.white,
                     letterSpacing: -0.3,
                   ),
                 ),
@@ -127,7 +122,7 @@ class BentoGridShowcase extends ConsumerWidget {
             Expanded(
               child: _buildBentoCard(
                 context: context,
-                theme: theme,
+                accentColor: accentColor,
                 iconData: Icons.workspace_premium_rounded,
                 title: "İrade Performansı",
                 valueWidget: Text(
@@ -137,7 +132,7 @@ class BentoGridShowcase extends ConsumerWidget {
                   style: GoogleFonts.plusJakartaSans(
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
-                    color: theme.textPrimary,
+                    color: Colors.white,
                     letterSpacing: -0.3,
                   ),
                 ),
@@ -151,15 +146,15 @@ class BentoGridShowcase extends ConsumerWidget {
 
   Widget _buildBentoCard({
     required BuildContext context,
-    required DayCycleTheme theme,
+    required Color accentColor,
     required IconData iconData,
     required String title,
     required Widget valueWidget,
     Widget? subBadge,
   }) {
-    final Color cardBg = theme.glassCardColor;
-    final Color borderColor = theme.glassBorderColor;
-    final Color iconColor = theme.accentText;
+    final Color cardBg = Colors.white.withValues(alpha: 0.05);
+    final Color borderColor = Colors.white.withValues(alpha: 0.1);
+    final Color iconColor = accentColor;
 
     return ClipRRect(
       borderRadius: BorderRadius.circular(20),
@@ -198,7 +193,7 @@ class BentoGridShowcase extends ConsumerWidget {
                         style: GoogleFonts.plusJakartaSans(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
-                          color: theme.textSecondary,
+                          color: Colors.white70,
                           letterSpacing: 0.2,
                         ),
                       ),
@@ -245,9 +240,7 @@ class FutureSavingsForecastCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final DayCycleTheme theme = DayCycleTheme.of(context) ??
-        ref.watch(dayCycleThemeProvider) ??
-        DayCycleTheme.night;
+    const Color accentColor = Color(0xFF38BDF8);
 
     final List<_SavingsStep> steps = <_SavingsStep>[
       _SavingsStep(
@@ -272,10 +265,10 @@ class FutureSavingsForecastCard extends ConsumerWidget {
           width: double.infinity,
           padding: const EdgeInsets.all(18),
           decoration: BoxDecoration(
-            color: theme.glassCardColor,
+            color: Colors.white.withValues(alpha: 0.05),
             borderRadius: BorderRadius.circular(24),
             border: Border.all(
-              color: theme.glassBorderColor,
+              color: Colors.white.withValues(alpha: 0.1),
               width: 0.8,
             ),
           ),
@@ -291,12 +284,12 @@ class FutureSavingsForecastCard extends ConsumerWidget {
                       Container(
                         padding: const EdgeInsets.all(8),
                         decoration: BoxDecoration(
-                          color: theme.accentColor.withValues(alpha: 0.15),
+                          color: accentColor.withValues(alpha: 0.15),
                           borderRadius: BorderRadius.circular(12),
                         ),
-                        child: Icon(
+                        child: const Icon(
                           Icons.auto_graph_rounded,
-                          color: theme.accentText,
+                          color: accentColor,
                           size: 20,
                         ),
                       ),
@@ -306,7 +299,7 @@ class FutureSavingsForecastCard extends ConsumerWidget {
                         style: GoogleFonts.plusJakartaSans(
                           fontSize: 14,
                           fontWeight: FontWeight.w800,
-                          color: theme.textPrimary,
+                          color: Colors.white,
                           letterSpacing: 0.3,
                         ),
                       ),
@@ -328,7 +321,7 @@ class FutureSavingsForecastCard extends ConsumerWidget {
                       height: 3,
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(2),
-                        color: theme.accentText.withValues(alpha: 0.5),
+                        color: accentColor.withValues(alpha: 0.5),
                       ),
                     ),
                   ),
@@ -345,9 +338,9 @@ class FutureSavingsForecastCard extends ConsumerWidget {
                             height: 40,
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
-                              color: theme.glassCardColor,
+                              color: Colors.white.withValues(alpha: 0.05),
                               border: Border.all(
-                                color: theme.accentText,
+                                color: accentColor,
                                 width: 2,
                               ),
                             ),
@@ -358,7 +351,7 @@ class FutureSavingsForecastCard extends ConsumerWidget {
                                 style: GoogleFonts.plusJakartaSans(
                                   fontSize: 10,
                                   fontWeight: FontWeight.w900,
-                                  color: theme.accentText,
+                                  color: accentColor,
                                 ),
                               ),
                             ),
@@ -370,7 +363,7 @@ class FutureSavingsForecastCard extends ConsumerWidget {
                             style: GoogleFonts.plusJakartaSans(
                               fontSize: 13,
                               fontWeight: FontWeight.w900,
-                              color: theme.textPrimary,
+                              color: Colors.white,
                               letterSpacing: -0.3,
                               fontFeatures: const <FontFeature>[
                                 FontFeature.tabularFigures(),
@@ -412,9 +405,7 @@ class HeavyCostOfPastBadge extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final DayCycleTheme theme = DayCycleTheme.of(context) ??
-        ref.watch(dayCycleThemeProvider) ??
-        DayCycleTheme.night;
+    const Color accentColor = Color(0xFF38BDF8);
 
     return ClipRRect(
       borderRadius: BorderRadius.circular(16),
@@ -424,10 +415,10 @@ class HeavyCostOfPastBadge extends ConsumerWidget {
           width: double.infinity,
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           decoration: BoxDecoration(
-            color: theme.glassCardColor,
+            color: Colors.white.withValues(alpha: 0.05),
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
-              color: theme.glassBorderColor,
+              color: Colors.white.withValues(alpha: 0.1),
               width: 0.8,
             ),
           ),
@@ -438,12 +429,12 @@ class HeavyCostOfPastBadge extends ConsumerWidget {
                 padding: const EdgeInsets.all(6),
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: theme.accentColor.withValues(alpha: 0.15),
+                  color: accentColor.withValues(alpha: 0.15),
                 ),
-                child: Icon(
+                child: const Icon(
                   Icons.stars_rounded,
                   size: 18,
-                  color: theme.accentText,
+                  color: accentColor,
                 ),
               ),
               const SizedBox(width: 12),
@@ -453,7 +444,7 @@ class HeavyCostOfPastBadge extends ConsumerWidget {
                     style: GoogleFonts.plusJakartaSans(
                       fontSize: 12,
                       height: 1.4,
-                      color: theme.textSecondary,
+                      color: Colors.white70,
                     ),
                     children: <TextSpan>[
                       const TextSpan(
@@ -461,10 +452,10 @@ class HeavyCostOfPastBadge extends ConsumerWidget {
                       ),
                       TextSpan(
                         text: analyticsData.formattedHistoricalExpenditure,
-                        style: TextStyle(
-                          color: theme.textPrimary,
+                        style: const TextStyle(
+                          color: Colors.white,
                           fontWeight: FontWeight.w800,
-                          fontFeatures: const <FontFeature>[
+                          fontFeatures: <FontFeature>[
                             FontFeature.tabularFigures(),
                           ],
                         ),

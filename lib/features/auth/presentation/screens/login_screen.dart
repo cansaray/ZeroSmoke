@@ -313,14 +313,20 @@ class _LoginScreenState extends ConsumerState<LoginScreen> with SingleTickerProv
                                 onTap: () async {
                                   if (_isLoading) return;
                                   final scaffoldMessenger = ScaffoldMessenger.of(context);
-                                  final navigator = Navigator.of(context);
                                   setState(() {
                                     _isLoading = true;
                                     _errorMessage = null;
                                   });
                                   try {
                                     final GoogleSignInAccount? googleUser = await GoogleSignIn().signIn();
-                                    if (googleUser == null) return;
+                                    if (googleUser == null) {
+                                      if (mounted) {
+                                        setState(() {
+                                          _isLoading = false;
+                                        });
+                                      }
+                                      return;
+                                    }
 
                                     final GoogleSignInAuthentication googleAuth = await googleUser.authentication;
                                     final AuthCredential credential = GoogleAuthProvider.credential(
@@ -329,20 +335,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> with SingleTickerProv
                                     );
 
                                     await FirebaseAuth.instance.signInWithCredential(credential);
-
-                                    final IsarService isarService = ref.read(isarServiceProvider);
-                                    final UserStats? stats = await isarService.getUserStats();
-
-                                    if (!mounted) return;
-                                    if (stats == null) {
-                                      navigator.pushReplacement(
-                                        MaterialPageRoute<void>(builder: (_) => const OnboardingScreen()),
-                                      );
-                                    } else {
-                                      navigator.pushReplacement(
-                                        MaterialPageRoute<void>(builder: (_) => const MainNavigationScreen()),
-                                      );
-                                    }
+                                    // DO NOT fetch Isar stats here.
+                                    // DO NOT use Navigator.push or pushReplacement.
+                                    // Just let the try block finish. AuthWrapper will automatically detect the state change and route the user!
                                   } catch (e, stackTrace) {
                                     debugPrint('GOOGLE AUTH ERROR: $e');
                                     debugPrint(stackTrace.toString());

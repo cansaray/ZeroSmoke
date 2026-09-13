@@ -30,6 +30,8 @@ import 'package:zero_smoke/core/utils/currency_formatter.dart';
 import '../../models/health_milestone.dart';
 import '../providers/willpower_score_provider.dart';
 import 'health_gains_screen.dart';
+import 'analytics_dashboard.dart';
+import '../../../../features/achievements/presentation/screens/achievements_screen.dart';
 import 'main_navigation_screen.dart';
 
 class DashboardScreen extends ConsumerStatefulWidget {
@@ -1071,25 +1073,28 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
       }
     });
 
-    final metricsAsync = ref.watch(quitStatsProvider);
+    final QuitStats metrics = ref.read(quitStatsProvider).value ?? QuitStats(
+      startDate: DateTime.now(),
+      duration: Duration.zero,
+      totalVolumeDuration: Duration.zero,
+      savedMoney: 0,
+      historicalLoss: 0,
+      notSmokedCount: 0,
+      lifeRegainedMinutes: 0,
+      targetProgress: 0,
+    );
 
-    return metricsAsync.when(
-      data: (QuitStats metrics) {
-        final bool hasMilestoneToday = _hasMilestoneCompletedToday(metrics);
-        final currentMood = ref.watch(selectedMoodProvider);
-        final double waterLiters = ref.watch(waterIntakeProvider);
-        final int currentWaterMl = (waterLiters * 1000.0).round();
-        final int targetWaterMl = ref.watch(waterSettingsProvider).dailyTargetMl;
-        final double targetLiters = targetWaterMl / 1000.0;
-        final double fillProgress = targetWaterMl > 0 ? (currentWaterMl / targetWaterMl).clamp(0.0, 1.0) : 0.0;
+    final bool hasMilestoneToday = _hasMilestoneCompletedToday(metrics);
+    final currentMood = ref.watch(selectedMoodProvider);
+    final double waterLiters = ref.watch(waterIntakeProvider);
+    final int currentWaterMl = (waterLiters * 1000.0).round();
+    final int targetWaterMl = ref.watch(waterSettingsProvider).dailyTargetMl;
+    final double targetLiters = targetWaterMl / 1000.0;
+    final double fillProgress = targetWaterMl > 0 ? (currentWaterMl / targetWaterMl).clamp(0.0, 1.0) : 0.0;
 
-        final int hours = metrics.duration.inHours % 24;
-        final int minutes = metrics.duration.inMinutes % 60;
-        final int seconds = metrics.duration.inSeconds % 60;
+    final double progressValue = ((metrics.duration.inSeconds % 86400) / 86400.0).clamp(0.02, 1.0);
 
-        final double progressValue = ((metrics.duration.inSeconds % 86400) / 86400.0).clamp(0.02, 1.0);
-
-        return Scaffold(
+    return Scaffold(
           backgroundColor: const Color(0xFF0F1115),
           body: Stack(
             children: [
@@ -1353,15 +1358,23 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                                           ),
                                         ),
                                         const SizedBox(height: 6),
-                                        Text(
-                                          "${hours.toString().padLeft(2, '0')}:${minutes.toString().padLeft(2, '0')}:${seconds.toString().padLeft(2, '0')}",
-                                          style: const TextStyle(
-                                            color: Colors.cyanAccent,
-                                            fontSize: 16,
-                                            fontWeight: FontWeight.bold,
-                                            fontFeatures: <FontFeature>[FontFeature.tabularFigures()],
-                                            letterSpacing: 1.0,
-                                          ),
+                                        Consumer(
+                                          builder: (BuildContext context, WidgetRef ref, Widget? child) {
+                                            final QuitStats? liveMetrics = ref.watch(quitStatsProvider).value;
+                                            final int liveHours = liveMetrics != null ? (liveMetrics.duration.inHours % 24) : (metrics.duration.inHours % 24);
+                                            final int liveMinutes = liveMetrics != null ? (liveMetrics.duration.inMinutes % 60) : (metrics.duration.inMinutes % 60);
+                                            final int liveSeconds = liveMetrics != null ? (liveMetrics.duration.inSeconds % 60) : (metrics.duration.inSeconds % 60);
+                                            return Text(
+                                              "${liveHours.toString().padLeft(2, '0')}:${liveMinutes.toString().padLeft(2, '0')}:${liveSeconds.toString().padLeft(2, '0')}",
+                                              style: const TextStyle(
+                                                color: Colors.cyanAccent,
+                                                fontSize: 16,
+                                                fontWeight: FontWeight.bold,
+                                                fontFeatures: <FontFeature>[FontFeature.tabularFigures()],
+                                                letterSpacing: 1.0,
+                                              ),
+                                            );
+                                          },
                                         ),
                                       ] else if (_timerViewMode == 1) ...[
                                         Text(
@@ -1647,8 +1660,12 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                             ),
                             onPressed: () {
                               HapticFeedback.lightImpact();
-                              // TODO: Analytics
-                              debugPrint('Navigate to [Analytics]');
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute<void>(
+                                  builder: (BuildContext context) => const AnalyticsDashboard(),
+                                ),
+                              );
                             },
                           ),
                           IconButton(
@@ -1659,7 +1676,12 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                             ),
                             onPressed: () {
                               HapticFeedback.lightImpact();
-                              debugPrint('Navigate to [Achievements]');
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute<void>(
+                                  builder: (BuildContext context) => const AchievementsScreen(),
+                                ),
+                              );
                             },
                           ),
                         ],
@@ -1671,16 +1693,6 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
             ],
           ),
         );
-      },
-      loading: () => _buildLoadingSkeleton(theme),
-      error: (Object e, StackTrace s) {
-        debugPrint("Dashboard Error: $e\n$s");
-        return CustomErrorBoundary(
-          skeleton: _buildLoadingSkeleton(theme),
-          child: Center(child: Text('Hata oluştu: $e', style: const TextStyle(color: Colors.red))),
-        );
-      },
-    );
   }
 
   Widget _buildLoadingSkeleton(ThemeData theme) {
