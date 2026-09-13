@@ -225,6 +225,14 @@ class WaterIntakeNotifier extends StateNotifier<double> {
 
     _ref.invalidate(waterWeeklyStatsProvider);
   }
+
+  Future<void> subtractWater(int amountMl) async {
+    await subtractWaterMl(amountMl);
+  }
+
+  Future<void> removeWater(int amountMl) async {
+    await subtractWaterMl(amountMl);
+  }
 }
 
 final waterIntakeProvider = StateNotifierProvider<WaterIntakeNotifier, double>((ref) {

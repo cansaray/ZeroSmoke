@@ -8,7 +8,7 @@ import '../../../../core/theme/day_cycle_controller.dart';
 import '../../../../core/theme/day_cycle_theme.dart';
 import '../providers/water_intake_provider.dart';
 
-/// Glassmorphic Quick Water Entry Modal
+/// Glassmorphic Quick Water Entry Modal with Dual Add/Subtract Actions
 class QuickLogWaterModal extends ConsumerStatefulWidget {
   const QuickLogWaterModal({super.key});
 
@@ -71,8 +71,7 @@ class _QuickLogWaterModalState extends ConsumerState<QuickLogWaterModal> {
 
   void _subtractWaterAmount(int mlAmount) {
     HapticFeedback.mediumImpact();
-    ref.read(waterIntakeProvider.notifier).subtractWaterMl(mlAmount);
-    Navigator.of(context).pop();
+    ref.read(waterIntakeProvider.notifier).subtractWater(mlAmount);
 
     ScaffoldMessenger.of(context).hideCurrentSnackBar();
     ScaffoldMessenger.of(context).showSnackBar(
@@ -164,7 +163,7 @@ class _QuickLogWaterModalState extends ConsumerState<QuickLogWaterModal> {
               ),
               const SizedBox(height: 4),
               Text(
-                "İçtiğiniz su miktarını dokunarak ekleyin",
+                "İçtiğiniz suyu ekleyin veya soldaki eksi butonuyla çıkarın",
                 style: GoogleFonts.plusJakartaSans(
                   fontSize: 12,
                   fontWeight: FontWeight.w500,
@@ -174,34 +173,32 @@ class _QuickLogWaterModalState extends ConsumerState<QuickLogWaterModal> {
               const SizedBox(height: 20),
 
               if (!_isManualEntryMode) ...[
-                // 4-Item Grid/Row
+                // Dual Action Quick Add Rows
                 Row(
                   children: [
                     Expanded(
-                      child: _buildWaterTile(
+                      child: _buildDualActionWaterTile(
                         icon: Icons.local_drink_rounded,
                         label: "200 ml",
                         subtitle: "Bardak",
+                        amountMl: 200,
                         accentColor: accentBlue,
                         bgCard: cardBg,
                         borderColor: borderColor,
                         textColor: textColor,
-                        onTap: () => _logWaterAmount(200),
-                        onLongPress: () => _subtractWaterAmount(200),
                       ),
                     ),
                     const SizedBox(width: 10),
                     Expanded(
-                      child: _buildWaterTile(
+                      child: _buildDualActionWaterTile(
                         icon: Icons.water_drop_rounded,
                         label: "330 ml",
                         subtitle: "Küçük Şişe",
+                        amountMl: 330,
                         accentColor: accentBlue,
                         bgCard: cardBg,
                         borderColor: borderColor,
                         textColor: textColor,
-                        onTap: () => _logWaterAmount(330),
-                        onLongPress: () => _subtractWaterAmount(330),
                       ),
                     ),
                   ],
@@ -210,16 +207,15 @@ class _QuickLogWaterModalState extends ConsumerState<QuickLogWaterModal> {
                 Row(
                   children: [
                     Expanded(
-                      child: _buildWaterTile(
+                      child: _buildDualActionWaterTile(
                         icon: Icons.sports_bar_rounded,
                         label: "500 ml",
                         subtitle: "Büyük Şişe",
+                        amountMl: 500,
                         accentColor: accentBlue,
                         bgCard: cardBg,
                         borderColor: borderColor,
                         textColor: textColor,
-                        onTap: () => _logWaterAmount(500),
-                        onLongPress: () => _subtractWaterAmount(500),
                       ),
                     ),
                     const SizedBox(width: 10),
@@ -245,7 +241,7 @@ class _QuickLogWaterModalState extends ConsumerState<QuickLogWaterModal> {
                 const SizedBox(height: 16),
                 Center(
                   child: Text(
-                    "💡 İçilen suyu azaltmak/silmek için butonlara basılı tutun.",
+                    "💡 Her butonun solundaki (-) simgesiyle suyu azaltabilirsiniz.",
                     textAlign: TextAlign.center,
                     style: GoogleFonts.plusJakartaSans(
                       fontSize: 11,
@@ -342,6 +338,89 @@ class _QuickLogWaterModalState extends ConsumerState<QuickLogWaterModal> {
             ],
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _buildDualActionWaterTile({
+    required IconData icon,
+    required String label,
+    required String subtitle,
+    required int amountMl,
+    required Color accentColor,
+    required Color bgCard,
+    required Color borderColor,
+    required Color textColor,
+  }) {
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
+      decoration: BoxDecoration(
+        color: bgCard,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: borderColor, width: 0.8),
+      ),
+      child: Row(
+        children: [
+          // a) Small subtle red/amber minus button on the left
+          Material(
+            color: Colors.transparent,
+            child: InkWell(
+              onTap: () => _subtractWaterAmount(amountMl),
+              borderRadius: BorderRadius.circular(12),
+              child: Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: Colors.amberAccent.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: Colors.amberAccent.withValues(alpha: 0.4)),
+                ),
+                child: const Icon(
+                  Icons.remove_circle_outline_rounded,
+                  color: Colors.amberAccent,
+                  size: 20,
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          // b) Main Add button next to it
+          Expanded(
+            child: Material(
+              color: Colors.transparent,
+              child: InkWell(
+                onTap: () => _logWaterAmount(amountMl),
+                onLongPress: () => _subtractWaterAmount(amountMl),
+                borderRadius: BorderRadius.circular(12),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 2),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(icon, color: accentColor, size: 24),
+                      const SizedBox(height: 4),
+                      Text(
+                        label,
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w800,
+                          color: accentColor,
+                        ),
+                      ),
+                      Text(
+                        subtitle,
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 10,
+                          fontWeight: FontWeight.w500,
+                          color: textColor.withValues(alpha: 0.7),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

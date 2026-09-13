@@ -114,14 +114,12 @@ class QuitStats {
 
 @riverpod
 Stream<QuitStats> quitStats(QuitStatsRef ref) async* {
-  debugPrint("quitStatsProvider: Starting stream...");
-  
-  final statsAsync = ref.watch(userStatsNotifierProvider);
-  final UserStats? stats = statsAsync.value;
-  debugPrint("quitStatsProvider: Stats received: ${stats != null}");
-  
+  // 1. Safely await the stats. It CAN be null on a fresh install/login.
+  final UserStats? stats = await ref.watch(userStatsNotifierProvider.future);
+
+  // 2. If no stats exist yet (new user), yield an empty state and return. 
+  // Riverpod will AUTOMATICALLY restart this stream when userStatsNotifierProvider updates.
   if (stats == null) {
-    debugPrint("quitStatsProvider: Stats is null, yielding empty stats");
     yield QuitStats(
       startDate: DateTime.now(),
       duration: Duration.zero,
@@ -132,31 +130,26 @@ Stream<QuitStats> quitStats(QuitStatsRef ref) async* {
       lifeRegainedMinutes: 0,
       targetProgress: 0,
     );
-    return;
+    return; 
   }
 
-  // Historical loss calculation (Static once stats loaded)
+  // 3. If stats exist, start the precision ticker loop.
   final int totalCigarettesSmokedPast = (stats.yearsSmoked * 365) * stats.dailyConsumption;
   final double totalPacketsSmokedPast = totalCigarettesSmokedPast / stats.cigarettesInPacket;
   final double historicalLossAmount = totalPacketsSmokedPast * stats.packetCost;
 
-  debugPrint("quitStatsProvider: Entering ticker loop");
   while (true) {
     final DateTime now = DateTime.now();
     final Duration diff = now.isAfter(stats.quitDate) ? now.difference(stats.quitDate) : Duration.zero;
     final Duration totalVolume = Duration(seconds: stats.totalVolumeSeconds) + diff;
-    
-    // Financial calculations
+
     final double cigarettesPerSecond = stats.dailyConsumption / (24 * 3600);
     final double totalCigarettesNotSmoked = diff.inSeconds * cigarettesPerSecond;
-    // final volumeCigarettesNotSmoked = totalVolume.inSeconds * cigarettesPerSecond;
     final double costPerCigarette = stats.packetCost / stats.cigarettesInPacket;
     final double totalSavedMoney = totalCigarettesNotSmoked * costPerCigarette;
-    
-    // Health calculations (Example: 11 mins per cigarette)
-    final double lifeRegained = totalCigarettesNotSmoked * 11.0;
 
-    // Progress to Dream Chest
+    final double lifeRegained = totalCigarettesNotSmoked * 11.0;
+    
     double progress = 0.0;
     if (stats.dreamChestCost != null && stats.dreamChestCost! > 0) {
       progress = (totalSavedMoney / stats.dreamChestCost!).clamp(0.0, 1.0).toDouble();
@@ -177,8 +170,7 @@ Stream<QuitStats> quitStats(QuitStatsRef ref) async* {
       pricePerPack: stats.packetCost,
       cigarettesPerPack: stats.cigarettesInPacket,
     );
-    
-    await Future.delayed(const Duration(milliseconds: 100)); // High frequency for ticker
+    await Future.delayed(const Duration(milliseconds: 100)); 
   }
 }
 

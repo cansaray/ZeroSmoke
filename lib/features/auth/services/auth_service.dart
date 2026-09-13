@@ -40,8 +40,9 @@ class AuthService {
       );
 
       return await _auth.signInWithCredential(credential);
-    } catch (e) {
-      debugPrint("Google Sign-In Error: $e");
+    } catch (e, stack) {
+      debugPrint("GOOGLE AUTH ERROR: $e");
+      debugPrint(stack.toString());
       rethrow;
     }
   }

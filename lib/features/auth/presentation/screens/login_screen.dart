@@ -3,6 +3,12 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:google_sign_in/google_sign_in.dart';
+import 'package:zero_smoke/core/database/isar_service.dart';
+import 'package:zero_smoke/features/dashboard/domain/models/user_stats.dart';
+import 'package:zero_smoke/features/onboarding/presentation/screens/onboarding_screen.dart';
+import 'package:zero_smoke/features/dashboard/presentation/screens/main_navigation_screen.dart';
 import 'package:zero_smoke/features/auth/services/auth_service.dart';
 import 'package:zero_smoke/features/auth/providers/auth_provider.dart';
 import 'package:zero_smoke/core/theme/day_cycle_controller.dart';
@@ -306,16 +312,57 @@ class _LoginScreenState extends ConsumerState<LoginScreen> with SingleTickerProv
                                 glassBorderColor: fieldBorderColor,
                                 onTap: () async {
                                   if (_isLoading) return;
+                                  final scaffoldMessenger = ScaffoldMessenger.of(context);
+                                  final navigator = Navigator.of(context);
                                   setState(() {
                                     _isLoading = true;
                                     _errorMessage = null;
                                   });
                                   try {
-                                    await ref.read(authServiceProvider).signInWithGoogle();
-                                  } catch (e) {
-                                    setState(() => _errorMessage = e.toString());
+                                    final GoogleSignInAccount? googleUser = await GoogleSignIn().signIn();
+                                    if (googleUser == null) return;
+
+                                    final GoogleSignInAuthentication googleAuth = await googleUser.authentication;
+                                    final AuthCredential credential = GoogleAuthProvider.credential(
+                                      accessToken: googleAuth.accessToken,
+                                      idToken: googleAuth.idToken,
+                                    );
+
+                                    await FirebaseAuth.instance.signInWithCredential(credential);
+
+                                    final IsarService isarService = ref.read(isarServiceProvider);
+                                    final UserStats? stats = await isarService.getUserStats();
+
+                                    if (!mounted) return;
+                                    if (stats == null) {
+                                      navigator.pushReplacement(
+                                        MaterialPageRoute<void>(builder: (_) => const OnboardingScreen()),
+                                      );
+                                    } else {
+                                      navigator.pushReplacement(
+                                        MaterialPageRoute<void>(builder: (_) => const MainNavigationScreen()),
+                                      );
+                                    }
+                                  } catch (e, stackTrace) {
+                                    debugPrint('GOOGLE AUTH ERROR: $e');
+                                    debugPrint(stackTrace.toString());
+                                    if (!mounted) return;
+                                    setState(() {
+                                      _errorMessage = "Giriş başarısız: $e";
+                                    });
+                                    scaffoldMessenger.showSnackBar(
+                                      SnackBar(
+                                        content: Text("Giriş başarısız: $e"),
+                                        backgroundColor: Colors.redAccent,
+                                        behavior: SnackBarBehavior.floating,
+                                      ),
+                                    );
                                   } finally {
-                                    if (mounted) setState(() => _isLoading = false);
+                                    if (mounted) {
+                                      setState(() {
+                                        _isLoading = false;
+                                      });
+                                    }
                                   }
                                 },
                               ),
