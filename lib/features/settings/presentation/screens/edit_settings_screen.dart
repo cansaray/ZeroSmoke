@@ -7,8 +7,6 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../../../core/theme/day_cycle_theme.dart';
-import '../../../../core/theme/day_cycle_controller.dart';
 import '../../../../core/widgets/custom_app_bar.dart';
 import '../../../dashboard/domain/models/user_stats.dart';
 import '../../../dashboard/presentation/providers/dashboard_provider.dart';
@@ -117,11 +115,10 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
   }
 
   Widget _datePickerTheme(Widget child) {
-    final dayCycleTheme = DayCycleTheme.of(context) ?? ref.watch(dayCycleThemeProvider) ?? DayCycleTheme.night;
     return Theme(
       data: Theme.of(context).copyWith(
-        colorScheme: ColorScheme.dark(
-          primary: dayCycleTheme.accentColor,
+        colorScheme: const ColorScheme.dark(
+          primary: Color(0xFF00E5FF),
         ),
       ),
       child: child,
@@ -133,8 +130,6 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
     HapticFeedback.mediumImpact();
     if (!(_formKey.currentState?.validate() ?? false)) return;
 
-    final dayCycleTheme = DayCycleTheme.of(context) ?? ref.watch(dayCycleThemeProvider) ?? DayCycleTheme.night;
-
     // 1. Validate Quit Date/Time - Cannot be in the future
     if (_selectedDate.isAfter(DateTime.now())) {
       setState(() => _isSaving = false);
@@ -142,10 +137,10 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
       showDialog<void>(
         context: context,
         builder: (context) => AlertDialog(
-          backgroundColor: dayCycleTheme.isLightPhase ? Colors.white : dayCycleTheme.topSkyColor,
+          backgroundColor: const Color(0xFF0F1115),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(20),
-            side: BorderSide(color: dayCycleTheme.glassBorderColor),
+            side: const BorderSide(color: Colors.white24),
           ),
           title: Row(
             children: [
@@ -155,7 +150,7 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
                 "Geçersiz Bırakma Tarihi",
                 style: GoogleFonts.plusJakartaSans(
                   fontWeight: FontWeight.bold,
-                  color: dayCycleTheme.textPrimary,
+                  color: Colors.white,
                   fontSize: 16,
                 ),
               ),
@@ -165,7 +160,7 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
             "Sigara bırakma tarihi ve saati gelecek bir zaman olamaz. Lütfen bugünü veya geçmiş bir tarihi seçiniz.",
             style: GoogleFonts.plusJakartaSans(
               fontSize: 13,
-              color: dayCycleTheme.textSecondary,
+              color: Colors.white54,
             ),
           ),
           actions: [
@@ -175,7 +170,7 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
                 "Tamam",
                 style: GoogleFonts.plusJakartaSans(
                   fontWeight: FontWeight.bold,
-                  color: dayCycleTheme.accentColor,
+                  color: const Color(0xFF00E5FF),
                 ),
               ),
             ),
@@ -197,10 +192,10 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
       showDialog<void>(
         context: context,
         builder: (context) => AlertDialog(
-          backgroundColor: dayCycleTheme.isLightPhase ? Colors.white : dayCycleTheme.topSkyColor,
+          backgroundColor: const Color(0xFF0F1115),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(20),
-            side: BorderSide(color: dayCycleTheme.glassBorderColor),
+            side: const BorderSide(color: Colors.white24),
           ),
           title: Row(
             children: [
@@ -210,7 +205,7 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
                 "Hatalı Bilgi Girişi",
                 style: GoogleFonts.plusJakartaSans(
                   fontWeight: FontWeight.bold,
-                  color: dayCycleTheme.textPrimary,
+                  color: Colors.white,
                   fontSize: 16,
                 ),
               ),
@@ -220,7 +215,7 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
             "Günde içilen sigara, paket adedi ve paket fiyatı eksi veya 0 değerinde olamaz. Lütfen geçerli pozitif sayılar giriniz.",
             style: GoogleFonts.plusJakartaSans(
               fontSize: 13,
-              color: dayCycleTheme.textSecondary,
+              color: Colors.white54,
             ),
           ),
           actions: [
@@ -230,7 +225,7 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
                 "Tamam",
                 style: GoogleFonts.plusJakartaSans(
                   fontWeight: FontWeight.bold,
-                  color: dayCycleTheme.accentColor,
+                  color: const Color(0xFF00E5FF),
                 ),
               ),
             ),
@@ -314,18 +309,9 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final dayCycleTheme = DayCycleTheme.of(context) ?? ref.watch(dayCycleThemeProvider) ?? DayCycleTheme.night;
-
     return Container(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: <Color>[
-            dayCycleTheme.topSkyColor,
-            dayCycleTheme.horizonColor,
-          ],
-        ),
+      decoration: const BoxDecoration(
+        color: Color(0xFF0F1115),
       ),
       child: Scaffold(
         backgroundColor: Colors.transparent,
@@ -338,29 +324,29 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
             child: Column(
               children: <Widget>[
                 // Card 1: Habit & History
-                _buildCard1HabitAndHistory(dayCycleTheme),
+                _buildCard1HabitAndHistory(),
                 const SizedBox(height: 16),
 
                 // Card 2: Financial Settings
-                _buildCard2FinancialSettings(dayCycleTheme),
+                _buildCard2FinancialSettings(),
                 const SizedBox(height: 16),
 
                 // Card 3: Psychology & Notification Strategy
-                _buildCard3PsychologyAndMotivation(dayCycleTheme),
+                _buildCard3PsychologyAndMotivation(),
               ],
             ),
           ),
         ),
-        bottomNavigationBar: _buildStickySaveButton(dayCycleTheme),
+        bottomNavigationBar: _buildStickySaveButton(),
       ),
     );
   }
 
   /// 2. Card 1 - Habit & History (Glassmorphism Card)
-  Widget _buildCard1HabitAndHistory(DayCycleTheme theme) {
-    final Color cardBg = theme.ambientColor.withValues(alpha: 0.15);
-    final Color borderColor = theme.glassBorderColor;
-    final Color titleColor = theme.isLightPhase ? const Color(0xFF0F172A) : theme.textPrimary;
+  Widget _buildCard1HabitAndHistory() {
+    final Color cardBg = const Color(0xFF0F1115).withValues(alpha: 0.15);
+    final Color borderColor = Colors.white24;
+    final Color titleColor = Colors.white;
 
     return ClipRRect(
       borderRadius: BorderRadius.circular(24),
@@ -378,7 +364,7 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
             children: <Widget>[
               Row(
                 children: <Widget>[
-                  Icon(Icons.history_rounded, color: theme.accentColor, size: 20),
+                  const Icon(Icons.history_rounded, color: Color(0xFF00E5FF), size: 20),
                   const SizedBox(width: 8),
                   Text(
                     "Alışkanlık & Geçmiş",
@@ -393,7 +379,7 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
               const SizedBox(height: 16),
 
               // Quit Date/Time
-              _buildGlassDatePickerTile(theme),
+              _buildGlassDatePickerTile(),
               const SizedBox(height: 14),
 
               // Cigarettes Smoked Per Day & Cigarettes Per Pack (Side by side)
@@ -404,7 +390,6 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
                       label: "Günde İçilen",
                       controller: _dailyCountController,
                       icon: Icons.smoking_rooms_rounded,
-                      theme: theme,
                       hintText: "20",
                     ),
                   ),
@@ -414,7 +399,6 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
                       label: "Paketteki Adet",
                       controller: _packSizeController,
                       icon: Icons.inventory_2_rounded,
-                      theme: theme,
                       hintText: "20",
                     ),
                   ),
@@ -427,7 +411,6 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
                 label: "Sigara Kullanım Süresi (Yıl)",
                 controller: _yearsSmokedController,
                 icon: Icons.history_toggle_off_rounded,
-                theme: theme,
                 hintText: "5",
               ),
             ],
@@ -438,10 +421,10 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
   }
 
   /// 3. Card 2 - Financial Settings
-  Widget _buildCard2FinancialSettings(DayCycleTheme theme) {
-    final Color cardBg = theme.ambientColor.withValues(alpha: 0.15);
-    final Color borderColor = theme.glassBorderColor;
-    final Color titleColor = theme.isLightPhase ? const Color(0xFF0F172A) : theme.textPrimary;
+  Widget _buildCard2FinancialSettings() {
+    final Color cardBg = const Color(0xFF0F1115).withValues(alpha: 0.15);
+    final Color borderColor = Colors.white24;
+    final Color titleColor = Colors.white;
     final List<String> currencies = <String>['₺', '\$', '€', '£'];
 
     return ClipRRect(
@@ -460,7 +443,7 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
             children: <Widget>[
               Row(
                 children: <Widget>[
-                  Icon(Icons.payments_rounded, color: theme.accentColor, size: 20),
+                  const Icon(Icons.payments_rounded, color: Color(0xFF00E5FF), size: 20),
                   const SizedBox(width: 8),
                   Text(
                     "Finansal Ayarlar",
@@ -480,7 +463,7 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
                 style: GoogleFonts.plusJakartaSans(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
-                  color: theme.textSecondary,
+                  color: Colors.white54,
                 ),
               ),
               const SizedBox(height: 8),
@@ -498,7 +481,7 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
                             style: GoogleFonts.plusJakartaSans(
                               fontSize: 16,
                               fontWeight: FontWeight.w800,
-                              color: isSelected ? Colors.black : theme.textPrimary,
+                              color: isSelected ? Colors.black : Colors.white,
                             ),
                           ),
                         ),
@@ -508,12 +491,12 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
                             setState(() => _selectedCurrency = symbol);
                           }
                         },
-                        selectedColor: theme.accentColor,
+                        selectedColor: const Color(0xFF00E5FF),
                         backgroundColor: Colors.white.withValues(alpha: 0.05),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(16),
                           side: BorderSide(
-                            color: isSelected ? theme.accentColor : theme.glassBorderColor,
+                            color: isSelected ? const Color(0xFF00E5FF) : Colors.white24,
                             width: isSelected ? 1.5 : 0.8,
                           ),
                         ),
@@ -531,7 +514,6 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
                 label: "Güncel Paket Fiyatı",
                 controller: _packPriceController,
                 icon: Icons.account_balance_wallet_rounded,
-                theme: theme,
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
                 hintText: "130.0",
               ),
@@ -542,7 +524,7 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
                   "💡 Güncellenen paket fiyatı bugünden itibaren tasarruf hesaplamalarına yansıtılacaktır.",
                   style: GoogleFonts.plusJakartaSans(
                     fontSize: 11,
-                    color: theme.textSecondary,
+                    color: Colors.white54,
                     height: 1.35,
                   ),
                 ),
@@ -554,7 +536,6 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
                 label: "Bir Sigara İçme Süresi (Dk)",
                 controller: _timePerCigaretteController,
                 icon: Icons.timer_rounded,
-                theme: theme,
                 hintText: "5",
               ),
             ],
@@ -565,10 +546,10 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
   }
 
   /// 4. Card 3 - Psychology & Notification Strategy
-  Widget _buildCard3PsychologyAndMotivation(DayCycleTheme theme) {
-    final Color cardBg = theme.ambientColor.withValues(alpha: 0.15);
-    final Color borderColor = theme.glassBorderColor;
-    final Color titleColor = theme.isLightPhase ? const Color(0xFF0F172A) : theme.textPrimary;
+  Widget _buildCard3PsychologyAndMotivation() {
+    final Color cardBg = const Color(0xFF0F1115).withValues(alpha: 0.15);
+    final Color borderColor = Colors.white24;
+    final Color titleColor = Colors.white;
 
     final List<String> crisisHourOptions = <String>[
       'Sabah Kahvesi',
@@ -601,7 +582,7 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
               // Section Title
               Row(
                 children: <Widget>[
-                  Icon(Icons.psychology_rounded, color: theme.accentColor, size: 20),
+                  const Icon(Icons.psychology_rounded, color: Color(0xFF00E5FF), size: 20),
                   const SizedBox(width: 8),
                   Text(
                     "Psikoloji & Bildirim Stratejisi",
@@ -621,7 +602,7 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
                 style: GoogleFonts.plusJakartaSans(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
-                  color: theme.textSecondary,
+                  color: Colors.white54,
                 ),
               ),
               const SizedBox(height: 8),
@@ -635,7 +616,7 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
                       item,
                       style: GoogleFonts.plusJakartaSans(
                         fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                        color: isSelected ? theme.accentColor : theme.textPrimary,
+                        color: isSelected ? const Color(0xFF00E5FF) : Colors.white,
                       ),
                     ),
                     selected: isSelected,
@@ -650,12 +631,12 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
                         }
                       });
                     },
-                    selectedColor: theme.accentColor.withValues(alpha: 0.20),
+                    selectedColor: const Color(0xFF00E5FF).withValues(alpha: 0.20),
                     backgroundColor: Colors.white.withValues(alpha: 0.05),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(16),
                       side: BorderSide(
-                        color: isSelected ? theme.accentColor : theme.glassBorderColor,
+                        color: isSelected ? const Color(0xFF00E5FF) : Colors.white24,
                         width: isSelected ? 1.5 : 0.8,
                       ),
                     ),
@@ -672,7 +653,7 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
                 style: GoogleFonts.plusJakartaSans(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
-                  color: theme.textSecondary,
+                  color: Colors.white54,
                 ),
               ),
               const SizedBox(height: 8),
@@ -686,7 +667,7 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
                       item,
                       style: GoogleFonts.plusJakartaSans(
                         fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                        color: isSelected ? theme.accentColor : theme.textPrimary,
+                        color: isSelected ? const Color(0xFF00E5FF) : Colors.white,
                       ),
                     ),
                     selected: isSelected,
@@ -701,12 +682,12 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
                         }
                       });
                     },
-                    selectedColor: theme.accentColor.withValues(alpha: 0.20),
+                    selectedColor: const Color(0xFF00E5FF).withValues(alpha: 0.20),
                     backgroundColor: Colors.white.withValues(alpha: 0.05),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(16),
                       side: BorderSide(
-                        color: isSelected ? theme.accentColor : theme.glassBorderColor,
+                        color: isSelected ? const Color(0xFF00E5FF) : Colors.white24,
                         width: isSelected ? 1.5 : 0.8,
                       ),
                     ),
@@ -722,7 +703,6 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
                 label: "Kişisel Zafer Notunuz",
                 controller: _motivationNoteController,
                 icon: Icons.flag_rounded,
-                theme: theme,
                 hintText: "Kendinize verdiğiniz sözü buraya yazın...",
               ),
             ],
@@ -733,7 +713,7 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
   }
 
   /// 5. Sticky Bottom Save Button
-  Widget _buildStickySaveButton(DayCycleTheme theme) {
+  Widget _buildStickySaveButton() {
     return SafeArea(
       top: false,
       child: Container(
@@ -742,7 +722,7 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
           color: Colors.transparent,
           boxShadow: <BoxShadow>[
             BoxShadow(
-              color: theme.accentColor.withValues(alpha: 0.25),
+              color: const Color(0xFF00E5FF).withValues(alpha: 0.25),
               blurRadius: 16,
               offset: const Offset(0, 4),
             ),
@@ -756,8 +736,8 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
               colors: <Color>[
-                theme.accentColor,
-                theme.accentColor.withValues(alpha: 0.80),
+                const Color(0xFF00E5FF),
+                const Color(0xFF00E5FF).withValues(alpha: 0.80),
               ],
             ),
             borderRadius: BorderRadius.circular(16),
@@ -830,7 +810,7 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
     );
   }
 
-  Widget _buildGlassDatePickerTile(DayCycleTheme theme) {
+  Widget _buildGlassDatePickerTile() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
@@ -839,7 +819,7 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
           style: GoogleFonts.plusJakartaSans(
             fontSize: 12,
             fontWeight: FontWeight.w600,
-            color: theme.textSecondary,
+            color: Colors.white54,
           ),
         ),
         const SizedBox(height: 8),
@@ -851,11 +831,11 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
             decoration: BoxDecoration(
               color: Colors.white.withValues(alpha: 0.05),
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: theme.glassBorderColor, width: 0.8),
+              border: Border.all(color: Colors.white24, width: 0.8),
             ),
             child: Row(
               children: <Widget>[
-                Icon(Icons.calendar_today_rounded, color: theme.accentColor, size: 20),
+                const Icon(Icons.calendar_today_rounded, color: Color(0xFF00E5FF), size: 20),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(
@@ -863,11 +843,11 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
                     style: GoogleFonts.plusJakartaSans(
                       fontSize: 14,
                       fontWeight: FontWeight.w700,
-                      color: theme.isLightPhase ? const Color(0xFF0F172A) : theme.textPrimary,
+                      color: Colors.white,
                     ),
                   ),
                 ),
-                Icon(Icons.edit_calendar_rounded, color: theme.accentColor, size: 18),
+                const Icon(Icons.edit_calendar_rounded, color: Color(0xFF00E5FF), size: 18),
               ],
             ),
           ),
@@ -880,7 +860,6 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
     required String label,
     required TextEditingController controller,
     required IconData icon,
-    required DayCycleTheme theme,
     TextInputType keyboardType = TextInputType.number,
     String? hintText,
   }) {
@@ -892,7 +871,7 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
           style: GoogleFonts.plusJakartaSans(
             fontSize: 12,
             fontWeight: FontWeight.w600,
-            color: theme.textSecondary,
+            color: Colors.white54,
           ),
         ),
         const SizedBox(height: 8),
@@ -900,7 +879,7 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
           decoration: BoxDecoration(
             color: Colors.white.withValues(alpha: 0.05),
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: theme.glassBorderColor, width: 0.8),
+            border: Border.all(color: Colors.white24, width: 0.8),
           ),
           child: TextFormField(
             controller: controller,
@@ -908,20 +887,20 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
             style: GoogleFonts.plusJakartaSans(
               fontSize: 14,
               fontWeight: FontWeight.w700,
-              color: theme.isLightPhase ? const Color(0xFF0F172A) : theme.textPrimary,
+              color: Colors.white,
             ),
-            cursorColor: theme.accentColor,
+            cursorColor: const Color(0xFF00E5FF),
             decoration: InputDecoration(
               isDense: true,
-              prefixIcon: Icon(icon, color: theme.accentColor, size: 20),
+              prefixIcon: Icon(icon, color: const Color(0xFF00E5FF), size: 20),
               hintText: hintText,
               hintStyle: GoogleFonts.plusJakartaSans(
                 fontSize: 13,
-                color: theme.textSecondary.withValues(alpha: 0.5),
+                color: Colors.white54.withValues(alpha: 0.5),
               ),
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(16),
-                borderSide: BorderSide(color: theme.accentColor, width: 1.5),
+                borderSide: const BorderSide(color: Color(0xFF00E5FF), width: 1.5),
               ),
               enabledBorder: InputBorder.none,
               border: InputBorder.none,
@@ -937,7 +916,6 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
     required String label,
     required TextEditingController controller,
     required IconData icon,
-    required DayCycleTheme theme,
     String? hintText,
   }) {
     return Column(
@@ -948,7 +926,7 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
           style: GoogleFonts.plusJakartaSans(
             fontSize: 12,
             fontWeight: FontWeight.w600,
-            color: theme.textSecondary,
+            color: Colors.white54,
           ),
         ),
         const SizedBox(height: 8),
@@ -956,7 +934,7 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
           decoration: BoxDecoration(
             color: Colors.white.withValues(alpha: 0.05),
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: theme.glassBorderColor, width: 0.8),
+            border: Border.all(color: Colors.white24, width: 0.8),
           ),
           child: TextFormField(
             controller: controller,
@@ -965,23 +943,23 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
             style: GoogleFonts.plusJakartaSans(
               fontSize: 14,
               fontWeight: FontWeight.w600,
-              color: theme.isLightPhase ? const Color(0xFF0F172A) : theme.textPrimary,
+              color: Colors.white,
             ),
-            cursorColor: theme.accentColor,
+            cursorColor: const Color(0xFF00E5FF),
             decoration: InputDecoration(
               isDense: true,
               prefixIcon: Padding(
                 padding: const EdgeInsets.only(bottom: 28),
-                child: Icon(icon, color: theme.accentColor, size: 20),
+                child: Icon(icon, color: const Color(0xFF00E5FF), size: 20),
               ),
               hintText: hintText,
               hintStyle: GoogleFonts.plusJakartaSans(
                 fontSize: 13,
-                color: theme.textSecondary.withValues(alpha: 0.5),
+                color: Colors.white54.withValues(alpha: 0.5),
               ),
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(16),
-                borderSide: BorderSide(color: theme.accentColor, width: 1.5),
+                borderSide: const BorderSide(color: Color(0xFF00E5FF), width: 1.5),
               ),
               enabledBorder: InputBorder.none,
               border: InputBorder.none,

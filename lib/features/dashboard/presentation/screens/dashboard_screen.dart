@@ -1,8 +1,13 @@
 import 'dart:async';
-import 'dart:ui';
+import 'dart:io';
+import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:sensors_plus/sensors_plus.dart';
 import 'package:zero_smoke/core/navigation/app_router.dart';
 import 'package:zero_smoke/core/providers/haptic_provider.dart';
@@ -17,10 +22,13 @@ import 'package:zero_smoke/features/dashboard/presentation/providers/focus_provi
 import 'package:zero_smoke/features/dashboard/presentation/providers/milestone_provider.dart';
 import 'package:zero_smoke/features/dashboard/presentation/providers/mood_provider.dart';
 import 'package:zero_smoke/features/dashboard/presentation/providers/stats_provider.dart';
-import 'package:zero_smoke/features/dashboard/presentation/providers/theme_provider.dart';
+import 'package:zero_smoke/core/theme/day_cycle_controller.dart';
 import 'package:zero_smoke/features/dashboard/presentation/providers/water_intake_provider.dart';
 import 'package:zero_smoke/features/dashboard/presentation/providers/willpower_streak_provider.dart';
 import 'package:zero_smoke/features/dashboard/presentation/widgets/urge_log_dialog.dart';
+import 'package:zero_smoke/core/utils/currency_formatter.dart';
+import '../../models/health_milestone.dart';
+import '../providers/willpower_score_provider.dart';
 import 'health_gains_screen.dart';
 import 'main_navigation_screen.dart';
 
@@ -54,6 +62,29 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
       return "+${hours.toStringAsFixed(1)} Saat";
     } else {
       return "+${minutes.toInt()} Dk";
+    }
+  }
+
+  String _getLargestSignificantUnit(Duration duration) {
+    final int totalDays = duration.inDays;
+    if (totalDays >= 365) {
+      final int years = totalDays ~/ 365;
+      return "$years Yıl";
+    } else if (totalDays >= 30) {
+      final int months = totalDays ~/ 30;
+      return "$months Ay";
+    } else if (totalDays >= 7) {
+      final int weeks = totalDays ~/ 7;
+      return "$weeks Hafta";
+    } else if (totalDays >= 1) {
+      return "$totalDays Gün";
+    } else {
+      final int hours = duration.inHours;
+      if (hours > 0) {
+        return "$hours Saat";
+      } else {
+        return "${duration.inMinutes} Dakika";
+      }
     }
   }
 
@@ -176,6 +207,20 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
     super.dispose();
   }
 
+  bool _hasMilestoneCompletedToday(QuitStats metrics) {
+    final willpowerData = ref.watch(willpowerScoreProvider);
+    final DateTime now = DateTime.now();
+    for (final m in milestones) {
+      final DateTime reachDate = metrics.startDate.add(m.duration);
+      if (reachDate.year == now.year && reachDate.month == now.month && reachDate.day == now.day) {
+        if (m.getProgress(metrics.duration, packYears: willpowerData.packYears) >= 1.0) {
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
   Future<void> _pickCustomAudio() async {
     HapticFeedback.lightImpact();
     ScaffoldMessenger.of(context).showSnackBar(
@@ -238,7 +283,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                 top: Radius.circular(35),
               ),
               child: BackdropFilter(
-                filter: ImageFilter.blur(sigmaX: 15, sigmaY: 15),
+                filter: ui.ImageFilter.blur(sigmaX: 15, sigmaY: 15),
                 child: AnimatedContainer(
                   duration: const Duration(milliseconds: 250),
                   height: showSettings ? 340 : 250,
@@ -536,7 +581,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
             top: Radius.circular(35),
           ),
           child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 15, sigmaY: 15),
+            filter: ui.ImageFilter.blur(sigmaX: 15, sigmaY: 15),
             child: Container(
               height: 320,
               decoration: BoxDecoration(
@@ -601,6 +646,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
   }
 
   void _showMilestoneShareDialog(BuildContext context, QuitStats metrics) {
+    final GlobalKey globalKey = GlobalKey();
+    final String largestUnit = _getLargestSignificantUnit(metrics.duration);
+
     showGeneralDialog<void>(
       context: context,
       barrierDismissible: true,
@@ -611,145 +659,213 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
         return Center(
           child: Material(
             color: Colors.transparent,
-            child: Container(
-              width: MediaQuery.of(context).size.width * 0.85,
-              padding: const EdgeInsets.all(24),
-              decoration: BoxDecoration(
-                color: const Color(0xFF0F1115),
-                borderRadius: BorderRadius.circular(28),
-                border: Border.all(
-                  color: Colors.purpleAccent.withOpacity(0.5),
-                  width: 1.5,
+            child: RepaintBoundary(
+              key: globalKey,
+              child: Container(
+                width: MediaQuery.of(context).size.width * 0.85,
+                padding: const EdgeInsets.all(24),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF0F1115),
+                  borderRadius: BorderRadius.circular(28),
+                  border: Border.all(
+                    color: Colors.purpleAccent.withOpacity(0.5),
+                    width: 1.5,
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.purpleAccent.withOpacity(0.25),
+                      blurRadius: 30,
+                      spreadRadius: 5,
+                    ),
+                  ],
                 ),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.purpleAccent.withOpacity(0.25),
-                    blurRadius: 30,
-                    spreadRadius: 5,
-                  ),
-                ],
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Align(
-                    alignment: Alignment.topRight,
-                    child: IconButton(
-                      icon: const Icon(Icons.close_rounded, color: Colors.white70),
-                      onPressed: () => Navigator.pop(context),
-                    ),
-                  ),
-                  Container(
-                    width: 70,
-                    height: 70,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: Colors.purpleAccent.withOpacity(0.15),
-                      border: Border.all(
-                        color: Colors.purpleAccent,
-                        width: 1.5,
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.purpleAccent.withOpacity(0.4),
-                          blurRadius: 15,
-                        ),
-                      ],
-                    ),
-                    child: const Center(
-                      child: Text(
-                        "🏆",
-                        style: TextStyle(fontSize: 32),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  Text(
-                    "${metrics.duration.inDays} Gün Dumansız!",
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 24,
-                      fontWeight: FontWeight.bold,
-                      letterSpacing: 0.5,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  const Text(
-                    "Güçlü adımlarla dumansız bir yaşama!",
-                    style: TextStyle(
-                      color: Colors.white54,
-                      fontSize: 13,
-                    ),
-                  ),
-                  const SizedBox(height: 24),
-                  Container(
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.05),
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(
-                        color: Colors.white.withOpacity(0.1),
-                      ),
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceAround,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Column(
-                          children: [
-                            const Text(
-                              "TASARRUF",
-                              style: TextStyle(color: Colors.white54, fontSize: 11, fontWeight: FontWeight.bold),
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              "${metrics.savedMoney.toStringAsFixed(0)} ₺",
-                              style: const TextStyle(color: Colors.greenAccent, fontSize: 18, fontWeight: FontWeight.bold),
-                            ),
-                          ],
+                        IconButton(
+                          icon: const Icon(Icons.close_rounded, color: Colors.white70),
+                          onPressed: () => Navigator.pop(context),
                         ),
-                        Container(height: 30, width: 1, color: Colors.white10),
-                        Column(
-                          children: [
-                            const Text(
-                              "PAS GEÇİLEN",
-                              style: TextStyle(color: Colors.white54, fontSize: 11, fontWeight: FontWeight.bold),
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              "${metrics.notSmokedCount} Sigara",
-                              style: const TextStyle(color: Colors.lightBlueAccent, fontSize: 18, fontWeight: FontWeight.bold),
-                            ),
-                          ],
+                        IconButton(
+                          icon: const Icon(Icons.share_outlined, color: Colors.purpleAccent),
+                          tooltip: "Paylaş",
+                          onPressed: () async {
+                            HapticFeedback.heavyImpact();
+                            try {
+                              final RenderRepaintBoundary boundary = globalKey.currentContext!.findRenderObject() as RenderRepaintBoundary;
+                              final ui.Image image = await boundary.toImage(pixelRatio: 3.0);
+                              final ByteData? byteData = await image.toByteData(format: ui.ImageByteFormat.png);
+                              final Uint8List pngBytes = byteData!.buffer.asUint8List();
+
+                              final Directory tempDir = await getTemporaryDirectory();
+                              final File file = File('${tempDir.path}/zerosmoke_success_${DateTime.now().millisecondsSinceEpoch}.png');
+                              await file.writeAsBytes(pngBytes);
+
+                              if (!context.mounted) return;
+                              Navigator.pop(context);
+
+                              await Share.shareXFiles(
+                                [XFile(file.path)],
+                                text: 'ZeroSmoke ile başardım!',
+                              );
+                            } catch (e) {
+                              debugPrint("Error sharing success card: $e");
+                              if (!context.mounted) return;
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text("Paylaşım hatası: $e"),
+                                  backgroundColor: Colors.redAccent,
+                                ),
+                              );
+                            }
+                          },
                         ),
                       ],
                     ),
-                  ),
-                  const SizedBox(height: 24),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: const [
-                      Icon(Icons.shield_outlined, color: Colors.purpleAccent, size: 18),
-                      SizedBox(width: 6),
-                      Text(
-                        "ZeroSmoke",
-                        style: TextStyle(
-                          color: Colors.white70,
-                          fontWeight: FontWeight.bold,
-                          letterSpacing: 1.2,
+                    const SizedBox(height: 8),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                      decoration: BoxDecoration(
+                        color: Colors.amberAccent.withOpacity(0.15),
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(color: Colors.amberAccent.withOpacity(0.4), width: 1),
+                      ),
+                      child: Text(
+                        "🔥 $largestUnit ${metrics.duration.inDays} GÜN REKORUNUZ",
+                        style: GoogleFonts.plusJakartaSans(
+                          color: Colors.amberAccent,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 0.8,
                         ),
                       ),
-                    ],
-                  ),
-                  const SizedBox(height: 4),
-                  const Text(
-                    "Ekran görüntüsü alıp paylaşabilirsin 📸",
-                    style: TextStyle(
-                      color: Colors.white38,
-                      fontSize: 11,
                     ),
-                  ),
-                ],
+                    const SizedBox(height: 20),
+                    Container(
+                      width: 64,
+                      height: 64,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: Colors.purpleAccent.withOpacity(0.15),
+                        border: Border.all(
+                          color: Colors.purpleAccent,
+                          width: 1.5,
+                        ),
+                      ),
+                      child: const Center(
+                        child: Text(
+                          "🏆",
+                          style: TextStyle(fontSize: 28),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    Text(
+                      "${metrics.duration.inDays} Gün Dumansız!",
+                      textAlign: TextAlign.center,
+                      style: GoogleFonts.plusJakartaSans(
+                        color: Colors.white,
+                        fontSize: 22,
+                        fontWeight: FontWeight.bold,
+                        letterSpacing: 0.5,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      "Güçlü adımlarla dumansız bir yaşama!",
+                      style: GoogleFonts.plusJakartaSans(
+                        color: Colors.white54,
+                        fontSize: 12,
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withOpacity(0.05),
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(color: Colors.white.withOpacity(0.1)),
+                      ),
+                      child: Column(
+                        children: [
+                          Text(
+                            "KAZANILAN TASARRUF",
+                            style: GoogleFonts.plusJakartaSans(
+                              color: Colors.white54,
+                              fontSize: 11,
+                              fontWeight: FontWeight.bold,
+                              letterSpacing: 1.0,
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            CurrencyFormatter.format(metrics.savedMoney),
+                            style: GoogleFonts.jetBrainsMono(
+                              color: Colors.greenAccent,
+                              fontSize: 20,
+                              fontWeight: FontWeight.w900,
+                              fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withOpacity(0.05),
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(color: Colors.white.withOpacity(0.1)),
+                      ),
+                      child: Column(
+                        children: [
+                          Text(
+                            "PAS GEÇİLEN SİGARA",
+                            style: GoogleFonts.plusJakartaSans(
+                              color: Colors.white54,
+                              fontSize: 11,
+                              fontWeight: FontWeight.bold,
+                              letterSpacing: 1.0,
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            CurrencyFormatter.formatInteger(metrics.notSmokedCount),
+                            style: GoogleFonts.jetBrainsMono(
+                              color: Colors.lightBlueAccent,
+                              fontSize: 20,
+                              fontWeight: FontWeight.w900,
+                              fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: const [
+                        Icon(Icons.shield_outlined, color: Colors.purpleAccent, size: 16),
+                        SizedBox(width: 6),
+                        Text(
+                          "ZeroSmoke",
+                          style: TextStyle(
+                            color: Colors.white70,
+                            fontWeight: FontWeight.bold,
+                            letterSpacing: 1.2,
+                            fontSize: 13,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
@@ -828,7 +944,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(28),
                   child: BackdropFilter(
-                    filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+                    filter: ui.ImageFilter.blur(sigmaX: 16, sigmaY: 16),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
@@ -959,6 +1075,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
 
     return metricsAsync.when(
       data: (QuitStats metrics) {
+        final bool hasMilestoneToday = _hasMilestoneCompletedToday(metrics);
         final currentMood = ref.watch(selectedMoodProvider);
         final double waterLiters = ref.watch(waterIntakeProvider);
         final int currentWaterMl = (waterLiters * 1000.0).round();
@@ -969,9 +1086,6 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
         final int hours = metrics.duration.inHours % 24;
         final int minutes = metrics.duration.inMinutes % 60;
         final int seconds = metrics.duration.inSeconds % 60;
-        final String heroTimerText = metrics.duration.inDays > 0
-            ? "${metrics.duration.inDays}g ${hours.toString().padLeft(2, '0')}:${minutes.toString().padLeft(2, '0')}:${seconds.toString().padLeft(2, '0')}"
-            : "${hours.toString().padLeft(2, '0')}:${minutes.toString().padLeft(2, '0')}:${seconds.toString().padLeft(2, '0')}";
 
         final double progressValue = ((metrics.duration.inSeconds % 86400) / 86400.0).clamp(0.02, 1.0);
 
@@ -989,7 +1103,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                 top: -50,
                 right: -50,
                 child: ImageFiltered(
-                  imageFilter: ImageFilter.blur(sigmaX: 100, sigmaY: 100),
+                  imageFilter: ui.ImageFilter.blur(sigmaX: 100, sigmaY: 100),
                   child: Container(
                     width: 200,
                     height: 200,
@@ -1006,7 +1120,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                 bottom: 150,
                 left: -80,
                 child: ImageFiltered(
-                  imageFilter: ImageFilter.blur(sigmaX: 100, sigmaY: 100),
+                  imageFilter: ui.ImageFilter.blur(sigmaX: 100, sigmaY: 100),
                   child: Container(
                     width: 250,
                     height: 250,
@@ -1093,7 +1207,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                                     borderRadius: BorderRadius.circular(20),
                                   ),
                                   child: Text(
-                                    "🔥 ${metrics.duration.inDays} Gün",
+                                    "🔥 ${_getLargestSignificantUnit(metrics.duration)}",
                                     style: const TextStyle(
                                       color: Colors.orangeAccent,
                                       fontWeight: FontWeight.bold,
@@ -1135,15 +1249,22 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                               child: Container(
                                 width: 280,
                                 height: 280,
-                                decoration: const BoxDecoration(
+                                decoration: BoxDecoration(
                                   shape: BoxShape.circle,
                                   gradient: SweepGradient(
-                                    colors: [
-                                      Colors.blueAccent,
-                                      Colors.purpleAccent,
-                                      Colors.redAccent,
-                                      Colors.blueAccent,
-                                    ],
+                                    colors: hasMilestoneToday
+                                        ? [
+                                            Colors.amberAccent,
+                                            Colors.orangeAccent,
+                                            Colors.yellow,
+                                            Colors.amberAccent,
+                                          ]
+                                        : [
+                                            Colors.blueAccent,
+                                            Colors.purpleAccent,
+                                            Colors.redAccent,
+                                            Colors.blueAccent,
+                                          ],
                                   ),
                                 ),
                               ),
@@ -1163,7 +1284,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                                       value: value,
                                       strokeWidth: 8,
                                       strokeCap: StrokeCap.round,
-                                      valueColor: const AlwaysStoppedAnimation<Color>(Colors.purpleAccent),
+                                      valueColor: AlwaysStoppedAnimation<Color>(
+                                        hasMilestoneToday ? Colors.amberAccent : Colors.purpleAccent,
+                                      ),
                                       backgroundColor: Colors.transparent,
                                     ),
                                   ),
@@ -1184,7 +1307,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                                   onTap: () {
                                     HapticFeedback.lightImpact();
                                     setState(() {
-                                      _timerViewMode = (_timerViewMode + 1) % 3;
+                                      _timerViewMode = (_timerViewMode + 1) % 4;
                                     });
                                   },
                                   onLongPress: () {
@@ -1195,7 +1318,11 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
                                       Text(
-                                        _timerViewMode == 2 ? "KAZANILAN ÖMÜR" : "DUMANSIZ ZAMAN",
+                                        _timerViewMode == 0
+                                            ? "DUMANSIZ ZAMAN"
+                                            : (_timerViewMode == 1
+                                                ? "KAZANILAN ÖMÜR"
+                                                : (_timerViewMode == 2 ? "EN YAKIN HEDEF" : "MADDİ HEDEF")),
                                         style: const TextStyle(
                                           color: Colors.white54,
                                           fontSize: 13,
@@ -1206,59 +1333,162 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                                       const SizedBox(height: 8),
                                       if (_timerViewMode == 0) ...[
                                         Text(
-                                          heroTimerText,
+                                          _getLargestSignificantUnit(metrics.duration),
                                           style: const TextStyle(
                                             color: Colors.white,
-                                            fontSize: 42,
-                                            fontWeight: FontWeight.bold,
+                                            fontSize: 32,
+                                            fontWeight: FontWeight.w900,
                                             fontFeatures: <FontFeature>[FontFeature.tabularFigures()],
                                           ),
                                         ),
-                                        const SizedBox(height: 8),
+                                        const SizedBox(height: 4),
                                         Text(
-                                          metrics.duration.inDays > 0 ? "GÜN  SAAT : DAKİKA : SANİYE" : "SAAT  DAKİKA  SANİYE",
+                                          "${metrics.duration.inDays} GÜN",
                                           style: const TextStyle(
-                                            color: Colors.white38,
-                                            fontSize: 10,
-                                            letterSpacing: 1.5,
+                                            color: Colors.white54,
+                                            fontSize: 14,
+                                            fontWeight: FontWeight.w700,
+                                            letterSpacing: 1.2,
+                                            fontFeatures: <FontFeature>[FontFeature.tabularFigures()],
+                                          ),
+                                        ),
+                                        const SizedBox(height: 6),
+                                        Text(
+                                          "${hours.toString().padLeft(2, '0')}:${minutes.toString().padLeft(2, '0')}:${seconds.toString().padLeft(2, '0')}",
+                                          style: const TextStyle(
+                                            color: Colors.cyanAccent,
+                                            fontSize: 16,
+                                            fontWeight: FontWeight.bold,
+                                            fontFeatures: <FontFeature>[FontFeature.tabularFigures()],
+                                            letterSpacing: 1.0,
                                           ),
                                         ),
                                       ] else if (_timerViewMode == 1) ...[
                                         Text(
-                                          "${_formatNumberWithCommas(metrics.duration.inSeconds)} saniye",
-                                          style: const TextStyle(
-                                            color: Colors.white,
-                                            fontSize: 26,
-                                            fontWeight: FontWeight.bold,
-                                            fontFeatures: <FontFeature>[FontFeature.tabularFigures()],
-                                          ),
-                                        ),
-                                        const SizedBox(height: 8),
-                                        const Text(
-                                          "SANİYE AKIŞI ⚡",
-                                          style: TextStyle(
-                                            color: Colors.white38,
-                                            fontSize: 10,
-                                            letterSpacing: 1.5,
-                                          ),
-                                        ),
-                                      ] else ...[
-                                        Text(
                                           _formatLifeRegained(metrics.lifeRegainedMinutes),
                                           style: const TextStyle(
                                             color: Colors.lightGreenAccent,
-                                            fontSize: 34,
+                                            fontSize: 32,
                                             fontWeight: FontWeight.bold,
                                             fontFeatures: <FontFeature>[FontFeature.tabularFigures()],
                                           ),
                                         ),
                                         const SizedBox(height: 8),
                                         const Text(
-                                          "SAĞLIK KAZANCI 🫁",
+                                          "SİGARA İÇİLMEDEN KAZANILAN 🫁",
                                           style: TextStyle(
-                                            color: Colors.white38,
+                                            color: Colors.white54,
                                             fontSize: 10,
                                             letterSpacing: 1.5,
+                                          ),
+                                        ),
+                                      ] else if (_timerViewMode == 2) ...[
+                                        Padding(
+                                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                                          child: Text(
+                                            () {
+                                              final willpowerData = ref.watch(willpowerScoreProvider);
+                                              HealthMilestone? nearest;
+                                              for (final m in milestones) {
+                                                final p = m.getProgress(metrics.duration, packYears: willpowerData.packYears);
+                                                if (p < 1.0) {
+                                                  nearest = m;
+                                                  break;
+                                                }
+                                              }
+                                              nearest ??= milestones.isNotEmpty ? milestones.last : null;
+                                              return nearest?.title ?? "Tüm Hedefler Tamam!";
+                                            }(),
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: const TextStyle(
+                                              color: Colors.white,
+                                              fontSize: 15,
+                                              fontWeight: FontWeight.bold,
+                                            ),
+                                          ),
+                                        ),
+                                        const SizedBox(height: 6),
+                                        Text(
+                                          () {
+                                            final willpowerData = ref.watch(willpowerScoreProvider);
+                                            HealthMilestone? nearest;
+                                            double nearestProg = 0.0;
+                                            for (final m in milestones) {
+                                              final p = m.getProgress(metrics.duration, packYears: willpowerData.packYears);
+                                              if (p < 1.0) {
+                                                nearest = m;
+                                                nearestProg = p;
+                                                break;
+                                              }
+                                            }
+                                            nearest ??= milestones.isNotEmpty ? milestones.last : null;
+                                            nearestProg = nearest != null ? nearest.getProgress(metrics.duration, packYears: willpowerData.packYears) : 1.0;
+                                            return "%${(nearestProg * 100).toInt()}";
+                                          }(),
+                                          style: const TextStyle(
+                                            color: Colors.cyanAccent,
+                                            fontSize: 28,
+                                            fontWeight: FontWeight.w900,
+                                            fontFeatures: <FontFeature>[FontFeature.tabularFigures()],
+                                          ),
+                                        ),
+                                        const SizedBox(height: 4),
+                                        Text(
+                                          () {
+                                            final willpowerData = ref.watch(willpowerScoreProvider);
+                                            HealthMilestone? nearest;
+                                            for (final m in milestones) {
+                                              final p = m.getProgress(metrics.duration, packYears: willpowerData.packYears);
+                                              if (p < 1.0) {
+                                                nearest = m;
+                                                break;
+                                              }
+                                            }
+                                            nearest ??= milestones.isNotEmpty ? milestones.last : null;
+                                            return nearest?.timeText ?? "";
+                                          }(),
+                                          style: const TextStyle(
+                                            color: Colors.white54,
+                                            fontSize: 11,
+                                            letterSpacing: 1.2,
+                                            fontFeatures: <FontFeature>[FontFeature.tabularFigures()],
+                                          ),
+                                        ),
+                                      ] else ...[
+                                        Padding(
+                                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                                          child: Text(
+                                            metrics.dreamChestName != null && metrics.dreamChestName!.trim().isNotEmpty
+                                                ? metrics.dreamChestName!
+                                                : "Mac Studio Hedefi",
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: const TextStyle(
+                                              color: Colors.white,
+                                              fontSize: 15,
+                                              fontWeight: FontWeight.bold,
+                                            ),
+                                          ),
+                                        ),
+                                        const SizedBox(height: 6),
+                                        Text(
+                                          CurrencyFormatter.format(metrics.savedMoney),
+                                          style: const TextStyle(
+                                            color: Colors.greenAccent,
+                                            fontSize: 22,
+                                            fontWeight: FontWeight.w900,
+                                            fontFeatures: <FontFeature>[FontFeature.tabularFigures()],
+                                          ),
+                                        ),
+                                        const SizedBox(height: 4),
+                                        Text(
+                                          "%${(metrics.targetProgress * 100).toInt()} Tamamlandı",
+                                          style: const TextStyle(
+                                            color: Colors.white54,
+                                            fontSize: 11,
+                                            letterSpacing: 1.2,
+                                            fontFeatures: <FontFeature>[FontFeature.tabularFigures()],
                                           ),
                                         ),
                                       ],
@@ -1329,7 +1559,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(35),
                   child: BackdropFilter(
-                    filter: ImageFilter.blur(sigmaX: 15, sigmaY: 15),
+                    filter: ui.ImageFilter.blur(sigmaX: 15, sigmaY: 15),
                     child: Container(
                       height: 70,
                       decoration: BoxDecoration(
@@ -1509,7 +1739,7 @@ class GlassCard extends StatelessWidget {
       child: ClipRRect(
         borderRadius: BorderRadius.circular(24),
         child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+          filter: ui.ImageFilter.blur(sigmaX: 12, sigmaY: 12),
           child: Container(
             decoration: BoxDecoration(
               color: Colors.white.withOpacity(0.03),
@@ -1578,13 +1808,19 @@ class GlassCard extends StatelessWidget {
                       if (customContent != null)
                         customContent!
                       else
-                        Text(
-                          value,
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 22,
-                            fontWeight: FontWeight.bold,
-                            fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerLeft,
+                          child: Text(
+                            value,
+                            maxLines: 1,
+                            softWrap: false,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 22,
+                              fontWeight: FontWeight.bold,
+                              fontFeatures: <FontFeature>[FontFeature.tabularFigures()],
+                            ),
                           ),
                         ),
                     ],

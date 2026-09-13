@@ -9,8 +9,6 @@ import '../../features/dashboard/presentation/screens/avoided_detail_screen.dart
 import '../../features/dashboard/presentation/screens/main_navigation_screen.dart';
 import '../../features/dashboard/presentation/screens/savings_detail_screen.dart';
 import '../services/certificate_service.dart';
-import '../widgets/day_cycle_scaffold.dart';
-
 import '../../features/onboarding/presentation/screens/language_selection_screen.dart';
 
 /// Global RouteObserver for RouteAware lifecycle callbacks
@@ -112,7 +110,15 @@ abstract class AppRouter {
         );
       case dayCycleDemo:
         return CupertinoPageRoute<dynamic>(
-          builder: (_) => const DayCycleScaffold(),
+          builder: (_) => const Scaffold(
+            backgroundColor: Color(0xFF0F1115),
+            body: Center(
+              child: Text(
+                "Premium Dark Theme Aktif",
+                style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
+              ),
+            ),
+          ),
           settings: settings,
         );
       case analyticsDashboard:

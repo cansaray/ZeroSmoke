@@ -40,12 +40,10 @@ class HealthMilestoneCard extends ConsumerStatefulWidget {
 class _HealthMilestoneCardState extends ConsumerState<HealthMilestoneCard> with TickerProviderStateMixin {
   late AnimationController _particleController;
   late ConfettiController _confettiController;
-  bool _isExpanded = false;
 
   @override
   void initState() {
     super.initState();
-    _isExpanded = widget.initiallyExpanded;
 
     _particleController = AnimationController(
       vsync: this,
@@ -96,7 +94,7 @@ class _HealthMilestoneCardState extends ConsumerState<HealthMilestoneCard> with 
                     children: <Widget>[
                       Text(
                         widget.milestone.title,
-                        maxLines: 2,
+                        maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: GoogleFonts.plusJakartaSans(
                           fontWeight: FontWeight.bold,
@@ -178,6 +176,7 @@ class _HealthMilestoneCardState extends ConsumerState<HealthMilestoneCard> with 
           padding: const EdgeInsets.all(18),
           child: Column(
             mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
               Row(
                 children: <Widget>[
@@ -190,20 +189,46 @@ class _HealthMilestoneCardState extends ConsumerState<HealthMilestoneCard> with 
                   _buildCompactStatusTag(isCompleted, isInProgress, isLocked, statusColor),
                 ],
               ),
-              AnimatedCrossFade(
-                firstChild: const SizedBox(height: 0, width: double.infinity),
-                secondChild: ClipRect(
-                  child: Padding(
-                    padding: const EdgeInsets.only(top: 16),
-                    child: _buildExpandedContent(isCompleted, isInProgress, isLocked, statusColor),
+              const SizedBox(height: 12),
+              Text(
+                widget.milestone.description,
+                style: GoogleFonts.plusJakartaSans(
+                  color: Colors.white54,
+                  fontSize: 12,
+                  height: 1.5,
+                ),
+              ),
+              if (isCompleted) ...[
+                const SizedBox(height: 16),
+                Align(
+                  alignment: Alignment.center,
+                  child: OutlinedButton.icon(
+                    onPressed: () => _showShareDialog(),
+                    icon: const Icon(
+                      Icons.share_rounded,
+                      size: 18,
+                      color: Colors.greenAccent,
+                    ),
+                    label: Text(
+                      "BAŞARIYI PAYLAŞ",
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                        letterSpacing: 0.8,
+                        color: Colors.white,
+                      ),
+                    ),
+                    style: OutlinedButton.styleFrom(
+                      side: const BorderSide(
+                        color: Colors.greenAccent,
+                        width: 1.5,
+                      ),
+                      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                    ),
                   ),
                 ),
-                crossFadeState: _isExpanded ? CrossFadeState.showSecond : CrossFadeState.showFirst,
-                duration: const Duration(milliseconds: 300),
-                firstCurve: Curves.easeInOut,
-                secondCurve: Curves.easeInOut,
-                sizeCurve: Curves.easeInOut,
-              ),
+              ],
             ],
           ),
         ),
@@ -220,22 +245,7 @@ class _HealthMilestoneCardState extends ConsumerState<HealthMilestoneCard> with 
       child: RepaintBoundary(
         child: Padding(
           padding: const EdgeInsets.only(bottom: 12),
-          child: Material(
-            color: Colors.transparent,
-            child: InkWell(
-              onTap: () {
-                HapticFeedback.mediumImpact();
-                setState(() {
-                  _isExpanded = !_isExpanded;
-                  if (_isExpanded && isCompleted) {
-                    _confettiController.play();
-                  }
-                });
-              },
-              borderRadius: BorderRadius.circular(24),
-              child: cardChild,
-            ),
-          ),
+          child: cardChild,
         ),
       ),
     );
@@ -280,11 +290,17 @@ class _HealthMilestoneCardState extends ConsumerState<HealthMilestoneCard> with 
               shape: BoxShape.circle,
             ),
             alignment: Alignment.center,
-            child: Icon(
-              widget.milestone.icon,
-              color: iconColor,
-              size: 22,
-            ),
+            child: isCompleted
+                ? _ShimmerIcon(
+                    icon: widget.milestone.icon,
+                    color: iconColor,
+                    size: 22,
+                  )
+                : Icon(
+                    widget.milestone.icon,
+                    color: iconColor,
+                    size: 22,
+                  ),
           ),
         ),
 
@@ -299,8 +315,8 @@ class _HealthMilestoneCardState extends ConsumerState<HealthMilestoneCard> with 
               ),
               padding: const EdgeInsets.all(1),
               child: const Icon(
-                Icons.check_circle_rounded,
-                color: Colors.greenAccent,
+                Icons.star_rounded,
+                color: Colors.amberAccent,
                 size: 16,
               ),
             ),
@@ -320,7 +336,7 @@ class _HealthMilestoneCardState extends ConsumerState<HealthMilestoneCard> with 
       children: <Widget>[
         Text(
           widget.milestone.title,
-          maxLines: 2,
+          maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: GoogleFonts.plusJakartaSans(
             fontWeight: FontWeight.bold,
@@ -393,208 +409,26 @@ class _HealthMilestoneCardState extends ConsumerState<HealthMilestoneCard> with 
       );
     }
 
-    return Container(
-      padding: const EdgeInsets.all(6),
-      decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.08),
-        shape: BoxShape.circle,
-        border: Border.all(
-          color: Colors.white.withOpacity(0.20),
-          width: 0.8,
+    if (isLocked) {
+      return Container(
+        padding: const EdgeInsets.all(6),
+        decoration: BoxDecoration(
+          color: Colors.white.withOpacity(0.08),
+          shape: BoxShape.circle,
+          border: Border.all(
+            color: Colors.white.withOpacity(0.20),
+            width: 0.8,
+          ),
         ),
-      ),
-      child: AnimatedRotation(
-        turns: _isExpanded ? 0.5 : 0.0,
-        duration: const Duration(milliseconds: 250),
-        child: Icon(
-          isLocked ? Icons.lock_outline_rounded : Icons.keyboard_arrow_down_rounded,
+        child: const Icon(
+          Icons.lock_outline_rounded,
           color: Colors.white70,
           size: 18,
-        ),
-      ),
-    );
-  }
-
-  Widget _buildExpandedContent(
-    bool isCompleted,
-    bool isInProgress,
-    bool isLocked,
-    Color statusColor,
-  ) {
-    final stats = ref.watch(quitStatsProvider).value;
-
-    return SingleChildScrollView(
-      physics: const NeverScrollableScrollPhysics(),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            widget.milestone.description,
-            style: GoogleFonts.plusJakartaSans(
-              color: Colors.white54,
-              fontSize: 13,
-              height: 1.5,
-            ),
-          ),
-          const SizedBox(height: 14),
-          _buildProgressBar(isCompleted ? Colors.greenAccent : Colors.cyanAccent),
-          const SizedBox(height: 10),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: <Widget>[
-              Text(
-                "%${(widget.progress * 100).toInt()}",
-                style: GoogleFonts.jetBrainsMono(
-                  color: isCompleted ? Colors.greenAccent : Colors.cyanAccent,
-                  fontWeight: FontWeight.w900,
-                  fontSize: 12,
-                ),
-              ),
-              const SizedBox(width: 8),
-              if (!isCompleted && stats != null)
-                Expanded(
-                  child: Center(
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: _buildRemainingTimeWidget(stats, Colors.cyanAccent),
-                    ),
-                  ),
-                )
-              else
-                const Spacer(),
-              const SizedBox(width: 8),
-              Text(
-                isCompleted ? "TAMAMLANDI" : (isInProgress ? "DEVAM EDİYOR" : "KİLİTLİ"),
-                style: GoogleFonts.plusJakartaSans(
-                  color: isCompleted ? Colors.greenAccent : Colors.white54,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 10,
-                  letterSpacing: 0.8,
-                ),
-              ),
-            ],
-          ),
-          if (isCompleted) ...[
-            const SizedBox(height: 16),
-            ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 46),
-              child: SizedBox(
-                width: double.infinity,
-                child: OutlinedButton.icon(
-                  onPressed: () => _showShareDialog(),
-                  icon: const Icon(
-                    Icons.share_rounded,
-                    size: 18,
-                    color: Colors.greenAccent,
-                  ),
-                  label: Text(
-                    "BAŞARIYI PAYLAŞ",
-                    style: GoogleFonts.plusJakartaSans(
-                      fontSize: 12,
-                      fontWeight: FontWeight.bold,
-                      letterSpacing: 0.8,
-                      color: Colors.white,
-                    ),
-                  ),
-                  style: OutlinedButton.styleFrom(
-                    side: const BorderSide(
-                      color: Colors.greenAccent,
-                      width: 1.5,
-                    ),
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-
-  Widget _buildProgressBar(Color activeColor) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(8),
-      child: LinearProgressIndicator(
-        value: widget.progress.clamp(0.0, 1.0),
-        minHeight: 8,
-        backgroundColor: activeColor.withOpacity(0.15),
-        valueColor: AlwaysStoppedAnimation<Color>(activeColor),
-      ),
-    );
-  }
-
-  Widget _buildRemainingTimeWidget(QuitStats stats, Color accentColor) {
-    final Duration elapsed = stats.duration;
-    final Duration target = widget.milestone.targetDuration;
-    final Duration remaining = target - elapsed;
-
-    if (remaining.isNegative || remaining.inSeconds <= 0) {
-      return Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-        decoration: BoxDecoration(
-          color: Colors.greenAccent.withOpacity(0.15),
-          borderRadius: BorderRadius.circular(8),
-        ),
-        child: const Text(
-          "TAMAMLANDI",
-          style: TextStyle(
-            fontSize: 10,
-            fontWeight: FontWeight.bold,
-            color: Colors.greenAccent,
-          ),
         ),
       );
     }
 
-    final int days = remaining.inDays;
-    final int hours = remaining.inHours % 24;
-    final int minutes = remaining.inMinutes % 60;
-    final int seconds = remaining.inSeconds % 60;
-
-    String countdownText;
-    if (days > 0) {
-      countdownText = "${days}g ${hours.toString().padLeft(2, '0')}s ${minutes.toString().padLeft(2, '0')}dk kaldı";
-    } else if (hours > 0) {
-      countdownText = "${hours.toString().padLeft(2, '0')}s ${minutes.toString().padLeft(2, '0')}dk ${seconds.toString().padLeft(2, '0')}sn kaldı";
-    } else if (minutes > 0) {
-      countdownText = "${minutes.toString().padLeft(2, '0')}dk ${seconds.toString().padLeft(2, '0')}sn kaldı";
-    } else {
-      countdownText = "${seconds}sn kaldı";
-    }
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(
-        color: accentColor.withOpacity(0.15),
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(
-          color: accentColor.withOpacity(0.30),
-          width: 0.8,
-        ),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            Icons.timer_outlined,
-            size: 12,
-            color: accentColor,
-          ),
-          const SizedBox(width: 4),
-          Text(
-            countdownText,
-            style: GoogleFonts.jetBrainsMono(
-              fontSize: 10,
-              fontWeight: FontWeight.bold,
-              color: accentColor,
-              fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
-            ),
-          ),
-        ],
-      ),
-    );
+    return const SizedBox.shrink();
   }
 
   void _showShareDialog() {
@@ -898,5 +732,69 @@ class _IconProgressGlowRingPainter extends CustomPainter {
     return oldDelegate.progress != progress ||
         oldDelegate.activeColor != activeColor ||
         oldDelegate.trackColor != trackColor;
+  }
+}
+
+class _ShimmerIcon extends StatefulWidget {
+  final IconData icon;
+  final Color color;
+  final double size;
+
+  const _ShimmerIcon({
+    required this.icon,
+    required this.color,
+    required this.size,
+  });
+
+  @override
+  State<_ShimmerIcon> createState() => _ShimmerIconState();
+}
+
+class _ShimmerIconState extends State<_ShimmerIcon> with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 2),
+    )..repeat();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _controller,
+      builder: (context, child) {
+        final double v = _controller.value * 2 - 0.5;
+        return ShaderMask(
+          shaderCallback: (bounds) {
+            return LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                widget.color,
+                Colors.white,
+                widget.color,
+              ],
+              stops: [
+                (v - 0.3).clamp(0.0, 1.0),
+                v.clamp(0.0, 1.0),
+                (v + 0.3).clamp(0.0, 1.0),
+              ],
+            ).createShader(bounds);
+          },
+          blendMode: BlendMode.srcIn,
+          child: Icon(widget.icon, color: widget.color, size: widget.size),
+        );
+      },
+    );
   }
 }

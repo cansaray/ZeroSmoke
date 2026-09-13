@@ -10,6 +10,9 @@ const double kTargetWaterLiters = 3.0;
 /// Tracks the timestamp of the last recorded water intake
 final lastWaterIntakeTimeProvider = StateProvider<DateTime?>((ref) => null);
 
+/// Tracks the last added water amount in ml for transient UI floating animations
+final lastAddedWaterMlProvider = StateProvider<int?>((ref) => null);
+
 /// Single day water consumption model for analytics
 class WaterDailyData {
   final DateTime date;
@@ -184,6 +187,41 @@ class WaterIntakeNotifier extends StateNotifier<double> {
 
     _ref.read(lastWaterIntakeTimeProvider.notifier).state = now;
     await prefs.setInt(_lastIntakeKey, now.millisecondsSinceEpoch);
+
+    _ref.read(lastAddedWaterMlProvider.notifier).state = amountMl;
+    Future.delayed(const Duration(milliseconds: 1500), () {
+      if (_ref.read(lastAddedWaterMlProvider) == amountMl) {
+        _ref.read(lastAddedWaterMlProvider.notifier).state = null;
+      }
+    });
+
+    _ref.invalidate(waterWeeklyStatsProvider);
+  }
+
+  Future<void> subtractWaterMl(int amountMl) async {
+    final now = DateTime.now();
+    try {
+      final isar = _ref.read(isarServiceProvider);
+      final log = WaterLog()
+        ..amount = -amountMl
+        ..timestamp = now
+        ..dateString = _formatDateString(now);
+      await isar.saveWaterLog(log);
+    } catch (e) {
+      debugPrint("WaterIntakeNotifier Isar subtract warning: $e");
+    }
+
+    final prefs = await SharedPreferences.getInstance();
+    final newAmountLiters = (state - (amountMl / 1000.0)).clamp(0.0, 10.0);
+    state = newAmountLiters;
+    await prefs.setDouble(_todayKey, newAmountLiters);
+
+    _ref.read(lastAddedWaterMlProvider.notifier).state = -amountMl;
+    Future.delayed(const Duration(milliseconds: 1500), () {
+      if (_ref.read(lastAddedWaterMlProvider) == -amountMl) {
+        _ref.read(lastAddedWaterMlProvider.notifier).state = null;
+      }
+    });
 
     _ref.invalidate(waterWeeklyStatsProvider);
   }

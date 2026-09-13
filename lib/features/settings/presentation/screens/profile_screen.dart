@@ -7,14 +7,12 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../../core/widgets/custom_app_bar.dart';
-import '../../../../core/theme/day_cycle_theme.dart';
-import '../../../../core/theme/day_cycle_controller.dart';
 import '../../../../core/security/biometric_auth_service.dart';
 import '../../../../core/services/auth_cleanup_service.dart';
 import '../../../auth/providers/auth_provider.dart';
 import '../../../dashboard/presentation/providers/stats_provider.dart';
 import '../../../dashboard/presentation/providers/willpower_score_provider.dart';
-import '../../../dashboard/presentation/providers/theme_provider.dart';
+import '../../../../core/theme/day_cycle_controller.dart';
 
 class ProfileScreen extends ConsumerStatefulWidget {
   const ProfileScreen({super.key});
@@ -264,10 +262,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final bool isMaster = ref.watch(isMasterThemeEnabledProvider);
     final Color activeColor = isMaster ? Colors.amberAccent : const Color(0xFF00E5FF);
 
-    final dayTheme = DayCycleTheme.of(context) ??
-        ref.watch(dayCycleThemeProvider) ??
-        DayCycleTheme.night;
-
     final int hour = DateTime.now().hour;
     final bool isLightGlobal = hour >= 6 && hour < 18;
 
@@ -281,15 +275,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final String email = user?.email ?? "cansaray@gmail.com";
 
     return Container(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: <Color>[
-            dayTheme.topSkyColor,
-            dayTheme.horizonColor,
-          ],
-        ),
+      decoration: const BoxDecoration(
+        color: Color(0xFF0F1115),
       ),
       child: Scaffold(
         backgroundColor: Colors.transparent,

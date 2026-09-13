@@ -69,6 +69,35 @@ class _QuickLogWaterModalState extends ConsumerState<QuickLogWaterModal> {
     );
   }
 
+  void _subtractWaterAmount(int mlAmount) {
+    HapticFeedback.mediumImpact();
+    ref.read(waterIntakeProvider.notifier).subtractWaterMl(mlAmount);
+    Navigator.of(context).pop();
+
+    ScaffoldMessenger.of(context).hideCurrentSnackBar();
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Row(
+          children: [
+            const Icon(Icons.remove_circle_outline_rounded, color: Colors.amberAccent, size: 20),
+            const SizedBox(width: 8),
+            Text(
+              "-$mlAmount ml su silindi! 💧",
+              style: GoogleFonts.plusJakartaSans(
+                fontWeight: FontWeight.w600,
+                fontSize: 14,
+              ),
+            ),
+          ],
+        ),
+        backgroundColor: const Color(0xFF0F172A),
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        duration: const Duration(seconds: 2),
+      ),
+    );
+  }
+
   void _submitManualEntry() {
     final text = _customController.text.trim();
     final parsed = int.tryParse(text);
@@ -158,6 +187,7 @@ class _QuickLogWaterModalState extends ConsumerState<QuickLogWaterModal> {
                         borderColor: borderColor,
                         textColor: textColor,
                         onTap: () => _logWaterAmount(200),
+                        onLongPress: () => _subtractWaterAmount(200),
                       ),
                     ),
                     const SizedBox(width: 10),
@@ -171,6 +201,7 @@ class _QuickLogWaterModalState extends ConsumerState<QuickLogWaterModal> {
                         borderColor: borderColor,
                         textColor: textColor,
                         onTap: () => _logWaterAmount(330),
+                        onLongPress: () => _subtractWaterAmount(330),
                       ),
                     ),
                   ],
@@ -188,6 +219,7 @@ class _QuickLogWaterModalState extends ConsumerState<QuickLogWaterModal> {
                         borderColor: borderColor,
                         textColor: textColor,
                         onTap: () => _logWaterAmount(500),
+                        onLongPress: () => _subtractWaterAmount(500),
                       ),
                     ),
                     const SizedBox(width: 10),
@@ -209,6 +241,18 @@ class _QuickLogWaterModalState extends ConsumerState<QuickLogWaterModal> {
                       ),
                     ),
                   ],
+                ),
+                const SizedBox(height: 16),
+                Center(
+                  child: Text(
+                    "💡 İçilen suyu azaltmak/silmek için butonlara basılı tutun.",
+                    textAlign: TextAlign.center,
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.amberAccent.withValues(alpha: 0.85),
+                    ),
+                  ),
                 ),
               ] else ...[
                 // Manual Entry TextField Mode
@@ -311,12 +355,16 @@ class _QuickLogWaterModalState extends ConsumerState<QuickLogWaterModal> {
     required Color borderColor,
     required Color textColor,
     required VoidCallback onTap,
+    VoidCallback? onLongPress,
   }) {
     return Material(
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
+        onLongPress: onLongPress,
         borderRadius: BorderRadius.circular(16),
+        splashColor: accentColor.withValues(alpha: 0.3),
+        highlightColor: accentColor.withValues(alpha: 0.1),
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 12),
           decoration: BoxDecoration(
