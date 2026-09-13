@@ -10,14 +10,18 @@ import 'package:zero_smoke/core/services/auth_cleanup_service.dart';
 import 'package:zero_smoke/core/ui/animations/breathing_circle.dart';
 import 'package:zero_smoke/core/widgets/custom_error_boundary.dart';
 import 'package:zero_smoke/core/widgets/shimmer_loading.dart';
+import 'package:zero_smoke/core/services/notification_service.dart';
 import 'package:zero_smoke/features/auth/providers/auth_provider.dart';
 import 'package:zero_smoke/features/dashboard/presentation/providers/breathing_provider.dart';
 import 'package:zero_smoke/features/dashboard/presentation/providers/focus_provider.dart';
 import 'package:zero_smoke/features/dashboard/presentation/providers/milestone_provider.dart';
+import 'package:zero_smoke/features/dashboard/presentation/providers/mood_provider.dart';
 import 'package:zero_smoke/features/dashboard/presentation/providers/stats_provider.dart';
 import 'package:zero_smoke/features/dashboard/presentation/providers/theme_provider.dart';
 import 'package:zero_smoke/features/dashboard/presentation/providers/water_intake_provider.dart';
+import 'package:zero_smoke/features/dashboard/presentation/providers/willpower_streak_provider.dart';
 import 'package:zero_smoke/features/dashboard/presentation/widgets/urge_log_dialog.dart';
+import 'main_navigation_screen.dart';
 
 class DashboardScreen extends ConsumerStatefulWidget {
   const DashboardScreen({super.key});
@@ -782,6 +786,131 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
     );
   }
 
+  void _showGlassmorphicMoodBottomSheet(BuildContext context) {
+    HapticFeedback.mediumImpact();
+    showGeneralDialog<void>(
+      context: context,
+      barrierDismissible: true,
+      barrierLabel: "MoodSelector",
+      barrierColor: Colors.black.withOpacity(0.65),
+      transitionDuration: const Duration(milliseconds: 350),
+      pageBuilder: (context, anim1, anim2) => const SizedBox.shrink(),
+      transitionBuilder: (context, anim1, anim2, child) {
+        final CurvedAnimation curvedAnimation = CurvedAnimation(
+          parent: anim1,
+          curve: Curves.easeOutBack,
+        );
+        return ScaleTransition(
+          scale: curvedAnimation,
+          child: Align(
+            alignment: Alignment.center,
+            child: Material(
+              color: Colors.transparent,
+              child: Container(
+                width: MediaQuery.of(context).size.width * 0.85,
+                padding: const EdgeInsets.all(20),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF0F1115).withOpacity(0.92),
+                  borderRadius: BorderRadius.circular(28),
+                  border: Border.all(
+                    color: Colors.white.withOpacity(0.12),
+                    width: 1.5,
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.purpleAccent.withOpacity(0.20),
+                      blurRadius: 30,
+                      spreadRadius: 4,
+                    ),
+                  ],
+                ),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(28),
+                  child: BackdropFilter(
+                    filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            const Text(
+                              "RUH HALİNİ SEÇ",
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 15,
+                                fontWeight: FontWeight.bold,
+                                letterSpacing: 1.2,
+                              ),
+                            ),
+                            IconButton(
+                              icon: const Icon(Icons.close_rounded, color: Colors.white54, size: 20),
+                              onPressed: () => Navigator.pop(context),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 12),
+                        ...kMoodOptions.map((mood) {
+                          return Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 6),
+                            child: InkWell(
+                              onTap: () {
+                                HapticFeedback.lightImpact();
+                                ref.read(selectedMoodProvider.notifier).state = mood;
+                                ref.read(willpowerStreakProvider.notifier).recordMood(mood.label, mood.emoji, mood.level);
+                                NotificationService.suppressUpcomingMoodReminderForSlot(DateTime.now());
+                                Navigator.pop(context);
+                              },
+                              borderRadius: BorderRadius.circular(16),
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                                decoration: BoxDecoration(
+                                  color: mood.color.withOpacity(0.12),
+                                  borderRadius: BorderRadius.circular(16),
+                                  border: Border.all(
+                                    color: mood.color.withOpacity(0.40),
+                                    width: 1,
+                                  ),
+                                ),
+                                child: Row(
+                                  children: [
+                                    Text(
+                                      mood.emoji,
+                                      style: const TextStyle(fontSize: 24),
+                                    ),
+                                    const SizedBox(width: 14),
+                                    Text(
+                                      mood.label,
+                                      style: TextStyle(
+                                        color: mood.color,
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                    const Spacer(),
+                                    Icon(
+                                      Icons.arrow_forward_ios_rounded,
+                                      color: mood.color.withOpacity(0.7),
+                                      size: 14,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          );
+                        }),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
   void _checkMilestones(int notSmokedCount) {
     if (notSmokedCount == 10 || notSmokedCount == 20) {
       ref.read(milestonePulseProvider.notifier).state = true;
@@ -829,6 +958,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
 
     return metricsAsync.when(
       data: (QuitStats metrics) {
+        final currentMood = ref.watch(selectedMoodProvider);
         final double waterLiters = ref.watch(waterIntakeProvider);
         final int currentWaterMl = (waterLiters * 1000.0).round();
         final int targetWaterMl = ref.watch(waterSettingsProvider).dailyTargetMl;
@@ -898,28 +1028,71 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            // Left side (Column)
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  _getGreetingText(ref),
-                                  style: const TextStyle(
-                                    color: Colors.white54,
-                                    fontSize: 13,
-                                  ),
+                            // Left side (Column wrapped in Expanded)
+                            Expanded(
+                              child: GestureDetector(
+                                onTap: () => _showGlassmorphicMoodBottomSheet(context),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      _getGreetingText(ref),
+                                      style: const TextStyle(
+                                        color: Colors.white54,
+                                        fontSize: 13,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 4),
+                                    Row(
+                                      children: [
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                                          decoration: BoxDecoration(
+                                            color: currentMood.color.withOpacity(0.15),
+                                            borderRadius: BorderRadius.circular(12),
+                                            border: Border.all(
+                                              color: currentMood.color.withOpacity(0.40),
+                                              width: 1,
+                                            ),
+                                          ),
+                                          child: Row(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              Text(
+                                                "${currentMood.emoji} ${currentMood.label}",
+                                                style: TextStyle(
+                                                  color: currentMood.color,
+                                                  fontSize: 15,
+                                                  fontWeight: FontWeight.bold,
+                                                ),
+                                              ),
+                                              const SizedBox(width: 4),
+                                              Icon(
+                                                Icons.keyboard_arrow_down_rounded,
+                                                color: currentMood.color,
+                                                size: 18,
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    const SizedBox(height: 6),
+                                    Text(
+                                      currentMood.coachingSubtext,
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        color: currentMood.color.withOpacity(0.90),
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ],
                                 ),
-                                const SizedBox(height: 4),
-                                const Text(
-                                  "😎 Güçlü",
-                                  style: TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 20,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                              ],
+                              ),
                             ),
+                            const SizedBox(width: 12),
                             // Right side (Row)
                             Row(
                               children: [
@@ -937,11 +1110,18 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                                     ),
                                   ),
                                 ),
-                                const SizedBox(width: 16),
-                                const Icon(
-                                  Icons.segment,
-                                  color: Colors.white,
-                                  size: 28,
+                                const SizedBox(width: 8),
+                                IconButton(
+                                  icon: const Icon(
+                                    Icons.segment,
+                                    color: Colors.white,
+                                    size: 28,
+                                  ),
+                                  onPressed: () {
+                                    HapticFeedback.lightImpact();
+                                    // TODO: Open EndDrawer or Settings
+                                    showTopDownNavigationMenu(context, ref);
+                                  },
                                 ),
                               ],
                             ),
@@ -1172,15 +1352,27 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                         children: [
-                          const Icon(
-                            Icons.dashboard_rounded,
-                            color: Colors.white,
-                            size: 26,
+                          IconButton(
+                            icon: const Icon(
+                              Icons.dashboard_rounded,
+                              color: Colors.white,
+                              size: 26,
+                            ),
+                            onPressed: () {
+                              HapticFeedback.lightImpact();
+                              debugPrint('Navigate to [Dashboard]');
+                            },
                           ),
-                          const Icon(
-                            Icons.show_chart_rounded,
-                            color: Colors.white54,
-                            size: 26,
+                          IconButton(
+                            icon: const Icon(
+                              Icons.show_chart_rounded,
+                              color: Colors.white54,
+                              size: 26,
+                            ),
+                            onPressed: () {
+                              HapticFeedback.lightImpact();
+                              debugPrint('Navigate to [Analytics]');
+                            },
                           ),
                           // Custom SOS Button
                           GestureDetector(
@@ -1222,15 +1414,27 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                               ),
                             ),
                           ),
-                          const Icon(
-                            Icons.leaderboard_rounded,
-                            color: Colors.white54,
-                            size: 26,
+                          IconButton(
+                            icon: const Icon(
+                              Icons.leaderboard_rounded,
+                              color: Colors.white54,
+                              size: 26,
+                            ),
+                            onPressed: () {
+                              HapticFeedback.lightImpact();
+                              debugPrint('Navigate to [Health/Biology]');
+                            },
                           ),
-                          const Icon(
-                            Icons.emoji_events_rounded,
-                            color: Colors.white54,
-                            size: 26,
+                          IconButton(
+                            icon: const Icon(
+                              Icons.emoji_events_rounded,
+                              color: Colors.white54,
+                              size: 26,
+                            ),
+                            onPressed: () {
+                              HapticFeedback.lightImpact();
+                              debugPrint('Navigate to [Achievements]');
+                            },
                           ),
                         ],
                       ),
