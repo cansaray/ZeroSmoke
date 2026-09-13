@@ -1,15 +1,15 @@
+import 'dart:io';
 import 'dart:math' as math;
-import 'dart:ui';
+import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:confetti/confetti.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:share_plus/share_plus.dart';
 
-import '../../../../core/theme/day_cycle_theme.dart';
-import '../../../../core/theme/day_cycle_controller.dart';
-import '../../../../l10n/app_localizations.dart';
-import '../../../sharing/presentation/widgets/share_story_widget.dart';
 import '../../models/health_milestone.dart';
 import '../providers/stats_provider.dart';
 import '../screens/health_gains_screen.dart';
@@ -64,30 +64,16 @@ class _HealthMilestoneCardState extends ConsumerState<HealthMilestoneCard> with 
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
     final bool isCompleted = widget.progress >= 1.0;
     final bool isInProgress = widget.progress > 0.0 && widget.progress < 1.0;
     final bool isLocked = widget.progress == 0.0;
 
-    final DayCycleTheme dayCycleTheme = DayCycleTheme.of(context) ?? ref.watch(dayCycleThemeProvider) ?? DayCycleTheme.night;
-    final bool isLight = dayCycleTheme.isLightPhase;
+    final Color statusColor = isCompleted
+        ? Colors.greenAccent
+        : (isInProgress ? Colors.cyanAccent : Colors.white38);
 
-    // WCAG Compliant Emerald for completed states in light phase
-    final Color completedColor = isLight ? const Color(0xFF047857) : const Color(0xFF10B981);
-
-    final Color statusColor = isCompleted 
-        ? completedColor
-        : (widget.isFocus ? Colors.blueAccent : Colors.redAccent);
-
-    // Ana Ekran (Dashboard) için borderless / gömülü ve sadeleştirilmiş görünüm
+    // Dashboard View (Compact)
     if (widget.isDashboardView) {
-      final Color subtextColor = isCompleted
-          ? completedColor
-          : dayCycleTheme.textSecondary;
-
-      final Color titleColor = dayCycleTheme.textPrimary;
-
       return Semantics(
         label: "${widget.milestone.title} iyileşmesi, süre: ${widget.milestone.timeText}, ilerleme: %${(widget.progress * 100).toInt()}",
         button: true,
@@ -101,7 +87,7 @@ class _HealthMilestoneCardState extends ConsumerState<HealthMilestoneCard> with 
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
             child: Row(
               children: <Widget>[
-                _buildIconStack(colorScheme, isCompleted, isInProgress, isLocked, statusColor, dayCycleTheme, completedColor),
+                _buildIconStack(isCompleted, isInProgress, isLocked, statusColor),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
@@ -116,7 +102,7 @@ class _HealthMilestoneCardState extends ConsumerState<HealthMilestoneCard> with 
                           fontWeight: FontWeight.bold,
                           fontSize: 14,
                           height: 1.25,
-                          color: titleColor,
+                          color: Colors.white,
                         ),
                       ),
                       const SizedBox(height: 3),
@@ -124,8 +110,8 @@ class _HealthMilestoneCardState extends ConsumerState<HealthMilestoneCard> with 
                         widget.milestone.timeText,
                         style: GoogleFonts.plusJakartaSans(
                           fontSize: 12,
-                          fontWeight: FontWeight.w800,
-                          color: subtextColor,
+                          fontWeight: FontWeight.w700,
+                          color: statusColor,
                         ),
                       ),
                     ],
@@ -135,17 +121,17 @@ class _HealthMilestoneCardState extends ConsumerState<HealthMilestoneCard> with 
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                   decoration: BoxDecoration(
-                    color: subtextColor.withValues(alpha: 0.18),
+                    color: statusColor.withOpacity(0.18),
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(
-                      color: subtextColor.withValues(alpha: 0.35),
+                      color: statusColor.withOpacity(0.35),
                       width: 0.8,
                     ),
                   ),
                   child: Text(
                     "%${(widget.progress * 100).toInt()}",
                     style: GoogleFonts.jetBrainsMono(
-                      color: subtextColor,
+                      color: statusColor,
                       fontWeight: FontWeight.w900,
                       fontSize: 11,
                     ),
@@ -158,40 +144,30 @@ class _HealthMilestoneCardState extends ConsumerState<HealthMilestoneCard> with 
       );
     }
 
-    // Three-State Glassmorphic Styling for Dedicated Health Screen List View
-    final Color cardBgColor = dayCycleTheme.glassCardColor;
+    // Glassmorphic Styling for Health Screen List View
+    final Color cardBgColor = Colors.white.withOpacity(0.05);
 
     final Border cardBorder = isCompleted
-        ? Border.all(color: completedColor.withValues(alpha: 0.45))
+        ? Border.all(color: Colors.greenAccent.withOpacity(0.45), width: 1.2)
         : (isInProgress
-            ? Border.all(color: dayCycleTheme.accentColor, width: 1.4)
-            : Border.all(color: dayCycleTheme.glassBorderColor, width: 0.8));
+            ? Border.all(color: Colors.cyanAccent, width: 1.4)
+            : Border.all(color: Colors.white.withOpacity(0.10), width: 0.8));
 
     final List<BoxShadow> cardShadows = isInProgress
         ? <BoxShadow>[
             BoxShadow(
-              color: dayCycleTheme.accentColor.withValues(alpha: 0.35),
+              color: Colors.cyanAccent.withOpacity(0.25),
               blurRadius: 18,
               spreadRadius: 1,
             ),
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.30),
-              blurRadius: 12,
-              offset: const Offset(0, 4),
-            ),
           ]
-        : <BoxShadow>[
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.15),
-              blurRadius: 10,
-              offset: const Offset(0, 4),
-            ),
-          ];
+        : <BoxShadow>[];
 
     Widget cardChild = ClipRRect(
       borderRadius: BorderRadius.circular(24),
+      clipBehavior: Clip.hardEdge,
       child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+        filter: ui.ImageFilter.blur(sigmaX: 5, sigmaY: 5),
         child: Container(
           decoration: BoxDecoration(
             color: cardBgColor,
@@ -205,23 +181,28 @@ class _HealthMilestoneCardState extends ConsumerState<HealthMilestoneCard> with 
             children: <Widget>[
               Row(
                 children: <Widget>[
-                  _buildIconStack(colorScheme, isCompleted, isInProgress, isLocked, statusColor, dayCycleTheme, completedColor),
+                  _buildIconStack(isCompleted, isInProgress, isLocked, statusColor),
                   const SizedBox(width: 12),
                   Expanded(
-                    child: _buildHeaderContent(theme, colorScheme, isCompleted, isInProgress, isLocked, statusColor, dayCycleTheme, completedColor),
+                    child: _buildHeaderContent(isCompleted, isInProgress, isLocked, statusColor),
                   ),
                   const SizedBox(width: 8),
-                  _buildCompactStatusTag(isCompleted, isInProgress, isLocked, statusColor, dayCycleTheme, completedColor),
+                  _buildCompactStatusTag(isCompleted, isInProgress, isLocked, statusColor),
                 ],
               ),
               AnimatedCrossFade(
                 firstChild: const SizedBox(height: 0, width: double.infinity),
-                secondChild: Padding(
-                  padding: const EdgeInsets.only(top: 16),
-                  child: _buildExpandedContent(theme, colorScheme, isCompleted, isInProgress, isLocked, statusColor, dayCycleTheme, completedColor),
+                secondChild: ClipRect(
+                  child: Padding(
+                    padding: const EdgeInsets.only(top: 16),
+                    child: _buildExpandedContent(isCompleted, isInProgress, isLocked, statusColor),
+                  ),
                 ),
                 crossFadeState: _isExpanded ? CrossFadeState.showSecond : CrossFadeState.showFirst,
                 duration: const Duration(milliseconds: 300),
+                firstCurve: Curves.easeInOut,
+                secondCurve: Curves.easeInOut,
+                sizeCurve: Curves.easeInOut,
               ),
             ],
           ),
@@ -261,21 +242,13 @@ class _HealthMilestoneCardState extends ConsumerState<HealthMilestoneCard> with 
   }
 
   Widget _buildIconStack(
-    ColorScheme colorScheme,
     bool isCompleted,
     bool isInProgress,
     bool isLocked,
     Color statusColor,
-    DayCycleTheme dayCycleTheme,
-    Color completedColor,
   ) {
-    final bool isLight = dayCycleTheme.isLightPhase;
-    final Color activeRingColor = isCompleted
-        ? completedColor
-        : (isLight ? const Color(0xFF0369A1) : dayCycleTheme.accentColor);
-    final Color iconColor = isCompleted
-        ? completedColor
-        : (isLight ? const Color(0xFF0F172A) : const Color(0xFFE2E8F0));
+    final Color activeRingColor = isCompleted ? Colors.greenAccent : Colors.cyanAccent;
+    final Color iconColor = isCompleted ? Colors.greenAccent : Colors.white;
 
     return Stack(
       alignment: Alignment.center,
@@ -295,17 +268,15 @@ class _HealthMilestoneCardState extends ConsumerState<HealthMilestoneCard> with 
           painter: _IconProgressGlowRingPainter(
             progress: widget.progress,
             activeColor: activeRingColor,
-            trackColor: isLight ? Colors.black.withValues(alpha: 0.12) : Colors.white.withValues(alpha: 0.12),
+            trackColor: Colors.white.withOpacity(0.12),
           ),
           child: Container(
             width: 48,
             height: 48,
             decoration: BoxDecoration(
               color: isCompleted
-                  ? completedColor.withValues(alpha: 0.18)
-                  : (isLight
-                      ? Colors.white.withValues(alpha: 0.50)
-                      : Colors.black.withValues(alpha: 0.40)),
+                  ? Colors.greenAccent.withOpacity(0.18)
+                  : Colors.black.withOpacity(0.40),
               shape: BoxShape.circle,
             ),
             alignment: Alignment.center,
@@ -322,14 +293,14 @@ class _HealthMilestoneCardState extends ConsumerState<HealthMilestoneCard> with 
             right: -2,
             bottom: -2,
             child: Container(
-              decoration: BoxDecoration(
-                color: isLight ? Colors.white : Colors.black,
+              decoration: const BoxDecoration(
+                color: Colors.black,
                 shape: BoxShape.circle,
               ),
               padding: const EdgeInsets.all(1),
-              child: Icon(
+              child: const Icon(
                 Icons.check_circle_rounded,
-                color: completedColor,
+                color: Colors.greenAccent,
                 size: 16,
               ),
             ),
@@ -339,24 +310,11 @@ class _HealthMilestoneCardState extends ConsumerState<HealthMilestoneCard> with 
   }
 
   Widget _buildHeaderContent(
-    ThemeData theme,
-    ColorScheme colorScheme,
     bool isCompleted,
     bool isInProgress,
     bool isLocked,
     Color statusColor,
-    DayCycleTheme dayCycleTheme,
-    Color completedColor,
   ) {
-    final Color titleColor = dayCycleTheme.textPrimary;
-    final Color subtextColor = isCompleted
-        ? completedColor
-        : dayCycleTheme.textSecondary;
-
-    final Color percentColor = isCompleted
-        ? completedColor
-        : (dayCycleTheme.isLightPhase ? const Color(0xFF0369A1) : dayCycleTheme.accentColor);
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
@@ -365,11 +323,11 @@ class _HealthMilestoneCardState extends ConsumerState<HealthMilestoneCard> with 
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
           style: GoogleFonts.plusJakartaSans(
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.bold,
             fontSize: 15,
             height: 1.25,
             letterSpacing: 0.1,
-            color: titleColor,
+            color: Colors.white,
           ),
         ),
         const SizedBox(height: 4),
@@ -380,25 +338,25 @@ class _HealthMilestoneCardState extends ConsumerState<HealthMilestoneCard> with 
               widget.milestone.timeText,
               style: GoogleFonts.plusJakartaSans(
                 fontSize: 12,
-                fontWeight: FontWeight.w800,
-                color: subtextColor,
+                fontWeight: FontWeight.w700,
+                color: isCompleted ? Colors.greenAccent : Colors.white70,
               ),
             ),
             const SizedBox(width: 8),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
               decoration: BoxDecoration(
-                color: percentColor.withValues(alpha: 0.15),
+                color: statusColor.withOpacity(0.15),
                 borderRadius: BorderRadius.circular(6),
                 border: Border.all(
-                  color: percentColor.withValues(alpha: 0.35),
+                  color: statusColor.withOpacity(0.35),
                   width: 0.8,
                 ),
               ),
               child: Text(
                 "%${(widget.progress * 100).toInt()}",
                 style: GoogleFonts.jetBrainsMono(
-                  color: percentColor,
+                  color: statusColor,
                   fontWeight: FontWeight.w900,
                   fontSize: 11,
                 ),
@@ -415,38 +373,33 @@ class _HealthMilestoneCardState extends ConsumerState<HealthMilestoneCard> with 
     bool isInProgress,
     bool isLocked,
     Color statusColor,
-    DayCycleTheme dayCycleTheme,
-    Color completedColor,
   ) {
     if (isCompleted) {
       return Container(
         padding: const EdgeInsets.all(6),
         decoration: BoxDecoration(
-          color: completedColor.withValues(alpha: 0.15),
+          color: Colors.greenAccent.withOpacity(0.15),
           shape: BoxShape.circle,
           border: Border.all(
-            color: completedColor.withValues(alpha: 0.35),
+            color: Colors.greenAccent.withOpacity(0.35),
             width: 0.8,
           ),
         ),
-        child: Icon(
+        child: const Icon(
           Icons.check_circle_rounded,
-          color: completedColor,
+          color: Colors.greenAccent,
           size: 18,
         ),
       );
     }
 
-    final bool isLight = dayCycleTheme.isLightPhase;
-    final Color tagColor = isLight ? const Color(0xFF475569) : Colors.white70;
-
     return Container(
       padding: const EdgeInsets.all(6),
       decoration: BoxDecoration(
-        color: tagColor.withValues(alpha: isLight ? 0.12 : 0.18),
+        color: Colors.white.withOpacity(0.08),
         shape: BoxShape.circle,
         border: Border.all(
-          color: tagColor.withValues(alpha: isLight ? 0.35 : 0.40),
+          color: Colors.white.withOpacity(0.20),
           width: 0.8,
         ),
       ),
@@ -455,158 +408,118 @@ class _HealthMilestoneCardState extends ConsumerState<HealthMilestoneCard> with 
         duration: const Duration(milliseconds: 250),
         child: Icon(
           isLocked ? Icons.lock_outline_rounded : Icons.keyboard_arrow_down_rounded,
-          color: tagColor,
+          color: Colors.white70,
           size: 18,
         ),
       ),
     );
   }
 
-  Widget _buildBiologicalHighlightChip(String text, DayCycleTheme theme) {
-    final bool isLight = theme.isLightPhase;
-    final Color chipBorderColor = isLight ? const Color(0xFF0369A1) : theme.accentColor;
-    final Color chipTextColor = theme.textPrimary;
+  Widget _buildExpandedContent(
+    bool isCompleted,
+    bool isInProgress,
+    bool isLocked,
+    Color statusColor,
+  ) {
+    final stats = ref.watch(quitStatsProvider).value;
 
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      decoration: BoxDecoration(
-        color: chipBorderColor.withValues(alpha: 0.18),
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(
-          color: chipBorderColor.withValues(alpha: 0.45),
-          width: 0.8,
-        ),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
+    return SingleChildScrollView(
+      physics: const NeverScrollableScrollPhysics(),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(
-            Icons.verified_rounded,
-            color: chipBorderColor,
-            size: 14,
-          ),
-          const SizedBox(width: 6),
-          Flexible(
-            child: Text(
-              text,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: GoogleFonts.plusJakartaSans(
-                fontSize: 11,
-                fontWeight: FontWeight.w800,
-                color: chipTextColor,
-              ),
+          Text(
+            widget.milestone.description,
+            style: GoogleFonts.plusJakartaSans(
+              color: Colors.white54,
+              fontSize: 13,
+              height: 1.5,
             ),
           ),
+          const SizedBox(height: 14),
+          _buildProgressBar(isCompleted ? Colors.greenAccent : Colors.cyanAccent),
+          const SizedBox(height: 10),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: <Widget>[
+              Text(
+                "%${(widget.progress * 100).toInt()}",
+                style: GoogleFonts.jetBrainsMono(
+                  color: isCompleted ? Colors.greenAccent : Colors.cyanAccent,
+                  fontWeight: FontWeight.w900,
+                  fontSize: 12,
+                ),
+              ),
+              const SizedBox(width: 8),
+              if (!isCompleted && stats != null)
+                Expanded(
+                  child: Center(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: _buildRemainingTimeWidget(stats, Colors.cyanAccent),
+                    ),
+                  ),
+                )
+              else
+                const Spacer(),
+              const SizedBox(width: 8),
+              Text(
+                isCompleted ? "TAMAMLANDI" : (isInProgress ? "DEVAM EDİYOR" : "KİLİTLİ"),
+                style: GoogleFonts.plusJakartaSans(
+                  color: isCompleted ? Colors.greenAccent : Colors.white54,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 10,
+                  letterSpacing: 0.8,
+                ),
+              ),
+            ],
+          ),
+          if (isCompleted) ...[
+            const SizedBox(height: 16),
+            ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 46),
+              child: SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  onPressed: () => _showShareDialog(),
+                  icon: const Icon(
+                    Icons.share_rounded,
+                    size: 18,
+                    color: Colors.greenAccent,
+                  ),
+                  label: Text(
+                    "BAŞARIYI PAYLAŞ",
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
+                      letterSpacing: 0.8,
+                      color: Colors.white,
+                    ),
+                  ),
+                  style: OutlinedButton.styleFrom(
+                    side: const BorderSide(
+                      color: Colors.greenAccent,
+                      width: 1.5,
+                    ),
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                  ),
+                ),
+              ),
+            ),
+          ],
         ],
       ),
     );
   }
 
-  Widget _buildExpandedContent(
-    ThemeData theme,
-    ColorScheme colorScheme,
-    bool isCompleted,
-    bool isInProgress,
-    bool isLocked,
-    Color statusColor,
-    DayCycleTheme dayCycleTheme,
-    Color completedColor,
-  ) {
-    final stats = ref.watch(quitStatsProvider).value;
-    final l10n = AppLocalizations.of(context)!;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _buildBiologicalHighlightChip("${l10n.biologicalTarget}: ${widget.milestone.title}", dayCycleTheme),
-        const SizedBox(height: 10),
-        Text(
-          widget.milestone.description,
-          style: GoogleFonts.plusJakartaSans(
-            color: dayCycleTheme.textSecondary,
-            fontSize: 13,
-            height: 1.5,
-          ),
-        ),
-        const SizedBox(height: 14),
-        _buildProgressBar(colorScheme, isCompleted ? completedColor : dayCycleTheme.accentColor),
-        const SizedBox(height: 10),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: <Widget>[
-            Text(
-              "%${(widget.progress * 100).toInt()}",
-              style: GoogleFonts.jetBrainsMono(
-                color: isCompleted ? completedColor : dayCycleTheme.accentColor,
-                fontWeight: FontWeight.w900,
-                fontSize: 12,
-              ),
-            ),
-            const SizedBox(width: 8),
-            if (!isCompleted && stats != null)
-              Expanded(
-                child: Center(
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: _buildRemainingTimeWidget(stats, dayCycleTheme.accentColor),
-                  ),
-                ),
-              )
-            else
-              const Spacer(),
-            const SizedBox(width: 8),
-            Text(
-              isCompleted ? "TAMAMLANDI" : (isInProgress ? "DEVAM EDİYOR" : "KİLİTLİ"),
-              style: GoogleFonts.plusJakartaSans(
-                color: isCompleted ? completedColor : dayCycleTheme.textSecondary,
-                fontWeight: FontWeight.w800,
-                fontSize: 10,
-                letterSpacing: 0.8,
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 16),
-        ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 46),
-          child: SizedBox(
-            width: double.infinity,
-            child: ElevatedButton.icon(
-              onPressed: () => _showShareDialog(),
-              icon: const Icon(Icons.share_rounded, size: 18),
-              label: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(
-                  "BAŞARIYI PAYLAŞ",
-                  style: GoogleFonts.plusJakartaSans(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: 0.8,
-                  ),
-                ),
-              ),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: isCompleted ? completedColor : dayCycleTheme.accentColor,
-                foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                elevation: 0,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-              ),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildProgressBar(ColorScheme colorScheme, Color activeColor) {
+  Widget _buildProgressBar(Color activeColor) {
     return ClipRRect(
       borderRadius: BorderRadius.circular(8),
       child: LinearProgressIndicator(
         value: widget.progress.clamp(0.0, 1.0),
         minHeight: 8,
-        backgroundColor: activeColor.withValues(alpha: 0.15),
+        backgroundColor: activeColor.withOpacity(0.15),
         valueColor: AlwaysStoppedAnimation<Color>(activeColor),
       ),
     );
@@ -621,15 +534,15 @@ class _HealthMilestoneCardState extends ConsumerState<HealthMilestoneCard> with 
       return Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
         decoration: BoxDecoration(
-          color: accentColor.withValues(alpha: 0.15),
+          color: Colors.greenAccent.withOpacity(0.15),
           borderRadius: BorderRadius.circular(8),
         ),
-        child: Text(
+        child: const Text(
           "TAMAMLANDI",
-          style: GoogleFonts.plusJakartaSans(
+          style: TextStyle(
             fontSize: 10,
-            fontWeight: FontWeight.w800,
-            color: accentColor,
+            fontWeight: FontWeight.bold,
+            color: Colors.greenAccent,
           ),
         ),
       );
@@ -654,10 +567,10 @@ class _HealthMilestoneCardState extends ConsumerState<HealthMilestoneCard> with 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
-        color: accentColor.withValues(alpha: 0.15),
+        color: accentColor.withOpacity(0.15),
         borderRadius: BorderRadius.circular(8),
         border: Border.all(
-          color: accentColor.withValues(alpha: 0.30),
+          color: accentColor.withOpacity(0.30),
           width: 0.8,
         ),
       ),
@@ -674,8 +587,9 @@ class _HealthMilestoneCardState extends ConsumerState<HealthMilestoneCard> with 
             countdownText,
             style: GoogleFonts.jetBrainsMono(
               fontSize: 10,
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.bold,
               color: accentColor,
+              fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
             ),
           ),
         ],
@@ -685,17 +599,255 @@ class _HealthMilestoneCardState extends ConsumerState<HealthMilestoneCard> with 
 
   void _showShareDialog() {
     final stats = ref.watch(quitStatsProvider).value;
-    if (stats == null) return;
+    final String milestoneTitle = widget.milestone.title;
+    final String milestoneSubtitle = widget.milestone.timeText;
+    final GlobalKey globalKey = GlobalKey();
 
-    showModalBottomSheet<void>(
+    String badgeName = "Kardiyo Gücü";
+    if (milestoneTitle.toLowerCase().contains("hücre") || milestoneTitle.toLowerCase().contains("oksijen")) {
+      badgeName = "Hücresel Yenilenme";
+    } else if (milestoneTitle.toLowerCase().contains("bronş") || milestoneTitle.toLowerCase().contains("nefes") || milestoneTitle.toLowerCase().contains("solunum")) {
+      badgeName = "Bronş Rahatlaması";
+    } else if (milestoneTitle.toLowerCase().contains("enerji") || milestoneTitle.toLowerCase().contains("kalp")) {
+      badgeName = "Zirve Performans";
+    } else {
+      badgeName = "Sağlık Zaferi";
+    }
+
+    showDialog<void>(
       context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (context) => ShareStoryWidget(
-        quote: "${widget.milestone.title} - ${widget.milestone.timeText}",
-        backgroundUrl: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e",
-        lifeRegained: "${stats.lifeRegainedMinutes.toStringAsFixed(0)} dk",
-      ),
+      barrierDismissible: true,
+      barrierColor: Colors.black.withOpacity(0.75),
+      builder: (BuildContext context) {
+        return Center(
+          child: Material(
+            color: Colors.transparent,
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(28),
+              child: BackdropFilter(
+                filter: ui.ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+                child: Container(
+                  width: MediaQuery.of(context).size.width * 0.85,
+                  padding: const EdgeInsets.all(24),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF0F1115).withOpacity(0.92),
+                    borderRadius: BorderRadius.circular(28),
+                    border: Border.all(
+                      color: Colors.greenAccent.withOpacity(0.40),
+                      width: 1.5,
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.greenAccent.withOpacity(0.20),
+                        blurRadius: 30,
+                        spreadRadius: 4,
+                      ),
+                    ],
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            "BAŞARI KARTI",
+                            style: GoogleFonts.plusJakartaSans(
+                              color: Colors.white70,
+                              fontSize: 12,
+                              fontWeight: FontWeight.bold,
+                              letterSpacing: 1.5,
+                            ),
+                          ),
+                          IconButton(
+                            icon: const Icon(Icons.close_rounded, color: Colors.white54, size: 20),
+                            onPressed: () => Navigator.pop(context),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      RepaintBoundary(
+                        key: globalKey,
+                        child: Container(
+                          padding: const EdgeInsets.all(20),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withOpacity(0.05),
+                            borderRadius: BorderRadius.circular(20),
+                            border: Border.all(
+                              color: Colors.white.withOpacity(0.12),
+                            ),
+                          ),
+                          child: Column(
+                            children: [
+                              Container(
+                                width: 70,
+                                height: 70,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: Colors.greenAccent.withOpacity(0.15),
+                                  border: Border.all(
+                                    color: Colors.greenAccent,
+                                    width: 2.0,
+                                  ),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Colors.greenAccent.withOpacity(0.4),
+                                      blurRadius: 15,
+                                    ),
+                                  ],
+                                ),
+                                child: Center(
+                                  child: Icon(
+                                    widget.milestone.icon,
+                                    color: Colors.greenAccent,
+                                    size: 32,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: 16),
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                                decoration: BoxDecoration(
+                                  color: Colors.amberAccent.withOpacity(0.2),
+                                  borderRadius: BorderRadius.circular(12),
+                                  border: Border.all(color: Colors.amberAccent.withOpacity(0.5)),
+                                ),
+                                child: Text(
+                                  badgeName,
+                                  style: GoogleFonts.plusJakartaSans(
+                                    color: Colors.amberAccent,
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.bold,
+                                    letterSpacing: 0.8,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: 14),
+                              Text(
+                                milestoneTitle,
+                                textAlign: TextAlign.center,
+                                style: GoogleFonts.plusJakartaSans(
+                                  color: Colors.white,
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.bold,
+                                  height: 1.3,
+                                ),
+                              ),
+                              const SizedBox(height: 6),
+                              Text(
+                                milestoneSubtitle,
+                                style: GoogleFonts.plusJakartaSans(
+                                  color: Colors.greenAccent,
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              if (stats != null) ...[
+                                const SizedBox(height: 12),
+                                Text(
+                                  "+${stats.lifeRegainedMinutes.toStringAsFixed(0)} dk Yaşam Kazancı",
+                                  style: GoogleFonts.plusJakartaSans(
+                                    color: Colors.white70,
+                                    fontSize: 11,
+                                  ),
+                                ),
+                              ],
+                              const SizedBox(height: 16),
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  const Icon(Icons.shield_rounded, color: Colors.cyanAccent, size: 16),
+                                  const SizedBox(width: 6),
+                                  Text(
+                                    "ZeroSmoke",
+                                    style: GoogleFonts.plusJakartaSans(
+                                      color: Colors.white70,
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.bold,
+                                      letterSpacing: 1.2,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 24),
+                      SizedBox(
+                        width: double.infinity,
+                        child: ElevatedButton(
+                          onPressed: () async {
+                            HapticFeedback.heavyImpact();
+                            try {
+                              final RenderRepaintBoundary boundary = globalKey.currentContext!.findRenderObject() as RenderRepaintBoundary;
+                              final ui.Image image = await boundary.toImage(pixelRatio: 3.0);
+                              final ByteData? byteData = await image.toByteData(format: ui.ImageByteFormat.png);
+                              final Uint8List pngBytes = byteData!.buffer.asUint8List();
+
+                              final Directory tempDir = await getTemporaryDirectory();
+                              final File file = File('${tempDir.path}/zerosmoke_success_${DateTime.now().millisecondsSinceEpoch}.png');
+                              await file.writeAsBytes(pngBytes);
+
+                              if (!context.mounted) return;
+                              Navigator.pop(context);
+
+                              await Share.shareXFiles(
+                                [XFile(file.path)],
+                                text: "ZeroSmoke ile '$milestoneTitle' ($milestoneSubtitle) biyolojik iyileşme başarısını kazandım! 🚀",
+                              );
+                            } catch (e) {
+                              debugPrint("Error sharing image: $e");
+                              if (!context.mounted) return;
+                              Navigator.pop(context);
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text("Paylaşım hatası: $e"),
+                                  backgroundColor: Colors.redAccent,
+                                ),
+                              );
+                            }
+                          },
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Colors.greenAccent,
+                            foregroundColor: Colors.black,
+                            padding: const EdgeInsets.symmetric(vertical: 14),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                            elevation: 4,
+                            shadowColor: Colors.greenAccent.withOpacity(0.5),
+                          ),
+                          child: Text(
+                            "Şimdi Paylaş",
+                            style: GoogleFonts.plusJakartaSans(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 15,
+                              letterSpacing: 0.8,
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      TextButton(
+                        onPressed: () => Navigator.pop(context),
+                        style: TextButton.styleFrom(
+                          foregroundColor: Colors.white54,
+                        ),
+                        child: Text(
+                          "Kapat",
+                          style: GoogleFonts.plusJakartaSans(
+                            fontWeight: FontWeight.w600,
+                            fontSize: 13,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 }

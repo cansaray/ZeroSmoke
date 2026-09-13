@@ -21,6 +21,7 @@ import 'package:zero_smoke/features/dashboard/presentation/providers/theme_provi
 import 'package:zero_smoke/features/dashboard/presentation/providers/water_intake_provider.dart';
 import 'package:zero_smoke/features/dashboard/presentation/providers/willpower_streak_provider.dart';
 import 'package:zero_smoke/features/dashboard/presentation/widgets/urge_log_dialog.dart';
+import 'health_gains_screen.dart';
 import 'main_navigation_screen.dart';
 
 class DashboardScreen extends ConsumerStatefulWidget {
@@ -1077,17 +1078,6 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                                         ),
                                       ],
                                     ),
-                                    const SizedBox(height: 6),
-                                    Text(
-                                      currentMood.coachingSubtext,
-                                      maxLines: 2,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: TextStyle(
-                                        color: currentMood.color.withOpacity(0.90),
-                                        fontSize: 11,
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                    ),
                                   ],
                                 ),
                               ),
@@ -1365,13 +1355,18 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                           ),
                           IconButton(
                             icon: const Icon(
-                              Icons.show_chart_rounded,
+                              Icons.favorite_outline,
                               color: Colors.white54,
                               size: 26,
                             ),
                             onPressed: () {
                               HapticFeedback.lightImpact();
-                              debugPrint('Navigate to [Analytics]');
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute<void>(
+                                  builder: (BuildContext context) => const HealthGainsScreen(),
+                                ),
+                              );
                             },
                           ),
                           // Custom SOS Button
@@ -1422,7 +1417,8 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                             ),
                             onPressed: () {
                               HapticFeedback.lightImpact();
-                              debugPrint('Navigate to [Health/Biology]');
+                              // TODO: Analytics
+                              debugPrint('Navigate to [Analytics]');
                             },
                           ),
                           IconButton(
@@ -1562,12 +1558,18 @@ class GlassCard extends StatelessWidget {
                             color: accentColor,
                           ),
                           const SizedBox(width: 8),
-                          Text(
-                            title,
-                            style: const TextStyle(
-                              color: Colors.white54,
-                              fontSize: 12,
-                              fontWeight: FontWeight.bold,
+                          Expanded(
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: Alignment.centerLeft,
+                              child: Text(
+                                title,
+                                style: const TextStyle(
+                                  color: Colors.white54,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
                             ),
                           ),
                         ],
