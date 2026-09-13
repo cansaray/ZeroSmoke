@@ -290,11 +290,17 @@ class _HealthMilestoneCardState extends ConsumerState<HealthMilestoneCard> with 
               shape: BoxShape.circle,
             ),
             alignment: Alignment.center,
-            child: Icon(
-              widget.milestone.icon,
-              color: iconColor,
-              size: 22,
-            ),
+            child: isCompleted
+                ? _ShimmerIcon(
+                    icon: widget.milestone.icon,
+                    color: iconColor,
+                    size: 22,
+                  )
+                : Icon(
+                    widget.milestone.icon,
+                    color: iconColor,
+                    size: 22,
+                  ),
           ),
         ),
 
@@ -309,8 +315,8 @@ class _HealthMilestoneCardState extends ConsumerState<HealthMilestoneCard> with 
               ),
               padding: const EdgeInsets.all(1),
               child: const Icon(
-                Icons.check_circle_rounded,
-                color: Colors.greenAccent,
+                Icons.star_rounded,
+                color: Colors.amberAccent,
                 size: 16,
               ),
             ),
@@ -726,5 +732,69 @@ class _IconProgressGlowRingPainter extends CustomPainter {
     return oldDelegate.progress != progress ||
         oldDelegate.activeColor != activeColor ||
         oldDelegate.trackColor != trackColor;
+  }
+}
+
+class _ShimmerIcon extends StatefulWidget {
+  final IconData icon;
+  final Color color;
+  final double size;
+
+  const _ShimmerIcon({
+    required this.icon,
+    required this.color,
+    required this.size,
+  });
+
+  @override
+  State<_ShimmerIcon> createState() => _ShimmerIconState();
+}
+
+class _ShimmerIconState extends State<_ShimmerIcon> with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 2),
+    )..repeat();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _controller,
+      builder: (context, child) {
+        final double v = _controller.value * 2 - 0.5;
+        return ShaderMask(
+          shaderCallback: (bounds) {
+            return LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                widget.color,
+                Colors.white,
+                widget.color,
+              ],
+              stops: [
+                (v - 0.3).clamp(0.0, 1.0),
+                v.clamp(0.0, 1.0),
+                (v + 0.3).clamp(0.0, 1.0),
+              ],
+            ).createShader(bounds);
+          },
+          blendMode: BlendMode.srcIn,
+          child: Icon(widget.icon, color: widget.color, size: widget.size),
+        );
+      },
+    );
   }
 }

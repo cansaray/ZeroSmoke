@@ -10,6 +10,9 @@ const double kTargetWaterLiters = 3.0;
 /// Tracks the timestamp of the last recorded water intake
 final lastWaterIntakeTimeProvider = StateProvider<DateTime?>((ref) => null);
 
+/// Tracks the last added water amount in ml for transient UI floating animations
+final lastAddedWaterMlProvider = StateProvider<int?>((ref) => null);
+
 /// Single day water consumption model for analytics
 class WaterDailyData {
   final DateTime date;
@@ -184,6 +187,13 @@ class WaterIntakeNotifier extends StateNotifier<double> {
 
     _ref.read(lastWaterIntakeTimeProvider.notifier).state = now;
     await prefs.setInt(_lastIntakeKey, now.millisecondsSinceEpoch);
+
+    _ref.read(lastAddedWaterMlProvider.notifier).state = amountMl;
+    Future.delayed(const Duration(milliseconds: 1500), () {
+      if (_ref.read(lastAddedWaterMlProvider) == amountMl) {
+        _ref.read(lastAddedWaterMlProvider.notifier).state = null;
+      }
+    });
 
     _ref.invalidate(waterWeeklyStatsProvider);
   }

@@ -39,6 +39,7 @@ class _HydrationMacroCardState extends ConsumerState<HydrationMacroCard>
   @override
   Widget build(BuildContext context) {
     final waterAmount = ref.watch(waterIntakeProvider);
+    final int? addedMl = ref.watch(lastAddedWaterMlProvider);
     const double targetWater = 3.0; // 3.0 L as shown in image_4.png
     final double progress = (waterAmount / targetWater).clamp(0.0, 1.0);
 
@@ -127,6 +128,41 @@ class _HydrationMacroCardState extends ConsumerState<HydrationMacroCard>
                         ),
                       ],
                     ),
+
+                    // Floating rising animation for water addition
+                    if (addedMl != null)
+                      Positioned(
+                        top: 8,
+                        child: TweenAnimationBuilder<double>(
+                          key: ValueKey<int>(addedMl + DateTime.now().millisecond),
+                          tween: Tween<double>(begin: 0.0, end: 1.0),
+                          duration: const Duration(milliseconds: 1200),
+                          builder: (context, animValue, child) {
+                            return Transform.translate(
+                              offset: Offset(0, -28 * animValue),
+                              child: Opacity(
+                                opacity: (1.0 - animValue).clamp(0.0, 1.0),
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+                                  decoration: BoxDecoration(
+                                    color: Colors.cyanAccent.withValues(alpha: 0.25),
+                                    borderRadius: BorderRadius.circular(8),
+                                    border: Border.all(color: Colors.cyanAccent.withValues(alpha: 0.6), width: 0.8),
+                                  ),
+                                  child: Text(
+                                    "+$addedMl ml",
+                                    style: GoogleFonts.plusJakartaSans(
+                                      fontSize: 9,
+                                      fontWeight: FontWeight.w900,
+                                      color: Colors.cyanAccent,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                      ),
                   ],
                 ),
               ),

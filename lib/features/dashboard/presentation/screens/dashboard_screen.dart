@@ -1,8 +1,13 @@
 import 'dart:async';
-import 'dart:ui';
+import 'dart:io';
+import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:sensors_plus/sensors_plus.dart';
 import 'package:zero_smoke/core/navigation/app_router.dart';
 import 'package:zero_smoke/core/providers/haptic_provider.dart';
@@ -278,7 +283,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                 top: Radius.circular(35),
               ),
               child: BackdropFilter(
-                filter: ImageFilter.blur(sigmaX: 15, sigmaY: 15),
+                filter: ui.ImageFilter.blur(sigmaX: 15, sigmaY: 15),
                 child: AnimatedContainer(
                   duration: const Duration(milliseconds: 250),
                   height: showSettings ? 340 : 250,
@@ -576,7 +581,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
             top: Radius.circular(35),
           ),
           child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 15, sigmaY: 15),
+            filter: ui.ImageFilter.blur(sigmaX: 15, sigmaY: 15),
             child: Container(
               height: 320,
               decoration: BoxDecoration(
@@ -641,6 +646,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
   }
 
   void _showMilestoneShareDialog(BuildContext context, QuitStats metrics) {
+    final GlobalKey globalKey = GlobalKey();
+    final String largestUnit = _getLargestSignificantUnit(metrics.duration);
+
     showGeneralDialog<void>(
       context: context,
       barrierDismissible: true,
@@ -651,145 +659,213 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
         return Center(
           child: Material(
             color: Colors.transparent,
-            child: Container(
-              width: MediaQuery.of(context).size.width * 0.85,
-              padding: const EdgeInsets.all(24),
-              decoration: BoxDecoration(
-                color: const Color(0xFF0F1115),
-                borderRadius: BorderRadius.circular(28),
-                border: Border.all(
-                  color: Colors.purpleAccent.withOpacity(0.5),
-                  width: 1.5,
+            child: RepaintBoundary(
+              key: globalKey,
+              child: Container(
+                width: MediaQuery.of(context).size.width * 0.85,
+                padding: const EdgeInsets.all(24),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF0F1115),
+                  borderRadius: BorderRadius.circular(28),
+                  border: Border.all(
+                    color: Colors.purpleAccent.withOpacity(0.5),
+                    width: 1.5,
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.purpleAccent.withOpacity(0.25),
+                      blurRadius: 30,
+                      spreadRadius: 5,
+                    ),
+                  ],
                 ),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.purpleAccent.withOpacity(0.25),
-                    blurRadius: 30,
-                    spreadRadius: 5,
-                  ),
-                ],
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Align(
-                    alignment: Alignment.topRight,
-                    child: IconButton(
-                      icon: const Icon(Icons.close_rounded, color: Colors.white70),
-                      onPressed: () => Navigator.pop(context),
-                    ),
-                  ),
-                  Container(
-                    width: 70,
-                    height: 70,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: Colors.purpleAccent.withOpacity(0.15),
-                      border: Border.all(
-                        color: Colors.purpleAccent,
-                        width: 1.5,
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.purpleAccent.withOpacity(0.4),
-                          blurRadius: 15,
-                        ),
-                      ],
-                    ),
-                    child: const Center(
-                      child: Text(
-                        "🏆",
-                        style: TextStyle(fontSize: 32),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  Text(
-                    "${metrics.duration.inDays} Gün Dumansız!",
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 24,
-                      fontWeight: FontWeight.bold,
-                      letterSpacing: 0.5,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  const Text(
-                    "Güçlü adımlarla dumansız bir yaşama!",
-                    style: TextStyle(
-                      color: Colors.white54,
-                      fontSize: 13,
-                    ),
-                  ),
-                  const SizedBox(height: 24),
-                  Container(
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.05),
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(
-                        color: Colors.white.withOpacity(0.1),
-                      ),
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceAround,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Column(
-                          children: [
-                            const Text(
-                              "TASARRUF",
-                              style: TextStyle(color: Colors.white54, fontSize: 11, fontWeight: FontWeight.bold),
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              "${metrics.savedMoney.toStringAsFixed(0)} ₺",
-                              style: const TextStyle(color: Colors.greenAccent, fontSize: 18, fontWeight: FontWeight.bold),
-                            ),
-                          ],
+                        IconButton(
+                          icon: const Icon(Icons.close_rounded, color: Colors.white70),
+                          onPressed: () => Navigator.pop(context),
                         ),
-                        Container(height: 30, width: 1, color: Colors.white10),
-                        Column(
-                          children: [
-                            const Text(
-                              "PAS GEÇİLEN",
-                              style: TextStyle(color: Colors.white54, fontSize: 11, fontWeight: FontWeight.bold),
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              "${metrics.notSmokedCount} Sigara",
-                              style: const TextStyle(color: Colors.lightBlueAccent, fontSize: 18, fontWeight: FontWeight.bold),
-                            ),
-                          ],
+                        IconButton(
+                          icon: const Icon(Icons.share_outlined, color: Colors.purpleAccent),
+                          tooltip: "Paylaş",
+                          onPressed: () async {
+                            HapticFeedback.heavyImpact();
+                            try {
+                              final RenderRepaintBoundary boundary = globalKey.currentContext!.findRenderObject() as RenderRepaintBoundary;
+                              final ui.Image image = await boundary.toImage(pixelRatio: 3.0);
+                              final ByteData? byteData = await image.toByteData(format: ui.ImageByteFormat.png);
+                              final Uint8List pngBytes = byteData!.buffer.asUint8List();
+
+                              final Directory tempDir = await getTemporaryDirectory();
+                              final File file = File('${tempDir.path}/zerosmoke_success_${DateTime.now().millisecondsSinceEpoch}.png');
+                              await file.writeAsBytes(pngBytes);
+
+                              if (!context.mounted) return;
+                              Navigator.pop(context);
+
+                              await Share.shareXFiles(
+                                [XFile(file.path)],
+                                text: 'ZeroSmoke ile başardım!',
+                              );
+                            } catch (e) {
+                              debugPrint("Error sharing success card: $e");
+                              if (!context.mounted) return;
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text("Paylaşım hatası: $e"),
+                                  backgroundColor: Colors.redAccent,
+                                ),
+                              );
+                            }
+                          },
                         ),
                       ],
                     ),
-                  ),
-                  const SizedBox(height: 24),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: const [
-                      Icon(Icons.shield_outlined, color: Colors.purpleAccent, size: 18),
-                      SizedBox(width: 6),
-                      Text(
-                        "ZeroSmoke",
-                        style: TextStyle(
-                          color: Colors.white70,
-                          fontWeight: FontWeight.bold,
-                          letterSpacing: 1.2,
+                    const SizedBox(height: 8),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                      decoration: BoxDecoration(
+                        color: Colors.amberAccent.withOpacity(0.15),
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(color: Colors.amberAccent.withOpacity(0.4), width: 1),
+                      ),
+                      child: Text(
+                        "🔥 $largestUnit ${metrics.duration.inDays} GÜN REKORUNUZ",
+                        style: GoogleFonts.plusJakartaSans(
+                          color: Colors.amberAccent,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 0.8,
                         ),
                       ),
-                    ],
-                  ),
-                  const SizedBox(height: 4),
-                  const Text(
-                    "Ekran görüntüsü alıp paylaşabilirsin 📸",
-                    style: TextStyle(
-                      color: Colors.white38,
-                      fontSize: 11,
                     ),
-                  ),
-                ],
+                    const SizedBox(height: 20),
+                    Container(
+                      width: 64,
+                      height: 64,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: Colors.purpleAccent.withOpacity(0.15),
+                        border: Border.all(
+                          color: Colors.purpleAccent,
+                          width: 1.5,
+                        ),
+                      ),
+                      child: const Center(
+                        child: Text(
+                          "🏆",
+                          style: TextStyle(fontSize: 28),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    Text(
+                      "${metrics.duration.inDays} Gün Dumansız!",
+                      textAlign: TextAlign.center,
+                      style: GoogleFonts.plusJakartaSans(
+                        color: Colors.white,
+                        fontSize: 22,
+                        fontWeight: FontWeight.bold,
+                        letterSpacing: 0.5,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      "Güçlü adımlarla dumansız bir yaşama!",
+                      style: GoogleFonts.plusJakartaSans(
+                        color: Colors.white54,
+                        fontSize: 12,
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withOpacity(0.05),
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(color: Colors.white.withOpacity(0.1)),
+                      ),
+                      child: Column(
+                        children: [
+                          Text(
+                            "KAZANILAN TASARRUF",
+                            style: GoogleFonts.plusJakartaSans(
+                              color: Colors.white54,
+                              fontSize: 11,
+                              fontWeight: FontWeight.bold,
+                              letterSpacing: 1.0,
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            CurrencyFormatter.format(metrics.savedMoney),
+                            style: GoogleFonts.jetBrainsMono(
+                              color: Colors.greenAccent,
+                              fontSize: 20,
+                              fontWeight: FontWeight.w900,
+                              fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withOpacity(0.05),
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(color: Colors.white.withOpacity(0.1)),
+                      ),
+                      child: Column(
+                        children: [
+                          Text(
+                            "PAS GEÇİLEN SİGARA",
+                            style: GoogleFonts.plusJakartaSans(
+                              color: Colors.white54,
+                              fontSize: 11,
+                              fontWeight: FontWeight.bold,
+                              letterSpacing: 1.0,
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            CurrencyFormatter.formatInteger(metrics.notSmokedCount),
+                            style: GoogleFonts.jetBrainsMono(
+                              color: Colors.lightBlueAccent,
+                              fontSize: 20,
+                              fontWeight: FontWeight.w900,
+                              fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: const [
+                        Icon(Icons.shield_outlined, color: Colors.purpleAccent, size: 16),
+                        SizedBox(width: 6),
+                        Text(
+                          "ZeroSmoke",
+                          style: TextStyle(
+                            color: Colors.white70,
+                            fontWeight: FontWeight.bold,
+                            letterSpacing: 1.2,
+                            fontSize: 13,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
@@ -868,7 +944,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(28),
                   child: BackdropFilter(
-                    filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+                    filter: ui.ImageFilter.blur(sigmaX: 16, sigmaY: 16),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
@@ -1027,7 +1103,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                 top: -50,
                 right: -50,
                 child: ImageFiltered(
-                  imageFilter: ImageFilter.blur(sigmaX: 100, sigmaY: 100),
+                  imageFilter: ui.ImageFilter.blur(sigmaX: 100, sigmaY: 100),
                   child: Container(
                     width: 200,
                     height: 200,
@@ -1044,7 +1120,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                 bottom: 150,
                 left: -80,
                 child: ImageFiltered(
-                  imageFilter: ImageFilter.blur(sigmaX: 100, sigmaY: 100),
+                  imageFilter: ui.ImageFilter.blur(sigmaX: 100, sigmaY: 100),
                   child: Container(
                     width: 250,
                     height: 250,
@@ -1483,7 +1559,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(35),
                   child: BackdropFilter(
-                    filter: ImageFilter.blur(sigmaX: 15, sigmaY: 15),
+                    filter: ui.ImageFilter.blur(sigmaX: 15, sigmaY: 15),
                     child: Container(
                       height: 70,
                       decoration: BoxDecoration(
@@ -1663,7 +1739,7 @@ class GlassCard extends StatelessWidget {
       child: ClipRRect(
         borderRadius: BorderRadius.circular(24),
         child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+          filter: ui.ImageFilter.blur(sigmaX: 12, sigmaY: 12),
           child: Container(
             decoration: BoxDecoration(
               color: Colors.white.withOpacity(0.03),
