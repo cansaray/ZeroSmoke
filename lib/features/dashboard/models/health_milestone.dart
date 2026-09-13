@@ -62,7 +62,7 @@ class HealthMilestone {
 final List<HealthMilestone> milestones = <HealthMilestone>[
   HealthMilestone(
     duration: const Duration(minutes: 20),
-    title: "Nabız ve Kan Basıncı",
+    title: "Dolaşım ve Tansiyon Dengesi",
     description: "Kalp atış hızınız ve kan basıncınız normale döner. El ve ayaklar ısınmaya başlar.",
     timeText: "20 Dakika",
     icon: Icons.favorite_outline,
@@ -76,7 +76,7 @@ final List<HealthMilestone> milestones = <HealthMilestone>[
   ),
   HealthMilestone(
     duration: const Duration(hours: 3),
-    title: "Karbonmonoksit Düşüşü",
+    title: "Karbonmonoksit Temizliği",
     description: "Kandaki karbonmonoksit seviyesi azalmaya başlar, oksijen taşınımı iyileşir.",
     timeText: "3 Saat",
     icon: Icons.trending_down_rounded,
@@ -104,7 +104,7 @@ final List<HealthMilestone> milestones = <HealthMilestone>[
   ),
   HealthMilestone(
     duration: const Duration(hours: 72),
-    title: "Bronşlar Rahatlar",
+    title: "Solunumun Rahatlaması",
     description: "Bronşiyol tüpler gevşer, nefes almak kolaylaşır ve enerji seviyesi artar.",
     timeText: "72 Saat",
     icon: Icons.flash_on_outlined,
@@ -125,14 +125,14 @@ final List<HealthMilestone> milestones = <HealthMilestone>[
   ),
   HealthMilestone(
     duration: const Duration(days: 30),
-    title: "Fiziksel Kapasite",
+    title: "Enerji ve Performans Artışı",
     description: "Cildiniz daha sağlıklı görünür. Egzersiz sırasında nefes daralması azalır.",
     timeText: "1 Ay",
     icon: Icons.accessibility_new_outlined,
   ),
   HealthMilestone(
     duration: const Duration(days: 90),
-    title: "Akciğer Onarımı",
+    title: "Akciğer Sağlığı ve Yenilenme",
     description: "Akciğerler temizlenmeye başlar. Enfeksiyon riski belirgin şekilde düşer.",
     timeText: "3 Ay",
     icon: Icons.healing_outlined,
