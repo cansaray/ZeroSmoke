@@ -8,6 +8,7 @@ import '../../features/dashboard/domain/models/user_stats.dart';
 import '../../features/dashboard/domain/models/urge_log.dart';
 import '../../features/dashboard/domain/models/relapse_log.dart';
 import '../../features/dashboard/domain/models/dream_chest_goal.dart';
+import '../../features/dashboard/domain/models/water_model.dart';
 import '../settings/domain/models/settings_model.dart';
 import '../auth/domain/models/user_model.dart';
 
@@ -50,6 +51,8 @@ class IsarService {
           SettingsModelSchema,
           UserModelSchema,
           DreamChestGoalSchema,
+          WaterLogSchema,
+          WaterSettingsSchema,
         ],
         directory: dir.path,
       );
@@ -126,5 +129,31 @@ class IsarService {
     await isar.writeTxn(() async {
       await isar.relapseLogs.put(log);
     });
+  }
+
+  // Water Logs
+  Future<void> saveWaterLog(WaterLog log) async {
+    final Isar isar = await db;
+    await isar.writeTxn(() async {
+      await isar.waterLogs.put(log);
+    });
+  }
+
+  Future<List<WaterLog>> getTodayWaterLogs(String dateString) async {
+    final Isar isar = await db;
+    return await isar.waterLogs.where().dateStringEqualTo(dateString).findAll();
+  }
+
+  // Water Settings
+  Future<void> saveWaterSettings(WaterSettings settings) async {
+    final Isar isar = await db;
+    await isar.writeTxn(() async {
+      await isar.waterSettings.put(settings);
+    });
+  }
+
+  Future<WaterSettings?> getWaterSettings() async {
+    final Isar isar = await db;
+    return await isar.waterSettings.where().findFirst();
   }
 }

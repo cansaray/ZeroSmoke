@@ -1,5 +1,8 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../../../../core/database/isar_service.dart';
+import '../../domain/models/water_model.dart';
 
 /// Target daily water goal in Liters
 const double kTargetWaterLiters = 3.0;
@@ -35,11 +38,95 @@ class WaterWeeklyStats {
   });
 }
 
+final waterSettingsProvider = StateNotifierProvider<WaterSettingsNotifier, WaterSettings>((ref) {
+  return WaterSettingsNotifier(ref);
+});
+
+class WaterSettingsNotifier extends StateNotifier<WaterSettings> {
+  final Ref _ref;
+
+  WaterSettingsNotifier(this._ref) : super(WaterSettings()) {
+    _loadSettings();
+  }
+
+  Future<void> _loadSettings() async {
+    try {
+      final isar = _ref.read(isarServiceProvider);
+      final settings = await isar.getWaterSettings();
+      if (settings != null) {
+        state = settings;
+      } else {
+        final defaultSettings = WaterSettings()
+          ..dailyTargetMl = 2500
+          ..isReminderEnabled = false
+          ..reminderHour = 21
+          ..reminderMinute = 0;
+        await isar.saveWaterSettings(defaultSettings);
+        state = defaultSettings;
+      }
+    } catch (e) {
+      debugPrint("WaterSettingsNotifier load error: $e");
+    }
+  }
+
+  Future<void> updateTarget(int targetMl) async {
+    final updated = WaterSettings()
+      ..id = state.id
+      ..dailyTargetMl = targetMl
+      ..isReminderEnabled = state.isReminderEnabled
+      ..reminderHour = state.reminderHour
+      ..reminderMinute = state.reminderMinute;
+    state = updated;
+    try {
+      final isar = _ref.read(isarServiceProvider);
+      await isar.saveWaterSettings(updated);
+    } catch (e) {
+      debugPrint("WaterSettingsNotifier updateTarget error: $e");
+    }
+  }
+
+  Future<void> toggleReminder(bool enabled) async {
+    final updated = WaterSettings()
+      ..id = state.id
+      ..dailyTargetMl = state.dailyTargetMl
+      ..isReminderEnabled = enabled
+      ..reminderHour = state.reminderHour
+      ..reminderMinute = state.reminderMinute;
+    state = updated;
+    try {
+      final isar = _ref.read(isarServiceProvider);
+      await isar.saveWaterSettings(updated);
+    } catch (e) {
+      debugPrint("WaterSettingsNotifier toggleReminder error: $e");
+    }
+  }
+
+  Future<void> updateReminderTime(int hour, int minute) async {
+    final updated = WaterSettings()
+      ..id = state.id
+      ..dailyTargetMl = state.dailyTargetMl
+      ..isReminderEnabled = state.isReminderEnabled
+      ..reminderHour = hour
+      ..reminderMinute = minute;
+    state = updated;
+    try {
+      final isar = _ref.read(isarServiceProvider);
+      await isar.saveWaterSettings(updated);
+    } catch (e) {
+      debugPrint("WaterSettingsNotifier updateReminderTime error: $e");
+    }
+  }
+}
+
 class WaterIntakeNotifier extends StateNotifier<double> {
   final Ref _ref;
 
   WaterIntakeNotifier(this._ref) : super(0.0) {
     _loadTodayIntake();
+  }
+
+  static String _formatDateString(DateTime date) {
+    return "${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}";
   }
 
   static String _keyForDate(DateTime date) {
@@ -51,6 +138,18 @@ class WaterIntakeNotifier extends StateNotifier<double> {
   static const String _lastIntakeKey = 'last_water_intake_time';
 
   Future<void> _loadTodayIntake() async {
+    try {
+      final isar = _ref.read(isarServiceProvider);
+      final todayLogs = await isar.getTodayWaterLogs(_formatDateString(DateTime.now()));
+      if (todayLogs.isNotEmpty) {
+        final totalMl = todayLogs.fold<int>(0, (sum, log) => sum + log.amount);
+        state = totalMl / 1000.0;
+        return;
+      }
+    } catch (e) {
+      debugPrint("WaterIntakeNotifier Isar load warning: $e");
+    }
+
     final prefs = await SharedPreferences.getInstance();
     state = prefs.getDouble(_todayKey) ?? 0.0;
 
@@ -62,21 +161,31 @@ class WaterIntakeNotifier extends StateNotifier<double> {
   }
 
   Future<void> addWater(double amountLiters) async {
-    final prefs = await SharedPreferences.getInstance();
-    final newAmount = (state + amountLiters).clamp(0.0, 10.0);
-    state = newAmount;
-    await prefs.setDouble(_todayKey, newAmount);
-
-    final now = DateTime.now();
-    _ref.read(lastWaterIntakeTimeProvider.notifier).state = now;
-    await prefs.setInt(_lastIntakeKey, now.millisecondsSinceEpoch);
-
-    // Refresh weekly analytics stats when water is logged
-    _ref.invalidate(waterWeeklyStatsProvider);
+    await addWaterMl((amountLiters * 1000.0).round());
   }
 
   Future<void> addWaterMl(int amountMl) async {
-    await addWater(amountMl / 1000.0);
+    final now = DateTime.now();
+    try {
+      final isar = _ref.read(isarServiceProvider);
+      final log = WaterLog()
+        ..amount = amountMl
+        ..timestamp = now
+        ..dateString = _formatDateString(now);
+      await isar.saveWaterLog(log);
+    } catch (e) {
+      debugPrint("WaterIntakeNotifier Isar save warning: $e");
+    }
+
+    final prefs = await SharedPreferences.getInstance();
+    final newAmountLiters = (state + (amountMl / 1000.0)).clamp(0.0, 10.0);
+    state = newAmountLiters;
+    await prefs.setDouble(_todayKey, newAmountLiters);
+
+    _ref.read(lastWaterIntakeTimeProvider.notifier).state = now;
+    await prefs.setInt(_lastIntakeKey, now.millisecondsSinceEpoch);
+
+    _ref.invalidate(waterWeeklyStatsProvider);
   }
 }
 
@@ -90,7 +199,6 @@ final waterWeeklyStatsProvider = FutureProvider<WaterWeeklyStats>((ref) async {
   final prefs = await SharedPreferences.getInstance();
   final now = DateTime.now();
 
-  // Baseline defaults for past 6 days if not yet saved in SharedPreferences
   final List<double> defaultPast6Days = [2.4, 3.2, 2.8, 3.0, 3.1, 2.5];
 
   final List<WaterDailyData> daysList = [];
@@ -121,13 +229,11 @@ final waterWeeklyStatsProvider = FutureProvider<WaterWeeklyStats>((ref) async {
   final double totalVolume = daysList.fold(0.0, (sum, d) => sum + d.amountLiters);
   final double avg = totalVolume / 7.0;
 
-  // Compute streak of consecutive target-met days ending today or yesterday
   int streak = 0;
   for (int i = daysList.length - 1; i >= 0; i--) {
     if (daysList[i].isTargetMet) {
       streak++;
     } else {
-      // If today is not met yet, do not break streak if yesterday was met
       if (i == daysList.length - 1 && todayAmount < kTargetWaterLiters) {
         continue;
       }
