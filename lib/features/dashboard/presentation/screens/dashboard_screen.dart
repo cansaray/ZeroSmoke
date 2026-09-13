@@ -11,11 +11,13 @@ import 'package:zero_smoke/core/ui/animations/breathing_circle.dart';
 import 'package:zero_smoke/core/widgets/custom_error_boundary.dart';
 import 'package:zero_smoke/core/widgets/shimmer_loading.dart';
 import 'package:zero_smoke/features/auth/providers/auth_provider.dart';
+import 'package:zero_smoke/features/dashboard/presentation/providers/breathing_provider.dart';
 import 'package:zero_smoke/features/dashboard/presentation/providers/focus_provider.dart';
 import 'package:zero_smoke/features/dashboard/presentation/providers/milestone_provider.dart';
 import 'package:zero_smoke/features/dashboard/presentation/providers/stats_provider.dart';
 import 'package:zero_smoke/features/dashboard/presentation/providers/theme_provider.dart';
 import 'package:zero_smoke/features/dashboard/presentation/providers/water_intake_provider.dart';
+import 'package:zero_smoke/features/dashboard/presentation/widgets/urge_log_dialog.dart';
 
 class DashboardScreen extends ConsumerStatefulWidget {
   const DashboardScreen({super.key});
@@ -157,31 +159,37 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
     );
   }
 
-  Widget _buildWaterQuickAddButton(String amount) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.05),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: Colors.white.withOpacity(0.1),
+  Widget _buildWaterQuickAddButton({
+    required String amount,
+    required VoidCallback onTap,
+  }) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: Colors.white.withOpacity(0.05),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: Colors.white.withOpacity(0.1),
+          ),
         ),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Icon(
-            Icons.water_drop,
-            color: Colors.lightBlueAccent,
-          ),
-          const SizedBox(height: 6),
-          Text(
-            amount,
-            style: const TextStyle(
-              color: Colors.white,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(
+              Icons.water_drop,
+              color: Colors.lightBlueAccent,
             ),
-          ),
-        ],
+            const SizedBox(height: 6),
+            Text(
+              amount,
+              style: const TextStyle(
+                color: Colors.white,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -191,7 +199,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
       context: context,
       backgroundColor: Colors.transparent,
       isScrollControlled: true,
-      builder: (BuildContext context) {
+      builder: (BuildContext sheetContext) {
         return ClipRRect(
           borderRadius: const BorderRadius.vertical(
             top: Radius.circular(35),
@@ -232,9 +240,36 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                     children: [
-                      _buildWaterQuickAddButton("+200ml"),
-                      _buildWaterQuickAddButton("+330ml"),
-                      _buildWaterQuickAddButton("+500ml"),
+                      _buildWaterQuickAddButton(
+                        amount: "+200ml",
+                        onTap: () async {
+                          HapticFeedback.lightImpact();
+                          await ref.read(waterIntakeProvider.notifier).addWaterMl(200);
+                          if (sheetContext.mounted) {
+                            Navigator.pop(sheetContext);
+                          }
+                        },
+                      ),
+                      _buildWaterQuickAddButton(
+                        amount: "+330ml",
+                        onTap: () async {
+                          HapticFeedback.lightImpact();
+                          await ref.read(waterIntakeProvider.notifier).addWaterMl(330);
+                          if (sheetContext.mounted) {
+                            Navigator.pop(sheetContext);
+                          }
+                        },
+                      ),
+                      _buildWaterQuickAddButton(
+                        amount: "+500ml",
+                        onTap: () async {
+                          HapticFeedback.lightImpact();
+                          await ref.read(waterIntakeProvider.notifier).addWaterMl(500);
+                          if (sheetContext.mounted) {
+                            Navigator.pop(sheetContext);
+                          }
+                        },
+                      ),
                     ],
                   ),
                 ],
@@ -366,6 +401,29 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
           ),
         );
       },
+    );
+  }
+
+  void _showUrgeDialog(BuildContext context) {
+    Navigator.of(context).push(
+      PageRouteBuilder<void>(
+        pageBuilder: (BuildContext context, Animation<double> animation, Animation<double> secondaryAnimation) {
+          return const UrgeLogDialog();
+        },
+        transitionsBuilder: (BuildContext context, Animation<double> animation, Animation<double> secondaryAnimation, Widget child) {
+          final CurvedAnimation curvedAnimation = CurvedAnimation(
+            parent: animation,
+            curve: Curves.easeOutCubic,
+          );
+          return SlideTransition(
+            position: Tween<Offset>(
+              begin: const Offset(0.0, 1.0),
+              end: Offset.zero,
+            ).animate(curvedAnimation),
+            child: child,
+          );
+        },
+      ),
     );
   }
 
@@ -712,31 +770,41 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                             size: 26,
                           ),
                           // Custom SOS Button
-                          Container(
-                            width: 56,
-                            height: 56,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: Colors.redAccent.withOpacity(0.2),
-                              border: Border.all(
-                                color: Colors.redAccent,
-                                width: 1.5,
-                              ),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.redAccent.withOpacity(0.5),
-                                  blurRadius: 15,
-                                  spreadRadius: 2,
+                          GestureDetector(
+                            onTap: () {
+                              HapticFeedback.mediumImpact();
+                              ref.read(breathingProvider.notifier).startExercise();
+                            },
+                            onLongPress: () {
+                              HapticFeedback.heavyImpact();
+                              _showUrgeDialog(context);
+                            },
+                            child: Container(
+                              width: 56,
+                              height: 56,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: Colors.redAccent.withOpacity(0.2),
+                                border: Border.all(
+                                  color: Colors.redAccent,
+                                  width: 1.5,
                                 ),
-                              ],
-                            ),
-                            child: const Center(
-                              child: Text(
-                                "SOS",
-                                style: TextStyle(
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 16,
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.redAccent.withOpacity(0.5),
+                                    blurRadius: 15,
+                                    spreadRadius: 2,
+                                  ),
+                                ],
+                              ),
+                              child: const Center(
+                                child: Text(
+                                  "SOS",
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 16,
+                                  ),
                                 ),
                               ),
                             ),
