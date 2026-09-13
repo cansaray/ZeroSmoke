@@ -830,8 +830,10 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
     return metricsAsync.when(
       data: (QuitStats metrics) {
         final double waterLiters = ref.watch(waterIntakeProvider);
-        final double targetLiters = (ref.watch(waterSettingsProvider).dailyTargetMl) / 1000.0;
-        final int waterUnits = targetLiters > 0 ? (waterLiters * 10 / targetLiters).clamp(0, 10).toInt() : 0;
+        final int currentWaterMl = (waterLiters * 1000.0).round();
+        final int targetWaterMl = ref.watch(waterSettingsProvider).dailyTargetMl;
+        final double targetLiters = targetWaterMl / 1000.0;
+        final double fillProgress = targetWaterMl > 0 ? (currentWaterMl / targetWaterMl).clamp(0.0, 1.0) : 0.0;
 
         final int hours = metrics.duration.inHours % 24;
         final int minutes = metrics.duration.inMinutes % 60;
@@ -1113,9 +1115,11 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                                 Expanded(
                                   child: GlassCard(
                                     title: "SU TAKİBİ",
-                                    value: "$waterUnits/10",
+                                    value: "${waterLiters.toStringAsFixed(1)} / ${targetLiters.toStringAsFixed(1)} L",
                                     icon: Icons.water_drop,
                                     accentColor: Colors.lightBlueAccent,
+                                    fillProgress: fillProgress,
+                                    fillColor: Colors.cyanAccent,
                                     onTap: () => _showWaterLogBottomSheet(context),
                                   ),
                                 ),
@@ -1282,6 +1286,9 @@ class GlassCard extends StatelessWidget {
   final IconData icon;
   final Color accentColor;
   final VoidCallback? onTap;
+  final Widget? customContent;
+  final double? fillProgress;
+  final Color? fillColor;
 
   const GlassCard({
     super.key,
@@ -1290,6 +1297,9 @@ class GlassCard extends StatelessWidget {
     required this.icon,
     required this.accentColor,
     this.onTap,
+    this.customContent,
+    this.fillProgress,
+    this.fillColor,
   });
 
   @override
@@ -1301,7 +1311,6 @@ class GlassCard extends StatelessWidget {
         child: BackdropFilter(
           filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
           child: Container(
-            padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
               color: Colors.white.withOpacity(0.03),
               borderRadius: BorderRadius.circular(24),
@@ -1309,35 +1318,70 @@ class GlassCard extends StatelessWidget {
                 color: Colors.white.withOpacity(0.08),
               ),
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            child: Stack(
               children: [
-                Row(
-                  children: [
-                    Icon(
-                      icon,
-                      size: 20,
-                      color: accentColor,
-                    ),
-                    const SizedBox(width: 8),
-                    Text(
-                      title,
-                      style: const TextStyle(
-                        color: Colors.white54,
-                        fontSize: 12,
-                        fontWeight: FontWeight.bold,
+                // Bottom-to-top liquid fill effect layer
+                if (fillProgress != null && fillProgress! > 0.0)
+                  Positioned.fill(
+                    child: Align(
+                      alignment: Alignment.bottomCenter,
+                      child: FractionallySizedBox(
+                        widthFactor: 1.0,
+                        heightFactor: fillProgress!.clamp(0.0, 1.0),
+                        child: Container(
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              begin: Alignment.bottomCenter,
+                              end: Alignment.topCenter,
+                              colors: [
+                                (fillColor ?? Colors.cyanAccent).withOpacity(0.35),
+                                (fillColor ?? Colors.cyanAccent).withOpacity(0.10),
+                              ],
+                            ),
+                          ),
+                        ),
                       ),
                     ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                Text(
-                  value,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 22,
-                    fontWeight: FontWeight.bold,
-                    fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
+                  ),
+
+                // Card content padding
+                Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Icon(
+                            icon,
+                            size: 20,
+                            color: accentColor,
+                          ),
+                          const SizedBox(width: 8),
+                          Text(
+                            title,
+                            style: const TextStyle(
+                              color: Colors.white54,
+                              fontSize: 12,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      if (customContent != null)
+                        customContent!
+                      else
+                        Text(
+                          value,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 22,
+                            fontWeight: FontWeight.bold,
+                            fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
+                          ),
+                        ),
+                    ],
                   ),
                 ),
               ],
