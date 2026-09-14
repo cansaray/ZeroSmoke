@@ -306,43 +306,66 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
     );
   }
 
-  Widget _buildWaterQuickAddButton({
-    required String amount,
-    required VoidCallback onTap,
+  Widget _buildWaterPresetButton({
+    required int amount,
+    required String label,
+    required IconData icon,
+    required Color color,
+    required bool isAdding,
+    required BuildContext sheetContext,
   }) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: Colors.white.withOpacity(0.05),
+    return Expanded(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 4),
+        child: InkWell(
+          onTap: () async {
+            HapticFeedback.lightImpact();
+            if (isAdding) {
+              await ref.read(waterIntakeProvider.notifier).addWaterMl(amount);
+            } else {
+              await ref.read(waterIntakeProvider.notifier).subtractWaterMl(amount);
+            }
+            if (sheetContext.mounted) {
+              Navigator.pop(sheetContext);
+            }
+          },
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-            color: Colors.white.withOpacity(0.1),
-          ),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(
-              Icons.water_drop,
-              color: Colors.lightBlueAccent,
-            ),
-            const SizedBox(height: 6),
-            Text(
-              amount,
-              style: const TextStyle(
-                color: Colors.white,
+          child: Container(
+            padding: const EdgeInsets.symmetric(vertical: 12),
+            decoration: BoxDecoration(
+              color: color.withOpacity(0.1),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(
+                color: color.withOpacity(0.3),
               ),
             ),
-          ],
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(icon, color: color, size: 22),
+                const SizedBox(height: 6),
+                Text(
+                  "$amount ml",
+                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  label,
+                  style: const TextStyle(color: Colors.white54, fontSize: 10),
+                ),
+              ],
+            ),
+          ),
         ),
       ),
     );
   }
 
-  void _showWaterLogBottomSheet(BuildContext context) {
+  void _showWaterLogBottomSheet(BuildContext context, {bool isAdding = true}) {
     bool showSettings = false;
+    final TextEditingController customAmountController = TextEditingController();
+    final Color actionColor = isAdding ? Colors.cyanAccent : Colors.redAccent;
+    final String actionTitle = isAdding ? "SU EKLE" : "SU AZALT";
 
     showModalBottomSheet<void>(
       context: context,
@@ -356,235 +379,308 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
             final String reminderTimeFormatted =
                 "${currentSettings.reminderHour.toString().padLeft(2, '0')}:${currentSettings.reminderMinute.toString().padLeft(2, '0')}";
 
-            return ClipRRect(
-              borderRadius: const BorderRadius.vertical(
-                top: Radius.circular(35),
-              ),
-              child: BackdropFilter(
-                filter: ui.ImageFilter.blur(sigmaX: 15, sigmaY: 15),
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 250),
-                  height: showSettings ? 340 : 250,
-                  decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.05),
-                    border: Border(
-                      top: BorderSide(
-                        color: Colors.white.withOpacity(0.1),
+            return Padding(
+              padding: EdgeInsets.only(bottom: MediaQuery.of(sheetContext).viewInsets.bottom),
+              child: ClipRRect(
+                borderRadius: const BorderRadius.vertical(
+                  top: Radius.circular(35),
+                ),
+                child: BackdropFilter(
+                  filter: ui.ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF0F1115).withOpacity(0.92),
+                      border: Border(
+                        top: BorderSide(
+                          color: actionColor.withOpacity(0.4),
+                          width: 1.5,
+                        ),
                       ),
                     ),
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
-                    child: Column(
-                      children: [
-                        // Drag Handle
-                        Center(
-                          child: Container(
-                            width: 40,
-                            height: 4,
-                            margin: const EdgeInsets.only(top: 12, bottom: 16),
-                            decoration: BoxDecoration(
-                              color: Colors.white24,
-                              borderRadius: BorderRadius.circular(2),
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          // Drag Handle
+                          Center(
+                            child: Container(
+                              width: 40,
+                              height: 4,
+                              margin: const EdgeInsets.only(bottom: 20),
+                              decoration: BoxDecoration(
+                                color: Colors.white24,
+                                borderRadius: BorderRadius.circular(2),
+                              ),
                             ),
                           ),
-                        ),
 
-                        // Header Row with Title & Settings Toggle Button
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              showSettings ? "SU AYARLARI" : "HIZLI SU KAYDI",
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 16,
-                                fontWeight: FontWeight.bold,
-                                letterSpacing: 1.2,
-                              ),
-                            ),
-                            IconButton(
-                              icon: Icon(
-                                showSettings ? Icons.check_circle_outline : Icons.settings,
-                                color: showSettings ? Colors.lightBlueAccent : Colors.white54,
-                              ),
-                              onPressed: () {
-                                HapticFeedback.lightImpact();
-                                setModalState(() {
-                                  showSettings = !showSettings;
-                                });
-                              },
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 16),
-
-                        if (!showSettings) ...[
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                            children: [
-                              _buildWaterQuickAddButton(
-                                amount: "+200ml",
-                                onTap: () async {
-                                  HapticFeedback.lightImpact();
-                                  await ref.read(waterIntakeProvider.notifier).addWaterMl(200);
-                                  if (sheetContext.mounted) {
-                                    Navigator.pop(sheetContext);
-                                  }
-                                },
-                              ),
-                              _buildWaterQuickAddButton(
-                                amount: "+330ml",
-                                onTap: () async {
-                                  HapticFeedback.lightImpact();
-                                  await ref.read(waterIntakeProvider.notifier).addWaterMl(330);
-                                  if (sheetContext.mounted) {
-                                    Navigator.pop(sheetContext);
-                                  }
-                                },
-                              ),
-                              _buildWaterQuickAddButton(
-                                amount: "+500ml",
-                                onTap: () async {
-                                  HapticFeedback.lightImpact();
-                                  await ref.read(waterIntakeProvider.notifier).addWaterMl(500);
-                                  if (sheetContext.mounted) {
-                                    Navigator.pop(sheetContext);
-                                  }
-                                },
-                              ),
-                            ],
-                          ),
-                        ] else ...[
+                          // Header Row
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  const Text(
-                                    "Günlük Hedef",
-                                    style: TextStyle(
-                                      color: Colors.white,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
-                                  Text(
-                                    "${currentSettings.dailyTargetMl} ml",
-                                    style: const TextStyle(
-                                      color: Colors.lightBlueAccent,
-                                      fontSize: 12,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              Row(
-                                children: [
-                                  IconButton(
-                                    icon: const Icon(Icons.remove_circle_outline, color: Colors.white70),
-                                    onPressed: () {
-                                      HapticFeedback.lightImpact();
-                                      final newTarget = (currentSettings.dailyTargetMl - 250).clamp(1500, 4000);
-                                      ref.read(waterSettingsProvider.notifier).updateTarget(newTarget);
-                                      setModalState(() {});
-                                    },
-                                  ),
-                                  IconButton(
-                                    icon: const Icon(Icons.add_circle_outline, color: Colors.white70),
-                                    onPressed: () {
-                                      HapticFeedback.lightImpact();
-                                      final newTarget = (currentSettings.dailyTargetMl + 250).clamp(1500, 4000);
-                                      ref.read(waterSettingsProvider.notifier).updateTarget(newTarget);
-                                      setModalState(() {});
-                                    },
-                                  ),
-                                ],
-                              ),
-                            ],
-                          ),
-                          const Divider(color: Colors.white10, height: 12),
-
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              const Text(
-                                "Eksik Bildirimi",
+                              Text(
+                                showSettings ? "SU AYARLARI" : actionTitle,
                                 style: TextStyle(
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.w600,
+                                  color: showSettings ? Colors.white : actionColor,
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.bold,
+                                  letterSpacing: 1.2,
                                 ),
                               ),
-                              Switch(
-                                value: currentSettings.isReminderEnabled,
-                                activeColor: Colors.lightBlueAccent,
-                                onChanged: (bool value) {
+                              IconButton(
+                                icon: Icon(
+                                  showSettings ? Icons.water_drop_rounded : Icons.settings_rounded,
+                                  color: showSettings ? Colors.cyanAccent : Colors.white54,
+                                ),
+                                onPressed: () {
                                   HapticFeedback.lightImpact();
-                                  ref.read(waterSettingsProvider.notifier).toggleReminder(value);
-                                  setModalState(() {});
+                                  setModalState(() {
+                                    showSettings = !showSettings;
+                                  });
                                 },
                               ),
                             ],
                           ),
-                          const Divider(color: Colors.white10, height: 12),
+                          const SizedBox(height: 16),
 
-                          InkWell(
-                            onTap: currentSettings.isReminderEnabled
-                                ? () async {
-                                    HapticFeedback.lightImpact();
-                                    final TimeOfDay? picked = await showTimePicker(
-                                      context: sheetContext,
-                                      initialTime: TimeOfDay(
-                                        hour: currentSettings.reminderHour,
-                                        minute: currentSettings.reminderMinute,
-                                      ),
-                                      builder: (BuildContext context, Widget? child) {
-                                        return Theme(
-                                          data: ThemeData.dark().copyWith(
-                                            colorScheme: const ColorScheme.dark(
-                                              primary: Colors.purpleAccent,
-                                              onPrimary: Colors.white,
-                                              surface: Color(0xFF1E1E2C),
-                                              onSurface: Colors.white,
-                                            ),
-                                            textButtonTheme: TextButtonThemeData(
-                                              style: TextButton.styleFrom(foregroundColor: Colors.purpleAccent),
-                                            ),
-                                          ),
-                                          child: child!,
-                                        );
-                                      },
-                                    );
-                                    if (picked != null) {
-                                      ref.read(waterSettingsProvider.notifier).updateReminderTime(picked.hour, picked.minute);
-                                      setModalState(() {});
-                                    }
-                                  }
-                                : null,
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(vertical: 4),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Text(
-                                    "Hatırlatma Saati",
-                                    style: TextStyle(
-                                      color: currentSettings.isReminderEnabled ? Colors.white : Colors.white38,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
-                                  Text(
-                                    reminderTimeFormatted,
-                                    style: TextStyle(
-                                      color: currentSettings.isReminderEnabled ? Colors.lightBlueAccent : Colors.white38,
+                          if (!showSettings) ...[
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                _buildWaterPresetButton(
+                                  amount: 200,
+                                  label: "Bardak",
+                                  icon: Icons.local_drink_rounded,
+                                  color: actionColor,
+                                  isAdding: isAdding,
+                                  sheetContext: sheetContext,
+                                ),
+                                _buildWaterPresetButton(
+                                  amount: 330,
+                                  label: "Kutu",
+                                  icon: Icons.local_cafe_rounded,
+                                  color: actionColor,
+                                  isAdding: isAdding,
+                                  sheetContext: sheetContext,
+                                ),
+                                _buildWaterPresetButton(
+                                  amount: 500,
+                                  label: "Şişe",
+                                  icon: Icons.water_drop_rounded,
+                                  color: actionColor,
+                                  isAdding: isAdding,
+                                  sheetContext: sheetContext,
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 24),
+                            // Custom input row
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: TextField(
+                                    controller: customAmountController,
+                                    keyboardType: TextInputType.number,
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 16,
                                       fontWeight: FontWeight.bold,
+                                      fontFeatures: [FontFeature.tabularFigures()],
+                                    ),
+                                    decoration: InputDecoration(
+                                      hintText: "Özel miktar (ml)",
+                                      hintStyle: const TextStyle(color: Colors.white38, fontSize: 14),
+                                      filled: true,
+                                      fillColor: Colors.white.withOpacity(0.05),
+                                      prefixIcon: Icon(
+                                        isAdding ? Icons.add_rounded : Icons.remove_rounded,
+                                        color: actionColor.withOpacity(0.7),
+                                        size: 20,
+                                      ),
+                                      border: OutlineInputBorder(
+                                        borderRadius: BorderRadius.circular(16),
+                                        borderSide: BorderSide.none,
+                                      ),
+                                      enabledBorder: OutlineInputBorder(
+                                        borderRadius: BorderRadius.circular(16),
+                                        borderSide: const BorderSide(color: Colors.white10),
+                                      ),
+                                      focusedBorder: OutlineInputBorder(
+                                        borderRadius: BorderRadius.circular(16),
+                                        borderSide: BorderSide(color: actionColor.withOpacity(0.5)),
+                                      ),
+                                      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                                     ),
                                   ),
-                                ],
+                                ),
+                                const SizedBox(width: 12),
+                                InkWell(
+                                  onTap: () async {
+                                    final int? amount = int.tryParse(customAmountController.text);
+                                    if (amount != null && amount > 0) {
+                                      HapticFeedback.mediumImpact();
+                                      if (isAdding) {
+                                        await ref.read(waterIntakeProvider.notifier).addWaterMl(amount);
+                                      } else {
+                                        await ref.read(waterIntakeProvider.notifier).subtractWaterMl(amount);
+                                      }
+                                      if (sheetContext.mounted) {
+                                        Navigator.pop(sheetContext);
+                                      }
+                                    }
+                                  },
+                                  borderRadius: BorderRadius.circular(16),
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+                                    decoration: BoxDecoration(
+                                      color: actionColor.withOpacity(0.15),
+                                      borderRadius: BorderRadius.circular(16),
+                                      border: Border.all(color: actionColor.withOpacity(0.4)),
+                                    ),
+                                    child: Text(
+                                      "ONAYLA",
+                                      style: GoogleFonts.plusJakartaSans(
+                                        color: actionColor,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 12), // Give some bottom breathing room
+                          ] else ...[
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    const Text(
+                                      "Günlük Hedef",
+                                      style: TextStyle(
+                                        color: Colors.white,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                    Text(
+                                      "${currentSettings.dailyTargetMl} ml",
+                                      style: const TextStyle(
+                                        color: Colors.lightBlueAccent,
+                                        fontSize: 12,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                Row(
+                                  children: [
+                                    IconButton(
+                                      icon: const Icon(Icons.remove_circle_outline, color: Colors.white70),
+                                      onPressed: () {
+                                        HapticFeedback.lightImpact();
+                                        final newTarget = (currentSettings.dailyTargetMl - 250).clamp(1500, 4000);
+                                        ref.read(waterSettingsProvider.notifier).updateTarget(newTarget);
+                                        setModalState(() {});
+                                      },
+                                    ),
+                                    IconButton(
+                                      icon: const Icon(Icons.add_circle_outline, color: Colors.white70),
+                                      onPressed: () {
+                                        HapticFeedback.lightImpact();
+                                        final newTarget = (currentSettings.dailyTargetMl + 250).clamp(1500, 4000);
+                                        ref.read(waterSettingsProvider.notifier).updateTarget(newTarget);
+                                        setModalState(() {});
+                                      },
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                            const Divider(color: Colors.white10, height: 12),
+
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                const Text(
+                                  "Eksik Bildirimi",
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                                Switch(
+                                  value: currentSettings.isReminderEnabled,
+                                  activeColor: Colors.lightBlueAccent,
+                                  onChanged: (bool value) {
+                                    HapticFeedback.lightImpact();
+                                    ref.read(waterSettingsProvider.notifier).toggleReminder(value);
+                                    setModalState(() {});
+                                  },
+                                ),
+                              ],
+                            ),
+                            const Divider(color: Colors.white10, height: 12),
+
+                            InkWell(
+                              onTap: currentSettings.isReminderEnabled
+                                  ? () async {
+                                      HapticFeedback.lightImpact();
+                                      final TimeOfDay? picked = await showTimePicker(
+                                        context: sheetContext,
+                                        initialTime: TimeOfDay(
+                                          hour: currentSettings.reminderHour,
+                                          minute: currentSettings.reminderMinute,
+                                        ),
+                                        builder: (BuildContext context, Widget? child) {
+                                          return Theme(
+                                            data: ThemeData.dark().copyWith(
+                                              colorScheme: const ColorScheme.dark(
+                                                primary: Colors.purpleAccent,
+                                                onPrimary: Colors.white,
+                                                surface: Color(0xFF1E1E2C),
+                                                onSurface: Colors.white,
+                                              ),
+                                              textButtonTheme: TextButtonThemeData(
+                                                style: TextButton.styleFrom(foregroundColor: Colors.purpleAccent),
+                                              ),
+                                            ),
+                                            child: child!,
+                                          );
+                                        },
+                                      );
+                                      if (picked != null) {
+                                        ref.read(waterSettingsProvider.notifier).updateReminderTime(picked.hour, picked.minute);
+                                        setModalState(() {});
+                                      }
+                                    }
+                                  : null,
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(vertical: 4),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Text(
+                                      "Hatırlatma Saati",
+                                      style: TextStyle(
+                                        color: currentSettings.isReminderEnabled ? Colors.white : Colors.white38,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                    Text(
+                                      reminderTimeFormatted,
+                                      style: TextStyle(
+                                        color: currentSettings.isReminderEnabled ? Colors.lightBlueAccent : Colors.white38,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
-                          ),
+                          ],
                         ],
-                      ],
+                      ),
                     ),
                   ),
                 ),
@@ -593,7 +689,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
           },
         );
       },
-    );
+    ).whenComplete(() {
+      customAmountController.dispose();
+    });
   }
 
   Widget _buildSavingsProjectionRow({
@@ -1908,49 +2006,33 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
               Expanded(
                 flex: 1,
                 child: InkWell(
-                  onTap: () async {
-                    HapticFeedback.lightImpact();
-                    await ref.read(waterIntakeProvider.notifier).subtractWaterMl(200);
-                  },
-                  borderRadius: BorderRadius.circular(8),
+                  onTap: () => _showWaterLogBottomSheet(context, isAdding: false),
+                  borderRadius: BorderRadius.circular(12),
                   child: Container(
-                    padding: const EdgeInsets.symmetric(vertical: 4),
+                    padding: const EdgeInsets.symmetric(vertical: 6),
                     decoration: BoxDecoration(
-                      color: Colors.redAccent.withOpacity(0.15),
-                      borderRadius: BorderRadius.circular(8),
+                      color: Colors.redAccent.withOpacity(0.12),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: Colors.redAccent.withOpacity(0.25)),
                     ),
-                    child: const Icon(Icons.remove_rounded, size: 14, color: Colors.redAccent),
+                    child: const Icon(Icons.remove_rounded, size: 20, color: Colors.redAccent),
                   ),
                 ),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: 12),
               Expanded(
-                flex: 2,
+                flex: 1,
                 child: InkWell(
-                  onTap: () => _showWaterLogBottomSheet(context),
-                  borderRadius: BorderRadius.circular(8),
+                  onTap: () => _showWaterLogBottomSheet(context, isAdding: true),
+                  borderRadius: BorderRadius.circular(12),
                   child: Container(
-                    padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 6),
+                    padding: const EdgeInsets.symmetric(vertical: 6),
                     decoration: BoxDecoration(
-                      color: Colors.cyanAccent.withOpacity(0.15),
-                      borderRadius: BorderRadius.circular(8),
+                      color: Colors.cyanAccent.withOpacity(0.12),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: Colors.cyanAccent.withOpacity(0.25)),
                     ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(Icons.add_rounded, size: 12, color: Colors.cyanAccent),
-                        const SizedBox(width: 4),
-                        Flexible(
-                          child: Text(
-                            "Su Ekle",
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: GoogleFonts.plusJakartaSans(fontSize: 10, fontWeight: FontWeight.bold, color: Colors.cyanAccent),
-                          ),
-                        ),
-                      ],
-                    ),
+                    child: const Icon(Icons.add_rounded, size: 20, color: Colors.cyanAccent),
                   ),
                 ),
               ),
