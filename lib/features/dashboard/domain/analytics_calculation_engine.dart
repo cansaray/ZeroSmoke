@@ -77,6 +77,27 @@ class AnalyticsData {
     return "${formatter.format(historicalExpenditure).trim()} ₺";
   }
 
+  /// Opportunity cost calculated with estimated compound growth rate over years smoked
+  /// (compounding at ~12% nominal annual yield / gold growth rate).
+  double get opportunityCost {
+    if (yearsSmoked <= 0) return historicalExpenditure;
+    double compoundMultiplier = 1.0;
+    for (int i = 0; i < yearsSmoked; i++) {
+      compoundMultiplier *= 1.12;
+    }
+    return historicalExpenditure * compoundMultiplier;
+  }
+
+  /// Formats Opportunity Cost with currency symbol on the right in tr_TR format.
+  String get formattedOpportunityCost {
+    final NumberFormat formatter = NumberFormat.currency(
+      symbol: '',
+      decimalDigits: 0,
+      locale: 'tr_TR',
+    );
+    return "${formatter.format(opportunityCost).trim()} ₺";
+  }
+
   /// Daily smoking cost based on onboarding packs per day and pack price.
   double get dailyCost => packsPerDay * packPrice;
 

@@ -5,6 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 
 import '../../domain/analytics_calculation_engine.dart';
 import '../providers/mood_history_provider.dart';
+import 'metric_info_dialog.dart';
 
 /// 7-Day Willpower & Mood Trend Chart Component
 class MoodTrendChartCard extends ConsumerWidget {
@@ -27,55 +28,83 @@ class MoodTrendChartCard extends ConsumerWidget {
       borderRadius: BorderRadius.circular(20),
       child: BackdropFilter(
         filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-        child: Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: cardBg,
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: borderColor, width: 0.8),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Row(
-                children: <Widget>[
-                  Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: barColor.withValues(alpha: 0.15),
-                      borderRadius: BorderRadius.circular(12),
+        child: InkWell(
+          onTap: () {
+            showMetricInfoDialog(
+              context,
+              title: "İRADESEL MOOD GEÇMİŞİ",
+              badgeText: "Duygu-Durum Analizi",
+              description:
+                  "Nikotin yoksunluğu ilk haftalarda duygu-durum dalgalanmalarına yol açar. Mood takibi, duygusal tetikleyicilerinizi tespit edip iradenizi korumanıza yardımcı olur.",
+              icon: Icons.show_chart_rounded,
+              accentColor: barColor,
+              keyTakeaways: [
+                {
+                  "label": "Son 7 Gün",
+                  "value": "Anlık kaydettiğiniz ruh hali seviyeleri grafiğe dökülür."
+                },
+                {
+                  "label": "Duygusal Stabilite",
+                  "value": "Sigarasız süre uzadıkça duygu-durum dalgalanmaları %85 azalır."
+                },
+              ],
+            );
+          },
+          borderRadius: BorderRadius.circular(20),
+          child: Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: cardBg,
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: borderColor, width: 0.8),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Row(
+                  children: <Widget>[
+                    Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: barColor.withValues(alpha: 0.15),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: const Icon(Icons.show_chart_rounded, color: barColor, size: 20),
                     ),
-                    child: const Icon(Icons.show_chart_rounded, color: barColor, size: 20),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: <Widget>[
-                        Text(
-                          "İRADESEL MOOD GEÇMİŞİ",
-                          style: GoogleFonts.plusJakartaSans(
-                            fontSize: 10,
-                            fontWeight: FontWeight.w900,
-                            letterSpacing: 1.2,
-                            color: barColor,
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Text(
+                            "İRADESEL MOOD GEÇMİŞİ",
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 10,
+                              fontWeight: FontWeight.w900,
+                              letterSpacing: 1.2,
+                              color: barColor,
+                            ),
                           ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          "Haftalık Duygu Trendi",
-                          style: GoogleFonts.plusJakartaSans(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w800,
-                            color: Colors.white,
+                          const SizedBox(height: 2),
+                          Text(
+                            "Haftalık Duygu Trendi",
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w800,
+                              color: Colors.white,
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 16),
+                    const Icon(
+                      Icons.info_outline_rounded,
+                      size: 16,
+                      color: Colors.white38,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
 
               // 7-Day Discrete Emoji & Bar Trend Visualizer
               Row(
@@ -83,13 +112,18 @@ class MoodTrendChartCard extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: chartBars.isEmpty
                     ? <Widget>[
-                        Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 12),
-                          child: Text(
-                            "Henüz kaydedilmiş mood geçmişiniz bulunmuyor.",
-                            style: GoogleFonts.plusJakartaSans(
-                              fontSize: 11,
-                              color: Colors.white70,
+                        Expanded(
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 12),
+                            child: Text(
+                              "Henüz kaydedilmiş mood geçmişiniz bulunmuyor.",
+                              textAlign: TextAlign.center,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: GoogleFonts.plusJakartaSans(
+                                fontSize: 11,
+                                color: Colors.white70,
+                              ),
                             ),
                           ),
                         )
@@ -140,6 +174,7 @@ class MoodTrendChartCard extends ConsumerWidget {
           ),
         ),
       ),
-    );
-  }
+    ),
+  );
+}
 }

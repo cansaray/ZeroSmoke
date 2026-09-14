@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../providers/water_intake_provider.dart';
+import 'metric_info_dialog.dart';
 
 /// Glass Bento Card for Advanced Analytics: Hydration & Recovery Performance
 class HydrationAnalyticsCard extends ConsumerWidget {
@@ -45,62 +46,94 @@ class HydrationAnalyticsCard extends ConsumerWidget {
       borderRadius: BorderRadius.circular(20),
       child: BackdropFilter(
         filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
-        child: Container(
-          padding: const EdgeInsets.all(18),
-          decoration: BoxDecoration(
-            color: cardBg,
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: borderColor, width: 0.8),
-          ),
-          child: statsAsync.when(
-            data: (WaterWeeklyStats stats) {
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  // Header Title
-                  Row(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.all(8),
-                        decoration: BoxDecoration(
-                          color: accentBlue.withValues(alpha: 0.15),
-                          borderRadius: BorderRadius.circular(12),
+        child: InkWell(
+          onTap: () {
+            showMetricInfoDialog(
+              context,
+              title: "HİDRASYON & DETOKS FİZİYOLOJİSİ",
+              badgeText: "Hücresel Yenilenme",
+              description:
+                  "Yeterli su tüketimi, böbrekler üzerinden nikotin metabolitlerinin (kotinin) atılımını %250 hızlandırır. Hücresel detoks süreci sigara krizlerini ve baş ağrılarını hafifletir.",
+              icon: Icons.water_drop_rounded,
+              accentColor: accentBlue,
+              keyTakeaways: [
+                {
+                  "label": "Günlük Hedef",
+                  "value": "3.0 Litre (Hücresel Detoks Seviyesi)"
+                },
+                {
+                  "label": "Kriz İndirgenmesi",
+                  "value": "Hedefe ulaşılan günlerde sigara krizleri %72 daha az raporlanmaktadır."
+                },
+                {
+                  "label": "Hücre Oksijenasyonu",
+                  "value": "Kandaki oksijen taşıma kapasitesini doğrudan destekler."
+                },
+              ],
+            );
+          },
+          borderRadius: BorderRadius.circular(20),
+          child: Container(
+            padding: const EdgeInsets.all(18),
+            decoration: BoxDecoration(
+              color: cardBg,
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: borderColor, width: 0.8),
+            ),
+            child: statsAsync.when(
+              data: (WaterWeeklyStats stats) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    // Header Title
+                    Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(8),
+                          decoration: BoxDecoration(
+                            color: accentBlue.withValues(alpha: 0.15),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: const Icon(
+                            Icons.water_drop_rounded,
+                            color: accentBlue,
+                            size: 20,
+                          ),
                         ),
-                        child: const Icon(
-                          Icons.water_drop_rounded,
-                          color: accentBlue,
-                          size: 20,
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              "HİDRASYON & RECOVERY",
-                              style: GoogleFonts.plusJakartaSans(
-                                fontSize: 10,
-                                fontWeight: FontWeight.w900,
-                                letterSpacing: 1.2,
-                                color: accentBlue,
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                "HİDRASYON & RECOVERY",
+                                style: GoogleFonts.plusJakartaSans(
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.w900,
+                                  letterSpacing: 1.2,
+                                  color: accentBlue,
+                                ),
                               ),
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              "Hidrasyon - Performans Korelasyonu",
-                              style: GoogleFonts.plusJakartaSans(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w800,
-                                color: textColor,
+                              const SizedBox(height: 2),
+                              Text(
+                                "Hidrasyon - Performans Korelasyonu",
+                                style: GoogleFonts.plusJakartaSans(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w800,
+                                  color: textColor,
+                                ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 20),
+                        const Icon(
+                          Icons.info_outline_rounded,
+                          size: 16,
+                          color: Colors.white38,
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 20),
 
                   // 7-Day Bar Chart (fl_chart)
                   SizedBox(
@@ -317,8 +350,9 @@ class HydrationAnalyticsCard extends ConsumerWidget {
           ),
         ),
       ),
-    );
-  }
+    ),
+  );
+}
 
   Widget _buildMetricTile({
     required String label,

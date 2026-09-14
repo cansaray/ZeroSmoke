@@ -86,5 +86,6 @@ flutter:
     - assets/quotes.json
     - assets/slogan_config.json
     - assets/audio/
+    - assets/images/medals/
 
 
