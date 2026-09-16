@@ -30,6 +30,7 @@ import 'package:zero_smoke/features/dashboard/presentation/widgets/urge_log_dial
 import 'package:zero_smoke/core/utils/currency_formatter.dart';
 import '../../models/health_milestone.dart';
 import '../providers/willpower_score_provider.dart';
+import '../widgets/bio_flip_card.dart';
 import 'health_gains_screen.dart';
 import 'analytics_dashboard.dart';
 import '../../../../features/achievements/presentation/screens/achievements_screen.dart';
@@ -379,24 +380,27 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
             final String reminderTimeFormatted =
                 "${currentSettings.reminderHour.toString().padLeft(2, '0')}:${currentSettings.reminderMinute.toString().padLeft(2, '0')}";
 
-            return Padding(
-              padding: EdgeInsets.only(bottom: MediaQuery.of(sheetContext).viewInsets.bottom),
-              child: ClipRRect(
-                borderRadius: const BorderRadius.vertical(
-                  top: Radius.circular(35),
-                ),
-                child: BackdropFilter(
-                  filter: ui.ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF0F1115).withOpacity(0.92),
-                      border: Border(
-                        top: BorderSide(
-                          color: actionColor.withOpacity(0.4),
-                          width: 1.5,
+            return GestureDetector(
+              onTap: () => FocusScope.of(sheetContext).unfocus(),
+              child: AnimatedPadding(
+                duration: const Duration(milliseconds: 150),
+                padding: EdgeInsets.only(bottom: MediaQuery.of(sheetContext).viewInsets.bottom),
+                child: ClipRRect(
+                  borderRadius: const BorderRadius.vertical(
+                    top: Radius.circular(35),
+                  ),
+                  child: BackdropFilter(
+                    filter: ui.ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF0F1115).withOpacity(0.92),
+                        border: Border(
+                          top: BorderSide(
+                            color: actionColor.withOpacity(0.4),
+                            width: 1.5,
+                          ),
                         ),
                       ),
-                    ),
                     child: SingleChildScrollView(
                       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
                       child: Column(
@@ -685,8 +689,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                   ),
                 ),
               ),
-            );
-          },
+            ),
+          );
+        },
         );
       },
     ).whenComplete(() {
@@ -1756,7 +1761,85 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                   ),
 
                   // Spacing below Hero Area
-                  const SizedBox(height: 32),
+                  const SizedBox(height: 24),
+
+                  // Active Biological Recovery Phase 3D Flip Card Section
+                  Builder(
+                    builder: (BuildContext context) {
+                      final willpowerData = ref.watch(willpowerScoreProvider);
+                      HealthMilestone? activeMilestone;
+                      double activeProgress = 0.0;
+                      for (final m in milestones) {
+                        final p = m.getProgress(metrics.duration, packYears: willpowerData.packYears);
+                        if (p < 1.0) {
+                          activeMilestone = m;
+                          activeProgress = p;
+                          break;
+                        }
+                      }
+                      activeMilestone ??= milestones.last;
+                      activeProgress = activeMilestone.getProgress(metrics.duration, packYears: willpowerData.packYears);
+
+                      return Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 20),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Row(
+                                  children: [
+                                    const Icon(
+                                      Icons.favorite_rounded,
+                                      color: Colors.greenAccent,
+                                      size: 16,
+                                    ),
+                                    const SizedBox(width: 6),
+                                    Text(
+                                      "AKTİF BİYOLOJİK İYİLEŞME",
+                                      style: GoogleFonts.plusJakartaSans(
+                                        color: Colors.white70,
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.bold,
+                                        letterSpacing: 1.2,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                InkWell(
+                                  onTap: () {
+                                    HapticFeedback.lightImpact();
+                                    HealthGainsScreen.navigateTo(context);
+                                  },
+                                  borderRadius: BorderRadius.circular(8),
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                    child: Text(
+                                      "Tümünü Gör >",
+                                      style: GoogleFonts.plusJakartaSans(
+                                        color: Colors.cyanAccent,
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 10),
+                            BioFlipCard(
+                              milestone: activeMilestone,
+                              progress: activeProgress,
+                              isDashboardView: true,
+                            ),
+                          ],
+                        ),
+                      );
+                    },
+                  ),
+
+                  const SizedBox(height: 24),
 
                   // 4. 3D Flip Glassmorphism Stat Cards Section (Balanced flex: 1 each)
                   Padding(
@@ -2005,34 +2088,46 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
             children: [
               Expanded(
                 flex: 1,
-                child: InkWell(
-                  onTap: () => _showWaterLogBottomSheet(context, isAdding: false),
+                child: Material(
+                  color: Colors.redAccent.withOpacity(0.12),
                   borderRadius: BorderRadius.circular(12),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(vertical: 6),
-                    decoration: BoxDecoration(
-                      color: Colors.redAccent.withOpacity(0.12),
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: Colors.redAccent.withOpacity(0.25)),
+                  child: InkWell(
+                    onTap: () {
+                      HapticFeedback.lightImpact();
+                      _showWaterLogBottomSheet(context, isAdding: false);
+                    },
+                    borderRadius: BorderRadius.circular(12),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(vertical: 6),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: Colors.redAccent.withOpacity(0.25)),
+                      ),
+                      child: const Icon(Icons.remove_rounded, size: 20, color: Colors.redAccent),
                     ),
-                    child: const Icon(Icons.remove_rounded, size: 20, color: Colors.redAccent),
                   ),
                 ),
               ),
               const SizedBox(width: 12),
               Expanded(
                 flex: 1,
-                child: InkWell(
-                  onTap: () => _showWaterLogBottomSheet(context, isAdding: true),
+                child: Material(
+                  color: Colors.cyanAccent.withOpacity(0.12),
                   borderRadius: BorderRadius.circular(12),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(vertical: 6),
-                    decoration: BoxDecoration(
-                      color: Colors.cyanAccent.withOpacity(0.12),
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: Colors.cyanAccent.withOpacity(0.25)),
+                  child: InkWell(
+                    onTap: () {
+                      HapticFeedback.lightImpact();
+                      _showWaterLogBottomSheet(context, isAdding: true);
+                    },
+                    borderRadius: BorderRadius.circular(12),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(vertical: 6),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: Colors.cyanAccent.withOpacity(0.25)),
+                      ),
+                      child: const Icon(Icons.add_rounded, size: 20, color: Colors.cyanAccent),
                     ),
-                    child: const Icon(Icons.add_rounded, size: 20, color: Colors.cyanAccent),
                   ),
                 ),
               ),
@@ -2058,7 +2153,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
             children: [
               Expanded(
                 child: Text(
-                  "TOKSİSİTE DETOKSU",
+                  "TOKSİSİTE",
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: GoogleFonts.plusJakartaSans(

@@ -20,6 +20,7 @@ import '../providers/willpower_streak_provider.dart';
 import '../screens/savings_detail_screen.dart';
 import '../screens/avoided_detail_screen.dart';
 import '../../models/health_milestone.dart';
+import 'bio_flip_card.dart';
 
 String formatTurkishCurrency(double amount) {
   final parts = amount.toStringAsFixed(2).split('.');
@@ -1263,7 +1264,7 @@ class _SparkFlashLightEffectState extends State<SparkFlashLightEffect>
   }
 }
 
-/// 3. Yaklaşan Sağlık Hedefi İlerleme Kartı
+/// 3. Yaklaşan Sağlık Hedefi İlerleme Kartı (3D Flip Bio Card)
 class NextMilestoneCard extends ConsumerWidget {
   const NextMilestoneCard({super.key});
 
@@ -1290,88 +1291,10 @@ class NextMilestoneCard extends ConsumerWidget {
       progress = 1.0;
     }
 
-    final dayCycleTheme = DayCycleTheme.of(context) ?? ref.watch(dayCycleThemeProvider) ?? DayCycleTheme.night;
-    final Color textColor = dayCycleTheme.textPrimary;
-    final Color glassFill = dayCycleTheme.glassCardColor;
-    final Color glassBorder = dayCycleTheme.glassBorderColor;
-    final Color activeColor = dayCycleTheme.accentText;
-
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(24),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
-        child: Container(
-          padding: const EdgeInsets.all(18),
-          decoration: BoxDecoration(
-            color: glassFill,
-            borderRadius: BorderRadius.circular(24),
-            border: Border.all(
-              color: glassBorder,
-            ),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(10),
-                    decoration: BoxDecoration(
-                      color: activeColor.withOpacity(0.18),
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                    child: Icon(nextMilestone.icon, color: activeColor, size: 20),
-                  ),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          AppLocalizations.of(context)!.upcomingBiologicalTarget.toUpperCase(),
-                          style: GoogleFonts.plusJakartaSans(
-                            color: activeColor,
-                            fontWeight: FontWeight.w800,
-                            fontSize: 10,
-                            letterSpacing: 1.2,
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          nextMilestone.title,
-                          style: GoogleFonts.plusJakartaSans(
-                            color: textColor,
-                            fontSize: 15,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  Text(
-                    "%${(progress * 100).toInt()}",
-                    style: GoogleFonts.plusJakartaSans(
-                      color: activeColor,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w900,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(6),
-                child: LinearProgressIndicator(
-                  value: progress,
-                  minHeight: 6,
-                  backgroundColor: Colors.white12,
-                  valueColor: AlwaysStoppedAnimation<Color>(activeColor),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
+    return BioFlipCard(
+      milestone: nextMilestone,
+      progress: progress,
+      isDashboardView: true,
     );
   }
 }

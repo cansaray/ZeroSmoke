@@ -8,7 +8,7 @@ import 'package:confetti/confetti.dart';
 import '../providers/stats_provider.dart';
 import '../providers/willpower_score_provider.dart';
 import '../../models/health_milestone.dart';
-import '../widgets/health_milestone_card.dart';
+import '../widgets/bio_flip_card.dart';
 import '../../../../core/widgets/shimmer_widget.dart';
 
 class ScrollOffsetProvider extends InheritedWidget {
@@ -303,11 +303,10 @@ class _HealthGainsScreenState extends ConsumerState<HealthGainsScreen> with Tick
                                       Expanded(
                                         child: _buildAnimatedItem(
                                           index,
-                                          HealthMilestoneCard(
+                                          BioFlipCard(
                                             key: ValueKey<String>(milestone.title),
                                             milestone: milestone,
                                             progress: progress,
-                                            onTap: () {},
                                           ),
                                         ),
                                       ),
