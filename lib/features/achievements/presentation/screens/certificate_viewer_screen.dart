@@ -1,9 +1,13 @@
+import 'dart:io';
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:printing/printing.dart';
+import 'package:share_plus/share_plus.dart';
 import '../../../../core/services/certificate_service.dart';
+import '../../../../core/services/gallery_saver_service.dart';
 import '../../../../core/widgets/custom_app_bar.dart';
 
 class CertificateViewerScreen extends StatefulWidget {
@@ -138,7 +142,7 @@ class _CertificateViewerScreenState extends State<CertificateViewerScreen> {
                                 ),
                                 const SizedBox(height: 2),
                                 Text(
-                                  "Sosyal medya ve mesajlaşma için optimize düşük boyut (~1240x1754 px)",
+                                  "Sosyal medya ve mesajlaşma için optimize düşük boyut (~1754x1240 px)",
                                   style: GoogleFonts.plusJakartaSans(
                                     fontSize: 11,
                                     color: Colors.white60,
@@ -165,13 +169,13 @@ class _CertificateViewerScreenState extends State<CertificateViewerScreen> {
                     child: Container(
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFFFD700).withValues(alpha: 0.08),
+                        color: const Color(0xFF00E676).withValues(alpha: 0.08),
                         borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: const Color(0xFFFFD700).withValues(alpha: 0.3), width: 0.8),
+                        border: Border.all(color: const Color(0xFF00E676).withValues(alpha: 0.3), width: 0.8),
                       ),
                       child: Row(
                         children: <Widget>[
-                          const Icon(Icons.high_quality_rounded, color: Color(0xFFFFD700), size: 22),
+                          const Icon(Icons.high_quality_rounded, color: Color(0xFF00E676), size: 22),
                           const SizedBox(width: 14),
                           Expanded(
                             child: Column(
@@ -187,7 +191,7 @@ class _CertificateViewerScreenState extends State<CertificateViewerScreen> {
                                 ),
                                 const SizedBox(height: 2),
                                 Text(
-                                  "Fiziksel baskı ve yüksek çözünürlük için vektör pürüzsüzlük (~2480x3508 px)",
+                                  "Fiziksel baskı ve yüksek çözünürlük için vektör pürüzsüzlük (~3508x2480 px)",
                                   style: GoogleFonts.plusJakartaSans(
                                     fontSize: 11,
                                     color: Colors.white60,
@@ -196,7 +200,7 @@ class _CertificateViewerScreenState extends State<CertificateViewerScreen> {
                               ],
                             ),
                           ),
-                          const Icon(Icons.chevron_right_rounded, color: Color(0xFFFFD700)),
+                          const Icon(Icons.chevron_right_rounded, color: Color(0xFF00E676)),
                         ],
                       ),
                     ),
@@ -227,16 +231,23 @@ class _CertificateViewerScreenState extends State<CertificateViewerScreen> {
 
     try {
       final Uint8List imageBytes = await CertificateService.exportCertificateAsImageBytes(_pdfBytes!, dpi: dpi);
-      await Printing.sharePdf(
-        bytes: imageBytes,
-        filename: 'ZeroSmoke_${widget.params.certificateTitle.replaceAll(' ', '_')}_${dpi}DPI.png',
+      final String savedPath = await GallerySaverService.saveImageToGallery(
+        imageBytes,
+        title: widget.params.certificateTitle,
       );
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text("Sertifika Galeriye / Paylaşıma Hazırlandı! 🖼️"),
-            backgroundColor: Color(0xFF10B981),
+          SnackBar(
+            content: const Text("Sertifika Görseli Cihaza Kaydedildi! 🖼️"),
+            backgroundColor: const Color(0xFF10B981),
             behavior: SnackBarBehavior.floating,
+            action: SnackBarAction(
+              label: "PAYLAŞ",
+              textColor: Colors.white,
+              onPressed: () {
+                Share.shareXFiles([XFile(savedPath, mimeType: 'image/png')]);
+              },
+            ),
           ),
         );
       }
@@ -268,14 +279,38 @@ class _CertificateViewerScreenState extends State<CertificateViewerScreen> {
               onPressed: _showExportQualityModal,
             ),
             IconButton(
-              icon: const Icon(Icons.share_rounded, color: Color(0xFFFFD700)),
-              tooltip: "Sertifikayı Paylaş / İndir (PDF)",
+              icon: const Icon(Icons.share_rounded, color: Color(0xFF00D4FF)),
+              tooltip: "Sertifikayı Paylaş (Görsel)",
               onPressed: () async {
                 HapticFeedback.mediumImpact();
-                await Printing.sharePdf(
-                  bytes: _pdfBytes!,
-                  filename: 'ZeroSmoke_${widget.params.certificateTitle.replaceAll(' ', '_')}.pdf',
-                );
+                if (_pdfBytes == null) return;
+                try {
+                  final Uint8List imageBytes = await CertificateService.exportCertificateAsImageBytes(_pdfBytes!, dpi: 300);
+                  final Directory tempDir = await getTemporaryDirectory();
+                  final String timeStamp = DateTime.now().millisecondsSinceEpoch.toString();
+                  final String fileName = 'ZeroSmoke_${widget.params.certificateTitle.replaceAll(' ', '_')}_$timeStamp.png';
+                  final File imageFile = File('${tempDir.path}/$fileName');
+                  await imageFile.writeAsBytes(imageBytes);
+
+                  await Share.shareXFiles(
+                    [XFile(imageFile.path, mimeType: 'image/png')],
+                    text: 'ZeroSmoke - ${widget.params.certificateTitle}\nSigarasız ${widget.params.daysReached} gün başarım sertifikam! 🚭✨',
+                  );
+                } catch (e) {
+                  if (mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text("Paylaşım hatası: $e")),
+                    );
+                  }
+                }
+              },
+            ),
+            IconButton(
+              icon: const Icon(Icons.print_rounded, color: Colors.white70),
+              tooltip: "Yazdır / PDF Dışa Aktar",
+              onPressed: () async {
+                HapticFeedback.mediumImpact();
+                await CertificateService.printCertificate(widget.params);
               },
             ),
           ],
@@ -287,10 +322,10 @@ class _CertificateViewerScreenState extends State<CertificateViewerScreen> {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: <Widget>[
-                    CircularProgressIndicator(color: Color(0xFFFFD700)),
+                    CircularProgressIndicator(color: Color(0xFF00E5FF)),
                     SizedBox(height: 16),
                     Text(
-                      "Sertifikanız Kaligrafi ve Altın Varak Kalitesinde Hazırlanıyor...",
+                      "Sertifikanız Dark Glassmorphism Kalitesinde Hazırlanıyor...",
                       style: TextStyle(color: Colors.white70, fontSize: 13),
                     ),
                   ],
@@ -310,7 +345,7 @@ class _CertificateViewerScreenState extends State<CertificateViewerScreen> {
                           },
                           icon: const Icon(Icons.refresh_rounded, color: Colors.black),
                           label: const Text("Tekrar Deneyin", style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold)),
-                          style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFFFD700)),
+                          style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF00E5FF)),
                         ),
                       ],
                     ),
@@ -328,7 +363,7 @@ class _CertificateViewerScreenState extends State<CertificateViewerScreen> {
                               build: (format) async => _pdfBytes!,
                               useActions: false,
                               canChangePageFormat: false,
-                              loadingWidget: const CircularProgressIndicator(color: Color(0xFFFFD700)),
+                              loadingWidget: const CircularProgressIndicator(color: Color(0xFF00E5FF)),
                             ),
                           ),
                         ),

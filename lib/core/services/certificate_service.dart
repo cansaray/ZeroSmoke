@@ -10,9 +10,10 @@ class CertificateParams {
   final int daysReached;
   final String certificateTitle;
   final String certificateDescription;
-  final Uint8List? scriptFontBytes;
-  final Uint8List? serifTitleFontBytes;
-  final Uint8List? serifBodyFontBytes;
+  final Uint8List? titleFontBytes;
+  final Uint8List? nameFontBytes;
+  final Uint8List? bodyFontBytes;
+  final Uint8List? monoFontBytes;
 
   const CertificateParams({
     required this.userName,
@@ -20,31 +21,37 @@ class CertificateParams {
     required this.daysReached,
     required this.certificateTitle,
     required this.certificateDescription,
-    this.scriptFontBytes,
-    this.serifTitleFontBytes,
-    this.serifBodyFontBytes,
+    this.titleFontBytes,
+    this.nameFontBytes,
+    this.bodyFontBytes,
+    this.monoFontBytes,
   });
 }
 
 class CertificateService {
-  static Uint8List? _cachedScriptFontBytes;
-  static Uint8List? _cachedSerifTitleFontBytes;
-  static Uint8List? _cachedSerifBodyFontBytes;
+  static Uint8List? _cachedTitleFontBytes;
+  static Uint8List? _cachedNameFontBytes;
+  static Uint8List? _cachedBodyFontBytes;
+  static Uint8List? _cachedMonoFontBytes;
 
   /// Global Main-Thread Font Memory Cache
   static Future<void> preloadCertificateFonts() async {
-    if (_cachedScriptFontBytes != null &&
-        _cachedSerifTitleFontBytes != null &&
-        _cachedSerifBodyFontBytes != null) {
+    if (_cachedTitleFontBytes != null &&
+        _cachedNameFontBytes != null &&
+        _cachedBodyFontBytes != null &&
+        _cachedMonoFontBytes != null) {
       return;
     }
     try {
-      final scriptFont = await PdfGoogleFonts.greatVibesRegular();
-      final titleFont = await PdfGoogleFonts.cinzelBold();
-      final bodyFont = await PdfGoogleFonts.cormorantGaramondMedium();
-      _cachedScriptFontBytes = (scriptFont as pw.TtfFont).data.buffer.asUint8List();
-      _cachedSerifTitleFontBytes = (titleFont as pw.TtfFont).data.buffer.asUint8List();
-      _cachedSerifBodyFontBytes = (bodyFont as pw.TtfFont).data.buffer.asUint8List();
+      final titleFont = await PdfGoogleFonts.montserratBold();
+      final nameFont = await PdfGoogleFonts.montserratExtraBold();
+      final bodyFont = await PdfGoogleFonts.interMedium();
+      final monoFont = await PdfGoogleFonts.jetBrainsMonoMedium();
+
+      _cachedTitleFontBytes = (titleFont as pw.TtfFont).data.buffer.asUint8List();
+      _cachedNameFontBytes = (nameFont as pw.TtfFont).data.buffer.asUint8List();
+      _cachedBodyFontBytes = (bodyFont as pw.TtfFont).data.buffer.asUint8List();
+      _cachedMonoFontBytes = (monoFont as pw.TtfFont).data.buffer.asUint8List();
     } catch (e) {
       debugPrint('Certificate font preloading fallback: $e');
     }
@@ -53,7 +60,7 @@ class CertificateService {
   /// Formats name: First Name(s) Title Case, Last Name Strict UPPERCASE (e.g. "Kadir CANSARAY")
   static String formatRecipientName(String rawName) {
     final List<String> tokens = rawName.trim().split(RegExp(r'\s+'));
-    if (tokens.isEmpty) return rawName;
+    if (tokens.isEmpty) return rawName.toUpperCase();
     if (tokens.length == 1) {
       return tokens.first.toUpperCase();
     }
@@ -65,7 +72,7 @@ class CertificateService {
     return '$firstNames $lastName';
   }
 
-  /// Compiles a gold-leaf calligraphic certificate PDF in a background isolate with zero I/O delays
+  /// Compiles a Dark Glassmorphic certificate PDF in a background isolate with pre-cached fonts
   static Future<Uint8List> generateCertificatePdfBytes(CertificateParams params) async {
     await preloadCertificateFonts();
     final enrichedParams = CertificateParams(
@@ -74,9 +81,10 @@ class CertificateService {
       daysReached: params.daysReached,
       certificateTitle: params.certificateTitle,
       certificateDescription: params.certificateDescription,
-      scriptFontBytes: params.scriptFontBytes ?? _cachedScriptFontBytes,
-      serifTitleFontBytes: params.serifTitleFontBytes ?? _cachedSerifTitleFontBytes,
-      serifBodyFontBytes: params.serifBodyFontBytes ?? _cachedSerifBodyFontBytes,
+      titleFontBytes: params.titleFontBytes ?? _cachedTitleFontBytes,
+      nameFontBytes: params.nameFontBytes ?? _cachedNameFontBytes,
+      bodyFontBytes: params.bodyFontBytes ?? _cachedBodyFontBytes,
+      monoFontBytes: params.monoFontBytes ?? _cachedMonoFontBytes,
     );
     return compute(_compileCertificateIsolate, enrichedParams);
   }
@@ -86,7 +94,7 @@ class CertificateService {
     required DateTime startDate,
     required int daysReached,
     String certificateTitle = 'Özgürlük Sertifikası',
-    String certificateDescription = 'Sigarasız sağlıklı bir yaşama adım atarak iradenizi kanıtladınız.',
+    String certificateDescription = 'Sigarasız sağlıklı bir yaşama adım atarak iradenizi ve kararlılığınızı kanıtladınız.',
   }) async {
     return generateCertificatePdfBytes(
       CertificateParams(
@@ -108,19 +116,8 @@ class CertificateService {
     );
   }
 
-  /// Rasterizes PDF bytes into a custom DPI PNG image byte array (150 DPI or 300 DPI)
+  /// Rasterizes PDF bytes into a custom DPI PNG image byte array on the main isolate to prevent channel errors
   static Future<Uint8List> exportCertificateAsImageBytes(Uint8List pdfBytes, {int dpi = 300}) async {
-    final Map<String, dynamic> args = <String, dynamic>{
-      'pdfBytes': pdfBytes,
-      'dpi': dpi,
-    };
-    return compute(_rasterizePdfIsolate, args);
-  }
-
-  static Future<Uint8List> _rasterizePdfIsolate(Map<String, dynamic> args) async {
-    final Uint8List pdfBytes = args['pdfBytes'] as Uint8List;
-    final int dpi = args['dpi'] as int;
-
     await for (final PdfRaster page in Printing.raster(pdfBytes, pages: <int>[0], dpi: dpi.toDouble())) {
       final Uint8List imageBytes = await page.toPng();
       return imageBytes;
@@ -128,41 +125,48 @@ class CertificateService {
     throw Exception('Görsel dönüştürme başarısız.');
   }
 
-  /// Background isolate compiling A4 Landscape Tiered Calligraphy PDF with Vector QR Verification
+  /// Background isolate compiling A4 Landscape Dark Glassmorphic PDF with Digital Verification ID & QR Code
   static Future<Uint8List> _compileCertificateIsolate(CertificateParams params) async {
     final pdf = pw.Document();
 
-    pw.Font scriptFont;
-    pw.Font serifTitleFont;
-    pw.Font serifBodyFont;
+    pw.Font titleFont;
+    pw.Font nameFont;
+    pw.Font bodyFont;
+    pw.Font monoFont;
 
     try {
-      if (params.scriptFontBytes != null &&
-          params.serifTitleFontBytes != null &&
-          params.serifBodyFontBytes != null) {
-        scriptFont = pw.Font.ttf(ByteData.sublistView(params.scriptFontBytes!));
-        serifTitleFont = pw.Font.ttf(ByteData.sublistView(params.serifTitleFontBytes!));
-        serifBodyFont = pw.Font.ttf(ByteData.sublistView(params.serifBodyFontBytes!));
+      if (params.titleFontBytes != null &&
+          params.nameFontBytes != null &&
+          params.bodyFontBytes != null &&
+          params.monoFontBytes != null) {
+        titleFont = pw.Font.ttf(ByteData.sublistView(params.titleFontBytes!));
+        nameFont = pw.Font.ttf(ByteData.sublistView(params.nameFontBytes!));
+        bodyFont = pw.Font.ttf(ByteData.sublistView(params.bodyFontBytes!));
+        monoFont = pw.Font.ttf(ByteData.sublistView(params.monoFontBytes!));
       } else {
-        scriptFont = await PdfGoogleFonts.greatVibesRegular();
-        serifTitleFont = await PdfGoogleFonts.cinzelBold();
-        serifBodyFont = await PdfGoogleFonts.cormorantGaramondMedium();
+        titleFont = pw.Font.helveticaBold();
+        nameFont = pw.Font.helveticaBold();
+        bodyFont = pw.Font.helvetica();
+        monoFont = pw.Font.courierBold();
       }
     } catch (_) {
-      scriptFont = pw.Font.timesBoldItalic();
-      serifTitleFont = pw.Font.timesBold();
-      serifBodyFont = pw.Font.times();
+      titleFont = pw.Font.helveticaBold();
+      nameFont = pw.Font.helveticaBold();
+      bodyFont = pw.Font.helvetica();
+      monoFont = pw.Font.courierBold();
     }
 
-    // Metallic Gold Leaf Colors
-    final goldPrimary = PdfColor.fromHex('#D4AF37');
-    final goldBright = PdfColor.fromHex('#F5D77F');
-    final goldDark = PdfColor.fromHex('#AA771C');
-    final obsidianBackground = PdfColor.fromHex('#0B0E14');
+    // Futuristic Dark Glassmorphism Palette
+    final bgDark = PdfColor.fromHex('#0B0E14');
+    final cardDark = PdfColor.fromHex('#111827');
+    final cyanNeon = PdfColor.fromHex('#00D4FF');
+    final greenNeon = PdfColor.fromHex('#00E676');
+    final slateBorder = PdfColor.fromHex('#1E293B');
+    final slateLight = PdfColor.fromHex('#F8FAFC');
+    final slateMuted = PdfColor.fromHex('#94A3B8');
+    final slateBody = PdfColor.fromHex('#CBD5E1');
 
-    final bool isImperialTier = params.daysReached >= 365;
-
-    final String certId = 'cert_${params.daysReached}_${params.startDate.millisecondsSinceEpoch}';
+    final String certId = 'ZS-${params.daysReached}D-${params.startDate.millisecondsSinceEpoch.toString().padLeft(12, '0').substring(4, 10)}';
     final String utcTimestamp = DateTime.now().toUtc().toIso8601String();
     final String verificationPayload =
         'zerosmoke://verify?certId=$certId&user=${Uri.encodeComponent(params.userName)}&timestamp=$utcTimestamp';
@@ -173,171 +177,223 @@ class CertificateService {
         margin: pw.EdgeInsets.zero,
         build: (pw.Context context) {
           return pw.Container(
-            color: isImperialTier ? obsidianBackground : PdfColors.white,
-            padding: const pw.EdgeInsets.all(24),
+            color: bgDark,
+            padding: const pw.EdgeInsets.all(20),
             child: pw.Container(
-              padding: const pw.EdgeInsets.all(12),
               decoration: pw.BoxDecoration(
-                border: pw.Border.all(color: goldPrimary, width: 3),
-                gradient: pw.LinearGradient(
-                  begin: pw.Alignment.topLeft,
-                  end: pw.Alignment.bottomRight,
-                  colors: <PdfColor>[
-                    isImperialTier ? obsidianBackground : PdfColors.white,
-                    PdfColor(goldBright.red, goldBright.green, goldBright.blue, 0.02).flatten(background: isImperialTier ? obsidianBackground : PdfColors.white),
-                  ],
-                ),
+                color: cardDark,
+                borderRadius: pw.BorderRadius.circular(16),
+                border: pw.Border.all(color: cyanNeon, width: 1.5),
               ),
               child: pw.Container(
-                padding: const pw.EdgeInsets.all(24),
+                margin: const pw.EdgeInsets.all(8),
+                padding: const pw.EdgeInsets.symmetric(horizontal: 28, vertical: 20),
                 decoration: pw.BoxDecoration(
-                  border: pw.Border.all(color: goldBright, width: 1.5),
+                  borderRadius: pw.BorderRadius.circular(12),
+                  border: pw.Border.all(color: slateBorder, width: 1),
                 ),
                 child: pw.Stack(
                   children: <pw.Widget>[
-                    _buildGuillocheFiligreeCorner(goldBright, isTop: true, isLeft: true),
-                    _buildGuillocheFiligreeCorner(goldBright, isTop: true, isLeft: false),
-                    _buildGuillocheFiligreeCorner(goldBright, isTop: false, isLeft: true),
-                    _buildGuillocheFiligreeCorner(goldBright, isTop: false, isLeft: false),
+                    // Corner Tech Brackets (L-shapes)
+                    _buildCornerBracket(cyanNeon, isTop: true, isLeft: true),
+                    _buildCornerBracket(cyanNeon, isTop: true, isLeft: false),
+                    _buildCornerBracket(cyanNeon, isTop: false, isLeft: true),
+                    _buildCornerBracket(cyanNeon, isTop: false, isLeft: false),
 
-                    _buildTieredCornerFlourish(goldPrimary, goldBright, params.daysReached, isTop: true, isLeft: true),
-                    _buildTieredCornerFlourish(goldPrimary, goldBright, params.daysReached, isTop: true, isLeft: false),
-                    _buildTieredCornerFlourish(goldPrimary, goldBright, params.daysReached, isTop: false, isLeft: true),
-                    _buildTieredCornerFlourish(goldPrimary, goldBright, params.daysReached, isTop: false, isLeft: false),
-
-                    pw.Positioned(
-                      bottom: 0,
-                      left: 0,
-                      child: pw.Container(
-                        padding: const pw.EdgeInsets.all(4),
-                        decoration: pw.BoxDecoration(
-                          color: isImperialTier ? obsidianBackground : PdfColors.white,
-                          border: pw.Border.all(color: goldPrimary),
-                          borderRadius: pw.BorderRadius.circular(4),
-                        ),
-                        child: pw.BarcodeWidget(
-                          barcode: pw.Barcode.qrCode(),
-                          data: verificationPayload,
-                          width: 44,
-                          height: 44,
-                          color: isImperialTier ? goldBright : goldDark,
-                        ),
-                      ),
-                    ),
-
-                    pw.Center(
-                      child: pw.Column(
-                        mainAxisAlignment: pw.MainAxisAlignment.center,
-                        children: <pw.Widget>[
-                          pw.Text(
-                            'ZeroSmoke',
-                            style: pw.TextStyle(
-                              font: serifTitleFont,
-                              fontSize: 28,
-                              letterSpacing: 4,
-                              color: isImperialTier ? goldBright : goldDark,
+                    pw.Column(
+                      mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+                      children: <pw.Widget>[
+                        // Top Header / Brand
+                        pw.Column(
+                          children: <pw.Widget>[
+                            pw.Row(
+                              mainAxisAlignment: pw.MainAxisAlignment.center,
+                              children: <pw.Widget>[
+                                pw.Container(width: 30, height: 1.5, color: cyanNeon),
+                                pw.SizedBox(width: 8),
+                                pw.Text(
+                                  'ZEROSMOKE',
+                                  style: pw.TextStyle(
+                                    font: monoFont,
+                                    fontSize: 14,
+                                    letterSpacing: 6,
+                                    color: cyanNeon,
+                                  ),
+                                ),
+                                pw.SizedBox(width: 8),
+                                pw.Container(width: 30, height: 1.5, color: cyanNeon),
+                              ],
                             ),
-                          ),
-                          pw.SizedBox(height: 6),
-
-                          pw.Text(
-                            params.certificateTitle.toUpperCase(),
-                            style: pw.TextStyle(
-                              font: serifTitleFont,
-                              fontSize: 22,
-                              letterSpacing: 2,
-                              color: isImperialTier ? PdfColors.white : PdfColors.black,
-                            ),
-                          ),
-                          pw.SizedBox(height: 18),
-
-                          pw.Text(
-                            'Bu sertifika yüksek irade ve disiplininden dolayı gururla takdim olunur:',
-                            style: pw.TextStyle(
-                              font: serifBodyFont,
-                              fontSize: 13,
-                              color: isImperialTier ? PdfColors.grey400 : PdfColors.grey700,
-                            ),
-                          ),
-                          pw.SizedBox(height: 12),
-
-                          pw.Text(
-                            formatRecipientName(params.userName),
-                            style: pw.TextStyle(
-                              font: scriptFont,
-                              fontSize: 48,
-                              color: isImperialTier ? goldBright : goldDark,
-                            ),
-                          ),
-                          pw.SizedBox(height: 14),
-
-                          pw.Padding(
-                            padding: const pw.EdgeInsets.symmetric(horizontal: 48),
-                            child: pw.Text(
-                              params.certificateDescription,
-                              textAlign: pw.TextAlign.center,
+                            pw.SizedBox(height: 10),
+                            pw.Text(
+                              params.certificateTitle.toUpperCase(),
                               style: pw.TextStyle(
-                                font: serifBodyFont,
-                                fontSize: 14,
-                                height: 1.4,
-                                color: isImperialTier ? PdfColors.grey300 : PdfColors.grey800,
+                                font: titleFont,
+                                fontSize: 24,
+                                letterSpacing: 3,
+                                color: slateLight,
                               ),
                             ),
-                          ),
-                          pw.SizedBox(height: 28),
+                            pw.SizedBox(height: 6),
+                            pw.Text(
+                              'BU SERTİFİKA YÜKSEK İRADE VE KARARLILIKLA ELDE EDİLEN BAŞARI ANISINA VERİLMİŞTİR',
+                              style: pw.TextStyle(
+                                font: bodyFont,
+                                fontSize: 9,
+                                letterSpacing: 1.5,
+                                color: slateMuted,
+                              ),
+                            ),
+                          ],
+                        ),
 
-                          pw.Row(
-                            mainAxisAlignment: pw.MainAxisAlignment.spaceAround,
-                            children: <pw.Widget>[
-                              pw.Column(
+                        // Center Recipient Name & Description
+                        pw.Column(
+                          children: <pw.Widget>[
+                            pw.Container(
+                              padding: const pw.EdgeInsets.symmetric(horizontal: 24, vertical: 6),
+                              decoration: pw.BoxDecoration(
+                                border: pw.Border(
+                                  bottom: pw.BorderSide(color: cyanNeon, width: 2),
+                                ),
+                              ),
+                              child: pw.Text(
+                                formatRecipientName(params.userName),
+                                textAlign: pw.TextAlign.center,
+                                style: pw.TextStyle(
+                                  font: nameFont,
+                                  fontSize: 34,
+                                  letterSpacing: 1.5,
+                                  color: slateLight,
+                                ),
+                              ),
+                            ),
+                            pw.SizedBox(height: 14),
+                            pw.Padding(
+                              padding: const pw.EdgeInsets.symmetric(horizontal: 40),
+                              child: pw.Text(
+                                params.certificateDescription,
+                                textAlign: pw.TextAlign.center,
+                                style: pw.TextStyle(
+                                  font: bodyFont,
+                                  fontSize: 12,
+                                  height: 1.4,
+                                  color: slateBody,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+
+                        // Bottom Footer Row
+                        pw.Row(
+                          mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+                          crossAxisAlignment: pw.CrossAxisAlignment.end,
+                          children: <pw.Widget>[
+                            // Left: Dates
+                            pw.Column(
+                              crossAxisAlignment: pw.CrossAxisAlignment.start,
+                              children: <pw.Widget>[
+                                pw.Text(
+                                  'BAŞLANGIÇ: ${DateFormat('dd.MM.yyyy').format(params.startDate)}',
+                                  style: pw.TextStyle(
+                                    font: monoFont,
+                                    fontSize: 9,
+                                    color: slateMuted,
+                                  ),
+                                ),
+                                pw.SizedBox(height: 4),
+                                pw.Text(
+                                  'DÜZENLEME: ${DateFormat('dd.MM.yyyy').format(DateTime.now())}',
+                                  style: pw.TextStyle(
+                                    font: monoFont,
+                                    fontSize: 9,
+                                    color: slateMuted,
+                                  ),
+                                ),
+                              ],
+                            ),
+
+                            // Center Badge
+                            pw.Container(
+                              padding: const pw.EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                              decoration: pw.BoxDecoration(
+                                color: bgDark,
+                                borderRadius: pw.BorderRadius.circular(8),
+                                border: pw.Border.all(color: greenNeon, width: 1.2),
+                              ),
+                              child: pw.Row(
+                                mainAxisSize: pw.MainAxisSize.min,
                                 children: <pw.Widget>[
                                   pw.Container(
-                                    width: 140,
+                                    width: 8,
+                                    height: 8,
                                     decoration: pw.BoxDecoration(
-                                      border: pw.Border(
-                                        bottom: pw.BorderSide(color: goldPrimary),
-                                      ),
+                                      color: greenNeon,
+                                      shape: pw.BoxShape.circle,
                                     ),
                                   ),
-                                  pw.SizedBox(height: 4),
+                                  pw.SizedBox(width: 8),
                                   pw.Text(
-                                    'Başlangıç: ${DateFormat('dd.MM.yyyy').format(params.startDate)}',
+                                    params.daysReached == 0 ? '1 SAAT SİGARASIZ' : '${params.daysReached} GÜN SİGARASIZ ÖZGÜR YAŞAM',
                                     style: pw.TextStyle(
-                                      font: serifBodyFont,
-                                      fontSize: 11,
-                                      color: isImperialTier ? PdfColors.grey400 : PdfColors.grey700,
+                                      font: monoFont,
+                                      fontSize: 10,
+                                      color: greenNeon,
                                     ),
                                   ),
                                 ],
                               ),
+                            ),
 
-                              _buildGoldLeafSeal(goldPrimary, goldBright, params.daysReached),
-
-                              pw.Column(
-                                children: <pw.Widget>[
-                                  pw.Container(
-                                    width: 140,
-                                    decoration: pw.BoxDecoration(
-                                      border: pw.Border(
-                                        bottom: pw.BorderSide(color: goldPrimary),
+                            // Right: QR Code & ID
+                            pw.Row(
+                              crossAxisAlignment: pw.CrossAxisAlignment.center,
+                              children: <pw.Widget>[
+                                pw.Column(
+                                  crossAxisAlignment: pw.CrossAxisAlignment.end,
+                                  children: <pw.Widget>[
+                                    pw.Text(
+                                      'VERIFIED ID',
+                                      style: pw.TextStyle(
+                                        font: monoFont,
+                                        fontSize: 8,
+                                        color: slateMuted,
                                       ),
                                     ),
-                                  ),
-                                  pw.SizedBox(height: 4),
-                                  pw.Text(
-                                    'Düzenleme: ${DateFormat('dd.MM.yyyy').format(DateTime.now())}',
-                                    style: pw.TextStyle(
-                                      font: serifBodyFont,
-                                      fontSize: 11,
-                                      color: isImperialTier ? PdfColors.grey400 : PdfColors.grey700,
+                                    pw.SizedBox(height: 2),
+                                    pw.Text(
+                                      certId,
+                                      style: pw.TextStyle(
+                                        font: monoFont,
+                                        fontSize: 9,
+                                        color: cyanNeon,
+                                      ),
                                     ),
+                                  ],
+                                ),
+                                pw.SizedBox(width: 8),
+                                pw.Container(
+                                  padding: const pw.EdgeInsets.all(3),
+                                  decoration: pw.BoxDecoration(
+                                    color: bgDark,
+                                    borderRadius: pw.BorderRadius.circular(4),
+                                    border: pw.Border.all(color: cyanNeon, width: 1),
                                   ),
-                                ],
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
+                                  child: pw.BarcodeWidget(
+                                    barcode: pw.Barcode.qrCode(),
+                                    data: verificationPayload,
+                                    width: 36,
+                                    height: 36,
+                                    color: cyanNeon,
+                                    backgroundColor: bgDark,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ],
                     ),
                   ],
                 ),
@@ -351,242 +407,48 @@ class CertificateService {
     return pdf.save();
   }
 
-  static pw.Widget _buildGuillocheFiligreeCorner(
+  static pw.Widget _buildCornerBracket(
     PdfColor color, {
     required bool isTop,
     required bool isLeft,
   }) {
-    final filigreeColor = PdfColor(color.red, color.green, color.blue, 0.04);
+    const double size = 18;
+    const double thickness = 2;
 
     return pw.Positioned(
-      top: isTop ? 10 : null,
-      bottom: !isTop ? 10 : null,
-      left: isLeft ? 10 : null,
-      right: !isLeft ? 10 : null,
+      top: isTop ? 0 : null,
+      bottom: !isTop ? 0 : null,
+      left: isLeft ? 0 : null,
+      right: !isLeft ? 0 : null,
       child: pw.Container(
-        width: 60,
-        height: 60,
-        decoration: pw.BoxDecoration(
-          shape: pw.BoxShape.circle,
-          border: pw.Border.all(color: filigreeColor, width: 0.8),
-        ),
-        child: pw.Padding(
-          padding: const pw.EdgeInsets.all(8),
-          child: pw.Container(
-            decoration: pw.BoxDecoration(
-              shape: pw.BoxShape.circle,
-              border: pw.Border.all(color: filigreeColor, width: 0.5),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  static pw.Widget _buildTieredCornerFlourish(
-    PdfColor primary,
-    PdfColor bright,
-    int daysReached, {
-    required bool isTop,
-    required bool isLeft,
-  }) {
-    if (daysReached >= 1000) {
-      return pw.Positioned(
-        top: isTop ? 0 : null,
-        bottom: !isTop ? 0 : null,
-        left: isLeft ? 0 : null,
-        right: !isLeft ? 0 : null,
-        child: pw.Container(
-          width: 44,
-          height: 44,
-          decoration: pw.BoxDecoration(
-            border: pw.Border(
-              top: isTop ? pw.BorderSide(color: primary, width: 3) : pw.BorderSide.none,
-              bottom: !isTop ? pw.BorderSide(color: primary, width: 3) : pw.BorderSide.none,
-              left: isLeft ? pw.BorderSide(color: primary, width: 3) : pw.BorderSide.none,
-              right: !isLeft ? pw.BorderSide(color: primary, width: 3) : pw.BorderSide.none,
-            ),
-          ),
-          child: pw.Padding(
-            padding: const pw.EdgeInsets.all(4),
-            child: pw.Container(
-              decoration: pw.BoxDecoration(
-                border: pw.Border(
-                  top: isTop ? pw.BorderSide(color: bright, width: 1.5) : pw.BorderSide.none,
-                  bottom: !isTop ? pw.BorderSide(color: bright, width: 1.5) : pw.BorderSide.none,
-                  left: isLeft ? pw.BorderSide(color: bright, width: 1.5) : pw.BorderSide.none,
-                  right: !isLeft ? pw.BorderSide(color: bright, width: 1.5) : pw.BorderSide.none,
-                ),
+        width: size,
+        height: size,
+        child: pw.Stack(
+          children: <pw.Widget>[
+            pw.Positioned(
+              top: isTop ? 0 : null,
+              bottom: !isTop ? 0 : null,
+              left: isLeft ? 0 : null,
+              right: !isLeft ? 0 : null,
+              child: pw.Container(
+                width: size,
+                height: thickness,
+                color: color,
               ),
             ),
-          ),
-        ),
-      );
-    } else if (daysReached >= 365) {
-      return pw.Positioned(
-        top: isTop ? 0 : null,
-        bottom: !isTop ? 0 : null,
-        left: isLeft ? 0 : null,
-        right: !isLeft ? 0 : null,
-        child: pw.Container(
-          width: 36,
-          height: 36,
-          decoration: pw.BoxDecoration(
-            border: pw.Border(
-              top: isTop ? pw.BorderSide(color: primary, width: 2.5) : pw.BorderSide.none,
-              bottom: !isTop ? pw.BorderSide(color: primary, width: 2.5) : pw.BorderSide.none,
-              left: isLeft ? pw.BorderSide(color: primary, width: 2.5) : pw.BorderSide.none,
-              right: !isLeft ? pw.BorderSide(color: primary, width: 2.5) : pw.BorderSide.none,
-            ),
-          ),
-        ),
-      );
-    } else {
-      return pw.Positioned(
-        top: isTop ? 0 : null,
-        bottom: !isTop ? 0 : null,
-        left: isLeft ? 0 : null,
-        right: !isLeft ? 0 : null,
-        child: pw.Container(
-          width: 28,
-          height: 28,
-          decoration: pw.BoxDecoration(
-            border: pw.Border(
-              top: isTop ? pw.BorderSide(color: primary, width: 1.5) : pw.BorderSide.none,
-              bottom: !isTop ? pw.BorderSide(color: primary, width: 1.5) : pw.BorderSide.none,
-              left: isLeft ? pw.BorderSide(color: primary, width: 1.5) : pw.BorderSide.none,
-              right: !isLeft ? pw.BorderSide(color: primary, width: 1.5) : pw.BorderSide.none,
-            ),
-          ),
-        ),
-      );
-    }
-  }
-
-  static pw.Widget _buildGoldLeafSeal(PdfColor primary, PdfColor bright, int days) {
-    final crimsonDark = PdfColor.fromHex('#8B0000');
-    final crimsonLight = PdfColor.fromHex('#B22222');
-    const shimmerSheen = PdfColor(1.0, 1.0, 1.0, 0.12);
-
-    return pw.Container(
-      width: 70,
-      height: 75,
-      child: pw.Stack(
-        alignment: pw.Alignment.topCenter,
-        children: <pw.Widget>[
-          pw.Positioned(
-            top: 22,
-            left: 0,
-            child: pw.SizedBox(
-              width: 70,
-              height: 50,
-              child: pw.Stack(
-                children: <pw.Widget>[
-                  pw.Positioned(
-                    top: 0,
-                    left: 10,
-                    child: pw.SizedBox(
-                      width: 22,
-                      height: 32,
-                      child: pw.Polygon(
-                        points: <PdfPoint>[
-                          const PdfPoint(0, 32),
-                          const PdfPoint(18, 32),
-                          const PdfPoint(22, 0),
-                          const PdfPoint(9, 8),
-                          const PdfPoint(0, 0),
-                        ],
-                        fillColor: crimsonDark,
-                      ),
-                    ),
-                  ),
-
-                  pw.Positioned(
-                    top: 0,
-                    right: 10,
-                    child: pw.SizedBox(
-                      width: 22,
-                      height: 32,
-                      child: pw.Polygon(
-                        points: <PdfPoint>[
-                          const PdfPoint(4, 32),
-                          const PdfPoint(22, 32),
-                          const PdfPoint(22, 0),
-                          const PdfPoint(13, 8),
-                          const PdfPoint(0, 0),
-                        ],
-                        fillColor: crimsonLight,
-                      ),
-                    ),
-                  ),
-                ],
+            pw.Positioned(
+              top: isTop ? 0 : null,
+              bottom: !isTop ? 0 : null,
+              left: isLeft ? 0 : null,
+              right: !isLeft ? 0 : null,
+              child: pw.Container(
+                width: thickness,
+                height: size,
+                color: color,
               ),
             ),
-          ),
-
-          pw.Positioned(
-            top: 0,
-            left: 5,
-            child: pw.Container(
-              width: 60,
-              height: 60,
-              decoration: pw.BoxDecoration(
-                shape: pw.BoxShape.circle,
-                color: primary,
-                border: pw.Border.all(color: bright, width: 2),
-                boxShadow: const <pw.BoxShadow>[
-                  pw.BoxShadow(
-                    blurRadius: 4,
-                  ),
-                ],
-              ),
-              child: pw.Stack(
-                alignment: pw.Alignment.center,
-                children: <pw.Widget>[
-                  pw.Positioned(
-                    top: 6,
-                    left: 6,
-                    child: pw.SizedBox(
-                      width: 48,
-                      height: 48,
-                      child: pw.ClipOval(
-                        child: pw.Polygon(
-                          points: <PdfPoint>[
-                            const PdfPoint(0, 28),
-                            const PdfPoint(28, 48),
-                            const PdfPoint(48, 20),
-                            const PdfPoint(20, 0),
-                          ],
-                          fillColor: shimmerSheen,
-                        ),
-                      ),
-                    ),
-                  ),
-
-                  pw.Column(
-                    mainAxisAlignment: pw.MainAxisAlignment.center,
-                    children: <pw.Widget>[
-                      pw.Text(
-                        days == 0 ? '1 SAAT' : '$days GÜN',
-                        style: const pw.TextStyle(
-                          fontSize: 10,
-                          color: PdfColors.white,
-                        ),
-                      ),
-                      pw.Text(
-                        'ÖZGÜR',
-                        style: pw.TextStyle(
-                          fontSize: 8,
-                          color: bright,
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
