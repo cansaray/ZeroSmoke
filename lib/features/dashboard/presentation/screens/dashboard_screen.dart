@@ -28,6 +28,7 @@ import 'package:zero_smoke/core/theme/day_cycle_controller.dart';
 import 'package:zero_smoke/features/dashboard/presentation/providers/water_intake_provider.dart';
 import 'package:zero_smoke/features/dashboard/presentation/providers/willpower_streak_provider.dart';
 import 'package:zero_smoke/features/dashboard/presentation/widgets/urge_log_dialog.dart';
+import 'package:zero_smoke/features/dashboard/presentation/widgets/dynamic_hud_particle_background.dart';
 import 'package:zero_smoke/core/utils/currency_formatter.dart';
 import '../../models/health_milestone.dart';
 import '../providers/willpower_score_provider.dart';
@@ -291,6 +292,18 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
       case 'active_fighter':
       default:
         return "TASARRUF";
+    }
+  }
+
+  Color _getPathAccentColor(QuitStats metrics) {
+    switch (metrics.userPath) {
+      case 'pure_blood':
+        return const Color(0xFFE2E8F0); // Ice White
+      case 'veteran':
+        return const Color(0xFFFF9F1C); // Gold
+      case 'active_fighter':
+      default:
+        return const Color(0xFF00D4FF); // Cyan
     }
   }
 
@@ -1376,22 +1389,27 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
       );
     }
 
-    return GestureDetector(
-      key: const ValueKey<String>('normal_timer'),
-      behavior: HitTestBehavior.opaque,
-      onTap: () {
-        HapticFeedback.lightImpact();
-        setState(() {
-          _timerViewMode = (_timerViewMode + 1) % 4;
-        });
-      },
-      onLongPress: () {
-        HapticFeedback.heavyImpact();
-        _showMilestoneShareDialog(context, metrics);
-      },
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
+    final Color pathColor = _getPathAccentColor(metrics);
+
+    return DynamicHudParticleBackground(
+      userPath: metrics.userPath,
+      primaryColor: pathColor,
+      child: GestureDetector(
+        key: const ValueKey<String>('normal_timer'),
+        behavior: HitTestBehavior.opaque,
+        onTap: () {
+          HapticFeedback.lightImpact();
+          setState(() {
+            _timerViewMode = (_timerViewMode + 1) % 4;
+          });
+        },
+        onLongPress: () {
+          HapticFeedback.heavyImpact();
+          _showMilestoneShareDialog(context, metrics);
+        },
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
           Text(
             _getHudTitle(metrics),
             style: GoogleFonts.plusJakartaSans(
@@ -1604,8 +1622,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
           ],
         ],
       ),
-    );
-  }
+    ),
+  );
+}
 
   @override
   Widget build(BuildContext context) {
