@@ -118,8 +118,10 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
     return Theme(
       data: Theme.of(context).copyWith(
         colorScheme: const ColorScheme.dark(
-          primary: Color(0xFF00E5FF),
+          primary: Color(0xFF00E676),
+          surface: Color(0xFF0F172A),
         ),
+        dialogBackgroundColor: const Color(0xFF0B0E14),
       ),
       child: child,
     );
@@ -137,14 +139,14 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
       showDialog<void>(
         context: context,
         builder: (context) => AlertDialog(
-          backgroundColor: const Color(0xFF0F1115),
+          backgroundColor: const Color(0xFF0B0E14),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20),
-            side: const BorderSide(color: Colors.white24),
+            borderRadius: BorderRadius.circular(16),
+            side: const BorderSide(color: Color(0xFF334155)),
           ),
           title: Row(
             children: [
-              const Icon(Icons.warning_amber_rounded, color: Colors.orangeAccent, size: 24),
+              const Icon(Icons.warning_amber_rounded, color: Color(0xFFFF9F1C), size: 24),
               const SizedBox(width: 8),
               Text(
                 "Geçersiz Bırakma Tarihi",
@@ -160,7 +162,7 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
             "Sigara bırakma tarihi ve saati gelecek bir zaman olamaz. Lütfen bugünü veya geçmiş bir tarihi seçiniz.",
             style: GoogleFonts.plusJakartaSans(
               fontSize: 13,
-              color: Colors.white54,
+              color: const Color(0xFF8E9EB5),
             ),
           ),
           actions: [
@@ -170,7 +172,7 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
                 "Tamam",
                 style: GoogleFonts.plusJakartaSans(
                   fontWeight: FontWeight.bold,
-                  color: const Color(0xFF00E5FF),
+                  color: const Color(0xFF00E676),
                 ),
               ),
             ),
@@ -192,10 +194,10 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
       showDialog<void>(
         context: context,
         builder: (context) => AlertDialog(
-          backgroundColor: const Color(0xFF0F1115),
+          backgroundColor: const Color(0xFF0B0E14),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20),
-            side: const BorderSide(color: Colors.white24),
+            borderRadius: BorderRadius.circular(16),
+            side: const BorderSide(color: Color(0xFF334155)),
           ),
           title: Row(
             children: [
@@ -215,7 +217,7 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
             "Günde içilen sigara, paket adedi ve paket fiyatı eksi veya 0 değerinde olamaz. Lütfen geçerli pozitif sayılar giriniz.",
             style: GoogleFonts.plusJakartaSans(
               fontSize: 13,
-              color: Colors.white54,
+              color: const Color(0xFF8E9EB5),
             ),
           ),
           actions: [
@@ -225,7 +227,7 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
                 "Tamam",
                 style: GoogleFonts.plusJakartaSans(
                   fontWeight: FontWeight.bold,
-                  color: const Color(0xFF00E5FF),
+                  color: const Color(0xFF00E676),
                 ),
               ),
             ),
@@ -311,7 +313,7 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
   Widget build(BuildContext context) {
     return Container(
       decoration: const BoxDecoration(
-        color: Color(0xFF0F1115),
+        color: Color(0xFF0B0E14),
       ),
       child: Scaffold(
         backgroundColor: Colors.transparent,
@@ -342,215 +344,191 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
     );
   }
 
-  /// 2. Card 1 - Habit & History (Glassmorphism Card)
+  /// 1. Card 1 - Habit & History (Tactical HUD Glass Panel)
   Widget _buildCard1HabitAndHistory() {
-    final Color cardBg = const Color(0xFF0F1115).withValues(alpha: 0.15);
-    final Color borderColor = Colors.white24;
-    final Color titleColor = Colors.white;
-
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(24),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-        child: Container(
-          padding: const EdgeInsets.all(18),
-          decoration: BoxDecoration(
-            color: cardBg,
-            borderRadius: BorderRadius.circular(24),
-            border: Border.all(color: borderColor, width: 0.8),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.02),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.05)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Row(
             children: <Widget>[
-              Row(
-                children: <Widget>[
-                  const Icon(Icons.history_rounded, color: Color(0xFF00E5FF), size: 20),
-                  const SizedBox(width: 8),
-                  Text(
-                    "Alışkanlık & Geçmiş",
-                    style: GoogleFonts.plusJakartaSans(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w800,
-                      color: titleColor,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 16),
-
-              // Quit Date/Time
-              _buildGlassDatePickerTile(),
-              const SizedBox(height: 14),
-
-              // Cigarettes Smoked Per Day & Cigarettes Per Pack (Side by side)
-              Row(
-                children: <Widget>[
-                  Expanded(
-                    child: _buildGlassInputTile(
-                      label: "Günde İçilen",
-                      controller: _dailyCountController,
-                      icon: Icons.smoking_rooms_rounded,
-                      hintText: "20",
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: _buildGlassInputTile(
-                      label: "Paketteki Adet",
-                      controller: _packSizeController,
-                      icon: Icons.inventory_2_rounded,
-                      hintText: "20",
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 14),
-
-              // Years Smoked
-              _buildGlassInputTile(
-                label: "Sigara Kullanım Süresi (Yıl)",
-                controller: _yearsSmokedController,
-                icon: Icons.history_toggle_off_rounded,
-                hintText: "5",
+              const Icon(Icons.history_rounded, color: Color(0xFF8E9EB5), size: 20),
+              const SizedBox(width: 8),
+              Text(
+                "Alışkanlık & Geçmiş",
+                style: GoogleFonts.plusJakartaSans(
+                  fontSize: 15,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.white,
+                ),
               ),
             ],
           ),
-        ),
+          const SizedBox(height: 16),
+
+          // Quit Date/Time
+          _buildGlassDatePickerTile(),
+          const SizedBox(height: 14),
+
+          // Cigarettes Smoked Per Day & Cigarettes Per Pack
+          Row(
+            children: <Widget>[
+              Expanded(
+                child: _buildGlassInputTile(
+                  label: "Günde İçilen",
+                  controller: _dailyCountController,
+                  icon: Icons.smoking_rooms_rounded,
+                  hintText: "20",
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: _buildGlassInputTile(
+                  label: "Paketteki Adet",
+                  controller: _packSizeController,
+                  icon: Icons.inventory_2_rounded,
+                  hintText: "20",
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+
+          // Years Smoked
+          _buildGlassInputTile(
+            label: "Sigara Kullanım Süresi (Yıl)",
+            controller: _yearsSmokedController,
+            icon: Icons.history_toggle_off_rounded,
+            hintText: "5",
+          ),
+        ],
       ),
     );
   }
 
-  /// 3. Card 2 - Financial Settings
+  /// 2. Card 2 - Financial Settings (Tactical HUD Glass Panel)
   Widget _buildCard2FinancialSettings() {
-    final Color cardBg = const Color(0xFF0F1115).withValues(alpha: 0.15);
-    final Color borderColor = Colors.white24;
-    final Color titleColor = Colors.white;
     final List<String> currencies = <String>['₺', '\$', '€', '£'];
 
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(24),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-        child: Container(
-          padding: const EdgeInsets.all(18),
-          decoration: BoxDecoration(
-            color: cardBg,
-            borderRadius: BorderRadius.circular(24),
-            border: Border.all(color: borderColor, width: 0.8),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.02),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.05)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Row(
             children: <Widget>[
-              Row(
-                children: <Widget>[
-                  const Icon(Icons.payments_rounded, color: Color(0xFF00E5FF), size: 20),
-                  const SizedBox(width: 8),
-                  Text(
-                    "Finansal Ayarlar",
-                    style: GoogleFonts.plusJakartaSans(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w800,
-                      color: titleColor,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 16),
-
-              // Currency Selector (4 Pill Chips)
+              const Icon(Icons.payments_rounded, color: Color(0xFFFF9F1C), size: 20),
+              const SizedBox(width: 8),
               Text(
-                "Para Birimi",
+                "Finansal Ayarlar",
                 style: GoogleFonts.plusJakartaSans(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.white54,
+                  fontSize: 15,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.white,
                 ),
-              ),
-              const SizedBox(height: 8),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: currencies.map((String symbol) {
-                  final bool isSelected = _selectedCurrency == symbol;
-                  return Expanded(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 4),
-                      child: ChoiceChip(
-                        label: Center(
-                          child: Text(
-                            symbol,
-                            style: GoogleFonts.plusJakartaSans(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w800,
-                              color: isSelected ? Colors.black : Colors.white,
-                            ),
-                          ),
-                        ),
-                        selected: isSelected,
-                        onSelected: (bool selected) {
-                          if (selected) {
-                            setState(() => _selectedCurrency = symbol);
-                          }
-                        },
-                        selectedColor: const Color(0xFF00E5FF),
-                        backgroundColor: Colors.white.withValues(alpha: 0.05),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16),
-                          side: BorderSide(
-                            color: isSelected ? const Color(0xFF00E5FF) : Colors.white24,
-                            width: isSelected ? 1.5 : 0.8,
-                          ),
-                        ),
-                        showCheckmark: false,
-                        padding: const EdgeInsets.symmetric(vertical: 10),
-                      ),
-                    ),
-                  );
-                }).toList(),
-              ),
-              const SizedBox(height: 16),
-
-              // Current Pack Price
-              _buildGlassInputTile(
-                label: "Güncel Paket Fiyatı",
-                controller: _packPriceController,
-                icon: Icons.account_balance_wallet_rounded,
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                hintText: "130.0",
-              ),
-              const SizedBox(height: 6),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 4),
-                child: Text(
-                  "💡 Güncellenen paket fiyatı bugünden itibaren tasarruf hesaplamalarına yansıtılacaktır.",
-                  style: GoogleFonts.plusJakartaSans(
-                    fontSize: 11,
-                    color: Colors.white54,
-                    height: 1.35,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 16),
-
-              // Duration of Smoking One Cigarette (Min)
-              _buildGlassInputTile(
-                label: "Bir Sigara İçme Süresi (Dk)",
-                controller: _timePerCigaretteController,
-                icon: Icons.timer_rounded,
-                hintText: "5",
               ),
             ],
           ),
-        ),
+          const SizedBox(height: 16),
+
+          // Currency Selector (Sleek connected SegmentedControl)
+          Text(
+            "Para Birimi",
+            style: GoogleFonts.plusJakartaSans(
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+              color: const Color(0xFF8E9EB5),
+            ),
+          ),
+          const SizedBox(height: 8),
+          Container(
+            height: 44,
+            decoration: BoxDecoration(
+              color: Colors.transparent,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+            ),
+            child: Row(
+              children: currencies.asMap().entries.map((entry) {
+                final String symbol = entry.value;
+                final bool isSelected = _selectedCurrency == symbol;
+                return Expanded(
+                  child: GestureDetector(
+                    onTap: () {
+                      HapticFeedback.lightImpact();
+                      setState(() => _selectedCurrency = symbol);
+                    },
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 200),
+                      margin: const EdgeInsets.all(3),
+                      decoration: BoxDecoration(
+                        color: isSelected ? const Color(0xFFFF9F1C) : Colors.transparent,
+                        borderRadius: BorderRadius.circular(9),
+                      ),
+                      alignment: Alignment.center,
+                      child: Text(
+                        symbol,
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 15,
+                          fontWeight: FontWeight.bold,
+                          color: isSelected ? Colors.black : Colors.white,
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+              }).toList(),
+            ),
+          ),
+          const SizedBox(height: 16),
+
+          // Current Pack Price
+          _buildGlassInputTile(
+            label: "Güncel Paket Fiyatı",
+            controller: _packPriceController,
+            icon: Icons.account_balance_wallet_rounded,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            hintText: "130.0",
+          ),
+          const SizedBox(height: 6),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            child: Text(
+              "💡 Güncellenen paket fiyatı bugünden itibaren tasarruf hesaplamalarına yansıtılacaktır.",
+              style: GoogleFonts.plusJakartaSans(
+                fontSize: 11,
+                color: const Color(0xFF8E9EB5),
+                height: 1.35,
+              ),
+            ),
+          ),
+          const SizedBox(height: 16),
+
+          // Duration of Smoking One Cigarette (Min)
+          _buildGlassInputTile(
+            label: "Bir Sigara İçme Süresi (Dk)",
+            controller: _timePerCigaretteController,
+            icon: Icons.timer_rounded,
+            hintText: "5",
+          ),
+        ],
       ),
     );
   }
 
-  /// 4. Card 3 - Psychology & Notification Strategy
+  /// 3. Card 3 - Psychology & Notification Strategy (Tactical HUD Glass Panel)
   Widget _buildCard3PsychologyAndMotivation() {
-    final Color cardBg = const Color(0xFF0F1115).withValues(alpha: 0.15);
-    final Color borderColor = Colors.white24;
-    final Color titleColor = Colors.white;
-
     final List<String> crisisHourOptions = <String>[
       'Sabah Kahvesi',
       'Yemek Sonrası',
@@ -565,244 +543,233 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
       'Spor / Performans',
     ];
 
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(24),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-        child: Container(
-          padding: const EdgeInsets.all(18),
-          decoration: BoxDecoration(
-            color: cardBg,
-            borderRadius: BorderRadius.circular(24),
-            border: Border.all(color: borderColor, width: 0.8),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.02),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.05)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Row(
             children: <Widget>[
-              // Section Title
-              Row(
-                children: <Widget>[
-                  const Icon(Icons.psychology_rounded, color: Color(0xFF00E5FF), size: 20),
-                  const SizedBox(width: 8),
-                  Text(
-                    "Psikoloji & Bildirim Stratejisi",
-                    style: GoogleFonts.plusJakartaSans(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w800,
-                      color: titleColor,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 16),
-
-              // 1. Most Critical Craving Time
+              const Icon(Icons.psychology_rounded, color: Color(0xFF8E9EB5), size: 20),
+              const SizedBox(width: 8),
               Text(
-                "En Kritik Kriz Saatleriniz",
+                "Psikoloji & Bildirim Stratejisi",
                 style: GoogleFonts.plusJakartaSans(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.white54,
+                  fontSize: 15,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.white,
                 ),
-              ),
-              const SizedBox(height: 8),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: crisisHourOptions.map((String item) {
-                  final bool isSelected = _selectedCrisisHours.contains(item);
-                  return FilterChip(
-                    label: Text(
-                      item,
-                      style: GoogleFonts.plusJakartaSans(
-                        fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                        color: isSelected ? const Color(0xFF00E5FF) : Colors.white,
-                      ),
-                    ),
-                    selected: isSelected,
-                    onSelected: (bool selected) {
-                      setState(() {
-                        if (selected) {
-                          _selectedCrisisHours.add(item);
-                        } else {
-                          if (_selectedCrisisHours.length > 1) {
-                            _selectedCrisisHours.remove(item);
-                          }
-                        }
-                      });
-                    },
-                    selectedColor: const Color(0xFF00E5FF).withValues(alpha: 0.20),
-                    backgroundColor: Colors.white.withValues(alpha: 0.05),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
-                      side: BorderSide(
-                        color: isSelected ? const Color(0xFF00E5FF) : Colors.white24,
-                        width: isSelected ? 1.5 : 0.8,
-                      ),
-                    ),
-                    showCheckmark: false,
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                  );
-                }).toList(),
-              ),
-              const SizedBox(height: 16),
-
-              // 2. Primary Quitting Motivation
-              Text(
-                "Ana Bırakma Motivasyonlarınız",
-                style: GoogleFonts.plusJakartaSans(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.white54,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: motivationOptions.map((String item) {
-                  final bool isSelected = _selectedMotivations.contains(item);
-                  return FilterChip(
-                    label: Text(
-                      item,
-                      style: GoogleFonts.plusJakartaSans(
-                        fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                        color: isSelected ? const Color(0xFF00E5FF) : Colors.white,
-                      ),
-                    ),
-                    selected: isSelected,
-                    onSelected: (bool selected) {
-                      setState(() {
-                        if (selected) {
-                          _selectedMotivations.add(item);
-                        } else {
-                          if (_selectedMotivations.length > 1) {
-                            _selectedMotivations.remove(item);
-                          }
-                        }
-                      });
-                    },
-                    selectedColor: const Color(0xFF00E5FF).withValues(alpha: 0.20),
-                    backgroundColor: Colors.white.withValues(alpha: 0.05),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
-                      side: BorderSide(
-                        color: isSelected ? const Color(0xFF00E5FF) : Colors.white24,
-                        width: isSelected ? 1.5 : 0.8,
-                      ),
-                    ),
-                    showCheckmark: false,
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                  );
-                }).toList(),
-              ),
-              const SizedBox(height: 16),
-
-              // 3. Personal Victory Note
-              _buildGlassMultiLineInputTile(
-                label: "Kişisel Zafer Notunuz",
-                controller: _motivationNoteController,
-                icon: Icons.flag_rounded,
-                hintText: "Kendinize verdiğiniz sözü buraya yazın...",
               ),
             ],
+          ),
+          const SizedBox(height: 16),
+
+          // 1. Most Critical Craving Time
+          Text(
+            "En Kritik Kriz Saatleriniz",
+            style: GoogleFonts.plusJakartaSans(
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+              color: const Color(0xFF8E9EB5),
+            ),
+          ),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: crisisHourOptions.map((String item) {
+              final bool isSelected = _selectedCrisisHours.contains(item);
+              return _buildTacticalChip(
+                label: item,
+                isSelected: isSelected,
+                onTap: () {
+                  setState(() {
+                    if (isSelected) {
+                      if (_selectedCrisisHours.length > 1) {
+                        _selectedCrisisHours.remove(item);
+                      }
+                    } else {
+                      _selectedCrisisHours.add(item);
+                    }
+                  });
+                },
+              );
+            }).toList(),
+          ),
+          const SizedBox(height: 16),
+
+          // 2. Primary Quitting Motivation
+          Text(
+            "Ana Bırakma Motivasyonlarınız",
+            style: GoogleFonts.plusJakartaSans(
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+              color: const Color(0xFF8E9EB5),
+            ),
+          ),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: motivationOptions.map((String item) {
+              final bool isSelected = _selectedMotivations.contains(item);
+              return _buildTacticalChip(
+                label: item,
+                isSelected: isSelected,
+                onTap: () {
+                  setState(() {
+                    if (isSelected) {
+                      if (_selectedMotivations.length > 1) {
+                        _selectedMotivations.remove(item);
+                      }
+                    } else {
+                      _selectedMotivations.add(item);
+                    }
+                  });
+                },
+              );
+            }).toList(),
+          ),
+          const SizedBox(height: 16),
+
+          // 3. Personal Victory Note
+          _buildGlassMultiLineInputTile(
+            label: "Kişisel Zafer Notunuz",
+            controller: _motivationNoteController,
+            icon: Icons.flag_rounded,
+            hintText: "Kendinize verdiğiniz sözü buraya yazın...",
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Tactical Chip Component with Neon Glow Effect
+  Widget _buildTacticalChip({
+    required String label,
+    required bool isSelected,
+    required VoidCallback onTap,
+  }) {
+    const Color neonGreen = Color(0xFF00E676);
+    const Color inactiveBorder = Color(0xFF334155);
+    const Color inactiveText = Color(0xFF94A3B8);
+
+    return GestureDetector(
+      onTap: () {
+        HapticFeedback.lightImpact();
+        onTap();
+      },
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+        decoration: BoxDecoration(
+          color: isSelected ? const Color(0xFF0F172A) : Colors.transparent,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: isSelected ? neonGreen : inactiveBorder,
+            width: isSelected ? 1.2 : 1.0,
+          ),
+          boxShadow: isSelected
+              ? <BoxShadow>[
+                  BoxShadow(
+                    color: neonGreen.withValues(alpha: 0.20),
+                    blurRadius: 8,
+                  ),
+                ]
+              : null,
+        ),
+        child: Text(
+          label,
+          style: GoogleFonts.plusJakartaSans(
+            fontSize: 12,
+            fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+            color: isSelected ? Colors.white : inactiveText,
           ),
         ),
       ),
     );
   }
 
-  /// 5. Sticky Bottom Save Button
+  /// Sticky Bottom Save Button (Tactical Neon Green Glass Button)
   Widget _buildStickySaveButton() {
+    const Color neonGreen = Color(0xFF00E676);
+
     return SafeArea(
       top: false,
-      child: Container(
-        padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
-        decoration: BoxDecoration(
-          color: Colors.transparent,
-          boxShadow: <BoxShadow>[
-            BoxShadow(
-              color: const Color(0xFF00E5FF).withValues(alpha: 0.25),
-              blurRadius: 16,
-              offset: const Offset(0, 4),
-            ),
-          ],
-        ),
-        child: Container(
-          width: double.infinity,
-          height: 52,
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: <Color>[
-                const Color(0xFF00E5FF),
-                const Color(0xFF00E5FF).withValues(alpha: 0.80),
-              ],
-            ),
-            borderRadius: BorderRadius.circular(16),
-          ),
-          child: ElevatedButton(
-            onPressed: (_isSaving || _isSavedSuccess) ? null : _saveSettings,
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.transparent,
-              shadowColor: Colors.transparent,
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              shape: RoundedRectangleBorder(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(16),
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+            child: Container(
+              height: 52,
+              decoration: BoxDecoration(
+                color: neonGreen.withValues(alpha: 0.10),
                 borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: neonGreen, width: 1.2),
               ),
-            ),
-            child: AnimatedSwitcher(
-              duration: const Duration(milliseconds: 250),
-              child: _isSavedSuccess
-                  ? const Row(
-                      key: ValueKey('success'),
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: <Widget>[
-                        Icon(Icons.check_circle_rounded, size: 22, color: Colors.white),
-                        SizedBox(width: 8),
-                        Text(
-                          "Kaydedildi!",
-                          style: TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w800,
-                            color: Colors.white,
-                          ),
-                        ),
-                      ],
-                    )
-                  : _isSaving
-                      ? const SizedBox(
-                          key: ValueKey('loading'),
-                          width: 22,
-                          height: 22,
-                          child: CircularProgressIndicator(
-                            color: Colors.white,
-                            strokeWidth: 2.5,
-                          ),
-                        )
-                      : Row(
-                          key: const ValueKey('idle'),
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: <Widget>[
-                            const Icon(Icons.check_circle_outline_rounded, size: 20, color: Colors.white),
-                            const SizedBox(width: 8),
-                            Flexible(
-                              child: FittedBox(
-                                fit: BoxFit.scaleDown,
-                                child: Text(
-                                  "Değişiklikleri Kaydet",
-                                  style: GoogleFonts.plusJakartaSans(
+              child: Material(
+                color: Colors.transparent,
+                child: InkWell(
+                  onTap: (_isSaving || _isSavedSuccess) ? null : _saveSettings,
+                  borderRadius: BorderRadius.circular(16),
+                  child: Center(
+                    child: AnimatedSwitcher(
+                      duration: const Duration(milliseconds: 250),
+                      child: _isSavedSuccess
+                          ? const Row(
+                              key: ValueKey('success'),
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: <Widget>[
+                                Icon(Icons.check_circle_rounded, size: 20, color: neonGreen),
+                                SizedBox(width: 8),
+                                Text(
+                                  "Kaydedildi!",
+                                  style: TextStyle(
                                     fontSize: 15,
-                                    fontWeight: FontWeight.w800,
-                                    color: Colors.white,
-                                    letterSpacing: 0.5,
+                                    fontWeight: FontWeight.bold,
+                                    color: neonGreen,
                                   ),
                                 ),
-                              ),
-                            ),
-                          ],
-                        ),
+                              ],
+                            )
+                          : _isSaving
+                              ? const SizedBox(
+                                  key: ValueKey('loading'),
+                                  width: 20,
+                                  height: 20,
+                                  child: CircularProgressIndicator(
+                                    color: neonGreen,
+                                    strokeWidth: 2.2,
+                                  ),
+                                )
+                              : Row(
+                                  key: const ValueKey('idle'),
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: <Widget>[
+                                    const Icon(Icons.check_circle_outline_rounded, size: 20, color: neonGreen),
+                                    const SizedBox(width: 8),
+                                    Text(
+                                      "Değişiklikleri Kaydet",
+                                      style: GoogleFonts.plusJakartaSans(
+                                        fontSize: 15,
+                                        fontWeight: FontWeight.bold,
+                                        color: neonGreen,
+                                        letterSpacing: 0.5,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                    ),
+                  ),
+                ),
+              ),
             ),
           ),
         ),
@@ -819,35 +786,35 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
           style: GoogleFonts.plusJakartaSans(
             fontSize: 12,
             fontWeight: FontWeight.w600,
-            color: Colors.white54,
+            color: const Color(0xFF8E9EB5),
           ),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 6),
         InkWell(
           onTap: _pickDateTime,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(12),
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.05),
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: Colors.white24, width: 0.8),
+              color: Colors.transparent,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
             ),
             child: Row(
               children: <Widget>[
-                const Icon(Icons.calendar_today_rounded, color: Color(0xFF00E5FF), size: 20),
-                const SizedBox(width: 12),
+                const Icon(Icons.calendar_today_rounded, color: Color(0xFF8E9EB5), size: 18),
+                const SizedBox(width: 10),
                 Expanded(
                   child: Text(
                     DateFormat('dd MMMM yyyy, HH:mm', 'tr_TR').format(_selectedDate),
                     style: GoogleFonts.plusJakartaSans(
                       fontSize: 14,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                       color: Colors.white,
                     ),
                   ),
                 ),
-                const Icon(Icons.edit_calendar_rounded, color: Color(0xFF00E5FF), size: 18),
+                const Icon(Icons.edit_calendar_rounded, color: Color(0xFF8E9EB5), size: 18),
               ],
             ),
           ),
@@ -871,41 +838,41 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
           style: GoogleFonts.plusJakartaSans(
             fontSize: 12,
             fontWeight: FontWeight.w600,
-            color: Colors.white54,
+            color: const Color(0xFF8E9EB5),
           ),
         ),
-        const SizedBox(height: 8),
-        Container(
-          decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.05),
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: Colors.white24, width: 0.8),
+        const SizedBox(height: 6),
+        TextFormField(
+          controller: controller,
+          keyboardType: keyboardType,
+          style: GoogleFonts.plusJakartaSans(
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+            color: Colors.white,
           ),
-          child: TextFormField(
-            controller: controller,
-            keyboardType: keyboardType,
-            style: GoogleFonts.plusJakartaSans(
-              fontSize: 14,
-              fontWeight: FontWeight.w700,
-              color: Colors.white,
+          cursorColor: const Color(0xFF00E676),
+          decoration: InputDecoration(
+            filled: false,
+            isDense: true,
+            prefixIcon: Icon(icon, color: const Color(0xFF8E9EB5), size: 18),
+            hintText: hintText,
+            hintStyle: GoogleFonts.plusJakartaSans(
+              fontSize: 13,
+              color: const Color(0xFF475569),
             ),
-            cursorColor: const Color(0xFF00E5FF),
-            decoration: InputDecoration(
-              isDense: true,
-              prefixIcon: Icon(icon, color: const Color(0xFF00E5FF), size: 20),
-              hintText: hintText,
-              hintStyle: GoogleFonts.plusJakartaSans(
-                fontSize: 13,
-                color: Colors.white54.withValues(alpha: 0.5),
-              ),
-              focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(16),
-                borderSide: const BorderSide(color: Color(0xFF00E5FF), width: 1.5),
-              ),
-              enabledBorder: InputBorder.none,
-              border: InputBorder.none,
-              contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.08)),
             ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: const BorderSide(color: Color(0xFF00E676), width: 1.2),
+            ),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.08)),
+            ),
+            contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
           ),
         ),
       ],
@@ -926,45 +893,45 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
           style: GoogleFonts.plusJakartaSans(
             fontSize: 12,
             fontWeight: FontWeight.w600,
-            color: Colors.white54,
+            color: const Color(0xFF8E9EB5),
           ),
         ),
-        const SizedBox(height: 8),
-        Container(
-          decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.05),
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: Colors.white24, width: 0.8),
+        const SizedBox(height: 6),
+        TextFormField(
+          controller: controller,
+          keyboardType: TextInputType.multiline,
+          maxLines: 3,
+          style: GoogleFonts.plusJakartaSans(
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+            color: Colors.white,
           ),
-          child: TextFormField(
-            controller: controller,
-            keyboardType: TextInputType.multiline,
-            maxLines: 3,
-            style: GoogleFonts.plusJakartaSans(
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
-              color: Colors.white,
+          cursorColor: const Color(0xFF00E676),
+          decoration: InputDecoration(
+            filled: false,
+            isDense: true,
+            prefixIcon: Padding(
+              padding: const EdgeInsets.only(bottom: 28),
+              child: Icon(icon, color: const Color(0xFF8E9EB5), size: 18),
             ),
-            cursorColor: const Color(0xFF00E5FF),
-            decoration: InputDecoration(
-              isDense: true,
-              prefixIcon: Padding(
-                padding: const EdgeInsets.only(bottom: 28),
-                child: Icon(icon, color: const Color(0xFF00E5FF), size: 20),
-              ),
-              hintText: hintText,
-              hintStyle: GoogleFonts.plusJakartaSans(
-                fontSize: 13,
-                color: Colors.white54.withValues(alpha: 0.5),
-              ),
-              focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(16),
-                borderSide: const BorderSide(color: Color(0xFF00E5FF), width: 1.5),
-              ),
-              enabledBorder: InputBorder.none,
-              border: InputBorder.none,
-              contentPadding: const EdgeInsets.all(12),
+            hintText: hintText,
+            hintStyle: GoogleFonts.plusJakartaSans(
+              fontSize: 13,
+              color: const Color(0xFF475569),
             ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.08)),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: const BorderSide(color: Color(0xFF00E676), width: 1.2),
+            ),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.08)),
+            ),
+            contentPadding: const EdgeInsets.all(12),
           ),
         ),
       ],

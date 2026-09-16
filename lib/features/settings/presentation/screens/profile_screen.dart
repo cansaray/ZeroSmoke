@@ -2,17 +2,16 @@ import 'dart:io';
 import 'dart:ui';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import '../../../../core/widgets/custom_app_bar.dart';
+
 import '../../../../core/security/biometric_auth_service.dart';
 import '../../../../core/services/auth_cleanup_service.dart';
+import '../../../../core/widgets/custom_app_bar.dart';
 import '../../../auth/providers/auth_provider.dart';
-import '../../../dashboard/presentation/providers/stats_provider.dart';
-import '../../../dashboard/presentation/providers/willpower_score_provider.dart';
-import '../../../../core/theme/day_cycle_controller.dart';
 
 class ProfileScreen extends ConsumerStatefulWidget {
   const ProfileScreen({super.key});
@@ -75,9 +74,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       builder: (context) => Container(
         padding: const EdgeInsets.all(24),
         decoration: BoxDecoration(
-          color: Colors.black.withOpacity(0.85),
+          color: const Color(0xFF0B0E14).withValues(alpha: 0.95),
           borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
-          border: Border.all(color: Colors.white24, width: 0.8),
+          border: Border.all(color: Colors.white.withValues(alpha: 0.1), width: 0.8),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -140,13 +139,13 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         width: 110,
         padding: const EdgeInsets.symmetric(vertical: 16),
         decoration: BoxDecoration(
-          color: Colors.white.withOpacity(0.08),
+          color: Colors.white.withValues(alpha: 0.04),
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: Colors.white12, width: 0.8),
+          border: Border.all(color: Colors.white.withValues(alpha: 0.08), width: 0.8),
         ),
         child: Column(
           children: [
-            Icon(icon, color: const Color(0xFF00E5FF), size: 28),
+            Icon(icon, color: const Color(0xFF00D4FF), size: 28),
             const SizedBox(height: 8),
             Text(
               label,
@@ -176,21 +175,96 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final TextEditingController controller = TextEditingController();
     final bool? confirmed = await showDialog<bool>(
       context: context,
-      builder: (BuildContext context) => AlertDialog(
-        title: const Text("Şifre Değiştir"),
-        content: TextField(
-          controller: controller,
-          obscureText: true,
-          decoration: const InputDecoration(hintText: "Yeni Şifre"),
+      builder: (BuildContext context) => Dialog(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(20),
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+            child: Container(
+              padding: const EdgeInsets.all(20),
+              decoration: BoxDecoration(
+                color: const Color(0xFF0B0E14).withValues(alpha: 0.90),
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    "Şifre Değiştir",
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.white,
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  TextField(
+                    controller: controller,
+                    obscureText: true,
+                    style: GoogleFonts.plusJakartaSans(
+                      color: Colors.white,
+                      fontSize: 14,
+                    ),
+                    cursorColor: const Color(0xFF00D4FF),
+                    decoration: InputDecoration(
+                      filled: false,
+                      hintText: "Yeni Şifre (En az 6 karakter)",
+                      hintStyle: GoogleFonts.plusJakartaSans(
+                        color: const Color(0xFF475569),
+                        fontSize: 13,
+                      ),
+                      enabledBorder: const UnderlineInputBorder(
+                        borderSide: BorderSide(color: Colors.white24),
+                      ),
+                      focusedBorder: const UnderlineInputBorder(
+                        borderSide: BorderSide(color: Color(0xFF00D4FF), width: 1.5),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      TextButton(
+                        onPressed: () => Navigator.pop(context, false),
+                        child: Text(
+                          "İptal",
+                          style: GoogleFonts.plusJakartaSans(
+                            color: const Color(0xFF8E9EB5),
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      ElevatedButton(
+                        onPressed: () => Navigator.pop(context, true),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xFF00D4FF).withValues(alpha: 0.15),
+                          elevation: 0,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10),
+                            side: const BorderSide(color: Color(0xFF00D4FF)),
+                          ),
+                        ),
+                        child: Text(
+                          "Güncelle",
+                          style: GoogleFonts.plusJakartaSans(
+                            color: const Color(0xFF00D4FF),
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
         ),
-        actions: <Widget>[
-          TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: const Text("İptal")),
-          TextButton(
-              onPressed: () => Navigator.pop(context, true),
-              child: const Text("Güncelle")),
-        ],
       ),
     );
 
@@ -200,12 +274,14 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         await ref.read(authServiceProvider).updatePassword(controller.text);
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text("Şifreniz başarıyla güncellendi")));
+            const SnackBar(content: Text("Şifreniz başarıyla güncellendi")),
+          );
         }
       } catch (e) {
         if (mounted) {
-          ScaffoldMessenger.of(context)
-              .showSnackBar(SnackBar(content: Text("Hata: $e")));
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text("Hata: $e")),
+          );
         }
       } finally {
         if (mounted) setState(() => _isLoading = false);
@@ -222,19 +298,81 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 
     final bool? confirmed = await showDialog<bool>(
       context: context,
-      builder: (BuildContext context) => AlertDialog(
-        title: const Text("Hesabı Sil"),
-        content: const Text(
-            "Hesabınızı ve tüm verilerinizi silmek istediğinize emin misiniz? Bu işlem geri alınamaz."),
-        actions: <Widget>[
-          TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: const Text("İptal")),
-          TextButton(
-              onPressed: () => Navigator.pop(context, true),
-              child: const Text("HESABI SİL",
-                  style: TextStyle(color: Colors.red))),
-        ],
+      builder: (BuildContext context) => Dialog(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(20),
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+            child: Container(
+              padding: const EdgeInsets.all(20),
+              decoration: BoxDecoration(
+                color: const Color(0xFF0B0E14).withValues(alpha: 0.90),
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: Colors.redAccent.withValues(alpha: 0.3)),
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    "Hesabı Sil",
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.redAccent,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    "Hesabınızı ve tüm verilerinizi silmek istediğinize emin misiniz? Bu işlem geri alınamaz.",
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 13,
+                      color: const Color(0xFF8E9EB5),
+                      height: 1.4,
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      TextButton(
+                        onPressed: () => Navigator.pop(context, false),
+                        child: Text(
+                          "İptal",
+                          style: GoogleFonts.plusJakartaSans(
+                            color: const Color(0xFF8E9EB5),
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      ElevatedButton(
+                        onPressed: () => Navigator.pop(context, true),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.redAccent.withValues(alpha: 0.15),
+                          elevation: 0,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10),
+                            side: const BorderSide(color: Colors.redAccent),
+                          ),
+                        ),
+                        child: Text(
+                          "HESABI SİL",
+                          style: GoogleFonts.plusJakartaSans(
+                            color: Colors.redAccent,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
       ),
     );
 
@@ -245,8 +383,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         if (mounted) Navigator.pop(context);
       } catch (e) {
         if (mounted) {
-          ScaffoldMessenger.of(context)
-              .showSnackBar(SnackBar(content: Text("Hata: $e")));
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text("Hata: $e")),
+          );
         }
       } finally {
         if (mounted) setState(() => _isLoading = false);
@@ -257,26 +396,12 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   @override
   Widget build(BuildContext context) {
     final User? user = ref.watch(currentUserProvider);
-    final stats = ref.watch(quitStatsProvider).value;
-    final willpowerData = ref.watch(willpowerScoreProvider);
-    final bool isMaster = ref.watch(isMasterThemeEnabledProvider);
-    final Color activeColor = isMaster ? Colors.amberAccent : const Color(0xFF00E5FF);
-
-    final int hour = DateTime.now().hour;
-    final bool isLightGlobal = hour >= 6 && hour < 18;
-
-    final Color glassFill = isLightGlobal
-        ? Colors.black.withOpacity(0.15)
-        : Colors.white.withOpacity(0.08);
-
-    final Color glassBorderColor = Colors.white.withOpacity(0.12);
-
     final String fullName = user?.displayName ?? "Kadir Can Saray";
     final String email = user?.email ?? "cansaray@gmail.com";
 
     return Container(
       decoration: const BoxDecoration(
-        color: Color(0xFF0F1115),
+        color: Color(0xFF0B0E14),
       ),
       child: Scaffold(
         backgroundColor: Colors.transparent,
@@ -289,312 +414,212 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             fontSize: 16,
           ),
         ),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          physics: const BouncingScrollPhysics(),
-          padding: const EdgeInsets.fromLTRB(20, 10, 20, 100),
-          child: Column(
-            children: [
-              // 1. Interactive Avatar Section
-                  Center(
-                    child: Column(
-                      children: [
-                        Hero(
-                          tag: 'profile_avatar_hero',
-                          child: GestureDetector(
-                            onTap: _showAvatarPickerModal,
-                            child: Stack(
-                              children: [
-                                Container(
-                                  padding: const EdgeInsets.all(3.5),
-                                  decoration: BoxDecoration(
-                                    shape: BoxShape.circle,
-                                    gradient: LinearGradient(
-                                      colors: [
-                                        activeColor,
-                                        Colors.purpleAccent.shade100,
-                                      ],
-                                    ),
-                                    boxShadow: [
-                                      BoxShadow(
-                                        color: activeColor.withOpacity(0.35),
-                                        blurRadius: 20,
-                                        spreadRadius: 2,
-                                      ),
-                                    ],
-                                  ),
-                                  child: CircleAvatar(
-                                    radius: 48,
-                                    backgroundColor: Colors.black26,
-                                    backgroundImage: (_avatarPath != null &&
-                                            File(_avatarPath!).existsSync())
-                                        ? FileImage(File(_avatarPath!))
-                                            as ImageProvider
-                                        : null,
-                                    child: (_avatarPath == null ||
-                                            !File(_avatarPath!).existsSync())
-                                        ? Text(
-                                            fullName.substring(0, 1).toUpperCase(),
-                                            style: GoogleFonts.plusJakartaSans(
-                                              fontSize: 38,
-                                              color: Colors.white,
-                                              fontWeight: FontWeight.bold,
-                                            ),
-                                          )
-                                        : null,
-                                  ),
-                                ),
-                                Positioned(
-                                  bottom: 2,
-                                  right: 2,
-                                  child: Container(
-                                    padding: const EdgeInsets.all(7),
-                                    decoration: BoxDecoration(
-                                      shape: BoxShape.circle,
-                                      color: activeColor,
-                                      border: Border.all(width: 2),
-                                    ),
-                                    child: const Icon(Icons.camera_alt_rounded,
-                                        size: 15, color: Colors.black),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 14),
-
-                        // Full Name
-                        Text(
-                          fullName,
-                          style: GoogleFonts.plusJakartaSans(
-                            fontSize: 22,
-                            fontWeight: FontWeight.w900,
-                            color: Colors.white,
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-
-                        // Email
-                        Text(
-                          email,
-                          style: GoogleFonts.plusJakartaSans(
-                            fontSize: 13,
-                            color: Colors.white70,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-
-                        // Premium Membership Badge
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 12, vertical: 5),
-                          decoration: BoxDecoration(
-                            color: activeColor.withOpacity(0.15),
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(
-                                color: activeColor.withOpacity(0.4),
-                                width: 0.8),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(Icons.workspace_premium_rounded,
-                                  size: 14, color: activeColor),
-                              const SizedBox(width: 6),
-                              Text(
-                                "PREMIUM ÜYE",
-                                style: GoogleFonts.plusJakartaSans(
-                                  color: activeColor,
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.w900,
-                                  letterSpacing: 1.5,
+        body: SafeArea(
+          child: SingleChildScrollView(
+            physics: const BouncingScrollPhysics(),
+            padding: const EdgeInsets.fromLTRB(20, 10, 20, 100),
+            child: Column(
+              children: [
+                // 1. Avatar & Profile Header
+                Center(
+                  child: Column(
+                    children: [
+                      GestureDetector(
+                        onTap: () {
+                          HapticFeedback.lightImpact();
+                          _showAvatarPickerModal();
+                        },
+                        child: Stack(
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.all(3.5),
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: const Color(0xFF121721),
+                                border: Border.all(
+                                  color: const Color(0xFF334155),
+                                  width: 2,
                                 ),
                               ),
-                            ],
+                              child: CircleAvatar(
+                                radius: 48,
+                                backgroundColor: Colors.black26,
+                                backgroundImage: (_avatarPath != null &&
+                                        File(_avatarPath!).existsSync())
+                                    ? FileImage(File(_avatarPath!)) as ImageProvider
+                                    : null,
+                                child: (_avatarPath == null ||
+                                        !File(_avatarPath!).existsSync())
+                                    ? Text(
+                                        fullName.substring(0, 1).toUpperCase(),
+                                        style: GoogleFonts.plusJakartaSans(
+                                          fontSize: 38,
+                                          color: Colors.white,
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                      )
+                                    : null,
+                              ),
+                            ),
+                            Positioned(
+                              bottom: 2,
+                              right: 2,
+                              child: Container(
+                                padding: const EdgeInsets.all(7),
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: const Color(0xFF1E293B),
+                                  border: Border.all(
+                                    color: const Color(0xFF334155),
+                                    width: 1.5,
+                                  ),
+                                ),
+                                child: const Icon(
+                                  Icons.camera_alt_rounded,
+                                  size: 14,
+                                  color: Colors.white,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 14),
+
+                      // Full Name
+                      Text(
+                        fullName,
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 22,
+                          fontWeight: FontWeight.w900,
+                          color: Colors.white,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+
+                      // Email
+                      Text(
+                        email,
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 13,
+                          color: const Color(0xFF8E9EB5),
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+
+                      // Premium Membership Badge
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 12, vertical: 5),
+                        decoration: BoxDecoration(
+                          color: Colors.transparent,
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: const Color(0xFF00D4FF),
                           ),
                         ),
-                      ],
-                    ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(
+                              Icons.workspace_premium_rounded,
+                              size: 14,
+                              color: Color(0xFF00D4FF),
+                            ),
+                            const SizedBox(width: 6),
+                            Text(
+                              "PREMIUM ÜYE",
+                              style: GoogleFonts.plusJakartaSans(
+                                color: const Color(0xFF00D4FF),
+                                fontSize: 10,
+                                fontWeight: FontWeight.w900,
+                                letterSpacing: 1.5,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
+                ),
 
-                  const SizedBox(height: 28),
+                const SizedBox(height: 28),
 
-                  // 2. Pro-Coach Summary Strip
-                  _buildSummaryBadgeStrip(
-                    stats,
-                    willpowerData,
-                    activeColor,
-                    glassFill,
-                    glassBorderColor,
+                // 2. Action Buttons (Glass Cards)
+                Container(
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.03),
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
                   ),
-
-                  const SizedBox(height: 20),
-
-                  // 3. Security & Actions Glass Card
-                  _buildGlassSectionCard(
-                    glassFill: glassFill,
-                    glassBorderColor: glassBorderColor,
+                  child: Column(
                     children: [
                       _buildProfileTile(
                         icon: Icons.lock_reset_rounded,
                         title: "Şifre Değiştir",
-                        activeColor: activeColor,
+                        iconColor: const Color(0xFF00D4FF),
+                        titleColor: Colors.white,
                         onTap: _changePassword,
                       ),
                       Divider(
-                          color: Colors.white.withOpacity(0.1),
-                          indent: 56,
-                          endIndent: 16),
+                        color: Colors.white.withValues(alpha: 0.08),
+                        height: 1,
+                        indent: 56,
+                        endIndent: 16,
+                      ),
                       _buildProfileTile(
                         icon: Icons.logout_rounded,
                         title: "Güvenli Çıkış",
-                        activeColor: activeColor,
+                        iconColor: Colors.redAccent,
+                        titleColor: Colors.white,
                         onTap: _signOut,
                       ),
                     ],
                   ),
+                ),
 
-                  const SizedBox(height: 20),
+                const SizedBox(height: 20),
 
-                  // 4. Danger Zone Section
-                  Padding(
-                    padding: const EdgeInsets.only(left: 8, bottom: 10),
+                // 3. Danger Zone Section (Hesabımı Sil)
+                Padding(
+                  padding: const EdgeInsets.only(left: 8, bottom: 8),
+                  child: Align(
+                    alignment: Alignment.centerLeft,
                     child: Text(
                       "KRİTİK İŞLEMLER",
                       style: GoogleFonts.plusJakartaSans(
-                        color: Colors.white38,
+                        color: const Color(0xFF8E9EB5),
                         fontSize: 10,
                         fontWeight: FontWeight.w900,
                         letterSpacing: 1.5,
                       ),
                     ),
                   ),
+                ),
 
-                  _buildGlassSectionCard(
-                    glassFill: glassFill,
-                    glassBorderColor: glassBorderColor,
-                    children: [
-                      _buildProfileTile(
-                        icon: Icons.delete_forever_rounded,
-                        title: "Hesabımı Sil",
-                        color: Colors.redAccent,
-                        activeColor: Colors.redAccent,
-                        onTap: _deleteAccount,
-                      ),
-                    ],
+                Container(
+                  decoration: BoxDecoration(
+                    color: Colors.redAccent.withValues(alpha: 0.05),
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: Colors.redAccent.withValues(alpha: 0.2)),
                   ),
+                  child: _buildProfileTile(
+                    icon: Icons.delete_forever_rounded,
+                    title: "Hesabımı Sil",
+                    iconColor: Colors.redAccent,
+                    titleColor: Colors.redAccent,
+                    onTap: _deleteAccount,
+                  ),
+                ),
 
-                  if (_isLoading)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 24),
-                      child: CircularProgressIndicator(color: activeColor),
-                    ),
-                ],
-              ),
+                if (_isLoading)
+                  const Padding(
+                    padding: EdgeInsets.only(top: 24),
+                    child: CircularProgressIndicator(color: Color(0xFF00D4FF)),
+                  ),
+              ],
             ),
-          ),
-        ),
-      );
-  }
-
-  Widget _buildSummaryBadgeStrip(
-    QuitStats? stats,
-    WillpowerScoreData willpowerData,
-    Color activeColor,
-    Color glassFill,
-    Color glassBorderColor,
-  ) {
-    final cleanDays = stats?.days ?? 0;
-
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(24),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 12.0, sigmaY: 12.0),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-          decoration: BoxDecoration(
-            color: glassFill,
-            borderRadius: BorderRadius.circular(24),
-            border: Border.all(color: glassBorderColor, width: 0.8),
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
-            children: [
-              _buildBadgeSummaryItem(
-                icon: Icons.local_fire_department_rounded,
-                value: "$cleanDays Gün",
-                label: "Temiz Seri",
-                color: Colors.orangeAccent,
-              ),
-              Container(width: 1, height: 28, color: Colors.white12),
-              _buildBadgeSummaryItem(
-                icon: Icons.workspace_premium_rounded,
-                value: "${willpowerData.willpowerScore} P",
-                label: willpowerData.resilienceTier,
-                color: Colors.amberAccent,
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildBadgeSummaryItem({
-    required IconData icon,
-    required String value,
-    required String label,
-    required Color color,
-  }) {
-    return Column(
-      children: [
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, size: 16, color: color),
-            const SizedBox(width: 4),
-            Text(
-              value,
-              style: GoogleFonts.plusJakartaSans(
-                fontSize: 14,
-                fontWeight: FontWeight.w900,
-                color: Colors.white,
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 2),
-        Text(
-          label,
-          style: GoogleFonts.plusJakartaSans(
-            fontSize: 9,
-            fontWeight: FontWeight.w700,
-            color: Colors.white60,
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildGlassSectionCard({
-    required Color glassFill,
-    required Color glassBorderColor,
-    required List<Widget> children,
-  }) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(24),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 12.0, sigmaY: 12.0),
-        child: Container(
-          decoration: BoxDecoration(
-            color: glassFill,
-            borderRadius: BorderRadius.circular(24),
-            border: Border.all(color: glassBorderColor, width: 0.8),
-          ),
-          child: Column(
-            children: children,
           ),
         ),
       ),
@@ -605,29 +630,32 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     required IconData icon,
     required String title,
     required VoidCallback onTap,
-    Color color = Colors.white,
-    required Color activeColor,
+    required Color iconColor,
+    required Color titleColor,
   }) {
     return ListTile(
-      contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 4),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
       leading: Container(
-        padding: const EdgeInsets.all(10),
+        padding: const EdgeInsets.all(9),
         decoration: BoxDecoration(
-          color: activeColor.withOpacity(0.12),
-          borderRadius: BorderRadius.circular(14),
+          color: iconColor.withValues(alpha: 0.12),
+          borderRadius: BorderRadius.circular(12),
         ),
-        child: Icon(icon, color: activeColor, size: 20),
+        child: Icon(icon, color: iconColor, size: 20),
       ),
       title: Text(
         title,
         style: GoogleFonts.plusJakartaSans(
-          color: color,
+          color: titleColor,
           fontSize: 14,
           fontWeight: FontWeight.w700,
         ),
       ),
       trailing: const Icon(Icons.chevron_right_rounded, color: Colors.white24),
-      onTap: onTap,
+      onTap: () {
+        HapticFeedback.lightImpact();
+        onTap();
+      },
     );
   }
 }
