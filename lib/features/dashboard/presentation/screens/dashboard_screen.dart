@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
@@ -30,10 +31,11 @@ import 'package:zero_smoke/features/dashboard/presentation/widgets/urge_log_dial
 import 'package:zero_smoke/core/utils/currency_formatter.dart';
 import '../../models/health_milestone.dart';
 import '../providers/willpower_score_provider.dart';
-import '../widgets/bio_flip_card.dart';
 import 'health_gains_screen.dart';
 import 'analytics_dashboard.dart';
 import '../../../../features/achievements/presentation/screens/achievements_screen.dart';
+import '../../../../features/achievements/presentation/providers/medal_ceremony_provider.dart';
+import '../widgets/medal_ceremony_overlay.dart';
 import 'main_navigation_screen.dart';
 
 /// Zero Smoke Hierarchy v2 Gamification Tier Model
@@ -131,6 +133,41 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
   StreamSubscription? _accelerometerSubscription;
   DateTime _lastAccelTime = DateTime.fromMillisecondsSinceEpoch(0);
   int _timerViewMode = 0;
+  bool _showMotivationSlogan = false;
+  String _currentSlogan = "";
+
+  Future<String> _getRandomSlogan() async {
+    try {
+      final String jsonString = await rootBundle.loadString('assets/zeroSmoke_soz.json');
+      final dynamic decoded = json.decode(jsonString);
+      if (decoded is List && decoded.isNotEmpty) {
+        final math.Random random = math.Random();
+        final dynamic item = decoded[random.nextInt(decoded.length)];
+        if (item is Map && item.containsKey('text') && item['text'] != null) {
+          final String text = item['text'].toString().trim();
+          if (text.isNotEmpty) return text;
+        }
+      }
+    } catch (_) {}
+
+    try {
+      final String jsonString = await rootBundle.loadString('assets/quotes.json');
+      final dynamic decoded = json.decode(jsonString);
+      if (decoded is List && decoded.isNotEmpty) {
+        final math.Random random = math.Random();
+        final dynamic item = decoded[random.nextInt(decoded.length)];
+        if (item is Map) {
+          final String text = (item['tr'] ?? item['text'] ?? item['en'] ?? '').toString().trim();
+          final String author = (item['author'] ?? '').toString().trim();
+          if (text.isNotEmpty) {
+            return (author.isNotEmpty && author != 'Unknown') ? '"$text"\n— $author' : '"$text"';
+          }
+        }
+      }
+    } catch (_) {}
+
+    return "Her içmediğin sigara, gelecekteki kendine verdiğin bir sözdür.";
+  }
 
   String _formatLifeRegained(double minutes) {
     if (minutes >= 1440) {
@@ -1211,6 +1248,317 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
     }
   }
 
+  Widget _buildDiskContent(
+    QuitStats metrics,
+    MedalCeremonyState ceremonyState,
+    GamificationRank currentRank,
+  ) {
+    if (_showMotivationSlogan) {
+      return Container(
+        key: const ValueKey<String>('motivation_slogan_view'),
+        width: 268,
+        height: 268,
+        padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 16),
+        child: Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: <Widget>[
+              const Icon(
+                Icons.format_quote_rounded,
+                color: Colors.cyanAccent,
+                size: 26,
+              ),
+              const SizedBox(height: 6),
+              Expanded(
+                child: Center(
+                  child: SingleChildScrollView(
+                    physics: const BouncingScrollPhysics(),
+                    child: Text(
+                      _currentSlogan,
+                      textAlign: TextAlign.center,
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                        color: Colors.white,
+                        height: 1.45,
+                        shadows: <Shadow>[
+                          Shadow(
+                            color: Colors.cyanAccent.withOpacity(0.6),
+                            blurRadius: 12,
+                          ),
+                          Shadow(
+                            color: Colors.black.withOpacity(0.9),
+                            offset: const Offset(1, 2),
+                            blurRadius: 4,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                "Kapatmak için rütbeye tekrar dokun",
+                style: GoogleFonts.plusJakartaSans(
+                  fontSize: 10,
+                  fontWeight: FontWeight.w500,
+                  color: Colors.white38,
+                  letterSpacing: 0.5,
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    if (ceremonyState.isCeremonyActive) {
+      return MedalCeremonyOverlay(
+        key: ValueKey<String>('ceremony_${ceremonyState.ceremonyMedal!.id}'),
+        medal: ceremonyState.ceremonyMedal!,
+        quitDate: metrics.startDate,
+        onAccept: () {
+          ref.read(medalCeremonyNotifierProvider.notifier).acceptCeremony();
+        },
+      );
+    }
+
+    return GestureDetector(
+      key: const ValueKey<String>('normal_timer'),
+      behavior: HitTestBehavior.opaque,
+      onTap: () {
+        HapticFeedback.lightImpact();
+        setState(() {
+          _timerViewMode = (_timerViewMode + 1) % 4;
+        });
+      },
+      onLongPress: () {
+        HapticFeedback.heavyImpact();
+        _showMilestoneShareDialog(context, metrics);
+      },
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            _timerViewMode == 0
+                ? "DUMANSIZ ZAMAN"
+                : (_timerViewMode == 1
+                    ? "KAZANILAN ÖMÜR"
+                    : (_timerViewMode == 2 ? "EN YAKIN HEDEF" : "MADDİ HEDEF")),
+            style: GoogleFonts.plusJakartaSans(
+              color: Colors.white54,
+              fontSize: 12,
+              letterSpacing: 1.8,
+              fontWeight: FontWeight.w700,
+              shadows: [
+                Shadow(
+                  color: Colors.black.withOpacity(0.8),
+                  offset: const Offset(1, 1),
+                  blurRadius: 3,
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 8),
+          if (_timerViewMode == 0) ...[
+            Text(
+              _getLargestSignificantUnit(metrics.duration),
+              style: GoogleFonts.rajdhani(
+                color: Colors.white,
+                fontSize: 34,
+                fontWeight: FontWeight.w900,
+                letterSpacing: 1.0,
+                fontFeatures: const [FontFeature.tabularFigures()],
+                shadows: [
+                  Shadow(
+                    color: currentRank.primaryColor.withOpacity(0.8),
+                    blurRadius: 15,
+                  ),
+                  Shadow(
+                    color: Colors.black.withOpacity(0.9),
+                    offset: const Offset(1, 2),
+                    blurRadius: 4,
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              "${metrics.duration.inDays} GÜN",
+              style: GoogleFonts.plusJakartaSans(
+                color: Colors.white54,
+                fontSize: 14,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 1.2,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
+            const SizedBox(height: 6),
+            Consumer(
+              builder: (BuildContext context, WidgetRef ref, Widget? child) {
+                final QuitStats? liveMetrics = ref.watch(quitStatsProvider).value;
+                final int liveHours = liveMetrics != null ? (liveMetrics.duration.inHours % 24) : (metrics.duration.inHours % 24);
+                final int liveMinutes = liveMetrics != null ? (liveMetrics.duration.inMinutes % 60) : (metrics.duration.inMinutes % 60);
+                final int liveSeconds = liveMetrics != null ? (liveMetrics.duration.inSeconds % 60) : (metrics.duration.inSeconds % 60);
+                return Text(
+                  "${liveHours.toString().padLeft(2, '0')}:${liveMinutes.toString().padLeft(2, '0')}:${liveSeconds.toString().padLeft(2, '0')}",
+                  style: GoogleFonts.jetBrainsMono(
+                    color: currentRank.secondaryColor,
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                    letterSpacing: 1.0,
+                    shadows: [
+                      Shadow(
+                        color: currentRank.secondaryColor.withOpacity(0.6),
+                        blurRadius: 10,
+                      ),
+                    ],
+                  ),
+                );
+              },
+            ),
+          ] else if (_timerViewMode == 1) ...[
+            Text(
+              _formatLifeRegained(metrics.lifeRegainedMinutes),
+              style: GoogleFonts.rajdhani(
+                color: Colors.lightGreenAccent,
+                fontSize: 34,
+                fontWeight: FontWeight.bold,
+                fontFeatures: const [FontFeature.tabularFigures()],
+                shadows: [
+                  Shadow(
+                    color: Colors.lightGreenAccent.withOpacity(0.6),
+                    blurRadius: 12,
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              "SİGARA İÇİLMEDEN KAZANILAN 🫁",
+              style: GoogleFonts.plusJakartaSans(
+                color: Colors.white54,
+                fontSize: 10,
+                letterSpacing: 1.5,
+              ),
+            ),
+          ] else if (_timerViewMode == 2) ...[
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Text(
+                () {
+                  final willpowerData = ref.watch(willpowerScoreProvider);
+                  HealthMilestone? nearest;
+                  for (final m in milestones) {
+                    final p = m.getProgress(metrics.duration, packYears: willpowerData.packYears);
+                    if (p < 1.0) {
+                      nearest = m;
+                      break;
+                    }
+                  }
+                  nearest ??= milestones.isNotEmpty ? milestones.last : null;
+                  return nearest?.title ?? "Tüm Hedefler Tamam!";
+                }(),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: GoogleFonts.plusJakartaSans(
+                  color: Colors.white,
+                  fontSize: 15,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              () {
+                final willpowerData = ref.watch(willpowerScoreProvider);
+                HealthMilestone? nearest;
+                double nearestProg = 0.0;
+                for (final m in milestones) {
+                  final p = m.getProgress(metrics.duration, packYears: willpowerData.packYears);
+                  if (p < 1.0) {
+                    nearest = m;
+                    nearestProg = p;
+                    break;
+                  }
+                }
+                nearest ??= milestones.isNotEmpty ? milestones.last : null;
+                nearestProg = nearest != null ? nearest.getProgress(metrics.duration, packYears: willpowerData.packYears) : 1.0;
+                return "%${(nearestProg * 100).toInt()}";
+              }(),
+              style: GoogleFonts.rajdhani(
+                color: Colors.cyanAccent,
+                fontSize: 32,
+                fontWeight: FontWeight.w900,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              () {
+                final willpowerData = ref.watch(willpowerScoreProvider);
+                HealthMilestone? nearest;
+                for (final m in milestones) {
+                  final p = m.getProgress(metrics.duration, packYears: willpowerData.packYears);
+                  if (p < 1.0) {
+                    nearest = m;
+                    break;
+                  }
+                }
+                nearest ??= milestones.isNotEmpty ? milestones.last : null;
+                return nearest?.timeText ?? "";
+              }(),
+              style: GoogleFonts.plusJakartaSans(
+                color: Colors.white54,
+                fontSize: 11,
+                letterSpacing: 1.2,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
+          ] else ...[
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Text(
+                metrics.dreamChestName != null && metrics.dreamChestName!.trim().isNotEmpty
+                    ? metrics.dreamChestName!
+                    : "Mac Studio Hedefi",
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: GoogleFonts.plusJakartaSans(
+                  color: Colors.white,
+                  fontSize: 15,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              CurrencyFormatter.format(metrics.savedMoney),
+              style: GoogleFonts.jetBrainsMono(
+                color: Colors.greenAccent,
+                fontSize: 22,
+                fontWeight: FontWeight.w900,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              "%${(metrics.targetProgress * 100).toInt()} Tamamlandı",
+              style: GoogleFonts.plusJakartaSans(
+                color: Colors.white54,
+                fontSize: 11,
+                letterSpacing: 1.2,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final isFocusMode = ref.watch(isFocusModeProvider);
@@ -1243,7 +1591,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
 
     ref.listen(quitStatsProvider, (previous, next) {
       if (next.hasValue) {
-        _checkMilestones(next.value!.notSmokedCount);
+        final QuitStats stats = next.value!;
+        _checkMilestones(stats.notSmokedCount);
+        ref.read(medalCeremonyNotifierProvider.notifier).checkUncelebratedMedals(stats.days);
       }
     });
 
@@ -1257,6 +1607,13 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
       lifeRegainedMinutes: 0,
       targetProgress: 0,
     );
+
+    final MedalCeremonyState ceremonyState = ref.watch(medalCeremonyNotifierProvider);
+    if (!ceremonyState.isChecked && metrics.days >= 0) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        ref.read(medalCeremonyNotifierProvider.notifier).checkUncelebratedMedals(metrics.days);
+      });
+    }
 
     // Gamification Rank Hierarchy Calculation with null-safe fallback
     final GamificationRank currentRank = GamificationRank.fromDuration(metrics.duration);
@@ -1390,25 +1747,53 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                         Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  currentRank.icon,
-                                  size: 16,
-                                  color: currentRank.primaryColor,
-                                ),
-                                const SizedBox(width: 5),
-                                Text(
-                                  currentRank.title,
-                                  style: GoogleFonts.rajdhani(
-                                    color: currentRank.primaryColor,
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w800,
-                                    letterSpacing: 0.8,
+                            GestureDetector(
+                              onTap: () async {
+                                HapticFeedback.mediumImpact();
+                                final bool nextState = !_showMotivationSlogan;
+                                if (nextState) {
+                                  final String slogan = await _getRandomSlogan();
+                                  setState(() {
+                                    _showMotivationSlogan = true;
+                                    _currentSlogan = slogan;
+                                  });
+                                } else {
+                                  setState(() {
+                                    _showMotivationSlogan = false;
+                                  });
+                                }
+                              },
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                decoration: BoxDecoration(
+                                  color: currentRank.primaryColor.withOpacity(0.12),
+                                  borderRadius: BorderRadius.circular(12),
+                                  border: Border.all(
+                                    color: currentRank.primaryColor.withOpacity(0.35),
+                                    width: 1,
                                   ),
                                 ),
-                              ],
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(
+                                      currentRank.icon,
+                                      size: 16,
+                                      color: currentRank.primaryColor,
+                                    ),
+                                    const SizedBox(width: 5),
+                                    Text(
+                                      currentRank.title,
+                                      style: GoogleFonts.rajdhani(
+                                        color: currentRank.primaryColor,
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w800,
+                                        letterSpacing: 0.8,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
                             ),
                             const SizedBox(width: 6),
                             IconButton(
@@ -1520,325 +1905,24 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                                 ],
                               ),
                               child: Center(
-                                child: GestureDetector(
-                                  behavior: HitTestBehavior.opaque,
-                                  onTap: () {
-                                    HapticFeedback.lightImpact();
-                                    setState(() {
-                                      _timerViewMode = (_timerViewMode + 1) % 4;
-                                    });
+                                child: AnimatedSwitcher(
+                                  duration: const Duration(milliseconds: 400),
+                                  switchInCurve: Curves.easeInOut,
+                                  switchOutCurve: Curves.easeInOut,
+                                  transitionBuilder: (Widget child, Animation<double> animation) {
+                                    return FadeTransition(opacity: animation, child: child);
                                   },
-                                  onLongPress: () {
-                                    HapticFeedback.heavyImpact();
-                                    _showMilestoneShareDialog(context, metrics);
-                                  },
-                                  child: Column(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Text(
-                                        _timerViewMode == 0
-                                            ? "DUMANSIZ ZAMAN"
-                                            : (_timerViewMode == 1
-                                                ? "KAZANILAN ÖMÜR"
-                                                : (_timerViewMode == 2 ? "EN YAKIN HEDEF" : "MADDİ HEDEF")),
-                                        style: GoogleFonts.plusJakartaSans(
-                                          color: Colors.white54,
-                                          fontSize: 12,
-                                          letterSpacing: 1.8,
-                                          fontWeight: FontWeight.w700,
-                                          shadows: [
-                                            Shadow(
-                                              color: Colors.black.withOpacity(0.8),
-                                              offset: const Offset(1, 1),
-                                              blurRadius: 3,
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                      const SizedBox(height: 8),
-                                      if (_timerViewMode == 0) ...[
-                                        Text(
-                                          _getLargestSignificantUnit(metrics.duration),
-                                          style: GoogleFonts.rajdhani(
-                                            color: Colors.white,
-                                            fontSize: 34,
-                                            fontWeight: FontWeight.w900,
-                                            letterSpacing: 1.0,
-                                            fontFeatures: const [FontFeature.tabularFigures()],
-                                            shadows: [
-                                              Shadow(
-                                                color: currentRank.primaryColor.withOpacity(0.8),
-                                                blurRadius: 15,
-                                              ),
-                                              Shadow(
-                                                color: Colors.black.withOpacity(0.9),
-                                                offset: const Offset(1, 2),
-                                                blurRadius: 4,
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                        const SizedBox(height: 4),
-                                        Text(
-                                          "${metrics.duration.inDays} GÜN",
-                                          style: GoogleFonts.plusJakartaSans(
-                                            color: Colors.white54,
-                                            fontSize: 14,
-                                            fontWeight: FontWeight.w700,
-                                            letterSpacing: 1.2,
-                                            fontFeatures: const [FontFeature.tabularFigures()],
-                                          ),
-                                        ),
-                                        const SizedBox(height: 6),
-                                        Consumer(
-                                          builder: (BuildContext context, WidgetRef ref, Widget? child) {
-                                            final QuitStats? liveMetrics = ref.watch(quitStatsProvider).value;
-                                            final int liveHours = liveMetrics != null ? (liveMetrics.duration.inHours % 24) : (metrics.duration.inHours % 24);
-                                            final int liveMinutes = liveMetrics != null ? (liveMetrics.duration.inMinutes % 60) : (metrics.duration.inMinutes % 60);
-                                            final int liveSeconds = liveMetrics != null ? (liveMetrics.duration.inSeconds % 60) : (metrics.duration.inSeconds % 60);
-                                            return Text(
-                                              "${liveHours.toString().padLeft(2, '0')}:${liveMinutes.toString().padLeft(2, '0')}:${liveSeconds.toString().padLeft(2, '0')}",
-                                              style: GoogleFonts.jetBrainsMono(
-                                                color: currentRank.secondaryColor,
-                                                fontSize: 16,
-                                                fontWeight: FontWeight.bold,
-                                                fontFeatures: const [FontFeature.tabularFigures()],
-                                                letterSpacing: 1.0,
-                                                shadows: [
-                                                  Shadow(
-                                                    color: currentRank.secondaryColor.withOpacity(0.6),
-                                                    blurRadius: 10,
-                                                  ),
-                                                ],
-                                              ),
-                                            );
-                                          },
-                                        ),
-                                      ] else if (_timerViewMode == 1) ...[
-                                        Text(
-                                          _formatLifeRegained(metrics.lifeRegainedMinutes),
-                                          style: GoogleFonts.rajdhani(
-                                            color: Colors.lightGreenAccent,
-                                            fontSize: 34,
-                                            fontWeight: FontWeight.bold,
-                                            fontFeatures: const [FontFeature.tabularFigures()],
-                                            shadows: [
-                                              Shadow(
-                                                color: Colors.lightGreenAccent.withOpacity(0.6),
-                                                blurRadius: 12,
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                        const SizedBox(height: 8),
-                                        Text(
-                                          "SİGARA İÇİLMEDEN KAZANILAN 🫁",
-                                          style: GoogleFonts.plusJakartaSans(
-                                            color: Colors.white54,
-                                            fontSize: 10,
-                                            letterSpacing: 1.5,
-                                          ),
-                                        ),
-                                      ] else if (_timerViewMode == 2) ...[
-                                        Padding(
-                                          padding: const EdgeInsets.symmetric(horizontal: 16),
-                                          child: Text(
-                                            () {
-                                              final willpowerData = ref.watch(willpowerScoreProvider);
-                                              HealthMilestone? nearest;
-                                              for (final m in milestones) {
-                                                final p = m.getProgress(metrics.duration, packYears: willpowerData.packYears);
-                                                if (p < 1.0) {
-                                                  nearest = m;
-                                                  break;
-                                                }
-                                              }
-                                              nearest ??= milestones.isNotEmpty ? milestones.last : null;
-                                              return nearest?.title ?? "Tüm Hedefler Tamam!";
-                                            }(),
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
-                                            style: GoogleFonts.plusJakartaSans(
-                                              color: Colors.white,
-                                              fontSize: 15,
-                                              fontWeight: FontWeight.bold,
-                                            ),
-                                          ),
-                                        ),
-                                        const SizedBox(height: 6),
-                                        Text(
-                                          () {
-                                            final willpowerData = ref.watch(willpowerScoreProvider);
-                                            HealthMilestone? nearest;
-                                            double nearestProg = 0.0;
-                                            for (final m in milestones) {
-                                              final p = m.getProgress(metrics.duration, packYears: willpowerData.packYears);
-                                              if (p < 1.0) {
-                                                nearest = m;
-                                                nearestProg = p;
-                                                break;
-                                              }
-                                            }
-                                            nearest ??= milestones.isNotEmpty ? milestones.last : null;
-                                            nearestProg = nearest != null ? nearest.getProgress(metrics.duration, packYears: willpowerData.packYears) : 1.0;
-                                            return "%${(nearestProg * 100).toInt()}";
-                                          }(),
-                                          style: GoogleFonts.rajdhani(
-                                            color: Colors.cyanAccent,
-                                            fontSize: 32,
-                                            fontWeight: FontWeight.w900,
-                                            fontFeatures: const [FontFeature.tabularFigures()],
-                                          ),
-                                        ),
-                                        const SizedBox(height: 4),
-                                        Text(
-                                          () {
-                                            final willpowerData = ref.watch(willpowerScoreProvider);
-                                            HealthMilestone? nearest;
-                                            for (final m in milestones) {
-                                              final p = m.getProgress(metrics.duration, packYears: willpowerData.packYears);
-                                              if (p < 1.0) {
-                                                nearest = m;
-                                                break;
-                                              }
-                                            }
-                                            nearest ??= milestones.isNotEmpty ? milestones.last : null;
-                                            return nearest?.timeText ?? "";
-                                          }(),
-                                          style: GoogleFonts.plusJakartaSans(
-                                            color: Colors.white54,
-                                            fontSize: 11,
-                                            letterSpacing: 1.2,
-                                            fontFeatures: const [FontFeature.tabularFigures()],
-                                          ),
-                                        ),
-                                      ] else ...[
-                                        Padding(
-                                          padding: const EdgeInsets.symmetric(horizontal: 16),
-                                          child: Text(
-                                            metrics.dreamChestName != null && metrics.dreamChestName!.trim().isNotEmpty
-                                                ? metrics.dreamChestName!
-                                                : "Mac Studio Hedefi",
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
-                                            style: GoogleFonts.plusJakartaSans(
-                                              color: Colors.white,
-                                              fontSize: 15,
-                                              fontWeight: FontWeight.bold,
-                                            ),
-                                          ),
-                                        ),
-                                        const SizedBox(height: 6),
-                                        Text(
-                                          CurrencyFormatter.format(metrics.savedMoney),
-                                          style: GoogleFonts.jetBrainsMono(
-                                            color: Colors.greenAccent,
-                                            fontSize: 22,
-                                            fontWeight: FontWeight.w900,
-                                            fontFeatures: const [FontFeature.tabularFigures()],
-                                          ),
-                                        ),
-                                        const SizedBox(height: 4),
-                                        Text(
-                                          "%${(metrics.targetProgress * 100).toInt()} Tamamlandı",
-                                          style: GoogleFonts.plusJakartaSans(
-                                            color: Colors.white54,
-                                            fontSize: 11,
-                                            letterSpacing: 1.2,
-                                            fontFeatures: const [FontFeature.tabularFigures()],
-                                          ),
-                                        ),
-                                      ],
-                                    ],
+                                  child: _buildDiskContent(metrics, ceremonyState, currentRank),
+                                    ),
                                   ),
                                 ),
                               ),
                             ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-
-                  // Spacing below Hero Area
-                  const SizedBox(height: 24),
-
-                  // Active Biological Recovery Phase 3D Flip Card Section
-                  Builder(
-                    builder: (BuildContext context) {
-                      final willpowerData = ref.watch(willpowerScoreProvider);
-                      HealthMilestone? activeMilestone;
-                      double activeProgress = 0.0;
-                      for (final m in milestones) {
-                        final p = m.getProgress(metrics.duration, packYears: willpowerData.packYears);
-                        if (p < 1.0) {
-                          activeMilestone = m;
-                          activeProgress = p;
-                          break;
-                        }
-                      }
-                      activeMilestone ??= milestones.last;
-                      activeProgress = activeMilestone.getProgress(metrics.duration, packYears: willpowerData.packYears);
-
-                      return Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 20),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Row(
-                                  children: [
-                                    const Icon(
-                                      Icons.favorite_rounded,
-                                      color: Colors.greenAccent,
-                                      size: 16,
-                                    ),
-                                    const SizedBox(width: 6),
-                                    Text(
-                                      "AKTİF BİYOLOJİK İYİLEŞME",
-                                      style: GoogleFonts.plusJakartaSans(
-                                        color: Colors.white70,
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.bold,
-                                        letterSpacing: 1.2,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                InkWell(
-                                  onTap: () {
-                                    HapticFeedback.lightImpact();
-                                    HealthGainsScreen.navigateTo(context);
-                                  },
-                                  borderRadius: BorderRadius.circular(8),
-                                  child: Padding(
-                                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                                    child: Text(
-                                      "Tümünü Gör >",
-                                      style: GoogleFonts.plusJakartaSans(
-                                        color: Colors.cyanAccent,
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.bold,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 10),
-                            BioFlipCard(
-                              milestone: activeMilestone,
-                              progress: activeProgress,
-                              isDashboardView: true,
-                            ),
                           ],
                         ),
-                      );
-                    },
-                  ),
+                      ),
 
+                  // Spacing below Hero Area
                   const SizedBox(height: 24),
 
                   // 4. 3D Flip Glassmorphism Stat Cards Section (Balanced flex: 1 each)

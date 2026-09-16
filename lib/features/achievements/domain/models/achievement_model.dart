@@ -9,6 +9,7 @@ class Achievement {
   final IconData icon;
   final int requiredDays;
   final AchievementTier tier;
+  final bool isCelebrated;
 
   Achievement({
     required this.id,
@@ -17,6 +18,7 @@ class Achievement {
     required this.icon,
     required this.requiredDays,
     this.tier = AchievementTier.bronze,
+    this.isCelebrated = false,
   });
 
   double getProgress(int currentDays) {
@@ -24,6 +26,46 @@ class Achievement {
   }
 
   bool isUnlocked(int currentDays) => currentDays >= requiredDays;
+
+  Achievement copyWith({
+    bool? isCelebrated,
+  }) {
+    return Achievement(
+      id: id,
+      title: title,
+      description: description,
+      icon: icon,
+      requiredDays: requiredDays,
+      tier: tier,
+      isCelebrated: isCelebrated ?? this.isCelebrated,
+    );
+  }
+
+  String get assetPath {
+    final int index = allAchievements.indexWhere((Achievement a) => a.id == id);
+    final List<String> files = <String>[
+      "medal_00_first_step.jpg",
+      "medal_01_uyanis.jpg",
+      "medal_02_rookie.jpg",
+      "medal_03_resurrection.jpg",
+      "medal_04_warrior.jpg",
+      "medal_05_iron_will.jpg",
+      "medal_06_bronze_breath.jpg",
+      "medal_07_silver_blood.jpg",
+      "medal_08_gold_capacity.jpg",
+      "medal_09_platinum_mind.jpg",
+      "medal_10_legend.jpg",
+      "medal_11_titan.jpg",
+      "medal_12_olympus.jpg",
+      "medal_13_absolute.jpg",
+      "medal_14_immortal.jpg",
+    ];
+
+    if (index >= 0 && index < files.length) {
+      return "assets/images/medals/${files[index]}";
+    }
+    return "assets/images/medals/medal_00_first_step.jpg";
+  }
 }
 
 final List<Achievement> allAchievements = <Achievement>[
