@@ -2,6 +2,12 @@ import 'package:isar/isar.dart';
 
 part 'user_stats.g.dart';
 
+enum UserPath {
+  active_fighter,
+  veteran,
+  pure_blood,
+}
+
 @collection
 class UserStats {
   UserStats();
@@ -28,6 +34,30 @@ class UserStats {
   // Elite Macro Cycle: Total Clean Time (Volume)
   int totalVolumeSeconds = 0;
 
+  // User Path & Shadow Benchmarking
+  String userPath = 'active_fighter'; // 'active_fighter', 'veteran', 'pure_blood'
+  int userAge = 0;
+
+  @ignore
+  UserPath get pathEnum {
+    switch (userPath) {
+      case 'veteran':
+        return UserPath.veteran;
+      case 'pure_blood':
+        return UserPath.pure_blood;
+      case 'active_fighter':
+      default:
+        return UserPath.active_fighter;
+    }
+  }
+
+  @ignore
+  bool get isPureBlood => userPath == 'pure_blood';
+  @ignore
+  bool get isVeteran => userPath == 'veteran';
+  @ignore
+  bool get isActiveFighter => userPath == 'active_fighter';
+
   Map<String, dynamic> toMap() {
     return <String, dynamic>{
       'uid': uid,
@@ -43,16 +73,18 @@ class UserStats {
       'longestStreakDays': longestStreakDays,
       'highestSavingsPR': highestSavingsPR,
       'totalVolumeSeconds': totalVolumeSeconds,
+      'userPath': userPath,
+      'userAge': userAge,
     };
   }
 
   factory UserStats.fromMap(Map<String, dynamic> map) {
     return UserStats()
       ..uid = map['uid'] as String?
-      ..quitDate = DateTime.parse(map['quitDate'] as String)
-      ..dailyConsumption = map['dailyConsumption'] as int
-      ..packetCost = (map['packetCost'] as num).toDouble()
-      ..cigarettesInPacket = map['cigarettesInPacket'] as int
+      ..quitDate = map['quitDate'] != null ? DateTime.parse(map['quitDate'] as String) : DateTime.now()
+      ..dailyConsumption = map['dailyConsumption'] as int? ?? 20
+      ..packetCost = (map['packetCost'] as num?)?.toDouble() ?? 60.0
+      ..cigarettesInPacket = map['cigarettesInPacket'] as int? ?? 20
       ..yearsSmoked = map['yearsSmoked'] as int? ?? 0
       ..mainMotivation = map['mainMotivation'] as String?
       ..criticalCrisisHour = map['criticalCrisisHour'] as String?
@@ -60,6 +92,8 @@ class UserStats {
       ..dreamChestCost = (map['dreamChestCost'] as num?)?.toDouble()
       ..longestStreakDays = map['longestStreakDays'] as int? ?? 0
       ..highestSavingsPR = (map['highestSavingsPR'] as num?)?.toDouble() ?? 0.0
-      ..totalVolumeSeconds = map['totalVolumeSeconds'] as int? ?? 0;
+      ..totalVolumeSeconds = map['totalVolumeSeconds'] as int? ?? 0
+      ..userPath = map['userPath'] as String? ?? 'active_fighter'
+      ..userAge = map['userAge'] as int? ?? 0;
   }
 }

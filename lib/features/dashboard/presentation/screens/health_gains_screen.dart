@@ -9,7 +9,6 @@ import '../providers/stats_provider.dart';
 import '../providers/willpower_score_provider.dart';
 import '../../models/health_milestone.dart';
 import '../widgets/bio_flip_card.dart';
-import '../../../../core/widgets/shimmer_widget.dart';
 
 class ScrollOffsetProvider extends InheritedWidget {
   final double scrollOffset;
@@ -80,6 +79,7 @@ class _HealthGainsScreenState extends ConsumerState<HealthGainsScreen> with Tick
   Widget build(BuildContext context) {
     final AsyncValue<QuitStats> metricsAsync = ref.watch(quitStatsProvider);
     final WillpowerScoreData willpowerData = ref.watch(willpowerScoreProvider);
+    final bool isPureBlood = metricsAsync.value?.isPureBlood == true;
 
     return Scaffold(
       backgroundColor: const Color(0xFF0F1115),
@@ -88,9 +88,9 @@ class _HealthGainsScreenState extends ConsumerState<HealthGainsScreen> with Tick
         elevation: 0,
         centerTitle: true,
         title: Column(
-          children: [
+          children: <Widget>[
             Text(
-              "BİYOLOJİK İYİLEŞME",
+              isPureBlood ? "KORUNAN BİYOLOJİ" : "BİYOLOJİK İYİLEŞME",
               style: GoogleFonts.plusJakartaSans(
                 color: Colors.white,
                 fontWeight: FontWeight.bold,
@@ -99,25 +99,30 @@ class _HealthGainsScreenState extends ConsumerState<HealthGainsScreen> with Tick
               ),
             ),
             metricsAsync.maybeWhen(
-              data: (metrics) {
+              data: (QuitStats metrics) {
+                final bool pure = metrics.isPureBlood;
                 final List<double> progressValues = milestones
-                    .map((m) => m.getProgress(metrics.duration, packYears: willpowerData.packYears))
+                    .map((m) => pure ? 1.0 : m.getProgress(metrics.duration, packYears: willpowerData.packYears))
                     .toList();
-                int completedCount = 0;
-                double totalProgress = 0;
-                for (final p in progressValues) {
-                  if (p >= 1.0) completedCount++;
-                  totalProgress += p;
+                int completedCount = pure ? milestones.length : 0;
+                double totalProgress = pure ? milestones.length.toDouble() : 0;
+                if (!pure) {
+                  for (final p in progressValues) {
+                    if (p >= 1.0) completedCount++;
+                    totalProgress += p;
+                  }
                 }
                 final double avgProgress = totalProgress / milestones.length;
 
                 return Text(
-                  "$completedCount KAZANIM | %${(avgProgress * 100).toInt()} İYİLEŞME",
+                  pure
+                      ? "%100 KORUNMUŞ DOKU | SAFKAN AKCİĞER"
+                      : "$completedCount KAZANIM | %${(avgProgress * 100).toInt()} İYİLEŞME",
                   style: GoogleFonts.plusJakartaSans(
                     fontWeight: FontWeight.bold,
                     fontSize: 10,
                     letterSpacing: 1.2,
-                    color: Colors.white54,
+                    color: pure ? const Color(0xFF00E676) : Colors.white54,
                   ),
                 );
               },
@@ -135,7 +140,7 @@ class _HealthGainsScreenState extends ConsumerState<HealthGainsScreen> with Tick
         ),
       ),
       body: Stack(
-        children: [
+        children: <Widget>[
           // Ambient Glow Background
           Positioned(
             top: -40,
@@ -147,27 +152,33 @@ class _HealthGainsScreenState extends ConsumerState<HealthGainsScreen> with Tick
                 height: 200,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: Colors.purpleAccent.withOpacity(0.15),
+                  color: isPureBlood
+                      ? const Color(0xFF00E676).withValues(alpha: 0.2)
+                      : Colors.purpleAccent.withValues(alpha: 0.15),
                 ),
               ),
             ),
           ),
           metricsAsync.when(
             data: (QuitStats metrics) {
+              final bool pure = metrics.isPureBlood;
               final List<double> progressValues = milestones
-                  .map((m) => m.getProgress(metrics.duration, packYears: willpowerData.packYears))
+                  .map((m) => pure ? 1.0 : m.getProgress(metrics.duration, packYears: willpowerData.packYears))
                   .toList();
 
-              double totalProgress = 0;
-              for (final p in progressValues) {
-                totalProgress += p;
+              double totalProgress = pure ? milestones.length.toDouble() : 0;
+              if (!pure) {
+                for (final p in progressValues) {
+                  totalProgress += p;
+                }
               }
               final double avgProgress = totalProgress / milestones.length;
 
-              if ((avgProgress >= 0.25 && avgProgress < 0.26) ||
-                  (avgProgress >= 0.50 && avgProgress < 0.51) ||
-                  (avgProgress >= 0.75 && avgProgress < 0.76) ||
-                  avgProgress >= 1.0) {
+              if (!pure &&
+                  ((avgProgress >= 0.25 && avgProgress < 0.26) ||
+                      (avgProgress >= 0.50 && avgProgress < 0.51) ||
+                      (avgProgress >= 0.75 && avgProgress < 0.76) ||
+                      avgProgress >= 1.0)) {
                 _confettiController.play();
               }
 
@@ -193,23 +204,27 @@ class _HealthGainsScreenState extends ConsumerState<HealthGainsScreen> with Tick
                                   child: Container(
                                     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                                     decoration: BoxDecoration(
-                                      color: Colors.white.withOpacity(0.05),
+                                      color: Colors.white.withValues(alpha: 0.05),
                                       borderRadius: BorderRadius.circular(20),
                                       border: Border.all(
-                                        color: Colors.white.withOpacity(0.1),
+                                        color: pure
+                                            ? const Color(0xFF00E676).withValues(alpha: 0.4)
+                                            : Colors.white.withValues(alpha: 0.1),
                                       ),
                                     ),
                                     child: Row(
-                                      children: [
-                                        const Icon(
-                                          Icons.health_and_safety_rounded,
-                                          color: Colors.cyanAccent,
+                                      children: <Widget>[
+                                        Icon(
+                                          pure ? Icons.shield_rounded : Icons.health_and_safety_rounded,
+                                          color: pure ? const Color(0xFF00E676) : Colors.cyanAccent,
                                           size: 22,
                                         ),
                                         const SizedBox(width: 10),
                                         Expanded(
                                           child: Text(
-                                            "Toplam İyileşme: %${(avgProgress * 100).toInt()}",
+                                            pure
+                                                ? "Safkan Biyolojik Koruma: %100"
+                                                : "Toplam İyileşme: %${(avgProgress * 100).toInt()}",
                                             style: GoogleFonts.plusJakartaSans(
                                               fontSize: 13,
                                               fontWeight: FontWeight.bold,
@@ -218,14 +233,20 @@ class _HealthGainsScreenState extends ConsumerState<HealthGainsScreen> with Tick
                                           ),
                                         ),
                                         const SizedBox(width: 12),
-                                        Expanded(
-                                          child: ClipRRect(
-                                            borderRadius: BorderRadius.circular(6),
-                                            child: LinearProgressIndicator(
-                                              value: avgProgress.clamp(0.0, 1.0),
-                                              minHeight: 8,
-                                              backgroundColor: Colors.white.withOpacity(0.08),
-                                              valueColor: const AlwaysStoppedAnimation<Color>(Colors.greenAccent),
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                                          decoration: BoxDecoration(
+                                            color: pure
+                                                ? const Color(0xFF00E676).withValues(alpha: 0.2)
+                                                : Colors.cyanAccent.withValues(alpha: 0.15),
+                                            borderRadius: BorderRadius.circular(12),
+                                          ),
+                                          child: Text(
+                                            pure ? "%100 SAFKAN" : "%${(avgProgress * 100).toInt()}",
+                                            style: GoogleFonts.jetBrainsMono(
+                                              fontSize: 11,
+                                              fontWeight: FontWeight.w900,
+                                              color: pure ? const Color(0xFF00E676) : Colors.cyanAccent,
                                             ),
                                           ),
                                         ),
@@ -236,82 +257,13 @@ class _HealthGainsScreenState extends ConsumerState<HealthGainsScreen> with Tick
                               ),
                             ),
 
-                            // Timeline List
-                            ...List.generate(milestones.length, (int index) {
-                              final HealthMilestone milestone = milestones[index];
-                              final double progress = progressValues[index];
-
-                              final bool isFirst = index == 0;
-                              final bool isLast = index == milestones.length - 1;
-
-                              final bool isCurrentCompleted = progress >= 1.0;
-                              final bool isPrevCompleted = index > 0 && progressValues[index - 1] >= 1.0;
-
-                              final Color activeTrackColor = Colors.greenAccent;
-                              final Color inactiveTrackColor = Colors.white24;
-
-                              final Color topTrackColor = (isPrevCompleted || isCurrentCompleted) ? activeTrackColor : inactiveTrackColor;
-                              final Color bottomTrackColor = isCurrentCompleted ? activeTrackColor : inactiveTrackColor;
-
+                            // List of 12 Biological Phase Flip Cards
+                            ...List<Widget>.generate(milestones.length, (int index) {
                               return Padding(
-                                padding: const EdgeInsets.only(bottom: 8),
-                                child: IntrinsicHeight(
-                                  child: Row(
-                                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                                    children: <Widget>[
-                                      // Timeline Track Line Column
-                                      SizedBox(
-                                        width: 18,
-                                        child: Column(
-                                          children: <Widget>[
-                                            Expanded(
-                                              child: Container(
-                                                width: 2,
-                                                color: isFirst ? Colors.transparent : topTrackColor,
-                                              ),
-                                            ),
-                                            Container(
-                                              width: 10,
-                                              height: 10,
-                                              decoration: BoxDecoration(
-                                                shape: BoxShape.circle,
-                                                color: isCurrentCompleted
-                                                    ? Colors.greenAccent
-                                                    : (progress > 0 ? Colors.cyanAccent : Colors.white24),
-                                                boxShadow: (progress > 0 && !isCurrentCompleted)
-                                                    ? [
-                                                        BoxShadow(
-                                                          color: Colors.cyanAccent.withOpacity(0.6),
-                                                          blurRadius: 6,
-                                                        ),
-                                                      ]
-                                                    : null,
-                                              ),
-                                            ),
-                                            Expanded(
-                                              child: Container(
-                                                width: 2,
-                                                color: isLast ? Colors.transparent : bottomTrackColor,
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                      const SizedBox(width: 8),
-
-                                      // Milestone Card Item
-                                      Expanded(
-                                        child: _buildAnimatedItem(
-                                          index,
-                                          BioFlipCard(
-                                            key: ValueKey<String>(milestone.title),
-                                            milestone: milestone,
-                                            progress: progress,
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
+                                padding: const EdgeInsets.only(bottom: 14),
+                                child: BioFlipCard(
+                                  milestone: milestones[index],
+                                  progress: progressValues[index],
                                 ),
                               );
                             }),
@@ -323,49 +275,17 @@ class _HealthGainsScreenState extends ConsumerState<HealthGainsScreen> with Tick
                 ),
               );
             },
-            loading: () => const _HealthGainsSkeleton(),
-            error: (Object e, StackTrace s) => Center(child: Text("Hata: $e", style: const TextStyle(color: Colors.white))),
+            loading: () => const Center(
+              child: CircularProgressIndicator(color: Colors.cyanAccent),
+            ),
+            error: (Object error, StackTrace stack) => Center(
+              child: Text(
+                "Yükleme hatası: $error",
+                style: const TextStyle(color: Colors.white70),
+              ),
+            ),
           ),
         ],
-      ),
-    );
-  }
-
-  Widget _buildAnimatedItem(int index, Widget child) {
-    return AnimatedBuilder(
-      animation: _appearanceController,
-      builder: (BuildContext context, _) {
-        final double start = (index * 0.05).clamp(0.0, 0.8);
-        final double end = (start + 0.3).clamp(0.0, 1.0);
-        final CurvedAnimation curve = CurvedAnimation(
-          parent: _appearanceController,
-          curve: Interval(start, end, curve: Curves.easeOutQuart),
-        );
-
-        return Opacity(
-          opacity: curve.value,
-          child: Transform.translate(
-            offset: Offset(0, 15 * (1 - curve.value)),
-            child: child,
-          ),
-        );
-      },
-      child: child,
-    );
-  }
-}
-
-class _HealthGainsSkeleton extends StatelessWidget {
-  const _HealthGainsSkeleton();
-
-  @override
-  Widget build(BuildContext context) {
-    return ListView.builder(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 100),
-      itemCount: 6,
-      itemBuilder: (_, __) => Padding(
-        padding: const EdgeInsets.only(bottom: 12),
-        child: ShimmerWidget.rounded(height: 90, borderRadius: 24),
       ),
     );
   }

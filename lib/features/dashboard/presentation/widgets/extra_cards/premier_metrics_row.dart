@@ -66,7 +66,7 @@ class PremierMetricsRow extends ConsumerWidget {
                                       fit: BoxFit.scaleDown,
                                       alignment: Alignment.centerLeft,
                                       child: Text(
-                                        "KAZANILAN TASARRUF",
+                                        stats.isPureBlood ? "KORUNAN SERVET" : "KAZANILAN TASARRUF",
                                         maxLines: 1,
                                         softWrap: false,
                                         style: GoogleFonts.plusJakartaSans(
@@ -141,7 +141,7 @@ class PremierMetricsRow extends ConsumerWidget {
                                       fit: BoxFit.scaleDown,
                                       alignment: Alignment.centerLeft,
                                       child: Text(
-                                        "İÇİLMEYEN SİGARA",
+                                        stats.isPureBlood ? "REDDEDİLEN TOKSİN" : "İÇİLMEYEN SİGARA",
                                         maxLines: 1,
                                         softWrap: false,
                                         style: GoogleFonts.plusJakartaSans(

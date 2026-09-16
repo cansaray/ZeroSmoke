@@ -91,6 +91,8 @@ class QuitStats {
   final int cigarettesPerDay;
   final double pricePerPack;
   final int cigarettesPerPack;
+  final String userPath;
+  final int userAge;
 
   QuitStats({
     required this.startDate,
@@ -106,7 +108,13 @@ class QuitStats {
     this.cigarettesPerDay = 20,
     this.pricePerPack = 0.0,
     this.cigarettesPerPack = 20,
+    this.userPath = 'active_fighter',
+    this.userAge = 0,
   });
+
+  bool get isPureBlood => userPath == 'pure_blood';
+  bool get isVeteran => userPath == 'veteran';
+  bool get isActiveFighter => userPath == 'active_fighter';
 
   int get days => duration.inDays;
   int get volumeDays => totalVolumeDuration.inDays;
@@ -133,7 +141,37 @@ Stream<QuitStats> quitStats(QuitStatsRef ref) async* {
     return; 
   }
 
-  // 3. If stats exist, start the precision ticker loop.
+  // 3. If stats exist, handle Shadow Benchmarking for pure_blood path
+  if (stats.isPureBlood) {
+    final int yearsProtected = (stats.userAge - 18).clamp(0, 100);
+    final int protectedDays = yearsProtected * 365;
+    final int protectedCigarettes = protectedDays * 20; // 1 pack/day = 20 cigs
+    final double protectedMoney = protectedDays * stats.packetCost;
+    final double lifeProtected = protectedCigarettes * 11.0;
+
+    while (true) {
+      yield QuitStats(
+        startDate: DateTime.now().subtract(Duration(days: protectedDays)),
+        duration: Duration(days: protectedDays),
+        totalVolumeDuration: Duration(days: protectedDays),
+        savedMoney: protectedMoney,
+        historicalLoss: 0.0,
+        notSmokedCount: protectedCigarettes,
+        lifeRegainedMinutes: lifeProtected,
+        targetProgress: 1.0,
+        dreamChestName: stats.dreamChestName,
+        dreamChestCost: stats.dreamChestCost,
+        cigarettesPerDay: 20,
+        pricePerPack: stats.packetCost,
+        cigarettesPerPack: 20,
+        userPath: stats.userPath,
+        userAge: stats.userAge,
+      );
+      await Future.delayed(const Duration(seconds: 5));
+    }
+  }
+
+  // 4. Standard precision ticker loop for active_fighter & veteran
   final int totalCigarettesSmokedPast = (stats.yearsSmoked * 365) * stats.dailyConsumption;
   final double totalPacketsSmokedPast = totalCigarettesSmokedPast / stats.cigarettesInPacket;
   final double historicalLossAmount = totalPacketsSmokedPast * stats.packetCost;
@@ -169,6 +207,8 @@ Stream<QuitStats> quitStats(QuitStatsRef ref) async* {
       cigarettesPerDay: stats.dailyConsumption,
       pricePerPack: stats.packetCost,
       cigarettesPerPack: stats.cigarettesInPacket,
+      userPath: stats.userPath,
+      userAge: stats.userAge,
     );
     await Future.delayed(const Duration(milliseconds: 1000)); 
   }

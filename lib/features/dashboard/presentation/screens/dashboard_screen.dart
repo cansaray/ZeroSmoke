@@ -1354,11 +1354,13 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            _timerViewMode == 0
-                ? "DUMANSIZ ZAMAN"
-                : (_timerViewMode == 1
-                    ? "KAZANILAN ÖMÜR"
-                    : (_timerViewMode == 2 ? "EN YAKIN HEDEF" : "MADDİ HEDEF")),
+            metrics.isPureBlood
+                ? "KORUNAN BİYOLOJİ"
+                : (_timerViewMode == 0
+                    ? "DUMANSIZ ZAMAN"
+                    : (_timerViewMode == 1
+                        ? "KAZANILAN ÖMÜR"
+                        : (_timerViewMode == 2 ? "EN YAKIN HEDEF" : "MADDİ HEDEF"))),
             style: GoogleFonts.plusJakartaSans(
               color: Colors.white54,
               fontSize: 12,
@@ -1963,7 +1965,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                             Expanded(
                               flex: 1,
                               child: Interactive3DFlipGlassCard(
-                                title: "İÇİLMEYEN",
+                                title: metrics.isPureBlood ? "REDDEDİLEN TOKSİN" : "İÇİLMEYEN",
                                 value: "${metrics.notSmokedCount} Adet",
                                 icon: Icons.smoke_free,
                                 accentColor: Colors.redAccent,
@@ -1975,7 +1977,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                         ),
                         const SizedBox(height: 12),
                         Interactive3DFlipGlassCard(
-                          title: "TASARRUF",
+                          title: metrics.isPureBlood ? "KORUNAN SERVET" : "TASARRUF",
                           value: "${metrics.savedMoney.toStringAsFixed(2)} ₺",
                           icon: Icons.account_balance_wallet,
                           accentColor: Colors.greenAccent,

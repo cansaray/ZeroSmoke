@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 import 'dart:ui';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
@@ -35,6 +36,10 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
   final TextEditingController _packSizeController = TextEditingController();
   final TextEditingController _priceController = TextEditingController();
   final TextEditingController _yearsController = TextEditingController();
+  final TextEditingController _ageController = TextEditingController(text: '25');
+
+  // User Path Selection: 'active_fighter', 'veteran', 'pure_blood'
+  String _selectedUserPath = 'active_fighter';
 
   // Selected Option Chips
   String _selectedMotivation = 'Sağlık';
@@ -86,6 +91,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
     _packSizeController.dispose();
     _priceController.dispose();
     _yearsController.dispose();
+    _ageController.dispose();
     super.dispose();
   }
 
@@ -97,25 +103,43 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
         );
         return;
       }
-      if (_selectedDate == null) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text("Lütfen bırakma tarihinizi seçin"), backgroundColor: Colors.orange),
-        );
-        return;
-      }
     } else if (_currentStep == 2) {
-      if (_countController.text.trim().isEmpty || _packSizeController.text.trim().isEmpty) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text("Lütfen tüketim bilgilerini eksiksiz doldurun"), backgroundColor: Colors.orange),
-        );
-        return;
+      if (_selectedUserPath == 'pure_blood') {
+        if (_ageController.text.trim().isEmpty) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text("Lütfen mevcut yaşınızı girin"), backgroundColor: Colors.orange),
+          );
+          return;
+        }
+      } else {
+        if (_selectedDate == null) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text("Lütfen bırakma tarihinizi seçin"), backgroundColor: Colors.orange),
+          );
+          return;
+        }
+        if (_countController.text.trim().isEmpty || _packSizeController.text.trim().isEmpty) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text("Lütfen tüketim bilgilerini eksiksiz doldurun"), backgroundColor: Colors.orange),
+          );
+          return;
+        }
       }
     } else if (_currentStep == 3) {
-      if (_priceController.text.trim().isEmpty || _yearsController.text.trim().isEmpty) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text("Lütfen maliyet ve kullanım süresini girin"), backgroundColor: Colors.orange),
-        );
-        return;
+      if (_selectedUserPath == 'pure_blood') {
+        if (_priceController.text.trim().isEmpty) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text("Lütfen paket fiyatını girin"), backgroundColor: Colors.orange),
+          );
+          return;
+        }
+      } else {
+        if (_priceController.text.trim().isEmpty || _yearsController.text.trim().isEmpty) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text("Lütfen maliyet ve kullanım süresini girin"), backgroundColor: Colors.orange),
+          );
+          return;
+        }
       }
     }
 
@@ -156,13 +180,21 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
       await prefs.setString('user_main_motivation', _selectedMotivation);
       await prefs.setString('user_critical_crisis_hour', _selectedCrisisHour);
 
+      final bool isPure = _selectedUserPath == 'pure_blood';
+      final int age = int.tryParse(_ageController.text.trim()) ?? 25;
+      final int yearsProtected = math.max(0, age - 18);
+
       final UserStats stats = UserStats()
         ..uid = user?.uid
-        ..quitDate = _selectedDate ?? DateTime.now()
-        ..dailyConsumption = int.tryParse(_countController.text) ?? 20
-        ..cigarettesInPacket = int.tryParse(_packSizeController.text) ?? 20
+        ..userPath = _selectedUserPath
+        ..userAge = age
+        ..quitDate = isPure
+            ? DateTime.now().subtract(Duration(days: yearsProtected * 365))
+            : (_selectedDate ?? DateTime.now())
+        ..dailyConsumption = isPure ? 20 : (int.tryParse(_countController.text) ?? 20)
+        ..cigarettesInPacket = isPure ? 20 : (int.tryParse(_packSizeController.text) ?? 20)
         ..packetCost = double.tryParse(_priceController.text) ?? 60.0
-        ..yearsSmoked = int.tryParse(_yearsController.text) ?? 5
+        ..yearsSmoked = isPure ? yearsProtected : (int.tryParse(_yearsController.text) ?? 5)
         ..mainMotivation = _selectedMotivation
         ..criticalCrisisHour = _selectedCrisisHour
         ..dreamChestName = ""
@@ -313,17 +345,17 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
       {
         'normal1': 'Güçlü bir yolculuk, ',
         'highlight': 'KENDİNE VERDİĞİN İSİMLE',
-        'normal2': ' ve kararlılıkla başlar.',
+        'normal2': ' ve doğru kimlikle başlar.',
       },
       {
-        'normal1': 'Yapabileceğin en büyük hata, ',
-        'highlight': 'BAŞARAMAYACAĞINI',
-        'normal2': ' düşünmektir.',
+        'normal1': 'Kendi potansiyelini keşfet, ',
+        'highlight': 'BİYOLOJİK KORUMA',
+        'normal2': ' seviyeni üst düzeye çıkar.',
       },
       {
-        'normal1': 'Öne geçmenin sırrı sadece ',
-        'highlight': 'BAŞLAMAKTIR.',
-        'normal2': ' Geleceğini inşa et.',
+        'normal1': 'Öne geçmenin sırrı ',
+        'highlight': 'GELECEĞİNİ İNŞA ETMEKTİR.',
+        'normal2': ' Bütçeni ve sağlığını yönet.',
       },
       {
         'normal1': 'Seni en çok ne güçlendirir? ',
@@ -386,9 +418,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
       case 0:
         return _buildStep1Welcome(theme);
       case 1:
-        return _buildStep2NameAndDate(theme);
+        return _buildStep2NameAndPath(theme);
       case 2:
-        return _buildStep3Consumption(theme);
+        return _buildStep3PathInputs(theme);
       case 3:
         return _buildStep4Financial(theme);
       case 4:
@@ -441,13 +473,13 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
     );
   }
 
-  // STEP 2: Name & Decision Time
-  Widget _buildStep2NameAndDate(DayCycleTheme theme) {
+  // STEP 2: Name & Path Fork Selection Cards
+  Widget _buildStep2NameAndPath(DayCycleTheme theme) {
     final l10n = AppLocalizations.of(context)!;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        _buildSectionTitle(l10n.onboardingStep2Title, theme),
+        _buildSectionTitle("Kullanıcı Profili & Kimlik", theme),
         const SizedBox(height: 16),
         _buildGlassTextField(
           controller: _nameController,
@@ -456,20 +488,172 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
           icon: Icons.person_outline_rounded,
           theme: theme,
         ),
-        const SizedBox(height: 18),
-        _buildDatePickerField(theme),
+        const SizedBox(height: 20),
+        _buildPathSelectionCards(theme),
       ],
     );
   }
 
-  // STEP 3: Consumption Details
-  Widget _buildStep3Consumption(DayCycleTheme theme) {
+  // Sleek Glassmorphism Segmented Control / Path Selection Cards
+  Widget _buildPathSelectionCards(DayCycleTheme theme) {
+    final List<Map<String, dynamic>> pathOptions = <Map<String, dynamic>>[
+      <String, dynamic>{
+        'id': 'active_fighter',
+        'title': 'Aktif Savaşçı',
+        'subtitle': 'Sigarayı yeni bıraktım veya şu an bırakıyorum',
+        'icon': Icons.local_fire_department_rounded,
+        'color': const Color(0xFFFF007F), // Neon Pink
+      },
+      <String, dynamic>{
+        'id': 'veteran',
+        'title': 'Kıdemli',
+        'subtitle': 'Sigarayı yıllar önce bıraktım',
+        'icon': Icons.military_tech_rounded,
+        'color': const Color(0xFFFFD700), // Gold
+      },
+      <String, dynamic>{
+        'id': 'pure_blood',
+        'title': 'Safkan',
+        'subtitle': 'Hiç sigara içmedim (Taktik HUD Benchmarking)',
+        'icon': Icons.shield_rounded,
+        'color': const Color(0xFF00E676), // Neon Green
+      },
+    ];
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Text(
+          "Bırakma Yolculuğu Tipi",
+          style: GoogleFonts.plusJakartaSans(
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+            color: theme.textSecondary,
+          ),
+        ),
+        const SizedBox(height: 10),
+        ...pathOptions.map((Map<String, dynamic> opt) {
+          final bool isSelected = _selectedUserPath == opt['id'];
+          final Color cardColor = opt['color'] as Color;
+
+          return Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: InkWell(
+              onTap: () {
+                HapticFeedback.mediumImpact();
+                setState(() {
+                  _selectedUserPath = opt['id'] as String;
+                });
+              },
+              borderRadius: BorderRadius.circular(18),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(18),
+                child: BackdropFilter(
+                  filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 250),
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                    decoration: BoxDecoration(
+                      color: isSelected
+                          ? cardColor.withValues(alpha: 0.15)
+                          : Colors.white.withValues(alpha: 0.04),
+                      borderRadius: BorderRadius.circular(18),
+                      border: Border.all(
+                        color: isSelected ? cardColor : theme.glassBorderColor,
+                        width: isSelected ? 1.8 : 0.8,
+                      ),
+                      boxShadow: isSelected
+                          ? <BoxShadow>[
+                              BoxShadow(
+                                color: cardColor.withValues(alpha: 0.25),
+                                blurRadius: 12,
+                                spreadRadius: 1,
+                              ),
+                            ]
+                          : <BoxShadow>[],
+                    ),
+                    child: Row(
+                      children: <Widget>[
+                        Container(
+                          padding: const EdgeInsets.all(10),
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: isSelected ? cardColor.withValues(alpha: 0.25) : Colors.white.withValues(alpha: 0.06),
+                          ),
+                          child: Icon(opt['icon'] as IconData, color: isSelected ? cardColor : theme.textSecondary, size: 22),
+                        ),
+                        const SizedBox(width: 14),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: <Widget>[
+                              Text(
+                                opt['title'] as String,
+                                style: GoogleFonts.plusJakartaSans(
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.bold,
+                                  color: isSelected ? Colors.white : theme.textPrimary,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                opt['subtitle'] as String,
+                                style: GoogleFonts.plusJakartaSans(
+                                  fontSize: 11,
+                                  color: theme.textSecondary,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        if (isSelected)
+                          Icon(Icons.check_circle_rounded, color: cardColor, size: 22),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          );
+        }),
+      ],
+    );
+  }
+
+  // STEP 3: Path Specific Inputs
+  Widget _buildStep3PathInputs(DayCycleTheme theme) {
     final l10n = AppLocalizations.of(context)!;
+
+    if (_selectedUserPath == 'pure_blood') {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          _buildSectionTitle("Safkan Profil Detayları", theme),
+          const SizedBox(height: 6),
+          Text(
+            "Hiç sigara içmediğiniz için kişisel finans ve korunan biyoloji simülasyonu yaşınız üzerinden hesaplanacaktır.",
+            style: GoogleFonts.plusJakartaSans(fontSize: 12, color: theme.textSecondary, height: 1.4),
+          ),
+          const SizedBox(height: 18),
+          _buildGlassTextField(
+            controller: _ageController,
+            label: "Mevcut Yaşınız",
+            hint: "25",
+            icon: Icons.cake_rounded,
+            keyboardType: TextInputType.number,
+            theme: theme,
+          ),
+        ],
+      );
+    }
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         _buildSectionTitle(l10n.onboardingStep3Title, theme),
         const SizedBox(height: 16),
+        _buildDatePickerField(theme),
+        const SizedBox(height: 18),
         _buildGlassTextField(
           controller: _countController,
           label: l10n.cigarettesPerDayLabel,
@@ -491,9 +675,33 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
     );
   }
 
-  // STEP 4: Financial Balance Sheet
+  // STEP 4: Financial Balance Sheet / Pack Price
   Widget _buildStep4Financial(DayCycleTheme theme) {
     final l10n = AppLocalizations.of(context)!;
+
+    if (_selectedUserPath == 'pure_blood') {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          _buildSectionTitle("Finansal Karşılaştırma Fiyatı", theme),
+          const SizedBox(height: 6),
+          Text(
+            "Ülkenizdeki veya bölgenizdeki güncel bir paket sigara fiyatını girin.",
+            style: GoogleFonts.plusJakartaSans(fontSize: 12, color: theme.textSecondary, height: 1.4),
+          ),
+          const SizedBox(height: 18),
+          _buildGlassTextField(
+            controller: _priceController,
+            label: "Güncel Paket Fiyatı (₺)",
+            hint: "60.0",
+            icon: Icons.payments_rounded,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            theme: theme,
+          ),
+        ],
+      );
+    }
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
