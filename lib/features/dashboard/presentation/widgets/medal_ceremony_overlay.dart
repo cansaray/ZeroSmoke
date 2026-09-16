@@ -62,9 +62,10 @@ class _MedalCeremonyOverlayState extends State<MedalCeremonyOverlay>
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 268,
-      height: 268,
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      width: 280,
+      height: 280,
+      color: Colors.transparent,
+      alignment: Alignment.center,
       child: AnimatedBuilder(
         animation: _animation,
         builder: (BuildContext context, Widget? child) {
@@ -91,49 +92,43 @@ class _MedalCeremonyOverlayState extends State<MedalCeremonyOverlay>
 
   Widget _buildBackSide() {
     return Container(
-      decoration: BoxDecoration(
-        color: const Color(0xFF0D1117).withOpacity(0.85),
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(
-          color: Colors.amberAccent.withOpacity(0.35),
-          width: 1.5,
-        ),
-        boxShadow: <BoxShadow>[
-          BoxShadow(
-            color: Colors.amberAccent.withOpacity(0.20),
-            blurRadius: 16,
-            spreadRadius: 2,
-          ),
-        ],
-      ),
-      padding: const EdgeInsets.all(14),
+      color: Colors.transparent,
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
+        mainAxisSize: MainAxisSize.min,
         children: <Widget>[
+          // Floating Gold Badge Icon with Glow
           Container(
-            padding: const EdgeInsets.all(8),
+            padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: Colors.amberAccent.withOpacity(0.12),
-              border: Border.all(color: Colors.amberAccent.withOpacity(0.4)),
+              color: const Color(0xFFFF9F1C).withValues(alpha: 0.12),
+              border: Border.all(color: const Color(0xFFFF9F1C).withValues(alpha: 0.35), width: 1.0),
+              boxShadow: <BoxShadow>[
+                BoxShadow(
+                  color: const Color(0xFFFF9F1C).withValues(alpha: 0.25),
+                  blurRadius: 16,
+                ),
+              ],
             ),
             child: const Icon(
               Icons.workspace_premium_rounded,
-              size: 28,
-              color: Colors.amberAccent,
+              size: 32,
+              color: Color(0xFFFF9F1C),
             ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 10),
           Text(
             "YENİ MADALYA!",
             style: GoogleFonts.plusJakartaSans(
               fontSize: 10,
               fontWeight: FontWeight.w800,
-              color: Colors.amberAccent,
-              letterSpacing: 1.5,
+              color: const Color(0xFFFF9F1C),
+              letterSpacing: 2.0,
             ),
           ),
-          const SizedBox(height: 2),
+          const SizedBox(height: 4),
           Text(
             widget.medal.title.toUpperCase(),
             textAlign: TextAlign.center,
@@ -141,42 +136,45 @@ class _MedalCeremonyOverlayState extends State<MedalCeremonyOverlay>
             overflow: TextOverflow.ellipsis,
             style: GoogleFonts.rajdhani(
               fontSize: 18,
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w900,
               color: Colors.white,
+              letterSpacing: 1.0,
             ),
           ),
           const SizedBox(height: 2),
           Text(
             "Kazanıldı: ${_formatUnlockDate(widget.quitDate, widget.medal.requiredDays)}",
             style: GoogleFonts.plusJakartaSans(
-              fontSize: 9,
-              color: Colors.white60,
+              fontSize: 10,
+              color: Colors.white70,
               fontWeight: FontWeight.w500,
             ),
           ),
-          const SizedBox(height: 10),
-          SizedBox(
-            width: double.infinity,
-            height: 38,
-            child: ElevatedButton.icon(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.amberAccent,
-                foregroundColor: Colors.black,
-                elevation: 4,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                padding: const EdgeInsets.symmetric(horizontal: 8),
+          const SizedBox(height: 14),
+          // Compact Glassmorphism Outlined Flip Button
+          OutlinedButton.icon(
+            style: OutlinedButton.styleFrom(
+              backgroundColor: Colors.transparent,
+              foregroundColor: const Color(0xFFFF9F1C),
+              side: BorderSide(
+                color: const Color(0xFFFF9F1C).withValues(alpha: 0.5),
+                width: 1.0,
               ),
-              onPressed: _handleFlip,
-              icon: const Icon(Icons.flip_rounded, size: 16),
-              label: Text(
-                "MADALYAYI ÇEVİR",
-                style: GoogleFonts.plusJakartaSans(
-                  fontSize: 10,
-                  fontWeight: FontWeight.w900,
-                  letterSpacing: 0.8,
-                ),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(20),
+              ),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              visualDensity: VisualDensity.compact,
+            ),
+            onPressed: _handleFlip,
+            icon: const Icon(Icons.flip_rounded, size: 15, color: Color(0xFFFF9F1C)),
+            label: Text(
+              "MADALYAYI ÇEVİR",
+              style: GoogleFonts.plusJakartaSans(
+                fontSize: 10,
+                fontWeight: FontWeight.w800,
+                color: const Color(0xFFFF9F1C),
+                letterSpacing: 1.0,
               ),
             ),
           ),
@@ -187,53 +185,40 @@ class _MedalCeremonyOverlayState extends State<MedalCeremonyOverlay>
 
   Widget _buildFrontSide() {
     return Container(
-      decoration: BoxDecoration(
-        color: const Color(0xFF0D1117).withOpacity(0.90),
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(
-          color: const Color(0xFF00D4FF).withOpacity(0.4),
-          width: 1.5,
-        ),
-        boxShadow: <BoxShadow>[
-          BoxShadow(
-            color: const Color(0xFF00D4FF).withOpacity(0.20),
-            blurRadius: 16,
-            spreadRadius: 2,
-          ),
-        ],
-      ),
-      padding: const EdgeInsets.all(12),
+      color: Colors.transparent,
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
+        mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          ClipRRect(
-            borderRadius: BorderRadius.circular(12),
-            child: Container(
-              width: 90,
-              height: 90,
-              decoration: BoxDecoration(
-                boxShadow: <BoxShadow>[
-                  BoxShadow(
-                    color: const Color(0xFF00D4FF).withOpacity(0.3),
-                    blurRadius: 12,
-                  ),
-                ],
-              ),
-              child: Image.asset(
-                widget.medal.assetPath,
-                fit: BoxFit.cover,
-              ),
+          // Floating 3D Medal Asset with radial glow
+          Container(
+            width: 96,
+            height: 96,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              boxShadow: <BoxShadow>[
+                BoxShadow(
+                  color: const Color(0xFF00D4FF).withValues(alpha: 0.35),
+                  blurRadius: 20,
+                  spreadRadius: 2,
+                ),
+              ],
+            ),
+            child: Image.asset(
+              widget.medal.assetPath,
+              fit: BoxFit.contain,
             ),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 8),
           Text(
             widget.medal.title.toUpperCase(),
             textAlign: TextAlign.center,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: GoogleFonts.rajdhani(
-              fontSize: 16,
-              fontWeight: FontWeight.w800,
+              fontSize: 18,
+              fontWeight: FontWeight.w900,
               color: Colors.white,
               letterSpacing: 1.0,
             ),
@@ -245,36 +230,39 @@ class _MedalCeremonyOverlayState extends State<MedalCeremonyOverlay>
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: GoogleFonts.plusJakartaSans(
-              fontSize: 9,
+              fontSize: 10,
               color: Colors.white70,
+              height: 1.3,
             ),
           ),
-          const SizedBox(height: 8),
-          SizedBox(
-            width: double.infinity,
-            height: 36,
-            child: ElevatedButton.icon(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF00D4FF),
-                foregroundColor: Colors.black,
-                elevation: 4,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                padding: const EdgeInsets.symmetric(horizontal: 8),
+          const SizedBox(height: 12),
+          // Compact Glassmorphism Outlined Accept Button
+          OutlinedButton.icon(
+            style: OutlinedButton.styleFrom(
+              backgroundColor: Colors.transparent,
+              foregroundColor: const Color(0xFF00D4FF),
+              side: BorderSide(
+                color: const Color(0xFF00D4FF).withValues(alpha: 0.5),
+                width: 1.0,
               ),
-              onPressed: () {
-                HapticFeedback.lightImpact();
-                widget.onAccept();
-              },
-              icon: const Icon(Icons.check_circle_rounded, size: 16),
-              label: Text(
-                "KABUL ET / DEVAM",
-                style: GoogleFonts.plusJakartaSans(
-                  fontSize: 10,
-                  fontWeight: FontWeight.w900,
-                  letterSpacing: 0.8,
-                ),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(20),
+              ),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              visualDensity: VisualDensity.compact,
+            ),
+            onPressed: () {
+              HapticFeedback.lightImpact();
+              widget.onAccept();
+            },
+            icon: const Icon(Icons.check_circle_rounded, size: 15, color: Color(0xFF00D4FF)),
+            label: Text(
+              "KABUL ET / DEVAM",
+              style: GoogleFonts.plusJakartaSans(
+                fontSize: 10,
+                fontWeight: FontWeight.w800,
+                color: const Color(0xFF00D4FF),
+                letterSpacing: 1.0,
               ),
             ),
           ),
