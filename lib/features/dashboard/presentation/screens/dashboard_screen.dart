@@ -255,6 +255,45 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
     }
   }
 
+  String _getHudTitle(QuitStats metrics) {
+    switch (metrics.userPath) {
+      case 'pure_blood':
+        return "KORUNAN BİYOLOJİ";
+      case 'veteran':
+        return "ÖZGÜRLÜK SÜRESİ";
+      case 'active_fighter':
+      default:
+        if (_timerViewMode == 1) return "KAZANILAN ÖMÜR";
+        if (_timerViewMode == 2) return "EN YAKIN HEDEF";
+        if (_timerViewMode == 3) return "MADDİ HEDEF";
+        return "DUMANSIZ ZAMAN";
+    }
+  }
+
+  String _getCigarettesCardTitle(QuitStats metrics) {
+    switch (metrics.userPath) {
+      case 'pure_blood':
+        return "REDDEDİLEN TOKSİN";
+      case 'veteran':
+        return "İÇİLMEYEN SİGARA";
+      case 'active_fighter':
+      default:
+        return "İÇİLMEYEN";
+    }
+  }
+
+  String _getSavingsCardTitle(QuitStats metrics) {
+    switch (metrics.userPath) {
+      case 'pure_blood':
+        return "KORUNAN SERVET";
+      case 'veteran':
+        return "TOPLAM TASARRUF";
+      case 'active_fighter':
+      default:
+        return "TASARRUF";
+    }
+  }
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -1354,13 +1393,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            metrics.isPureBlood
-                ? "KORUNAN BİYOLOJİ"
-                : (_timerViewMode == 0
-                    ? "DUMANSIZ ZAMAN"
-                    : (_timerViewMode == 1
-                        ? "KAZANILAN ÖMÜR"
-                        : (_timerViewMode == 2 ? "EN YAKIN HEDEF" : "MADDİ HEDEF"))),
+            _getHudTitle(metrics),
             style: GoogleFonts.plusJakartaSans(
               color: Colors.white54,
               fontSize: 12,
@@ -1965,7 +1998,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                             Expanded(
                               flex: 1,
                               child: Interactive3DFlipGlassCard(
-                                title: metrics.isPureBlood ? "REDDEDİLEN TOKSİN" : "İÇİLMEYEN",
+                                title: _getCigarettesCardTitle(metrics),
                                 value: "${metrics.notSmokedCount} Adet",
                                 icon: Icons.smoke_free,
                                 accentColor: Colors.redAccent,
@@ -1977,7 +2010,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                         ),
                         const SizedBox(height: 12),
                         Interactive3DFlipGlassCard(
-                          title: metrics.isPureBlood ? "KORUNAN SERVET" : "TASARRUF",
+                          title: _getSavingsCardTitle(metrics),
                           value: "${metrics.savedMoney.toStringAsFixed(2)} ₺",
                           icon: Icons.account_balance_wallet,
                           accentColor: Colors.greenAccent,

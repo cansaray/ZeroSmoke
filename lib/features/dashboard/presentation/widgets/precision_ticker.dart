@@ -10,6 +10,7 @@ import 'package:visibility_detector/visibility_detector.dart';
 import 'package:zero_smoke/core/services/auth_cleanup_service.dart';
 import 'package:zero_smoke/features/dashboard/presentation/providers/celebration_provider.dart';
 import 'package:zero_smoke/features/dashboard/presentation/providers/ticker_provider.dart';
+import 'package:zero_smoke/features/dashboard/presentation/providers/stats_provider.dart';
 import 'package:zero_smoke/features/dashboard/presentation/providers/day_turn_glow_provider.dart';
 import 'package:zero_smoke/features/dashboard/presentation/widgets/celebration_overlay.dart';
 import 'package:zero_smoke/core/theme/day_cycle_theme.dart';
@@ -136,58 +137,87 @@ class _PrecisionTickerState extends ConsumerState<PrecisionTicker>
     } catch (_) {}
   }
 
-  ({String value, String unit}) _calculateCounterText(DateTime start) {
+  ({String value, String unit}) _calculateCounterText(DateTime start, QuitStats? stats) {
     final AppLocalizations l10n = AppLocalizations.of(context)!;
-    final Duration diff = DateTime.now().difference(start);
-    final int totalSeconds = diff.inSeconds;
-    final int totalDays = diff.inDays;
+    final String path = stats?.userPath ?? 'active_fighter';
 
-    if (totalSeconds < 60) {
-      return (
-        value: "$totalSeconds",
-        unit: "SN",
-      );
-    } else if (totalSeconds < 3600) {
-      final int m = diff.inMinutes;
-      return (
-        value: "$m",
-        unit: "DK",
-      );
-    } else if (totalDays < 1) {
-      final int h = diff.inHours;
-      return (
-        value: "$h",
-        unit: "SAAT",
-      );
-    } else if (totalDays < 7) {
-      return (
-        value: "$totalDays",
-        unit: l10n.days.toUpperCase(),
-      );
-    } else if (totalDays < 30) {
-      final int weeks = totalDays ~/ 7;
-      return (
-        value: "$weeks",
-        unit: l10n.weeks.toUpperCase(),
-      );
-    } else if (totalDays < 365) {
-      final int months = totalDays ~/ 30;
-      return (
-        value: "$months",
-        unit: l10n.months.toUpperCase(),
-      );
-    } else {
-      final int years = totalDays ~/ 365;
-      return (
-        value: "$years",
-        unit: l10n.years.toUpperCase(),
-      );
+    switch (path) {
+      case 'pure_blood':
+        final int age = stats?.userAge ?? 25;
+        final int yearsProt = math.max(0, age - 18);
+        return (
+          value: "$yearsProt",
+          unit: l10n.years.toUpperCase(),
+        );
+      case 'veteran':
+        final Duration diff = DateTime.now().difference(start);
+        final int totalDays = diff.inDays;
+        if (totalDays >= 365) {
+          final int years = totalDays ~/ 365;
+          return (
+            value: "$years",
+            unit: l10n.years.toUpperCase(),
+          );
+        } else {
+          return (
+            value: "$totalDays",
+            unit: l10n.days.toUpperCase(),
+          );
+        }
+      case 'active_fighter':
+      default:
+        final Duration diff = DateTime.now().difference(start);
+        final int totalSeconds = diff.inSeconds;
+        final int totalDays = diff.inDays;
+
+        if (totalSeconds < 60) {
+          return (
+            value: "$totalSeconds",
+            unit: "SN",
+          );
+        } else if (totalSeconds < 3600) {
+          final int m = diff.inMinutes;
+          return (
+            value: "$m",
+            unit: "DK",
+          );
+        } else if (totalDays < 1) {
+          final int h = diff.inHours;
+          return (
+            value: "$h",
+            unit: "SAAT",
+          );
+        } else if (totalDays < 7) {
+          return (
+            value: "$totalDays",
+            unit: l10n.days.toUpperCase(),
+          );
+        } else if (totalDays < 30) {
+          final int weeks = totalDays ~/ 7;
+          return (
+            value: "$weeks",
+            unit: l10n.weeks.toUpperCase(),
+          );
+        } else if (totalDays < 365) {
+          final int months = totalDays ~/ 30;
+          return (
+            value: "$months",
+            unit: l10n.months.toUpperCase(),
+          );
+        } else {
+          final int years = totalDays ~/ 365;
+          return (
+            value: "$years",
+            unit: l10n.years.toUpperCase(),
+          );
+        }
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final TickerState tickerState = ref.watch(precisionTickerNotifierProvider(widget.startDate));
+    final QuitStats? stats = ref.watch(quitStatsProvider).value;
     _checkSecondTick(tickerState.seconds);
 
     final bool isGlowActive = ref.watch(dayTurnGlowProvider);
@@ -195,9 +225,20 @@ class _PrecisionTickerState extends ConsumerState<PrecisionTicker>
     final dayCycleTheme = DayCycleTheme.of(context) ?? ref.watch(dayCycleThemeProvider) ?? DayCycleTheme.night;
     final bool isLight = dayCycleTheme.isLightPhase;
 
-    final counterText = _calculateCounterText(widget.startDate);
+    final counterText = _calculateCounterText(widget.startDate, stats);
 
-    final Color activeAccentColor = isGlowActive ? const Color(0xFF00E676) : const Color(0xFFFF007F);
+    Color activeAccentColor = const Color(0xFF00D4FF);
+    if (isGlowActive) {
+      activeAccentColor = const Color(0xFF00E676);
+    } else if (stats != null) {
+      if (stats.isPureBlood) {
+        activeAccentColor = const Color(0xFFE2E8F0); // Ice White
+      } else if (stats.isVeteran) {
+        activeAccentColor = const Color(0xFFFFD700); // Gold
+      } else {
+        activeAccentColor = const Color(0xFF00D4FF); // Cyan
+      }
+    }
 
     return VisibilityDetector(
       key: const ValueKey<String>('precision_ticker_visibility'),
