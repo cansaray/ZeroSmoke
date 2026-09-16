@@ -47,15 +47,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     'JetBrains Mono',
     'Outfit',
     'Montserrat',
-    'Cinzel',
   ];
 
   final Set<String> _expandedCategoryIds = <String>{};
-
-  @override
-  void initState() {
-    super.initState();
-  }
 
   void _toggleCategory(String categoryId) {
     HapticFeedback.lightImpact();
@@ -97,9 +91,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             child: Container(
               padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
               decoration: BoxDecoration(
-                color: const Color(0xFF0F1115).withValues(alpha: 0.85),
+                color: const Color(0xFF0B0E14).withValues(alpha: 0.80),
                 borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
-                border: Border.all(color: Colors.white.withValues(alpha: 0.12), width: 0.8),
+                border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
               ),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -110,7 +104,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       width: 36,
                       height: 4,
                       decoration: BoxDecoration(
-                        color: Colors.white54.withValues(alpha: 0.30),
+                        color: Colors.white30,
                         borderRadius: BorderRadius.circular(2),
                       ),
                     ),
@@ -120,7 +114,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     "DİL VE BÖLGE SEÇİMİ",
                     style: GoogleFonts.plusJakartaSans(
                       fontSize: 15,
-                      fontWeight: FontWeight.w900,
+                      fontWeight: FontWeight.bold,
                       color: Colors.white,
                       letterSpacing: 1.2,
                     ),
@@ -133,17 +127,17 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       child: Container(
                         decoration: BoxDecoration(
                           color: isSelected
-                              ? const Color(0xFF00E5FF).withValues(alpha: 0.15)
-                              : Colors.white.withValues(alpha: 0.04),
-                          borderRadius: BorderRadius.circular(16),
+                              ? const Color(0xFF00D4FF).withValues(alpha: 0.10)
+                              : Colors.transparent,
+                          borderRadius: BorderRadius.circular(14),
                           border: Border.all(
-                            color: isSelected ? const Color(0xFF00E5FF) : Colors.white12,
-                            width: isSelected ? 1.2 : 0.8,
+                            color: isSelected ? const Color(0xFF00D4FF) : const Color(0xFF334155),
+                            width: isSelected ? 1.2 : 1.0,
                           ),
                         ),
                         child: ListTile(
                           dense: true,
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                           contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
                           leading: Text(
                             lang.flag,
@@ -153,12 +147,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                             lang.label,
                             style: GoogleFonts.plusJakartaSans(
                               fontSize: 13,
-                              fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
-                              color: isSelected ? const Color(0xFF00E5FF) : Colors.white,
+                              fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+                              color: isSelected ? const Color(0xFF00D4FF) : const Color(0xFF8E9EB5),
                             ),
                           ),
                           trailing: isSelected
-                              ? const Icon(Icons.check_circle_rounded, color: Color(0xFF00E5FF), size: 20)
+                              ? const Icon(Icons.check_circle_rounded, color: Color(0xFF00D4FF), size: 20)
                               : null,
                           onTap: () {
                             HapticFeedback.mediumImpact();
@@ -197,9 +191,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             child: Container(
               padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
               decoration: BoxDecoration(
-                color: const Color(0xFF0F1115).withValues(alpha: 0.85),
+                color: const Color(0xFF0B0E14).withValues(alpha: 0.80),
                 borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
-                border: Border.all(color: Colors.white.withValues(alpha: 0.12), width: 0.8),
+                border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
               ),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -210,7 +204,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       width: 36,
                       height: 4,
                       decoration: BoxDecoration(
-                        color: Colors.white54.withValues(alpha: 0.30),
+                        color: Colors.white30,
                         borderRadius: BorderRadius.circular(2),
                       ),
                     ),
@@ -220,7 +214,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     "TYPOGRAPHY FONT",
                     style: GoogleFonts.plusJakartaSans(
                       fontSize: 15,
-                      fontWeight: FontWeight.w900,
+                      fontWeight: FontWeight.bold,
                       color: Colors.white,
                       letterSpacing: 1.2,
                     ),
@@ -233,29 +227,29 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       child: Container(
                         decoration: BoxDecoration(
                           color: isSelected
-                              ? const Color(0xFF00E5FF).withValues(alpha: 0.15)
-                              : Colors.white.withValues(alpha: 0.04),
-                          borderRadius: BorderRadius.circular(16),
+                              ? const Color(0xFF00D4FF).withValues(alpha: 0.10)
+                              : Colors.transparent,
+                          borderRadius: BorderRadius.circular(14),
                           border: Border.all(
-                            color: isSelected ? const Color(0xFF00E5FF) : Colors.white12,
-                            width: isSelected ? 1.2 : 0.8,
+                            color: isSelected ? const Color(0xFF00D4FF) : const Color(0xFF334155),
+                            width: isSelected ? 1.2 : 1.0,
                           ),
                         ),
                         child: ListTile(
                           dense: true,
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                           contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
                           title: Text(
                             font,
                             style: GoogleFonts.getFont(
                               font,
                               fontSize: 14,
-                              fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
-                              color: isSelected ? const Color(0xFF00E5FF) : Colors.white,
+                              fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+                              color: isSelected ? const Color(0xFF00D4FF) : const Color(0xFF8E9EB5),
                             ),
                           ),
                           trailing: isSelected
-                              ? const Icon(Icons.check_circle_rounded, color: Color(0xFF00E5FF), size: 20)
+                              ? const Icon(Icons.check_circle_rounded, color: Color(0xFF00D4FF), size: 20)
                               : null,
                           onTap: () {
                             HapticFeedback.mediumImpact();
@@ -291,20 +285,20 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
     return Container(
       decoration: const BoxDecoration(
-        color: Color(0xFF0F1115),
+        color: Color(0xFF0B0E14),
       ),
       child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: CustomAppBar(
           title: l10n.settingsTitle,
           titleStyle: GoogleFonts.plusJakartaSans(
-            fontWeight: FontWeight.w900,
+            fontWeight: FontWeight.bold,
             fontSize: 18,
-            letterSpacing: 1.2,
+            letterSpacing: 1.0,
             color: Colors.white,
           ),
           leading: IconButton(
-            icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white, size: 20),
+            icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Color(0xFF8E9EB5), size: 20),
             tooltip: "Geri Dön",
             onPressed: () {
               HapticFeedback.lightImpact();
@@ -317,224 +311,209 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             padding: EdgeInsets.fromLTRB(20, 16, 20, 40 + bottomInset),
             physics: const BouncingScrollPhysics(),
             children: <Widget>[
-              // Grouped Single Glass Panel
-              ClipRRect(
-                borderRadius: BorderRadius.circular(20),
-                child: BackdropFilter(
-                  filter: ImageFilter.blur(sigmaX: 12.0, sigmaY: 12.0),
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF0F1115).withValues(alpha: 0.20),
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(
-                        color: Colors.white.withValues(alpha: 0.08),
-                        width: 0.8,
+              // Main Glassmorphism Card
+              Container(
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.02),
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(
+                    color: Colors.white.withValues(alpha: 0.05),
+                  ),
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    // Group 1: Typography Font Row
+                    ListTile(
+                      dense: true,
+                      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                      leading: const Icon(
+                        Icons.font_download_outlined,
+                        size: 20,
+                        color: Color(0xFF00D4FF),
                       ),
+                      title: Text(
+                        "Typography Font",
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
+                          color: Colors.white,
+                        ),
+                      ),
+                      trailing: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: <Widget>[
+                          Text(
+                            currentFont,
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w600,
+                              color: const Color(0xFF8E9EB5),
+                            ),
+                          ),
+                          const SizedBox(width: 4),
+                          const Icon(
+                            Icons.chevron_right_rounded,
+                            color: Color(0xFF8E9EB5),
+                            size: 20,
+                          ),
+                        ],
+                      ),
+                      onTap: () => _showFontSelectionModal(context, ref, currentFont),
                     ),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
+
+                    Divider(
+                      color: Colors.white.withValues(alpha: 0.05),
+                      height: 1,
+                    ),
+
+                    // Group 2: Notifications and Alerts
+                    _buildAccordionRow(
+                      categoryId: 'notifications',
+                      title: "Notifications and Alerts",
+                      subtitle: "Hatırlatıcılar ve motivasyon mesajları",
+                      icon: Icons.notifications_none_rounded,
+                      trailing: Switch.adaptive(
+                        value: notificationSettings.isEnabled,
+                        activeColor: const Color(0xFF00D4FF),
+                        activeTrackColor: const Color(0xFF00D4FF).withValues(alpha: 0.35),
+                        onChanged: (bool value) {
+                          ref.read(notificationProvider.notifier).toggleNotifications(value);
+                        },
+                      ),
                       children: <Widget>[
-                        // Group 1: Typography Font Row (Replaced Appearance and Theme)
                         ListTile(
                           dense: true,
-                          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                          leading: const Icon(
-                            Icons.font_download_outlined,
+                          contentPadding: EdgeInsets.zero,
+                          leading: Icon(
+                            Icons.emoji_events_outlined,
                             size: 20,
-                            color: Color(0xFF00E5FF),
+                            color: notificationSettings.isEnabled ? const Color(0xFF00D4FF) : const Color(0xFF8E9EB5),
                           ),
                           title: Text(
-                            "Typography Font",
+                            "Anlık Bildirimler",
                             style: GoogleFonts.plusJakartaSans(
                               fontSize: 13,
                               fontWeight: FontWeight.w700,
                               color: Colors.white,
                             ),
                           ),
-                          trailing: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: <Widget>[
-                              Text(
-                                currentFont,
-                                style: GoogleFonts.plusJakartaSans(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w600,
-                                  color: Colors.white54,
-                                ),
-                              ),
-                              const SizedBox(width: 4),
-                              const Icon(
-                                Icons.chevron_right_rounded,
-                                color: Colors.white54,
-                                size: 20,
-                              ),
-                            ],
+                          subtitle: Text(
+                            "Önemli kilometre taşlarında bildirim al",
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 11,
+                              color: const Color(0xFF8E9EB5),
+                            ),
                           ),
-                          onTap: () => _showFontSelectionModal(context, ref, currentFont),
-                        ),
-
-                        Divider(
-                          color: Colors.white.withValues(alpha: 0.05),
-                          height: 1,
-                          thickness: 0.8,
-                        ),
-
-                        // Group 2: Notifications and Alerts with Flat ListTiles
-                        _buildAccordionRow(
-                          categoryId: 'notifications',
-                          title: "Notifications and Alerts",
-                          subtitle: "Hatırlatıcılar ve motivasyon mesajları",
-                          icon: Icons.notifications_none_rounded,
                           trailing: Switch.adaptive(
                             value: notificationSettings.isEnabled,
-                            activeColor: const Color(0xFF00E5FF),
+                            activeColor: const Color(0xFF00D4FF),
+                            activeTrackColor: const Color(0xFF00D4FF).withValues(alpha: 0.35),
                             onChanged: (bool value) {
                               ref.read(notificationProvider.notifier).toggleNotifications(value);
                             },
                           ),
-                          children: <Widget>[
-                            ListTile(
-                              dense: true,
-                              contentPadding: EdgeInsets.zero,
-                              leading: Icon(
-                                Icons.emoji_events_outlined,
-                                size: 20,
-                                color: notificationSettings.isEnabled ? const Color(0xFF00E5FF) : Colors.white54,
-                              ),
-                              title: Text(
-                                "Anlık Bildirimler",
-                                style: GoogleFonts.plusJakartaSans(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w700,
-                                  color: Colors.white,
-                                ),
-                              ),
-                              subtitle: Text(
-                                "Önemli kilometre taşlarında bildirim al",
-                                style: GoogleFonts.plusJakartaSans(
-                                  fontSize: 11,
-                                  color: Colors.white54,
-                                ),
-                              ),
-                              trailing: Switch.adaptive(
-                                value: notificationSettings.isEnabled,
-                                activeColor: const Color(0xFF00E5FF),
-                                onChanged: (bool value) {
-                                  ref.read(notificationProvider.notifier).toggleNotifications(value);
-                                },
-                              ),
-                            ),
-                            Divider(color: Colors.white.withValues(alpha: 0.05), height: 12),
-                            ListTile(
-                              dense: true,
-                              contentPadding: EdgeInsets.zero,
-                              leading: const Icon(
-                                Icons.schedule_rounded,
-                                size: 20,
-                                color: Color(0xFF00E5FF),
-                              ),
-                              title: Text(
-                                "Özel Bildirim Takvimi",
-                                style: GoogleFonts.plusJakartaSans(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w700,
-                                  color: Colors.white,
-                                ),
-                              ),
-                              subtitle: Text(
-                                "Günün özel saatlerinde destek mesajı al",
-                                style: GoogleFonts.plusJakartaSans(
-                                  fontSize: 11,
-                                  color: Colors.white54,
-                                ),
-                              ),
-                              trailing: const Icon(
-                                Icons.chevron_right_rounded,
-                                color: Colors.white54,
-                                size: 20,
-                              ),
-                              onTap: () => _openCustomScheduleSheet(context),
-                            ),
-                          ],
                         ),
-
-                        Divider(
-                          color: Colors.white.withValues(alpha: 0.05),
-                          height: 1,
-                          thickness: 0.8,
-                        ),
-
-                        // Group 3: Language and Region - Single Clean ListTile
-                        InkWell(
-                          onTap: () => _showLanguageSelectionModal(
-                            context,
-                            ref,
-                            currentLocale.languageCode,
+                        Divider(color: Colors.white.withValues(alpha: 0.05), height: 12),
+                        ListTile(
+                          dense: true,
+                          contentPadding: EdgeInsets.zero,
+                          leading: const Icon(
+                            Icons.schedule_rounded,
+                            size: 20,
+                            color: Color(0xFF00D4FF),
                           ),
-                          borderRadius: const BorderRadius.only(
-                            bottomLeft: Radius.circular(20),
-                            bottomRight: Radius.circular(20),
-                          ),
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                            child: Row(
-                              children: <Widget>[
-                                // Circular Icon Slot
-                                Container(
-                                  padding: const EdgeInsets.all(10),
-                                  decoration: BoxDecoration(
-                                    shape: BoxShape.circle,
-                                    color: const Color(0xFF00E5FF).withValues(alpha: 0.15),
-                                  ),
-                                  child: const Icon(
-                                    Icons.language_rounded,
-                                    size: 20,
-                                    color: Color(0xFF00E5FF),
-                                  ),
-                                ),
-                                const SizedBox(width: 14),
-
-                                // Title and Active Selected Language
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: <Widget>[
-                                      Text(
-                                        "Language and Region",
-                                        style: GoogleFonts.plusJakartaSans(
-                                          fontWeight: FontWeight.w800,
-                                          fontSize: 13,
-                                          color: Colors.white,
-                                          letterSpacing: 0.5,
-                                        ),
-                                      ),
-                                      const SizedBox(height: 2),
-                                      Text(
-                                        "${currentLang.flag} ${currentLang.name}",
-                                        style: GoogleFonts.plusJakartaSans(
-                                          fontSize: 11,
-                                          fontWeight: FontWeight.w500,
-                                          color: Colors.white54,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-
-                                // Trailing Right Arrow Icon
-                                const Icon(
-                                  Icons.chevron_right_rounded,
-                                  color: Colors.white54,
-                                  size: 20,
-                                ),
-                              ],
+                          title: Text(
+                            "Özel Bildirim Takvimi",
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
+                              color: Colors.white,
                             ),
                           ),
+                          subtitle: Text(
+                            "Günün özel saatlerinde destek mesajı al",
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 11,
+                              color: const Color(0xFF8E9EB5),
+                            ),
+                          ),
+                          trailing: const Icon(
+                            Icons.chevron_right_rounded,
+                            color: Color(0xFF8E9EB5),
+                            size: 20,
+                          ),
+                          onTap: () => _openCustomScheduleSheet(context),
                         ),
                       ],
                     ),
-                  ),
+
+                    Divider(
+                      color: Colors.white.withValues(alpha: 0.05),
+                      height: 1,
+                    ),
+
+                    // Group 3: Language and Region
+                    InkWell(
+                      onTap: () => _showLanguageSelectionModal(
+                        context,
+                        ref,
+                        currentLocale.languageCode,
+                      ),
+                      borderRadius: const BorderRadius.only(
+                        bottomLeft: Radius.circular(16),
+                        bottomRight: Radius.circular(16),
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                        child: Row(
+                          children: <Widget>[
+                            const Icon(
+                              Icons.language_rounded,
+                              size: 20,
+                              color: Color(0xFF00D4FF),
+                            ),
+                            const SizedBox(width: 14),
+
+                            // Title and Active Selected Language
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                mainAxisSize: MainAxisSize.min,
+                                children: <Widget>[
+                                  Text(
+                                    "Language and Region",
+                                    style: GoogleFonts.plusJakartaSans(
+                                      fontWeight: FontWeight.w800,
+                                      fontSize: 13,
+                                      color: Colors.white,
+                                      letterSpacing: 0.5,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    "${currentLang.flag} ${currentLang.name}",
+                                    style: GoogleFonts.plusJakartaSans(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w500,
+                                      color: const Color(0xFF8E9EB5),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+
+                            // Trailing Right Arrow Icon
+                            const Icon(
+                              Icons.chevron_right_rounded,
+                              color: Color(0xFF8E9EB5),
+                              size: 20,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],
@@ -559,20 +538,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       children: <Widget>[
         InkWell(
           onTap: () => _toggleCategory(categoryId),
-          borderRadius: BorderRadius.circular(20),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
             child: Row(
               children: <Widget>[
-                // Circular Icon Slot
-                Container(
-                  padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: const Color(0xFF00E5FF).withValues(alpha: 0.15),
-                  ),
-                  child: Icon(icon, size: 20, color: const Color(0xFF00E5FF)),
-                ),
+                Icon(icon, size: 20, color: const Color(0xFF00D4FF)),
                 const SizedBox(width: 14),
 
                 // Title and Sub-description
@@ -596,7 +566,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         style: GoogleFonts.plusJakartaSans(
                           fontSize: 11,
                           fontWeight: FontWeight.w500,
-                          color: Colors.white54,
+                          color: const Color(0xFF8E9EB5),
                         ),
                       ),
                     ],
@@ -611,7 +581,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     duration: const Duration(milliseconds: 250),
                     child: const Icon(
                       Icons.keyboard_arrow_down_rounded,
-                      color: Colors.white54,
+                      color: Color(0xFF8E9EB5),
                       size: 20,
                     ),
                   ),
@@ -631,7 +601,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 Divider(
                   color: Colors.white.withValues(alpha: 0.05),
                   height: 16,
-                  thickness: 0.8,
                 ),
                 ...children,
               ],

@@ -98,6 +98,7 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
     final TimeOfDay? time = await showTimePicker(
       context: context,
       initialTime: TimeOfDay.fromDateTime(_selectedDate),
+      initialEntryMode: TimePickerEntryMode.input,
       builder: (BuildContext context, Widget? child) => _datePickerTheme(child!),
     );
 
@@ -115,13 +116,57 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
   }
 
   Widget _datePickerTheme(Widget child) {
+    const Color tacticalCyan = Color(0xFF00D4FF);
+    const Color darkSurface = Color(0xFF12161F);
+    const Color pureDark = Color(0xFF0B0E14);
+
     return Theme(
       data: Theme.of(context).copyWith(
         colorScheme: const ColorScheme.dark(
-          primary: Color(0xFF00E676),
-          surface: Color(0xFF0F172A),
+          primary: tacticalCyan,
+          onPrimary: pureDark,
+          surface: darkSurface,
+          onSurface: Colors.white,
         ),
-        dialogBackgroundColor: const Color(0xFF0B0E14),
+        dialogBackgroundColor: darkSurface,
+        dialogTheme: DialogThemeData(
+          backgroundColor: darkSurface,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+            side: BorderSide(color: Colors.white.withValues(alpha: 0.05)),
+          ),
+        ),
+        datePickerTheme: DatePickerThemeData(
+          backgroundColor: darkSurface,
+          headerBackgroundColor: darkSurface,
+          headerForegroundColor: tacticalCyan,
+          surfaceTintColor: Colors.transparent,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+            side: BorderSide(color: Colors.white.withValues(alpha: 0.05)),
+          ),
+        ),
+        timePickerTheme: TimePickerThemeData(
+          backgroundColor: darkSurface,
+          hourMinuteColor: pureDark,
+          hourMinuteTextColor: Colors.white,
+          dayPeriodColor: pureDark,
+          dayPeriodTextColor: Colors.white,
+          dialBackgroundColor: pureDark,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+            side: BorderSide(color: Colors.white.withValues(alpha: 0.05)),
+          ),
+        ),
+        textButtonTheme: TextButtonThemeData(
+          style: TextButton.styleFrom(
+            foregroundColor: tacticalCyan,
+            textStyle: GoogleFonts.plusJakartaSans(
+              fontWeight: FontWeight.bold,
+              letterSpacing: 1.0,
+            ),
+          ),
+        ),
       ),
       child: child,
     );
@@ -139,10 +184,10 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
       showDialog<void>(
         context: context,
         builder: (context) => AlertDialog(
-          backgroundColor: const Color(0xFF0B0E14),
+          backgroundColor: const Color(0xFF12161F),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
-            side: const BorderSide(color: Color(0xFF334155)),
+            side: BorderSide(color: Colors.white.withValues(alpha: 0.05)),
           ),
           title: Row(
             children: [
@@ -169,10 +214,11 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
             TextButton(
               onPressed: () => Navigator.pop(context),
               child: Text(
-                "Tamam",
+                "TAMAM",
                 style: GoogleFonts.plusJakartaSans(
                   fontWeight: FontWeight.bold,
-                  color: const Color(0xFF00E676),
+                  color: const Color(0xFF00D4FF),
+                  letterSpacing: 1.0,
                 ),
               ),
             ),
@@ -194,10 +240,10 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
       showDialog<void>(
         context: context,
         builder: (context) => AlertDialog(
-          backgroundColor: const Color(0xFF0B0E14),
+          backgroundColor: const Color(0xFF12161F),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
-            side: const BorderSide(color: Color(0xFF334155)),
+            side: BorderSide(color: Colors.white.withValues(alpha: 0.05)),
           ),
           title: Row(
             children: [
@@ -224,10 +270,11 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
             TextButton(
               onPressed: () => Navigator.pop(context),
               child: Text(
-                "Tamam",
+                "TAMAM",
                 style: GoogleFonts.plusJakartaSans(
                   fontWeight: FontWeight.bold,
-                  color: const Color(0xFF00E676),
+                  color: const Color(0xFF00D4FF),
+                  letterSpacing: 1.0,
                 ),
               ),
             ),

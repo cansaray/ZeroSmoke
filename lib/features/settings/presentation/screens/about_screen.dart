@@ -1,9 +1,9 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/widgets/custom_app_bar.dart';
 
@@ -32,6 +32,48 @@ class _AboutScreenState extends ConsumerState<AboutScreen> {
     }
   }
 
+  Future<void> _contactDeveloper() async {
+    HapticFeedback.lightImpact();
+    const String email = "kadir.cansaray@gmail.com";
+    final Uri emailUri = Uri(
+      scheme: 'mailto',
+      path: email,
+      queryParameters: <String, String>{
+        'subject': 'ZeroSmoke Geri Bildirim',
+      },
+    );
+
+    try {
+      final bool launched = await launchUrl(
+        emailUri,
+        mode: LaunchMode.externalApplication,
+      );
+      if (!launched) {
+        _copyEmailToClipboard(email);
+      }
+    } catch (_) {
+      _copyEmailToClipboard(email);
+    }
+  }
+
+  void _copyEmailToClipboard(String email) {
+    Clipboard.setData(ClipboardData(text: email));
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            "Geliştirici e-postası kopyalandı 📧",
+            style: GoogleFonts.plusJakartaSans(fontSize: 12, color: Colors.white),
+          ),
+          backgroundColor: const Color(0xFF00D4FF).withValues(alpha: 0.90),
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          duration: const Duration(seconds: 2),
+        ),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final String versionText = _packageInfo != null
@@ -40,20 +82,20 @@ class _AboutScreenState extends ConsumerState<AboutScreen> {
 
     return Container(
       decoration: const BoxDecoration(
-        color: Color(0xFF0F1115),
+        color: Color(0xFF0B0E14),
       ),
       child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: CustomAppBar(
           title: "Uygulama Hakkında",
           titleStyle: GoogleFonts.plusJakartaSans(
-            fontWeight: FontWeight.w900,
+            fontWeight: FontWeight.bold,
             fontSize: 18,
-            letterSpacing: 1.2,
+            letterSpacing: 1.0,
             color: Colors.white,
           ),
           leading: IconButton(
-            icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white, size: 20),
+            icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Color(0xFF8E9EB5), size: 20),
             tooltip: "Geri Dön",
             onPressed: () {
               HapticFeedback.lightImpact();
@@ -68,20 +110,20 @@ class _AboutScreenState extends ConsumerState<AboutScreen> {
               children: <Widget>[
                 const Spacer(),
 
-                // 1. App Logo with Dynamic Radiant Glow
+                // 1. App Logo with Glowing Cyan Radiant Effect
                 Container(
                   width: 72,
                   height: 72,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: const Color(0xFF0F1115).withValues(alpha: 0.20),
+                    color: Colors.transparent,
                     border: Border.all(
-                      color: const Color(0xFF00E5FF).withValues(alpha: 0.30),
+                      color: const Color(0xFF00D4FF).withValues(alpha: 0.40),
                       width: 1.2,
                     ),
                     boxShadow: <BoxShadow>[
                       BoxShadow(
-                        color: const Color(0xFF00E5FF).withValues(alpha: 0.30),
+                        color: const Color(0xFF00D4FF).withValues(alpha: 0.25),
                         blurRadius: 28,
                         spreadRadius: 2,
                       ),
@@ -91,12 +133,12 @@ class _AboutScreenState extends ConsumerState<AboutScreen> {
                     child: Icon(
                       Icons.air_rounded,
                       size: 38,
-                      color: Color(0xFF00E5FF),
+                      color: Color(0xFF00D4FF),
                     ),
                   ),
                 ),
 
-                const SizedBox(height: 12),
+                const SizedBox(height: 14),
 
                 // App Title
                 Text(
@@ -110,17 +152,16 @@ class _AboutScreenState extends ConsumerState<AboutScreen> {
                   ),
                 ),
 
-                const SizedBox(height: 6),
+                const SizedBox(height: 8),
 
-                // Version Badge
+                // Tactical Version Badge
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF0F1115).withValues(alpha: 0.15),
+                    color: Colors.transparent,
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
-                      color: Colors.white.withValues(alpha: 0.08),
-                      width: 0.8,
+                      color: const Color(0xFF334155),
                     ),
                   ),
                   child: Text(
@@ -129,7 +170,7 @@ class _AboutScreenState extends ConsumerState<AboutScreen> {
                     style: GoogleFonts.plusJakartaSans(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
-                      color: Colors.white54,
+                      color: const Color(0xFF8E9EB5),
                       letterSpacing: 0.4,
                     ),
                   ),
@@ -137,44 +178,87 @@ class _AboutScreenState extends ConsumerState<AboutScreen> {
 
                 const Spacer(),
 
-                // 2. Consolidated Frosted-Glass Panel (About ZeroSmoke)
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(20),
-                  child: BackdropFilter(
-                    filter: ImageFilter.blur(sigmaX: 12.0, sigmaY: 12.0),
-                    child: Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF0F1115).withValues(alpha: 0.15),
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(
-                          color: Colors.white.withValues(alpha: 0.08),
-                          width: 0.8,
+                // 2. Glassmorphism Card (Description)
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(20),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.02),
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(
+                      color: Colors.white.withValues(alpha: 0.05),
+                    ),
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Text(
+                        "ZeroSmoke Hakkında",
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 15,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.white,
+                          letterSpacing: 0.4,
                         ),
                       ),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                      const SizedBox(height: 10),
+                      Text(
+                        "ZeroSmoke, iradenizi çelikleştirmek, sağlığınızı ve bütçenizi korumak için tasarlanmış yenilikçi bir dijital disiplin ve performans asistanıdır.",
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 13,
+                          height: 1.55,
+                          fontWeight: FontWeight.w500,
+                          color: const Color(0xFF8E9EB5),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+
+                const Spacer(),
+
+                // 3. Interactive Developer & Contact Glassmorphism Card
+                Material(
+                  color: Colors.transparent,
+                  borderRadius: BorderRadius.circular(16),
+                  child: InkWell(
+                    onTap: _contactDeveloper,
+                    borderRadius: BorderRadius.circular(16),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.02),
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(
+                          color: Colors.white.withValues(alpha: 0.05),
+                        ),
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: <Widget>[
-                          Text(
-                            "About ZeroSmoke",
-                            style: GoogleFonts.plusJakartaSans(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w800,
-                              color: Colors.white,
-                              letterSpacing: 0.4,
-                            ),
+                          Row(
+                            children: <Widget>[
+                              const Icon(
+                                Icons.person_outline_rounded,
+                                color: Color(0xFF8E9EB5),
+                                size: 20,
+                              ),
+                              const SizedBox(width: 10),
+                              Text(
+                                "Geliştirici: Kadir Cansaray",
+                                style: GoogleFonts.plusJakartaSans(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w700,
+                                  color: Colors.white,
+                                ),
+                              ),
+                            ],
                           ),
-                          const SizedBox(height: 8),
-                          Text(
-                            "ZeroSmoke is an innovative digital discipline and performance assistant designed to help you clear the smoke, steel your willpower, and protect both your health and your budget.",
-                            style: GoogleFonts.plusJakartaSans(
-                              fontSize: 13,
-                              height: 1.5,
-                              fontWeight: FontWeight.w500,
-                              color: Colors.white54,
-                            ),
+                          const Icon(
+                            Icons.mail_outline_rounded,
+                            color: Color(0xFF00D4FF),
+                            size: 20,
                           ),
                         ],
                       ),
@@ -184,69 +268,16 @@ class _AboutScreenState extends ConsumerState<AboutScreen> {
 
                 const Spacer(),
 
-                // 3. Compact Developer & Contact Row
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF0F1115).withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(
-                      color: Colors.white.withValues(alpha: 0.06),
-                      width: 0.8,
-                    ),
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: <Widget>[
-                      Text(
-                        "Developer: Kadir Cansaray",
-                        style: GoogleFonts.plusJakartaSans(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                          color: Colors.white,
-                        ),
-                      ),
-                      IconButton(
-                        icon: const Icon(
-                          Icons.mail_outline_rounded,
-                          color: Color(0xFF00E5FF),
-                          size: 20,
-                        ),
-                        tooltip: "Contact Developer",
-                        onPressed: () {
-                          HapticFeedback.lightImpact();
-                          Clipboard.setData(
-                            const ClipboardData(text: "kadir.cansaray@gmail.com"),
-                          );
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(
-                                "Developer email copied to clipboard 📧",
-                                style: GoogleFonts.plusJakartaSans(fontSize: 12),
-                              ),
-                              backgroundColor: const Color(0xFF00E5FF).withValues(alpha: 0.90),
-                              behavior: SnackBarBehavior.floating,
-                              duration: const Duration(seconds: 2),
-                            ),
-                          );
-                        },
-                      ),
-                    ],
-                  ),
-                ),
-
-                const Spacer(),
-
-                // 4. Copyright & Footer
+                // 4. Footer & Copyright
                 SafeArea(
                   top: false,
                   child: Text(
-                    "© 2026 ZeroSmoke. All rights reserved.",
+                    "© 2026 ZeroSmoke. Tüm hakları saklıdır.",
                     textAlign: TextAlign.center,
                     style: GoogleFonts.plusJakartaSans(
                       fontSize: 11,
                       fontWeight: FontWeight.w500,
-                      color: Colors.white54.withValues(alpha: 0.60),
+                      color: const Color(0xFF8E9EB5).withValues(alpha: 0.60),
                       letterSpacing: 0.3,
                     ),
                   ),

@@ -219,7 +219,7 @@ class _CustomNotificationScheduleSheetState
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
         content: Text("Sabah bildirimi uyanış alarmınızdan 15 dakika sonrasına (07:15) eşitlendi! ⏰"),
-        backgroundColor: Color(0xFF00E5FF),
+        backgroundColor: Color(0xFF00D4FF),
         behavior: SnackBarBehavior.floating,
       ),
     );
@@ -234,8 +234,8 @@ class _CustomNotificationScheduleSheetState
         return Theme(
           data: ThemeData.dark().copyWith(
             colorScheme: const ColorScheme.dark(
-              primary: Color(0xFF00E5FF),
-              surface: Color(0xFF161A20),
+              primary: Color(0xFF00D4FF),
+              surface: Color(0xFF0B0E14),
             ),
           ),
           child: child!,
@@ -275,11 +275,10 @@ class _CustomNotificationScheduleSheetState
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.04),
-        borderRadius: BorderRadius.circular(18),
+        color: Colors.white.withValues(alpha: 0.02),
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: Colors.white.withValues(alpha: 0.10),
-          width: 0.8,
+          color: Colors.white.withValues(alpha: 0.05),
         ),
       ),
       child: Column(
@@ -293,7 +292,7 @@ class _CustomNotificationScheduleSheetState
                 style: GoogleFonts.plusJakartaSans(
                   fontSize: 10,
                   fontWeight: FontWeight.w800,
-                  color: const Color(0xFF00E5FF),
+                  color: const Color(0xFF00D4FF),
                   letterSpacing: 1.0,
                 ),
               ),
@@ -304,7 +303,7 @@ class _CustomNotificationScheduleSheetState
                   style: GoogleFonts.plusJakartaSans(
                     fontSize: 10,
                     fontWeight: FontWeight.w800,
-                    color: Colors.amberAccent,
+                    color: const Color(0xFFFF9F1C),
                   ),
                 ),
               ),
@@ -325,7 +324,7 @@ class _CustomNotificationScheduleSheetState
                       child: CustomPaint(
                         painter: Timeline24Painter(
                           times: _times,
-                          nodeColor: const Color(0xFF00E5FF),
+                          nodeColor: const Color(0xFF00D4FF),
                           activeNodeIndex: _activeDragNodeIndex,
                           bounceScale: _bounceAnimation.value,
                         ),
@@ -340,11 +339,11 @@ class _CustomNotificationScheduleSheetState
           const Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: <Widget>[
-              Text("00:00", style: TextStyle(fontSize: 9, color: Colors.white38)),
-              Text("06:00", style: TextStyle(fontSize: 9, color: Colors.white38)),
-              Text("12:00", style: TextStyle(fontSize: 9, color: Colors.white38)),
-              Text("18:00", style: TextStyle(fontSize: 9, color: Colors.white38)),
-              Text("24:00", style: TextStyle(fontSize: 9, color: Colors.white38)),
+              Text("00:00", style: TextStyle(fontSize: 9, color: Color(0xFF8E9EB5))),
+              Text("06:00", style: TextStyle(fontSize: 9, color: Color(0xFF8E9EB5))),
+              Text("12:00", style: TextStyle(fontSize: 9, color: Color(0xFF8E9EB5))),
+              Text("18:00", style: TextStyle(fontSize: 9, color: Color(0xFF8E9EB5))),
+              Text("24:00", style: TextStyle(fontSize: 9, color: Color(0xFF8E9EB5))),
             ],
           ),
         ],
@@ -355,15 +354,15 @@ class _CustomNotificationScheduleSheetState
   @override
   Widget build(BuildContext context) {
     return ClipRRect(
-      borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
+      borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
       child: BackdropFilter(
         filter: ImageFilter.blur(sigmaX: 16.0, sigmaY: 16.0),
         child: Container(
           padding: const EdgeInsets.all(24),
           decoration: BoxDecoration(
-            color: const Color(0xFF0D0F12),
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.12), width: 0.8),
+            color: const Color(0xFF0B0E14).withValues(alpha: 0.80),
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -382,13 +381,13 @@ class _CustomNotificationScheduleSheetState
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: <Widget>[
-                  const Icon(Icons.alarm_rounded, color: Color(0xFF00E5FF), size: 22),
+                  const Icon(Icons.alarm_rounded, color: Color(0xFF00D4FF), size: 22),
                   const SizedBox(width: 10),
                   Text(
                     "BİLDİRİM SAATLERİ",
                     style: GoogleFonts.plusJakartaSans(
                       fontSize: 16,
-                      fontWeight: FontWeight.w900,
+                      fontWeight: FontWeight.bold,
                       color: Colors.white,
                       letterSpacing: 1.2,
                     ),
@@ -401,19 +400,19 @@ class _CustomNotificationScheduleSheetState
                 textAlign: TextAlign.center,
                 style: GoogleFonts.plusJakartaSans(
                   fontSize: 12,
-                  color: Colors.white70,
+                  color: const Color(0xFF8E9EB5),
                   height: 1.4,
                 ),
               ),
               const SizedBox(height: 18),
 
-              // Interactive Horizontal 24-Hour Timeline Bar with Drag-to-Adjust Nodes
+              // Interactive Horizontal 24-Hour Timeline Bar
               _build24HourTimelineBar(),
 
               const SizedBox(height: 18),
 
               if (_isLoading)
-                const Center(child: CircularProgressIndicator(color: Color(0xFF00E5FF)))
+                const Center(child: CircularProgressIndicator(color: Color(0xFF00D4FF)))
               else
                 Column(
                   children: List.generate(4, (int index) {
@@ -424,22 +423,21 @@ class _CustomNotificationScheduleSheetState
                       padding: const EdgeInsets.only(bottom: 10),
                       child: InkWell(
                         onTap: () => _pickTimeForSlot(index),
-                        borderRadius: BorderRadius.circular(16),
+                        borderRadius: BorderRadius.circular(14),
                         child: Container(
                           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                           decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.05),
-                            borderRadius: BorderRadius.circular(16),
+                            color: Colors.transparent,
+                            borderRadius: BorderRadius.circular(14),
                             border: Border.all(
-                              color: const Color(0xFF00E5FF).withValues(alpha: 0.25),
-                              width: 0.8,
+                              color: const Color(0xFF334155),
                             ),
                           ),
                           child: Row(
                             children: <Widget>[
                               Icon(
                                 labelInfo["icon"] as IconData,
-                                color: const Color(0xFF00E5FF),
+                                color: const Color(0xFF00D4FF),
                                 size: 20,
                               ),
                               const SizedBox(width: 12),
@@ -456,15 +454,16 @@ class _CustomNotificationScheduleSheetState
                               Container(
                                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                                 decoration: BoxDecoration(
-                                  color: const Color(0xFF00E5FF).withValues(alpha: 0.15),
+                                  color: const Color(0xFF00D4FF).withValues(alpha: 0.10),
                                   borderRadius: BorderRadius.circular(10),
+                                  border: Border.all(color: const Color(0xFF00D4FF), width: 0.8),
                                 ),
                                 child: Text(
                                   _formatTimeOfDay(time),
                                   style: GoogleFonts.jetBrainsMono(
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w900,
-                                    color: const Color(0xFF00E5FF),
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.bold,
+                                    color: const Color(0xFF00D4FF),
                                   ),
                                 ),
                               ),
@@ -482,19 +481,23 @@ class _CustomNotificationScheduleSheetState
                 width: double.infinity,
                 child: ElevatedButton.icon(
                   onPressed: _saveAndReschedule,
-                  icon: const Icon(Icons.check_circle_rounded, color: Colors.black, size: 18),
+                  icon: const Icon(Icons.check_circle_rounded, color: Color(0xFF00D4FF), size: 18),
                   label: Text(
                     "Saatleri Kaydet & Bildirimleri Güncelle",
                     style: GoogleFonts.plusJakartaSans(
                       fontSize: 13,
-                      fontWeight: FontWeight.w800,
-                      color: Colors.black,
+                      fontWeight: FontWeight.bold,
+                      color: const Color(0xFF00D4FF),
                     ),
                   ),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF00E5FF),
+                    backgroundColor: const Color(0xFF00D4FF).withValues(alpha: 0.15),
+                    elevation: 0,
                     padding: const EdgeInsets.symmetric(vertical: 14),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                      side: const BorderSide(color: Color(0xFF00D4FF)),
+                    ),
                   ),
                 ),
               ),
