@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:ui' show PlatformDispatcher;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../l10n/app_localizations.dart';
 import '../database/isar_service.dart';
@@ -33,7 +34,6 @@ const List<AppLanguage> supportedAppLanguages = <AppLanguage>[
   AppLanguage(code: 'it', name: 'Italian', nativeName: 'Italiano', flag: '🇮🇹'),
   AppLanguage(code: 'ru', name: 'Russian', nativeName: 'Русский', flag: '🇷🇺'),
   AppLanguage(code: 'ja', name: 'Japanese', nativeName: '日本語', flag: '🇯🇵'),
-  AppLanguage(code: 'ar', name: 'Arabic', nativeName: 'العربية', flag: '🇸🇦', isRtl: true),
 ];
 
 final StateNotifierProvider<LocaleNotifier, Locale> localeProvider =
@@ -42,8 +42,7 @@ final StateNotifierProvider<LocaleNotifier, Locale> localeProvider =
 });
 
 final Provider<bool> isRtlProvider = Provider<bool>((ProviderRef<bool> ref) {
-  final Locale currentLocale = ref.watch(localeProvider);
-  return currentLocale.languageCode == 'ar';
+  return false;
 });
 
 final Provider<AppLanguage> currentLanguageProvider = Provider<AppLanguage>((ProviderRef<AppLanguage> ref) {
@@ -76,19 +75,26 @@ class LocaleNotifier extends StateNotifier<Locale> {
     final SharedPreferences prefs = await SharedPreferences.getInstance();
     final String? savedLang = prefs.getString('selected_language_code');
 
-    if (savedLang != null && savedLang.isNotEmpty) {
+    if (savedLang != null && savedLang.isNotEmpty && savedLang != 'ar') {
       state = Locale(savedLang);
+      Intl.defaultLocale = savedLang;
     } else {
       final IsarService isarService = ref.read(isarServiceProvider);
       final SettingsModel? settings = await isarService.getSettings();
-      if (settings != null && settings.languageCode.isNotEmpty) {
+      if (settings != null && settings.languageCode.isNotEmpty && settings.languageCode != 'ar') {
         state = Locale(settings.languageCode);
+        Intl.defaultLocale = settings.languageCode;
+      } else {
+        state = const Locale('tr');
+        Intl.defaultLocale = 'tr';
       }
     }
   }
 
   Future<void> setLocale(Locale locale) async {
+    if (locale.languageCode == 'ar') return;
     state = locale;
+    Intl.defaultLocale = locale.languageCode;
 
     // Save to SharedPreferences
     final SharedPreferences prefs = await SharedPreferences.getInstance();

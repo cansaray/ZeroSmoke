@@ -5,8 +5,10 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:zero_smoke/core/providers/lifecycle_provider.dart';
 import 'package:zero_smoke/core/services/haptic_service.dart';
+import 'package:zero_smoke/core/services/sensory_manager.dart';
 import 'package:zero_smoke/core/extensions/int_extensions.dart';
 import 'package:zero_smoke/features/dashboard/presentation/providers/celebration_provider.dart';
+import 'package:zero_smoke/features/dashboard/presentation/providers/day_turn_glow_provider.dart';
 
 part 'ticker_provider.g.dart';
 part 'ticker_provider.freezed.dart';
@@ -180,16 +182,14 @@ class PrecisionTickerNotifier extends _$PrecisionTickerNotifier {
     }
     _prevMinutes = state.minutes;
 
-    // Milestone haptic (Day/Week changes)
+    // Milestone / Day-Turn celebration
     if (_prevDays != -1 && (state.days != _prevDays)) {
+      SensoryManager.instance.triggerDayTurnCelebration();
+      ref.read(dayTurnGlowProvider.notifier).triggerGlow();
+
       final int totalDays = state.days;
-      
-      // Major milestones
       if (totalDays == 7 || totalDays == 30 || totalDays == 365) {
-        haptic.milestoneCelebration();
         ref.read(celebrationProvider).play();
-      } else {
-        haptic.milestoneCelebration(isMajor: false);
       }
     }
     _prevDays = state.days;

@@ -1311,6 +1311,402 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Goal Reached! 🎉 ({percent}% completed)'**
   String goalReachedInfo(int percent);
+
+  /// No description provided for @aboutAppTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'About Application'**
+  String get aboutAppTitle;
+
+  /// No description provided for @aboutTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'About ZeroSmoke'**
+  String get aboutTitle;
+
+  /// No description provided for @aboutDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'ZeroSmoke is an innovative digital discipline and performance assistant designed to strengthen your willpower, protect your health, and safeguard your budget.'**
+  String get aboutDescription;
+
+  /// No description provided for @developerLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Developer: Kadir Cansaray'**
+  String get developerLabel;
+
+  /// No description provided for @developerEmailCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Developer email copied 📧'**
+  String get developerEmailCopied;
+
+  /// No description provided for @allRightsReserved.
+  ///
+  /// In en, this message translates to:
+  /// **'© 2026 ZeroSmoke. All rights reserved.'**
+  String get allRightsReserved;
+
+  /// No description provided for @profileTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'PROFILE'**
+  String get profileTitle;
+
+  /// No description provided for @profilePhotoUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile photo updated! 🎉'**
+  String get profilePhotoUpdated;
+
+  /// No description provided for @selectProfilePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Select Profile Photo'**
+  String get selectProfilePhoto;
+
+  /// No description provided for @camera.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera'**
+  String get camera;
+
+  /// No description provided for @gallery.
+  ///
+  /// In en, this message translates to:
+  /// **'Gallery'**
+  String get gallery;
+
+  /// No description provided for @premiumMember.
+  ///
+  /// In en, this message translates to:
+  /// **'PREMIUM MEMBER'**
+  String get premiumMember;
+
+  /// No description provided for @changePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Change Password'**
+  String get changePassword;
+
+  /// No description provided for @secureSignOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign Out'**
+  String get secureSignOut;
+
+  /// No description provided for @criticalOperations.
+  ///
+  /// In en, this message translates to:
+  /// **'CRITICAL OPERATIONS'**
+  String get criticalOperations;
+
+  /// No description provided for @deleteAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete My Account'**
+  String get deleteAccount;
+
+  /// No description provided for @changePasswordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Change Password'**
+  String get changePasswordTitle;
+
+  /// No description provided for @newPasswordHint.
+  ///
+  /// In en, this message translates to:
+  /// **'New Password (Min 6 characters)'**
+  String get newPasswordHint;
+
+  /// No description provided for @authReasonChangePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Please authenticate to change your password'**
+  String get authReasonChangePassword;
+
+  /// No description provided for @authReasonDeleteAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Please authenticate to delete your account'**
+  String get authReasonDeleteAccount;
+
+  /// No description provided for @deleteAccountTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Account'**
+  String get deleteAccountTitle;
+
+  /// No description provided for @deleteAccountConfirmation.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to delete your account and all data? This action cannot be undone.'**
+  String get deleteAccountConfirmation;
+
+  /// No description provided for @deleteAccountConfirmButton.
+  ///
+  /// In en, this message translates to:
+  /// **'DELETE ACCOUNT'**
+  String get deleteAccountConfirmButton;
+
+  /// No description provided for @passwordUpdateSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Your password has been updated successfully'**
+  String get passwordUpdateSuccess;
+
+  /// No description provided for @quitInfoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'My Quit Details'**
+  String get quitInfoTitle;
+
+  /// No description provided for @habitAndHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Habit & History'**
+  String get habitAndHistory;
+
+  /// No description provided for @quitTimeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Quit Time'**
+  String get quitTimeLabel;
+
+  /// No description provided for @dailySmokedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Smoked Daily'**
+  String get dailySmokedLabel;
+
+  /// No description provided for @packSizeInPackLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cigarettes Per Pack'**
+  String get packSizeInPackLabel;
+
+  /// No description provided for @yearsSmokedLabelFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Duration of Smoking (Years)'**
+  String get yearsSmokedLabelFull;
+
+  /// No description provided for @financialSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Financial Settings'**
+  String get financialSettings;
+
+  /// No description provided for @currencyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Currency'**
+  String get currencyLabel;
+
+  /// No description provided for @currentPackPriceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Current Pack Price'**
+  String get currentPackPriceLabel;
+
+  /// No description provided for @financialNote.
+  ///
+  /// In en, this message translates to:
+  /// **'💡 Updated pack price will be reflected in savings calculations starting today.'**
+  String get financialNote;
+
+  /// No description provided for @timePerCigaretteLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Duration per Cigarette (Min)'**
+  String get timePerCigaretteLabel;
+
+  /// No description provided for @psychologyAndStrategy.
+  ///
+  /// In en, this message translates to:
+  /// **'Psychology & Strategy'**
+  String get psychologyAndStrategy;
+
+  /// No description provided for @criticalCrisisHoursLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Critical Crisis Times'**
+  String get criticalCrisisHoursLabel;
+
+  /// No description provided for @primaryMotivationsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Primary Motivations'**
+  String get primaryMotivationsLabel;
+
+  /// No description provided for @personalVictoryNoteLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Personal Victory Note'**
+  String get personalVictoryNoteLabel;
+
+  /// No description provided for @personalVictoryNoteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Write your promise to yourself here...'**
+  String get personalVictoryNoteHint;
+
+  /// No description provided for @saveChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Save Changes'**
+  String get saveChanges;
+
+  /// No description provided for @savedSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved!'**
+  String get savedSuccess;
+
+  /// No description provided for @infoUpdatedSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Your information was successfully updated! 🎉'**
+  String get infoUpdatedSuccess;
+
+  /// No description provided for @invalidDateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid Quit Date'**
+  String get invalidDateTitle;
+
+  /// No description provided for @invalidDateBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Quit date and time cannot be in the future. Please select today or a past date.'**
+  String get invalidDateBody;
+
+  /// No description provided for @invalidInputsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid Input Data'**
+  String get invalidInputsTitle;
+
+  /// No description provided for @invalidInputsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Cigarettes per day, pack size, and pack price cannot be negative or zero. Please enter valid positive numbers.'**
+  String get invalidInputsBody;
+
+  /// No description provided for @ok.
+  ///
+  /// In en, this message translates to:
+  /// **'OK'**
+  String get ok;
+
+  /// No description provided for @languageAndRegionSelection.
+  ///
+  /// In en, this message translates to:
+  /// **'LANGUAGE & REGION SELECTION'**
+  String get languageAndRegionSelection;
+
+  /// No description provided for @typographyFontTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'TYPOGRAPHY FONT'**
+  String get typographyFontTitle;
+
+  /// No description provided for @typographyFontLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Typography Font'**
+  String get typographyFontLabel;
+
+  /// No description provided for @notificationsAndAlerts.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications & Alerts'**
+  String get notificationsAndAlerts;
+
+  /// No description provided for @notificationsAndAlertsSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders and motivational messages'**
+  String get notificationsAndAlertsSub;
+
+  /// No description provided for @pushNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Push Notifications'**
+  String get pushNotifications;
+
+  /// No description provided for @pushNotificationsSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Get notified on important milestones'**
+  String get pushNotificationsSub;
+
+  /// No description provided for @customScheduleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom Notification Schedule'**
+  String get customScheduleTitle;
+
+  /// No description provided for @customScheduleSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Receive support messages at custom times'**
+  String get customScheduleSub;
+
+  /// No description provided for @languageAndRegion.
+  ///
+  /// In en, this message translates to:
+  /// **'Language & Region'**
+  String get languageAndRegion;
+
+  /// No description provided for @preparingCertificateShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Certificate image is being prepared for sharing... 🖼️'**
+  String get preparingCertificateShare;
+
+  /// No description provided for @downloadingCertificate.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading certificate to your device... 💾'**
+  String get downloadingCertificate;
+
+  /// No description provided for @certificateSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Certificate saved: {path} 🖼️'**
+  String certificateSaved(String path);
+
+  /// No description provided for @shareAction.
+  ///
+  /// In en, this message translates to:
+  /// **'SHARE'**
+  String get shareAction;
+
+  /// No description provided for @oneHour.
+  ///
+  /// In en, this message translates to:
+  /// **'1 HOUR'**
+  String get oneHour;
+
+  /// No description provided for @daysCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'{days} DAYS Completed'**
+  String daysCompleted(String days);
+
+  /// No description provided for @targetDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Target: {days} DAYS'**
+  String targetDays(String days);
+
+  /// No description provided for @goBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Go Back'**
+  String get goBack;
 }
 
 class _AppLocalizationsDelegate

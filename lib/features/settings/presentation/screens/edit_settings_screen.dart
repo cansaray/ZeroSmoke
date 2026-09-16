@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:zero_smoke/l10n/app_localizations.dart';
 
 import '../../../../core/widgets/custom_app_bar.dart';
 import '../../../dashboard/domain/models/user_stats.dart';
@@ -173,6 +174,7 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
   }
 
   Future<void> _saveSettings() async {
+    final l10n = AppLocalizations.of(context)!;
     if (_isSaving) return;
     HapticFeedback.mediumImpact();
     if (!(_formKey.currentState?.validate() ?? false)) return;
@@ -194,7 +196,7 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
               const Icon(Icons.warning_amber_rounded, color: Color(0xFFFF9F1C), size: 24),
               const SizedBox(width: 8),
               Text(
-                "Geçersiz Bırakma Tarihi",
+                l10n.invalidDateTitle,
                 style: GoogleFonts.plusJakartaSans(
                   fontWeight: FontWeight.bold,
                   color: Colors.white,
@@ -204,7 +206,7 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
             ],
           ),
           content: Text(
-            "Sigara bırakma tarihi ve saati gelecek bir zaman olamaz. Lütfen bugünü veya geçmiş bir tarihi seçiniz.",
+            l10n.invalidDateBody,
             style: GoogleFonts.plusJakartaSans(
               fontSize: 13,
               color: const Color(0xFF8E9EB5),
@@ -214,7 +216,7 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
             TextButton(
               onPressed: () => Navigator.pop(context),
               child: Text(
-                "TAMAM",
+                l10n.ok,
                 style: GoogleFonts.plusJakartaSans(
                   fontWeight: FontWeight.bold,
                   color: const Color(0xFF00D4FF),
@@ -250,7 +252,7 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
               const Icon(Icons.warning_amber_rounded, color: Colors.redAccent, size: 24),
               const SizedBox(width: 8),
               Text(
-                "Hatalı Bilgi Girişi",
+                l10n.invalidInputsTitle,
                 style: GoogleFonts.plusJakartaSans(
                   fontWeight: FontWeight.bold,
                   color: Colors.white,
@@ -260,7 +262,7 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
             ],
           ),
           content: Text(
-            "Günde içilen sigara, paket adedi ve paket fiyatı eksi veya 0 değerinde olamaz. Lütfen geçerli pozitif sayılar giriniz.",
+            l10n.invalidInputsBody,
             style: GoogleFonts.plusJakartaSans(
               fontSize: 13,
               color: const Color(0xFF8E9EB5),
@@ -270,7 +272,7 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
             TextButton(
               onPressed: () => Navigator.pop(context),
               child: Text(
-                "TAMAM",
+                l10n.ok,
                 style: GoogleFonts.plusJakartaSans(
                   fontWeight: FontWeight.bold,
                   color: const Color(0xFF00D4FF),
@@ -337,7 +339,7 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
           if (mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
-                content: const Text("Bilgileriniz başarıyla güncellendi! 🎉"),
+                content: Text(l10n.infoUpdatedSuccess),
                 backgroundColor: Colors.green.shade800,
                 behavior: SnackBarBehavior.floating,
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -358,13 +360,22 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Container(
       decoration: const BoxDecoration(
         color: Color(0xFF0B0E14),
       ),
       child: Scaffold(
         backgroundColor: Colors.transparent,
-        appBar: const CustomAppBar(title: "Bırakma Bilgilerim"),
+        appBar: CustomAppBar(
+          title: l10n.quitInfoTitle,
+          titleStyle: GoogleFonts.plusJakartaSans(
+            fontWeight: FontWeight.bold,
+            fontSize: 18,
+            letterSpacing: 1.2,
+            color: Colors.white,
+          ),
+        ),
         body: SingleChildScrollView(
           physics: const BouncingScrollPhysics(),
           padding: const EdgeInsets.fromLTRB(20, 16, 20, 95),
@@ -373,26 +384,26 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
             child: Column(
               children: <Widget>[
                 // Card 1: Habit & History
-                _buildCard1HabitAndHistory(),
+                _buildCard1HabitAndHistory(l10n),
                 const SizedBox(height: 16),
 
                 // Card 2: Financial Settings
-                _buildCard2FinancialSettings(),
+                _buildCard2FinancialSettings(l10n),
                 const SizedBox(height: 16),
 
                 // Card 3: Psychology & Notification Strategy
-                _buildCard3PsychologyAndMotivation(),
+                _buildCard3PsychologyAndMotivation(l10n),
               ],
             ),
           ),
         ),
-        bottomNavigationBar: _buildStickySaveButton(),
+        bottomNavigationBar: _buildStickySaveButton(l10n),
       ),
     );
   }
 
   /// 1. Card 1 - Habit & History (Tactical HUD Glass Panel)
-  Widget _buildCard1HabitAndHistory() {
+  Widget _buildCard1HabitAndHistory(AppLocalizations l10n) {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
@@ -408,7 +419,7 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
               const Icon(Icons.history_rounded, color: Color(0xFF8E9EB5), size: 20),
               const SizedBox(width: 8),
               Text(
-                "Alışkanlık & Geçmiş",
+                l10n.habitAndHistory,
                 style: GoogleFonts.plusJakartaSans(
                   fontSize: 15,
                   fontWeight: FontWeight.bold,
@@ -420,7 +431,7 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
           const SizedBox(height: 16),
 
           // Quit Date/Time
-          _buildGlassDatePickerTile(),
+          _buildGlassDatePickerTile(l10n),
           const SizedBox(height: 14),
 
           // Cigarettes Smoked Per Day & Cigarettes Per Pack
@@ -428,7 +439,7 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
             children: <Widget>[
               Expanded(
                 child: _buildGlassInputTile(
-                  label: "Günde İçilen",
+                  label: l10n.dailySmokedLabel,
                   controller: _dailyCountController,
                   icon: Icons.smoking_rooms_rounded,
                   hintText: "20",
@@ -437,7 +448,7 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
               const SizedBox(width: 12),
               Expanded(
                 child: _buildGlassInputTile(
-                  label: "Paketteki Adet",
+                  label: l10n.packSizeInPackLabel,
                   controller: _packSizeController,
                   icon: Icons.inventory_2_rounded,
                   hintText: "20",
@@ -449,7 +460,7 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
 
           // Years Smoked
           _buildGlassInputTile(
-            label: "Sigara Kullanım Süresi (Yıl)",
+            label: l10n.yearsSmokedLabelFull,
             controller: _yearsSmokedController,
             icon: Icons.history_toggle_off_rounded,
             hintText: "5",
@@ -460,7 +471,7 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
   }
 
   /// 2. Card 2 - Financial Settings (Tactical HUD Glass Panel)
-  Widget _buildCard2FinancialSettings() {
+  Widget _buildCard2FinancialSettings(AppLocalizations l10n) {
     final List<String> currencies = <String>['₺', '\$', '€', '£'];
 
     return Container(
@@ -478,7 +489,7 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
               const Icon(Icons.payments_rounded, color: Color(0xFFFF9F1C), size: 20),
               const SizedBox(width: 8),
               Text(
-                "Finansal Ayarlar",
+                l10n.financialSettings,
                 style: GoogleFonts.plusJakartaSans(
                   fontSize: 15,
                   fontWeight: FontWeight.bold,
@@ -491,7 +502,7 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
 
           // Currency Selector (Sleek connected SegmentedControl)
           Text(
-            "Para Birimi",
+            l10n.currencyLabel,
             style: GoogleFonts.plusJakartaSans(
               fontSize: 12,
               fontWeight: FontWeight.w600,
@@ -542,7 +553,7 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
 
           // Current Pack Price
           _buildGlassInputTile(
-            label: "Güncel Paket Fiyatı",
+            label: l10n.currentPackPriceLabel,
             controller: _packPriceController,
             icon: Icons.account_balance_wallet_rounded,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
@@ -552,7 +563,7 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 4),
             child: Text(
-              "💡 Güncellenen paket fiyatı bugünden itibaren tasarruf hesaplamalarına yansıtılacaktır.",
+              l10n.financialNote,
               style: GoogleFonts.plusJakartaSans(
                 fontSize: 11,
                 color: const Color(0xFF8E9EB5),
@@ -564,7 +575,7 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
 
           // Duration of Smoking One Cigarette (Min)
           _buildGlassInputTile(
-            label: "Bir Sigara İçme Süresi (Dk)",
+            label: l10n.timePerCigaretteLabel,
             controller: _timePerCigaretteController,
             icon: Icons.timer_rounded,
             hintText: "5",
@@ -575,19 +586,19 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
   }
 
   /// 3. Card 3 - Psychology & Notification Strategy (Tactical HUD Glass Panel)
-  Widget _buildCard3PsychologyAndMotivation() {
+  Widget _buildCard3PsychologyAndMotivation(AppLocalizations l10n) {
     final List<String> crisisHourOptions = <String>[
-      'Sabah Kahvesi',
-      'Yemek Sonrası',
-      'İş Stresi',
-      'Gece Yalnızlığı',
+      l10n.crisisOptionMorningCoffee,
+      l10n.crisisOptionAfterMeal,
+      l10n.crisisOptionWorkStress,
+      l10n.crisisOptionNight,
     ];
 
     final List<String> motivationOptions = <String>[
-      'Sağlık',
-      'Tasarruf',
-      'Aile & Sevdiklerim',
-      'Spor / Performans',
+      l10n.motivationOptionHealth,
+      l10n.motivationOptionSavings,
+      l10n.motivationOptionFamily,
+      l10n.motivationOptionPerformance,
     ];
 
     return Container(
@@ -605,7 +616,7 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
               const Icon(Icons.psychology_rounded, color: Color(0xFF8E9EB5), size: 20),
               const SizedBox(width: 8),
               Text(
-                "Psikoloji & Bildirim Stratejisi",
+                l10n.psychologyAndStrategy,
                 style: GoogleFonts.plusJakartaSans(
                   fontSize: 15,
                   fontWeight: FontWeight.bold,
@@ -618,7 +629,7 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
 
           // 1. Most Critical Craving Time
           Text(
-            "En Kritik Kriz Saatleriniz",
+            l10n.criticalCrisisHoursLabel,
             style: GoogleFonts.plusJakartaSans(
               fontSize: 12,
               fontWeight: FontWeight.w600,
@@ -652,7 +663,7 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
 
           // 2. Primary Quitting Motivation
           Text(
-            "Ana Bırakma Motivasyonlarınız",
+            l10n.primaryMotivationsLabel,
             style: GoogleFonts.plusJakartaSans(
               fontSize: 12,
               fontWeight: FontWeight.w600,
@@ -686,10 +697,10 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
 
           // 3. Personal Victory Note
           _buildGlassMultiLineInputTile(
-            label: "Kişisel Zafer Notunuz",
+            label: l10n.personalVictoryNoteLabel,
             controller: _motivationNoteController,
             icon: Icons.flag_rounded,
-            hintText: "Kendinize verdiğiniz sözü buraya yazın...",
+            hintText: l10n.personalVictoryNoteHint,
           ),
         ],
       ),
@@ -743,7 +754,7 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
   }
 
   /// Sticky Bottom Save Button (Tactical Neon Green Glass Button)
-  Widget _buildStickySaveButton() {
+  Widget _buildStickySaveButton(AppLocalizations l10n) {
     const Color neonGreen = Color(0xFF00E676);
 
     return SafeArea(
@@ -770,15 +781,15 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
                     child: AnimatedSwitcher(
                       duration: const Duration(milliseconds: 250),
                       child: _isSavedSuccess
-                          ? const Row(
-                              key: ValueKey('success'),
+                          ? Row(
+                              key: const ValueKey('success'),
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: <Widget>[
-                                Icon(Icons.check_circle_rounded, size: 20, color: neonGreen),
-                                SizedBox(width: 8),
+                                const Icon(Icons.check_circle_rounded, size: 20, color: neonGreen),
+                                const SizedBox(width: 8),
                                 Text(
-                                  "Kaydedildi!",
-                                  style: TextStyle(
+                                  l10n.savedSuccess,
+                                  style: const TextStyle(
                                     fontSize: 15,
                                     fontWeight: FontWeight.bold,
                                     color: neonGreen,
@@ -803,7 +814,7 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
                                     const Icon(Icons.check_circle_outline_rounded, size: 20, color: neonGreen),
                                     const SizedBox(width: 8),
                                     Text(
-                                      "Değişiklikleri Kaydet",
+                                      l10n.saveChanges,
                                       style: GoogleFonts.plusJakartaSans(
                                         fontSize: 15,
                                         fontWeight: FontWeight.bold,
@@ -824,12 +835,13 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
     );
   }
 
-  Widget _buildGlassDatePickerTile() {
+  Widget _buildGlassDatePickerTile(AppLocalizations l10n) {
+    final String activeLocale = Intl.getCurrentLocale();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         Text(
-          "Sigara Bırakma Zamanı",
+          l10n.quitTimeLabel,
           style: GoogleFonts.plusJakartaSans(
             fontSize: 12,
             fontWeight: FontWeight.w600,
@@ -853,7 +865,7 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
-                    DateFormat('dd MMMM yyyy, HH:mm', 'tr_TR').format(_selectedDate),
+                    DateFormat('dd MMMM yyyy, HH:mm', activeLocale).format(_selectedDate),
                     style: GoogleFonts.plusJakartaSans(
                       fontSize: 14,
                       fontWeight: FontWeight.w600,

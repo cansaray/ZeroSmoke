@@ -44,26 +44,19 @@ class CustomAppBar extends ConsumerStatefulWidget implements PreferredSizeWidget
   Size get preferredSize => const Size.fromHeight(kToolbarHeight);
 }
 
-class _CustomAppBarState extends ConsumerState<CustomAppBar> with TickerProviderStateMixin {
-  late AnimationController _prismController;
+class _CustomAppBarState extends ConsumerState<CustomAppBar> {
   late ConfettiController _confettiController;
   late AudioPlayer _audioPlayer;
 
   @override
   void initState() {
     super.initState();
-    _prismController = AnimationController(
-      vsync: this,
-      duration: const Duration(seconds: 3),
-    )..repeat();
-
     _confettiController = ConfettiController(duration: const Duration(seconds: 3));
     _audioPlayer = AudioPlayer();
   }
 
   @override
   void dispose() {
-    _prismController.dispose();
     _confettiController.dispose();
     _audioPlayer.dispose();
     super.dispose();
@@ -81,29 +74,10 @@ class _CustomAppBarState extends ConsumerState<CustomAppBar> with TickerProvider
     final isFocusMode = ref.watch(isFocusModeProvider);
 
     final dayCycleTheme = DayCycleTheme.of(context) ?? ref.watch(dayCycleThemeProvider) ?? DayCycleTheme.night;
-    final Color bgColor = dayCycleTheme.topSkyColor;
-    final Color adaptiveTextColor = dayCycleTheme.textPrimary;
-    final bool isLight = bgColor.computeLuminance() > 0.5;
 
     if (isFocusMode && widget.showLogo) {
-      return const SizedBox.shrink(); 
+      return const SizedBox.shrink();
     }
-
-    final List<Color> prismColors = isLight
-        ? <Color>[
-            adaptiveTextColor,
-            const Color(0xFF006064),
-            const Color(0xFF1B5E20),
-            const Color(0xFFE65100),
-            adaptiveTextColor,
-          ]
-        : const <Color>[
-            Colors.white,
-            Color(0xFFFFD700),
-            Color(0xFF00E5FF),
-            Color(0xFF69F0AE),
-            Colors.white,
-          ];
 
     return SafeArea(
       bottom: false,
@@ -113,7 +87,7 @@ class _CustomAppBarState extends ConsumerState<CustomAppBar> with TickerProvider
             child: BackdropFilter(
               filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
               child: AppBar(
-                systemOverlayStyle: isLight ? SystemUiOverlayStyle.dark : SystemUiOverlayStyle.light,
+                systemOverlayStyle: SystemUiOverlayStyle.light,
                 backgroundColor: Colors.transparent,
                 elevation: 0,
                 scrolledUnderElevation: 0,
@@ -123,7 +97,7 @@ class _CustomAppBarState extends ConsumerState<CustomAppBar> with TickerProvider
                 leading: widget.leading ??
                     ((canPop || currentIndex != 0)
                         ? IconButton(
-                            icon: Icon(Icons.arrow_back_ios_new_rounded, size: 20, color: adaptiveTextColor),
+                            icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20, color: Color(0xFF8E9EB5)),
                             onPressed: () {
                               HapticFeedback.lightImpact();
                               if (canPop) {
@@ -145,58 +119,30 @@ class _CustomAppBarState extends ConsumerState<CustomAppBar> with TickerProvider
                       if (widget.showLogo) ...[
                         GestureDetector(
                           onDoubleTap: _playVoiceMotivation,
-                          child: AnimatedBuilder(
-                            animation: _prismController,
-                            builder: (context, child) {
-                              final double v = _prismController.value;
-                              return ShaderMask(
-                                shaderCallback: (Rect bounds) => LinearGradient(
-                                  colors: prismColors,
-                                  stops: const <double>[0.0, 0.25, 0.5, 0.75, 1.0],
-                                  begin: Alignment(-2.0 + (v * 4.0), -1.0),
-                                  end: Alignment(-1.0 + (v * 4.0), 1.0),
-                                ).createShader(bounds),
-                                child: Icon(
-                                  Icons.air_rounded,
-                                  color: adaptiveTextColor,
-                                  size: 26,
-                                ),
-                              );
-                            },
+                          child: const Icon(
+                            Icons.air_rounded,
+                            color: Colors.white,
+                            size: 26,
                           ),
                         ),
                         const SizedBox(width: 8),
                       ],
                       Flexible(
-                        child: AnimatedBuilder(
-                          animation: _prismController,
-                          builder: (context, child) {
-                            final double v = _prismController.value;
-                            return ShaderMask(
-                              shaderCallback: (Rect bounds) => LinearGradient(
-                                colors: prismColors,
-                                stops: const <double>[0.0, 0.25, 0.5, 0.75, 1.0],
-                                begin: Alignment(-2.0 + (v * 4.0), -1.0),
-                                end: Alignment(-1.0 + (v * 4.0), 1.0),
-                              ).createShader(bounds),
-                              child: FittedBox(
-                                fit: BoxFit.scaleDown,
-                                alignment: Alignment.centerLeft,
-                                child: Text(
-                                  widget.title,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: widget.titleStyle ??
-                                      GoogleFonts.plusJakartaSans(
-                                        fontWeight: FontWeight.w800,
-                                        fontSize: 18,
-                                        color: adaptiveTextColor,
-                                        letterSpacing: 0.5,
-                                      ),
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerLeft,
+                          child: Text(
+                            widget.title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: widget.titleStyle ??
+                                GoogleFonts.plusJakartaSans(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 18,
+                                  color: Colors.white,
+                                  letterSpacing: 1.2,
                                 ),
-                              ),
-                            );
-                          },
+                          ),
                         ),
                       ),
                     ],
@@ -233,7 +179,7 @@ class _CustomAppBarState extends ConsumerState<CustomAppBar> with TickerProvider
                   ],
                   if (!canPop)
                     IconButton(
-                      icon: Icon(Icons.menu_rounded, size: 28, color: adaptiveTextColor),
+                      icon: const Icon(Icons.menu_rounded, size: 28, color: Color(0xFF8E9EB5)),
                       onPressed: () {
                         showTopDownNavigationMenu(context, ref);
                       },

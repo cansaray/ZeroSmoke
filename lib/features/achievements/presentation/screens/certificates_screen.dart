@@ -67,11 +67,12 @@ class _CertificatesScreenState extends ConsumerState<CertificatesScreen> {
 
   Future<void> _shareCertificate(BuildContext context, WidgetRef ref, Certificate cert, QuitStats? stats) async {
     HapticFeedback.mediumImpact();
+    final l10n = AppLocalizations.of(context)!;
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text("Sertifika görseli paylaşım için hazırlanıyor... 🖼️"),
-        backgroundColor: Color(0xFF00D4FF),
-        duration: Duration(seconds: 1),
+      SnackBar(
+        content: Text(l10n.preparingCertificateShare),
+        backgroundColor: const Color(0xFF00D4FF),
+        duration: const Duration(seconds: 1),
         behavior: SnackBarBehavior.floating,
       ),
     );
@@ -107,7 +108,7 @@ class _CertificatesScreenState extends ConsumerState<CertificatesScreen> {
     } catch (e) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text("Paylaşım hatası: $e")),
+          SnackBar(content: Text("${l10n.errorPrefix}: $e")),
         );
       }
     }
@@ -115,11 +116,12 @@ class _CertificatesScreenState extends ConsumerState<CertificatesScreen> {
 
   Future<void> _downloadCertificate(BuildContext context, WidgetRef ref, Certificate cert, QuitStats? stats) async {
     HapticFeedback.mediumImpact();
+    final l10n = AppLocalizations.of(context)!;
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text("Sertifika cihazınıza indiriliyor... 💾"),
-        backgroundColor: Color(0xFF00E676),
-        duration: Duration(seconds: 2),
+      SnackBar(
+        content: Text(l10n.downloadingCertificate),
+        backgroundColor: const Color(0xFF00E676),
+        duration: const Duration(seconds: 2),
         behavior: SnackBarBehavior.floating,
       ),
     );
@@ -148,11 +150,11 @@ class _CertificatesScreenState extends ConsumerState<CertificatesScreen> {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text("Sertifika kaydedildi: $savedPath 🖼️"),
+            content: Text(l10n.certificateSaved(savedPath)),
             backgroundColor: const Color(0xFF10B981),
             behavior: SnackBarBehavior.floating,
             action: SnackBarAction(
-              label: "PAYLAŞ",
+              label: l10n.shareAction,
               textColor: Colors.white,
               onPressed: () {
                 Share.shareXFiles([XFile(savedPath, mimeType: 'image/png')]);
@@ -164,7 +166,7 @@ class _CertificatesScreenState extends ConsumerState<CertificatesScreen> {
     } catch (e) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text("İndirme hatası: $e")),
+          SnackBar(content: Text("${l10n.errorPrefix}: $e")),
         );
       }
     }
@@ -209,13 +211,13 @@ class _CertificatesScreenState extends ConsumerState<CertificatesScreen> {
             title: l10n.certificatesTitle,
             titleStyle: GoogleFonts.plusJakartaSans(
               fontSize: 18,
-              fontWeight: FontWeight.w900,
+              fontWeight: FontWeight.bold,
               color: Colors.white,
               letterSpacing: 1.2,
             ),
             leading: IconButton(
               icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white, size: 20),
-              tooltip: "Geri Dön",
+              tooltip: l10n.goBack,
               onPressed: () => _handleBackNavigation(context),
             ),
           ),
@@ -336,9 +338,10 @@ class _CertificateFlipCardState extends State<CertificateFlipCard>
   }
 
   Widget _buildFrontCard(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final String timeLabel = widget.cert.requiredHours > 0 && widget.cert.requiredDays == 0
-        ? "1 SAAT"
-        : "${widget.cert.requiredDays} GÜN";
+        ? l10n.oneHour
+        : l10n.daysCount(widget.cert.requiredDays.toString());
 
     const Color borderCyan = Color(0xFF00D4FF);
     const Color borderLocked = Color(0xFF334155);
@@ -409,7 +412,9 @@ class _CertificateFlipCardState extends State<CertificateFlipCard>
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    widget.isUnlocked ? "$timeLabel Tamamlandı" : "Hedef: $timeLabel",
+                    widget.isUnlocked
+                        ? l10n.daysCompleted(timeLabel)
+                        : l10n.targetDays(timeLabel),
                     style: GoogleFonts.plusJakartaSans(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
@@ -457,6 +462,7 @@ class _CertificateFlipCardState extends State<CertificateFlipCard>
   }
 
   Widget _buildBackCard(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     const Color borderCyan = Color(0xFF00D4FF);
 
     return Container(
@@ -510,19 +516,19 @@ class _CertificateFlipCardState extends State<CertificateFlipCard>
               children: <Widget>[
                 _buildActionButton(
                   icon: Icons.visibility_rounded,
-                  label: "Önizle",
+                  label: l10n.preview,
                   color: borderCyan,
                   onTap: widget.onPreview,
                 ),
                 _buildActionButton(
                   icon: Icons.share_rounded,
-                  label: "Paylaş",
+                  label: l10n.share,
                   color: const Color(0xFF00E676),
                   onTap: widget.onShare,
                 ),
                 _buildActionButton(
                   icon: Icons.file_download_rounded,
-                  label: "İndir",
+                  label: l10n.download,
                   color: Colors.white,
                   onTap: widget.onDownload,
                 ),

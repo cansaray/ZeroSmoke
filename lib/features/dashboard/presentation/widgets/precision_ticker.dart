@@ -10,6 +10,7 @@ import 'package:visibility_detector/visibility_detector.dart';
 import 'package:zero_smoke/core/services/auth_cleanup_service.dart';
 import 'package:zero_smoke/features/dashboard/presentation/providers/celebration_provider.dart';
 import 'package:zero_smoke/features/dashboard/presentation/providers/ticker_provider.dart';
+import 'package:zero_smoke/features/dashboard/presentation/providers/day_turn_glow_provider.dart';
 import 'package:zero_smoke/features/dashboard/presentation/widgets/celebration_overlay.dart';
 import 'package:zero_smoke/core/theme/day_cycle_theme.dart';
 import 'package:zero_smoke/core/theme/day_cycle_controller.dart';
@@ -189,10 +190,14 @@ class _PrecisionTickerState extends ConsumerState<PrecisionTicker>
     final TickerState tickerState = ref.watch(precisionTickerNotifierProvider(widget.startDate));
     _checkSecondTick(tickerState.seconds);
 
+    final bool isGlowActive = ref.watch(dayTurnGlowProvider);
+
     final dayCycleTheme = DayCycleTheme.of(context) ?? ref.watch(dayCycleThemeProvider) ?? DayCycleTheme.night;
     final bool isLight = dayCycleTheme.isLightPhase;
 
     final counterText = _calculateCounterText(widget.startDate);
+
+    final Color activeAccentColor = isGlowActive ? const Color(0xFF00E676) : const Color(0xFFFF007F);
 
     return VisibilityDetector(
       key: const ValueKey<String>('precision_ticker_visibility'),
@@ -212,9 +217,27 @@ class _PrecisionTickerState extends ConsumerState<PrecisionTicker>
       child: CelebrationOverlay(
         controller: ref.watch(celebrationProvider).controller,
         child: RepaintBoundary(
-          child: SizedBox(
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 300),
             width: 95,
             height: 95,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              boxShadow: isGlowActive
+                  ? <BoxShadow>[
+                      BoxShadow(
+                        color: const Color(0xFF00E676).withValues(alpha: 0.9),
+                        blurRadius: 24,
+                        spreadRadius: 6,
+                      ),
+                      BoxShadow(
+                        color: const Color(0xFF00E676).withValues(alpha: 0.5),
+                        blurRadius: 48,
+                        spreadRadius: 12,
+                      ),
+                    ]
+                  : <BoxShadow>[],
+            ),
             child: Material(
               color: Colors.transparent,
               child: InkWell(
@@ -229,7 +252,7 @@ class _PrecisionTickerState extends ConsumerState<PrecisionTicker>
                     Positioned.fill(
                       child: CustomPaint(
                         painter: _TickerRingPainter(
-                          accentColor: const Color(0xFFFF007F), // Neon pink ring for smoke-free time
+                          accentColor: activeAccentColor,
                           progress: 0.88,
                         ),
                       ),
@@ -253,7 +276,7 @@ class _PrecisionTickerState extends ConsumerState<PrecisionTicker>
                                 fontFeatures: const [FontFeature.tabularFigures()],
                                 shadows: <Shadow>[
                                   Shadow(
-                                    color: const Color(0xFFFF007F).withValues(alpha: 0.5),
+                                    color: activeAccentColor.withValues(alpha: 0.5),
                                     blurRadius: 12,
                                   ),
                                 ],

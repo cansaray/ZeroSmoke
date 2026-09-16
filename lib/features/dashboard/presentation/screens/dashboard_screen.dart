@@ -14,9 +14,9 @@ import 'package:sensors_plus/sensors_plus.dart';
 import 'package:zero_smoke/core/navigation/app_router.dart';
 import 'package:zero_smoke/core/providers/haptic_provider.dart';
 import 'package:zero_smoke/core/services/auth_cleanup_service.dart';
+import 'package:zero_smoke/core/services/home_widget_service.dart';
+import 'package:zero_smoke/core/services/preferences_service.dart';
 import 'package:zero_smoke/core/ui/animations/breathing_circle.dart';
-import 'package:zero_smoke/core/widgets/custom_error_boundary.dart';
-import 'package:zero_smoke/core/widgets/shimmer_loading.dart';
 import 'package:zero_smoke/core/services/notification_service.dart';
 import 'package:zero_smoke/features/auth/providers/auth_provider.dart';
 import 'package:zero_smoke/features/dashboard/presentation/providers/breathing_provider.dart';
@@ -216,6 +216,19 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
 
     _initFocusSensor();
     _playMasterWelcomeHaptic();
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final QuitStats? stats = ref.read(quitStatsProvider).value;
+      if (stats != null) {
+        final int days = stats.duration.inDays;
+        final PreferencesService prefService = ref.read(preferencesServiceProvider);
+        HomeWidgetService.updateWidgetIfEnabled(
+          ref: ref,
+          days: days,
+          prefService: prefService,
+        );
+      }
+    });
   }
 
   String _getGreetingText(WidgetRef ref) {

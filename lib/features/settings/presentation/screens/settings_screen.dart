@@ -7,7 +7,11 @@ import 'package:zero_smoke/l10n/app_localizations.dart';
 import '../../../../core/localization/locale_provider.dart';
 import '../../../../core/theme/font_provider.dart';
 import '../../../../core/widgets/custom_app_bar.dart';
+import '../../../../core/services/home_widget_service.dart';
+import '../../../../core/services/preferences_service.dart';
+import '../../../dashboard/presentation/providers/stats_provider.dart';
 import '../providers/notification_provider.dart';
+import '../providers/sensory_settings_provider.dart';
 import '../widgets/custom_notification_schedule_sheet.dart';
 
 class LanguageOption {
@@ -35,10 +39,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   static const List<LanguageOption> supportedLanguages = <LanguageOption>[
     LanguageOption(code: 'tr', flag: '🇹🇷', name: 'Türkçe', label: 'Türkçe (TR)'),
     LanguageOption(code: 'en', flag: '🇬🇧', name: 'English', label: 'English (EN)'),
-    LanguageOption(code: 'fr', flag: '🇫🇷', name: 'Français', label: 'Français (FR)'),
     LanguageOption(code: 'de', flag: '🇩🇪', name: 'Deutsch', label: 'Deutsch (DE)'),
+    LanguageOption(code: 'fr', flag: '🇫🇷', name: 'Français', label: 'Français (FR)'),
     LanguageOption(code: 'es', flag: '🇪🇸', name: 'Español', label: 'Español (ES)'),
     LanguageOption(code: 'it', flag: '🇮🇹', name: 'Italiano', label: 'Italiano (IT)'),
+    LanguageOption(code: 'ru', flag: '🇷🇺', name: 'Русский', label: 'Русский (RU)'),
     LanguageOption(code: 'ja', flag: '🇯🇵', name: '日本語', label: '日本語 (JA)'),
   ];
 
@@ -78,6 +83,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     String currentCode,
   ) {
     HapticFeedback.mediumImpact();
+    final AppLocalizations l10n = AppLocalizations.of(context)!;
 
     showModalBottomSheet<void>(
       context: context,
@@ -111,7 +117,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   ),
                   const SizedBox(height: 16),
                   Text(
-                    "DİL VE BÖLGE SEÇİMİ",
+                    l10n.languageAndRegionSelection,
                     style: GoogleFonts.plusJakartaSans(
                       fontSize: 15,
                       fontWeight: FontWeight.bold,
@@ -178,6 +184,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     String currentFont,
   ) {
     HapticFeedback.mediumImpact();
+    final AppLocalizations l10n = AppLocalizations.of(context)!;
 
     showModalBottomSheet<void>(
       context: context,
@@ -211,7 +218,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   ),
                   const SizedBox(height: 16),
                   Text(
-                    "TYPOGRAPHY FONT",
+                    l10n.typographyFontTitle,
                     style: GoogleFonts.plusJakartaSans(
                       fontSize: 15,
                       fontWeight: FontWeight.bold,
@@ -275,6 +282,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final Locale currentLocale = ref.watch(localeProvider);
     final String currentFont = ref.watch(fontProvider);
     final notificationSettings = ref.watch(notificationProvider);
+    final sensorySettings = ref.watch(sensorySettingsProvider);
 
     final LanguageOption currentLang = supportedLanguages.firstWhere(
       (LanguageOption l) => l.code == currentLocale.languageCode,
@@ -294,12 +302,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           titleStyle: GoogleFonts.plusJakartaSans(
             fontWeight: FontWeight.bold,
             fontSize: 18,
-            letterSpacing: 1.0,
+            letterSpacing: 1.2,
             color: Colors.white,
           ),
           leading: IconButton(
             icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Color(0xFF8E9EB5), size: 20),
-            tooltip: "Geri Dön",
+            tooltip: l10n.goBack,
             onPressed: () {
               HapticFeedback.lightImpact();
               Navigator.pop(context);
@@ -333,7 +341,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         color: Color(0xFF00D4FF),
                       ),
                       title: Text(
-                        "Typography Font",
+                        l10n.typographyFontLabel,
                         style: GoogleFonts.plusJakartaSans(
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
@@ -370,8 +378,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     // Group 2: Notifications and Alerts
                     _buildAccordionRow(
                       categoryId: 'notifications',
-                      title: "Notifications and Alerts",
-                      subtitle: "Hatırlatıcılar ve motivasyon mesajları",
+                      title: l10n.notificationsAndAlerts,
+                      subtitle: l10n.notificationsAndAlertsSub,
                       icon: Icons.notifications_none_rounded,
                       trailing: Switch.adaptive(
                         value: notificationSettings.isEnabled,
@@ -391,7 +399,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                             color: notificationSettings.isEnabled ? const Color(0xFF00D4FF) : const Color(0xFF8E9EB5),
                           ),
                           title: Text(
-                            "Anlık Bildirimler",
+                            l10n.pushNotifications,
                             style: GoogleFonts.plusJakartaSans(
                               fontSize: 13,
                               fontWeight: FontWeight.w700,
@@ -399,7 +407,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                             ),
                           ),
                           subtitle: Text(
-                            "Önemli kilometre taşlarında bildirim al",
+                            l10n.pushNotificationsSub,
                             style: GoogleFonts.plusJakartaSans(
                               fontSize: 11,
                               color: const Color(0xFF8E9EB5),
@@ -424,7 +432,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                             color: Color(0xFF00D4FF),
                           ),
                           title: Text(
-                            "Özel Bildirim Takvimi",
+                            l10n.customScheduleTitle,
                             style: GoogleFonts.plusJakartaSans(
                               fontSize: 13,
                               fontWeight: FontWeight.w700,
@@ -432,7 +440,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                             ),
                           ),
                           subtitle: Text(
-                            "Günün özel saatlerinde destek mesajı al",
+                            l10n.customScheduleSub,
                             style: GoogleFonts.plusJakartaSans(
                               fontSize: 11,
                               color: const Color(0xFF8E9EB5),
@@ -444,6 +452,131 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                             size: 20,
                           ),
                           onTap: () => _openCustomScheduleSheet(context),
+                        ),
+                      ],
+                    ),
+
+                    Divider(
+                      color: Colors.white.withValues(alpha: 0.05),
+                      height: 1,
+                    ),
+
+                    // Group 2.5: Sensory & Widget Settings
+                    _buildAccordionRow(
+                      categoryId: 'sensory_widgets',
+                      title: "Sensör & Widget Ayarları",
+                      subtitle: "Dokunsal geribildirim, sesler ve canlı widget",
+                      icon: Icons.tune_rounded,
+                      children: <Widget>[
+                        // a) Dokunsal Geri Bildirim
+                        ListTile(
+                          dense: true,
+                          contentPadding: EdgeInsets.zero,
+                          leading: const Icon(
+                            Icons.vibration_rounded,
+                            size: 20,
+                            color: Color(0xFF00D4FF),
+                          ),
+                          title: Text(
+                            "Dokunsal Geri Bildirim",
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
+                              color: Colors.white,
+                            ),
+                          ),
+                          subtitle: Text(
+                            "Sistem geneli titreşim ve dokunsal bildirimler",
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 11,
+                              color: const Color(0xFF8E9EB5),
+                            ),
+                          ),
+                          trailing: Switch.adaptive(
+                            value: sensorySettings.hapticsEnabled,
+                            activeColor: const Color(0xFF00D4FF),
+                            activeTrackColor: const Color(0xFF00D4FF).withValues(alpha: 0.35),
+                            onChanged: (bool value) {
+                              ref.read(sensorySettingsProvider.notifier).toggleHaptics(value);
+                            },
+                          ),
+                        ),
+                        Divider(color: Colors.white.withValues(alpha: 0.05), height: 12),
+                        // b) Arayüz Sesleri
+                        ListTile(
+                          dense: true,
+                          contentPadding: EdgeInsets.zero,
+                          leading: const Icon(
+                            Icons.volume_up_rounded,
+                            size: 20,
+                            color: Color(0xFF00D4FF),
+                          ),
+                          title: Text(
+                            "Arayüz Sesleri",
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
+                              color: Colors.white,
+                            ),
+                          ),
+                          subtitle: Text(
+                            "Metalik ve futuristik ses efektlerini açın/kapatın",
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 11,
+                              color: const Color(0xFF8E9EB5),
+                            ),
+                          ),
+                          trailing: Switch.adaptive(
+                            value: sensorySettings.uiSoundsEnabled,
+                            activeColor: const Color(0xFF00D4FF),
+                            activeTrackColor: const Color(0xFF00D4FF).withValues(alpha: 0.35),
+                            onChanged: (bool value) {
+                              ref.read(sensorySettingsProvider.notifier).toggleUiSounds(value);
+                            },
+                          ),
+                        ),
+                        Divider(color: Colors.white.withValues(alpha: 0.05), height: 12),
+                        // c) Canlı Widget & Motivasyon
+                        ListTile(
+                          dense: true,
+                          contentPadding: EdgeInsets.zero,
+                          leading: const Icon(
+                            Icons.widgets_rounded,
+                            size: 20,
+                            color: Color(0xFF00D4FF),
+                          ),
+                          title: Text(
+                            "Canlı Widget & Motivasyon",
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
+                              color: Colors.white,
+                            ),
+                          ),
+                          subtitle: Text(
+                            "Ana ve kilit ekranı widget güncelleme görevi",
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 11,
+                              color: const Color(0xFF8E9EB5),
+                            ),
+                          ),
+                          trailing: Switch.adaptive(
+                            value: sensorySettings.liveWidgetsEnabled,
+                            activeColor: const Color(0xFF00D4FF),
+                            activeTrackColor: const Color(0xFF00D4FF).withValues(alpha: 0.35),
+                            onChanged: (bool value) async {
+                              await ref.read(sensorySettingsProvider.notifier).toggleLiveWidgets(value);
+                              final QuitStats? stats = ref.read(quitStatsProvider).value;
+                              final PreferencesService prefService = ref.read(preferencesServiceProvider);
+                              if (stats != null) {
+                                await HomeWidgetService.updateWidgetIfEnabled(
+                                  ref: ref,
+                                  days: stats.duration.inDays,
+                                  prefService: prefService,
+                                );
+                              }
+                            },
+                          ),
                         ),
                       ],
                     ),
@@ -482,7 +615,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                 mainAxisSize: MainAxisSize.min,
                                 children: <Widget>[
                                   Text(
-                                    "Language and Region",
+                                    l10n.languageAndRegion,
                                     style: GoogleFonts.plusJakartaSans(
                                       fontWeight: FontWeight.w800,
                                       fontSize: 13,

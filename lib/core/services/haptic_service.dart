@@ -1,6 +1,5 @@
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:vibration/vibration.dart';
+import 'sensory_manager.dart';
 
 abstract class IHapticService {
   Future<void> selectionClick();
@@ -15,47 +14,22 @@ final Provider<IHapticService> hapticServiceProvider = Provider<IHapticService>(
 
 class HapticService implements IHapticService {
   @override
-  Future<void> selectionClick() async => await HapticFeedback.selectionClick();
+  Future<void> selectionClick() async => await SensoryManager.instance.triggerHaptic(SensoryHapticType.selection);
 
   @override
-  Future<void> lightImpact() async => await HapticFeedback.lightImpact();
+  Future<void> lightImpact() async => await SensoryManager.instance.triggerHaptic(SensoryHapticType.light);
 
   @override
-  Future<void> mediumImpact() async => await HapticFeedback.mediumImpact();
+  Future<void> mediumImpact() async => await SensoryManager.instance.triggerHaptic(SensoryHapticType.medium);
 
   @override
-  Future<void> heavyImpact() async => await HapticFeedback.heavyImpact();
+  Future<void> heavyImpact() async => await SensoryManager.instance.triggerHaptic(SensoryHapticType.heavy);
 
   @override
-  Future<void> heartbeat() async {
-    if (await Vibration.hasVibrator()) {
-      await Vibration.vibrate(
-        pattern: <int>[0, 100, 200, 100, 500, 100, 200, 100],
-        intensities: <int>[0, 255, 0, 255, 0, 255, 0, 255],
-      );
-    } else {
-      await heavyImpact();
-      await Future.delayed(const Duration(milliseconds: 150));
-      await heavyImpact();
-    }
-  }
+  Future<void> heartbeat() async => await SensoryManager.instance.triggerHaptic(SensoryHapticType.heartbeat);
 
   @override
   Future<void> milestoneCelebration({bool isMajor = true}) async {
-    if (await Vibration.hasVibrator()) {
-      if (isMajor) {
-        await Vibration.vibrate(
-          pattern: <int>[0, 200, 100, 200, 100, 400],
-          intensities: <int>[0, 255, 0, 255, 0, 255],
-        );
-      } else {
-        await Vibration.vibrate(
-          pattern: <int>[0, 100, 50, 100],
-          intensities: <int>[0, 180, 0, 180],
-        );
-      }
-    } else {
-      await heavyImpact();
-    }
+    await SensoryManager.instance.triggerHaptic(SensoryHapticType.heavyPattern);
   }
 }

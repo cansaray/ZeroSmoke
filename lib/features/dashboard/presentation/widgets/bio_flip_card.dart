@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:zero_smoke/core/services/sensory_manager.dart';
 
 import '../../models/health_milestone.dart';
 import '../providers/stats_provider.dart';
@@ -37,7 +38,7 @@ class _BioFlipCardState extends ConsumerState<BioFlipCard> {
   bool _isFlipped = false;
 
   void _toggleFlip() {
-    HapticFeedback.selectionClick();
+    SensoryManager.instance.playCardFlipOrUnlock();
     setState(() {
       _isFlipped = !_isFlipped;
     });

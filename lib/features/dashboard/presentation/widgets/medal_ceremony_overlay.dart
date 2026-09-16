@@ -2,6 +2,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:zero_smoke/core/services/sensory_manager.dart';
 import '../../../achievements/domain/models/achievement_model.dart';
 
 class MedalCeremonyOverlay extends StatefulWidget {
@@ -46,7 +47,7 @@ class _MedalCeremonyOverlayState extends State<MedalCeremonyOverlay>
 
   void _handleFlip() {
     if (_isFlipped) return;
-    HapticFeedback.heavyImpact();
+    SensoryManager.instance.playCardFlipOrUnlock();
     setState(() {
       _isFlipped = true;
     });

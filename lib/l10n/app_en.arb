@@ -421,5 +421,92 @@
         "type": "int"
       }
     }
-  }
+  },
+  "aboutAppTitle": "About Application",
+  "aboutTitle": "About ZeroSmoke",
+  "aboutDescription": "ZeroSmoke is an innovative digital discipline and performance assistant designed to strengthen your willpower, protect your health, and safeguard your budget.",
+  "developerLabel": "Developer: Kadir Cansaray",
+  "developerEmailCopied": "Developer email copied 📧",
+  "allRightsReserved": "© 2026 ZeroSmoke. All rights reserved.",
+  "profileTitle": "PROFILE",
+  "profilePhotoUpdated": "Profile photo updated! 🎉",
+  "selectProfilePhoto": "Select Profile Photo",
+  "camera": "Camera",
+  "gallery": "Gallery",
+  "premiumMember": "PREMIUM MEMBER",
+  "changePassword": "Change Password",
+  "secureSignOut": "Sign Out",
+  "criticalOperations": "CRITICAL OPERATIONS",
+  "deleteAccount": "Delete My Account",
+  "changePasswordTitle": "Change Password",
+  "newPasswordHint": "New Password (Min 6 characters)",
+  "authReasonChangePassword": "Please authenticate to change your password",
+  "authReasonDeleteAccount": "Please authenticate to delete your account",
+  "deleteAccountTitle": "Delete Account",
+  "deleteAccountConfirmation": "Are you sure you want to delete your account and all data? This action cannot be undone.",
+  "deleteAccountConfirmButton": "DELETE ACCOUNT",
+  "passwordUpdateSuccess": "Your password has been updated successfully",
+  "quitInfoTitle": "My Quit Details",
+  "habitAndHistory": "Habit & History",
+  "quitTimeLabel": "Quit Time",
+  "dailySmokedLabel": "Smoked Daily",
+  "packSizeInPackLabel": "Cigarettes Per Pack",
+  "yearsSmokedLabelFull": "Duration of Smoking (Years)",
+  "financialSettings": "Financial Settings",
+  "currencyLabel": "Currency",
+  "currentPackPriceLabel": "Current Pack Price",
+  "financialNote": "💡 Updated pack price will be reflected in savings calculations starting today.",
+  "timePerCigaretteLabel": "Duration per Cigarette (Min)",
+  "psychologyAndStrategy": "Psychology & Strategy",
+  "criticalCrisisHoursLabel": "Your Critical Crisis Times",
+  "primaryMotivationsLabel": "Your Primary Motivations",
+  "personalVictoryNoteLabel": "Your Personal Victory Note",
+  "personalVictoryNoteHint": "Write your promise to yourself here...",
+  "saveChanges": "Save Changes",
+  "savedSuccess": "Saved!",
+  "infoUpdatedSuccess": "Your information was successfully updated! 🎉",
+  "invalidDateTitle": "Invalid Quit Date",
+  "invalidDateBody": "Quit date and time cannot be in the future. Please select today or a past date.",
+  "invalidInputsTitle": "Invalid Input Data",
+  "invalidInputsBody": "Cigarettes per day, pack size, and pack price cannot be negative or zero. Please enter valid positive numbers.",
+  "ok": "OK",
+  "languageAndRegionSelection": "LANGUAGE & REGION SELECTION",
+  "typographyFontTitle": "TYPOGRAPHY FONT",
+  "typographyFontLabel": "Typography Font",
+  "notificationsAndAlerts": "Notifications & Alerts",
+  "notificationsAndAlertsSub": "Reminders and motivational messages",
+  "pushNotifications": "Push Notifications",
+  "pushNotificationsSub": "Get notified on important milestones",
+  "customScheduleTitle": "Custom Notification Schedule",
+  "customScheduleSub": "Receive support messages at custom times",
+  "languageAndRegion": "Language & Region",
+  "preparingCertificateShare": "Certificate image is being prepared for sharing... 🖼️",
+  "downloadingCertificate": "Downloading certificate to your device... 💾",
+  "certificateSaved": "Certificate saved: {path} 🖼️",
+  "@certificateSaved": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "shareAction": "SHARE",
+  "oneHour": "1 HOUR",
+  "daysCompleted": "{days} DAYS Completed",
+  "@daysCompleted": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "targetDays": "Target: {days} DAYS",
+  "@targetDays": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "goBack": "Go Back"
 }

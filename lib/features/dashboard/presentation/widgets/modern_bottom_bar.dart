@@ -2,6 +2,7 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:zero_smoke/core/services/sensory_manager.dart';
 import '../../../../core/navigation/navigation_provider.dart';
 import '../../../../core/theme/day_cycle_theme.dart';
 import '../../../../core/theme/day_cycle_controller.dart';
@@ -140,7 +141,7 @@ class ModernBottomBar extends ConsumerWidget {
   }
 
   void _onSelect(WidgetRef ref, int index) {
-    HapticFeedback.mediumImpact();
+    SensoryManager.instance.playMenuNavigation();
     ref.read(navigationIndexProvider.notifier).state = index;
     onItemSelected?.call(index);
   }

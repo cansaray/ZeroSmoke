@@ -13,10 +13,10 @@ class Quote {
 
   factory Quote.fromJson(Map<String, dynamic> json) {
     return Quote(
-      id: json['id'] as int,
-      text: json['text'] as String,
-      author: json['author'] as String,
-      category: json['category'] as String,
+      id: json['id'] is int ? json['id'] as int : int.tryParse(json['id']?.toString() ?? '0') ?? 0,
+      text: (json['text'] ?? json['tr'] ?? json['en'] ?? '') as String,
+      author: (json['author'] ?? 'ZeroSmoke') as String,
+      category: (json['category'] ?? 'Motivation') as String,
     );
   }
 

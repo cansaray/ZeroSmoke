@@ -693,4 +693,220 @@ class AppLocalizationsEn extends AppLocalizations {
   String goalReachedInfo(int percent) {
     return 'Goal Reached! 🎉 ($percent% completed)';
   }
+
+  @override
+  String get aboutAppTitle => 'About Application';
+
+  @override
+  String get aboutTitle => 'About ZeroSmoke';
+
+  @override
+  String get aboutDescription =>
+      'ZeroSmoke is an innovative digital discipline and performance assistant designed to strengthen your willpower, protect your health, and safeguard your budget.';
+
+  @override
+  String get developerLabel => 'Developer: Kadir Cansaray';
+
+  @override
+  String get developerEmailCopied => 'Developer email copied 📧';
+
+  @override
+  String get allRightsReserved => '© 2026 ZeroSmoke. All rights reserved.';
+
+  @override
+  String get profileTitle => 'PROFILE';
+
+  @override
+  String get profilePhotoUpdated => 'Profile photo updated! 🎉';
+
+  @override
+  String get selectProfilePhoto => 'Select Profile Photo';
+
+  @override
+  String get camera => 'Camera';
+
+  @override
+  String get gallery => 'Gallery';
+
+  @override
+  String get premiumMember => 'PREMIUM MEMBER';
+
+  @override
+  String get changePassword => 'Change Password';
+
+  @override
+  String get secureSignOut => 'Sign Out';
+
+  @override
+  String get criticalOperations => 'CRITICAL OPERATIONS';
+
+  @override
+  String get deleteAccount => 'Delete My Account';
+
+  @override
+  String get changePasswordTitle => 'Change Password';
+
+  @override
+  String get newPasswordHint => 'New Password (Min 6 characters)';
+
+  @override
+  String get authReasonChangePassword =>
+      'Please authenticate to change your password';
+
+  @override
+  String get authReasonDeleteAccount =>
+      'Please authenticate to delete your account';
+
+  @override
+  String get deleteAccountTitle => 'Delete Account';
+
+  @override
+  String get deleteAccountConfirmation =>
+      'Are you sure you want to delete your account and all data? This action cannot be undone.';
+
+  @override
+  String get deleteAccountConfirmButton => 'DELETE ACCOUNT';
+
+  @override
+  String get passwordUpdateSuccess =>
+      'Your password has been updated successfully';
+
+  @override
+  String get quitInfoTitle => 'My Quit Details';
+
+  @override
+  String get habitAndHistory => 'Habit & History';
+
+  @override
+  String get quitTimeLabel => 'Quit Time';
+
+  @override
+  String get dailySmokedLabel => 'Smoked Daily';
+
+  @override
+  String get packSizeInPackLabel => 'Cigarettes Per Pack';
+
+  @override
+  String get yearsSmokedLabelFull => 'Duration of Smoking (Years)';
+
+  @override
+  String get financialSettings => 'Financial Settings';
+
+  @override
+  String get currencyLabel => 'Currency';
+
+  @override
+  String get currentPackPriceLabel => 'Current Pack Price';
+
+  @override
+  String get financialNote =>
+      '💡 Updated pack price will be reflected in savings calculations starting today.';
+
+  @override
+  String get timePerCigaretteLabel => 'Duration per Cigarette (Min)';
+
+  @override
+  String get psychologyAndStrategy => 'Psychology & Strategy';
+
+  @override
+  String get criticalCrisisHoursLabel => 'Your Critical Crisis Times';
+
+  @override
+  String get primaryMotivationsLabel => 'Your Primary Motivations';
+
+  @override
+  String get personalVictoryNoteLabel => 'Your Personal Victory Note';
+
+  @override
+  String get personalVictoryNoteHint =>
+      'Write your promise to yourself here...';
+
+  @override
+  String get saveChanges => 'Save Changes';
+
+  @override
+  String get savedSuccess => 'Saved!';
+
+  @override
+  String get infoUpdatedSuccess =>
+      'Your information was successfully updated! 🎉';
+
+  @override
+  String get invalidDateTitle => 'Invalid Quit Date';
+
+  @override
+  String get invalidDateBody =>
+      'Quit date and time cannot be in the future. Please select today or a past date.';
+
+  @override
+  String get invalidInputsTitle => 'Invalid Input Data';
+
+  @override
+  String get invalidInputsBody =>
+      'Cigarettes per day, pack size, and pack price cannot be negative or zero. Please enter valid positive numbers.';
+
+  @override
+  String get ok => 'OK';
+
+  @override
+  String get languageAndRegionSelection => 'LANGUAGE & REGION SELECTION';
+
+  @override
+  String get typographyFontTitle => 'TYPOGRAPHY FONT';
+
+  @override
+  String get typographyFontLabel => 'Typography Font';
+
+  @override
+  String get notificationsAndAlerts => 'Notifications & Alerts';
+
+  @override
+  String get notificationsAndAlertsSub => 'Reminders and motivational messages';
+
+  @override
+  String get pushNotifications => 'Push Notifications';
+
+  @override
+  String get pushNotificationsSub => 'Get notified on important milestones';
+
+  @override
+  String get customScheduleTitle => 'Custom Notification Schedule';
+
+  @override
+  String get customScheduleSub => 'Receive support messages at custom times';
+
+  @override
+  String get languageAndRegion => 'Language & Region';
+
+  @override
+  String get preparingCertificateShare =>
+      'Certificate image is being prepared for sharing... 🖼️';
+
+  @override
+  String get downloadingCertificate =>
+      'Downloading certificate to your device... 💾';
+
+  @override
+  String certificateSaved(String path) {
+    return 'Certificate saved: $path 🖼️';
+  }
+
+  @override
+  String get shareAction => 'SHARE';
+
+  @override
+  String get oneHour => '1 HOUR';
+
+  @override
+  String daysCompleted(String days) {
+    return '$days DAYS Completed';
+  }
+
+  @override
+  String targetDays(String days) {
+    return 'Target: $days DAYS';
+  }
+
+  @override
+  String get goBack => 'Go Back';
 }

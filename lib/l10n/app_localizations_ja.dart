@@ -670,4 +670,210 @@ class AppLocalizationsJa extends AppLocalizations {
   String goalReachedInfo(int percent) {
     return '目標達成！ 🎉 ($percent% 完了)';
   }
+
+  @override
+  String get aboutAppTitle => 'アプリについて';
+
+  @override
+  String get aboutTitle => 'ZeroSmokeについて';
+
+  @override
+  String get aboutDescription =>
+      'ZeroSmokeは、意志力を高め、健康と予算を守るための革新的なデジタルアシスタントです。';
+
+  @override
+  String get developerLabel => '開発者: Kadir Cansaray';
+
+  @override
+  String get developerEmailCopied => '開発者のメールアドレスをコピーしました 📧';
+
+  @override
+  String get allRightsReserved => '© 2026 ZeroSmoke. All rights reserved.';
+
+  @override
+  String get profileTitle => 'プロフィール';
+
+  @override
+  String get profilePhotoUpdated => 'プロフィール写真を更新しました！ 🎉';
+
+  @override
+  String get selectProfilePhoto => 'プロフィール写真を選択';
+
+  @override
+  String get camera => 'カメラ';
+
+  @override
+  String get gallery => 'ギャラリー';
+
+  @override
+  String get premiumMember => 'プレミアム会員';
+
+  @override
+  String get changePassword => 'パスワード変更';
+
+  @override
+  String get secureSignOut => '安全にログアウト';
+
+  @override
+  String get criticalOperations => '重要操作';
+
+  @override
+  String get deleteAccount => 'アカウントを削除';
+
+  @override
+  String get changePasswordTitle => 'パスワード変更';
+
+  @override
+  String get newPasswordHint => '新しいパスワード（6文字以上）';
+
+  @override
+  String get authReasonChangePassword => 'パスワードを変更するには認証してください';
+
+  @override
+  String get authReasonDeleteAccount => 'アカウントを削除するには認証してください';
+
+  @override
+  String get deleteAccountTitle => 'アカウント削除';
+
+  @override
+  String get deleteAccountConfirmation =>
+      'アカウントとすべてのデータを削除してもよろしいですか？この操作は取り消せません。';
+
+  @override
+  String get deleteAccountConfirmButton => 'アカウントを削除';
+
+  @override
+  String get passwordUpdateSuccess => 'パスワードが正常に更新されました';
+
+  @override
+  String get quitInfoTitle => '禁煙の詳細設定';
+
+  @override
+  String get habitAndHistory => '習慣と履歴';
+
+  @override
+  String get quitTimeLabel => '禁煙開始日時';
+
+  @override
+  String get dailySmokedLabel => '1日の喫煙本数';
+
+  @override
+  String get packSizeInPackLabel => '1箱の本数';
+
+  @override
+  String get yearsSmokedLabelFull => '喫煙年数（年）';
+
+  @override
+  String get financialSettings => '財務設定';
+
+  @override
+  String get currencyLabel => '通貨';
+
+  @override
+  String get currentPackPriceLabel => '現在のタバコ1箱の価格';
+
+  @override
+  String get financialNote => '💡 更新された価格は本日の節約額の計算から反映されます。';
+
+  @override
+  String get timePerCigaretteLabel => '1本あたりの喫煙時間（分）';
+
+  @override
+  String get psychologyAndStrategy => '心理と戦略';
+
+  @override
+  String get criticalCrisisHoursLabel => '最も辛い時間帯';
+
+  @override
+  String get primaryMotivationsLabel => '主な禁煙の動機';
+
+  @override
+  String get personalVictoryNoteLabel => '自分への誓いメモ';
+
+  @override
+  String get personalVictoryNoteHint => '自分への誓いをここに記入してください...';
+
+  @override
+  String get saveChanges => '変更を保存';
+
+  @override
+  String get savedSuccess => '保存しました！';
+
+  @override
+  String get infoUpdatedSuccess => '情報が正常に更新されました！ 🎉';
+
+  @override
+  String get invalidDateTitle => '無効な禁煙日';
+
+  @override
+  String get invalidDateBody => '禁煙開始日時に未来の日付は設定できません。今日または過去の日付を選択してください。';
+
+  @override
+  String get invalidInputsTitle => '入力エラー';
+
+  @override
+  String get invalidInputsBody => '喫煙本数、1箱の本数、価格には正の数値を入力してください。';
+
+  @override
+  String get ok => 'OK';
+
+  @override
+  String get languageAndRegionSelection => '言語と地域';
+
+  @override
+  String get typographyFontTitle => 'フォント設定';
+
+  @override
+  String get typographyFontLabel => 'フォント';
+
+  @override
+  String get notificationsAndAlerts => '通知とアラート';
+
+  @override
+  String get notificationsAndAlertsSub => 'リマインダーとモチベーションメッセージ';
+
+  @override
+  String get pushNotifications => 'プッシュ通知';
+
+  @override
+  String get pushNotificationsSub => '重要なマイルストーンで通知を受け取る';
+
+  @override
+  String get customScheduleTitle => 'カスタムスケジュール';
+
+  @override
+  String get customScheduleSub => '指定した時間にサポートメッセージを受け取る';
+
+  @override
+  String get languageAndRegion => '言語と地域';
+
+  @override
+  String get preparingCertificateShare => '証明書画像を準備中... 🖼️';
+
+  @override
+  String get downloadingCertificate => '証明書をダウンロード中... 💾';
+
+  @override
+  String certificateSaved(String path) {
+    return '証明書を保存しました: $path 🖼️';
+  }
+
+  @override
+  String get shareAction => '共有';
+
+  @override
+  String get oneHour => '1時間';
+
+  @override
+  String daysCompleted(String days) {
+    return '$days日 達成';
+  }
+
+  @override
+  String targetDays(String days) {
+    return '目標: $days日';
+  }
+
+  @override
+  String get goBack => '戻る';
 }

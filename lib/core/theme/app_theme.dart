@@ -216,6 +216,21 @@ class AppTheme {
       colorScheme: colorScheme,
       textTheme: configuredTextTheme,
       scaffoldBackgroundColor: model.backgroundColor,
+      appBarTheme: AppBarTheme(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        surfaceTintColor: Colors.transparent,
+        shadowColor: Colors.transparent,
+        centerTitle: false,
+        iconTheme: const IconThemeData(color: Color(0xFF8E9EB5)),
+        titleTextStyle: GoogleFonts.plusJakartaSans(
+          color: Colors.white,
+          fontWeight: FontWeight.bold,
+          fontSize: 18,
+          letterSpacing: 1.2,
+        ),
+      ),
       cardTheme: CardThemeData(
         elevation: 0,
         margin: EdgeInsets.zero,

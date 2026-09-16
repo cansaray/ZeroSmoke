@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:zero_smoke/l10n/app_localizations.dart';
 
 import '../../../../core/security/biometric_auth_service.dart';
 import '../../../../core/services/auth_cleanup_service.dart';
@@ -53,9 +54,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           _avatarPath = image.path;
         });
         if (mounted) {
+          final l10n = AppLocalizations.of(context)!;
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: const Text("Profil fotoğrafınız güncellendi! 🎉"),
+              content: Text(l10n.profilePhotoUpdated),
               behavior: SnackBarBehavior.floating,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
             ),
@@ -68,6 +70,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   }
 
   void _showAvatarPickerModal() {
+    final l10n = AppLocalizations.of(context)!;
     showModalBottomSheet(
       context: context,
       backgroundColor: Colors.transparent,
@@ -91,7 +94,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             ),
             const SizedBox(height: 20),
             Text(
-              "Profil Fotoğrafı Seç",
+              l10n.selectProfilePhoto,
               style: GoogleFonts.plusJakartaSans(
                 fontSize: 16,
                 fontWeight: FontWeight.w800,
@@ -104,7 +107,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               children: [
                 _buildAvatarOptionTile(
                   icon: Icons.camera_alt_rounded,
-                  label: "Kamera",
+                  label: l10n.camera,
                   onTap: () {
                     Navigator.pop(context);
                     _pickAvatar(ImageSource.camera);
@@ -112,7 +115,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 ),
                 _buildAvatarOptionTile(
                   icon: Icons.photo_library_rounded,
-                  label: "Galeri",
+                  label: l10n.gallery,
                   onTap: () {
                     Navigator.pop(context);
                     _pickAvatar(ImageSource.gallery);
@@ -166,9 +169,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   }
 
   Future<void> _changePassword() async {
+    final l10n = AppLocalizations.of(context)!;
     final bool authenticated = await BiometricAuthService.authenticateForSensitiveAction(
       context: context,
-      reason: 'Şifrenizi değiştirmek için lütfen kimliğinizi doğrulayın',
+      reason: l10n.authReasonChangePassword,
     );
     if (!authenticated || !mounted) return;
 
@@ -194,7 +198,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    "Şifre Değiştir",
+                    l10n.changePasswordTitle,
                     style: GoogleFonts.plusJakartaSans(
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
@@ -212,7 +216,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     cursorColor: const Color(0xFF00D4FF),
                     decoration: InputDecoration(
                       filled: false,
-                      hintText: "Yeni Şifre (En az 6 karakter)",
+                      hintText: l10n.newPasswordHint,
                       hintStyle: GoogleFonts.plusJakartaSans(
                         color: const Color(0xFF475569),
                         fontSize: 13,
@@ -232,7 +236,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                       TextButton(
                         onPressed: () => Navigator.pop(context, false),
                         child: Text(
-                          "İptal",
+                          l10n.cancel,
                           style: GoogleFonts.plusJakartaSans(
                             color: const Color(0xFF8E9EB5),
                             fontWeight: FontWeight.w600,
@@ -251,7 +255,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                           ),
                         ),
                         child: Text(
-                          "Güncelle",
+                          l10n.update,
                           style: GoogleFonts.plusJakartaSans(
                             color: const Color(0xFF00D4FF),
                             fontWeight: FontWeight.bold,
@@ -274,13 +278,13 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         await ref.read(authServiceProvider).updatePassword(controller.text);
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text("Şifreniz başarıyla güncellendi")),
+            SnackBar(content: Text(l10n.passwordUpdateSuccess)),
           );
         }
       } catch (e) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text("Hata: $e")),
+            SnackBar(content: Text("${l10n.errorPrefix}: $e")),
           );
         }
       } finally {
@@ -290,9 +294,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   }
 
   Future<void> _deleteAccount() async {
+    final l10n = AppLocalizations.of(context)!;
     final bool authenticated = await BiometricAuthService.authenticateForSensitiveAction(
       context: context,
-      reason: 'Hesabınızı silmek için lütfen kimliğinizi doğrulayın',
+      reason: l10n.authReasonDeleteAccount,
     );
     if (!authenticated || !mounted) return;
 
@@ -317,7 +322,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    "Hesabı Sil",
+                    l10n.deleteAccountTitle,
                     style: GoogleFonts.plusJakartaSans(
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
@@ -326,7 +331,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   ),
                   const SizedBox(height: 12),
                   Text(
-                    "Hesabınızı ve tüm verilerinizi silmek istediğinize emin misiniz? Bu işlem geri alınamaz.",
+                    l10n.deleteAccountConfirmation,
                     style: GoogleFonts.plusJakartaSans(
                       fontSize: 13,
                       color: const Color(0xFF8E9EB5),
@@ -340,7 +345,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                       TextButton(
                         onPressed: () => Navigator.pop(context, false),
                         child: Text(
-                          "İptal",
+                          l10n.cancel,
                           style: GoogleFonts.plusJakartaSans(
                             color: const Color(0xFF8E9EB5),
                             fontWeight: FontWeight.w600,
@@ -359,7 +364,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                           ),
                         ),
                         child: Text(
-                          "HESABI SİL",
+                          l10n.deleteAccountConfirmButton,
                           style: GoogleFonts.plusJakartaSans(
                             color: Colors.redAccent,
                             fontWeight: FontWeight.bold,
@@ -384,7 +389,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       } catch (e) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text("Hata: $e")),
+            SnackBar(content: Text("${l10n.errorPrefix}: $e")),
           );
         }
       } finally {
@@ -395,6 +400,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final User? user = ref.watch(currentUserProvider);
     final String fullName = user?.displayName ?? "Kadir Can Saray";
     final String email = user?.email ?? "cansaray@gmail.com";
@@ -406,12 +412,12 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: CustomAppBar(
-          title: "PROFİL",
+          title: l10n.profileTitle,
           titleStyle: GoogleFonts.plusJakartaSans(
-            fontWeight: FontWeight.w900,
-            letterSpacing: 1.5,
+            fontWeight: FontWeight.bold,
+            letterSpacing: 1.2,
             color: Colors.white,
-            fontSize: 16,
+            fontSize: 18,
           ),
         ),
         body: SafeArea(
@@ -529,7 +535,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                             ),
                             const SizedBox(width: 6),
                             Text(
-                              "PREMIUM ÜYE",
+                              l10n.premiumMember,
                               style: GoogleFonts.plusJakartaSans(
                                 color: const Color(0xFF00D4FF),
                                 fontSize: 10,
@@ -557,7 +563,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     children: [
                       _buildProfileTile(
                         icon: Icons.lock_reset_rounded,
-                        title: "Şifre Değiştir",
+                        title: l10n.changePassword,
                         iconColor: const Color(0xFF00D4FF),
                         titleColor: Colors.white,
                         onTap: _changePassword,
@@ -570,7 +576,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                       ),
                       _buildProfileTile(
                         icon: Icons.logout_rounded,
-                        title: "Güvenli Çıkış",
+                        title: l10n.secureSignOut,
                         iconColor: Colors.redAccent,
                         titleColor: Colors.white,
                         onTap: _signOut,
@@ -587,7 +593,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   child: Align(
                     alignment: Alignment.centerLeft,
                     child: Text(
-                      "KRİTİK İŞLEMLER",
+                      l10n.criticalOperations,
                       style: GoogleFonts.plusJakartaSans(
                         color: const Color(0xFF8E9EB5),
                         fontSize: 10,
@@ -606,7 +612,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   ),
                   child: _buildProfileTile(
                     icon: Icons.delete_forever_rounded,
-                    title: "Hesabımı Sil",
+                    title: l10n.deleteAccount,
                     iconColor: Colors.redAccent,
                     titleColor: Colors.redAccent,
                     onTap: _deleteAccount,

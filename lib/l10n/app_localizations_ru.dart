@@ -693,4 +693,220 @@ class AppLocalizationsRu extends AppLocalizations {
   String goalReachedInfo(int percent) {
     return 'Цель достигнута! 🎉 ($percent% выполнено)';
   }
+
+  @override
+  String get aboutAppTitle => 'О приложении';
+
+  @override
+  String get aboutTitle => 'О ZeroSmoke';
+
+  @override
+  String get aboutDescription =>
+      'ZeroSmoke — это инновационный цифровой помощник для укрепления силы воли, защиты здоровья и бюджета.';
+
+  @override
+  String get developerLabel => 'Разработчик: Kadir Cansaray';
+
+  @override
+  String get developerEmailCopied => 'Email разработчика скопирован 📧';
+
+  @override
+  String get allRightsReserved => '© 2026 ZeroSmoke. Все права защищены.';
+
+  @override
+  String get profileTitle => 'ПРОФИЛЬ';
+
+  @override
+  String get profilePhotoUpdated => 'Фото профиля обновлено! 🎉';
+
+  @override
+  String get selectProfilePhoto => 'Выбрать фото профиля';
+
+  @override
+  String get camera => 'Камера';
+
+  @override
+  String get gallery => 'Галерея';
+
+  @override
+  String get premiumMember => 'PREMIUM ПОЛЬЗОВАТЕЛЬ';
+
+  @override
+  String get changePassword => 'Сменить пароль';
+
+  @override
+  String get secureSignOut => 'Безопасный выход';
+
+  @override
+  String get criticalOperations => 'КРИТИЧЕСКИЕ ДЕЙСТВИЯ';
+
+  @override
+  String get deleteAccount => 'Удалить аккаунт';
+
+  @override
+  String get changePasswordTitle => 'Сменить пароль';
+
+  @override
+  String get newPasswordHint => 'Новый пароль (мин. 6 символов)';
+
+  @override
+  String get authReasonChangePassword =>
+      'Подтвердите личность для смены пароля';
+
+  @override
+  String get authReasonDeleteAccount =>
+      'Подтвердите личность для удаления аккаунта';
+
+  @override
+  String get deleteAccountTitle => 'Удалить аккаунт';
+
+  @override
+  String get deleteAccountConfirmation =>
+      'Вы уверены, что хотите удалить аккаунт и все данные? Это действие необратимо.';
+
+  @override
+  String get deleteAccountConfirmButton => 'УДАЛИТЬ АККАУНТ';
+
+  @override
+  String get passwordUpdateSuccess => 'Ваш пароль успешно обновлен';
+
+  @override
+  String get quitInfoTitle => 'Мои данные отказа от курения';
+
+  @override
+  String get habitAndHistory => 'Привычка и история';
+
+  @override
+  String get quitTimeLabel => 'Дата и время отказа';
+
+  @override
+  String get dailySmokedLabel => 'Выкуривалось в день';
+
+  @override
+  String get packSizeInPackLabel => 'Сигарет в пачке';
+
+  @override
+  String get yearsSmokedLabelFull => 'Стаж курения (лет)';
+
+  @override
+  String get financialSettings => 'Финансовые настройки';
+
+  @override
+  String get currencyLabel => 'Валюта';
+
+  @override
+  String get currentPackPriceLabel => 'Текущая цена пачки';
+
+  @override
+  String get financialNote =>
+      '💡 Обновленная цена пачки будет учитываться в расчете экономии с сегодняшнего дня.';
+
+  @override
+  String get timePerCigaretteLabel => 'Время на 1 сигарету (мин)';
+
+  @override
+  String get psychologyAndStrategy => 'Психология и стратегия';
+
+  @override
+  String get criticalCrisisHoursLabel => 'Критические часы тяги';
+
+  @override
+  String get primaryMotivationsLabel => 'Главные мотивации';
+
+  @override
+  String get personalVictoryNoteLabel => 'Личное обещание';
+
+  @override
+  String get personalVictoryNoteHint =>
+      'Напишите здесь ваше обещание самому себе...';
+
+  @override
+  String get saveChanges => 'Сохранить изменения';
+
+  @override
+  String get savedSuccess => 'Сохранено!';
+
+  @override
+  String get infoUpdatedSuccess => 'Ваша информация успешно обновлена! 🎉';
+
+  @override
+  String get invalidDateTitle => 'Неверная дата';
+
+  @override
+  String get invalidDateBody =>
+      'Дата отказа не может быть в будущем. Выберите сегодняшнюю или прошедшую дату.';
+
+  @override
+  String get invalidInputsTitle => 'Ошибка ввода';
+
+  @override
+  String get invalidInputsBody =>
+      'Количество, размер пачки и цена должны быть положительными числами.';
+
+  @override
+  String get ok => 'ОК';
+
+  @override
+  String get languageAndRegionSelection => 'ЯЗЫК И РЕГИОН';
+
+  @override
+  String get typographyFontTitle => 'ШРИФТ';
+
+  @override
+  String get typographyFontLabel => 'Шрифт интерфейса';
+
+  @override
+  String get notificationsAndAlerts => 'Уведомления и напоминания';
+
+  @override
+  String get notificationsAndAlertsSub =>
+      'Напоминания и мотивирующие сообщения';
+
+  @override
+  String get pushNotifications => 'Push-уведомления';
+
+  @override
+  String get pushNotificationsSub =>
+      'Получать уведомления о важных достижениях';
+
+  @override
+  String get customScheduleTitle => 'Персональное расписание';
+
+  @override
+  String get customScheduleSub =>
+      'Получать сообщения поддержки в выбранное время';
+
+  @override
+  String get languageAndRegion => 'Язык и регион';
+
+  @override
+  String get preparingCertificateShare =>
+      'Подготовка сертификата для отправки... 🖼️';
+
+  @override
+  String get downloadingCertificate => 'Загрузка сертификата... 💾';
+
+  @override
+  String certificateSaved(String path) {
+    return 'Сертификат сохранен: $path 🖼️';
+  }
+
+  @override
+  String get shareAction => 'ПОДЕЛИТЬСЯ';
+
+  @override
+  String get oneHour => '1 ЧАС';
+
+  @override
+  String daysCompleted(String days) {
+    return '$days ДНЕЙ Пройдено';
+  }
+
+  @override
+  String targetDays(String days) {
+    return 'Цель: $days ДНЕЙ';
+  }
+
+  @override
+  String get goBack => 'Назад';
 }

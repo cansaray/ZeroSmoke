@@ -698,4 +698,222 @@ class AppLocalizationsEs extends AppLocalizations {
   String goalReachedInfo(int percent) {
     return '¡Objetivo alcanzado! 🎉 ($percent% completado)';
   }
+
+  @override
+  String get aboutAppTitle => 'Acerca de la aplicación';
+
+  @override
+  String get aboutTitle => 'Acerca de ZeroSmoke';
+
+  @override
+  String get aboutDescription =>
+      'ZeroSmoke es un asistente digital innovador diseñado para fortalecer tu voluntad y proteger tu salud y presupuesto.';
+
+  @override
+  String get developerLabel => 'Desarrollador: Kadir Cansaray';
+
+  @override
+  String get developerEmailCopied => 'Correo del desarrollador copiado 📧';
+
+  @override
+  String get allRightsReserved =>
+      '© 2026 ZeroSmoke. Todos los derechos reservados.';
+
+  @override
+  String get profileTitle => 'PERFIL';
+
+  @override
+  String get profilePhotoUpdated => '¡Foto de perfil actualizada! 🎉';
+
+  @override
+  String get selectProfilePhoto => 'Seleccionar foto de perfil';
+
+  @override
+  String get camera => 'Cámara';
+
+  @override
+  String get gallery => 'Galería';
+
+  @override
+  String get premiumMember => 'MIEMBRO PREMIUM';
+
+  @override
+  String get changePassword => 'Cambiar contraseña';
+
+  @override
+  String get secureSignOut => 'Cerrar sesión de forma segura';
+
+  @override
+  String get criticalOperations => 'OPERACIONES CRÍTICAS';
+
+  @override
+  String get deleteAccount => 'Eliminar mi cuenta';
+
+  @override
+  String get changePasswordTitle => 'Cambiar contraseña';
+
+  @override
+  String get newPasswordHint => 'Nueva contraseña (mín. 6 caracteres)';
+
+  @override
+  String get authReasonChangePassword =>
+      'Por favor autentícate para cambiar tu contraseña';
+
+  @override
+  String get authReasonDeleteAccount =>
+      'Por favor autentícate para eliminar tu cuenta';
+
+  @override
+  String get deleteAccountTitle => 'Eliminar cuenta';
+
+  @override
+  String get deleteAccountConfirmation =>
+      '¿Estás seguro de que deseas eliminar tu cuenta y todos los datos? Esta acción es irreversible.';
+
+  @override
+  String get deleteAccountConfirmButton => 'ELIMINAR CUENTA';
+
+  @override
+  String get passwordUpdateSuccess =>
+      'Tu contraseña ha sido actualizada con éxito';
+
+  @override
+  String get quitInfoTitle => 'Mis detalles para dejar de fumar';
+
+  @override
+  String get habitAndHistory => 'Hábito e historial';
+
+  @override
+  String get quitTimeLabel => 'Fecha y hora para dejarlo';
+
+  @override
+  String get dailySmokedLabel => 'Consumo diario';
+
+  @override
+  String get packSizeInPackLabel => 'Cigarrillos por paquete';
+
+  @override
+  String get yearsSmokedLabelFull => 'Años fumando';
+
+  @override
+  String get financialSettings => 'Ajustes financieros';
+
+  @override
+  String get currencyLabel => 'Moneda';
+
+  @override
+  String get currentPackPriceLabel => 'Precio actual del paquete';
+
+  @override
+  String get financialNote =>
+      '💡 El precio actualizado se reflejará en el cálculo de ahorros a partir de hoy.';
+
+  @override
+  String get timePerCigaretteLabel => 'Duración por cigarrillo (Min)';
+
+  @override
+  String get psychologyAndStrategy => 'Psicología y estrategia';
+
+  @override
+  String get criticalCrisisHoursLabel => 'Horas de crisis críticas';
+
+  @override
+  String get primaryMotivationsLabel => 'Motivaciones principales';
+
+  @override
+  String get personalVictoryNoteLabel => 'Nota de victoria personal';
+
+  @override
+  String get personalVictoryNoteHint => 'Escribe tu promesa aquí...';
+
+  @override
+  String get saveChanges => 'Guardar cambios';
+
+  @override
+  String get savedSuccess => '¡Guardado!';
+
+  @override
+  String get infoUpdatedSuccess =>
+      '¡Tu información ha sido actualizada con éxito! 🎉';
+
+  @override
+  String get invalidDateTitle => 'Fecha no válida';
+
+  @override
+  String get invalidDateBody =>
+      'La fecha no puede ser futura. Elige hoy o una fecha pasada.';
+
+  @override
+  String get invalidInputsTitle => 'Entrada no válida';
+
+  @override
+  String get invalidInputsBody =>
+      'El consumo, tamaño y precio del paquete deben ser números positivos.';
+
+  @override
+  String get ok => 'Aceptar';
+
+  @override
+  String get languageAndRegionSelection => 'IDIOMA Y REGIÓN';
+
+  @override
+  String get typographyFontTitle => 'FUENTES';
+
+  @override
+  String get typographyFontLabel => 'Fuente tipográfica';
+
+  @override
+  String get notificationsAndAlerts => 'Notificaciones y alertas';
+
+  @override
+  String get notificationsAndAlertsSub =>
+      'Recordatorios y mensajes motivacionales';
+
+  @override
+  String get pushNotifications => 'Notificaciones push';
+
+  @override
+  String get pushNotificationsSub =>
+      'Recibe notificaciones en hitos importantes';
+
+  @override
+  String get customScheduleTitle => 'Horario personalizado';
+
+  @override
+  String get customScheduleSub =>
+      'Recibe mensajes de apoyo a horas personalizadas';
+
+  @override
+  String get languageAndRegion => 'Idioma y región';
+
+  @override
+  String get preparingCertificateShare =>
+      'Preparando certificado para compartir... 🖼️';
+
+  @override
+  String get downloadingCertificate => 'Descargando certificado... 💾';
+
+  @override
+  String certificateSaved(String path) {
+    return 'Certificado guardado: $path 🖼️';
+  }
+
+  @override
+  String get shareAction => 'COMPARTIR';
+
+  @override
+  String get oneHour => '1 HORA';
+
+  @override
+  String daysCompleted(String days) {
+    return '$days DÍAS Completados';
+  }
+
+  @override
+  String targetDays(String days) {
+    return 'Objetivo: $days DÍAS';
+  }
+
+  @override
+  String get goBack => 'Volver';
 }

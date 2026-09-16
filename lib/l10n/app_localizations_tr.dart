@@ -696,4 +696,218 @@ class AppLocalizationsTr extends AppLocalizations {
   String goalReachedInfo(int percent) {
     return 'Hedefe Ulaşıldı! 🎉 (%$percent tamamlandı)';
   }
+
+  @override
+  String get aboutAppTitle => 'Uygulama Hakkında';
+
+  @override
+  String get aboutTitle => 'ZeroSmoke Hakkında';
+
+  @override
+  String get aboutDescription =>
+      'ZeroSmoke, iradenizi çelikleştirmek, sağlığınızı ve bütçenizi korumak için tasarlanmış yenilikçi bir dijital disiplin ve performans asistanıdır.';
+
+  @override
+  String get developerLabel => 'Geliştirici: Kadir Cansaray';
+
+  @override
+  String get developerEmailCopied => 'Geliştirici e-postası kopyalandı 📧';
+
+  @override
+  String get allRightsReserved => '© 2026 ZeroSmoke. Tüm hakları saklıdır.';
+
+  @override
+  String get profileTitle => 'PROFİL';
+
+  @override
+  String get profilePhotoUpdated => 'Profil fotoğrafınız güncellendi! 🎉';
+
+  @override
+  String get selectProfilePhoto => 'Profil Fotoğrafı Seç';
+
+  @override
+  String get camera => 'Kamera';
+
+  @override
+  String get gallery => 'Galeri';
+
+  @override
+  String get premiumMember => 'PREMIUM ÜYE';
+
+  @override
+  String get changePassword => 'Şifre Değiştir';
+
+  @override
+  String get secureSignOut => 'Güvenli Çıkış';
+
+  @override
+  String get criticalOperations => 'KRİTİK İŞLEMLER';
+
+  @override
+  String get deleteAccount => 'Hesabımı Sil';
+
+  @override
+  String get changePasswordTitle => 'Şifre Değiştir';
+
+  @override
+  String get newPasswordHint => 'Yeni Şifre (En az 6 karakter)';
+
+  @override
+  String get authReasonChangePassword =>
+      'Şifrenizi değiştirmek için lütfen kimliğinizi doğrulayın';
+
+  @override
+  String get authReasonDeleteAccount =>
+      'Hesabınızı silmek için lütfen kimliğinizi doğrulayın';
+
+  @override
+  String get deleteAccountTitle => 'Hesabı Sil';
+
+  @override
+  String get deleteAccountConfirmation =>
+      'Hesabınızı ve tüm verilerinizi silmek istediğinize emin misiniz? Bu işlem geri alınamaz.';
+
+  @override
+  String get deleteAccountConfirmButton => 'HESABI SİL';
+
+  @override
+  String get passwordUpdateSuccess => 'Şifreniz başarıyla güncellendi';
+
+  @override
+  String get quitInfoTitle => 'Bırakma Bilgilerim';
+
+  @override
+  String get habitAndHistory => 'Alışkanlık & Geçmiş';
+
+  @override
+  String get quitTimeLabel => 'Sigara Bırakma Zamanı';
+
+  @override
+  String get dailySmokedLabel => 'Günde İçilen';
+
+  @override
+  String get packSizeInPackLabel => 'Paketteki Adet';
+
+  @override
+  String get yearsSmokedLabelFull => 'Sigara Kullanım Süresi (Yıl)';
+
+  @override
+  String get financialSettings => 'Finansal Ayarlar';
+
+  @override
+  String get currencyLabel => 'Para Birimi';
+
+  @override
+  String get currentPackPriceLabel => 'Güncel Paket Fiyatı';
+
+  @override
+  String get financialNote =>
+      '💡 Güncellenen paket fiyatı bugünden itibaren tasarruf hesaplamalarına yansıtılacaktır.';
+
+  @override
+  String get timePerCigaretteLabel => 'Bir Sigara İçme Süresi (Dk)';
+
+  @override
+  String get psychologyAndStrategy => 'Psikoloji & Bildirim Stratejisi';
+
+  @override
+  String get criticalCrisisHoursLabel => 'En Kritik Kriz Saatleriniz';
+
+  @override
+  String get primaryMotivationsLabel => 'Ana Bırakma Motivasyonlarınız';
+
+  @override
+  String get personalVictoryNoteLabel => 'Kişisel Zafer Notunuz';
+
+  @override
+  String get personalVictoryNoteHint =>
+      'Kendinize verdiğiniz sözü buraya yazın...';
+
+  @override
+  String get saveChanges => 'Değişiklikleri Kaydet';
+
+  @override
+  String get savedSuccess => 'Kaydedildi!';
+
+  @override
+  String get infoUpdatedSuccess => 'Bilgileriniz başarıyla güncellendi! 🎉';
+
+  @override
+  String get invalidDateTitle => 'Geçersiz Bırakma Tarihi';
+
+  @override
+  String get invalidDateBody =>
+      'Sigara bırakma tarihi ve saati gelecek bir zaman olamaz. Lütfen bugünü veya geçmiş bir tarihi seçiniz.';
+
+  @override
+  String get invalidInputsTitle => 'Hatalı Bilgi Girişi';
+
+  @override
+  String get invalidInputsBody =>
+      'Günde içilen sigara, paket adedi ve paket fiyatı eksi veya 0 değerinde olamaz. Lütfen geçerli pozitif sayılar giriniz.';
+
+  @override
+  String get ok => 'TAMAM';
+
+  @override
+  String get languageAndRegionSelection => 'DİL VE BÖLGE SEÇİMİ';
+
+  @override
+  String get typographyFontTitle => 'YAZI TİPİ SEÇİMİ';
+
+  @override
+  String get typographyFontLabel => 'Yazı Tipi';
+
+  @override
+  String get notificationsAndAlerts => 'Bildirimler ve Uyarılar';
+
+  @override
+  String get notificationsAndAlertsSub =>
+      'Hatırlatıcılar ve motivasyon mesajları';
+
+  @override
+  String get pushNotifications => 'Anlık Bildirimler';
+
+  @override
+  String get pushNotificationsSub => 'Önemli kilometre taşlarında bildirim al';
+
+  @override
+  String get customScheduleTitle => 'Özel Bildirim Takvimi';
+
+  @override
+  String get customScheduleSub => 'Günün özel saatlerinde destek mesajı al';
+
+  @override
+  String get languageAndRegion => 'Dil ve Bölge';
+
+  @override
+  String get preparingCertificateShare =>
+      'Sertifika görseli paylaşım için hazırlanıyor... 🖼️';
+
+  @override
+  String get downloadingCertificate => 'Sertifika cihazınıza indiriliyor... 💾';
+
+  @override
+  String certificateSaved(String path) {
+    return 'Sertifika kaydedildi: $path 🖼️';
+  }
+
+  @override
+  String get shareAction => 'PAYLAŞ';
+
+  @override
+  String get oneHour => '1 SAAT';
+
+  @override
+  String daysCompleted(String days) {
+    return '$days GÜN Tamamlandı';
+  }
+
+  @override
+  String targetDays(String days) {
+    return 'Hedef: $days GÜN';
+  }
+
+  @override
+  String get goBack => 'Geri Dön';
 }

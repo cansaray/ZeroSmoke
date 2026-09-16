@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:zero_smoke/l10n/app_localizations.dart';
 
 import '../../../../core/widgets/custom_app_bar.dart';
 
@@ -59,10 +60,11 @@ class _AboutScreenState extends ConsumerState<AboutScreen> {
   void _copyEmailToClipboard(String email) {
     Clipboard.setData(ClipboardData(text: email));
     if (mounted) {
+      final l10n = AppLocalizations.of(context)!;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            "Geliştirici e-postası kopyalandı 📧",
+            l10n.developerEmailCopied,
             style: GoogleFonts.plusJakartaSans(fontSize: 12, color: Colors.white),
           ),
           backgroundColor: const Color(0xFF00D4FF).withValues(alpha: 0.90),
@@ -76,6 +78,7 @@ class _AboutScreenState extends ConsumerState<AboutScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final String versionText = _packageInfo != null
         ? "v${_packageInfo!.version} (Build ${_packageInfo!.buildNumber})"
         : "v1.0.0 (Build 1)";
@@ -87,16 +90,16 @@ class _AboutScreenState extends ConsumerState<AboutScreen> {
       child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: CustomAppBar(
-          title: "Uygulama Hakkında",
+          title: l10n.aboutAppTitle,
           titleStyle: GoogleFonts.plusJakartaSans(
             fontWeight: FontWeight.bold,
             fontSize: 18,
-            letterSpacing: 1.0,
+            letterSpacing: 1.2,
             color: Colors.white,
           ),
           leading: IconButton(
             icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Color(0xFF8E9EB5), size: 20),
-            tooltip: "Geri Dön",
+            tooltip: l10n.goBack,
             onPressed: () {
               HapticFeedback.lightImpact();
               Navigator.pop(context);
@@ -194,7 +197,7 @@ class _AboutScreenState extends ConsumerState<AboutScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
                       Text(
-                        "ZeroSmoke Hakkında",
+                        l10n.aboutTitle,
                         style: GoogleFonts.plusJakartaSans(
                           fontSize: 15,
                           fontWeight: FontWeight.bold,
@@ -204,7 +207,7 @@ class _AboutScreenState extends ConsumerState<AboutScreen> {
                       ),
                       const SizedBox(height: 10),
                       Text(
-                        "ZeroSmoke, iradenizi çelikleştirmek, sağlığınızı ve bütçenizi korumak için tasarlanmış yenilikçi bir dijital disiplin ve performans asistanıdır.",
+                        l10n.aboutDescription,
                         style: GoogleFonts.plusJakartaSans(
                           fontSize: 13,
                           height: 1.55,
@@ -246,7 +249,7 @@ class _AboutScreenState extends ConsumerState<AboutScreen> {
                               ),
                               const SizedBox(width: 10),
                               Text(
-                                "Geliştirici: Kadir Cansaray",
+                                l10n.developerLabel,
                                 style: GoogleFonts.plusJakartaSans(
                                   fontSize: 13,
                                   fontWeight: FontWeight.w700,
@@ -272,7 +275,7 @@ class _AboutScreenState extends ConsumerState<AboutScreen> {
                 SafeArea(
                   top: false,
                   child: Text(
-                    "© 2026 ZeroSmoke. Tüm hakları saklıdır.",
+                    l10n.allRightsReserved,
                     textAlign: TextAlign.center,
                     style: GoogleFonts.plusJakartaSans(
                       fontSize: 11,
