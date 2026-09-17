@@ -8,6 +8,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:intl/intl.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:sensors_plus/sensors_plus.dart';
@@ -29,7 +30,10 @@ import 'package:zero_smoke/features/dashboard/presentation/providers/water_intak
 import 'package:zero_smoke/features/dashboard/presentation/providers/willpower_streak_provider.dart';
 import 'package:zero_smoke/features/dashboard/presentation/widgets/urge_log_dialog.dart';
 import 'package:zero_smoke/features/dashboard/presentation/widgets/dynamic_hud_particle_background.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:zero_smoke/core/utils/currency_formatter.dart';
+import '../widgets/motivational_poster_widget.dart';
+import '../widgets/rank_timeline_dialog.dart';
 import '../../models/health_milestone.dart';
 import '../providers/willpower_score_provider.dart';
 import 'health_gains_screen.dart';
@@ -134,40 +138,79 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
   StreamSubscription? _accelerometerSubscription;
   DateTime _lastAccelTime = DateTime.fromMillisecondsSinceEpoch(0);
   int _timerViewMode = 0;
-  bool _showMotivationSlogan = false;
-  String _currentSlogan = "";
 
-  Future<String> _getRandomSlogan() async {
+  bool _isInitializing = true;
+  bool _isShowingQuote = false;
+  Timer? _quoteTimer;
+  String? _dailyWallpaperQuote;
+  String? _dailyWallpaperAuthor;
+
+  Future<void> _checkDailyQuoteWallpaper() async {
     try {
-      final String jsonString = await rootBundle.loadString('assets/zeroSmoke_soz.json');
-      final dynamic decoded = json.decode(jsonString);
-      if (decoded is List && decoded.isNotEmpty) {
-        final math.Random random = math.Random();
-        final dynamic item = decoded[random.nextInt(decoded.length)];
-        if (item is Map && item.containsKey('text') && item['text'] != null) {
-          final String text = item['text'].toString().trim();
-          if (text.isNotEmpty) return text;
-        }
+      final SharedPreferences prefs = await SharedPreferences.getInstance();
+      final String todayStr = DateFormat('yyyy-MM-dd').format(DateTime.now());
+
+      final String storedDate = prefs.getString('quote_shown_date') ?? '';
+      int count = prefs.getInt('quote_shown_count') ?? 0;
+
+      if (storedDate != todayStr) {
+        count = 0;
+        await prefs.setString('quote_shown_date', todayStr);
+        await prefs.setInt('quote_shown_count', 0);
       }
-    } catch (_) {}
 
-    try {
-      final String jsonString = await rootBundle.loadString('assets/quotes.json');
-      final dynamic decoded = json.decode(jsonString);
-      if (decoded is List && decoded.isNotEmpty) {
-        final math.Random random = math.Random();
-        final dynamic item = decoded[random.nextInt(decoded.length)];
-        if (item is Map) {
-          final String text = (item['tr'] ?? item['text'] ?? item['en'] ?? '').toString().trim();
-          final String author = (item['author'] ?? '').toString().trim();
-          if (text.isNotEmpty) {
-            return (author.isNotEmpty && author != 'Unknown') ? '"$text"\n— $author' : '"$text"';
+      if (count < 3) {
+        count++;
+        await prefs.setInt('quote_shown_count', count);
+        await prefs.setString('quote_shown_date', todayStr);
+
+        final String jsonString = await rootBundle.loadString('assets/tactical_quotes.json');
+        final dynamic decoded = json.decode(jsonString);
+        if (decoded is List && decoded.isNotEmpty) {
+          final math.Random random = math.Random();
+          final dynamic item = decoded[random.nextInt(decoded.length)];
+          if (item is Map) {
+            final String text = (item['text'] ?? item['tr'] ?? item['en'] ?? '').toString().trim();
+            final String author = (item['author'] ?? '').toString().trim();
+            if (text.isNotEmpty && mounted) {
+              setState(() {
+                _dailyWallpaperQuote = text;
+                _dailyWallpaperAuthor = author;
+                _isShowingQuote = true;
+                _isInitializing = false;
+              });
+
+              _quoteTimer?.cancel();
+              _quoteTimer = Timer(const Duration(seconds: 8), () {
+                if (mounted && _isShowingQuote) {
+                  setState(() {
+                    _isShowingQuote = false;
+                  });
+                }
+              });
+              return;
+            }
           }
         }
       }
-    } catch (_) {}
+    } catch (e) {
+      debugPrint("Error checking daily quote wallpaper: $e");
+    } finally {
+      if (mounted && _isInitializing) {
+        setState(() {
+          _isInitializing = false;
+        });
+      }
+    }
+  }
 
-    return "Her içmediğin sigara, gelecekteki kendine verdiğin bir sözdür.";
+  void _dismissQuoteWallpaper() {
+    _quoteTimer?.cancel();
+    if (_isShowingQuote && mounted) {
+      setState(() {
+        _isShowingQuote = false;
+      });
+    }
   }
 
   String _formatLifeRegained(double minutes) {
@@ -217,6 +260,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
 
     _initFocusSensor();
     _playMasterWelcomeHaptic();
+    _checkDailyQuoteWallpaper();
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final QuitStats? stats = ref.read(quitStatsProvider).value;
@@ -380,6 +424,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
 
   @override
   void dispose() {
+    _quoteTimer?.cancel();
     routeObserver.unsubscribe(this);
     WidgetsBinding.instance.removeObserver(this);
     _stopFocusSensor();
@@ -846,9 +891,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
     final int perDay = (metrics != null && metrics.cigarettesPerDay > 0) ? metrics.cigarettesPerDay : 20;
     final double dailyCost = (perDay / packCigs) * packPrice;
 
-    final String oneMonth = "~${(dailyCost * 30).toStringAsFixed(0)} ₺";
-    final String sixMonths = "~${(dailyCost * 180).toStringAsFixed(0)} ₺";
-    final String oneYear = "~${(dailyCost * 365).toStringAsFixed(0)} ₺";
+    final String oneMonth = "~${CurrencyFormatter.format(dailyCost * 30, decimals: 0)}";
+    final String sixMonths = "~${CurrencyFormatter.format(dailyCost * 180, decimals: 0)}";
+    final String oneYear = "~${CurrencyFormatter.format(dailyCost * 365, decimals: 0)}";
 
     showModalBottomSheet<void>(
       context: context,
@@ -1313,76 +1358,148 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
     }
   }
 
+  Widget _getCentralStageChild({
+    required QuitStats metrics,
+    required MedalCeremonyState ceremonyState,
+    required GamificationRank currentRank,
+    required bool hasMilestoneToday,
+    required double progressValue,
+  }) {
+    if (_isInitializing) {
+      return const SizedBox(
+        key: ValueKey<String>('initializing_stage'),
+        width: 280,
+        height: 280,
+      );
+    }
+
+    if (_isShowingQuote && _dailyWallpaperQuote != null) {
+      return MotivationalPosterWidget(
+        key: const ValueKey<String>('motivational_wallpaper'),
+        quoteText: _dailyWallpaperQuote!,
+        author: _dailyWallpaperAuthor,
+        accentColor: currentRank.primaryColor,
+        onDismiss: _dismissQuoteWallpaper,
+      );
+    }
+
+    return SizedBox(
+      key: const ValueKey<String>('circular_timer_stage'),
+      width: 280,
+      height: 280,
+      child: Stack(
+        alignment: Alignment.center,
+        children: <Widget>[
+          // Underlying glowing neon tube track
+          Opacity(
+            opacity: 0.4,
+            child: Container(
+              width: 280,
+              height: 280,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: SweepGradient(
+                  colors: hasMilestoneToday
+                      ? <Color>[
+                          Colors.amberAccent,
+                          Colors.orangeAccent,
+                          Colors.yellow,
+                          Colors.amberAccent,
+                        ]
+                      : <Color>[
+                          currentRank.primaryColor,
+                          currentRank.secondaryColor,
+                          Colors.purpleAccent,
+                          currentRank.primaryColor,
+                        ],
+                ),
+                boxShadow: <BoxShadow>[
+                  BoxShadow(
+                    color: currentRank.primaryColor.withOpacity(0.35),
+                    blurRadius: 35,
+                    spreadRadius: 6,
+                  ),
+                ],
+              ),
+            ),
+          ),
+          // Dynamic progress ring
+          TweenAnimationBuilder<double>(
+            tween: Tween<double>(begin: 0.0, end: progressValue),
+            duration: const Duration(milliseconds: 1500),
+            curve: Curves.easeOutCirc,
+            builder: (BuildContext context, double value, Widget? child) {
+              return SizedBox(
+                width: 280,
+                height: 280,
+                child: Transform.scale(
+                  scale: 1.02,
+                  child: CircularProgressIndicator(
+                    value: value,
+                    strokeWidth: 8,
+                    strokeCap: StrokeCap.round,
+                    valueColor: AlwaysStoppedAnimation<Color>(
+                      hasMilestoneToday ? Colors.amberAccent : currentRank.primaryColor,
+                    ),
+                    backgroundColor: Colors.transparent,
+                  ),
+                ),
+              );
+            },
+          ),
+          // Floating Frosted Glass Disk strictly wrapped in ClipOval to prevent BackdropFilter bleed
+          ClipOval(
+            child: BackdropFilter(
+              filter: ui.ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+              child: Container(
+                width: 268,
+                height: 268,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: Colors.black.withOpacity(0.45),
+                  border: Border.all(
+                    color: Colors.white.withOpacity(0.18),
+                    width: 1.5,
+                  ),
+                  boxShadow: <BoxShadow>[
+                    BoxShadow(
+                      color: currentRank.primaryColor.withOpacity(0.20),
+                      blurRadius: 25,
+                      spreadRadius: 2,
+                    ),
+                  ],
+                ),
+                child: Center(
+                  child: AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 400),
+                    switchInCurve: Curves.easeInOut,
+                    switchOutCurve: Curves.easeInOut,
+                    transitionBuilder: (Widget child, Animation<double> animation) {
+                      return FadeTransition(opacity: animation, child: child);
+                    },
+                    child: _buildDiskContent(metrics, ceremonyState, currentRank),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildDiskContent(
     QuitStats metrics,
     MedalCeremonyState ceremonyState,
     GamificationRank currentRank,
   ) {
-    if (_showMotivationSlogan) {
-      return Container(
-        key: const ValueKey<String>('motivation_slogan_view'),
-        width: 268,
-        height: 268,
-        padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 16),
-        child: Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: <Widget>[
-              const Icon(
-                Icons.format_quote_rounded,
-                color: Colors.cyanAccent,
-                size: 26,
-              ),
-              const SizedBox(height: 6),
-              Expanded(
-                child: Center(
-                  child: SingleChildScrollView(
-                    physics: const BouncingScrollPhysics(),
-                    child: Text(
-                      _currentSlogan,
-                      textAlign: TextAlign.center,
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w700,
-                        color: Colors.white,
-                        height: 1.45,
-                        shadows: <Shadow>[
-                          Shadow(
-                            color: Colors.cyanAccent.withOpacity(0.6),
-                            blurRadius: 12,
-                          ),
-                          Shadow(
-                            color: Colors.black.withOpacity(0.9),
-                            offset: const Offset(1, 2),
-                            blurRadius: 4,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                "Kapatmak için rütbeye tekrar dokun",
-                style: GoogleFonts.plusJakartaSans(
-                  fontSize: 10,
-                  fontWeight: FontWeight.w500,
-                  color: Colors.white38,
-                  letterSpacing: 0.5,
-                ),
-              ),
-            ],
-          ),
-        ),
-      );
-    }
-
     if (ceremonyState.isCeremonyActive) {
+      final user = ref.watch(currentUserProvider);
       return MedalCeremonyOverlay(
         key: ValueKey<String>('ceremony_${ceremonyState.ceremonyMedal!.id}'),
         medal: ceremonyState.ceremonyMedal!,
         quitDate: metrics.startDate,
+        userName: user?.displayName,
         onAccept: () {
           ref.read(medalCeremonyNotifierProvider.notifier).acceptCeremony();
         },
@@ -1815,20 +1932,8 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             GestureDetector(
-                              onTap: () async {
-                                HapticFeedback.mediumImpact();
-                                final bool nextState = !_showMotivationSlogan;
-                                if (nextState) {
-                                  final String slogan = await _getRandomSlogan();
-                                  setState(() {
-                                    _showMotivationSlogan = true;
-                                    _currentSlogan = slogan;
-                                  });
-                                } else {
-                                  setState(() {
-                                    _showMotivationSlogan = false;
-                                  });
-                                }
+                              onTap: () {
+                                showRankTimelineDialog(context, metrics.days);
                               },
                               child: Container(
                                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
@@ -1886,108 +1991,21 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                   const SizedBox(height: 28),
 
                   // 3. Central Stage: Floating Frosted Glass Disk with Underlying Neon Tube Glow
-                  SizedBox(
-                    width: 280,
-                    height: 280,
-                    child: Stack(
-                      alignment: Alignment.center,
-                      children: [
-                        // Underlying glowing neon tube track
-                        Opacity(
-                          opacity: 0.4,
-                          child: Container(
-                            width: 280,
-                            height: 280,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              gradient: SweepGradient(
-                                colors: hasMilestoneToday
-                                    ? [
-                                        Colors.amberAccent,
-                                        Colors.orangeAccent,
-                                        Colors.yellow,
-                                        Colors.amberAccent,
-                                      ]
-                                    : [
-                                        currentRank.primaryColor,
-                                        currentRank.secondaryColor,
-                                        Colors.purpleAccent,
-                                        currentRank.primaryColor,
-                                      ],
-                              ),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: currentRank.primaryColor.withOpacity(0.35),
-                                  blurRadius: 35,
-                                  spreadRadius: 6,
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                        // Dynamic progress ring
-                        TweenAnimationBuilder<double>(
-                          tween: Tween<double>(begin: 0.0, end: progressValue),
-                          duration: const Duration(milliseconds: 1500),
-                          curve: Curves.easeOutCirc,
-                          builder: (context, value, child) {
-                            return SizedBox(
-                              width: 280,
-                              height: 280,
-                              child: Transform.scale(
-                                scale: 1.02,
-                                child: CircularProgressIndicator(
-                                  value: value,
-                                  strokeWidth: 8,
-                                  strokeCap: StrokeCap.round,
-                                  valueColor: AlwaysStoppedAnimation<Color>(
-                                    hasMilestoneToday ? Colors.amberAccent : currentRank.primaryColor,
-                                  ),
-                                  backgroundColor: Colors.transparent,
-                                ),
-                              ),
-                            );
-                          },
-                        ),
-                        // Floating Frosted Glass Disk strictly wrapped in ClipOval to prevent BackdropFilter bleed
-                        ClipOval(
-                          child: BackdropFilter(
-                            filter: ui.ImageFilter.blur(sigmaX: 16, sigmaY: 16),
-                            child: Container(
-                              width: 268,
-                              height: 268,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: Colors.black.withOpacity(0.45),
-                                border: Border.all(
-                                  color: Colors.white.withOpacity(0.18),
-                                  width: 1.5,
-                                ),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: currentRank.primaryColor.withOpacity(0.20),
-                                    blurRadius: 25,
-                                    spreadRadius: 2,
-                                  ),
-                                ],
-                              ),
-                              child: Center(
-                                child: AnimatedSwitcher(
-                                  duration: const Duration(milliseconds: 400),
-                                  switchInCurve: Curves.easeInOut,
-                                  switchOutCurve: Curves.easeInOut,
-                                  transitionBuilder: (Widget child, Animation<double> animation) {
-                                    return FadeTransition(opacity: animation, child: child);
-                                  },
-                                  child: _buildDiskContent(metrics, ceremonyState, currentRank),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
+                  AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 800),
+                    switchInCurve: const Interval(0.5, 1.0, curve: Curves.easeIn),
+                    switchOutCurve: const Interval(0.0, 0.5, curve: Curves.easeOut),
+                    transitionBuilder: (Widget child, Animation<double> animation) {
+                      return FadeTransition(opacity: animation, child: child);
+                    },
+                    child: _getCentralStageChild(
+                      metrics: metrics,
+                      ceremonyState: ceremonyState,
+                      currentRank: currentRank,
+                      hasMilestoneToday: hasMilestoneToday,
+                      progressValue: progressValue,
+                    ),
+                  ),
 
                   // Spacing below Hero Area
                   const SizedBox(height: 24),
@@ -2018,7 +2036,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                               flex: 1,
                               child: Interactive3DFlipGlassCard(
                                 title: _getCigarettesCardTitle(metrics),
-                                value: "${metrics.notSmokedCount} Adet",
+                                value: CurrencyFormatter.formatInteger(metrics.notSmokedCount, suffix: 'Adet'),
                                 icon: Icons.smoke_free,
                                 accentColor: Colors.redAccent,
                                 height: 115.0,
@@ -2030,7 +2048,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                         const SizedBox(height: 12),
                         Interactive3DFlipGlassCard(
                           title: _getSavingsCardTitle(metrics),
-                          value: "${metrics.savedMoney.toStringAsFixed(2)} ₺",
+                          value: CurrencyFormatter.format(metrics.savedMoney),
                           icon: Icons.account_balance_wallet,
                           accentColor: Colors.greenAccent,
                           height: 115.0,
@@ -2333,7 +2351,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
               FittedBox(
                 fit: BoxFit.scaleDown,
                 child: Text(
-                  "~${tarMg.toStringAsFixed(0)} mg",
+                  "~${CurrencyFormatter.formatInteger(tarMg.toInt(), suffix: 'mg')}",
                   style: GoogleFonts.jetBrainsMono(fontSize: 11, fontWeight: FontWeight.bold, color: Colors.redAccent),
                 ),
               ),
@@ -2405,7 +2423,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                   children: [
                     Text("1 Ay", style: GoogleFonts.plusJakartaSans(fontSize: 9, color: Colors.white54)),
                     const SizedBox(height: 2),
-                    FittedBox(fit: BoxFit.scaleDown, child: Text("~${(dailyCost * 30).toStringAsFixed(0)} ₺", style: GoogleFonts.jetBrainsMono(fontSize: 11, fontWeight: FontWeight.bold, color: Colors.greenAccent))),
+                    FittedBox(fit: BoxFit.scaleDown, child: Text("~${CurrencyFormatter.format(dailyCost * 30, decimals: 0)}", style: GoogleFonts.jetBrainsMono(fontSize: 11, fontWeight: FontWeight.bold, color: Colors.greenAccent))),
                   ],
                 ),
               ),
@@ -2415,7 +2433,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                   children: [
                     Text("6 Ay", style: GoogleFonts.plusJakartaSans(fontSize: 9, color: Colors.white54)),
                     const SizedBox(height: 2),
-                    FittedBox(fit: BoxFit.scaleDown, child: Text("~${(dailyCost * 180).toStringAsFixed(0)} ₺", style: GoogleFonts.jetBrainsMono(fontSize: 11, fontWeight: FontWeight.bold, color: Colors.greenAccent))),
+                    FittedBox(fit: BoxFit.scaleDown, child: Text("~${CurrencyFormatter.format(dailyCost * 180, decimals: 0)}", style: GoogleFonts.jetBrainsMono(fontSize: 11, fontWeight: FontWeight.bold, color: Colors.greenAccent))),
                   ],
                 ),
               ),
@@ -2425,7 +2443,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                   children: [
                     Text("1 Yıl", style: GoogleFonts.plusJakartaSans(fontSize: 9, color: Colors.white54)),
                     const SizedBox(height: 2),
-                    FittedBox(fit: BoxFit.scaleDown, child: Text("~${(dailyCost * 365).toStringAsFixed(0)} ₺", style: GoogleFonts.jetBrainsMono(fontSize: 11, fontWeight: FontWeight.bold, color: Colors.greenAccent))),
+                    FittedBox(fit: BoxFit.scaleDown, child: Text("~${CurrencyFormatter.format(dailyCost * 365, decimals: 0)}", style: GoogleFonts.jetBrainsMono(fontSize: 11, fontWeight: FontWeight.bold, color: Colors.greenAccent))),
                   ],
                 ),
               ),

@@ -393,6 +393,10 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
 
                 // Card 3: Psychology & Notification Strategy
                 _buildCard3PsychologyAndMotivation(l10n),
+                const SizedBox(height: 16),
+
+                // Card 4: Danger Zone (Relapse / Reset Data Section)
+                _buildDangerZoneSection(),
               ],
             ),
           ),
@@ -400,6 +404,279 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
         bottomNavigationBar: _buildStickySaveButton(l10n),
       ),
     );
+  }
+
+  /// Card 4: Danger Zone (Relapse / Reset Data Section)
+  Widget _buildDangerZoneSection() {
+    const Color dangerRed = Color(0xFFEF4444);
+
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: dangerRed.withValues(alpha: 0.04),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: dangerRed.withValues(alpha: 0.25),
+          width: 1.0,
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Row(
+            children: <Widget>[
+              const Icon(Icons.warning_amber_rounded, color: dangerRed, size: 20),
+              const SizedBox(width: 8),
+              Text(
+                "TEHLİKELİ BÖLGE",
+                style: GoogleFonts.plusJakartaSans(
+                  fontSize: 15,
+                  fontWeight: FontWeight.bold,
+                  color: dangerRed,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(
+            "Yeniden başlamak veya bir kaçamak sonrası verilerini sıfırlamak istiyorsan bu seçeneği kullanabilirsin.",
+            style: GoogleFonts.plusJakartaSans(
+              fontSize: 12,
+              color: const Color(0xFF8E9EB5),
+              height: 1.4,
+            ),
+          ),
+          const SizedBox(height: 14),
+
+          // "Sigara İçtim (Sıfırla)" Button
+          OutlinedButton.icon(
+            style: OutlinedButton.styleFrom(
+              backgroundColor: Colors.transparent,
+              foregroundColor: dangerRed,
+              side: BorderSide(
+                color: dangerRed.withValues(alpha: 0.5),
+                width: 1.2,
+              ),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            ),
+            onPressed: () => _showRelapseConfirmDialog(),
+            icon: const Icon(Icons.restart_alt_rounded, size: 18, color: dangerRed),
+            label: Text(
+              "Sigara İçtim (Sıfırla)",
+              style: GoogleFonts.plusJakartaSans(
+                fontSize: 13,
+                fontWeight: FontWeight.bold,
+                color: dangerRed,
+                letterSpacing: 0.5,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showRelapseConfirmDialog() {
+    HapticFeedback.heavyImpact();
+    const Color dangerRed = Color(0xFFEF4444);
+    const Color safeGreen = Color(0xFF00E676);
+
+    showDialog<void>(
+      context: context,
+      barrierDismissible: true,
+      barrierColor: Colors.black.withValues(alpha: 0.75),
+      builder: (BuildContext dialogContext) {
+        return Center(
+          child: Material(
+            color: Colors.transparent,
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(24),
+              child: BackdropFilter(
+                filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+                child: Container(
+                  width: MediaQuery.of(dialogContext).size.width * 0.85,
+                  padding: const EdgeInsets.all(22),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF0B0E14).withValues(alpha: 0.90),
+                    borderRadius: BorderRadius.circular(24),
+                    border: Border.all(
+                      color: dangerRed.withValues(alpha: 0.45),
+                      width: 1.2,
+                    ),
+                    boxShadow: <BoxShadow>[
+                      BoxShadow(
+                        color: dangerRed.withValues(alpha: 0.20),
+                        blurRadius: 25,
+                        spreadRadius: 2,
+                      ),
+                    ],
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      // Warning Icon
+                      Container(
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: dangerRed.withValues(alpha: 0.15),
+                        ),
+                        child: const Icon(
+                          Icons.error_outline_rounded,
+                          color: dangerRed,
+                          size: 32,
+                        ),
+                      ),
+                      const SizedBox(height: 14),
+
+                      // Title
+                      Text(
+                        "Tüm Kazanımları Sıfırla?",
+                        textAlign: TextAlign.center,
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 17,
+                          fontWeight: FontWeight.w900,
+                          color: dangerRed,
+                          letterSpacing: 0.3,
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+
+                      // Body
+                      Text(
+                        "Bu işlem geri alınamaz. Bugüne kadar kazandığın tüm rütbeler, tasarruflar ve temiz süre makroları sıfırlanacak. Yeni bir sayfa açmak istediğine emin misin?",
+                        textAlign: TextAlign.center,
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 13,
+                          color: const Color(0xFF8E9EB5),
+                          height: 1.45,
+                        ),
+                      ),
+                      const SizedBox(height: 22),
+
+                      // Action Buttons
+                      Row(
+                        children: <Widget>[
+                          // "İPTAL"
+                          Expanded(
+                            child: OutlinedButton(
+                              style: OutlinedButton.styleFrom(
+                                backgroundColor: Colors.transparent,
+                                foregroundColor: safeGreen,
+                                side: BorderSide(
+                                  color: safeGreen.withValues(alpha: 0.5),
+                                  width: 1.0,
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                padding: const EdgeInsets.symmetric(vertical: 12),
+                              ),
+                              onPressed: () => Navigator.pop(dialogContext),
+                              child: Text(
+                                "İPTAL",
+                                style: GoogleFonts.plusJakartaSans(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.bold,
+                                  color: safeGreen,
+                                  letterSpacing: 0.8,
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+
+                          // "EVET, SIFIRLA"
+                          Expanded(
+                            child: ElevatedButton(
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: dangerRed,
+                                foregroundColor: Colors.white,
+                                elevation: 0,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                padding: const EdgeInsets.symmetric(vertical: 12),
+                              ),
+                              onPressed: () async {
+                                Navigator.pop(dialogContext);
+                                await _executeResetAllProgress();
+                              },
+                              child: Text(
+                                "EVET, SIFIRLA",
+                                style: GoogleFonts.plusJakartaSans(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w900,
+                                  color: Colors.white,
+                                  letterSpacing: 0.5,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Future<void> _executeResetAllProgress() async {
+    HapticFeedback.heavyImpact();
+    try {
+      final DateTime now = DateTime.now();
+
+      // 1. Reset SharedPreferences (Quit date & cleared medals)
+      final SharedPreferences prefs = await SharedPreferences.getInstance();
+      await prefs.setString('user_quit_date', now.toIso8601String());
+      await prefs.remove('celebrated_achievement_ids_v1');
+
+      // 2. Update Isar & Firestore UserStats
+      UserStats? stats = await ref.read(userStatsNotifierProvider.future);
+      stats ??= UserStats();
+
+      stats.quitDate = now;
+      stats.totalVolumeSeconds = 0;
+      stats.longestStreakDays = 0;
+      stats.highestSavingsPR = 0.0;
+
+      await ref.read(userStatsNotifierProvider.notifier).updateStats(stats);
+
+      // 3. Update DashboardState Riverpod Notifier
+      final DashboardState currentState = ref.read(dashboardNotifierProvider);
+      final DashboardState updatedState = currentState.copyWith(
+        quitDate: now,
+      );
+      ref.read(dashboardNotifierProvider.notifier).updateState(updatedState);
+
+      // 4. Force invalidate stats providers to ensure full zero-state UI refresh across all tabs
+      ref.invalidate(userStatsNotifierProvider);
+      ref.invalidate(quitStatsProvider);
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: const Text("Sıfırlama tamamlandı. Yeni sayfan hayırlı olsun! 🚀"),
+            backgroundColor: const Color(0xFFEF4444),
+            behavior: SnackBarBehavior.floating,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          ),
+        );
+
+        // Route directly back to main Dashboard
+        Navigator.of(context).popUntil((Route<dynamic> route) => route.isFirst);
+      }
+    } catch (e) {
+      debugPrint("Error resetting progress: $e");
+    }
   }
 
   /// 1. Card 1 - Habit & History (Tactical HUD Glass Panel)

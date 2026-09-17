@@ -29,7 +29,7 @@ class QuoteService {
 
     // 2. Fallback to local assets
     try {
-      final String jsonString = await rootBundle.loadString('assets/quotes.json');
+      final String jsonString = await rootBundle.loadString('assets/tactical_quotes.json');
       final dynamic decoded = json.decode(jsonString);
       if (decoded is List) {
         _cachedQuotes = decoded.map((item) => Quote.fromJson(item as Map<String, dynamic>)).toList();

@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/theme/day_cycle_theme.dart';
 import '../../../../core/theme/day_cycle_controller.dart';
+import '../../../../core/utils/currency_formatter.dart';
 import '../providers/stats_provider.dart';
 import '../providers/dashboard_provider.dart';
 import '../providers/water_intake_provider.dart';
@@ -26,11 +27,7 @@ class _NearestFinancialGoalCardState extends ConsumerState<NearestFinancialGoalC
   bool _isExpanded = false;
 
   String _formatCurrency(double amount) {
-    final parts = amount.toStringAsFixed(0).replaceAllMapped(
-      RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
-      (Match m) => '${m[1]}.',
-    );
-    return "$parts ₺";
+    return CurrencyFormatter.format(amount, decimals: 0);
   }
 
   @override

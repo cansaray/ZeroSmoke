@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 
 class AppAssets {
   // Animasyonlar & JSON
-  static const String quotesJson = 'assets/quotes.json';
-  static const String zeroSmokeSozJson = 'assets/zeroSmoke_soz.json';
+  static const String quotesJson = 'assets/tactical_quotes.json';
+  static const String tacticalQuotesJson = 'assets/tactical_quotes.json';
   
   // Resimler
   static const String appIcon = 'assets/icon.png';

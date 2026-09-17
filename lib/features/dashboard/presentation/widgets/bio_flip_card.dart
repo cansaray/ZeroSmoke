@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:zero_smoke/core/services/sensory_manager.dart';
+import 'package:zero_smoke/core/utils/currency_formatter.dart';
 
 import '../../models/health_milestone.dart';
 import '../providers/stats_provider.dart';
@@ -39,6 +40,7 @@ class _BioFlipCardState extends ConsumerState<BioFlipCard> {
 
   void _toggleFlip() {
     SensoryManager.instance.playCardFlipOrUnlock();
+    HapticFeedback.lightImpact();
     setState(() {
       _isFlipped = !_isFlipped;
     });
@@ -58,21 +60,26 @@ class _BioFlipCardState extends ConsumerState<BioFlipCard> {
         ? const Color(0xFF00FF87) // Neon Green for completed
         : (isInProgress
             ? const Color(0xFF00E5FF) // Cyan for active
-            : Colors.white.withOpacity(0.18));
+            : Colors.white.withValues(alpha: 0.18));
 
     final List<BoxShadow> glowShadows = (isCompleted || isInProgress)
-        ? [
+        ? <BoxShadow>[
             BoxShadow(
-              color: neonColor.withOpacity(0.25),
+              color: neonColor.withValues(alpha: 0.25),
               blurRadius: 18,
               spreadRadius: 1,
             ),
           ]
-        : [];
+        : <BoxShadow>[];
+
+    final double cardHeight = widget.height ?? (widget.isDashboardView ? 190.0 : 215.0);
+    final int milestoneKey = widget.milestone.title.hashCode;
 
     return GestureDetector(
       onTap: _toggleFlip,
+      behavior: HitTestBehavior.opaque,
       child: TweenAnimationBuilder<double>(
+        key: ValueKey<String>('flip_builder_$milestoneKey'),
         tween: Tween<double>(begin: 0.0, end: _isFlipped ? math.pi : 0.0),
         duration: const Duration(milliseconds: 500),
         curve: Curves.easeInOut,
@@ -80,12 +87,15 @@ class _BioFlipCardState extends ConsumerState<BioFlipCard> {
           final bool isFront = angle < (math.pi / 2);
 
           return Transform(
+            key: ValueKey<String>('transform_$milestoneKey'),
             transform: Matrix4.identity()
               ..setEntry(3, 2, 0.001) // Realistic 3D perspective depth
               ..rotateY(angle),
             alignment: Alignment.center,
             child: isFront
                 ? _buildGlassCardWrapper(
+                    key: ValueKey<String>('front_$milestoneKey'),
+                    height: cardHeight,
                     neonColor: neonColor,
                     glowShadows: glowShadows,
                     child: _buildFrontSide(
@@ -96,10 +106,13 @@ class _BioFlipCardState extends ConsumerState<BioFlipCard> {
                     ),
                   )
                 : Transform(
+                    key: ValueKey<String>('back_transform_$milestoneKey'),
                     // Mirror rotation inversion so back side text renders correctly
                     transform: Matrix4.identity()..rotateY(math.pi),
                     alignment: Alignment.center,
                     child: _buildGlassCardWrapper(
+                      key: ValueKey<String>('back_$milestoneKey'),
+                      height: cardHeight,
                       neonColor: neonColor,
                       glowShadows: glowShadows,
                       child: _buildBackSide(
@@ -116,15 +129,15 @@ class _BioFlipCardState extends ConsumerState<BioFlipCard> {
 
   /// Glassmorphism Base Container
   Widget _buildGlassCardWrapper({
+    Key? key,
+    required double height,
     required Color neonColor,
     required List<BoxShadow> glowShadows,
     required Widget child,
   }) {
     return Container(
-      height: widget.height,
-      constraints: widget.height == null
-          ? BoxConstraints(minHeight: widget.isDashboardView ? 180 : 200)
-          : null,
+      key: key,
+      height: height,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(24),
         boxShadow: glowShadows,
@@ -136,7 +149,7 @@ class _BioFlipCardState extends ConsumerState<BioFlipCard> {
           child: Container(
             padding: const EdgeInsets.all(18),
             decoration: BoxDecoration(
-              color: const Color(0xFF121620).withOpacity(0.88),
+              color: const Color(0xFF121620).withValues(alpha: 0.88),
               borderRadius: BorderRadius.circular(24),
               border: Border.all(
                 color: neonColor.withOpacity(0.45),
@@ -476,7 +489,7 @@ class _BioFlipCardState extends ConsumerState<BioFlipCard> {
 
     String shareText = "ZeroSmoke ile '$title' ($time) biyolojik iyileşme evresini tamamladım! 🚀";
     if (stats != null) {
-      shareText += "\n\n${stats.notSmokedCount} sigaradan uzak durdum ve +${stats.lifeRegainedMinutes.toStringAsFixed(0)} dakika yaşam kazandım.";
+      shareText += "\n\n${CurrencyFormatter.formatInteger(stats.notSmokedCount)} sigaradan uzak durdum ve +${CurrencyFormatter.formatInteger(stats.lifeRegainedMinutes.toInt())} dakika yaşam kazandım.";
     }
 
     Share.share(shareText);

@@ -17,25 +17,18 @@ import '../../../../core/ui/animations/fireworks_overlay.dart';
 import '../providers/breathing_provider.dart';
 import '../providers/stats_provider.dart';
 import '../providers/willpower_streak_provider.dart';
+import '../../../../core/utils/currency_formatter.dart';
 import '../screens/savings_detail_screen.dart';
 import '../screens/avoided_detail_screen.dart';
 import '../../models/health_milestone.dart';
 import 'bio_flip_card.dart';
 
 String formatTurkishCurrency(double amount) {
-  final parts = amount.toStringAsFixed(2).split('.');
-  final integerPart = parts[0].replaceAllMapped(
-    RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
-    (Match m) => '${m[1]}.',
-  );
-  return "$integerPart,${parts[1]} ₺";
+  return CurrencyFormatter.format(amount);
 }
 
 String formatTurkishNumber(int number) {
-  return number.toString().replaceAllMapped(
-    RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
-    (Match m) => '${m[1]}.',
-  );
+  return CurrencyFormatter.formatInteger(number);
 }
 
 /// 1. Kazanılan Tasarruf Kartı

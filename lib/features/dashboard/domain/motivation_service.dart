@@ -8,7 +8,7 @@ class MotivationService {
   static Future<void> initialize() async {
     if (_cachedItems != null) return;
     try {
-      final String response = await rootBundle.loadString('assets/zeroSmoke_soz.json');
+      final String response = await rootBundle.loadString('assets/tactical_quotes.json');
       final List<dynamic> data = json.decode(response);
       _cachedItems = data.map((json) => MotivationItem.fromJson(json)).toList();
     } catch (e) {

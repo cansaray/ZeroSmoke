@@ -52,11 +52,11 @@ class Achievement {
       "medal_05_iron_will.jpg",
       "medal_06_bronze_breath.jpg",
       "medal_07_silver_blood.jpg",
-      "medal_08_gold_capacity.jpg",
+      "medal_08_golden_capacity.jpg",
       "medal_09_platinum_mind.jpg",
       "medal_10_legend.jpg",
       "medal_11_titan.jpg",
-      "medal_12_olympus.jpg",
+      "medal_12_olympian.jpg",
       "medal_13_absolute.jpg",
       "medal_14_immortal.jpg",
     ];

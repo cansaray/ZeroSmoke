@@ -7,6 +7,7 @@ import 'package:printing/printing.dart';
 import '../../features/dashboard/presentation/providers/mood_history_provider.dart';
 import '../../features/dashboard/presentation/providers/stats_provider.dart';
 import '../../features/dashboard/presentation/providers/willpower_score_provider.dart';
+import '../utils/currency_formatter.dart';
 
 /// Serializable data model passed safely across isolates
 class PdfReportData {
@@ -143,8 +144,8 @@ class PdfReportService {
                 mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
                 children: [
                   _buildPdfStatTile("Temiz Gün", "${data.cleanDays} Gün", fontBold, fontRegular),
-                  _buildPdfStatTile("Tasarruf", "₺${data.savedMoney.toInt()}", fontBold, fontRegular),
-                  _buildPdfStatTile("İçilmeyen", "${data.avoidedCigarettes} Adet", fontBold, fontRegular),
+                  _buildPdfStatTile("Tasarruf", CurrencyFormatter.format(data.savedMoney), fontBold, fontRegular),
+                  _buildPdfStatTile("İçilmeyen", CurrencyFormatter.formatInteger(data.avoidedCigarettes, suffix: 'Adet'), fontBold, fontRegular),
                   _buildPdfStatTile("İrade Skoru", "${data.willpowerScore}", fontBold, fontRegular),
                 ],
               ),

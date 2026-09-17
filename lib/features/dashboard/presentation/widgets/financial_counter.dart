@@ -2,6 +2,7 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:zero_smoke/core/theme/day_cycle_theme.dart';
+import 'package:zero_smoke/core/utils/currency_formatter.dart';
 import 'package:zero_smoke/l10n/app_localizations.dart';
 
 class FinancialCounter extends StatefulWidget {
@@ -115,12 +116,7 @@ class _FinancialCounterState extends State<FinancialCounter> with SingleTickerPr
                 animation: _animation,
                 builder: (BuildContext context, Widget? child) {
                   final val = _animation.value;
-                  final parts = val.toStringAsFixed(2).split('.');
-                  final integerPart = parts[0].replaceAllMapped(
-                    RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
-                    (Match m) => '${m[1]}.',
-                  );
-                  final formattedText = "$integerPart,${parts[1]} ₺";
+                  final formattedText = CurrencyFormatter.format(val);
 
                   return FittedBox(
                     fit: BoxFit.scaleDown,
