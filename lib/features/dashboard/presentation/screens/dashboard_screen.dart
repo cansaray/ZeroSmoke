@@ -427,58 +427,26 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
   }
 
   String _getHudTitle(QuitStats metrics) {
-    switch (metrics.userPath) {
-      case 'pure_blood':
-        return "KORUNAN BİYOLOJİ";
-      case 'veteran':
-        return "ÖZGÜRLÜK SÜRESİ";
-      case 'active_fighter':
-      default:
-        switch (_timerViewMode) {
-          case TimerViewMode.standard:
-            return "DUMANSIZ ZAMAN";
-          case TimerViewMode.detailed:
-            return "DETAYLI ZAMAN AKIŞI";
-          case TimerViewMode.regainedLife:
-            return "KAZANILAN ÖMÜR";
-        }
+    switch (_timerViewMode) {
+      case TimerViewMode.standard:
+        return "DUMANSIZ ZAMAN";
+      case TimerViewMode.detailed:
+        return "DETAYLI ZAMAN AKIŞI";
+      case TimerViewMode.regainedLife:
+        return "KAZANILAN ÖMÜR";
     }
   }
 
   String _getCigarettesCardTitle(QuitStats metrics) {
-    switch (metrics.userPath) {
-      case 'pure_blood':
-        return "REDDEDİLEN TOKSİN";
-      case 'veteran':
-        return "İÇİLMEYEN SİGARA";
-      case 'active_fighter':
-      default:
-        return "İÇİLMEYEN";
-    }
+    return "İÇİLMEYEN";
   }
 
   String _getSavingsCardTitle(QuitStats metrics) {
-    switch (metrics.userPath) {
-      case 'pure_blood':
-        return "KORUNAN SERVET";
-      case 'veteran':
-        return "TOPLAM TASARRUF";
-      case 'active_fighter':
-      default:
-        return "TASARRUF";
-    }
+    return "TASARRUF";
   }
 
   Color _getPathAccentColor(QuitStats metrics) {
-    switch (metrics.userPath) {
-      case 'pure_blood':
-        return const Color(0xFFE2E8F0); // Ice White
-      case 'veteran':
-        return const Color(0xFFFF9F1C); // Gold
-      case 'active_fighter':
-      default:
-        return const Color(0xFF00D4FF); // Cyan
-    }
+    return const Color(0xFF00D4FF); // Cyan
   }
 
   @override
@@ -2048,7 +2016,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                   return Text(
                     "${liveHours.toString().padLeft(2, '0')}:${liveMinutes.toString().padLeft(2, '0')}:${liveSeconds.toString().padLeft(2, '0')}",
                     style: GoogleFonts.jetBrainsMono(
-                      color: currentRank.secondaryColor,
+                      color: const Color(0xFFFFFFFF),
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
                       fontFeatures: const <FontFeature>[
@@ -2057,7 +2025,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                       letterSpacing: 1.0,
                       shadows: <Shadow>[
                         Shadow(
-                          color: currentRank.secondaryColor.withOpacity(0.6),
+                          color: Colors.white.withValues(alpha: 0.4),
                           blurRadius: 10,
                         ),
                       ],

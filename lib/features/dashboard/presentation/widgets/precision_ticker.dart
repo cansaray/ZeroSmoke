@@ -153,78 +153,50 @@ class _PrecisionTickerState extends ConsumerState<PrecisionTicker>
 
   ({String value, String unit}) _calculateCounterText(DateTime start, QuitStats? stats) {
     final AppLocalizations l10n = AppLocalizations.of(context)!;
-    final String path = stats?.userPath ?? 'active_fighter';
+    final Duration diff = DateTime.now().difference(start);
+    final int totalSeconds = diff.inSeconds;
+    final int totalDays = diff.inDays;
 
-    switch (path) {
-      case 'pure_blood':
-        final int age = stats?.userAge ?? 25;
-        final int yearsProt = math.max(0, age - 18);
-        return (
-          value: "$yearsProt",
-          unit: l10n.years.toUpperCase(),
-        );
-      case 'veteran':
-        final Duration diff = DateTime.now().difference(start);
-        final int totalDays = diff.inDays;
-        if (totalDays >= 365) {
-          final int years = totalDays ~/ 365;
-          return (
-            value: "$years",
-            unit: l10n.years.toUpperCase(),
-          );
-        } else {
-          return (
-            value: "$totalDays",
-            unit: l10n.days.toUpperCase(),
-          );
-        }
-      case 'active_fighter':
-      default:
-        final Duration diff = DateTime.now().difference(start);
-        final int totalSeconds = diff.inSeconds;
-        final int totalDays = diff.inDays;
-
-        if (totalSeconds < 60) {
-          return (
-            value: "$totalSeconds",
-            unit: "SN",
-          );
-        } else if (totalSeconds < 3600) {
-          final int m = diff.inMinutes;
-          return (
-            value: "$m",
-            unit: "DK",
-          );
-        } else if (totalDays < 1) {
-          final int h = diff.inHours;
-          return (
-            value: "$h",
-            unit: "SAAT",
-          );
-        } else if (totalDays < 7) {
-          return (
-            value: "$totalDays",
-            unit: l10n.days.toUpperCase(),
-          );
-        } else if (totalDays < 30) {
-          final int weeks = totalDays ~/ 7;
-          return (
-            value: "$weeks",
-            unit: l10n.weeks.toUpperCase(),
-          );
-        } else if (totalDays < 365) {
-          final int months = totalDays ~/ 30;
-          return (
-            value: "$months",
-            unit: l10n.months.toUpperCase(),
-          );
-        } else {
-          final int years = totalDays ~/ 365;
-          return (
-            value: "$years",
-            unit: l10n.years.toUpperCase(),
-          );
-        }
+    if (totalSeconds < 60) {
+      return (
+        value: "$totalSeconds",
+        unit: "SN",
+      );
+    } else if (totalSeconds < 3600) {
+      final int m = diff.inMinutes;
+      return (
+        value: "$m",
+        unit: "DK",
+      );
+    } else if (totalDays < 1) {
+      final int h = diff.inHours;
+      return (
+        value: "$h",
+        unit: "SAAT",
+      );
+    } else if (totalDays < 7) {
+      return (
+        value: "$totalDays",
+        unit: l10n.days.toUpperCase(),
+      );
+    } else if (totalDays < 30) {
+      final int weeks = totalDays ~/ 7;
+      return (
+        value: "$weeks",
+        unit: l10n.weeks.toUpperCase(),
+      );
+    } else if (totalDays < 365) {
+      final int months = totalDays ~/ 30;
+      return (
+        value: "$months",
+        unit: l10n.months.toUpperCase(),
+      );
+    } else {
+      final int years = totalDays ~/ 365;
+      return (
+        value: "$years",
+        unit: l10n.years.toUpperCase(),
+      );
     }
   }
 
@@ -244,14 +216,6 @@ class _PrecisionTickerState extends ConsumerState<PrecisionTicker>
     Color activeAccentColor = const Color(0xFF00D4FF);
     if (isGlowActive) {
       activeAccentColor = const Color(0xFF00E676);
-    } else if (stats != null) {
-      if (stats.isPureBlood) {
-        activeAccentColor = const Color(0xFFE2E8F0); // Ice White
-      } else if (stats.isVeteran) {
-        activeAccentColor = const Color(0xFFFFD700); // Gold
-      } else {
-        activeAccentColor = const Color(0xFF00D4FF); // Cyan
-      }
     }
 
     return VisibilityDetector(

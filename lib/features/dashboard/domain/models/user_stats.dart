@@ -4,8 +4,6 @@ part 'user_stats.g.dart';
 
 enum UserPath {
   active_fighter,
-  veteran,
-  pure_blood,
 }
 
 @collection
@@ -34,29 +32,19 @@ class UserStats {
   // Elite Macro Cycle: Total Clean Time (Volume)
   int totalVolumeSeconds = 0;
 
-  // User Path & Shadow Benchmarking
-  String userPath = 'active_fighter'; // 'active_fighter', 'veteran', 'pure_blood'
+  // User Path
+  String userPath = 'active_fighter';
   int userAge = 0;
 
   @ignore
-  UserPath get pathEnum {
-    switch (userPath) {
-      case 'veteran':
-        return UserPath.veteran;
-      case 'pure_blood':
-        return UserPath.pure_blood;
-      case 'active_fighter':
-      default:
-        return UserPath.active_fighter;
-    }
-  }
+  UserPath get pathEnum => UserPath.active_fighter;
 
   @ignore
-  bool get isPureBlood => userPath == 'pure_blood';
+  bool get isPureBlood => false;
   @ignore
-  bool get isVeteran => userPath == 'veteran';
+  bool get isVeteran => false;
   @ignore
-  bool get isActiveFighter => userPath == 'active_fighter';
+  bool get isActiveFighter => true;
 
   Map<String, dynamic> toMap() {
     return <String, dynamic>{
