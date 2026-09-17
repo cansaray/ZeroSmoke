@@ -1,6 +1,6 @@
 {
-  "appTitle": "ZeroSmoke",
-  "appBrandName": "ZeroSmoke",
+  "appTitle": "Nefes+",
+  "appBrandName": "Nefes+",
   "appSlogan": "اترك الدخان وراءك، واكتشف ألوانك الحقيقية.",
   "appSloganSub": "رحلة نحو الحرية ونسمة من الهواء النقية",
   "onboardingTitle": "بداية جديدة",
@@ -92,7 +92,7 @@
   "login": "تسجيل الدخول",
   "signUp": "إنشاء حساب",
   "welcomeBackSubtitle": "مرحباً بعودتك، يرجى تسجيل الدخول إلى حسابك",
-  "signUpSubtitle": "أنشئ حساباً جديداً للانضمام إلى ZeroSmoke",
+  "signUpSubtitle": "أنشئ حساباً جديداً للانضمام إلى Nefes+",
   "emailHint": "اسم المستخدم / البريد الإلكتروني",
   "passwordHint": "كلمة المرور",
   "rememberMe": "تذكرني",
@@ -101,7 +101,7 @@
   "dontHaveAccount": "ليس لديك حساب؟ ",
   "alreadyHaveAccount": "لديك حساب بالفعل؟ ",
   "signupText": "إنشاء حساب",
-  "createdBy": "تم التطوير بواسطة ZeroSmoke",
+  "createdBy": "تم التطوير بواسطة Nefes+",
   "motivationOptionHealth": "الصحة",
   "motivationOptionSavings": "التوفير والادخار",
   "motivationOptionFamily": "العائلة والأحباء",
@@ -423,11 +423,11 @@
     }
   },
   "aboutAppTitle": "About Application",
-  "aboutTitle": "About ZeroSmoke",
-  "aboutDescription": "ZeroSmoke is an innovative digital discipline and performance assistant designed to strengthen your willpower, protect your health, and safeguard your budget.",
+  "aboutTitle": "About Nefes+",
+  "aboutDescription": "Nefes+ is an innovative digital discipline and performance assistant designed to strengthen your willpower, protect your health, and safeguard your budget.",
   "developerLabel": "Developer: Kadir Cansaray",
   "developerEmailCopied": "Developer email copied 📧",
-  "allRightsReserved": "© 2026 ZeroSmoke. All rights reserved.",
+  "allRightsReserved": "© 2026 Nefes+. All rights reserved.",
   "profileTitle": "PROFILE",
   "profilePhotoUpdated": "Profile photo updated! 🎉",
   "selectProfilePhoto": "Select Profile Photo",
@@ -501,6 +501,8 @@
     }
   },
   "targetDays": "Target: {days} DAYS",
+  "rankPureBreath": "نفس نقي",
+  "rankSteelWill": "إرادة فولاذية",
   "@targetDays": {
     "placeholders": {
       "days": {

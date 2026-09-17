@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 /// A reusable glassmorphic divider widget with a subtle horizontal linear gradient,
-/// delicate shadow, and semi-transparent opacity matching the ZeroSmoke dark/smoke aesthetic.
+/// delicate shadow, and semi-transparent opacity matching the Nefes+ dark/smoke aesthetic.
 class GlassDivider extends StatelessWidget {
   final double height;
   final double thickness;

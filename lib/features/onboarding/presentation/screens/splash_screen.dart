@@ -134,7 +134,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with TickerProvider
 
     final AppLocalizations? l10n = AppLocalizations.of(context);
     final String slogan = l10n?.appSlogan ?? _sloganText;
-    final String brandName = l10n?.appBrandName ?? "ZeroSmoke";
+    final String brandName = l10n?.appBrandName ?? "Nefes+";
 
     return Scaffold(
       body: Container(
@@ -184,7 +184,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with TickerProvider
               ),
               const SizedBox(height: 36),
 
-              // Title "ZeroSmoke" bound to theme.textPrimary with subtle text shadow
+              // Title "Nefes+" bound to theme.textPrimary with subtle text shadow
               Text(
                 brandName,
                 style: GoogleFonts.plusJakartaSans(

@@ -32,7 +32,7 @@ class QuoteCardExampleShowcase extends StatelessWidget {
       Quote(
         id: 4,
         text: 'Akciğerlerin temiz havanın tazeliğiyle dolarken her nefeste yeniden doğuyorsun.',
-        author: 'ZeroSmoke',
+        author: 'Nefes+',
         category: 'health',
       ),
     ];

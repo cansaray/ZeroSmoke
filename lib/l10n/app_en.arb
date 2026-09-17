@@ -1,8 +1,8 @@
 {
-  "appTitle": "ZeroSmoke",
-  "appBrandName": "ZeroSmoke",
-  "appSlogan": "Leave the smoke behind, discover your true colors.",
-  "appSloganSub": "The journey to freedom and a breath of fresh air",
+  "appTitle": "Nefes+",
+  "appBrandName": "Nefes+",
+  "appSlogan": "LEAVE THE SMOKE,",
+  "appSloganSub": "BREATHE FREELY.",
   "onboardingTitle": "A New Beginning",
   "onboardingSubtitle": "We are here for a stronger 'you' with every breath on this journey to freedom. Take your first step into a healthy, long life filled with your limitless potential.",
   "quitDateLabel": "Quit Date",
@@ -113,7 +113,7 @@
   "login": "Login",
   "signUp": "Sign Up",
   "welcomeBackSubtitle": "Welcome back please login to your account",
-  "signUpSubtitle": "Create a new account to join ZeroSmoke",
+  "signUpSubtitle": "Create a new account to join Nefes+",
   "emailHint": "User Name / Email",
   "passwordHint": "Password",
   "rememberMe": "Remember me",
@@ -122,7 +122,7 @@
   "dontHaveAccount": "Don't have an account? ",
   "alreadyHaveAccount": "Already have an account? ",
   "signupText": "Signup",
-  "createdBy": "Created by ZeroSmoke",
+  "createdBy": "Created by Nefes+",
   "motivationOptionHealth": "Health",
   "motivationOptionSavings": "Savings",
   "motivationOptionFamily": "Family & Loved Ones",
@@ -423,11 +423,11 @@
     }
   },
   "aboutAppTitle": "About Application",
-  "aboutTitle": "About ZeroSmoke",
-  "aboutDescription": "ZeroSmoke is an innovative digital discipline and performance assistant designed to strengthen your willpower, protect your health, and safeguard your budget.",
+  "aboutTitle": "About Nefes+",
+  "aboutDescription": "Nefes+ is an innovative digital discipline and performance assistant designed to strengthen your willpower, protect your health, and safeguard your budget.",
   "developerLabel": "Developer: Kadir Cansaray",
   "developerEmailCopied": "Developer email copied 📧",
-  "allRightsReserved": "© 2026 ZeroSmoke. All rights reserved.",
+  "allRightsReserved": "© 2026 Nefes+. All rights reserved.",
   "profileTitle": "PROFILE",
   "profilePhotoUpdated": "Profile photo updated! 🎉",
   "selectProfilePhoto": "Select Profile Photo",
@@ -501,6 +501,8 @@
     }
   },
   "targetDays": "Target: {days} DAYS",
+  "rankPureBreath": "PURE BREATH",
+  "rankSteelWill": "STEEL WILL",
   "@targetDays": {
     "placeholders": {
       "days": {

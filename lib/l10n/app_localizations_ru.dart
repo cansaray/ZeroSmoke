@@ -9,16 +9,16 @@ class AppLocalizationsRu extends AppLocalizations {
   AppLocalizationsRu([String locale = 'ru']) : super(locale);
 
   @override
-  String get appTitle => 'ZeroSmoke';
+  String get appTitle => 'Nefes+';
 
   @override
-  String get appBrandName => 'ZeroSmoke';
+  String get appBrandName => 'Nefes+';
 
   @override
-  String get appSlogan => 'Оставь дым позади, найди свои истинные цвета.';
+  String get appSlogan => 'БРОСЬ ДЫМ,';
 
   @override
-  String get appSloganSub => 'Путь к свободе и глотку свежего воздуха';
+  String get appSloganSub => 'ДЫШИ СВОБОДНО.';
 
   @override
   String get onboardingTitle => 'Новое начало';
@@ -313,7 +313,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get signUpSubtitle =>
-      'Создайте аккаунт, чтобы присоединиться к ZeroSmoke';
+      'Создайте аккаунт, чтобы присоединиться к Nefes+';
 
   @override
   String get emailHint => 'Имя пользователя / Email';
@@ -340,7 +340,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get signupText => 'Зарегистрироваться';
 
   @override
-  String get createdBy => 'Создано ZeroSmoke';
+  String get createdBy => 'Создано Nefes+';
 
   @override
   String get motivationOptionHealth => 'Здоровье';
@@ -698,11 +698,11 @@ class AppLocalizationsRu extends AppLocalizations {
   String get aboutAppTitle => 'О приложении';
 
   @override
-  String get aboutTitle => 'О ZeroSmoke';
+  String get aboutTitle => 'О Nefes+';
 
   @override
   String get aboutDescription =>
-      'ZeroSmoke — это инновационный цифровой помощник для укрепления силы воли, защиты здоровья и бюджета.';
+      'Nefes+ — это инновационный цифровой помощник для укрепления силы воли, защиты здоровья и бюджета.';
 
   @override
   String get developerLabel => 'Разработчик: Kadir Cansaray';
@@ -711,7 +711,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get developerEmailCopied => 'Email разработчика скопирован 📧';
 
   @override
-  String get allRightsReserved => '© 2026 ZeroSmoke. Все права защищены.';
+  String get allRightsReserved => '© 2026 Nefes+. Все права защищены.';
 
   @override
   String get profileTitle => 'ПРОФИЛЬ';
@@ -906,6 +906,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String targetDays(String days) {
     return 'Цель: $days ДНЕЙ';
   }
+
+  @override
+  String get rankPureBreath => 'ЧИСТОЕ ДЫХАНИЕ';
+
+  @override
+  String get rankSteelWill => 'СТАЛЬНАЯ ВОЛЯ';
 
   @override
   String get goBack => 'Назад';

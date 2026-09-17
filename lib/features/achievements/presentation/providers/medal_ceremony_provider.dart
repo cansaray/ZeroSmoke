@@ -40,7 +40,8 @@ class MedalCeremonyNotifier extends StateNotifier<MedalCeremonyState> {
   /// in the background and ONLY keep the HIGHEST tier medal as is_celebrated = false for the ceremony.
   Future<void> checkUncelebratedMedals(int currentDays) async {
     final SharedPreferences prefs = await SharedPreferences.getInstance();
-    final List<String> celebratedIds = prefs.getStringList(_keyCelebratedMedals) ?? <String>[];
+    final List<String> celebratedIds =
+        prefs.getStringList(_keyCelebratedMedals) ?? <String>[];
 
     final List<Achievement> unlockedMedals = allAchievements
         .where((Achievement a) => a.isUnlocked(currentDays))
@@ -66,10 +67,13 @@ class MedalCeremonyNotifier extends StateNotifier<MedalCeremonyState> {
     }
 
     // Bulk-unlock safeguard: sort by requiredDays ascending
-    uncelebrated.sort((Achievement a, Achievement b) => a.requiredDays.compareTo(b.requiredDays));
+    uncelebrated.sort((Achievement a, Achievement b) =>
+        a.requiredDays.compareTo(b.requiredDays));
 
     final Achievement highestTierMedal = uncelebrated.last;
-    final List<Achievement> lowerMedals = uncelebrated.where((Achievement a) => a.id != highestTierMedal.id).toList();
+    final List<Achievement> lowerMedals = uncelebrated
+        .where((Achievement a) => a.id != highestTierMedal.id)
+        .toList();
 
     // Silently mark lower-tier medals as celebrated in background
     for (final Achievement lower in lowerMedals) {
@@ -91,11 +95,20 @@ class MedalCeremonyNotifier extends StateNotifier<MedalCeremonyState> {
     state = state.copyWith(isFlipped: true);
   }
 
+  void debugTriggerCeremony(Achievement medal) {
+    state = state.copyWith(
+      ceremonyMedal: medal,
+      isFlipped: false,
+      isChecked: true,
+    );
+  }
+
   Future<void> acceptCeremony() async {
     final Achievement? medal = state.ceremonyMedal;
     if (medal != null) {
       final SharedPreferences prefs = await SharedPreferences.getInstance();
-      final List<String> celebratedIds = prefs.getStringList(_keyCelebratedMedals) ?? <String>[];
+      final List<String> celebratedIds =
+          prefs.getStringList(_keyCelebratedMedals) ?? <String>[];
       if (!celebratedIds.contains(medal.id)) {
         celebratedIds.add(medal.id);
         await prefs.setStringList(_keyCelebratedMedals, celebratedIds);
@@ -105,7 +118,8 @@ class MedalCeremonyNotifier extends StateNotifier<MedalCeremonyState> {
   }
 }
 
-final StateNotifierProvider<MedalCeremonyNotifier, MedalCeremonyState> medalCeremonyNotifierProvider =
+final StateNotifierProvider<MedalCeremonyNotifier, MedalCeremonyState>
+    medalCeremonyNotifierProvider =
     StateNotifierProvider<MedalCeremonyNotifier, MedalCeremonyState>((Ref ref) {
   return MedalCeremonyNotifier();
 });

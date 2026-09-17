@@ -259,7 +259,7 @@ class _CompactWaterTrackerCardState extends ConsumerState<CompactWaterTrackerCar
   @override
   Widget build(BuildContext context) {
     final waterAmount = ref.watch(waterIntakeProvider);
-    const double targetWater = 2.50;
+    const double targetWater = 3.00;
     final double waterProgress = (waterAmount / targetWater).clamp(0.0, 1.0);
 
     final dayCycleTheme = DayCycleTheme.of(context) ?? ref.watch(dayCycleThemeProvider) ?? DayCycleTheme.night;

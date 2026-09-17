@@ -9,10 +9,10 @@ class AppLocalizationsIt extends AppLocalizations {
   AppLocalizationsIt([String locale = 'it']) : super(locale);
 
   @override
-  String get appTitle => 'ZeroSmoke';
+  String get appTitle => 'Nefes+';
 
   @override
-  String get appBrandName => 'ZeroSmoke';
+  String get appBrandName => 'Nefes+';
 
   @override
   String get appSlogan =>
@@ -317,7 +317,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get welcomeBackSubtitle => 'Bentornato, accedi al tuo account';
 
   @override
-  String get signUpSubtitle => 'Crea un nuovo account per unirti a ZeroSmoke';
+  String get signUpSubtitle => 'Crea un nuovo account per unirti a Nefes+';
 
   @override
   String get emailHint => 'Nome utente / Email';
@@ -344,7 +344,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get signupText => 'Registrati';
 
   @override
-  String get createdBy => 'Creato da ZeroSmoke';
+  String get createdBy => 'Creato da Nefes+';
 
   @override
   String get motivationOptionHealth => 'Salute';
@@ -703,11 +703,11 @@ class AppLocalizationsIt extends AppLocalizations {
   String get aboutAppTitle => 'Informazioni sull\'app';
 
   @override
-  String get aboutTitle => 'Informazioni su ZeroSmoke';
+  String get aboutTitle => 'Informazioni su Nefes+';
 
   @override
   String get aboutDescription =>
-      'ZeroSmoke è un assistente digitale innovativo per rafforzare la tua forza di volontà e proteggere la tua salute e il tuo budget.';
+      'Nefes+ è un assistente digitale innovativo per rafforzare la tua forza di volontà e proteggere la tua salute e il tuo budget.';
 
   @override
   String get developerLabel => 'Sviluppatore: Kadir Cansaray';
@@ -716,8 +716,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get developerEmailCopied => 'Email dello sviluppatore copiata 📧';
 
   @override
-  String get allRightsReserved =>
-      '© 2026 ZeroSmoke. Tutti i diritti riservati.';
+  String get allRightsReserved => '© 2026 Nefes+. Tutti i diritti riservati.';
 
   @override
   String get profileTitle => 'PROFILO';
@@ -912,6 +911,12 @@ class AppLocalizationsIt extends AppLocalizations {
   String targetDays(String days) {
     return 'Obiettivo: $days GIORNI';
   }
+
+  @override
+  String get rankPureBreath => 'RESPIRO PURO';
+
+  @override
+  String get rankSteelWill => 'VOLONTÀ D\'ACCIAIO';
 
   @override
   String get goBack => 'Indietro';

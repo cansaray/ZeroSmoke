@@ -112,7 +112,7 @@ class CertificateService {
     final Uint8List pdfBytes = await generateCertificatePdfBytes(params);
     await Printing.layoutPdf(
       onLayout: (PdfPageFormat format) async => pdfBytes,
-      name: 'ZeroSmoke_${params.certificateTitle.replaceAll(' ', '_')}.pdf',
+      name: 'Nefes+_${params.certificateTitle.replaceAll(' ', '_')}.pdf',
     );
   }
 
@@ -169,7 +169,7 @@ class CertificateService {
     final String certId = 'ZS-${params.daysReached}D-${params.startDate.millisecondsSinceEpoch.toString().padLeft(12, '0').substring(4, 10)}';
     final String utcTimestamp = DateTime.now().toUtc().toIso8601String();
     final String verificationPayload =
-        'zerosmoke://verify?certId=$certId&user=${Uri.encodeComponent(params.userName)}&timestamp=$utcTimestamp';
+        'nefesplus://verify?certId=$certId&user=${Uri.encodeComponent(params.userName)}&timestamp=$utcTimestamp';
 
     pdf.addPage(
       pw.Page(
@@ -212,7 +212,7 @@ class CertificateService {
                                 pw.Container(width: 30, height: 1.5, color: cyanNeon),
                                 pw.SizedBox(width: 8),
                                 pw.Text(
-                                  'ZEROSMOKE',
+                                  'NEFES+',
                                   style: pw.TextStyle(
                                     font: monoFont,
                                     fontSize: 14,

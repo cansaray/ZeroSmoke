@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import 'package:intl/intl.dart';
+
 class RankTimelineItem {
   final String title;
   final String phaseName;
@@ -24,48 +26,96 @@ class RankTimelineItem {
 final List<RankTimelineItem> rankTimelineItems = <RankTimelineItem>[
   const RankTimelineItem(
     title: "BAŞLANGIÇ",
-    phaseName: "İlk Adım & Kararlılık",
+    phaseName: "İlk Adım",
     requiredDays: 0,
     durationText: "0 - 24 Saat",
     icon: Icons.electric_bolt_rounded,
     color: Color(0xFF38BDF8),
   ),
   const RankTimelineItem(
-    title: "DİRİLİŞ",
-    phaseName: "Detoks & Biyolojik Yenilenme",
+    title: "DİRENİŞ",
+    phaseName: "Zorlu Mücadele",
     requiredDays: 1,
-    durationText: "1 - 30 Gün",
+    durationText: "1 - 3 Gün",
     icon: Icons.bolt_rounded,
-    color: Color(0xFF10B981),
+    color: Color(0xFF38BDF8),
+  ),
+  const RankTimelineItem(
+    title: "ARINMA",
+    phaseName: "Fiziksel Temizlik",
+    requiredDays: 3,
+    durationText: "3 - 7 Gün",
+    icon: Icons.water_drop_rounded,
+    color: Color(0xFF06B6D4),
   ),
   const RankTimelineItem(
     title: "SAVAŞÇI",
-    phaseName: "Hücresel Rejenerasyon",
-    requiredDays: 30,
-    durationText: "30 - 270 Gün",
+    phaseName: "İrade Sınavı",
+    requiredDays: 7,
+    durationText: "7 - 14 Gün",
     icon: Icons.shield_rounded,
-    color: Color(0xFF6366F1),
+    color: Color(0xFF14B8A6),
   ),
   const RankTimelineItem(
-    title: "USTA ZİHİN",
-    phaseName: "Zihinsel Ustalık",
-    requiredDays: 270,
-    durationText: "270 - 1095 Gün",
-    icon: Icons.workspace_premium_rounded,
-    color: Color(0xFFE2E8F0),
+    title: "DİRİLİŞ",
+    phaseName: "Hücresel Yenilenme",
+    requiredDays: 14,
+    durationText: "14 - 30 Gün",
+    icon: Icons.eco_rounded,
+    color: Color(0xFF10B981),
   ),
   const RankTimelineItem(
     title: "YÜKSELİŞ",
-    phaseName: "Kalıcı Özgürlük",
-    requiredDays: 1095,
-    durationText: "1095+ Gün (3+ Yıl)",
+    phaseName: "Zihinsel Berraklık",
+    requiredDays: 30,
+    durationText: "30 - 90 Gün",
     icon: Icons.military_tech_rounded,
+    color: Color(0xFF3B82F6),
+  ),
+  const RankTimelineItem(
+    title: "EGEMENLİK",
+    phaseName: "Bedensel Hâkimiyet",
+    requiredDays: 90,
+    durationText: "90 - 180 Gün",
+    icon: Icons.workspace_premium_rounded,
+    color: Color(0xFF6366F1),
+  ),
+  const RankTimelineItem(
+    title: "SAF NEFES",
+    phaseName: "Derin Ustalık",
+    requiredDays: 180,
+    durationText: "180 - 270 Gün",
+    icon: Icons.diamond_rounded,
+    color: Color(0xFFE2E8F0),
+  ),
+  const RankTimelineItem(
+    title: "KORUYUCU",
+    phaseName: "Kalıcı Disiplin",
+    requiredDays: 270,
+    durationText: "270 - 365 Gün",
+    icon: Icons.shield_moon_rounded,
     color: Color(0xFFF59E0B),
+  ),
+  const RankTimelineItem(
+    title: "ÇELİK İRADE",
+    phaseName: "Sarsılmaz Karakter",
+    requiredDays: 365,
+    durationText: "1 - 2 Yıl",
+    icon: Icons.local_fire_department_rounded,
+    color: Color(0xFFEF4444),
+  ),
+  const RankTimelineItem(
+    title: "ÖZGÜR RUH",
+    phaseName: "Sonsuz Özgürlük",
+    requiredDays: 730,
+    durationText: "2+ Yıl",
+    icon: Icons.all_inclusive_rounded,
+    color: Color(0xFF8B5CF6),
   ),
 ];
 
 /// Triggers the Glassmorphism Rank Timeline Dialog
-void showRankTimelineDialog(BuildContext context, int currentDays) {
+void showRankTimelineDialog(BuildContext context, DateTime quitDate, int currentDays) {
   HapticFeedback.lightImpact();
   showGeneralDialog(
     context: context,
@@ -92,8 +142,10 @@ void showRankTimelineDialog(BuildContext context, int currentDays) {
                 filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
                 child: Container(
                   width: double.infinity,
-                  constraints: const BoxConstraints(maxWidth: 380),
-                  padding: const EdgeInsets.all(20),
+                  constraints: BoxConstraints(
+                    maxWidth: 380,
+                    maxHeight: MediaQuery.of(context).size.height * 0.80,
+                  ),
                   decoration: BoxDecoration(
                     color: const Color(0xFF0B0E14).withValues(alpha: 0.85),
                     borderRadius: BorderRadius.circular(24),
@@ -112,74 +164,85 @@ void showRankTimelineDialog(BuildContext context, int currentDays) {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: <Widget>[
-                      // Header Row
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: <Widget>[
-                          Row(
-                            children: <Widget>[
-                              Container(
-                                padding: const EdgeInsets.all(6),
-                                decoration: BoxDecoration(
-                                  color: const Color(0xFF00D4FF).withValues(alpha: 0.15),
-                                  shape: BoxShape.circle,
+                      // Pinned Header Row
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: <Widget>[
+                            Row(
+                              children: <Widget>[
+                                Container(
+                                  padding: const EdgeInsets.all(6),
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFF00D4FF).withValues(alpha: 0.15),
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: const Icon(
+                                    Icons.military_tech_rounded,
+                                    color: Color(0xFF00D4FF),
+                                    size: 18,
+                                  ),
                                 ),
-                                child: const Icon(
-                                  Icons.military_tech_rounded,
-                                  color: Color(0xFF00D4FF),
-                                  size: 18,
+                                const SizedBox(width: 8),
+                                Text(
+                                  "RÜTBE GEÇMİŞİ",
+                                  style: GoogleFonts.plusJakartaSans(
+                                    color: const Color(0xFF8E9EB5),
+                                    fontWeight: FontWeight.w800,
+                                    fontSize: 12,
+                                    letterSpacing: 1.5,
+                                  ),
                                 ),
-                              ),
-                              const SizedBox(width: 8),
-                              Text(
-                                "RÜTBE GEÇMİŞİ",
-                                style: GoogleFonts.plusJakartaSans(
-                                  color: const Color(0xFF8E9EB5),
-                                  fontWeight: FontWeight.w800,
-                                  fontSize: 12,
-                                  letterSpacing: 1.5,
-                                ),
-                              ),
-                            ],
-                          ),
-                          IconButton(
-                            padding: EdgeInsets.zero,
-                            constraints: const BoxConstraints(),
-                            icon: const Icon(
-                              Icons.close_rounded,
-                              color: Color(0xFF8E9EB5),
-                              size: 20,
+                              ],
                             ),
-                            onPressed: () => Navigator.of(context).pop(),
-                          ),
-                        ],
+                            IconButton(
+                              padding: EdgeInsets.zero,
+                              constraints: const BoxConstraints(),
+                              icon: const Icon(
+                                Icons.close_rounded,
+                                color: Color(0xFF8E9EB5),
+                                size: 20,
+                              ),
+                              onPressed: () => Navigator.of(context).pop(),
+                            ),
+                          ],
+                        ),
                       ),
-                      const SizedBox(height: 18),
 
-                      // Timeline Items List
-                      Column(
-                        children: List<Widget>.generate(rankTimelineItems.length, (int index) {
-                          final RankTimelineItem item = rankTimelineItems[index];
-                          final bool isAchieved = currentDays >= item.requiredDays;
-                          final bool isLast = index == rankTimelineItems.length - 1;
+                      // Scrollable Timeline Items List
+                      Flexible(
+                        child: SingleChildScrollView(
+                          physics: const BouncingScrollPhysics(),
+                          padding: const EdgeInsets.fromLTRB(20, 6, 20, 24),
+                          child: Column(
+                            children: List<Widget>.generate(rankTimelineItems.length, (int index) {
+                              final RankTimelineItem item = rankTimelineItems[index];
+                              final bool isAchieved = currentDays >= item.requiredDays;
+                              final bool isLast = index == rankTimelineItems.length - 1;
 
-                          // Check if this is the current active rank
-                          bool isCurrentRank = false;
-                          if (isAchieved) {
-                            if (isLast) {
-                              isCurrentRank = true;
-                            } else {
-                              isCurrentRank = currentDays < rankTimelineItems[index + 1].requiredDays;
-                            }
-                          }
+                              // Check if this is the current active rank
+                              bool isCurrentRank = false;
+                              DateTime? earnedDate;
+                              if (isAchieved) {
+                                earnedDate = quitDate.add(Duration(days: item.requiredDays));
+                                if (isLast) {
+                                  isCurrentRank = true;
+                                } else {
+                                  isCurrentRank = currentDays < rankTimelineItems[index + 1].requiredDays;
+                                }
+                              }
 
-                          return _buildTimelineRow(
-                            item: item,
-                            isAchieved: isAchieved,
-                            isCurrentRank: isCurrentRank,
-                            isLast: isLast,
-                          );
-                        }),
+                              return _buildTimelineRow(
+                                item: item,
+                                isAchieved: isAchieved,
+                                isCurrentRank: isCurrentRank,
+                                isLast: isLast,
+                                earnedDate: earnedDate,
+                              );
+                            }),
+                          ),
+                        ),
                       ),
                     ],
                   ),
@@ -198,6 +261,7 @@ Widget _buildTimelineRow({
   required bool isAchieved,
   required bool isCurrentRank,
   required bool isLast,
+  DateTime? earnedDate,
 }) {
   final Color statusColor = isAchieved ? (isCurrentRank ? const Color(0xFF00D4FF) : item.color) : const Color(0xFF334155);
   final Color textColor = isAchieved ? Colors.white : const Color(0xFF334155);
@@ -295,6 +359,18 @@ Widget _buildTimelineRow({
                           fontSize: 11,
                         ),
                       ),
+                      if (earnedDate != null) ...[
+                        const SizedBox(height: 4),
+                        Text(
+                          "Kazanıldı: ${DateFormat('dd.MM.yyyy • HH:mm').format(earnedDate)}",
+                          style: GoogleFonts.plusJakartaSans(
+                            color: const Color(0xFF00E676),
+                            fontStyle: FontStyle.italic,
+                            fontWeight: FontWeight.w600,
+                            fontSize: 10,
+                          ),
+                        ),
+                      ],
                     ],
                   ),
                 ),

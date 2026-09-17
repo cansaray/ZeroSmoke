@@ -9,10 +9,10 @@ class AppLocalizationsEs extends AppLocalizations {
   AppLocalizationsEs([String locale = 'es']) : super(locale);
 
   @override
-  String get appTitle => 'ZeroSmoke';
+  String get appTitle => 'Nefes+';
 
   @override
-  String get appBrandName => 'ZeroSmoke';
+  String get appBrandName => 'Nefes+';
 
   @override
   String get appSlogan =>
@@ -318,7 +318,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'Bienvenido de nuevo, por favor inicia sesión en tu cuenta';
 
   @override
-  String get signUpSubtitle => 'Crea una nueva cuenta para unirte a ZeroSmoke';
+  String get signUpSubtitle => 'Crea una nueva cuenta para unirte a Nefes+';
 
   @override
   String get emailHint => 'Nombre de usuario / Correo electrónico';
@@ -345,7 +345,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get signupText => 'Registrarse';
 
   @override
-  String get createdBy => 'Creado por ZeroSmoke';
+  String get createdBy => 'Creado por Nefes+';
 
   @override
   String get motivationOptionHealth => 'Salud';
@@ -703,11 +703,11 @@ class AppLocalizationsEs extends AppLocalizations {
   String get aboutAppTitle => 'Acerca de la aplicación';
 
   @override
-  String get aboutTitle => 'Acerca de ZeroSmoke';
+  String get aboutTitle => 'Acerca de Nefes+';
 
   @override
   String get aboutDescription =>
-      'ZeroSmoke es un asistente digital innovador diseñado para fortalecer tu voluntad y proteger tu salud y presupuesto.';
+      'Nefes+ es un asistente digital innovador diseñado para fortalecer tu voluntad y proteger tu salud y presupuesto.';
 
   @override
   String get developerLabel => 'Desarrollador: Kadir Cansaray';
@@ -717,7 +717,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get allRightsReserved =>
-      '© 2026 ZeroSmoke. Todos los derechos reservados.';
+      '© 2026 Nefes+. Todos los derechos reservados.';
 
   @override
   String get profileTitle => 'PERFIL';
@@ -913,6 +913,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String targetDays(String days) {
     return 'Objetivo: $days DÍAS';
   }
+
+  @override
+  String get rankPureBreath => 'RESPIRACIÓN PURA';
+
+  @override
+  String get rankSteelWill => 'VOLUNTAD DE ACERO';
 
   @override
   String get goBack => 'Volver';

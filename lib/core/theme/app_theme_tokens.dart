@@ -39,7 +39,7 @@ class GradientBorderPainter extends CustomPainter {
   }
 }
 
-/// Centralized, immutable Design System and Theme Tokens for ZeroSmoke
+/// Centralized, immutable Design System and Theme Tokens for Nefes+
 abstract class AppThemeTokens {
   // Brand Palette Colors
   static const Color obsidian = Color(0xFF0D0F12);

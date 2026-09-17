@@ -7,7 +7,7 @@ class GallerySaverService {
   /// Saves certificate image bytes directly to app storage / Pictures directory
   static Future<String> saveImageToGallery(Uint8List imageBytes, {String title = 'Certificate'}) async {
     final String timestamp = DateFormat('yyyyMMdd_HHmmss').format(DateTime.now());
-    final String fileName = 'ZeroSmoke_${title.replaceAll(' ', '_')}_$timestamp.png';
+    final String fileName = 'Nefes+_${title.replaceAll(' ', '_')}_$timestamp.png';
 
     try {
       if (!kIsWeb && (Platform.isAndroid || Platform.isIOS)) {
@@ -19,7 +19,7 @@ class GallerySaverService {
         }
 
         if (targetDir != null) {
-          final Directory folder = Directory('${targetDir.path}/Pictures/ZeroSmoke');
+          final Directory folder = Directory('${targetDir.path}/Pictures/Nefes+');
           if (!await folder.exists()) {
             await folder.create(recursive: true);
           }

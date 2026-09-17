@@ -184,7 +184,7 @@ class ZeroSmokeApp extends ConsumerWidget {
     ref.watch(milestoneObserverProvider);
 
     return MaterialApp(
-      title: 'ZeroSmoke',
+      title: 'Nefes+',
       debugShowCheckedModeBanner: false,
       locale: locale,
       localizationsDelegates: AppLocalizations.localizationsDelegates,

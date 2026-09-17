@@ -44,7 +44,7 @@ class PdfReportService {
     required QuitStats stats,
     required WillpowerScoreData willpowerData,
     required List<MoodEntry> moodEntries,
-    String userName = "ZeroSmoke Kullanıcısı",
+    String userName = "Nefes+ Kullanıcısı",
   }) async {
     // 1. Raw serialization for thread-safe background isolate processing
     final List<Map<String, dynamic>> rawMoods = moodEntries.map((e) => e.toJson()).toList();
@@ -69,7 +69,7 @@ class PdfReportService {
     // 3. Trigger printing / export sheet
     await Printing.sharePdf(
       bytes: pdfBytes,
-      filename: 'ZeroSmoke_Saglik_ve_Mod_Raporu.pdf',
+      filename: 'Nefes+_Saglik_ve_Mod_Raporu.pdf',
     );
   }
 
@@ -103,7 +103,7 @@ class PdfReportService {
                     crossAxisAlignment: pw.CrossAxisAlignment.start,
                     children: [
                       pw.Text(
-                        "ZEROSMOKE",
+                        "NEFES+",
                         style: pw.TextStyle(
                           font: fontBold,
                           fontSize: 24,
@@ -258,7 +258,7 @@ class PdfReportService {
               pw.SizedBox(height: 4),
               pw.Center(
                 child: pw.Text(
-                  "Bu rapor ZeroSmoke dijital performans & disiplin platformu tarafından otomatik oluşturulmuştur.",
+                  "Bu rapor Nefes+ dijital performans & disiplin platformu tarafından otomatik oluşturulmuştur.",
                   style: pw.TextStyle(font: fontRegular, fontSize: 8, color: PdfColors.grey600),
                 ),
               ),
@@ -305,7 +305,7 @@ class PdfReportService {
                 ),
                 pw.SizedBox(height: 18),
                 pw.Text(
-                  "ZEROSMOKE",
+                  "NEFES+",
                   style: pw.TextStyle(
                     font: fontBold,
                     fontSize: 44,

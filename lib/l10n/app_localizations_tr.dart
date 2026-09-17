@@ -9,16 +9,16 @@ class AppLocalizationsTr extends AppLocalizations {
   AppLocalizationsTr([String locale = 'tr']) : super(locale);
 
   @override
-  String get appTitle => 'ZeroSmoke';
+  String get appTitle => 'Nefes+';
 
   @override
-  String get appBrandName => 'ZeroSmoke';
+  String get appBrandName => 'Nefes+';
 
   @override
-  String get appSlogan => 'Dumanı geride bırak, özgürlüğünü keşfet.';
+  String get appSlogan => 'DUMANI BIRAK,';
 
   @override
-  String get appSloganSub => 'Özgürlüğe ve taze bir nefese giden yolculuk';
+  String get appSloganSub => 'ÖZGÜRCE NEFES AL.';
 
   @override
   String get onboardingTitle => 'Yeni Bir Başlangıç';
@@ -344,7 +344,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get signupText => 'Kayıt Ol';
 
   @override
-  String get createdBy => 'ZeroSmoke tarafından oluşturuldu';
+  String get createdBy => 'Nefes+ tarafından oluşturuldu';
 
   @override
   String get motivationOptionHealth => 'Sağlık';
@@ -701,11 +701,11 @@ class AppLocalizationsTr extends AppLocalizations {
   String get aboutAppTitle => 'Uygulama Hakkında';
 
   @override
-  String get aboutTitle => 'ZeroSmoke Hakkında';
+  String get aboutTitle => 'Nefes+ Hakkında';
 
   @override
   String get aboutDescription =>
-      'ZeroSmoke, iradenizi çelikleştirmek, sağlığınızı ve bütçenizi korumak için tasarlanmış yenilikçi bir dijital disiplin ve performans asistanıdır.';
+      'Nefes+, iradenizi çelikleştirmek, sağlığınızı ve bütçenizi korumak için tasarlanmış yenilikçi bir dijital disiplin ve performans asistanıdır.';
 
   @override
   String get developerLabel => 'Geliştirici: Kadir Cansaray';
@@ -714,7 +714,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get developerEmailCopied => 'Geliştirici e-postası kopyalandı 📧';
 
   @override
-  String get allRightsReserved => '© 2026 ZeroSmoke. Tüm hakları saklıdır.';
+  String get allRightsReserved => '© 2026 Nefes+. Tüm hakları saklıdır.';
 
   @override
   String get profileTitle => 'PROFİL';
@@ -907,6 +907,12 @@ class AppLocalizationsTr extends AppLocalizations {
   String targetDays(String days) {
     return 'Hedef: $days GÜN';
   }
+
+  @override
+  String get rankPureBreath => 'SAF NEFES';
+
+  @override
+  String get rankSteelWill => 'ÇELİK İRADE';
 
   @override
   String get goBack => 'Geri Dön';

@@ -569,7 +569,7 @@ class _HealthMilestoneCardState extends ConsumerState<HealthMilestoneCard> with 
                                   const Icon(Icons.shield_rounded, color: Colors.cyanAccent, size: 16),
                                   const SizedBox(width: 6),
                                   Text(
-                                    "ZeroSmoke",
+                                    "Nefes+",
                                     style: GoogleFonts.plusJakartaSans(
                                       color: Colors.white70,
                                       fontSize: 13,
@@ -596,7 +596,7 @@ class _HealthMilestoneCardState extends ConsumerState<HealthMilestoneCard> with 
                               final Uint8List pngBytes = byteData!.buffer.asUint8List();
 
                               final Directory tempDir = await getTemporaryDirectory();
-                              final File file = File('${tempDir.path}/zerosmoke_success_${DateTime.now().millisecondsSinceEpoch}.png');
+                              final File file = File('${tempDir.path}/nefesplus_success_${DateTime.now().millisecondsSinceEpoch}.png');
                               await file.writeAsBytes(pngBytes);
 
                               if (!context.mounted) return;
@@ -604,7 +604,7 @@ class _HealthMilestoneCardState extends ConsumerState<HealthMilestoneCard> with 
 
                               await Share.shareXFiles(
                                 [XFile(file.path)],
-                                text: "ZeroSmoke ile '$milestoneTitle' ($milestoneSubtitle) biyolojik iyileşme başarısını kazandım! 🚀",
+                                text: "Nefes+ ile '$milestoneTitle' ($milestoneSubtitle) biyolojik iyileşme başarısını kazandım! 🚀",
                               );
                             } catch (e) {
                               debugPrint("Error sharing image: $e");

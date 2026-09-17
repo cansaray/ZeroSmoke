@@ -199,7 +199,7 @@ class NotificationService {
       android: androidDetails,
     );
 
-    const String title = "ZeroSmoke • Günlük Duygu Durumu";
+    const String title = "Nefes+ • Günlük Duygu Durumu";
     final List<String> presets = await loadCopyPresets();
     final math.Random random = math.Random();
 

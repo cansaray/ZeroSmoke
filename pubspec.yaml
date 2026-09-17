@@ -77,6 +77,14 @@ dev_dependencies:
   custom_lint: ^0.5.0
   architecture_linter: ^0.1.0
 
+flutter_icons:
+  android: true
+  ios: true
+  image_path: "assets/images/app_icon.jpg"
+  # Android Adaptive Icon Configuration (API 26+)
+  adaptive_icon_background: "#0A1428" # Deep blue matching the icon's outer edge
+  adaptive_icon_foreground: "assets/images/app_icon.jpg"
+
 
 flutter:
   generate: true
@@ -86,5 +94,6 @@ flutter:
     - assets/tactical_quotes.json
     - assets/audio/
     - assets/images/medals/
+    - assets/images/app_icon.jpg
 
 

@@ -9,10 +9,10 @@ class AppLocalizationsJa extends AppLocalizations {
   AppLocalizationsJa([String locale = 'ja']) : super(locale);
 
   @override
-  String get appTitle => 'ZeroSmoke';
+  String get appTitle => 'Nefes+';
 
   @override
-  String get appBrandName => 'ZeroSmoke';
+  String get appBrandName => 'Nefes+';
 
   @override
   String get appSlogan => '煙を手放し、あなた本来の色を見つけよう。';
@@ -295,7 +295,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get welcomeBackSubtitle => 'おかえりなさい。アカウントにログインしてください';
 
   @override
-  String get signUpSubtitle => 'ZeroSmokeに参加するためのアカウントを作成';
+  String get signUpSubtitle => 'Nefes+に参加するためのアカウントを作成';
 
   @override
   String get emailHint => 'ユーザー名 / メールアドレス';
@@ -322,7 +322,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get signupText => '新規登録';
 
   @override
-  String get createdBy => 'ZeroSmokeによって作成';
+  String get createdBy => 'Nefes+によって作成';
 
   @override
   String get motivationOptionHealth => '健康';
@@ -675,11 +675,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get aboutAppTitle => 'アプリについて';
 
   @override
-  String get aboutTitle => 'ZeroSmokeについて';
+  String get aboutTitle => 'Nefes+について';
 
   @override
-  String get aboutDescription =>
-      'ZeroSmokeは、意志力を高め、健康と予算を守るための革新的なデジタルアシスタントです。';
+  String get aboutDescription => 'Nefes+は、意志力を高め、健康と予算を守るための革新的なデジタルアシスタントです。';
 
   @override
   String get developerLabel => '開発者: Kadir Cansaray';
@@ -688,7 +687,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get developerEmailCopied => '開発者のメールアドレスをコピーしました 📧';
 
   @override
-  String get allRightsReserved => '© 2026 ZeroSmoke. All rights reserved.';
+  String get allRightsReserved => '© 2026 Nefes+. All rights reserved.';
 
   @override
   String get profileTitle => 'プロフィール';
@@ -873,6 +872,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String targetDays(String days) {
     return '目標: $days日';
   }
+
+  @override
+  String get rankPureBreath => 'ピュア・ブレス';
+
+  @override
+  String get rankSteelWill => '鋼の意志';
 
   @override
   String get goBack => '戻る';

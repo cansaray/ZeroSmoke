@@ -34,7 +34,7 @@ class PrecisionTicker extends ConsumerStatefulWidget {
 }
 
 class _PrecisionTickerState extends ConsumerState<PrecisionTicker>
-    with SingleTickerProviderStateMixin, WidgetsBindingObserver {
+    with TickerProviderStateMixin, WidgetsBindingObserver {
   int _prevSeconds = -1;
   bool _isVisible = true;
 
@@ -44,6 +44,7 @@ class _PrecisionTickerState extends ConsumerState<PrecisionTicker>
 
   final List<_TickerParticle> _particles = <_TickerParticle>[];
   late final AnimationController _particleController;
+  late final AnimationController _counterOrbitController;
 
   @override
   void initState() {
@@ -55,8 +56,14 @@ class _PrecisionTickerState extends ConsumerState<PrecisionTicker>
       duration: const Duration(seconds: 1),
     )..addListener(_onParticleTick);
 
+    _counterOrbitController = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 10),
+    );
+
     if (_isVisible) {
       _particleController.repeat();
+      _counterOrbitController.repeat();
       _startGyroscope();
     }
   }
@@ -94,10 +101,16 @@ class _PrecisionTickerState extends ConsumerState<PrecisionTicker>
       if (_particleController.isAnimating) {
         _particleController.stop();
       }
+      if (_counterOrbitController.isAnimating) {
+        _counterOrbitController.stop();
+      }
     } else if (state == AppLifecycleState.resumed && _isVisible) {
       _startGyroscope();
       if (!_particleController.isAnimating) {
         _particleController.repeat();
+      }
+      if (!_counterOrbitController.isAnimating) {
+        _counterOrbitController.repeat();
       }
     }
   }
@@ -120,6 +133,7 @@ class _PrecisionTickerState extends ConsumerState<PrecisionTicker>
     WidgetsBinding.instance.removeObserver(this);
     _stopGyroscope();
     _particleController.dispose();
+    _counterOrbitController.dispose();
     super.dispose();
   }
 
@@ -248,9 +262,11 @@ class _PrecisionTickerState extends ConsumerState<PrecisionTicker>
           setState(() => _isVisible = visible);
           if (_isVisible) {
             _particleController.repeat();
+            _counterOrbitController.repeat();
             _startGyroscope();
           } else {
             _particleController.stop();
+            _counterOrbitController.stop();
             _stopGyroscope();
           }
         }
@@ -295,6 +311,8 @@ class _PrecisionTickerState extends ConsumerState<PrecisionTicker>
                         painter: _TickerRingPainter(
                           accentColor: activeAccentColor,
                           progress: 0.88,
+                          pulseAnimation: _particleController,
+                          counterOrbitAnimation: _counterOrbitController,
                         ),
                       ),
                     ),
@@ -354,45 +372,117 @@ class _PrecisionTickerState extends ConsumerState<PrecisionTicker>
 class _TickerRingPainter extends CustomPainter {
   final Color accentColor;
   final double progress;
+  final Animation<double> pulseAnimation;
+  final Animation<double> counterOrbitAnimation;
 
-  _TickerRingPainter({required this.accentColor, required this.progress});
+  _TickerRingPainter({
+    required this.accentColor,
+    required this.progress,
+    required this.pulseAnimation,
+    required this.counterOrbitAnimation,
+  }) : super(
+          repaint: Listenable.merge([pulseAnimation, counterOrbitAnimation]),
+        );
 
   @override
   void paint(Canvas canvas, Size size) {
     final center = Offset(size.width / 2, size.height / 2);
-    final radius = math.min(size.width, size.height) / 2 - 4;
+    final radius = math.min(size.width, size.height) / 2 - 8;
 
-    final trackPaint = Paint()
+    // --- 1. Inner Layer: Segmented HUD Track ---
+    const int totalSegments = 60;
+    const double segmentAngle = (2 * math.pi) / totalSegments;
+    const double gapAngle = 0.025; // Clean angular padding (~1.4 deg)
+    const double arcLength = segmentAngle - gapAngle;
+    const double startAngle = -math.pi / 2;
+
+    final int activeCount = (totalSegments * progress.clamp(0.0, 1.0)).round();
+
+    final Gradient activeSweepGradient = SweepGradient(
+      colors: [
+        accentColor.withValues(alpha: 0.3),
+        accentColor,
+      ],
+      stops: const [0.0, 1.0],
+      transform: const GradientRotation(startAngle),
+    );
+
+    final Shader activeShader = activeSweepGradient.createShader(
+      Rect.fromCircle(center: center, radius: radius),
+    );
+
+    final activeGlowPaint = Paint()
+      ..shader = activeShader
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 5.0
+      ..strokeCap = StrokeCap.round
+      ..maskFilter = const MaskFilter.blur(BlurStyle.solid, 3.0);
+
+    final activeCorePaint = Paint()
+      ..shader = activeShader
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 5.0
+      ..strokeCap = StrokeCap.round;
+
+    final inactivePaint = Paint()
       ..color = accentColor.withValues(alpha: 0.15)
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 6.0
+      ..strokeWidth = 5.0
       ..strokeCap = StrokeCap.round;
 
-    canvas.drawCircle(center, radius, trackPaint);
+    for (int i = 0; i < totalSegments; i++) {
+      final double segStart = startAngle + (i * segmentAngle) + (gapAngle / 2);
+      if (i < activeCount) {
+        canvas.drawArc(Rect.fromCircle(center: center, radius: radius), segStart, arcLength, false, activeGlowPaint);
+        canvas.drawArc(Rect.fromCircle(center: center, radius: radius), segStart, arcLength, false, activeCorePaint);
+      } else {
+        canvas.drawArc(Rect.fromCircle(center: center, radius: radius), segStart, arcLength, false, inactivePaint);
+      }
+    }
 
-    final glowPaint = Paint()
-      ..color = accentColor
+    // --- 2. Outer Layer: Counter-Orbit Ring ---
+    final double counterAngle = startAngle - (2 * math.pi * counterOrbitAnimation.value);
+    final counterOrbitPaint = Paint()
+      ..color = accentColor.withValues(alpha: 0.35)
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 6.0
-      ..strokeCap = StrokeCap.round
-      ..maskFilter = const MaskFilter.blur(BlurStyle.outer, 8.0);
-
-    final progressPaint = Paint()
-      ..color = accentColor
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 6.0
+      ..strokeWidth = 1.2
       ..strokeCap = StrokeCap.round;
 
-    const startAngle = -math.pi / 2;
-    final sweepAngle = 2 * math.pi * progress.clamp(0.05, 1.0);
+    canvas.drawArc(
+      Rect.fromCircle(center: center, radius: radius + 4.0),
+      counterAngle,
+      math.pi / 3, // ~60 degrees sweep
+      false,
+      counterOrbitPaint,
+    );
 
-    canvas.drawArc(Rect.fromCircle(center: center, radius: radius), startAngle, sweepAngle, false, glowPaint);
-    canvas.drawArc(Rect.fromCircle(center: center, radius: radius), startAngle, sweepAngle, false, progressPaint);
+    // --- 3. Radar Tick / Micro-Spark Indicator ---
+    final double tipAngle = startAngle + (2 * math.pi * progress.clamp(0.05, 1.0));
+    final double tipX = center.dx + radius * math.cos(tipAngle);
+    final double tipY = center.dy + radius * math.sin(tipAngle);
+
+    final double curvedPulse = Curves.easeOut.transform(pulseAnimation.value);
+    final double scale = 1.0 - (0.3 * curvedPulse);
+    final double sparkRadius = 4.5 * scale;
+    final double glowOpacity = 0.8 * scale;
+
+    final sparkGlowPaint = Paint()
+      ..color = accentColor.withValues(alpha: glowOpacity)
+      ..style = PaintingStyle.fill
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6.0);
+
+    final sparkInnerPaint = Paint()
+      ..color = Colors.white
+      ..style = PaintingStyle.fill;
+
+    canvas.drawCircle(Offset(tipX, tipY), sparkRadius * 2.0, sparkGlowPaint);
+    canvas.drawCircle(Offset(tipX, tipY), sparkRadius, sparkInnerPaint);
   }
 
   @override
   bool shouldRepaint(covariant _TickerRingPainter oldDelegate) {
-    return oldDelegate.accentColor != accentColor || oldDelegate.progress != progress;
+    return oldDelegate.accentColor != accentColor || 
+           oldDelegate.progress != progress;
   }
 }
 

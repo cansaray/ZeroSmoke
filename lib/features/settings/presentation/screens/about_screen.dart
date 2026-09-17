@@ -40,7 +40,7 @@ class _AboutScreenState extends ConsumerState<AboutScreen> {
       scheme: 'mailto',
       path: email,
       queryParameters: <String, String>{
-        'subject': 'ZeroSmoke Geri Bildirim',
+        'subject': 'Nefes+ Geri Bildirim',
       },
     );
 
@@ -145,7 +145,7 @@ class _AboutScreenState extends ConsumerState<AboutScreen> {
 
                 // App Title
                 Text(
-                  "ZeroSmoke",
+                  "Nefes+",
                   textAlign: TextAlign.center,
                   style: GoogleFonts.plusJakartaSans(
                     fontSize: 26,

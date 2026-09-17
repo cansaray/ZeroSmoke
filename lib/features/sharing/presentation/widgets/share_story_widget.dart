@@ -77,7 +77,7 @@ class ShareStoryWidget extends StatelessWidget {
                 Column(
                   children: [
                     Text(
-                      "ZeroSmoke",
+                      "Nefes+",
                       style: GoogleFonts.plusJakartaSans(
                         color: Colors.white,
                         fontSize: 16,

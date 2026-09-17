@@ -20,7 +20,7 @@ class HomeWidgetService {
 
       final String streakText = "$days GÜN";
       final String quoteText = quote?.text ?? "Dumanı geride bırak, özgürlüğünü keşfet.";
-      final String quoteAuthor = quote?.author ?? "ZeroSmoke";
+      final String quoteAuthor = quote?.author ?? "Nefes+";
 
       await HomeWidget.saveWidgetData<String>('streak_text', streakText);
       await HomeWidget.saveWidgetData<String>('quote_text', quoteText);

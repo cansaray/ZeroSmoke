@@ -4,7 +4,7 @@
 # This file should be version controlled and should not be manually edited.
 
 version:
-  revision: "1b85ec01abff201160620e5726780fa73702fdc5"
+  revision: "e8113bf45620cbeb8aff64947ee4c93e16adb4cf"
   channel: "stable"
 
 project_type: app
@@ -13,11 +13,11 @@ project_type: app
 migration:
   platforms:
     - platform: root
-      create_revision: 1b85ec01abff201160620e5726780fa73702fdc5
-      base_revision: 1b85ec01abff201160620e5726780fa73702fdc5
-    - platform: android
-      create_revision: 1b85ec01abff201160620e5726780fa73702fdc5
-      base_revision: 1b85ec01abff201160620e5726780fa73702fdc5
+      create_revision: e8113bf45620cbeb8aff64947ee4c93e16adb4cf
+      base_revision: e8113bf45620cbeb8aff64947ee4c93e16adb4cf
+    - platform: ios
+      create_revision: e8113bf45620cbeb8aff64947ee4c93e16adb4cf
+      base_revision: e8113bf45620cbeb8aff64947ee4c93e16adb4cf
 
   # User provided section
 

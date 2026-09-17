@@ -487,7 +487,7 @@ class _BioFlipCardState extends ConsumerState<BioFlipCard> {
     final String title = widget.milestone.title;
     final String time = widget.milestone.timeText;
 
-    String shareText = "ZeroSmoke ile '$title' ($time) biyolojik iyileşme evresini tamamladım! 🚀";
+    String shareText = "Nefes+ ile '$title' ($time) biyolojik iyileşme evresini tamamladım! 🚀";
     if (stats != null) {
       shareText += "\n\n${CurrencyFormatter.formatInteger(stats.notSmokedCount)} sigaradan uzak durdum ve +${CurrencyFormatter.formatInteger(stats.lifeRegainedMinutes.toInt())} dakika yaşam kazandım.";
     }

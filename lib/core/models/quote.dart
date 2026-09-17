@@ -15,7 +15,7 @@ class Quote {
     return Quote(
       id: json['id'] is int ? json['id'] as int : int.tryParse(json['id']?.toString() ?? '0') ?? 0,
       text: (json['text'] ?? json['tr'] ?? json['en'] ?? '') as String,
-      author: (json['author'] ?? 'ZeroSmoke') as String,
+      author: (json['author'] ?? 'Nefes+') as String,
       category: (json['category'] ?? 'Motivation') as String,
     );
   }

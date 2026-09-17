@@ -95,7 +95,7 @@ class _CertificatesScreenState extends ConsumerState<CertificatesScreen> {
 
       final Directory tempDir = await getTemporaryDirectory();
       final String timeStamp = DateTime.now().millisecondsSinceEpoch.toString();
-      final String fileName = 'ZeroSmoke_${cert.title.replaceAll(' ', '_')}_$timeStamp.png';
+      final String fileName = 'Nefes+_${cert.title.replaceAll(' ', '_')}_$timeStamp.png';
       final File imageFile = File('${tempDir.path}/$fileName');
       await imageFile.writeAsBytes(imageBytes);
 
@@ -103,7 +103,7 @@ class _CertificatesScreenState extends ConsumerState<CertificatesScreen> {
 
       await Share.shareXFiles(
         [XFile(imageFile.path, mimeType: 'image/png')],
-        text: 'ZeroSmoke - ${cert.title}\nSigarasız ${cert.requiredDays} gün başarım sertifikam! 🚭✨',
+        text: 'Nefes+ - ${cert.title}\nSigarasız ${cert.requiredDays} gün başarım sertifikam! 🚭✨',
       );
     } catch (e) {
       if (context.mounted) {

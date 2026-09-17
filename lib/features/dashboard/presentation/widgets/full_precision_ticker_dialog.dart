@@ -145,12 +145,12 @@ class FullPrecisionTickerDialog extends ConsumerWidget {
                       style: GoogleFonts.jetBrainsMono(
                         fontSize: 48,
                         fontWeight: FontWeight.w800,
-                        color: accentColor,
+                        color: Colors.white,
                         letterSpacing: 2,
                         fontFeatures: const [FontFeature.tabularFigures()],
                         shadows: [
                           Shadow(
-                            color: accentColor.withValues(alpha: 0.4),
+                            color: Colors.white.withValues(alpha: 0.4),
                             blurRadius: 12,
                             offset: const Offset(0, 4),
                           )

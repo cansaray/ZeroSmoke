@@ -115,25 +115,25 @@ abstract class AppLocalizations {
   /// No description provided for @appTitle.
   ///
   /// In en, this message translates to:
-  /// **'ZeroSmoke'**
+  /// **'Nefes+'**
   String get appTitle;
 
   /// No description provided for @appBrandName.
   ///
   /// In en, this message translates to:
-  /// **'ZeroSmoke'**
+  /// **'Nefes+'**
   String get appBrandName;
 
   /// No description provided for @appSlogan.
   ///
   /// In en, this message translates to:
-  /// **'Leave the smoke behind, discover your true colors.'**
+  /// **'LEAVE THE SMOKE,'**
   String get appSlogan;
 
   /// No description provided for @appSloganSub.
   ///
   /// In en, this message translates to:
-  /// **'The journey to freedom and a breath of fresh air'**
+  /// **'BREATHE FREELY.'**
   String get appSloganSub;
 
   /// No description provided for @onboardingTitle.
@@ -673,7 +673,7 @@ abstract class AppLocalizations {
   /// No description provided for @signUpSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Create a new account to join ZeroSmoke'**
+  /// **'Create a new account to join Nefes+'**
   String get signUpSubtitle;
 
   /// No description provided for @emailHint.
@@ -727,7 +727,7 @@ abstract class AppLocalizations {
   /// No description provided for @createdBy.
   ///
   /// In en, this message translates to:
-  /// **'Created by ZeroSmoke'**
+  /// **'Created by Nefes+'**
   String get createdBy;
 
   /// No description provided for @motivationOptionHealth.
@@ -1321,13 +1321,13 @@ abstract class AppLocalizations {
   /// No description provided for @aboutTitle.
   ///
   /// In en, this message translates to:
-  /// **'About ZeroSmoke'**
+  /// **'About Nefes+'**
   String get aboutTitle;
 
   /// No description provided for @aboutDescription.
   ///
   /// In en, this message translates to:
-  /// **'ZeroSmoke is an innovative digital discipline and performance assistant designed to strengthen your willpower, protect your health, and safeguard your budget.'**
+  /// **'Nefes+ is an innovative digital discipline and performance assistant designed to strengthen your willpower, protect your health, and safeguard your budget.'**
   String get aboutDescription;
 
   /// No description provided for @developerLabel.
@@ -1345,7 +1345,7 @@ abstract class AppLocalizations {
   /// No description provided for @allRightsReserved.
   ///
   /// In en, this message translates to:
-  /// **'© 2026 ZeroSmoke. All rights reserved.'**
+  /// **'© 2026 Nefes+. All rights reserved.'**
   String get allRightsReserved;
 
   /// No description provided for @profileTitle.
@@ -1701,6 +1701,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Target: {days} DAYS'**
   String targetDays(String days);
+
+  /// No description provided for @rankPureBreath.
+  ///
+  /// In en, this message translates to:
+  /// **'PURE BREATH'**
+  String get rankPureBreath;
+
+  /// No description provided for @rankSteelWill.
+  ///
+  /// In en, this message translates to:
+  /// **'STEEL WILL'**
+  String get rankSteelWill;
 
   /// No description provided for @goBack.
   ///

@@ -9,17 +9,16 @@ class AppLocalizationsDe extends AppLocalizations {
   AppLocalizationsDe([String locale = 'de']) : super(locale);
 
   @override
-  String get appTitle => 'ZeroSmoke';
+  String get appTitle => 'Nefes+';
 
   @override
-  String get appBrandName => 'ZeroSmoke';
+  String get appBrandName => 'Nefes+';
 
   @override
-  String get appSlogan => 'Lass den Rauch hinter dir, entdecke deine Farben.';
+  String get appSlogan => 'LASS DEN RAUCH LOS,';
 
   @override
-  String get appSloganSub =>
-      'Die Reise zur Freiheit und ein Frischekick für die Lunge';
+  String get appSloganSub => 'ATME FREI.';
 
   @override
   String get onboardingTitle => 'Ein neuer Anfang';
@@ -318,7 +317,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get signUpSubtitle =>
-      'Erstellen Sie ein neues Konto, um ZeroSmoke beizutreten';
+      'Erstellen Sie ein neues Konto, um Nefes+ beizutreten';
 
   @override
   String get emailHint => 'Benutzername / E-Mail';
@@ -345,7 +344,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get signupText => 'Registrieren';
 
   @override
-  String get createdBy => 'Erstellt von ZeroSmoke';
+  String get createdBy => 'Erstellt von Nefes+';
 
   @override
   String get motivationOptionHealth => 'Gesundheit';
@@ -705,11 +704,11 @@ class AppLocalizationsDe extends AppLocalizations {
   String get aboutAppTitle => 'Über die App';
 
   @override
-  String get aboutTitle => 'Über ZeroSmoke';
+  String get aboutTitle => 'Über Nefes+';
 
   @override
   String get aboutDescription =>
-      'ZeroSmoke ist ein innovativer digitaler Disziplin- und Leistungsassistent zur Stärkung der Willenskraft, zum Schutz der Gesundheit und des Budgets.';
+      'Nefes+ ist ein innovativer digitaler Disziplin- und Leistungsassistent zur Stärkung der Willenskraft, zum Schutz der Gesundheit und des Budgets.';
 
   @override
   String get developerLabel => 'Entwickler: Kadir Cansaray';
@@ -718,7 +717,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get developerEmailCopied => 'Entwickler-E-Mail kopiert 📧';
 
   @override
-  String get allRightsReserved => '© 2026 ZeroSmoke. Alle Rechte vorbehalten.';
+  String get allRightsReserved => '© 2026 Nefes+. Alle Rechte vorbehalten.';
 
   @override
   String get profileTitle => 'PROFIL';
@@ -915,6 +914,12 @@ class AppLocalizationsDe extends AppLocalizations {
   String targetDays(String days) {
     return 'Ziel: $days TAGE';
   }
+
+  @override
+  String get rankPureBreath => 'REINER ATEM';
+
+  @override
+  String get rankSteelWill => 'STAHLWILLE';
 
   @override
   String get goBack => 'Zurück';

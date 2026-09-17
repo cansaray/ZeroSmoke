@@ -6,7 +6,7 @@ class AppAssets {
   static const String tacticalQuotesJson = 'assets/tactical_quotes.json';
   
   // Resimler
-  static const String appIcon = 'assets/icon.png';
+  static const String appIcon = 'assets/images/app_icon.jpg';
   
   // Sesler
   static const String clickSound = 'assets/audio/click.mp3';

@@ -288,13 +288,13 @@ class _CertificateViewerScreenState extends State<CertificateViewerScreen> {
                   final Uint8List imageBytes = await CertificateService.exportCertificateAsImageBytes(_pdfBytes!, dpi: 300);
                   final Directory tempDir = await getTemporaryDirectory();
                   final String timeStamp = DateTime.now().millisecondsSinceEpoch.toString();
-                  final String fileName = 'ZeroSmoke_${widget.params.certificateTitle.replaceAll(' ', '_')}_$timeStamp.png';
+                  final String fileName = 'Nefes+_${widget.params.certificateTitle.replaceAll(' ', '_')}_$timeStamp.png';
                   final File imageFile = File('${tempDir.path}/$fileName');
                   await imageFile.writeAsBytes(imageBytes);
 
                   await Share.shareXFiles(
                     [XFile(imageFile.path, mimeType: 'image/png')],
-                    text: 'ZeroSmoke - ${widget.params.certificateTitle}\nSigarasız ${widget.params.daysReached} gün başarım sertifikam! 🚭✨',
+                    text: 'Nefes+ - ${widget.params.certificateTitle}\nSigarasız ${widget.params.daysReached} gün başarım sertifikam! 🚭✨',
                   );
                 } catch (e) {
                   if (mounted) {

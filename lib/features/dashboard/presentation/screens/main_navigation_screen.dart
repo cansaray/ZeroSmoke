@@ -14,6 +14,7 @@ import '../../../settings/presentation/screens/about_screen.dart';
 import '../../../settings/presentation/screens/edit_settings_screen.dart';
 import '../../../settings/presentation/screens/profile_screen.dart';
 import '../../../settings/presentation/screens/settings_screen.dart';
+import '../../../debug/debug_menu_widget.dart';
 import '../providers/breathing_provider.dart';
 import '../widgets/breathing_exercise_overlay.dart';
 import 'dashboard_screen.dart';
@@ -22,7 +23,8 @@ import 'health_gains_screen.dart';
 import 'stats_detail_screen.dart';
 
 /// Triggers main menu bottom sheet with Tactical HUD / Dark Glassmorphism design system
-Future<void> showTopDownNavigationMenu(BuildContext context, WidgetRef ref) async {
+Future<void> showTopDownNavigationMenu(
+    BuildContext context, WidgetRef ref) async {
   HapticFeedback.mediumImpact();
   await showModalBottomSheet<void>(
     context: context,
@@ -37,10 +39,12 @@ Future<void> showTopDownNavigationMenu(BuildContext context, WidgetRef ref) asyn
 class MainNavigationScreen extends ConsumerStatefulWidget {
   const MainNavigationScreen({super.key});
 
-  static final GlobalKey<ScaffoldState> scaffoldKey = GlobalKey<ScaffoldState>();
+  static final GlobalKey<ScaffoldState> scaffoldKey =
+      GlobalKey<ScaffoldState>();
 
   @override
-  ConsumerState<MainNavigationScreen> createState() => _MainNavigationScreenState();
+  ConsumerState<MainNavigationScreen> createState() =>
+      _MainNavigationScreenState();
 }
 
 class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> {
@@ -68,8 +72,8 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> {
     final rawIndex = ref.watch(navigationIndexProvider);
     final selectedIndex = rawIndex.clamp(0, _screens.length - 1);
 
-    final DayCycleTheme dayTheme = DayCycleTheme.of(context) ??
-        ref.watch(dayCycleThemeProvider);
+    final DayCycleTheme dayTheme =
+        DayCycleTheme.of(context) ?? ref.watch(dayCycleThemeProvider);
 
     final Widget currentBodyWidget = Stack(
       children: <Widget>[
@@ -289,6 +293,9 @@ class TopDownMenuSheet extends ConsumerWidget {
 
                           // 4. Standalone Logout Button (Güvenli Çıkış)
                           _buildLogoutButton(context, ref),
+
+                          const SizedBox(height: 16),
+                          const DebugMenuWidget(),
                         ],
                       ),
                     ),
@@ -461,7 +468,8 @@ class TopDownMenuSheet extends ConsumerWidget {
     }
   }
 
-  static Future<void> _handleSignOut(BuildContext context, WidgetRef ref) async {
+  static Future<void> _handleSignOut(
+      BuildContext context, WidgetRef ref) async {
     HapticFeedback.mediumImpact();
     await AuthCleanupService.performFullSignOut(ref: ref, context: context);
   }
@@ -487,7 +495,8 @@ class _KeepAliveTabWrapper extends StatefulWidget {
   State<_KeepAliveTabWrapper> createState() => _KeepAliveTabWrapperState();
 }
 
-class _KeepAliveTabWrapperState extends State<_KeepAliveTabWrapper> with AutomaticKeepAliveClientMixin {
+class _KeepAliveTabWrapperState extends State<_KeepAliveTabWrapper>
+    with AutomaticKeepAliveClientMixin {
   @override
   bool get wantKeepAlive => true;
 

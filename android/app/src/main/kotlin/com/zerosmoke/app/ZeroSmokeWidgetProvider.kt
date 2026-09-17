@@ -17,7 +17,7 @@ class ZeroSmokeWidgetProvider : HomeWidgetProvider() {
             val views = RemoteViews(context.packageName, R.layout.zero_smoke_widget).apply {
                 val streakText = widgetData.getString("streak_text", "0 GÜN") ?: "0 GÜN"
                 val quoteText = widgetData.getString("quote_text", "Dumanı geride bırak, özgürlüğünü keşfet.") ?: "Dumanı geride bırak, özgürlüğünü keşfet."
-                val quoteAuthor = widgetData.getString("quote_author", "ZeroSmoke") ?: "ZeroSmoke"
+                val quoteAuthor = widgetData.getString("quote_author", "Nefes+") ?: "Nefes+"
 
                 setTextViewText(R.id.widget_streak, streakText)
                 setTextViewText(R.id.widget_quote, "\"$quoteText\"")
