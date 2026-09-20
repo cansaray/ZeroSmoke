@@ -5,9 +5,9 @@
     android:layout_height="match_parent"
     android:background="@drawable/zero_smoke_widget_bg"
     android:orientation="vertical"
-    android:padding="14dp">
+    android:padding="12dp">
 
-    <!-- Header Banner: Brand / Tactical HUD indicator -->
+    <!-- ÜST KATMAN: Sayaç & Taktik HUD Başlığı -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -15,54 +15,73 @@
         android:orientation="horizontal">
 
         <FrameLayout
-            android:layout_width="6dp"
-            android:layout_height="6dp"
+            android:layout_width="5dp"
+            android:layout_height="5dp"
             android:background="#00D4FF" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="6dp"
-            android:text="NEFES+ • TAKTİK HUD"
+            android:layout_marginStart="5dp"
+            android:text="DUMANSIZ ZAMAN"
             android:textColor="#00D4FF"
             android:textSize="10sp"
             android:textStyle="bold" />
     </LinearLayout>
 
-    <!-- Prominent PR Duration Counter -->
     <TextView
         android:id="@+id/widget_streak"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
-        android:text="0 GÜN"
+        android:layout_marginTop="2dp"
+        android:text="0 Gün 0 Saat"
         android:textColor="#FFFFFF"
-        android:textSize="22sp"
+        android:textSize="15sp"
         android:textStyle="bold" />
 
-    <!-- Motivational Quote -->
-    <TextView
-        android:id="@+id/widget_quote"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_marginTop="4dp"
-        android:layout_weight="1"
-        android:ellipsize="end"
-        android:maxLines="3"
-        android:text="&quot;Disiplin, hedefler ile başarı arasındaki köprüdür.&quot;"
-        android:textColor="#94A3B8"
-        android:textSize="11sp" />
-
-    <!-- Author -->
-    <TextView
-        android:id="@+id/widget_author"
+    <!-- ORTA KATMAN: Su Takibi Kapsülü -->
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="2dp"
-        android:gravity="end"
-        android:text="- Jim Rohn"
-        android:textColor="#64748B"
-        android:textSize="10sp"
-        android:textStyle="italic" />
+        android:layout_marginTop="6dp"
+        android:background="@drawable/zero_smoke_water_capsule_bg"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="10dp"
+        android:paddingVertical="5dp">
+
+        <TextView
+            android:id="@+id/widget_water_text"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Su: 0.0 / 3.0 L"
+            android:textColor="#E2E8F0"
+            android:textSize="11sp"
+            android:textStyle="bold" />
+
+        <Button
+            android:id="@+id/btn_add_water"
+            android:layout_width="26dp"
+            android:layout_height="26dp"
+            android:background="@drawable/zero_smoke_water_btn_bg"
+            android:gravity="center"
+            android:text="+"
+            android:textColor="#000000"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <!-- ALT KATMAN: Devasa SOS Butonu -->
+    <Button
+        android:id="@+id/btn_sos"
+        android:layout_width="match_parent"
+        android:layout_height="34dp"
+        android:layout_marginTop="6dp"
+        android:background="@drawable/zero_smoke_sos_btn_bg"
+        android:text="ACİL DURUM • SOS"
+        android:textColor="#FFFFFF"
+        android:textSize="11sp"
+        android:textStyle="bold" />
 
 </LinearLayout>

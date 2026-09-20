@@ -32,6 +32,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 import 'package:zero_smoke/core/services/notification_service.dart';
+import 'package:zero_smoke/core/services/home_widget_service.dart';
 import 'package:zero_smoke/features/dashboard/domain/motivation_service.dart';
 
 @pragma('vm:entry-point')
@@ -97,6 +98,7 @@ void main() async {
 
   // Automated Memory Cleanup Guard & Image Cache Boundaries (50 MB Max)
   MemoryCleanupGuard.instance.initialize();
+  HomeWidgetService.initialize();
 
   // Parallel Execution of Core Critical Startup Services
   final List<dynamic> initResults = await Future.wait<dynamic>(<Future<dynamic>>[

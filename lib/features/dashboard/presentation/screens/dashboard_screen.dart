@@ -298,11 +298,18 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
       final QuitStats? stats = ref.read(quitStatsProvider).value;
       if (stats != null) {
         final int days = stats.duration.inDays;
+        final int hours = stats.duration.inHours % 24;
+        final double waterLiters = ref.read(waterIntakeProvider);
+        final int targetWaterMl = ref.read(waterSettingsProvider).dailyTargetMl;
+        final double targetLiters = targetWaterMl / 1000.0;
         final PreferencesService prefService =
             ref.read(preferencesServiceProvider);
         HomeWidgetService.updateWidgetIfEnabled(
           ref: ref,
           days: days,
+          hours: hours,
+          waterLiters: waterLiters,
+          targetLiters: targetLiters,
           prefService: prefService,
         );
       }

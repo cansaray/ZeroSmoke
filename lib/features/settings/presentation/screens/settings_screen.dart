@@ -10,6 +10,7 @@ import '../../../../core/widgets/custom_app_bar.dart';
 import '../../../../core/services/home_widget_service.dart';
 import '../../../../core/services/preferences_service.dart';
 import '../../../dashboard/presentation/providers/stats_provider.dart';
+import '../../../dashboard/presentation/providers/water_intake_provider.dart';
 import 'package:zero_smoke/features/clock_theme/clock_theme.dart';
 import '../providers/notification_provider.dart';
 import '../providers/sensory_settings_provider.dart';
@@ -614,9 +615,17 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                               final QuitStats? stats = ref.read(quitStatsProvider).value;
                               final PreferencesService prefService = ref.read(preferencesServiceProvider);
                               if (stats != null) {
+                                final int days = stats.duration.inDays;
+                                final int hours = stats.duration.inHours % 24;
+                                final double waterLiters = ref.read(waterIntakeProvider);
+                                final int targetWaterMl = ref.read(waterSettingsProvider).dailyTargetMl;
+                                final double targetLiters = targetWaterMl / 1000.0;
                                 await HomeWidgetService.updateWidgetIfEnabled(
                                   ref: ref,
-                                  days: stats.duration.inDays,
+                                  days: days,
+                                  hours: hours,
+                                  waterLiters: waterLiters,
+                                  targetLiters: targetLiters,
                                   prefService: prefService,
                                 );
                               }
