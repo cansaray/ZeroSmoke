@@ -4,11 +4,14 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import '../../../../core/services/audio_service.dart';
 import '../../../../core/theme/day_cycle_controller.dart';
 import '../../../../core/theme/day_cycle_theme.dart';
 import '../providers/water_intake_provider.dart';
+import 'custom_animated_water_button.dart';
 
-/// Glassmorphic Quick Water Entry Modal with Quick-Add Actions & Smooth Keyboard Handling
+/// Glassmorphic Quick Water Entry Modal featuring:
+/// - 3-sensor feedback (Touch: HapticFeedback, Sight: Neon Glow AnimatedContainer, Sound: Water drop audio)
 class QuickLogWaterModal extends ConsumerStatefulWidget {
   const QuickLogWaterModal({super.key});
 
@@ -37,7 +40,8 @@ class _QuickLogWaterModalState extends ConsumerState<QuickLogWaterModal> {
   }
 
   void _logWaterAmount(int mlAmount) async {
-    HapticFeedback.lightImpact();
+    HapticFeedback.mediumImpact();
+    ref.read(audioServiceProvider).playWaterDropSound();
     await ref.read(waterIntakeProvider.notifier).addWaterMl(mlAmount);
 
     if (!mounted) return;
@@ -82,7 +86,7 @@ class _QuickLogWaterModalState extends ConsumerState<QuickLogWaterModal> {
     if (parsed != null && parsed > 0) {
       _logWaterAmount(parsed);
     } else {
-      HapticFeedback.mediumImpact();
+      HapticFeedback.heavyImpact();
     }
   }
 
@@ -159,68 +163,48 @@ class _QuickLogWaterModalState extends ConsumerState<QuickLogWaterModal> {
                   const SizedBox(height: 20),
 
                   if (!_isManualEntryMode) ...<Widget>[
-                    // Quick Add Preset Rows
+                    // Quick Add Preset Rows using CustomAnimatedWaterButton
                     Row(
                       children: <Widget>[
-                        Expanded(
-                          child: _buildWaterTile(
-                            icon: Icons.local_drink_rounded,
-                            label: "200 ml",
-                            subtitle: "Bardak",
-                            accentColor: accentBlue,
-                            bgCard: cardBg,
-                            borderColor: borderColor,
-                            textColor: textColor,
-                            onTap: () => _logWaterAmount(200),
-                          ),
+                        CustomAnimatedWaterButton(
+                          icon: Icons.local_drink_rounded,
+                          label: "200 ml",
+                          subtitle: "Bardak",
+                          accentColor: accentBlue,
+                          onTap: () => _logWaterAmount(200),
                         ),
                         const SizedBox(width: 10),
-                        Expanded(
-                          child: _buildWaterTile(
-                            icon: Icons.water_drop_rounded,
-                            label: "330 ml",
-                            subtitle: "Küçük Şişe",
-                            accentColor: accentBlue,
-                            bgCard: cardBg,
-                            borderColor: borderColor,
-                            textColor: textColor,
-                            onTap: () => _logWaterAmount(330),
-                          ),
+                        CustomAnimatedWaterButton(
+                          icon: Icons.water_drop_rounded,
+                          label: "330 ml",
+                          subtitle: "Küçük Şişe",
+                          accentColor: accentBlue,
+                          onTap: () => _logWaterAmount(330),
                         ),
                       ],
                     ),
                     const SizedBox(height: 10),
                     Row(
                       children: <Widget>[
-                        Expanded(
-                          child: _buildWaterTile(
-                            icon: Icons.sports_bar_rounded,
-                            label: "500 ml",
-                            subtitle: "Büyük Şişe",
-                            accentColor: accentBlue,
-                            bgCard: cardBg,
-                            borderColor: borderColor,
-                            textColor: textColor,
-                            onTap: () => _logWaterAmount(500),
-                          ),
+                        CustomAnimatedWaterButton(
+                          icon: Icons.sports_bar_rounded,
+                          label: "500 ml",
+                          subtitle: "Büyük Şişe",
+                          accentColor: accentBlue,
+                          onTap: () => _logWaterAmount(500),
                         ),
                         const SizedBox(width: 10),
-                        Expanded(
-                          child: _buildWaterTile(
-                            icon: Icons.keyboard_rounded,
-                            label: "Manuel",
-                            subtitle: "Özel Miktar",
-                            accentColor: accentBlue,
-                            bgCard: cardBg,
-                            borderColor: borderColor,
-                            textColor: textColor,
-                            onTap: () {
-                              HapticFeedback.lightImpact();
-                              setState(() {
-                                _isManualEntryMode = true;
-                              });
-                            },
-                          ),
+                        CustomAnimatedWaterButton(
+                          icon: Icons.keyboard_rounded,
+                          label: "Manuel",
+                          subtitle: "Özel Miktar",
+                          accentColor: accentBlue,
+                          onTap: () {
+                            HapticFeedback.lightImpact();
+                            setState(() {
+                              _isManualEntryMode = true;
+                            });
+                          },
                         ),
                       ],
                     ),
@@ -289,23 +273,12 @@ class _QuickLogWaterModalState extends ConsumerState<QuickLogWaterModal> {
                               ),
                               const SizedBox(width: 8),
                               Expanded(
-                                child: ElevatedButton(
-                                  onPressed: _submitManualEntry,
-                                  style: ElevatedButton.styleFrom(
-                                    backgroundColor: accentBlue,
-                                    foregroundColor: Colors.white,
-                                    padding: const EdgeInsets.symmetric(vertical: 12),
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(12),
-                                    ),
-                                  ),
-                                  child: Text(
-                                    "ONAYLA",
-                                    style: GoogleFonts.plusJakartaSans(
-                                      fontWeight: FontWeight.w800,
-                                      fontSize: 14,
-                                    ),
-                                  ),
+                                child: CustomAnimatedWaterButton(
+                                  label: "ONAYLA",
+                                  accentColor: accentBlue,
+                                  isExpanded: false,
+                                  padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 24),
+                                  onTap: _submitManualEntry,
                                 ),
                               ),
                             ],
@@ -317,61 +290,6 @@ class _QuickLogWaterModalState extends ConsumerState<QuickLogWaterModal> {
                 ],
               ),
             ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildWaterTile({
-    required IconData icon,
-    required String label,
-    required String subtitle,
-    required Color accentColor,
-    required Color bgCard,
-    required Color borderColor,
-    required Color textColor,
-    required VoidCallback onTap,
-    VoidCallback? onLongPress,
-  }) {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        onLongPress: onLongPress,
-        borderRadius: BorderRadius.circular(16),
-        splashColor: accentColor.withValues(alpha: 0.3),
-        highlightColor: accentColor.withValues(alpha: 0.1),
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 12),
-          decoration: BoxDecoration(
-            color: bgCard,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: borderColor, width: 0.8),
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              Icon(icon, color: accentColor, size: 28),
-              const SizedBox(height: 8),
-              Text(
-                label,
-                style: GoogleFonts.plusJakartaSans(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w800,
-                  color: accentColor,
-                ),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                subtitle,
-                style: GoogleFonts.plusJakartaSans(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w500,
-                  color: textColor.withValues(alpha: 0.7),
-                ),
-              ),
-            ],
           ),
         ),
       ),

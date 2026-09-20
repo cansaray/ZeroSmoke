@@ -30,8 +30,10 @@ import 'package:zero_smoke/features/dashboard/presentation/widgets/dynamic_hud_p
 import 'package:zero_smoke/features/clock_theme/clock_theme.dart';
 import '../widgets/drop_down_greeting_banner.dart';
 import '../widgets/zen_mode/zen_view_widget.dart';
+import 'package:zero_smoke/core/services/audio_service.dart';
 import '../widgets/water_capsule_widget.dart';
 import '../widgets/smoke_free_timer_widget.dart';
+import '../widgets/custom_animated_water_button.dart';
 import '../../models/health_milestone.dart';
 import '../providers/willpower_score_provider.dart';
 import 'health_gains_screen.dart';
@@ -1452,7 +1454,9 @@ class __WaterBottomSheetContentState
   }
 
   Future<void> _handleWaterAction(int amount) async {
-    HapticFeedback.lightImpact();
+    HapticFeedback.mediumImpact();
+    ref.read(audioServiceProvider).playWaterDropSound();
+
     if (widget.isAdding) {
       await ref.read(waterIntakeProvider.notifier).addWaterMl(amount);
     } else {
@@ -1498,57 +1502,10 @@ class __WaterBottomSheetContentState
           borderRadius: BorderRadius.circular(16),
           side: BorderSide(
             color: accentColor.withOpacity(0.35),
-            width: 1.0,
           ),
         ),
         margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         duration: const Duration(seconds: 2),
-      ),
-    );
-  }
-
-  Widget _buildWaterPresetButton({
-    required int amount,
-    required String label,
-    required IconData icon,
-    required Color color,
-  }) {
-    return Expanded(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 4),
-        child: InkWell(
-          onTap: () => _handleWaterAction(amount),
-          borderRadius: BorderRadius.circular(16),
-          child: Container(
-            padding: const EdgeInsets.symmetric(vertical: 12),
-            decoration: BoxDecoration(
-              color: color.withOpacity(0.1),
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(
-                color: color.withOpacity(0.3),
-              ),
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(icon, color: color, size: 22),
-                const SizedBox(height: 6),
-                Text(
-                  "$amount ml",
-                  style: const TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 12),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  label,
-                  style: const TextStyle(color: Colors.white54, fontSize: 10),
-                ),
-              ],
-            ),
-          ),
-        ),
       ),
     );
   }
@@ -1643,34 +1600,38 @@ class __WaterBottomSheetContentState
                     ),
                     const SizedBox(height: 16),
 
-                    if (!_showSettings) ...[
+                    if (!_showSettings) ...<Widget>[
                       Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          _buildWaterPresetButton(
-                            amount: 200,
-                            label: "Bardak",
+                        children: <Widget>[
+                          CustomAnimatedWaterButton(
                             icon: Icons.local_drink_rounded,
-                            color: actionColor,
+                            label: "200 ml",
+                            subtitle: "Bardak",
+                            accentColor: actionColor,
+                            onTap: () => _handleWaterAction(200),
                           ),
-                          _buildWaterPresetButton(
-                            amount: 330,
-                            label: "Kutu",
+                          const SizedBox(width: 8),
+                          CustomAnimatedWaterButton(
                             icon: Icons.local_cafe_rounded,
-                            color: actionColor,
+                            label: "330 ml",
+                            subtitle: "Kutu",
+                            accentColor: actionColor,
+                            onTap: () => _handleWaterAction(330),
                           ),
-                          _buildWaterPresetButton(
-                            amount: 500,
-                            label: "Şişe",
+                          const SizedBox(width: 8),
+                          CustomAnimatedWaterButton(
                             icon: Icons.water_drop_rounded,
-                            color: actionColor,
+                            label: "500 ml",
+                            subtitle: "Şişe",
+                            accentColor: actionColor,
+                            onTap: () => _handleWaterAction(500),
                           ),
                         ],
                       ),
-                      const SizedBox(height: 24),
+                      const SizedBox(height: 20),
                       // Custom input row
                       Row(
-                        children: [
+                        children: <Widget>[
                           Expanded(
                             child: TextField(
                               controller: _customAmountController,
@@ -1680,7 +1641,9 @@ class __WaterBottomSheetContentState
                                 color: Colors.white,
                                 fontSize: 16,
                                 fontWeight: FontWeight.bold,
-                                fontFeatures: [FontFeature.tabularFigures()],
+                                fontFeatures: <FontFeature>[
+                                  FontFeature.tabularFigures()
+                                ],
                               ),
                               decoration: InputDecoration(
                                 hintText: "Özel miktar (ml)",
@@ -1716,32 +1679,21 @@ class __WaterBottomSheetContentState
                             ),
                           ),
                           const SizedBox(width: 12),
-                          InkWell(
+                          CustomAnimatedWaterButton(
+                            label: "ONAYLA",
+                            accentColor: actionColor,
+                            isExpanded: false,
+                            padding: const EdgeInsets.symmetric(
+                                vertical: 14, horizontal: 20),
                             onTap: () async {
                               final int? amount = int.tryParse(
                                   _customAmountController.text);
                               if (amount != null && amount > 0) {
                                 await _handleWaterAction(amount);
+                              } else {
+                                HapticFeedback.heavyImpact();
                               }
                             },
-                            borderRadius: BorderRadius.circular(16),
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 20, vertical: 14),
-                              decoration: BoxDecoration(
-                                color: actionColor.withOpacity(0.15),
-                                borderRadius: BorderRadius.circular(16),
-                                border: Border.all(
-                                    color: actionColor.withOpacity(0.4)),
-                              ),
-                              child: Text(
-                                "ONAYLA",
-                                style: GoogleFonts.plusJakartaSans(
-                                  color: actionColor,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                            ),
                           ),
                         ],
                       ),
