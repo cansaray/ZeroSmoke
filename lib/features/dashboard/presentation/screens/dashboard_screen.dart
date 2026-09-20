@@ -1029,23 +1029,6 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                 ),
               ),
             ] else if (_tapIndex == 2) ...[
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                      fontFeatures: const <FontFeature>[
-                        FontFeature.tabularFigures()
-                      ],
-                      letterSpacing: 1.0,
-                      shadows: <Shadow>[
-                        Shadow(
-                          color: Colors.white.withValues(alpha: 0.4),
-                          blurRadius: 10,
-                        ),
-                      ],
-                    ),
-                  );
-                },
-              ),
-            ] else if (_tapIndex == 2) ...[
               Text(
                 _formatLifeRegained(metrics.lifeRegainedMinutes),
                 style: GoogleFonts.rajdhani(
