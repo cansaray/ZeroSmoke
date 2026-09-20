@@ -1460,7 +1460,51 @@ class __WaterBottomSheetContentState
     }
 
     if (!mounted) return;
+
+    final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
     Navigator.of(context).pop();
+
+    final Color accentColor = widget.isAdding ? Colors.cyanAccent : Colors.redAccent;
+    final String message = widget.isAdding
+        ? "💧 $amount ml su eklendi"
+        : "💧 $amount ml su azaltıldı";
+
+    messenger.hideCurrentSnackBar();
+    messenger.showSnackBar(
+      SnackBar(
+        content: Row(
+          children: <Widget>[
+            Icon(
+              widget.isAdding
+                  ? Icons.water_drop_rounded
+                  : Icons.remove_circle_outline_rounded,
+              color: accentColor,
+              size: 20,
+            ),
+            const SizedBox(width: 10),
+            Text(
+              message,
+              style: GoogleFonts.plusJakartaSans(
+                fontWeight: FontWeight.w700,
+                fontSize: 14,
+                color: Colors.white,
+              ),
+            ),
+          ],
+        ),
+        backgroundColor: const Color(0xFF0F172A),
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: BorderSide(
+            color: accentColor.withOpacity(0.35),
+            width: 1.0,
+          ),
+        ),
+        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        duration: const Duration(seconds: 2),
+      ),
+    );
   }
 
   Widget _buildWaterPresetButton({
@@ -1518,32 +1562,35 @@ class __WaterBottomSheetContentState
     final String reminderTimeFormatted =
         "${currentSettings.reminderHour.toString().padLeft(2, '0')}:${currentSettings.reminderMinute.toString().padLeft(2, '0')}";
 
-    return GestureDetector(
-      onTap: () => FocusScope.of(context).unfocus(),
-      child: AnimatedPadding(
-        duration: const Duration(milliseconds: 150),
-        padding: EdgeInsets.only(
-            bottom: MediaQuery.viewInsetsOf(context).bottom),
-        child: ClipRRect(
-          borderRadius: const BorderRadius.vertical(
-            top: Radius.circular(35),
-          ),
-          child: BackdropFilter(
-            filter: ui.ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-            child: Container(
-              decoration: BoxDecoration(
-                color: const Color(0xFF0F1115).withOpacity(0.92),
-                border: Border(
-                  top: BorderSide(
-                    color: actionColor.withOpacity(0.4),
-                    width: 1.5,
+    return SafeArea(
+      top: false,
+      child: GestureDetector(
+        onTap: () => FocusScope.of(context).unfocus(),
+        child: AnimatedPadding(
+          duration: const Duration(milliseconds: 150),
+          padding: EdgeInsets.only(
+              bottom: MediaQuery.viewInsetsOf(context).bottom),
+          child: ClipRRect(
+            borderRadius: const BorderRadius.vertical(
+              top: Radius.circular(35),
+            ),
+            child: BackdropFilter(
+              filter: ui.ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+              child: Container(
+                decoration: BoxDecoration(
+                  color: const Color(0xFF0F1115).withOpacity(0.95),
+                  border: Border(
+                    top: BorderSide(
+                      color: actionColor.withOpacity(0.4),
+                      width: 1.5,
+                    ),
                   ),
                 ),
-              ),
-              child: SingleChildScrollView(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-                child: Column(
+                child: SingleChildScrollView(
+                  physics: const BouncingScrollPhysics(),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+                  child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     // Drag Handle
@@ -1853,6 +1900,7 @@ class __WaterBottomSheetContentState
           ),
         ),
       ),
-    );
-  }
+    ),
+  );
+}
 }

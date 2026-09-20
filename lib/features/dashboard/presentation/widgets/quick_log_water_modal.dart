@@ -8,7 +8,7 @@ import '../../../../core/theme/day_cycle_controller.dart';
 import '../../../../core/theme/day_cycle_theme.dart';
 import '../providers/water_intake_provider.dart';
 
-/// Glassmorphic Quick Water Entry Modal with Quick-Add Actions
+/// Glassmorphic Quick Water Entry Modal with Quick-Add Actions & Smooth Keyboard Handling
 class QuickLogWaterModal extends ConsumerStatefulWidget {
   const QuickLogWaterModal({super.key});
 
@@ -17,12 +17,8 @@ class QuickLogWaterModal extends ConsumerStatefulWidget {
       context: context,
       backgroundColor: Colors.transparent,
       isScrollControlled: true,
-      builder: (context) => Padding(
-        padding: EdgeInsets.only(
-          bottom: MediaQuery.of(context).viewInsets.bottom,
-        ),
-        child: const QuickLogWaterModal(),
-      ),
+      useSafeArea: true,
+      builder: (BuildContext modalContext) => const QuickLogWaterModal(),
     );
   }
 
@@ -45,35 +41,44 @@ class _QuickLogWaterModalState extends ConsumerState<QuickLogWaterModal> {
     await ref.read(waterIntakeProvider.notifier).addWaterMl(mlAmount);
 
     if (!mounted) return;
+
+    final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
     Navigator.of(context).pop();
 
-    ScaffoldMessenger.of(context).hideCurrentSnackBar();
-    ScaffoldMessenger.of(context).showSnackBar(
+    messenger.hideCurrentSnackBar();
+    messenger.showSnackBar(
       SnackBar(
         content: Row(
-          children: [
+          children: <Widget>[
             const Icon(Icons.water_drop_rounded, color: Colors.cyanAccent, size: 20),
-            const SizedBox(width: 8),
+            const SizedBox(width: 10),
             Text(
-              "+$mlAmount ml su eklendi! 💧",
+              "💧 $mlAmount ml su eklendi",
               style: GoogleFonts.plusJakartaSans(
-                fontWeight: FontWeight.w600,
+                fontWeight: FontWeight.w700,
                 fontSize: 14,
+                color: Colors.white,
               ),
             ),
           ],
         ),
         backgroundColor: const Color(0xFF0F172A),
         behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: BorderSide(
+            color: Colors.cyanAccent.withOpacity(0.35),
+          ),
+        ),
+        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         duration: const Duration(seconds: 2),
       ),
     );
   }
 
   void _submitManualEntry() {
-    final text = _customController.text.trim();
-    final parsed = int.tryParse(text);
+    final String text = _customController.text.trim();
+    final int? parsed = int.tryParse(text);
     if (parsed != null && parsed > 0) {
       _logWaterAmount(parsed);
     } else {
@@ -83,7 +88,7 @@ class _QuickLogWaterModalState extends ConsumerState<QuickLogWaterModal> {
 
   @override
   Widget build(BuildContext context) {
-    final dayCycleTheme = DayCycleTheme.of(context) ??
+    final DayCycleTheme dayCycleTheme = DayCycleTheme.of(context) ??
         ref.watch(dayCycleThemeProvider) ??
         DayCycleTheme.night;
 
@@ -93,211 +98,225 @@ class _QuickLogWaterModalState extends ConsumerState<QuickLogWaterModal> {
     final Color textColor = dayCycleTheme.textPrimary;
     final Color subtextColor = dayCycleTheme.textSecondary;
 
-    return ClipRRect(
-      borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-        child: Container(
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
-          decoration: BoxDecoration(
-            color: cardBg,
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
-            border: Border.all(color: borderColor),
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              // Top drag indicator
-              Container(
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: subtextColor.withValues(alpha: 0.3),
-                  borderRadius: BorderRadius.circular(2),
-                ),
+    return SafeArea(
+      top: false,
+      child: AnimatedPadding(
+        duration: const Duration(milliseconds: 150),
+        padding: EdgeInsets.only(
+          bottom: MediaQuery.of(context).viewInsets.bottom,
+        ),
+        child: ClipRRect(
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+            child: Container(
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+              decoration: BoxDecoration(
+                color: cardBg,
+                borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
+                border: Border.all(color: borderColor),
               ),
-              const SizedBox(height: 16),
-
-              // Title Header
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(Icons.water_drop_rounded, color: accentBlue, size: 22),
-                  const SizedBox(width: 8),
-                  Text(
-                    "HIZLI SU KAYDI",
-                    style: GoogleFonts.plusJakartaSans(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 1.0,
-                      color: textColor,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  // Drag Handle
+                  Container(
+                    width: 40,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: subtextColor.withValues(alpha: 0.3),
+                      borderRadius: BorderRadius.circular(2),
                     ),
                   ),
-                ],
-              ),
-              const SizedBox(height: 4),
-              Text(
-                "İçtiğiniz suyu ekleyin",
-                style: GoogleFonts.plusJakartaSans(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w500,
-                  color: subtextColor,
-                ),
-              ),
-              const SizedBox(height: 20),
+                  const SizedBox(height: 16),
 
-              if (!_isManualEntryMode) ...[
-                // Quick Add Rows
-                Row(
-                  children: [
-                    Expanded(
-                      child: _buildWaterTile(
-                        icon: Icons.local_drink_rounded,
-                        label: "200 ml",
-                        subtitle: "Bardak",
-                        accentColor: accentBlue,
-                        bgCard: cardBg,
-                        borderColor: borderColor,
-                        textColor: textColor,
-                        onTap: () => _logWaterAmount(200),
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: _buildWaterTile(
-                        icon: Icons.water_drop_rounded,
-                        label: "330 ml",
-                        subtitle: "Küçük Şişe",
-                        accentColor: accentBlue,
-                        bgCard: cardBg,
-                        borderColor: borderColor,
-                        textColor: textColor,
-                        onTap: () => _logWaterAmount(330),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 10),
-                Row(
-                  children: [
-                    Expanded(
-                      child: _buildWaterTile(
-                        icon: Icons.sports_bar_rounded,
-                        label: "500 ml",
-                        subtitle: "Büyük Şişe",
-                        accentColor: accentBlue,
-                        bgCard: cardBg,
-                        borderColor: borderColor,
-                        textColor: textColor,
-                        onTap: () => _logWaterAmount(500),
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: _buildWaterTile(
-                        icon: Icons.keyboard_rounded,
-                        label: "Manuel",
-                        subtitle: "Özel Miktar",
-                        accentColor: accentBlue,
-                        bgCard: cardBg,
-                        borderColor: borderColor,
-                        textColor: textColor,
-                        onTap: () {
-                          HapticFeedback.lightImpact();
-                          setState(() {
-                            _isManualEntryMode = true;
-                          });
-                        },
-                      ),
-                    ),
-                  ],
-                ),
-              ] else ...[
-                // Manual Entry TextField Mode
-                Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: cardBg,
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: accentBlue.withValues(alpha: 0.5)),
-                  ),
-                  child: Column(
-                    children: [
-                      TextField(
-                        controller: _customController,
-                        autofocus: true,
-                        keyboardType: TextInputType.number,
-                        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                  // Title Header
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: <Widget>[
+                      Icon(Icons.water_drop_rounded, color: accentBlue, size: 22),
+                      const SizedBox(width: 8),
+                      Text(
+                        "HIZLI SU KAYDI",
                         style: GoogleFonts.plusJakartaSans(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w700,
+                          fontSize: 15,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 1.0,
                           color: textColor,
                         ),
-                        decoration: InputDecoration(
-                          hintText: "Örn: 750",
-                          hintStyle: GoogleFonts.plusJakartaSans(
-                            color: subtextColor.withValues(alpha: 0.6),
-                          ),
-                          suffixText: "ml",
-                          suffixStyle: GoogleFonts.plusJakartaSans(
-                            fontWeight: FontWeight.w700,
-                            color: accentBlue,
-                          ),
-                          border: InputBorder.none,
-                        ),
-                        onSubmitted: (_) => _submitManualEntry(),
-                      ),
-                      const SizedBox(height: 12),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: TextButton(
-                              onPressed: () {
-                                HapticFeedback.lightImpact();
-                                setState(() {
-                                  _isManualEntryMode = false;
-                                });
-                              },
-                              style: TextButton.styleFrom(
-                                padding: const EdgeInsets.symmetric(vertical: 12),
-                              ),
-                              child: Text(
-                                "İptal",
-                                style: GoogleFonts.plusJakartaSans(
-                                  color: subtextColor,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: ElevatedButton(
-                              onPressed: _submitManualEntry,
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: accentBlue,
-                                foregroundColor: Colors.white,
-                                padding: const EdgeInsets.symmetric(vertical: 12),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                              ),
-                              child: Text(
-                                "Ekle",
-                                style: GoogleFonts.plusJakartaSans(
-                                  fontWeight: FontWeight.w800,
-                                  fontSize: 14,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
                       ),
                     ],
                   ),
-                ),
-              ],
-            ],
+                  const SizedBox(height: 4),
+                  Text(
+                    "İçtiğiniz suyu ekleyin",
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w500,
+                      color: subtextColor,
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+
+                  if (!_isManualEntryMode) ...<Widget>[
+                    // Quick Add Preset Rows
+                    Row(
+                      children: <Widget>[
+                        Expanded(
+                          child: _buildWaterTile(
+                            icon: Icons.local_drink_rounded,
+                            label: "200 ml",
+                            subtitle: "Bardak",
+                            accentColor: accentBlue,
+                            bgCard: cardBg,
+                            borderColor: borderColor,
+                            textColor: textColor,
+                            onTap: () => _logWaterAmount(200),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: _buildWaterTile(
+                            icon: Icons.water_drop_rounded,
+                            label: "330 ml",
+                            subtitle: "Küçük Şişe",
+                            accentColor: accentBlue,
+                            bgCard: cardBg,
+                            borderColor: borderColor,
+                            textColor: textColor,
+                            onTap: () => _logWaterAmount(330),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    Row(
+                      children: <Widget>[
+                        Expanded(
+                          child: _buildWaterTile(
+                            icon: Icons.sports_bar_rounded,
+                            label: "500 ml",
+                            subtitle: "Büyük Şişe",
+                            accentColor: accentBlue,
+                            bgCard: cardBg,
+                            borderColor: borderColor,
+                            textColor: textColor,
+                            onTap: () => _logWaterAmount(500),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: _buildWaterTile(
+                            icon: Icons.keyboard_rounded,
+                            label: "Manuel",
+                            subtitle: "Özel Miktar",
+                            accentColor: accentBlue,
+                            bgCard: cardBg,
+                            borderColor: borderColor,
+                            textColor: textColor,
+                            onTap: () {
+                              HapticFeedback.lightImpact();
+                              setState(() {
+                                _isManualEntryMode = true;
+                              });
+                            },
+                          ),
+                        ),
+                      ],
+                    ),
+                  ] else ...<Widget>[
+                    // Manual Entry Mode
+                    Container(
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: cardBg,
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(color: accentBlue.withValues(alpha: 0.5)),
+                      ),
+                      child: Column(
+                        children: <Widget>[
+                          TextField(
+                            controller: _customController,
+                            autofocus: true,
+                            keyboardType: TextInputType.number,
+                            inputFormatters: <TextInputFormatter>[
+                              FilteringTextInputFormatter.digitsOnly
+                            ],
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 18,
+                              fontWeight: FontWeight.w700,
+                              color: textColor,
+                              fontFeatures: const <FontFeature>[
+                                FontFeature.tabularFigures()
+                              ],
+                            ),
+                            decoration: InputDecoration(
+                              hintText: "Örn: 750",
+                              hintStyle: GoogleFonts.plusJakartaSans(
+                                color: subtextColor.withValues(alpha: 0.6),
+                              ),
+                              suffixText: "ml",
+                              suffixStyle: GoogleFonts.plusJakartaSans(
+                                fontWeight: FontWeight.w700,
+                                color: accentBlue,
+                              ),
+                              border: InputBorder.none,
+                            ),
+                            onSubmitted: (_) => _submitManualEntry(),
+                          ),
+                          const SizedBox(height: 12),
+                          Row(
+                            children: <Widget>[
+                              Expanded(
+                                child: TextButton(
+                                  onPressed: () {
+                                    HapticFeedback.lightImpact();
+                                    setState(() {
+                                      _isManualEntryMode = false;
+                                    });
+                                  },
+                                  style: TextButton.styleFrom(
+                                    padding: const EdgeInsets.symmetric(vertical: 12),
+                                  ),
+                                  child: Text(
+                                    "İptal",
+                                    style: GoogleFonts.plusJakartaSans(
+                                      color: subtextColor,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: ElevatedButton(
+                                  onPressed: _submitManualEntry,
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: accentBlue,
+                                    foregroundColor: Colors.white,
+                                    padding: const EdgeInsets.symmetric(vertical: 12),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(12),
+                                    ),
+                                  ),
+                                  child: Text(
+                                    "ONAYLA",
+                                    style: GoogleFonts.plusJakartaSans(
+                                      fontWeight: FontWeight.w800,
+                                      fontSize: 14,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
           ),
         ),
       ),
@@ -332,7 +351,7 @@ class _QuickLogWaterModalState extends ConsumerState<QuickLogWaterModal> {
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
-            children: [
+            children: <Widget>[
               Icon(icon, color: accentColor, size: 28),
               const SizedBox(height: 8),
               Text(
