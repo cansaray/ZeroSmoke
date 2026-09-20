@@ -9,6 +9,7 @@ import '../../../../core/security/biometric_auth_service.dart';
 import '../../../../core/theme/day_cycle_theme.dart';
 import '../../../../core/theme/day_cycle_controller.dart';
 import '../../../../core/navigation/navigation_provider.dart';
+import '../../../../core/navigation/app_router.dart';
 import '../../../../core/services/auth_cleanup_service.dart';
 import '../../../auth/providers/auth_provider.dart';
 import '../../../clock_theme/clock_theme.dart';
@@ -271,6 +272,22 @@ class TopDownMenuSheet extends ConsumerWidget {
                               _buildMenuItem(
                                 context,
                                 ref,
+                                icon: Icons.nightlight_round_rounded,
+                                iconColor: const Color(0xFFFFB703),
+                                title: "Masa Saati / AOD Modu",
+                                routeKey: 'aod_mode',
+                                isFirst: false,
+                                isLast: false,
+                              ),
+                              const Divider(
+                                color: Colors.white10,
+                                height: 1,
+                                indent: 16,
+                                endIndent: 16,
+                              ),
+                              _buildMenuItem(
+                                context,
+                                ref,
                                 icon: Icons.info_outline_rounded,
                                 iconColor: const Color(0xFF8E9EB5),
                                 title: "Hakkında",
@@ -450,6 +467,9 @@ class TopDownMenuSheet extends ConsumerWidget {
         break;
       case 'clock_theme':
         showClockThemeBottomSheet(context, ref);
+        break;
+      case 'aod_mode':
+        Navigator.pushNamed(context, AppRouter.aodScreen);
         break;
       case 'about':
         Navigator.push(

@@ -63,6 +63,7 @@ dependencies:
   palette_generator: ^0.3.3+4
   geolocator: ^14.0.2
   solar_calculator: ^1.0.3
+  wakelock_plus: ^1.2.8
 
 dev_dependencies:
   flutter_test:
