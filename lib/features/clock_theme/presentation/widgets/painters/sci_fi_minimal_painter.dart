@@ -3,11 +3,11 @@ import 'package:flutter/material.dart';
 
 /// Highly optimized [CustomPainter] for the [ClockThemeType.sciFiMinimal] theme.
 ///
-/// Strips away dark background tracks while featuring prominent, high-intensity
-/// laser pointer dots orbiting with elegant fading arc trails and subtle cardinal HUD notches.
+/// Features a single prominent, high-intensity laser pointer dot (Seconds)
+/// orbiting with an elegant fading arc trail and subtle cardinal HUD notches.
 class SciFiMinimalPainter extends CustomPainter {
-  final double hoursProgress;   // 0.0 to 1.0
-  final double minutesProgress; // 0.0 to 1.0
+  final double hoursProgress;   // 0.0 to 1.0 (kept for interface compatibility)
+  final double minutesProgress; // 0.0 to 1.0 (kept for interface compatibility)
   final double secondsProgress; // 0.0 to 1.0
   final Color hoursColor;
   final Color minutesColor;
@@ -46,13 +46,10 @@ class SciFiMinimalPainter extends CustomPainter {
     final maxRadius = math.min(size.width, size.height) / 2 - 12.0;
     if (maxRadius <= 0) return;
 
-    final radiusStep = maxRadius * 0.28;
-
     // 1. Draw subtle Sci-Fi Cardinal Notches for clear reading
     _drawCardinalNotches(canvas, center, maxRadius);
-    _drawCardinalNotches(canvas, center, maxRadius - radiusStep);
 
-    // 2. Outer Orbit: Prominent Seconds Laser
+    // 2. Outer Orbit: Single Prominent Seconds Laser
     _drawOrbitingLaser(
       canvas: canvas,
       center: center,
@@ -61,28 +58,6 @@ class SciFiMinimalPainter extends CustomPainter {
       laserColor: secondsColor,
       dotRadius: 6.0,             // Prominent second dot
       trailSweep: math.pi / 2.0,  // ~90 degree long laser trail
-    );
-
-    // 3. Middle Orbit: Dedicated Minutes Laser
-    _drawOrbitingLaser(
-      canvas: canvas,
-      center: center,
-      radius: maxRadius - radiusStep,
-      progress: minutesProgress,
-      laserColor: minutesColor,
-      dotRadius: 6.5,             // Prominent minute dot
-      trailSweep: math.pi / 2.5,  // ~72 degree trail
-    );
-
-    // 4. Inner Orbit: Hours Laser
-    _drawOrbitingLaser(
-      canvas: canvas,
-      center: center,
-      radius: maxRadius - (radiusStep * 2.0),
-      progress: hoursProgress,
-      laserColor: hoursColor,
-      dotRadius: 7.0,
-      trailSweep: math.pi / 3.0,  // ~60 degree trail
     );
   }
 
@@ -155,11 +130,7 @@ class SciFiMinimalPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant SciFiMinimalPainter oldDelegate) {
-    return oldDelegate.hoursProgress != hoursProgress ||
-        oldDelegate.minutesProgress != minutesProgress ||
-        oldDelegate.secondsProgress != secondsProgress ||
-        oldDelegate.hoursColor != hoursColor ||
-        oldDelegate.minutesColor != minutesColor ||
+    return oldDelegate.secondsProgress != secondsProgress ||
         oldDelegate.secondsColor != secondsColor;
   }
 }

@@ -3,11 +3,11 @@ import 'package:flutter/material.dart';
 
 /// Highly optimized [CustomPainter] for the [ClockThemeType.neonComet] theme.
 ///
-/// Features 3 concentric rings (Hours, Minutes, Seconds) with sweeping comet tails
-/// rendered using [SweepGradient] and intensely glowing heads with [MaskFilter.blur].
+/// Features a single prominent outer ring (Seconds) with a sweeping comet tail
+/// rendered using [SweepGradient] and an intensely glowing head with [MaskFilter.blur].
 class NeonCometPainter extends CustomPainter {
-  final double hoursProgress;   // 0.0 to 1.0
-  final double minutesProgress; // 0.0 to 1.0
+  final double hoursProgress;   // 0.0 to 1.0 (kept for interface compatibility)
+  final double minutesProgress; // 0.0 to 1.0 (kept for interface compatibility)
   final double secondsProgress; // 0.0 to 1.0
   final Color hoursColor;
   final Color minutesColor;
@@ -46,9 +46,8 @@ class NeonCometPainter extends CustomPainter {
     if (maxRadius <= 0) return;
 
     final ringWidth = math.max(6.0, maxRadius * 0.08);
-    final ringGap = ringWidth * 1.35;
 
-    // Outer Ring: Seconds
+    // Single Outer Ring: Seconds
     _drawCometRing(
       canvas: canvas,
       center: center,
@@ -56,26 +55,6 @@ class NeonCometPainter extends CustomPainter {
       strokeWidth: ringWidth,
       progress: secondsProgress,
       baseColor: secondsColor,
-    );
-
-    // Middle Ring: Minutes
-    _drawCometRing(
-      canvas: canvas,
-      center: center,
-      radius: maxRadius - ringGap,
-      strokeWidth: ringWidth,
-      progress: minutesProgress,
-      baseColor: minutesColor,
-    );
-
-    // Inner Ring: Hours
-    _drawCometRing(
-      canvas: canvas,
-      center: center,
-      radius: maxRadius - (ringGap * 2),
-      strokeWidth: ringWidth,
-      progress: hoursProgress,
-      baseColor: hoursColor,
     );
   }
 
@@ -89,9 +68,9 @@ class NeonCometPainter extends CustomPainter {
   }) {
     final clampedProgress = progress.clamp(0.001, 1.0);
 
-    // 1. Draw subtle background track
+    // 1. Draw subtle background track (faint glass white)
     _trackPaint
-      ..color = baseColor.withOpacity(0.08)
+      ..color = Colors.white.withOpacity(0.08)
       ..strokeWidth = strokeWidth * 0.85;
     canvas.drawCircle(center, radius, _trackPaint);
 
@@ -114,7 +93,7 @@ class NeonCometPainter extends CustomPainter {
         baseColor,
       ],
       stops: const <double>[0.0, 0.35, 0.75, 1.0],
-      transform: GradientRotation(startAngle),
+      transform: const GradientRotation(startAngle),
     ).createShader(rect);
 
     canvas.drawArc(rect, startAngle, sweepAngle, false, _arcPaint);
@@ -135,11 +114,7 @@ class NeonCometPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant NeonCometPainter oldDelegate) {
-    return oldDelegate.hoursProgress != hoursProgress ||
-        oldDelegate.minutesProgress != minutesProgress ||
-        oldDelegate.secondsProgress != secondsProgress ||
-        oldDelegate.hoursColor != hoursColor ||
-        oldDelegate.minutesColor != minutesColor ||
+    return oldDelegate.secondsProgress != secondsProgress ||
         oldDelegate.secondsColor != secondsColor;
   }
 }

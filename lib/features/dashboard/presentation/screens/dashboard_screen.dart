@@ -33,7 +33,9 @@ import 'package:zero_smoke/features/dashboard/presentation/widgets/dynamic_hud_p
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:zero_smoke/core/utils/currency_formatter.dart';
 import 'package:zero_smoke/features/clock_theme/clock_theme.dart';
+import '../widgets/drop_down_greeting_banner.dart';
 import '../widgets/motivational_poster_widget.dart';
+import '../widgets/zen_mode/zen_view_widget.dart';
 import '../widgets/water_capsule_widget.dart';
 import '../../models/health_milestone.dart';
 import '../providers/willpower_score_provider.dart';
@@ -267,77 +269,8 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
   DateTime _lastAccelTime = DateTime.fromMillisecondsSinceEpoch(0);
   int _tapIndex = 0;
 
-  bool _isInitializing = true;
-  bool _isShowingQuote = false;
-  Timer? _quoteTimer;
-
-  Future<void> _checkDailyQuoteWallpaper() async {
-    try {
-      final SharedPreferences prefs = await SharedPreferences.getInstance();
-      final String todayStr = DateFormat('yyyy-MM-dd').format(DateTime.now());
-
-      final String storedDate = prefs.getString('quote_shown_date') ?? '';
-      int count = prefs.getInt('quote_shown_count') ?? 0;
-
-      if (storedDate != todayStr) {
-        count = 0;
-        await prefs.setString('quote_shown_date', todayStr);
-        await prefs.setInt('quote_shown_count', 0);
-      }
-
-      if (count < 3) {
-        count++;
-        await prefs.setInt('quote_shown_count', count);
-        await prefs.setString('quote_shown_date', todayStr);
-
-        final String jsonString =
-            await rootBundle.loadString('assets/tactical_quotes.json');
-        final dynamic decoded = json.decode(jsonString);
-        if (decoded is List && decoded.isNotEmpty) {
-          final math.Random random = math.Random();
-          final dynamic item = decoded[random.nextInt(decoded.length)];
-          if (item is Map) {
-            final String text = (item['text'] ?? item['tr'] ?? item['en'] ?? '')
-                .toString()
-                .trim();
-            if (text.isNotEmpty && mounted) {
-              setState(() {
-                _isShowingQuote = true;
-                _isInitializing = false;
-              });
-
-              _quoteTimer?.cancel();
-              _quoteTimer = Timer(const Duration(seconds: 8), () {
-                if (mounted && _isShowingQuote) {
-                  setState(() {
-                    _isShowingQuote = false;
-                  });
-                }
-              });
-              return;
-            }
-          }
-        }
-      }
-    } catch (e) {
-      debugPrint("Error checking daily quote wallpaper: $e");
-    } finally {
-      if (mounted && _isInitializing) {
-        setState(() {
-          _isInitializing = false;
-        });
-      }
-    }
-  }
-
-  void _dismissQuoteWallpaper() {
-    _quoteTimer?.cancel();
-    if (_isShowingQuote && mounted) {
-      setState(() {
-        _isShowingQuote = false;
-      });
-    }
-  }
+  bool _isZenMode = false;
+  bool _isGreetingBannerActive = true;
 
   String _formatLifeRegained(double minutes) {
     if (minutes >= 1440) {
@@ -386,7 +319,6 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
 
     _initFocusSensor();
     _playMasterWelcomeHaptic();
-    _checkDailyQuoteWallpaper();
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final QuitStats? stats = ref.read(quitStatsProvider).value;
@@ -520,7 +452,6 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
 
   @override
   void dispose() {
-    _quoteTimer?.cancel();
     routeObserver.unsubscribe(this);
     WidgetsBinding.instance.removeObserver(this);
     _stopFocusSensor();
@@ -557,27 +488,17 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
   }
 
   void _showWaterLogBottomSheet(BuildContext context, {bool isAdding = true}) {
-    final TextEditingController customAmountController =
-        TextEditingController();
-    final Color actionColor = isAdding ? Colors.cyanAccent : Colors.redAccent;
-    final String actionTitle = isAdding ? "SU EKLE" : "SU AZALT";
-
     showModalBottomSheet<void>(
       context: context,
       backgroundColor: Colors.transparent,
       isScrollControlled: true,
-      builder: (BuildContext sheetContext) {
+      useSafeArea: true,
+      builder: (BuildContext modalContext) {
         return _WaterBottomSheetContent(
-          sheetContext: sheetContext,
           isAdding: isAdding,
-          actionColor: actionColor,
-          actionTitle: actionTitle,
-          customAmountController: customAmountController,
         );
       },
-    ).whenComplete(() {
-      customAmountController.dispose();
-    });
+    );
   }
 
   void _showMilestoneShareDialog(BuildContext context, QuitStats metrics) {
@@ -1006,27 +927,6 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
     required bool hasMilestoneToday,
     required double progressValue,
   }) {
-    // DEBUG HOOK FOR SLOGAN/NEON TEST
-    final int debugSloganTrigger = ref.watch(debugForceSloganProvider);
-    if (debugSloganTrigger > 0) {
-      return MotivationalPosterWidget(
-        key: ValueKey<String>('motivational_wallpaper_$debugSloganTrigger'),
-        accentColor: currentRank.primaryColor,
-        onDismiss: () {
-          ref.read(debugForceSloganProvider.notifier).state = 0;
-          _dismissQuoteWallpaper();
-        },
-      );
-    }
-
-    if (_isShowingQuote) {
-      return MotivationalPosterWidget(
-        key: const ValueKey<String>('motivational_wallpaper'),
-        accentColor: currentRank.primaryColor,
-        onDismiss: _dismissQuoteWallpaper,
-      );
-    }
-
     if (ceremonyState.isCeremonyActive && ceremonyState.ceremonyMedal != null) {
       final user = ref.watch(currentUserProvider);
       return MedalCeremonyOverlay(
@@ -1047,55 +947,64 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
       child: Stack(
         alignment: Alignment.center,
         children: <Widget>[
-          // Underlying glowing neon tube track
-          Opacity(
-            opacity: 0.35,
-            child: Container(
-              width: 280,
-              height: 280,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: SweepGradient(
-                  colors: hasMilestoneToday
-                      ? <Color>[
-                          Colors.amberAccent,
-                          Colors.orangeAccent,
-                          Colors.yellow,
-                          Colors.amberAccent,
-                        ]
-                      : <Color>[
-                          currentRank.primaryColor,
-                          currentRank.secondaryColor,
-                          Colors.purpleAccent,
-                          currentRank.primaryColor,
-                        ],
-                ),
-                boxShadow: <BoxShadow>[
-                  BoxShadow(
-                    color: currentRank.primaryColor.withOpacity(0.35),
-                    blurRadius: 35,
-                    spreadRadius: 6,
+          // 1. Transparent Frosted Glassmorphic Base Container (Matching Water Widget Aesthetic)
+          ClipOval(
+            child: BackdropFilter(
+              filter: ui.ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+              child: Container(
+                width: 276,
+                height: 276,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  // 3D Glass Specular Reflection Gradient
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: <Color>[
+                      Colors.white.withOpacity(0.18),
+                      Colors.white.withOpacity(0.04),
+                      const Color(0xFF0F172A).withOpacity(0.35),
+                    ],
+                    stops: const <double>[0.0, 0.45, 1.0],
                   ),
-                ],
+                  border: Border.all(
+                    color: Colors.white.withOpacity(0.22),
+                    width: 1.5,
+                  ),
+                  boxShadow: <BoxShadow>[
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.40),
+                      blurRadius: 20,
+                      offset: const Offset(0, 10),
+                    ),
+                    BoxShadow(
+                      color: currentRank.primaryColor.withOpacity(0.15),
+                      blurRadius: 24,
+                      spreadRadius: 1,
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
-          // Dynamic Active Theme Clock Painter (NeonComet, TacticalDash, SciFiMinimal, BreathingPulse)
+
+          // 2. Dynamic Active Theme Clock Painter (Rings & Active Comet Strokes)
           const DynamicClockWidget(
-            width: 280,
-            height: 280,
+            width: 276,
+            height: 276,
           ),
-          // Dynamic progress ring overlay
+
+          // 3. Dynamic Progress Ring Overlay (Active Rank Color on Stroke Only)
           TweenAnimationBuilder<double>(
             tween: Tween<double>(begin: 0.0, end: progressValue),
             duration: const Duration(milliseconds: 1500),
             curve: Curves.easeOutCirc,
             builder: (BuildContext context, double value, Widget? child) {
               return SizedBox(
-                width: 280,
-                height: 280,
+                width: 276,
+                height: 276,
                 child: Transform.scale(
-                  scale: 1.02,
+                  scale: 1.01,
                   child: CircularProgressIndicator(
                     value: value,
                     strokeWidth: 4,
@@ -1103,7 +1012,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                     valueColor: AlwaysStoppedAnimation<Color>(
                       hasMilestoneToday
                           ? Colors.amberAccent
-                          : currentRank.primaryColor.withOpacity(0.85),
+                          : currentRank.primaryColor,
                     ),
                     backgroundColor: Colors.transparent,
                   ),
@@ -1111,54 +1020,31 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
               );
             },
           ),
-          // Floating Frosted Glass Disk strictly wrapped in ClipOval to prevent BackdropFilter bleed
-          ClipOval(
-            child: BackdropFilter(
-              filter: ui.ImageFilter.blur(sigmaX: 16, sigmaY: 16),
-              child: Container(
-                width: 268,
-                height: 268,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: Colors.black.withOpacity(0.45),
-                  border: Border.all(
-                    color: Colors.white.withOpacity(0.18),
-                    width: 1.5,
-                  ),
-                  boxShadow: <BoxShadow>[
-                    BoxShadow(
-                      color: currentRank.primaryColor.withOpacity(0.20),
-                      blurRadius: 25,
-                      spreadRadius: 2,
+
+          // 4. Central Timer HUD Content (Crisp Pure White Typography)
+          Center(
+            child: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 400),
+              switchInCurve: Curves.easeInOutCubic,
+              switchOutCurve: Curves.easeInOutCubic,
+              transitionBuilder:
+                  (Widget child, Animation<double> animation) {
+                return FadeTransition(
+                  opacity: animation,
+                  child: ScaleTransition(
+                    scale: Tween<double>(begin: 0.92, end: 1.0).animate(
+                      CurvedAnimation(
+                          parent: animation, curve: Curves.easeOutCubic),
                     ),
-                  ],
-                ),
-                child: Center(
-                  child: AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 400),
-                    switchInCurve: Curves.easeInOutCubic,
-                    switchOutCurve: Curves.easeInOutCubic,
-                    transitionBuilder:
-                        (Widget child, Animation<double> animation) {
-                      return FadeTransition(
-                        opacity: animation,
-                        child: ScaleTransition(
-                          scale: Tween<double>(begin: 0.92, end: 1.0).animate(
-                            CurvedAnimation(
-                                parent: animation, curve: Curves.easeOutCubic),
-                          ),
-                          child: child,
-                        ),
-                      );
-                    },
-                    child:
-                        _buildDiskContent(metrics, ceremonyState, currentRank),
+                    child: child,
                   ),
-                ),
-              ),
+                );
+              },
+              child: _buildDiskContent(metrics, ceremonyState, currentRank),
             ),
           ),
-          // Sleek Glassmorphic Theme Orb Button on Top Right of Stage
+
+          // 5. Sleek Glassmorphic Theme Orb Button
           Positioned(
             top: 6,
             right: 6,
@@ -1210,7 +1096,6 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
     GamificationRank currentRank,
   ) {
     final Color pathColor = _getPathAccentColor(metrics);
-    final currentMood = ref.watch(selectedMoodProvider);
 
     return DynamicHudParticleBackground(
       userPath: metrics.userPath,
@@ -1231,27 +1116,33 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
-            // Embedded Mood Selector
-            GestureDetector(
-              onTap: () => _showGlassmorphicMoodBottomSheet(context),
-              behavior: HitTestBehavior.opaque,
-              child: Padding(
-                padding: const EdgeInsets.only(bottom: 6.0),
-                child: Text(
-                  currentMood.emoji,
-                  style: TextStyle(
-                    fontSize: 26,
-                    shadows: [
-                      Shadow(
-                        color: currentMood.color.withOpacity(0.5),
-                        blurRadius: 10,
+            // Watermark App Logo above "DUMANSIZ ZAMAN" (Below 12 o'clock position)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 6.0),
+              child: Opacity(
+                opacity: 0.35,
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(8),
+                  child: Image.asset(
+                    'assets/images/app_icon.jpg',
+                    width: 30,
+                    height: 30,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, __, ___) => Image.asset(
+                      'assets/icon.png',
+                      width: 30,
+                      height: 30,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, __, ___) => const Icon(
+                        Icons.smoke_free_rounded,
+                        color: Colors.white54,
+                        size: 26,
                       ),
-                    ],
+                    ),
                   ),
                 ),
               ),
             ),
-            const SizedBox(height: 4),
             Text(
               _getHudTitle(metrics),
               style: GoogleFonts.plusJakartaSans(
@@ -1497,6 +1388,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
     // Gamification Rank Hierarchy Calculation with null-safe fallback
     final GamificationRank currentRank =
         GamificationRank.fromDuration(metrics.duration);
+    final currentMood = ref.watch(selectedMoodProvider);
 
     final bool hasMilestoneToday = _hasMilestoneCompletedToday(metrics);
     final double waterLiters = ref.watch(waterIntakeProvider);
@@ -1561,30 +1453,103 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                   // 1. Custom Header with Responsive Layout & Clean Rank Title
                   Padding(
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 20, vertical: 16),
+                        horizontal: 20, vertical: 12),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
-                        // Left side: Greeting
-                        Flexible(
-                          child: Text(
-                            _getGreetingText(ref),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: GoogleFonts.plusJakartaSans(
-                              color: Colors.white54,
-                              fontSize: 13,
+                        // Left side: Zen Mode Toggle Button
+                        IconButton(
+                          padding: EdgeInsets.zero,
+                          constraints:
+                              const BoxConstraints(minWidth: 40, minHeight: 40),
+                          icon: Icon(
+                            _isZenMode
+                                ? Icons.dashboard_rounded
+                                : Icons.spa_rounded,
+                            color: _isZenMode
+                                ? const Color(0xFF00E5FF)
+                                : Colors.white70,
+                            size: 24,
+                          ),
+                          tooltip:
+                              _isZenMode ? "Dashboard Görünümü" : "Zen Modu",
+                          onPressed: () {
+                            HapticFeedback.mediumImpact();
+                            setState(() {
+                              _isZenMode = !_isZenMode;
+                            });
+                          },
+                        ),
+
+                        // Center: Frameless Greeting Banner when active, or Header Mood Emoji Badge when hidden
+                        Expanded(
+                          child: Center(
+                            child: AnimatedSwitcher(
+                              duration: const Duration(milliseconds: 400),
+                              child: _isGreetingBannerActive
+                                  ? DropDownGreetingBanner(
+                                      key: const ValueKey<String>('greeting_banner'),
+                                      greetingText: _getGreetingText(ref),
+                                      onDismissed: () {
+                                        if (mounted) {
+                                          setState(() {
+                                            _isGreetingBannerActive = false;
+                                          });
+                                        }
+                                      },
+                                    )
+                                  : GestureDetector(
+                                      key: const ValueKey<String>('header_mood_badge'),
+                                      onTap: () {
+                                        HapticFeedback.lightImpact();
+                                        _showGlassmorphicMoodBottomSheet(context);
+                                      },
+                                      child: Padding(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 8,
+                                          vertical: 4,
+                                        ),
+                                        child: Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: <Widget>[
+                                            Text(
+                                              currentMood.emoji,
+                                              style: const TextStyle(
+                                                  fontSize: 18),
+                                            ),
+                                            const SizedBox(width: 5),
+                                            Text(
+                                              currentMood.label,
+                                              style:
+                                                  GoogleFonts.plusJakartaSans(
+                                                color: Colors.white,
+                                                fontSize: 12,
+                                                fontWeight: FontWeight.w700,
+                                                shadows: <Shadow>[
+                                                  Shadow(
+                                                    color: Colors.black
+                                                        .withOpacity(0.8),
+                                                    offset:
+                                                        const Offset(0, 1),
+                                                    blurRadius: 4,
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
                             ),
                           ),
                         ),
 
-                        const Spacer(),
-
-                        // Right side: Drawer Button
+                        // Right side: Drawer Menu Button
                         IconButton(
                           padding: EdgeInsets.zero,
-                          constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
+                          constraints:
+                              const BoxConstraints(minWidth: 40, minHeight: 40),
                           icon: const Icon(
                             Icons.segment,
                             color: Colors.white,
@@ -1602,45 +1567,73 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                   // 2. Spacing
                   const SizedBox(height: 18),
 
-                  // 3. Central Stage: Floating Frosted Glass Disk with Underlying Neon Tube Glow
+                  // 3. Main View Switcher: Dashboard View vs Zen View
                   AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 800),
-                    switchInCurve:
-                        const Interval(0.5, 1.0, curve: Curves.easeIn),
-                    switchOutCurve:
-                        const Interval(0.0, 0.5, curve: Curves.easeOut),
+                    duration: const Duration(milliseconds: 600),
+                    switchInCurve: Curves.easeOutCubic,
+                    switchOutCurve: Curves.easeInCubic,
                     transitionBuilder:
                         (Widget child, Animation<double> animation) {
-                      return FadeTransition(opacity: animation, child: child);
+                      return FadeTransition(
+                        opacity: animation,
+                        child: ScaleTransition(
+                          scale: Tween<double>(begin: 0.95, end: 1.0).animate(
+                            CurvedAnimation(
+                              parent: animation,
+                              curve: Curves.easeOutCubic,
+                            ),
+                          ),
+                          child: child,
+                        ),
+                      );
                     },
-                    child: _getCentralStageChild(
-                      metrics: metrics,
-                      ceremonyState: ceremonyState,
-                      currentRank: currentRank,
-                      hasMilestoneToday: hasMilestoneToday,
-                      progressValue: progressValue,
-                    ),
-                  ),
+                    child: _isZenMode
+                        ? ZenViewWidget(
+                            key: const ValueKey<String>('zen_recovery_view'),
+                            accentColor: currentRank.primaryColor,
+                            onReturnToDashboard: () {
+                              setState(() {
+                                _isZenMode = false;
+                              });
+                            },
+                          )
+                        : Column(
+                            key: const ValueKey<String>('dashboard_main_view'),
+                            children: <Widget>[
+                              // Central Stage: Circular Timer
+                              _getCentralStageChild(
+                                metrics: metrics,
+                                ceremonyState: ceremonyState,
+                                currentRank: currentRank,
+                                hasMilestoneToday: hasMilestoneToday,
+                                progressValue: progressValue,
+                              ),
 
-                  // Spacing below Hero Area
-                  const SizedBox(height: 20),
+                              const SizedBox(height: 20),
 
-                  // 4. Vertical Water Capsule Widget (1-Tap Direct Water Logging)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
-                    child: WaterCapsuleWidget(
-                      currentLiters: waterLiters,
-                      targetLiters: targetLiters,
-                      height: 220.0,
-                      onAddPressed: () =>
-                          _showWaterLogBottomSheet(context, isAdding: true),
-                      onRemovePressed: () =>
-                          _showWaterLogBottomSheet(context, isAdding: false),
-                      onLongPress: () =>
-                          _showWaterLogBottomSheet(context, isAdding: true),
-                    ),
+                              // Vertical Water Capsule Widget
+                              Padding(
+                                padding:
+                                    const EdgeInsets.symmetric(horizontal: 20),
+                                child: WaterCapsuleWidget(
+                                  currentLiters: waterLiters,
+                                  targetLiters: targetLiters,
+                                  height: 220.0,
+                                  onAddPressed: () => _showWaterLogBottomSheet(
+                                      context,
+                                      isAdding: true),
+                                  onRemovePressed: () =>
+                                      _showWaterLogBottomSheet(context,
+                                          isAdding: false),
+                                  onLongPress: () => _showWaterLogBottomSheet(
+                                      context,
+                                      isAdding: true),
+                                ),
+                              ),
+                              const SizedBox(height: 108),
+                            ],
+                          ),
                   ),
-                  const SizedBox(height: 108),
                 ],
               ),
             ),
@@ -1782,18 +1775,10 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
 }
 
 class _WaterBottomSheetContent extends ConsumerStatefulWidget {
-  final BuildContext sheetContext;
   final bool isAdding;
-  final Color actionColor;
-  final String actionTitle;
-  final TextEditingController customAmountController;
 
   const _WaterBottomSheetContent({
-    required this.sheetContext,
     required this.isAdding,
-    required this.actionColor,
-    required this.actionTitle,
-    required this.customAmountController,
   });
 
   @override
@@ -1803,33 +1788,47 @@ class _WaterBottomSheetContent extends ConsumerStatefulWidget {
 
 class __WaterBottomSheetContentState
     extends ConsumerState<_WaterBottomSheetContent> {
+  late final TextEditingController _customAmountController;
+  late final FocusNode _focusNode;
   bool _showSettings = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _customAmountController = TextEditingController();
+    _focusNode = FocusNode();
+  }
+
+  @override
+  void dispose() {
+    _customAmountController.dispose();
+    _focusNode.dispose();
+    super.dispose();
+  }
+
+  Future<void> _handleWaterAction(int amount) async {
+    HapticFeedback.lightImpact();
+    if (widget.isAdding) {
+      await ref.read(waterIntakeProvider.notifier).addWaterMl(amount);
+    } else {
+      await ref.read(waterIntakeProvider.notifier).subtractWaterMl(amount);
+    }
+
+    if (!mounted) return;
+    Navigator.of(context).pop();
+  }
 
   Widget _buildWaterPresetButton({
     required int amount,
     required String label,
     required IconData icon,
     required Color color,
-    required bool isAdding,
-    required BuildContext sheetContext,
   }) {
     return Expanded(
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 4),
         child: InkWell(
-          onTap: () async {
-            HapticFeedback.lightImpact();
-            if (isAdding) {
-              await ref.read(waterIntakeProvider.notifier).addWaterMl(amount);
-            } else {
-              await ref
-                  .read(waterIntakeProvider.notifier)
-                  .subtractWaterMl(amount);
-            }
-            if (sheetContext.mounted) {
-              Navigator.pop(sheetContext);
-            }
-          },
+          onTap: () => _handleWaterAction(amount),
           borderRadius: BorderRadius.circular(16),
           child: Container(
             padding: const EdgeInsets.symmetric(vertical: 12),
@@ -1867,16 +1866,19 @@ class __WaterBottomSheetContentState
 
   @override
   Widget build(BuildContext context) {
+    final Color actionColor = widget.isAdding ? Colors.cyanAccent : Colors.redAccent;
+    final String actionTitle = widget.isAdding ? "SU EKLE" : "SU AZALT";
+
     final currentSettings = ref.watch(waterSettingsProvider);
     final String reminderTimeFormatted =
         "${currentSettings.reminderHour.toString().padLeft(2, '0')}:${currentSettings.reminderMinute.toString().padLeft(2, '0')}";
 
     return GestureDetector(
-      onTap: () => FocusScope.of(widget.sheetContext).unfocus(),
+      onTap: () => FocusScope.of(context).unfocus(),
       child: AnimatedPadding(
         duration: const Duration(milliseconds: 150),
         padding: EdgeInsets.only(
-            bottom: MediaQuery.viewInsetsOf(widget.sheetContext).bottom),
+            bottom: MediaQuery.viewInsetsOf(context).bottom),
         child: ClipRRect(
           borderRadius: const BorderRadius.vertical(
             top: Radius.circular(35),
@@ -1888,7 +1890,7 @@ class __WaterBottomSheetContentState
                 color: const Color(0xFF0F1115).withOpacity(0.92),
                 border: Border(
                   top: BorderSide(
-                    color: widget.actionColor.withOpacity(0.4),
+                    color: actionColor.withOpacity(0.4),
                     width: 1.5,
                   ),
                 ),
@@ -1917,11 +1919,11 @@ class __WaterBottomSheetContentState
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text(
-                          _showSettings ? "SU AYARLARI" : widget.actionTitle,
+                          _showSettings ? "SU AYARLARI" : actionTitle,
                           style: TextStyle(
                             color: _showSettings
                                 ? Colors.white
-                                : widget.actionColor,
+                                : actionColor,
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
                             letterSpacing: 1.2,
@@ -1938,9 +1940,11 @@ class __WaterBottomSheetContentState
                           ),
                           onPressed: () {
                             HapticFeedback.lightImpact();
-                            setState(() {
-                              _showSettings = !_showSettings;
-                            });
+                            if (mounted) {
+                              setState(() {
+                                _showSettings = !_showSettings;
+                              });
+                            }
                           },
                         ),
                       ],
@@ -1955,25 +1959,19 @@ class __WaterBottomSheetContentState
                             amount: 200,
                             label: "Bardak",
                             icon: Icons.local_drink_rounded,
-                            color: widget.actionColor,
-                            isAdding: widget.isAdding,
-                            sheetContext: widget.sheetContext,
+                            color: actionColor,
                           ),
                           _buildWaterPresetButton(
                             amount: 330,
                             label: "Kutu",
                             icon: Icons.local_cafe_rounded,
-                            color: widget.actionColor,
-                            isAdding: widget.isAdding,
-                            sheetContext: widget.sheetContext,
+                            color: actionColor,
                           ),
                           _buildWaterPresetButton(
                             amount: 500,
                             label: "Şişe",
                             icon: Icons.water_drop_rounded,
-                            color: widget.actionColor,
-                            isAdding: widget.isAdding,
-                            sheetContext: widget.sheetContext,
+                            color: actionColor,
                           ),
                         ],
                       ),
@@ -1983,7 +1981,8 @@ class __WaterBottomSheetContentState
                         children: [
                           Expanded(
                             child: TextField(
-                              controller: widget.customAmountController,
+                              controller: _customAmountController,
+                              focusNode: _focusNode,
                               keyboardType: TextInputType.number,
                               style: const TextStyle(
                                 color: Colors.white,
@@ -2001,7 +2000,7 @@ class __WaterBottomSheetContentState
                                   widget.isAdding
                                       ? Icons.add_rounded
                                       : Icons.remove_rounded,
-                                  color: widget.actionColor.withOpacity(0.7),
+                                  color: actionColor.withOpacity(0.7),
                                   size: 20,
                                 ),
                                 border: OutlineInputBorder(
@@ -2017,7 +2016,7 @@ class __WaterBottomSheetContentState
                                   borderRadius: BorderRadius.circular(16),
                                   borderSide: BorderSide(
                                       color:
-                                          widget.actionColor.withOpacity(0.5)),
+                                          actionColor.withOpacity(0.5)),
                                 ),
                                 contentPadding: const EdgeInsets.symmetric(
                                     horizontal: 16, vertical: 14),
@@ -2028,21 +2027,9 @@ class __WaterBottomSheetContentState
                           InkWell(
                             onTap: () async {
                               final int? amount = int.tryParse(
-                                  widget.customAmountController.text);
+                                  _customAmountController.text);
                               if (amount != null && amount > 0) {
-                                HapticFeedback.mediumImpact();
-                                if (widget.isAdding) {
-                                  await ref
-                                      .read(waterIntakeProvider.notifier)
-                                      .addWaterMl(amount);
-                                } else {
-                                  await ref
-                                      .read(waterIntakeProvider.notifier)
-                                      .subtractWaterMl(amount);
-                                }
-                                if (widget.sheetContext.mounted) {
-                                  Navigator.pop(widget.sheetContext);
-                                }
+                                await _handleWaterAction(amount);
                               }
                             },
                             borderRadius: BorderRadius.circular(16),
@@ -2050,15 +2037,15 @@ class __WaterBottomSheetContentState
                               padding: const EdgeInsets.symmetric(
                                   horizontal: 20, vertical: 14),
                               decoration: BoxDecoration(
-                                color: widget.actionColor.withOpacity(0.15),
+                                color: actionColor.withOpacity(0.15),
                                 borderRadius: BorderRadius.circular(16),
                                 border: Border.all(
-                                    color: widget.actionColor.withOpacity(0.4)),
+                                    color: actionColor.withOpacity(0.4)),
                               ),
                               child: Text(
                                 "ONAYLA",
                                 style: GoogleFonts.plusJakartaSans(
-                                  color: widget.actionColor,
+                                  color: actionColor,
                                   fontWeight: FontWeight.bold,
                                 ),
                               ),
@@ -2152,7 +2139,7 @@ class __WaterBottomSheetContentState
                                 HapticFeedback.lightImpact();
                                 final TimeOfDay? picked =
                                     await showTimePicker(
-                                  context: widget.sheetContext,
+                                  context: context,
                                   initialTime: TimeOfDay(
                                     hour: currentSettings.reminderHour,
                                     minute: currentSettings.reminderMinute,

@@ -3,8 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../core/services/preferences_service.dart';
-import '../achievements/domain/models/achievement_model.dart';
-import '../achievements/presentation/providers/medal_ceremony_provider.dart';
 import '../onboarding/presentation/screens/onboarding_screen.dart';
 
 final StateProvider<int> debugForceSloganProvider =
@@ -58,21 +56,6 @@ class DebugMenuWidget extends ConsumerWidget {
               }
             },
             child: const Text("Test İlk Kurulum (Onboarding)"),
-          ),
-          const SizedBox(height: 8),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.red.withValues(alpha: 0.2)),
-            onPressed: () {
-              Navigator.pop(context); // Close the drawer
-              final Achievement dummyMedal = allAchievements.firstWhere(
-                  (Achievement a) => a.requiredDays >= 7,
-                  orElse: () => allAchievements.first);
-              ref
-                  .read(medalCeremonyNotifierProvider.notifier)
-                  .debugTriggerCeremony(dummyMedal);
-            },
-            child: const Text("Test Madalya Sistemi"),
           ),
           const SizedBox(height: 8),
           ElevatedButton(

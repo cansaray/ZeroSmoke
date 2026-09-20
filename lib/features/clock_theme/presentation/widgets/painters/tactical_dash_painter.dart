@@ -4,11 +4,11 @@ import 'package:flutter/material.dart';
 /// Highly optimized [CustomPainter] for the [ClockThemeType.tacticalDash] theme.
 ///
 /// Features a high-contrast HUD/tactical circular indicator with 60 prominent
-/// second segments, a dedicated glowing minutes ring, and hour progress arc.
+/// second segments that light up sequentially.
 class TacticalDashPainter extends CustomPainter {
   final double secondsProgress; // 0.0 to 1.0 (corresponds to 0..60 seconds)
-  final double minutesProgress; // 0.0 to 1.0
-  final double hoursProgress;   // 0.0 to 1.0
+  final double minutesProgress; // 0.0 to 1.0 (kept for interface compatibility)
+  final double hoursProgress;   // 0.0 to 1.0 (kept for interface compatibility)
   final Color activeColor;
   final Color minuteColor;
   final Color hourColor;
@@ -24,17 +24,6 @@ class TacticalDashPainter extends CustomPainter {
   final Paint _glowPaint = Paint()
     ..style = PaintingStyle.stroke
     ..strokeCap = StrokeCap.round;
-
-  final Paint _minuteArcPaint = Paint()
-    ..style = PaintingStyle.stroke
-    ..strokeCap = StrokeCap.round;
-
-  final Paint _hourArcPaint = Paint()
-    ..style = PaintingStyle.stroke
-    ..strokeCap = StrokeCap.round;
-
-  final Paint _dotPaint = Paint()
-    ..style = PaintingStyle.fill;
 
   TacticalDashPainter({
     required this.secondsProgress,
@@ -59,7 +48,7 @@ class TacticalDashPainter extends CustomPainter {
       ..strokeWidth = 3.6;
 
     _inactiveDashPaint
-      ..color = activeColor.withOpacity(0.12)
+      ..color = Colors.white.withOpacity(0.08)
       ..strokeWidth = 2.0;
 
     _glowPaint
@@ -67,7 +56,7 @@ class TacticalDashPainter extends CustomPainter {
       ..strokeWidth = 6.0
       ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6.0);
 
-    // 1. Draw 60 Radial Dashed Seconds Segments
+    // Draw 60 Radial Dashed Seconds Segments
     for (int i = 0; i < 60; i++) {
       final angle = (i * 6.0) * (math.pi / 180.0) - (math.pi / 2);
       final isMajor = i % 5 == 0;
@@ -122,101 +111,11 @@ class TacticalDashPainter extends CustomPainter {
         canvas.drawLine(innerPoint, outerPoint, _inactiveDashPaint);
       }
     }
-
-    // 2. Dedicated Minutes Ring Indicator (Very prominent & easy to read)
-    final minutesRadius = outerRadius - dashLength - 12.0;
-    if (minutesRadius > 12.0) {
-      final minutesRect = Rect.fromCircle(center: center, radius: minutesRadius);
-
-      // Background subtle track for minutes
-      canvas.drawCircle(
-        center,
-        minutesRadius,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 3.0
-          ..color = minuteColor.withOpacity(0.12),
-      );
-
-      // Active Minutes Progress Arc
-      final minuteAngle = minutesProgress.clamp(0.001, 1.0) * 2 * math.pi;
-      _minuteArcPaint
-        ..strokeWidth = 4.5
-        ..shader = SweepGradient(
-          center: Alignment.center,
-          startAngle: 0.0,
-          endAngle: minuteAngle,
-          colors: <Color>[
-            minuteColor.withOpacity(0.2),
-            minuteColor,
-            Colors.white,
-          ],
-          stops: const <double>[0.0, 0.8, 1.0],
-          transform: const GradientRotation(-math.pi / 2),
-        ).createShader(minutesRect);
-
-      canvas.drawArc(minutesRect, -math.pi / 2, minuteAngle, false, _minuteArcPaint);
-
-      // Glowing Minute Pointer Head
-      final minuteEndAngle = minuteAngle - (math.pi / 2);
-      final minuteHead = Offset(
-        center.dx + minutesRadius * math.cos(minuteEndAngle),
-        center.dy + minutesRadius * math.sin(minuteEndAngle),
-      );
-
-      _dotPaint.color = minuteColor.withOpacity(0.9);
-      canvas.drawCircle(
-        minuteHead,
-        6.0,
-        Paint()
-          ..color = minuteColor.withOpacity(0.8)
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4.0),
-      );
-      _dotPaint.color = Colors.white;
-      canvas.drawCircle(minuteHead, 3.0, _dotPaint);
-
-      // 3. Inner Hours Arc Indicator
-      final hoursRadius = minutesRadius - 12.0;
-      if (hoursRadius > 10.0) {
-        final hoursRect = Rect.fromCircle(center: center, radius: hoursRadius);
-
-        // Background track for hours
-        canvas.drawCircle(
-          center,
-          hoursRadius,
-          Paint()
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 2.5
-            ..color = hourColor.withOpacity(0.12),
-        );
-
-        final hourAngle = hoursProgress.clamp(0.001, 1.0) * 2 * math.pi;
-        _hourArcPaint
-          ..strokeWidth = 3.5
-          ..shader = SweepGradient(
-            center: Alignment.center,
-            startAngle: 0.0,
-            endAngle: hourAngle,
-            colors: <Color>[
-              hourColor.withOpacity(0.2),
-              hourColor,
-            ],
-            stops: const <double>[0.0, 1.0],
-            transform: const GradientRotation(-math.pi / 2),
-          ).createShader(hoursRect);
-
-        canvas.drawArc(hoursRect, -math.pi / 2, hourAngle, false, _hourArcPaint);
-      }
-    }
   }
 
   @override
   bool shouldRepaint(covariant TacticalDashPainter oldDelegate) {
     return oldDelegate.secondsProgress != secondsProgress ||
-        oldDelegate.minutesProgress != minutesProgress ||
-        oldDelegate.hoursProgress != hoursProgress ||
-        oldDelegate.activeColor != activeColor ||
-        oldDelegate.minuteColor != minuteColor ||
-        oldDelegate.hourColor != hourColor;
+        oldDelegate.activeColor != activeColor;
   }
 }

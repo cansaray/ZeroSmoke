@@ -40,9 +40,11 @@ class _QuickLogWaterModalState extends ConsumerState<QuickLogWaterModal> {
     super.dispose();
   }
 
-  void _logWaterAmount(int mlAmount) {
+  void _logWaterAmount(int mlAmount) async {
     HapticFeedback.lightImpact();
-    ref.read(waterIntakeProvider.notifier).addWaterMl(mlAmount);
+    await ref.read(waterIntakeProvider.notifier).addWaterMl(mlAmount);
+
+    if (!mounted) return;
     Navigator.of(context).pop();
 
     ScaffoldMessenger.of(context).hideCurrentSnackBar();
