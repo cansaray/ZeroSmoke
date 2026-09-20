@@ -6,7 +6,7 @@ import 'package:flutter/material.dart';
 /// Features a clean tactical clock mechanism with star sparkle / light glare transition on minute pointer:
 /// 1. Seconds: 60 sequential tactical dash segments with glowing head
 /// 2. Minutes: Orbital glassmorphism arrow pointer with animated star sparkle / glare effect
-/// 3. Clean Space: All inner colored circular lines/arcs removed
+/// 3. AOD Mode HUD Details: Minimalist cardinal numbers (12, 3, 6, 9) and kinetic minute text.
 class TacticalDashPainter extends CustomPainter {
   final double secondsProgress; // 0.0 to 1.0 (60-second scale)
   final double minutesProgress; // 0.0 to 1.0 (60-minute scale)
@@ -15,6 +15,7 @@ class TacticalDashPainter extends CustomPainter {
   final Color activeColor;
   final Color minuteColor;
   final Color hourColor;
+  final bool isAODMode;
 
   final Paint _activeDashPaint = Paint()
     ..style = PaintingStyle.stroke
@@ -45,6 +46,7 @@ class TacticalDashPainter extends CustomPainter {
     this.activeColor = const Color(0xFF00FF66), // Tactical Cyber Green
     this.minuteColor = const Color(0xFFFFFFFF), // Glass Pure White
     this.hourColor = const Color(0xFFFF2A6D),   // High-visibility Magenta
+    this.isAODMode = false,
   });
 
   @override
@@ -67,6 +69,17 @@ class TacticalDashPainter extends CustomPainter {
       progress: minutesProgress,
       pulseVal: pulseValue,
     );
+
+    // 3. AOD Mode HUD Details (Minimalist Cardinal numbers & Kinetic Minute)
+    if (isAODMode) {
+      _drawCardinalNumbers(canvas, center, outerRadius - dashLength - 16.0);
+      _drawKineticMinute(
+        canvas: canvas,
+        center: center,
+        radius: arrowRadius,
+        progress: minutesProgress,
+      );
+    }
   }
 
   void _drawTacticalDashes(
@@ -210,11 +223,78 @@ class TacticalDashPainter extends CustomPainter {
     );
   }
 
+  void _drawCardinalNumbers(Canvas canvas, Offset center, double radius) {
+    final TextPainter textPainter = TextPainter(
+      textDirection: TextDirection.ltr,
+    );
+
+    const Map<int, double> cardinalAngles = <int, double>{
+      12: 0.0,
+      3: math.pi / 2,
+      6: math.pi,
+      9: (3 * math.pi) / 2,
+    };
+
+    cardinalAngles.forEach((int number, double angle) {
+      final double x = center.dx + radius * math.sin(angle);
+      final double y = center.dy - radius * math.cos(angle);
+
+      textPainter.text = TextSpan(
+        text: number.toString(),
+        style: TextStyle(
+          color: Colors.white.withOpacity(0.25),
+          fontSize: 11,
+          fontWeight: FontWeight.w300, // Very thin/light font
+          fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
+        ),
+      );
+      textPainter.layout();
+      textPainter.paint(
+        canvas,
+        Offset(x - textPainter.width / 2, y - textPainter.height / 2),
+      );
+    });
+  }
+
+  void _drawKineticMinute({
+    required Canvas canvas,
+    required Offset center,
+    required double radius,
+    required double progress,
+  }) {
+    final int currentMinute = ((progress * 60).round()) % 60;
+    final double minuteAngle = (progress * 2 * math.pi) - (math.pi / 2);
+
+    final double textRadius = radius + 16.0;
+    final double x = center.dx + textRadius * math.cos(minuteAngle);
+    final double y = center.dy + textRadius * math.sin(minuteAngle);
+
+    final TextPainter textPainter = TextPainter(
+      textDirection: TextDirection.ltr,
+    );
+
+    textPainter.text = TextSpan(
+      text: currentMinute.toString().padLeft(2, '0'),
+      style: TextStyle(
+        color: activeColor,
+        fontSize: 10,
+        fontWeight: FontWeight.bold,
+        fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
+      ),
+    );
+    textPainter.layout();
+    textPainter.paint(
+      canvas,
+      Offset(x - textPainter.width / 2, y - textPainter.height / 2),
+    );
+  }
+
   @override
   bool shouldRepaint(covariant TacticalDashPainter oldDelegate) {
     return oldDelegate.secondsProgress != secondsProgress ||
         oldDelegate.minutesProgress != minutesProgress ||
         oldDelegate.pulseValue != pulseValue ||
-        oldDelegate.activeColor != activeColor;
+        oldDelegate.activeColor != activeColor ||
+        oldDelegate.isAODMode != isAODMode;
   }
 }

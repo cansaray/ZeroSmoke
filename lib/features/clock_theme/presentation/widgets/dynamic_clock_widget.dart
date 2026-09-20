@@ -18,6 +18,7 @@ class DynamicClockWidget extends ConsumerStatefulWidget {
   final double height;
   final Widget? centerChild;
   final DateTime? customTime;
+  final bool isAODMode;
 
   const DynamicClockWidget({
     super.key,
@@ -25,6 +26,7 @@ class DynamicClockWidget extends ConsumerStatefulWidget {
     this.height = 280.0,
     this.centerChild,
     this.customTime,
+    this.isAODMode = false,
   });
 
   @override
@@ -131,6 +133,7 @@ class _DynamicClockWidgetState extends ConsumerState<DynamicClockWidget>
           minutesProgress: minutesProgress,
           secondsProgress: secondsProgress,
           pulseValue: pulseValue,
+          isAODMode: widget.isAODMode,
         );
 
       case ClockThemeType.sciFiMinimal:

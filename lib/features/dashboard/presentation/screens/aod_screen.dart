@@ -259,6 +259,7 @@ class _AODScreenState extends ConsumerState<AODScreen>
                                   const DynamicClockWidget(
                                     width: 290,
                                     height: 290,
+                                    isAODMode: true,
                                   ),
 
                                   // Progress Ring
