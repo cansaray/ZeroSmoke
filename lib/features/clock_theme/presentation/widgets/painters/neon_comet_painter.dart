@@ -3,14 +3,15 @@ import 'package:flutter/material.dart';
 
 /// Highly optimized [CustomPainter] for the [ClockThemeType.neonComet] theme.
 ///
-/// Features a clean, uncluttered clock mechanism:
-/// 1. Seconds (Outer Comet Ring): Dynamic 60-second comet tail with SweepGradient & glowing tip
-/// 2. Minutes (Orbital Glass Arrow Pointer): Orbital glassmorphism arrow pointing outward
-/// 3. Clean Center: All colored inner circular lines/arcs removed
+/// Features a futuristic clock mechanism with star sparkle / light glare transition on minute pointer:
+/// 1. Seconds: Dynamic 60-second comet tail with SweepGradient & glowing tip
+/// 2. Minutes: Orbital glassmorphism arrow pointer with animated star sparkle / glare effect
+/// 3. Clean Space: All inner colored circular lines/arcs removed
 class NeonCometPainter extends CustomPainter {
   final double hoursProgress;   // 0.0 to 1.0 (kept for interface compatibility)
   final double minutesProgress; // 0.0 to 1.0 (60-minute cycle)
   final double secondsProgress; // 0.0 to 1.0 (60-second cycle)
+  final double pulseValue;      // Continuous 0.0 to 1.0 pulse progress for sparkle
   final Color secondsColor;
   final Color hoursColor;
   final Color minutesColor;
@@ -45,6 +46,7 @@ class NeonCometPainter extends CustomPainter {
     required this.hoursProgress,
     required this.minutesProgress,
     required this.secondsProgress,
+    this.pulseValue = 0.0,
     this.secondsColor = const Color(0xFF00E5FF), // Neon Cyan
     this.hoursColor = const Color(0xFF9D4EDD),   // Neon Purple / Magenta
     this.minutesColor = const Color(0xFFFFFFFF), // Glass Pure White
@@ -69,13 +71,14 @@ class NeonCometPainter extends CustomPainter {
       baseColor: secondsColor,
     );
 
-    // 2. Dakika Göstergesi (Cam Ok / Orbital Glass Arrow Pointer)
+    // 2. Dakika Göstergesi (Cam Ok + Yıldız Parlama / Işık Geçiş Efekti)
     final arrowRadius = secondRadius - strokeWidth * 1.5;
     _drawMinuteGlassPointer(
       canvas: canvas,
       center: center,
       radius: arrowRadius,
       progress: minutesProgress,
+      pulseVal: pulseValue,
     );
   }
 
@@ -129,12 +132,13 @@ class NeonCometPainter extends CustomPainter {
     canvas.drawCircle(headOffset, headRadius * 0.65, _coreHeadPaint);
   }
 
-  /// Minute Orbital Glass Arrow Pointer
+  /// Minute Orbital Glass Arrow Pointer with Star Sparkle / Glare Effect
   void _drawMinuteGlassPointer({
     required Canvas canvas,
     required Offset center,
     required double radius,
     required double progress,
+    required double pulseVal,
   }) {
     final minuteAngle = (progress * 2 * math.pi) - (math.pi / 2);
 
@@ -178,12 +182,46 @@ class NeonCometPainter extends CustomPainter {
     // Glass translucent white fill & crisp border stroke
     canvas.drawPath(path, _glassArrowFill);
     canvas.drawPath(path, _glassArrowStroke);
+
+    // Yıldız Parıldama / Işık Geçiş Efekti (Star Sparkle Glare on tip)
+    _drawStarSparkle(canvas: canvas, tip: tip, pulseVal: pulseVal);
+  }
+
+  /// Renders a shimmering 4-pointed star flare / light glare effect on the minute pointer tip
+  void _drawStarSparkle({
+    required Canvas canvas,
+    required Offset tip,
+    required double pulseVal,
+  }) {
+    final double sparkleOpacity = 0.65 + 0.35 * math.sin(pulseVal * 4 * math.pi);
+    final double flareSize = 5.5 + 2.5 * math.cos(pulseVal * 2 * math.pi);
+
+    final Paint flarePaint = Paint()
+      ..color = Colors.white.withOpacity(sparkleOpacity)
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2.0);
+
+    final Path starPath = Path()
+      ..moveTo(tip.dx, tip.dy - flareSize)
+      ..quadraticBezierTo(tip.dx, tip.dy, tip.dx + flareSize, tip.dy)
+      ..quadraticBezierTo(tip.dx, tip.dy, tip.dx, tip.dy + flareSize)
+      ..quadraticBezierTo(tip.dx, tip.dy, tip.dx - flareSize, tip.dy)
+      ..quadraticBezierTo(tip.dx, tip.dy, tip.dx, tip.dy - flareSize);
+
+    canvas.drawPath(starPath, flarePaint);
+
+    // Core bright cyan glint
+    canvas.drawCircle(
+      tip,
+      1.3,
+      Paint()..color = const Color(0xFF00E5FF).withOpacity(sparkleOpacity),
+    );
   }
 
   @override
   bool shouldRepaint(covariant NeonCometPainter oldDelegate) {
     return oldDelegate.secondsProgress != secondsProgress ||
         oldDelegate.minutesProgress != minutesProgress ||
+        oldDelegate.pulseValue != pulseValue ||
         oldDelegate.secondsColor != secondsColor;
   }
 }

@@ -3,14 +3,15 @@ import 'package:flutter/material.dart';
 
 /// Highly optimized [CustomPainter] for the [ClockThemeType.sciFiMinimal] theme.
 ///
-/// Features a clean 2-element laser clock mechanism:
+/// Features a clean laser clock mechanism with star sparkle / light glare transition on minute pointer:
 /// 1. Seconds: Orbiting laser pointer head with fading laser trail
-/// 2. Minutes: Orbital glassmorphism arrow pointer on the inner rim
+/// 2. Minutes: Orbital glassmorphism arrow pointer with animated star sparkle / glare effect
 /// 3. Clean Space: All inner colored circular lines/arcs removed
 class SciFiMinimalPainter extends CustomPainter {
   final double hoursProgress;   // 0.0 to 1.0 (kept for interface compatibility)
   final double minutesProgress; // 0.0 to 1.0 (60-minute scale)
   final double secondsProgress; // 0.0 to 1.0 (60-second scale)
+  final double pulseValue;      // Continuous 0.0 to 1.0 pulse progress for sparkle
   final Color hoursColor;
   final Color minutesColor;
   final Color secondsColor;
@@ -42,6 +43,7 @@ class SciFiMinimalPainter extends CustomPainter {
     required this.hoursProgress,
     required this.minutesProgress,
     required this.secondsProgress,
+    this.pulseValue = 0.0,
     this.hoursColor = const Color(0xFFFF2A6D),   // Laser Magenta
     this.minutesColor = const Color(0xFFFFFFFF), // Glass Pure White
     this.secondsColor = const Color(0xFFFFD200), // Laser Vivid Gold/Yellow
@@ -67,13 +69,14 @@ class SciFiMinimalPainter extends CustomPainter {
       trailSweep: math.pi / 2.0,
     );
 
-    // 2. Dakika Göstergesi (Cam Ok / Orbital Glass Pointer)
+    // 2. Dakika Göstergesi (Cam Ok + Yıldız Parlama / Işık Geçiş Efekti)
     final arrowRadius = secondRadius - strokeWidth * 1.5;
     _drawMinuteGlassPointer(
       canvas: canvas,
       center: center,
       radius: arrowRadius,
       progress: minutesProgress,
+      pulseVal: pulseValue,
     );
   }
 
@@ -82,6 +85,7 @@ class SciFiMinimalPainter extends CustomPainter {
     required Offset center,
     required double radius,
     required double progress,
+    required double pulseVal,
   }) {
     final minuteAngle = (progress * 2 * math.pi) - (math.pi / 2);
 
@@ -121,6 +125,37 @@ class SciFiMinimalPainter extends CustomPainter {
     canvas.drawShadow(path, Colors.black.withOpacity(0.50), 3.0, true);
     canvas.drawPath(path, _glassArrowFill);
     canvas.drawPath(path, _glassArrowStroke);
+
+    // Yıldız Parıldama / Işık Geçiş Efekti
+    _drawStarSparkle(canvas: canvas, tip: tip, pulseVal: pulseVal);
+  }
+
+  void _drawStarSparkle({
+    required Canvas canvas,
+    required Offset tip,
+    required double pulseVal,
+  }) {
+    final double sparkleOpacity = 0.65 + 0.35 * math.sin(pulseVal * 4 * math.pi);
+    final double flareSize = 5.5 + 2.5 * math.cos(pulseVal * 2 * math.pi);
+
+    final Paint flarePaint = Paint()
+      ..color = Colors.white.withOpacity(sparkleOpacity)
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2.0);
+
+    final Path starPath = Path()
+      ..moveTo(tip.dx, tip.dy - flareSize)
+      ..quadraticBezierTo(tip.dx, tip.dy, tip.dx + flareSize, tip.dy)
+      ..quadraticBezierTo(tip.dx, tip.dy, tip.dx, tip.dy + flareSize)
+      ..quadraticBezierTo(tip.dx, tip.dy, tip.dx - flareSize, tip.dy)
+      ..quadraticBezierTo(tip.dx, tip.dy, tip.dx, tip.dy - flareSize);
+
+    canvas.drawPath(starPath, flarePaint);
+
+    canvas.drawCircle(
+      tip,
+      1.3,
+      Paint()..color = const Color(0xFF00E5FF).withOpacity(sparkleOpacity),
+    );
   }
 
   void _drawOrbitingLaser({
@@ -168,6 +203,7 @@ class SciFiMinimalPainter extends CustomPainter {
   bool shouldRepaint(covariant SciFiMinimalPainter oldDelegate) {
     return oldDelegate.secondsProgress != secondsProgress ||
         oldDelegate.minutesProgress != minutesProgress ||
+        oldDelegate.pulseValue != pulseValue ||
         oldDelegate.secondsColor != secondsColor;
   }
 }

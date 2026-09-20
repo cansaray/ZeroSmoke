@@ -122,6 +122,7 @@ class _DynamicClockWidgetState extends ConsumerState<DynamicClockWidget>
           hoursProgress: hoursProgress,
           minutesProgress: minutesProgress,
           secondsProgress: secondsProgress,
+          pulseValue: pulseValue,
         );
 
       case ClockThemeType.tacticalDash:
@@ -129,6 +130,7 @@ class _DynamicClockWidgetState extends ConsumerState<DynamicClockWidget>
           hoursProgress: hoursProgress,
           minutesProgress: minutesProgress,
           secondsProgress: secondsProgress,
+          pulseValue: pulseValue,
         );
 
       case ClockThemeType.sciFiMinimal:
@@ -136,6 +138,7 @@ class _DynamicClockWidgetState extends ConsumerState<DynamicClockWidget>
           hoursProgress: hoursProgress,
           minutesProgress: minutesProgress,
           secondsProgress: secondsProgress,
+          pulseValue: pulseValue,
         );
 
       case ClockThemeType.breathingPulse:

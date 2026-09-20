@@ -3,9 +3,9 @@ import 'package:flutter/material.dart';
 
 /// Highly optimized [CustomPainter] for the [ClockThemeType.breathingPulse] theme.
 ///
-/// Features a clean 2-element pulsing clock mechanism:
+/// Features a clean pulsing clock mechanism with star sparkle / light glare transition on minute pointer:
 /// 1. Seconds: Outer dynamic comet ring with pulse scale & glow
-/// 2. Minutes: Orbital glassmorphism arrow pointer on the inner rim
+/// 2. Minutes: Orbital glassmorphism arrow pointer with animated star sparkle / glare effect
 /// 3. Clean Space: All inner colored circular lines/arcs removed
 class BreathingPulsePainter extends CustomPainter {
   final double pulseValue;      // Continuous 0.0 to 1.0 sine/pulse progress
@@ -71,13 +71,14 @@ class BreathingPulsePainter extends CustomPainter {
       glowOpacity: glowOpacity,
     );
 
-    // 2. Dakika Göstergesi (Cam Ok / Orbital Glass Pointer)
+    // 2. Dakika Göstergesi (Cam Ok + Yıldız Parlama / Işık Geçiş Efekti)
     final arrowRadius = outerPulseRadius - ringWidth * 1.5;
     _drawMinuteGlassPointer(
       canvas: canvas,
       center: center,
       radius: arrowRadius,
       progress: minutesProgress,
+      pulseVal: pulseValue,
     );
   }
 
@@ -128,6 +129,7 @@ class BreathingPulsePainter extends CustomPainter {
     required Offset center,
     required double radius,
     required double progress,
+    required double pulseVal,
   }) {
     final minuteAngle = (progress * 2 * math.pi) - (math.pi / 2);
 
@@ -167,6 +169,37 @@ class BreathingPulsePainter extends CustomPainter {
     canvas.drawShadow(path, Colors.black.withOpacity(0.50), 3.0, true);
     canvas.drawPath(path, _glassArrowFill);
     canvas.drawPath(path, _glassArrowStroke);
+
+    // Yıldız Parıldama / Işık Geçiş Efekti
+    _drawStarSparkle(canvas: canvas, tip: tip, pulseVal: pulseVal);
+  }
+
+  void _drawStarSparkle({
+    required Canvas canvas,
+    required Offset tip,
+    required double pulseVal,
+  }) {
+    final double sparkleOpacity = 0.65 + 0.35 * math.sin(pulseVal * 4 * math.pi);
+    final double flareSize = 5.5 + 2.5 * math.cos(pulseVal * 2 * math.pi);
+
+    final Paint flarePaint = Paint()
+      ..color = Colors.white.withOpacity(sparkleOpacity)
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2.0);
+
+    final Path starPath = Path()
+      ..moveTo(tip.dx, tip.dy - flareSize)
+      ..quadraticBezierTo(tip.dx, tip.dy, tip.dx + flareSize, tip.dy)
+      ..quadraticBezierTo(tip.dx, tip.dy, tip.dx, tip.dy + flareSize)
+      ..quadraticBezierTo(tip.dx, tip.dy, tip.dx - flareSize, tip.dy)
+      ..quadraticBezierTo(tip.dx, tip.dy, tip.dx, tip.dy - flareSize);
+
+    canvas.drawPath(starPath, flarePaint);
+
+    canvas.drawCircle(
+      tip,
+      1.3,
+      Paint()..color = const Color(0xFF00F5D4).withOpacity(sparkleOpacity),
+    );
   }
 
   @override
