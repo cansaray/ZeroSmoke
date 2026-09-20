@@ -3,12 +3,15 @@ import 'package:flutter/material.dart';
 
 /// Highly optimized [CustomPainter] for the [ClockThemeType.tacticalDash] theme.
 ///
-/// Features a high-contrast HUD/tactical circular indicator with 60 prominent
-/// second segments that light up sequentially.
+/// Features a futuristic 3-element tactical clock mechanism:
+/// 1. Seconds: 60 sequential tactical dash segments with glowing head
+/// 2. Hours: 24-hour dynamic progress arc
+/// 3. Minutes: Orbital glassmorphism arrow pointer on inner rim
+/// 4. Forbidden Dial: Zero tick marks, zero numbers, 100% clean center space
 class TacticalDashPainter extends CustomPainter {
-  final double secondsProgress; // 0.0 to 1.0 (corresponds to 0..60 seconds)
-  final double minutesProgress; // 0.0 to 1.0 (kept for interface compatibility)
-  final double hoursProgress;   // 0.0 to 1.0 (kept for interface compatibility)
+  final double secondsProgress; // 0.0 to 1.0 (60-second scale)
+  final double minutesProgress; // 0.0 to 1.0 (60-minute scale)
+  final double hoursProgress;   // 0.0 to 1.0 (24-hour scale)
   final Color activeColor;
   final Color minuteColor;
   final Color hourColor;
@@ -25,12 +28,29 @@ class TacticalDashPainter extends CustomPainter {
     ..style = PaintingStyle.stroke
     ..strokeCap = StrokeCap.round;
 
+  final Paint _trackPaint = Paint()
+    ..style = PaintingStyle.stroke
+    ..strokeCap = StrokeCap.round;
+
+  final Paint _arcPaint = Paint()
+    ..style = PaintingStyle.stroke
+    ..strokeCap = StrokeCap.round;
+
+  final Paint _glassArrowFill = Paint()
+    ..style = PaintingStyle.fill
+    ..color = Colors.white.withOpacity(0.40);
+
+  final Paint _glassArrowStroke = Paint()
+    ..style = PaintingStyle.stroke
+    ..strokeWidth = 1.2
+    ..color = Colors.white.withOpacity(0.75);
+
   TacticalDashPainter({
     required this.secondsProgress,
     required this.minutesProgress,
     required this.hoursProgress,
     this.activeColor = const Color(0xFF00FF66), // Tactical Cyber Green
-    this.minuteColor = const Color(0xFF00E5FF), // High-visibility Cyan
+    this.minuteColor = const Color(0xFFFFFFFF), // Glass Pure White
     this.hourColor = const Color(0xFFFF2A6D),   // High-visibility Magenta
   });
 
@@ -40,8 +60,29 @@ class TacticalDashPainter extends CustomPainter {
     final outerRadius = math.min(size.width, size.height) / 2 - 8.0;
     if (outerRadius <= 0) return;
 
+    final dashLength = outerRadius * 0.12;
+
+    // 1. Saniye: 60 Tactical Dashed Segments
+    _drawTacticalDashes(canvas, center, outerRadius, dashLength);
+
+    // 2. Saat: 24 Saatlik Dinamik Progress Çerçeve Arc
+    final hourRadius = outerRadius - dashLength - 6.0;
+    _drawHourArc(canvas, center, hourRadius, 4.0, hoursProgress, hourColor);
+
+    // 3. Dakika: Cam Ok / Orbital Glass Pointer
+    final arrowRadius = hourRadius - 8.0;
+    _drawMinuteGlassPointer(canvas, center, arrowRadius, minutesProgress);
+
+    // 4. Kadran Yasak: Sıfır çentik!
+  }
+
+  void _drawTacticalDashes(
+    Canvas canvas,
+    Offset center,
+    double outerRadius,
+    double dashLength,
+  ) {
     final activeSegmentCount = (secondsProgress.clamp(0.0, 1.0) * 60).floor();
-    final dashLength = outerRadius * 0.14;
 
     _activeDashPaint
       ..color = activeColor
@@ -56,15 +97,12 @@ class TacticalDashPainter extends CustomPainter {
       ..strokeWidth = 6.0
       ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6.0);
 
-    // Draw 60 Radial Dashed Seconds Segments
     for (int i = 0; i < 60; i++) {
       final angle = (i * 6.0) * (math.pi / 180.0) - (math.pi / 2);
-      final isMajor = i % 5 == 0;
-      final currentDashLen = isMajor ? dashLength * 1.4 : dashLength;
 
       final innerPoint = Offset(
-        center.dx + (outerRadius - currentDashLen) * math.cos(angle),
-        center.dy + (outerRadius - currentDashLen) * math.sin(angle),
+        center.dx + (outerRadius - dashLength) * math.cos(angle),
+        center.dy + (outerRadius - dashLength) * math.sin(angle),
       );
       final outerPoint = Offset(
         center.dx + outerRadius * math.cos(angle),
@@ -76,7 +114,6 @@ class TacticalDashPainter extends CustomPainter {
 
       if (isActive) {
         if (isCurrentHead) {
-          // Extra intense glow & bright tip for active second head
           canvas.drawLine(innerPoint, outerPoint, _glowPaint);
           canvas.drawLine(
             innerPoint,
@@ -86,8 +123,6 @@ class TacticalDashPainter extends CustomPainter {
               ..strokeWidth = 4.2
               ..strokeCap = StrokeCap.round,
           );
-
-          // Leading tip glowing bullet dot
           canvas.drawCircle(
             outerPoint,
             3.5,
@@ -96,16 +131,7 @@ class TacticalDashPainter extends CustomPainter {
               ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2.0),
           );
         } else {
-          canvas.drawLine(
-            innerPoint,
-            outerPoint,
-            isMajor
-                ? (Paint()
-                  ..color = activeColor
-                  ..strokeWidth = 4.0
-                  ..strokeCap = StrokeCap.round)
-                : _activeDashPaint,
-          );
+          canvas.drawLine(innerPoint, outerPoint, _activeDashPaint);
         }
       } else {
         canvas.drawLine(innerPoint, outerPoint, _inactiveDashPaint);
@@ -113,9 +139,92 @@ class TacticalDashPainter extends CustomPainter {
     }
   }
 
+  void _drawHourArc(
+    Canvas canvas,
+    Offset center,
+    double radius,
+    double strokeWidth,
+    double progress,
+    Color baseColor,
+  ) {
+    final clampedProgress = progress.clamp(0.001, 1.0);
+
+    _trackPaint
+      ..color = Colors.white.withOpacity(0.05)
+      ..strokeWidth = strokeWidth;
+    canvas.drawCircle(center, radius, _trackPaint);
+
+    final sweepAngle = clampedProgress * 2 * math.pi;
+    const startAngle = -math.pi / 2;
+
+    final rect = Rect.fromCircle(center: center, radius: radius);
+
+    _arcPaint.strokeWidth = strokeWidth;
+    _arcPaint.shader = SweepGradient(
+      endAngle: sweepAngle,
+      colors: <Color>[
+        baseColor.withOpacity(0.2),
+        baseColor.withOpacity(0.8),
+        baseColor,
+      ],
+      stops: const <double>[0.0, 0.6, 1.0],
+      transform: const GradientRotation(startAngle),
+    ).createShader(rect);
+
+    canvas.drawArc(rect, startAngle, sweepAngle, false, _arcPaint);
+  }
+
+  void _drawMinuteGlassPointer(
+    Canvas canvas,
+    Offset center,
+    double radius,
+    double progress,
+  ) {
+    final minuteAngle = (progress * 2 * math.pi) - (math.pi / 2);
+
+    const double arrowLength = 14.0;
+    const double arrowWidth = 10.0;
+
+    final tip = Offset(
+      center.dx + radius * math.cos(minuteAngle),
+      center.dy + radius * math.sin(minuteAngle),
+    );
+
+    final innerRadius = radius - arrowLength;
+    final perpAngle = minuteAngle + (math.pi / 2);
+
+    final leftBase = Offset(
+      center.dx + innerRadius * math.cos(minuteAngle) + (arrowWidth / 2) * math.cos(perpAngle),
+      center.dy + innerRadius * math.sin(minuteAngle) + (arrowWidth / 2) * math.sin(perpAngle),
+    );
+
+    final rightBase = Offset(
+      center.dx + innerRadius * math.cos(minuteAngle) - (arrowWidth / 2) * math.cos(perpAngle),
+      center.dy + innerRadius * math.sin(minuteAngle) - (arrowWidth / 2) * math.sin(perpAngle),
+    );
+
+    final notchOffset = Offset(
+      center.dx + (innerRadius + arrowLength * 0.25) * math.cos(minuteAngle),
+      center.dy + (innerRadius + arrowLength * 0.25) * math.sin(minuteAngle),
+    );
+
+    final Path path = Path()
+      ..moveTo(tip.dx, tip.dy)
+      ..lineTo(leftBase.dx, leftBase.dy)
+      ..lineTo(notchOffset.dx, notchOffset.dy)
+      ..lineTo(rightBase.dx, rightBase.dy)
+      ..close();
+
+    canvas.drawShadow(path, Colors.black.withOpacity(0.50), 3.0, true);
+    canvas.drawPath(path, _glassArrowFill);
+    canvas.drawPath(path, _glassArrowStroke);
+  }
+
   @override
   bool shouldRepaint(covariant TacticalDashPainter oldDelegate) {
     return oldDelegate.secondsProgress != secondsProgress ||
+        oldDelegate.minutesProgress != minutesProgress ||
+        oldDelegate.hoursProgress != hoursProgress ||
         oldDelegate.activeColor != activeColor;
   }
 }

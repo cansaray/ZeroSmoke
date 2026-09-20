@@ -80,7 +80,7 @@ class _DynamicClockWidgetState extends ConsumerState<DynamicClockWidget>
 
                 final secondsProgress = (now.second + millis) / 60.0;
                 final minutesProgress = (now.minute + secondsProgress) / 60.0;
-                final hoursProgress = ((now.hour % 12) + minutesProgress) / 12.0;
+                final hoursProgress = (now.hour + minutesProgress) / 24.0;
 
                 final pulseValue = _tickerController.value;
 
