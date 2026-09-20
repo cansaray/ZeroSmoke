@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -14,11 +15,10 @@ import '../widgets/zen_mode/zen_view_widget.dart';
 /// Always-On Display (AOD) / Desk Clock Mode & Automatic Zen Recovery Screen.
 /// Features:
 /// 1. Pure black OLED optimization (`Colors.black`) & `wakelock_plus` wake lock.
-/// 2. Automatic data rotation every 10 seconds with `AnimatedSwitcher`.
-/// 3. Hourly Recovery Zen Mode: Automatically activates full-screen Zen Recovery
-///    during the first 5 minutes of every hour (minutes 0 to 4).
-/// 4. Robust memory management (clean timer disposal).
-/// 5. Downward swipe gesture to exit.
+/// 2. Automatic 5-step cycle rotation (Time -> Life -> Cigarettes -> Money -> Zen Mode).
+/// 3. OLED Burn-in Protection via slow kinetic drift (`AnimatedAlign`).
+/// 4. Battery-optimized periodic light sweep (Shimmer Effect via `ShaderMask` + `AnimationController` running only 1.5s per cycle).
+/// 5. Hourly Recovery Zen Mode & clean memory management.
 class AODScreen extends ConsumerStatefulWidget {
   const AODScreen({super.key});
 
@@ -27,16 +27,23 @@ class AODScreen extends ConsumerStatefulWidget {
 }
 
 class _AODScreenState extends ConsumerState<AODScreen>
-    with SingleTickerProviderStateMixin {
-  int _tapIndex = 0;
+    with TickerProviderStateMixin {
+  int _tapIndex = 0; // 0: Time, 1: Life, 2: Cigarettes, 3: Money, 4: Zen Mode
   bool _isHourlyZen = false;
 
   Timer? _cycleTimer;
+  Timer? _driftTimer;
   Timer? _timeCheckTimer;
   Timer? _hintTimer;
 
-  late AnimationController _fadeController;
-  late Animation<double> _fadeAnimation;
+  Alignment _currentAlignment = Alignment.center;
+  final Random _random = Random();
+
+  late final AnimationController _fadeController;
+  late final Animation<double> _fadeAnimation;
+
+  // Battery-optimized Shimmer Sweep Controller (runs for 1.5s periodically, then rests)
+  late final AnimationController _shimmerController;
 
   @override
   void initState() {
@@ -47,21 +54,36 @@ class _AODScreenState extends ConsumerState<AODScreen>
     // 2. Initial time check for Hourly Zen Mode
     _checkHourlyZenStatus();
 
-    // 3. Auto-cycle timer: rotates metrics every 10 seconds
-    _cycleTimer = Timer.periodic(const Duration(seconds: 10), (_) {
+    // 3. Shimmer Sweep Controller (1.5s duration)
+    _shimmerController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1500),
+    );
+
+    // 4. Auto-cycle timer: rotates metrics every 12 seconds & triggers shimmer
+    _cycleTimer = Timer.periodic(const Duration(seconds: 12), (_) {
       if (mounted && !_isHourlyZen) {
         setState(() {
-          _tapIndex = (_tapIndex + 1) % 4;
+          _tapIndex = (_tapIndex + 1) % 5; // 5 steps including Zen Mode
         });
+        _triggerDrift();
+        _shimmerController.forward(from: 0.0);
       }
     });
 
-    // 4. Time check timer: checks every 10 seconds to enter/exit Hourly Zen Mode (minutes 0-4)
+    // 5. Drift timer for burn-in protection (every 15 seconds)
+    _driftTimer = Timer.periodic(const Duration(seconds: 15), (_) {
+      if (mounted) {
+        _triggerDrift();
+      }
+    });
+
+    // 6. Time check timer: checks every 10 seconds to enter/exit Hourly Zen Mode (minutes 0-4)
     _timeCheckTimer = Timer.periodic(const Duration(seconds: 10), (_) {
       _checkHourlyZenStatus();
     });
 
-    // 5. Setup fade-out animation for exit hint text
+    // 7. Setup fade-out animation for exit hint text
     _fadeController = AnimationController(
       vsync: this,
       duration: const Duration(seconds: 1),
@@ -75,6 +97,18 @@ class _AODScreenState extends ConsumerState<AODScreen>
       if (mounted) {
         _fadeController.forward();
       }
+    });
+
+    // Trigger initial shimmer sweep on load
+    _shimmerController.forward(from: 0.0);
+  }
+
+  void _triggerDrift() {
+    // Generate safe random coordinates within [-0.5, 0.5] for X and [-0.35, 0.35] for Y
+    final double newX = (_random.nextDouble() * 1.0) - 0.5;
+    final double newY = (_random.nextDouble() * 0.7) - 0.35;
+    setState(() {
+      _currentAlignment = Alignment(newX, newY);
     });
   }
 
@@ -92,14 +126,15 @@ class _AODScreenState extends ConsumerState<AODScreen>
 
   @override
   void dispose() {
-    // Clean Dispose: cancel all timers to prevent memory leaks
+    // Clean Dispose: cancel all timers & controllers to prevent memory leaks
     _cycleTimer?.cancel();
+    _driftTimer?.cancel();
     _timeCheckTimer?.cancel();
     _hintTimer?.cancel();
-    
-    // Disable wake lock when leaving AOD screen
+
     WakelockPlus.disable();
     _fadeController.dispose();
+    _shimmerController.dispose();
     super.dispose();
   }
 
@@ -107,8 +142,10 @@ class _AODScreenState extends ConsumerState<AODScreen>
     if (_isHourlyZen) return;
     HapticFeedback.lightImpact();
     setState(() {
-      _tapIndex = (_tapIndex + 1) % 4;
+      _tapIndex = (_tapIndex + 1) % 5;
     });
+    _triggerDrift();
+    _shimmerController.forward(from: 0.0);
   }
 
   String _getHudTitle() {
@@ -121,6 +158,8 @@ class _AODScreenState extends ConsumerState<AODScreen>
         return "İÇİLMEYEN SİGARA";
       case 3:
         return "TOPLAM TASARRUF";
+      case 4:
+        return "ZİHİNSEL RECOVERY";
       default:
         return "DUMANSIZ ZAMAN";
     }
@@ -174,101 +213,142 @@ class _AODScreenState extends ConsumerState<AODScreen>
             child: Stack(
               alignment: Alignment.center,
               children: <Widget>[
-                // Main Switcher between Hourly Zen Recovery View and AOD Clock/Timer View
-                AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 800),
-                  switchInCurve: Curves.easeInOutCubic,
-                  switchOutCurve: Curves.easeInOutCubic,
-                  transitionBuilder: (Widget child, Animation<double> animation) {
-                    return FadeTransition(
-                      opacity: animation,
-                      child: ScaleTransition(
-                        scale: Tween<double>(begin: 0.95, end: 1.0).animate(
-                          CurvedAnimation(
-                              parent: animation, curve: Curves.easeOutCubic),
+                // OLED Burn-in Protection via slow kinetic drifting AnimatedAlign
+                AnimatedAlign(
+                  alignment: _currentAlignment,
+                  duration: const Duration(seconds: 4),
+                  curve: Curves.easeInOut,
+                  child: AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 800),
+                    switchInCurve: Curves.easeInOutCubic,
+                    switchOutCurve: Curves.easeInOutCubic,
+                    transitionBuilder:
+                        (Widget child, Animation<double> animation) {
+                      return FadeTransition(
+                        opacity: animation,
+                        child: ScaleTransition(
+                          scale: Tween<double>(begin: 0.95, end: 1.0).animate(
+                            CurvedAnimation(
+                                parent: animation, curve: Curves.easeOutCubic),
+                          ),
+                          child: child,
                         ),
-                        child: child,
-                      ),
-                    );
-                  },
-                  child: _isHourlyZen
-                      ? ZenViewWidget(
-                          key: const ValueKey<String>('hourly_zen_recovery'),
-                          accentColor: const Color(0xFF00E5FF),
-                          onReturnToDashboard: () {
-                            // Allows manually exiting hourly zen mode if desired
-                            setState(() {
-                              _isHourlyZen = false;
-                            });
-                          },
-                        )
-                      : Center(
-                          key: const ValueKey<String>('aod_clock_view'),
-                          child: SizedBox(
-                            width: 300,
-                            height: 300,
-                            child: Stack(
-                              alignment: Alignment.center,
-                              children: <Widget>[
-                                // Dynamic Clock Theme Painter (Rings & Comet)
-                                const DynamicClockWidget(
-                                  width: 290,
-                                  height: 290,
-                                ),
-
-                                // Progress Ring
-                                SizedBox(
-                                  width: 290,
-                                  height: 290,
-                                  child: CircularProgressIndicator(
-                                    value: progressValue,
-                                    strokeWidth: 4,
-                                    strokeCap: StrokeCap.round,
-                                    valueColor: const AlwaysStoppedAnimation<Color>(
-                                      Color(0xFF00D4FF),
-                                    ),
-                                    backgroundColor: Colors.white10,
+                      );
+                    },
+                    child: (_isHourlyZen || _tapIndex == 4)
+                        ? ZenViewWidget(
+                            key: ValueKey<String>(
+                                _isHourlyZen ? 'hourly_zen' : 'cycle_zen_mode'),
+                            accentColor: const Color(0xFF00E5FF),
+                            onReturnToDashboard: () {
+                              setState(() {
+                                _isHourlyZen = false;
+                                _tapIndex = 0;
+                              });
+                            },
+                          )
+                        : Center(
+                            key: const ValueKey<String>('aod_clock_view'),
+                            child: SizedBox(
+                              width: 300,
+                              height: 300,
+                              child: Stack(
+                                alignment: Alignment.center,
+                                children: <Widget>[
+                                  // Dynamic Clock Theme Painter (Rings & Comet)
+                                  const DynamicClockWidget(
+                                    width: 290,
+                                    height: 290,
                                   ),
-                                ),
 
-                                // Center Content (Title & Metric State) with Smooth AnimatedSwitcher
-                                Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: <Widget>[
-                                    Text(
-                                      _getHudTitle(),
-                                      style: GoogleFonts.plusJakartaSans(
-                                        color: const Color(0xFF8E9EB5),
-                                        fontSize: 11,
-                                        letterSpacing: 1.6,
-                                        fontWeight: FontWeight.w700,
+                                  // Progress Ring
+                                  SizedBox(
+                                    width: 290,
+                                    height: 290,
+                                    child: CircularProgressIndicator(
+                                      value: progressValue,
+                                      strokeWidth: 4,
+                                      strokeCap: StrokeCap.round,
+                                      valueColor:
+                                          const AlwaysStoppedAnimation<Color>(
+                                        Color(0xFF00D4FF),
                                       ),
+                                      backgroundColor: Colors.white10,
                                     ),
-                                    const SizedBox(height: 8),
-                                    AnimatedSwitcher(
-                                      duration: const Duration(milliseconds: 400),
-                                      switchInCurve: Curves.easeInOutCubic,
-                                      switchOutCurve: Curves.easeInOutCubic,
-                                      transitionBuilder: (Widget child, Animation<double> animation) {
-                                        return FadeTransition(
-                                          opacity: animation,
-                                          child: SlideTransition(
-                                            position: Tween<Offset>(
-                                              begin: const Offset(0.0, 0.15),
-                                              end: Offset.zero,
-                                            ).animate(animation),
+                                  ),
+
+                                  // Center Content with ShaderMask Shimmer Sweep & AnimatedSwitcher
+                                  Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: <Widget>[
+                                      Text(
+                                        _getHudTitle(),
+                                        style: GoogleFonts.plusJakartaSans(
+                                          color: const Color(0xFF8E9EB5),
+                                          fontSize: 11,
+                                          letterSpacing: 1.6,
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 8),
+                                      AnimatedBuilder(
+                                        animation: _shimmerController,
+                                        builder: (BuildContext context,
+                                            Widget? child) {
+                                          return ShaderMask(
+                                            shaderCallback: (Rect bounds) {
+                                              final double val =
+                                                  _shimmerController.value;
+                                              return LinearGradient(
+                                                begin: Alignment.topLeft,
+                                                end: Alignment.bottomRight,
+                                                colors: const <Color>[
+                                                  Colors.white,
+                                                  Color(0xFF00E5FF),
+                                                  Colors.white,
+                                                ],
+                                                stops: <double>[
+                                                  (val - 0.3)
+                                                      .clamp(0.0, 1.0),
+                                                  val.clamp(0.0, 1.0),
+                                                  (val + 0.3)
+                                                      .clamp(0.0, 1.0),
+                                                ],
+                                              ).createShader(bounds);
+                                            },
+                                            blendMode: BlendMode.srcIn,
                                             child: child,
-                                          ),
-                                        );
-                                      },
-                                      child: _buildMetricContent(metrics),
-                                    ),
-                                  ],
-                                ),
-                              ],
+                                          );
+                                        },
+                                        child: AnimatedSwitcher(
+                                          duration:
+                                              const Duration(milliseconds: 400),
+                                          switchInCurve: Curves.easeInOutCubic,
+                                          switchOutCurve: Curves.easeInOutCubic,
+                                          transitionBuilder: (Widget child,
+                                              Animation<double> animation) {
+                                            return FadeTransition(
+                                              opacity: animation,
+                                              child: SlideTransition(
+                                                position: Tween<Offset>(
+                                                  begin: const Offset(
+                                                      0.0, 0.15),
+                                                  end: Offset.zero,
+                                                ).animate(animation),
+                                                child: child,
+                                              ),
+                                            );
+                                          },
+                                          child: _buildMetricContent(metrics),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
-                        ),
+                  ),
                 ),
 
                 // Bottom Exit Hint Text (Fades out after 3 seconds)
