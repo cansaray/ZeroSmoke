@@ -395,19 +395,31 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
     final int hours = liveDuration.inHours % 24;
     final int minutes = liveDuration.inMinutes % 60;
 
-    final List<String> parts = <String>[];
-    if (years > 0) parts.add("$years Yıl");
-    if (months > 0) parts.add("$months Ay");
-    if (weeks > 0) parts.add("$weeks Hafta");
-    if (remainingDays > 0) parts.add("$remainingDays Gün");
-    if (hours > 0) parts.add("$hours Saat");
-    if (minutes > 0) parts.add("$minutes Dk");
+    final List<String> topParts = <String>[];
+    final List<String> bottomParts = <String>[];
 
-    if (parts.isEmpty) {
+    if (years > 0) topParts.add("$years Yıl");
+    if (months > 0) topParts.add("$months Ay");
+    if (weeks > 0) topParts.add("$weeks Hafta");
+
+    if (remainingDays > 0) bottomParts.add("$remainingDays Gün");
+    if (hours > 0) bottomParts.add("$hours Saat");
+    if (minutes > 0) bottomParts.add("$minutes Dk");
+
+    String result = "";
+    if (topParts.isNotEmpty) {
+      result += topParts.join("  ");
+    }
+    if (bottomParts.isNotEmpty) {
+      if (result.isNotEmpty) result += "\n";
+      result += bottomParts.join("  ");
+    }
+
+    if (result.isEmpty) {
       return "0 Dk";
     }
 
-    return parts.join(" ");
+    return result;
   }
 
   Color _getPathAccentColor(QuitStats metrics) {
