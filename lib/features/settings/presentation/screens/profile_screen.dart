@@ -13,6 +13,9 @@ import '../../../../core/security/biometric_auth_service.dart';
 import '../../../../core/services/auth_cleanup_service.dart';
 import '../../../../core/widgets/custom_app_bar.dart';
 import '../../../auth/providers/auth_provider.dart';
+import '../../../dashboard/presentation/providers/stats_provider.dart';
+import '../../../dashboard/presentation/screens/dashboard_screen.dart';
+import '../../../dashboard/presentation/widgets/rank_timeline_dialog.dart';
 
 class ProfileScreen extends ConsumerStatefulWidget {
   const ProfileScreen({super.key});
@@ -402,6 +405,18 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final User? user = ref.watch(currentUserProvider);
+    final QuitStats metrics = ref.watch(quitStatsProvider).value ??
+        QuitStats(
+          startDate: DateTime.now(),
+          duration: Duration.zero,
+          totalVolumeDuration: Duration.zero,
+          savedMoney: 0,
+          historicalLoss: 0,
+          notSmokedCount: 0,
+          lifeRegainedMinutes: 0,
+          targetProgress: 0,
+        );
+    final GamificationRank currentRank = GamificationRank.fromDuration(metrics.duration);
     final String fullName = user?.displayName ?? "Kadir Can Saray";
     final String email = user?.email ?? "cansaray@gmail.com";
 
@@ -550,7 +565,120 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   ),
                 ),
 
-                const SizedBox(height: 28),
+                const SizedBox(height: 20),
+
+                // Gamification Rank Card
+                GestureDetector(
+                  onTap: () {
+                    HapticFeedback.mediumImpact();
+                    showRankTimelineDialog(context, metrics.startDate, metrics.days);
+                  },
+                  child: Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        colors: <Color>[
+                          currentRank.primaryColor.withValues(alpha: 0.18),
+                          currentRank.secondaryColor.withValues(alpha: 0.08),
+                        ],
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                      ),
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(
+                        color: currentRank.primaryColor.withValues(alpha: 0.4),
+                        width: 1.2,
+                      ),
+                      boxShadow: <BoxShadow>[
+                        BoxShadow(
+                          color: currentRank.primaryColor.withValues(alpha: 0.15),
+                          blurRadius: 12,
+                          spreadRadius: 1,
+                        ),
+                      ],
+                    ),
+                    child: Row(
+                      children: <Widget>[
+                        // Rank Icon Container
+                        Container(
+                          width: 44,
+                          height: 44,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: currentRank.primaryColor.withValues(alpha: 0.2),
+                            border: Border.all(
+                              color: currentRank.primaryColor,
+                              width: 1.5,
+                            ),
+                          ),
+                          child: Icon(
+                            currentRank.icon,
+                            color: Colors.white,
+                            size: 22,
+                          ),
+                        ),
+                        const SizedBox(width: 14),
+
+                        // Rank Details
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: <Widget>[
+                              Row(
+                                children: <Widget>[
+                                  Text(
+                                    currentRank.title,
+                                    style: GoogleFonts.plusJakartaSans(
+                                      color: Colors.white,
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.bold,
+                                      letterSpacing: 0.8,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                    decoration: BoxDecoration(
+                                      color: currentRank.primaryColor.withValues(alpha: 0.25),
+                                      borderRadius: BorderRadius.circular(6),
+                                    ),
+                                    child: Text(
+                                      currentRank.phaseName,
+                                      style: GoogleFonts.plusJakartaSans(
+                                        color: currentRank.primaryColor,
+                                        fontSize: 10,
+                                        fontWeight: FontWeight.w800,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                '${metrics.days} gün temiz nefes • Rütbe Zaman Çizelgesi',
+                                style: GoogleFonts.plusJakartaSans(
+                                  color: const Color(0xFF8E9EB5),
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+
+                        // Chevron
+                        const Icon(
+                          Icons.chevron_right_rounded,
+                          color: Colors.white54,
+                          size: 22,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+
+                const SizedBox(height: 20),
 
                 // 2. Action Buttons (Glass Cards)
                 Container(

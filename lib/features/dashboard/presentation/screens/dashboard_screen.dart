@@ -32,8 +32,8 @@ import 'package:zero_smoke/features/dashboard/presentation/widgets/urge_log_dial
 import 'package:zero_smoke/features/dashboard/presentation/widgets/dynamic_hud_particle_background.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:zero_smoke/core/utils/currency_formatter.dart';
+import 'package:zero_smoke/features/clock_theme/clock_theme.dart';
 import '../widgets/motivational_poster_widget.dart';
-import '../widgets/rank_timeline_dialog.dart';
 import '../widgets/water_capsule_widget.dart';
 import '../../models/health_milestone.dart';
 import '../providers/willpower_score_provider.dart';
@@ -1006,14 +1006,6 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
     required bool hasMilestoneToday,
     required double progressValue,
   }) {
-    if (_isInitializing) {
-      return const SizedBox(
-        key: ValueKey<String>('initializing_stage'),
-        width: 280,
-        height: 280,
-      );
-    }
-
     // DEBUG HOOK FOR SLOGAN/NEON TEST
     final int debugSloganTrigger = ref.watch(debugForceSloganProvider);
     if (debugSloganTrigger > 0) {
@@ -1057,7 +1049,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
         children: <Widget>[
           // Underlying glowing neon tube track
           Opacity(
-            opacity: 0.4,
+            opacity: 0.35,
             child: Container(
               width: 280,
               height: 280,
@@ -1088,7 +1080,12 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
               ),
             ),
           ),
-          // Dynamic progress ring
+          // Dynamic Active Theme Clock Painter (NeonComet, TacticalDash, SciFiMinimal, BreathingPulse)
+          const DynamicClockWidget(
+            width: 280,
+            height: 280,
+          ),
+          // Dynamic progress ring overlay
           TweenAnimationBuilder<double>(
             tween: Tween<double>(begin: 0.0, end: progressValue),
             duration: const Duration(milliseconds: 1500),
@@ -1101,12 +1098,12 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                   scale: 1.02,
                   child: CircularProgressIndicator(
                     value: value,
-                    strokeWidth: 8,
+                    strokeWidth: 4,
                     strokeCap: StrokeCap.round,
                     valueColor: AlwaysStoppedAnimation<Color>(
                       hasMilestoneToday
                           ? Colors.amberAccent
-                          : currentRank.primaryColor,
+                          : currentRank.primaryColor.withOpacity(0.85),
                     ),
                     backgroundColor: Colors.transparent,
                   ),
@@ -1161,6 +1158,47 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
               ),
             ),
           ),
+          // Sleek Glassmorphic Theme Orb Button on Top Right of Stage
+          Positioned(
+            top: 6,
+            right: 6,
+            child: Material(
+              color: Colors.transparent,
+              child: InkWell(
+                borderRadius: BorderRadius.circular(20),
+                onTap: () {
+                  HapticFeedback.lightImpact();
+                  showClockThemeBottomSheet(context, ref);
+                },
+                child: Container(
+                  width: 38,
+                  height: 38,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: const Color(0xFF0B0E14).withOpacity(0.75),
+                    border: Border.all(
+                      color: currentRank.primaryColor.withOpacity(0.5),
+                      width: 1.2,
+                    ),
+                    boxShadow: <BoxShadow>[
+                      BoxShadow(
+                        color: currentRank.primaryColor.withOpacity(0.25),
+                        blurRadius: 10,
+                        spreadRadius: 1,
+                      ),
+                    ],
+                  ),
+                  child: Center(
+                    child: Icon(
+                      Icons.palette_outlined,
+                      size: 18,
+                      color: currentRank.primaryColor,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
         ],
       ),
     );
@@ -1198,7 +1236,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
               onTap: () => _showGlassmorphicMoodBottomSheet(context),
               behavior: HitTestBehavior.opaque,
               child: Padding(
-                padding: const EdgeInsets.only(bottom: 8.0),
+                padding: const EdgeInsets.only(bottom: 6.0),
                 child: Text(
                   currentMood.emoji,
                   style: TextStyle(
@@ -1213,46 +1251,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                 ),
               ),
             ),
-            
-            // Embedded Rank Badge
-            GestureDetector(
-              onTap: () {
-                showRankTimelineDialog(context, metrics.startDate, metrics.days);
-              },
-              behavior: HitTestBehavior.opaque,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    "🎖️ ${currentRank.title}",
-                    style: GoogleFonts.plusJakartaSans(
-                      color: currentRank.primaryColor,
-                      fontSize: 14,
-                      fontWeight: FontWeight.bold,
-                      letterSpacing: 1.2,
-                      shadows: <Shadow>[
-                        Shadow(
-                          color: currentRank.primaryColor.withOpacity(0.5),
-                          blurRadius: 10,
-                        ),
-                        Shadow(
-                          color: Colors.black.withOpacity(0.8),
-                          offset: const Offset(1, 1),
-                          blurRadius: 4,
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  const Icon(
-                    Icons.keyboard_arrow_down_rounded,
-                    color: Color(0xFF64748B),
-                    size: 12,
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 4),
             Text(
               _getHudTitle(metrics),
               style: GoogleFonts.plusJakartaSans(
@@ -1601,7 +1600,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                   ),
 
                   // 2. Spacing
-                  const SizedBox(height: 28),
+                  const SizedBox(height: 18),
 
                   // 3. Central Stage: Floating Frosted Glass Disk with Underlying Neon Tube Glow
                   AnimatedSwitcher(
@@ -1624,7 +1623,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                   ),
 
                   // Spacing below Hero Area
-                  const SizedBox(height: 24),
+                  const SizedBox(height: 20),
 
                   // 4. Vertical Water Capsule Widget (1-Tap Direct Water Logging)
                   Padding(
@@ -1641,7 +1640,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                           _showWaterLogBottomSheet(context, isAdding: true),
                     ),
                   ),
-                  const SizedBox(height: 100),
+                  const SizedBox(height: 108),
                 ],
               ),
             ),

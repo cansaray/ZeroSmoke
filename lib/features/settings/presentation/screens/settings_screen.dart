@@ -10,6 +10,7 @@ import '../../../../core/widgets/custom_app_bar.dart';
 import '../../../../core/services/home_widget_service.dart';
 import '../../../../core/services/preferences_service.dart';
 import '../../../dashboard/presentation/providers/stats_provider.dart';
+import 'package:zero_smoke/features/clock_theme/clock_theme.dart';
 import '../providers/notification_provider.dart';
 import '../providers/sensory_settings_provider.dart';
 import '../widgets/custom_notification_schedule_sheet.dart';
@@ -368,6 +369,50 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         ],
                       ),
                       onTap: () => _showFontSelectionModal(context, ref, currentFont),
+                    ),
+
+                    Divider(
+                      color: Colors.white.withValues(alpha: 0.05),
+                      height: 1,
+                    ),
+
+                    // Clock Theme Row
+                    ListTile(
+                      dense: true,
+                      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                      leading: const Icon(
+                        Icons.blur_circular,
+                        size: 20,
+                        color: Color(0xFF00D4FF),
+                      ),
+                      title: Text(
+                        "Sayaç Teması",
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
+                          color: Colors.white,
+                        ),
+                      ),
+                      trailing: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: <Widget>[
+                          Text(
+                            ref.watch(clockThemeProvider).currentTheme.displayName,
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w600,
+                              color: const Color(0xFF8E9EB5),
+                            ),
+                          ),
+                          const SizedBox(width: 4),
+                          const Icon(
+                            Icons.chevron_right_rounded,
+                            color: Color(0xFF8E9EB5),
+                            size: 20,
+                          ),
+                        ],
+                      ),
+                      onTap: () => showClockThemeBottomSheet(context, ref),
                     ),
 
                     Divider(

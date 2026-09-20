@@ -10,6 +10,7 @@ import '../../../../core/theme/day_cycle_controller.dart';
 import '../../../../core/navigation/navigation_provider.dart';
 import '../../../../core/services/auth_cleanup_service.dart';
 import '../../../achievements/presentation/screens/certificates_screen.dart';
+import '../../../clock_theme/clock_theme.dart';
 import '../../../settings/presentation/screens/about_screen.dart';
 import '../../../settings/presentation/screens/edit_settings_screen.dart';
 import '../../../settings/presentation/screens/profile_screen.dart';
@@ -217,6 +218,7 @@ class TopDownMenuSheet extends ConsumerWidget {
                             children: <Widget>[
                               _buildMenuItem(
                                 context,
+                                ref,
                                 icon: Icons.person_outline_rounded,
                                 iconColor: const Color(0xFF00D4FF),
                                 title: "Profilim",
@@ -232,6 +234,7 @@ class TopDownMenuSheet extends ConsumerWidget {
                               ),
                               _buildMenuItem(
                                 context,
+                                ref,
                                 icon: Icons.edit_note_rounded,
                                 iconColor: const Color(0xFF00D4FF),
                                 title: "Bilgilerimi Düzenle",
@@ -248,6 +251,7 @@ class TopDownMenuSheet extends ConsumerWidget {
                             children: <Widget>[
                               _buildMenuItem(
                                 context,
+                                ref,
                                 icon: Icons.workspace_premium_rounded,
                                 iconColor: const Color(0xFFFF9F1C),
                                 title: "Sertifikalarım",
@@ -264,6 +268,7 @@ class TopDownMenuSheet extends ConsumerWidget {
                             children: <Widget>[
                               _buildMenuItem(
                                 context,
+                                ref,
                                 icon: Icons.tune_rounded,
                                 iconColor: const Color(0xFF00D4FF),
                                 title: "Uygulama Ayarları",
@@ -279,6 +284,23 @@ class TopDownMenuSheet extends ConsumerWidget {
                               ),
                               _buildMenuItem(
                                 context,
+                                ref,
+                                icon: Icons.blur_circular,
+                                iconColor: const Color(0xFF00E5FF),
+                                title: "Sayaç Temasını Değiştir",
+                                routeKey: 'clock_theme',
+                                isFirst: false,
+                                isLast: false,
+                              ),
+                              const Divider(
+                                color: Colors.white10,
+                                height: 1,
+                                indent: 16,
+                                endIndent: 16,
+                              ),
+                              _buildMenuItem(
+                                context,
+                                ref,
                                 icon: Icons.info_outline_rounded,
                                 iconColor: const Color(0xFF8E9EB5),
                                 title: "Hakkında",
@@ -339,7 +361,8 @@ class TopDownMenuSheet extends ConsumerWidget {
   }
 
   Widget _buildMenuItem(
-    BuildContext context, {
+    BuildContext context,
+    WidgetRef ref, {
     required IconData icon,
     required Color iconColor,
     required String title,
@@ -359,7 +382,7 @@ class TopDownMenuSheet extends ConsumerWidget {
         onTap: () {
           HapticFeedback.lightImpact();
           Navigator.pop(context);
-          _navigateToRoute(context, routeKey);
+          _navigateToRoute(context, ref, routeKey);
         },
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
@@ -436,7 +459,7 @@ class TopDownMenuSheet extends ConsumerWidget {
     );
   }
 
-  void _navigateToRoute(BuildContext context, String routeKey) {
+  void _navigateToRoute(BuildContext context, WidgetRef ref, String routeKey) {
     switch (routeKey) {
       case 'profile':
         Navigator.push(
@@ -458,6 +481,9 @@ class TopDownMenuSheet extends ConsumerWidget {
           context,
           MaterialPageRoute<void>(builder: (_) => const SettingsScreen()),
         );
+        break;
+      case 'clock_theme':
+        showClockThemeBottomSheet(context, ref);
         break;
       case 'about':
         Navigator.push(
