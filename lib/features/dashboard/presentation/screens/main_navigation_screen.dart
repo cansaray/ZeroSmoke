@@ -9,7 +9,6 @@ import '../../../../core/theme/day_cycle_theme.dart';
 import '../../../../core/theme/day_cycle_controller.dart';
 import '../../../../core/navigation/navigation_provider.dart';
 import '../../../../core/services/auth_cleanup_service.dart';
-import '../../../achievements/presentation/screens/certificates_screen.dart';
 import '../../../clock_theme/clock_theme.dart';
 import '../../../settings/presentation/screens/about_screen.dart';
 import '../../../settings/presentation/screens/edit_settings_screen.dart';
@@ -245,24 +244,7 @@ class TopDownMenuSheet extends ConsumerWidget {
                             ],
                           ),
 
-                          // 2. BAŞARI
-                          _buildCategoryHeader("BAŞARI"),
-                          _buildGlassGroup(
-                            children: <Widget>[
-                              _buildMenuItem(
-                                context,
-                                ref,
-                                icon: Icons.workspace_premium_rounded,
-                                iconColor: const Color(0xFFFF9F1C),
-                                title: "Sertifikalarım",
-                                routeKey: 'certificates',
-                                isFirst: true,
-                                isLast: true,
-                              ),
-                            ],
-                          ),
-
-                          // 3. UYGULAMA & SİSTEM
+                          // 2. UYGULAMA & SİSTEM
                           _buildCategoryHeader("UYGULAMA & SİSTEM"),
                           _buildGlassGroup(
                             children: <Widget>[
@@ -472,9 +454,6 @@ class TopDownMenuSheet extends ConsumerWidget {
           context,
           MaterialPageRoute<void>(builder: (_) => const EditSettingsScreen()),
         );
-        break;
-      case 'certificates':
-        CertificatesScreen.navigateTo(context);
         break;
       case 'settings':
         Navigator.push(

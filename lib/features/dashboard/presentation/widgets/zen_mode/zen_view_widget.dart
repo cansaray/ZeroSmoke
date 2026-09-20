@@ -266,12 +266,12 @@ class WallStencilQuoteWidget extends StatelessWidget {
             text: '$word ',
             style: GoogleFonts.montserrat(
               color: highlightColor,
-              fontSize: 16,
+              fontSize: 19,
               fontWeight: FontWeight.w900,
-              letterSpacing: 1.1,
+              letterSpacing: 1.2,
               shadows: <Shadow>[
                 Shadow(
-                  color: highlightColor.withOpacity(0.6),
+                  color: highlightColor.withOpacity(0.65),
                   blurRadius: 10,
                 ),
               ],
@@ -284,9 +284,9 @@ class WallStencilQuoteWidget extends StatelessWidget {
             text: '$word ',
             style: GoogleFonts.montserrat(
               color: const Color(0xFFF1F5F9),
-              fontSize: 15,
+              fontSize: 17,
               fontWeight: FontWeight.w700,
-              letterSpacing: 0.9,
+              letterSpacing: 1.0,
             ),
           ),
         );

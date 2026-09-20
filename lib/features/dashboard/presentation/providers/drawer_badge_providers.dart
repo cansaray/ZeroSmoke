@@ -72,8 +72,6 @@ class UnreadNotificationsNotifier extends Notifier<int> {
 final NotifierProvider<UnreadNotificationsNotifier, int> unreadNotificationsCountProvider =
     NotifierProvider<UnreadNotificationsNotifier, int>(UnreadNotificationsNotifier.new);
 
-/// Reactive provider for unread certificates badge count.
-final StateProvider<int> unreadCertificatesCountProvider = StateProvider<int>((Ref ref) => 0);
 
 /// Reactive provider for spotter badge count.
 final StateProvider<int> spotterBadgeCountProvider = StateProvider<int>((Ref ref) => 0);

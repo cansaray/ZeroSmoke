@@ -1,10 +1,6 @@
 import 'dart:async';
-import 'dart:convert';
-import 'dart:io';
-import 'dart:math' as math;
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -27,20 +23,14 @@ import 'package:zero_smoke/features/dashboard/presentation/providers/water_intak
 import 'package:zero_smoke/features/dashboard/presentation/providers/willpower_streak_provider.dart';
 import 'package:zero_smoke/features/dashboard/presentation/widgets/urge_log_dialog.dart';
 import 'package:zero_smoke/features/dashboard/presentation/widgets/dynamic_hud_particle_background.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-import 'package:zero_smoke/core/utils/currency_formatter.dart';
 import 'package:zero_smoke/features/clock_theme/clock_theme.dart';
 import '../widgets/drop_down_greeting_banner.dart';
-import '../widgets/motivational_poster_widget.dart';
 import '../widgets/zen_mode/zen_view_widget.dart';
 import '../widgets/water_capsule_widget.dart';
 import '../../models/health_milestone.dart';
 import '../providers/willpower_score_provider.dart';
 import 'health_gains_screen.dart';
 import 'analytics_dashboard.dart';
-import '../../../../features/achievements/presentation/screens/achievements_screen.dart';
-import '../../../../features/achievements/presentation/providers/medal_ceremony_provider.dart';
-import '../../../debug/debug_menu_widget.dart';
 import '../widgets/medal_ceremony_overlay.dart';
 import 'main_navigation_screen.dart';
 
@@ -318,6 +308,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
     _playMasterWelcomeHaptic();
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      _checkAndPromptDailyMoodLog();
       final QuitStats? stats = ref.read(quitStatsProvider).value;
       if (stats != null) {
         final int days = stats.duration.inDays;
@@ -361,14 +352,49 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
       case 0:
         return "DUMANSIZ ZAMAN";
       case 1:
-        return "KAZANILAN ÖMÜR";
+        return "TOPLAM GEÇEN SÜRE";
       case 2:
-        return "İÇİLMEYEN SİGARA";
+        return "KAZANILAN ÖMÜR";
       case 3:
-        return "TASARRUF";
+        return "İÇİLMEYEN SİGARA";
+      case 4:
+        return "TOPLAM TASARRUF";
       default:
         return "DUMANSIZ ZAMAN";
     }
+  }
+
+  String _getDetailedTimeBreakdown(DateTime quitDate) {
+    final DateTime now = DateTime.now();
+    if (now.isBefore(quitDate)) {
+      return "0 Gün";
+    }
+
+    int years = now.year - quitDate.year;
+    int months = now.month - quitDate.month;
+    int days = now.day - quitDate.day;
+
+    if (days < 0) {
+      months--;
+      final int daysInLastMonth = DateTime(now.year, now.month, 0).day;
+      days += daysInLastMonth;
+    }
+
+    if (months < 0) {
+      years--;
+      months += 12;
+    }
+
+    final int weeks = days ~/ 7;
+    final int remainingDays = days % 7;
+
+    final List<String> parts = <String>[];
+    if (years > 0) parts.add("$years Yıl");
+    if (months > 0) parts.add("$months Ay");
+    if (weeks > 0) parts.add("$weeks Hafta");
+    if (remainingDays > 0 || parts.isEmpty) parts.add("$remainingDays Gün");
+
+    return parts.join(" ");
   }
 
   Color _getPathAccentColor(QuitStats metrics) {
@@ -523,6 +549,72 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
     );
   }
 
+  static const String _prefDailyMoodKey = 'last_daily_mood_log_date';
+
+  Future<void> _checkAndPromptDailyMoodLog() async {
+    try {
+      final SharedPreferences prefs = await SharedPreferences.getInstance();
+      final DateTime now = DateTime.now();
+      final String todayStr =
+          "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}";
+
+      final String? lastLoggedDate = prefs.getString(_prefDailyMoodKey);
+
+      if (lastLoggedDate != todayStr && mounted) {
+        // Mark today as prompted so it executes strictly ONCE per calendar day (24h period)
+        await prefs.setString(_prefDailyMoodKey, todayStr);
+
+        if (!mounted) return;
+
+        // Show a gentle quick notification banner
+        ScaffoldMessenger.of(context).hideCurrentSnackBar();
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Row(
+              children: <Widget>[
+                const Icon(Icons.psychology_rounded,
+                    color: Colors.cyanAccent, size: 20),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    "Günün Ruh Hali Kaydı: Bugün kendinizi nasıl hissediyorsunuz?",
+                    style: GoogleFonts.plusJakartaSans(
+                      color: Colors.white,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            backgroundColor: const Color(0xFF0F172A),
+            behavior: SnackBarBehavior.floating,
+            shape:
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+            duration: const Duration(seconds: 4),
+          ),
+        );
+
+        // Open the glassmorphic mood selection sheet automatically
+        _showGlassmorphicMoodBottomSheet(context);
+      }
+    } catch (e) {
+      debugPrint("DashboardScreen: Error checking daily mood prompt: $e");
+    }
+  }
+
+  Future<void> _markDailyMoodLogged() async {
+    try {
+      final SharedPreferences prefs = await SharedPreferences.getInstance();
+      final DateTime now = DateTime.now();
+      final String todayStr =
+          "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}";
+      await prefs.setString(_prefDailyMoodKey, todayStr);
+    } catch (e) {
+      debugPrint("DashboardScreen: Error marking daily mood logged: $e");
+    }
+  }
+
   void _showGlassmorphicMoodBottomSheet(BuildContext context) {
     HapticFeedback.mediumImpact();
     showGeneralDialog<void>(
@@ -603,6 +695,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                                 NotificationService
                                     .suppressUpcomingMoodReminderForSlot(
                                         DateTime.now());
+                                _markDailyMoodLogged();
                                 Navigator.pop(context);
                               },
                               borderRadius: BorderRadius.circular(16),
@@ -689,10 +782,10 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
       child: Stack(
         alignment: Alignment.center,
         children: <Widget>[
-          // 1. Transparent Frosted Glassmorphic Base Container (Matching Water Widget Aesthetic)
+          // 1. Transparent Frosted Glassmorphic Base Container (Enhanced 3D & Frosted Glass)
           ClipOval(
             child: BackdropFilter(
-              filter: ui.ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+              filter: ui.ImageFilter.blur(sigmaX: 24, sigmaY: 24),
               child: Container(
                 width: 276,
                 height: 276,
@@ -703,26 +796,26 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                     colors: <Color>[
-                      Colors.white.withOpacity(0.18),
-                      Colors.white.withOpacity(0.04),
-                      const Color(0xFF0F172A).withOpacity(0.35),
+                      Colors.white.withOpacity(0.24),
+                      Colors.white.withOpacity(0.06),
+                      const Color(0xFF0F172A).withOpacity(0.45),
                     ],
                     stops: const <double>[0.0, 0.45, 1.0],
                   ),
                   border: Border.all(
-                    color: Colors.white.withOpacity(0.22),
-                    width: 1.5,
+                    color: Colors.white.withOpacity(0.28),
+                    width: 1.8,
                   ),
                   boxShadow: <BoxShadow>[
                     BoxShadow(
-                      color: Colors.black.withOpacity(0.40),
-                      blurRadius: 20,
-                      offset: const Offset(0, 10),
+                      color: Colors.black.withOpacity(0.55),
+                      blurRadius: 28,
+                      offset: const Offset(0, 12),
                     ),
                     BoxShadow(
-                      color: currentRank.primaryColor.withOpacity(0.15),
-                      blurRadius: 24,
-                      spreadRadius: 1,
+                      color: currentRank.primaryColor.withOpacity(0.22),
+                      blurRadius: 32,
+                      spreadRadius: 2,
                     ),
                   ],
                 ),
@@ -806,7 +899,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
         onTap: () {
           HapticFeedback.lightImpact();
           setState(() {
-            _tapIndex = (_tapIndex + 1) % 4;
+            _tapIndex = (_tapIndex + 1) % 5;
           });
         },
         onLongPress: () {
@@ -857,20 +950,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                   ],
                 ),
               ),
-              const SizedBox(height: 4),
-              Text(
-                "${metrics.duration.inDays} GÜN",
-                style: GoogleFonts.plusJakartaSans(
-                  color: Colors.white54,
-                  fontSize: 14,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 1.2,
-                  fontFeatures: const <FontFeature>[
-                    FontFeature.tabularFigures()
-                  ],
-                ),
-              ),
-              const SizedBox(height: 6),
+              const SizedBox(height: 8),
               Consumer(
                 builder: (BuildContext context, WidgetRef ref, Widget? child) {
                   final QuitStats? liveMetrics =
@@ -905,6 +985,65 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                 },
               ),
             ] else if (_tapIndex == 1) ...[
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12.0),
+                child: Text(
+                  _getDetailedTimeBreakdown(metrics.startDate),
+                  textAlign: TextAlign.center,
+                  style: GoogleFonts.rajdhani(
+                    color: Colors.white,
+                    fontSize: 22,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 0.8,
+                    shadows: <Shadow>[
+                      Shadow(
+                        color: currentRank.primaryColor.withOpacity(0.8),
+                        blurRadius: 15,
+                      ),
+                      Shadow(
+                        color: Colors.black.withOpacity(0.9),
+                        offset: const Offset(1, 2),
+                        blurRadius: 4,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 8),
+              Consumer(
+                builder: (BuildContext context, WidgetRef ref, Widget? child) {
+                  final QuitStats? liveMetrics =
+                      ref.watch(quitStatsProvider).value;
+                  final int liveHours = liveMetrics != null
+                      ? (liveMetrics.duration.inHours % 24)
+                      : (metrics.duration.inHours % 24);
+                  final int liveMinutes = liveMetrics != null
+                      ? (liveMetrics.duration.inMinutes % 60)
+                      : (metrics.duration.inMinutes % 60);
+                  final int liveSeconds = liveMetrics != null
+                      ? (liveMetrics.duration.inSeconds % 60)
+                      : (metrics.duration.inSeconds % 60);
+                  return Text(
+                    "${liveHours.toString().padLeft(2, '0')}:${liveMinutes.toString().padLeft(2, '0')}:${liveSeconds.toString().padLeft(2, '0')}",
+                    style: GoogleFonts.jetBrainsMono(
+                      color: const Color(0xFFFFFFFF),
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      fontFeatures: const <FontFeature>[
+                        FontFeature.tabularFigures()
+                      ],
+                      letterSpacing: 1.0,
+                      shadows: <Shadow>[
+                        Shadow(
+                          color: Colors.white.withValues(alpha: 0.4),
+                          blurRadius: 10,
+                        ),
+                      ],
+                    ),
+                  );
+                },
+              ),
+            ] else if (_tapIndex == 2) ...[
               Text(
                 _formatLifeRegained(metrics.lifeRegainedMinutes),
                 style: GoogleFonts.rajdhani(
@@ -922,16 +1061,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                   ],
                 ),
               ),
-              const SizedBox(height: 8),
-              Text(
-                "SİGARA İÇİLMEDEN KAZANILAN 🫁",
-                style: GoogleFonts.plusJakartaSans(
-                  color: Colors.white54,
-                  fontSize: 10,
-                  letterSpacing: 1.5,
-                ),
-              ),
-            ] else if (_tapIndex == 2) ...[
+            ] else if (_tapIndex == 3) ...[
               Text(
                 CurrencyFormatter.formatInteger(metrics.notSmokedCount,
                     suffix: 'Adet'),
@@ -950,15 +1080,6 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                   ],
                 ),
               ),
-              const SizedBox(height: 8),
-              Text(
-                "PAS GEÇİLEN SİGARA 🚭",
-                style: GoogleFonts.plusJakartaSans(
-                  color: Colors.white54,
-                  fontSize: 10,
-                  letterSpacing: 1.5,
-                ),
-              ),
             ] else ...[
               Text(
                 CurrencyFormatter.format(metrics.savedMoney),
@@ -975,15 +1096,6 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                       blurRadius: 12,
                     ),
                   ],
-                ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                "KAZANILAN BİRİKİM 💰",
-                style: GoogleFonts.plusJakartaSans(
-                  color: Colors.white54,
-                  fontSize: 10,
-                  letterSpacing: 1.5,
                 ),
               ),
             ],
@@ -1240,35 +1352,35 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                   // 2. Spacing
                   const SizedBox(height: 18),
 
-                  // 3. Main View Switcher: Dashboard View vs Zen View
+                  // 3. Main View Switcher: Dashboard View vs Zen View (Single-Fluid Top-Anchored Transition)
                   AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 500),
+                    duration: const Duration(milliseconds: 450),
                     switchInCurve: Curves.easeOutCubic,
                     switchOutCurve: Curves.easeInCubic,
+                    layoutBuilder:
+                        (Widget? currentChild, List<Widget> previousChildren) {
+                      return Stack(
+                        alignment: Alignment.topCenter,
+                        children: <Widget>[
+                          ...previousChildren,
+                          if (currentChild != null) currentChild,
+                        ],
+                      );
+                    },
                     transitionBuilder:
                         (Widget child, Animation<double> animation) {
                       return FadeTransition(
                         opacity: animation,
-                        child: SlideTransition(
-                          position: Tween<Offset>(
-                            begin: const Offset(0.0, -0.08), // Smooth downward slide from top
-                            end: Offset.zero,
-                          ).animate(
+                        child: ScaleTransition(
+                          alignment: Alignment.topCenter,
+                          scale: Tween<double>(begin: 0.90, end: 1.0).animate(
                             CurvedAnimation(
                               parent: animation,
                               curve: Curves.easeOutCubic,
+                              reverseCurve: Curves.easeInCubic,
                             ),
                           ),
-                          child: ScaleTransition(
-                            alignment: Alignment.topLeft, // Expands from top-left button
-                            scale: Tween<double>(begin: 0.92, end: 1.0).animate(
-                              CurvedAnimation(
-                                parent: animation,
-                                curve: Curves.easeOutCubic,
-                              ),
-                            ),
-                            child: child,
-                          ),
+                          child: child,
                         ),
                       );
                     },

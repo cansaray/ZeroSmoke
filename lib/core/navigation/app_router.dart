@@ -1,14 +1,11 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
-import '../../features/achievements/presentation/screens/certificate_viewer_screen.dart';
-import '../../features/achievements/presentation/screens/certificates_screen.dart';
 import '../../features/auth/presentation/screens/auth_wrapper.dart';
 import '../../features/dashboard/presentation/screens/analytics_dashboard.dart';
 import '../../features/dashboard/presentation/screens/avoided_detail_screen.dart';
 import '../../features/dashboard/presentation/screens/main_navigation_screen.dart';
 import '../../features/dashboard/presentation/screens/savings_detail_screen.dart';
-import '../services/certificate_service.dart';
 import '../../features/onboarding/presentation/screens/language_selection_screen.dart';
 
 /// Global RouteObserver for RouteAware lifecycle callbacks
@@ -38,8 +35,6 @@ abstract class AppRouter {
   static const String mainNavigation = '/main';
   static const String savingsDetail = '/savings_detail';
   static const String avoidedDetail = '/avoided_detail';
-  static const String certificates = '/certificates';
-  static const String certificateViewer = '/certificate_viewer';
   static const String dayCycleDemo = '/day_cycle_demo';
   static const String analyticsDashboard = '/analytics_dashboard';
   static const String languageSelection = '/language_selection';
@@ -93,20 +88,6 @@ abstract class AppRouter {
               child: child,
             );
           },
-        );
-      case certificates:
-        return CupertinoPageRoute<dynamic>(
-          builder: (_) => const CertificatesScreen(),
-          settings: settings,
-        );
-      case certificateViewer:
-        final params = settings.arguments as CertificateParams?;
-        if (params == null) {
-          return _errorRoute(settings);
-        }
-        return CupertinoPageRoute<dynamic>(
-          builder: (_) => CertificateViewerScreen(params: params),
-          settings: settings,
         );
       case dayCycleDemo:
         return CupertinoPageRoute<dynamic>(

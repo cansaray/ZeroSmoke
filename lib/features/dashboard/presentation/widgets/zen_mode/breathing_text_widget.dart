@@ -18,8 +18,8 @@ class BreathingTextWidget extends StatefulWidget {
     this.staticText = "DUMANI BIRAK,",
     this.breathingText = "ÖZGÜRCE NEFES AL.",
     this.accentColor = const Color(0xFF00E5FF),
-    this.staticFontSize = 18.0,
-    this.breathingFontSize = 23.0,
+    this.staticFontSize = 16.0,
+    this.breathingFontSize = 20.0,
   });
 
   @override
