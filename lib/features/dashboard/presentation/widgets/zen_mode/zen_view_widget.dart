@@ -3,14 +3,17 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'breathing_text_widget.dart';
-import 'reveal_text_widget.dart';
 
 /// The complete Zen Recovery Mode View widget.
 ///
-/// Features a 3D transparent frosted glass container, continuous breathing
-/// animation on the primary slogan, a dynamic random sub-quote loaded from
-/// `assets/tactical_quotes.json`, and a minimalist modern return orb button.
+/// Single unified 3D transparent frosted glass container featuring:
+/// - App Logo
+/// - Breathing Primary Slogan ("DUMANI BIRAK, ÖZGÜRCE NEFES AL.")
+/// - Sleek Glass Divider Line
+/// - Wall Stencil Poster style random quote from `tactical_quotes.json`
+/// - Minimalist Dashboard Return Orb Button at bottom.
 class ZenViewWidget extends StatefulWidget {
   final Color accentColor;
   final VoidCallback? onReturnToDashboard;
@@ -27,7 +30,7 @@ class ZenViewWidget extends StatefulWidget {
 
 class _ZenViewWidgetState extends State<ZenViewWidget> {
   String _randomQuote =
-      "Her gün yeni bir başlangıçtır; dünkü hataların bugünkü kararlarını yönetmesine izin verme.";
+      "DİSİPLİN, HEDEFLER İLE BAŞARI ARASINDAKİ KÖPRÜDÜR.";
 
   @override
   void initState() {
@@ -69,7 +72,7 @@ class _ZenViewWidgetState extends State<ZenViewWidget> {
           child: BackdropFilter(
             filter: ui.ImageFilter.blur(sigmaX: 20, sigmaY: 20),
             child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 36),
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 28),
               decoration: BoxDecoration(
                 // 3D Glass Specular Reflection Gradient
                 gradient: LinearGradient(
@@ -106,60 +109,71 @@ class _ZenViewWidgetState extends State<ZenViewWidget> {
                 mainAxisSize: MainAxisSize.min,
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: <Widget>[
-                  // Zen Icon Badge
+                  // 1. App Logo Icon Badge with Glass Border & Glow
                   Container(
-                    width: 48,
-                    height: 48,
+                    width: 52,
+                    height: 52,
+                    padding: const EdgeInsets.all(3.0),
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: widget.accentColor.withOpacity(0.15),
+                      color: Colors.black.withOpacity(0.35),
                       border: Border.all(
-                        color: widget.accentColor.withOpacity(0.5),
-                        width: 1.2,
+                        color: widget.accentColor.withOpacity(0.6),
+                        width: 1.5,
                       ),
                       boxShadow: <BoxShadow>[
                         BoxShadow(
-                          color: widget.accentColor.withOpacity(0.25),
-                          blurRadius: 12,
+                          color: widget.accentColor.withOpacity(0.3),
+                          blurRadius: 14,
+                          spreadRadius: 1,
                         ),
                       ],
                     ),
-                    child: Icon(
-                      Icons.spa_rounded,
-                      color: widget.accentColor,
-                      size: 24,
+                    child: ClipOval(
+                      child: Image.asset(
+                        'assets/images/app_icon.jpg',
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, __, ___) => Image.asset(
+                          'assets/icon.png',
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, __, ___) => Icon(
+                            Icons.spa_rounded,
+                            color: widget.accentColor,
+                            size: 26,
+                          ),
+                        ),
+                      ),
                     ),
                   ),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: 18),
 
-                  // 1. Breathing Primary Slogan Component
+                  // 2. Main Breathing Primary Slogan Component
                   BreathingTextWidget(
                     accentColor: widget.accentColor,
                   ),
 
-                  const SizedBox(height: 24),
+                  const SizedBox(height: 20),
 
-                  // Divider Line
+                  // 3. Sleek Glass Divider Line
                   Container(
-                    width: 60,
-                    height: 2,
+                    width: 80,
+                    height: 1.5,
                     decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.2),
+                      color: Colors.white.withOpacity(0.22),
                       borderRadius: BorderRadius.circular(1),
                     ),
                   ),
 
-                  const SizedBox(height: 24),
+                  const SizedBox(height: 20),
 
-                  // 2. Reveal Sub-text Component (Random quote loaded from tactical_quotes.json)
-                  RevealTextWidget(
-                    key: ValueKey<String>(_randomQuote),
-                    text: _randomQuote,
+                  // 4. Wall Stencil Poster Quote Component
+                  WallStencilQuoteWidget(
+                    quote: _randomQuote,
                   ),
 
-                  const SizedBox(height: 32),
+                  const SizedBox(height: 28),
 
-                  // 3. Minimalist Modern Return Orb Button
+                  // 5. Minimalist Modern Return Orb Button
                   if (widget.onReturnToDashboard != null)
                     Material(
                       color: Colors.transparent,
@@ -203,6 +217,85 @@ class _ZenViewWidgetState extends State<ZenViewWidget> {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Renders a motivational quote in a Wall Stencil / Poster style with UPPERCASE text
+/// and key words highlighted in different vibrant neon colors.
+class WallStencilQuoteWidget extends StatelessWidget {
+  final String quote;
+
+  const WallStencilQuoteWidget({
+    super.key,
+    required this.quote,
+  });
+
+  static const List<Color> _neonAccentColors = <Color>[
+    Color(0xFF00E5FF), // Neon Cyan
+    Color(0xFFFF007F), // Neon Magenta
+    Color(0xFF00FF66), // Neon Green
+    Color(0xFFFFD200), // Neon Gold
+    Color(0xFF9D4EDD), // Neon Purple
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final String uppercaseQuote = quote.trim().toUpperCase();
+    final List<String> words = uppercaseQuote.split(RegExp(r'\s+'));
+
+    int colorIndex = 0;
+    final List<InlineSpan> spans = <InlineSpan>[];
+
+    for (int i = 0; i < words.length; i++) {
+      final String word = words[i];
+      final String cleanWord = word.replaceAll(RegExp(r'[^\wÇĞİÖŞÜçğıöşü]'), '');
+
+      // Highlight key words (length >= 4 and not short connector words)
+      final bool isKeyWord = cleanWord.length >= 4 &&
+          !const <String>['VEYA', 'VEBA', 'GİBİ', 'İÇİN', 'İLE', 'HER', 'BİR']
+              .contains(cleanWord);
+
+      if (isKeyWord) {
+        final Color highlightColor =
+            _neonAccentColors[colorIndex % _neonAccentColors.length];
+        colorIndex++;
+
+        spans.add(
+          TextSpan(
+            text: '$word ',
+            style: GoogleFonts.montserrat(
+              color: highlightColor,
+              fontSize: 16,
+              fontWeight: FontWeight.w900,
+              letterSpacing: 1.1,
+              shadows: <Shadow>[
+                Shadow(
+                  color: highlightColor.withOpacity(0.6),
+                  blurRadius: 10,
+                ),
+              ],
+            ),
+          ),
+        );
+      } else {
+        spans.add(
+          TextSpan(
+            text: '$word ',
+            style: GoogleFonts.montserrat(
+              color: const Color(0xFFF1F5F9),
+              fontSize: 15,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 0.9,
+            ),
+          ),
+        );
+      }
+    }
+
+    return RichText(
+      textAlign: TextAlign.center,
+      text: TextSpan(children: spans),
     );
   }
 }

@@ -5,9 +5,6 @@ import 'package:google_fonts/google_fonts.dart';
 import '../../core/services/preferences_service.dart';
 import '../onboarding/presentation/screens/onboarding_screen.dart';
 
-final StateProvider<int> debugForceSloganProvider =
-    StateProvider<int>((StateProviderRef<int> ref) => 0);
-
 class DebugMenuWidget extends ConsumerWidget {
   const DebugMenuWidget({super.key});
 
@@ -56,17 +53,6 @@ class DebugMenuWidget extends ConsumerWidget {
               }
             },
             child: const Text("Test İlk Kurulum (Onboarding)"),
-          ),
-          const SizedBox(height: 8),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.red.withValues(alpha: 0.2)),
-            onPressed: () {
-              Navigator.pop(context); // Close the drawer
-              ref.read(debugForceSloganProvider.notifier).state =
-                  DateTime.now().millisecondsSinceEpoch;
-            },
-            child: const Text("Test Slogan & Renk (Neon)"),
           ),
         ],
       ),

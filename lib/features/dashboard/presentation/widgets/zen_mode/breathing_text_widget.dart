@@ -10,12 +10,16 @@ class BreathingTextWidget extends StatefulWidget {
   final String staticText;
   final String breathingText;
   final Color accentColor;
+  final double staticFontSize;
+  final double breathingFontSize;
 
   const BreathingTextWidget({
     super.key,
     this.staticText = "DUMANI BIRAK,",
     this.breathingText = "ÖZGÜRCE NEFES AL.",
     this.accentColor = const Color(0xFF00E5FF),
+    this.staticFontSize = 18.0,
+    this.breathingFontSize = 23.0,
   });
 
   @override
@@ -44,7 +48,7 @@ class _BreathingTextWidgetState extends State<BreathingTextWidget>
       ),
     );
 
-    _glowAnimation = Tween<double>(begin: 8.0, end: 24.0).animate(
+    _glowAnimation = Tween<double>(begin: 8.0, end: 22.0).animate(
       CurvedAnimation(
         parent: _breathingController,
         curve: Curves.easeInOut,
@@ -69,13 +73,13 @@ class _BreathingTextWidgetState extends State<BreathingTextWidget>
           textAlign: TextAlign.center,
           style: GoogleFonts.montserrat(
             color: const Color(0xFFE2E8F0),
-            fontSize: 22,
+            fontSize: widget.staticFontSize,
             fontWeight: FontWeight.w600,
             letterSpacing: 1.2,
             height: 1.2,
           ),
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 8),
 
         // Continuous Breathing Dynamic Slogan
         AnimatedBuilder(
@@ -91,9 +95,9 @@ class _BreathingTextWidgetState extends State<BreathingTextWidget>
                 textAlign: TextAlign.center,
                 style: GoogleFonts.montserrat(
                   color: widget.accentColor,
-                  fontSize: 28,
+                  fontSize: widget.breathingFontSize,
                   fontWeight: FontWeight.w900,
-                  letterSpacing: 1.6,
+                  letterSpacing: 1.4,
                   height: 1.2,
                   shadows: <Shadow>[
                     Shadow(

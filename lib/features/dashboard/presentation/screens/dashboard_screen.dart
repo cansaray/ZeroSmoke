@@ -8,9 +8,6 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:intl/intl.dart';
-import 'package:path_provider/path_provider.dart';
-import 'package:share_plus/share_plus.dart';
 import 'package:sensors_plus/sensors_plus.dart';
 import 'package:zero_smoke/core/navigation/app_router.dart';
 import 'package:zero_smoke/core/providers/haptic_provider.dart';
@@ -501,261 +498,6 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
     );
   }
 
-  void _showMilestoneShareDialog(BuildContext context, QuitStats metrics) {
-    final GlobalKey globalKey = GlobalKey();
-    final String largestUnit = _getLargestSignificantUnit(metrics.duration);
-
-    showGeneralDialog<void>(
-      context: context,
-      barrierDismissible: true,
-      barrierLabel: "MilestoneShare",
-      barrierColor: Colors.black.withOpacity(0.75),
-      transitionDuration: const Duration(milliseconds: 300),
-      pageBuilder: (context, anim1, anim2) {
-        return Center(
-          child: Material(
-            color: Colors.transparent,
-            child: RepaintBoundary(
-              key: globalKey,
-              child: Container(
-                width: MediaQuery.of(context).size.width * 0.85,
-                padding: const EdgeInsets.all(24),
-                decoration: BoxDecoration(
-                  color: const Color(0xFF0F1115),
-                  borderRadius: BorderRadius.circular(28),
-                  border: Border.all(
-                    color: Colors.purpleAccent.withOpacity(0.5),
-                    width: 1.5,
-                  ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.purpleAccent.withOpacity(0.25),
-                      blurRadius: 30,
-                      spreadRadius: 5,
-                    ),
-                  ],
-                ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        IconButton(
-                          icon: const Icon(Icons.close_rounded,
-                              color: Colors.white70),
-                          onPressed: () => Navigator.pop(context),
-                        ),
-                        IconButton(
-                          icon: const Icon(Icons.share_outlined,
-                              color: Colors.purpleAccent),
-                          tooltip: "Paylaş",
-                          onPressed: () async {
-                            HapticFeedback.heavyImpact();
-                            try {
-                              final RenderRepaintBoundary boundary =
-                                  globalKey.currentContext!.findRenderObject()
-                                      as RenderRepaintBoundary;
-                              final ui.Image image =
-                                  await boundary.toImage(pixelRatio: 3.0);
-                              final ByteData? byteData = await image.toByteData(
-                                  format: ui.ImageByteFormat.png);
-                              final Uint8List pngBytes =
-                                  byteData!.buffer.asUint8List();
-
-                              final Directory tempDir =
-                                  await getTemporaryDirectory();
-                              final File file = File(
-                                  '${tempDir.path}/nefesplus_success_${DateTime.now().millisecondsSinceEpoch}.png');
-                              await file.writeAsBytes(pngBytes);
-
-                              if (!context.mounted) return;
-                              Navigator.pop(context);
-
-                              await Share.shareXFiles(
-                                [XFile(file.path)],
-                                text: 'Nefes+ ile başardım!',
-                              );
-                            } catch (e) {
-                              debugPrint("Error sharing success card: $e");
-                              if (!context.mounted) return;
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text("Paylaşım hatası: $e"),
-                                  backgroundColor: Colors.redAccent,
-                                ),
-                              );
-                            }
-                          },
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 8),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 14, vertical: 6),
-                      decoration: BoxDecoration(
-                        color: Colors.amberAccent.withOpacity(0.15),
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(
-                            color: Colors.amberAccent.withOpacity(0.4),
-                            width: 1),
-                      ),
-                      child: Text(
-                        "🔥 $largestUnit ${metrics.duration.inDays} GÜN REKORUNUZ",
-                        style: GoogleFonts.plusJakartaSans(
-                          color: Colors.amberAccent,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: 0.8,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 20),
-                    Container(
-                      width: 64,
-                      height: 64,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: Colors.purpleAccent.withOpacity(0.15),
-                        border: Border.all(
-                          color: Colors.purpleAccent,
-                          width: 1.5,
-                        ),
-                      ),
-                      child: const Center(
-                        child: Text(
-                          "🏆",
-                          style: TextStyle(fontSize: 28),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 14),
-                    Text(
-                      "${metrics.duration.inDays} Gün Dumansız!",
-                      textAlign: TextAlign.center,
-                      style: GoogleFonts.plusJakartaSans(
-                        color: Colors.white,
-                        fontSize: 22,
-                        fontWeight: FontWeight.bold,
-                        letterSpacing: 0.5,
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      "Güçlü adımlarla dumansız bir yaşama!",
-                      style: GoogleFonts.plusJakartaSans(
-                        color: Colors.white54,
-                        fontSize: 12,
-                      ),
-                    ),
-                    const SizedBox(height: 20),
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.all(16),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(0.05),
-                        borderRadius: BorderRadius.circular(16),
-                        border:
-                            Border.all(color: Colors.white.withOpacity(0.1)),
-                      ),
-                      child: Column(
-                        children: [
-                          Text(
-                            "KAZANILAN TASARRUF",
-                            style: GoogleFonts.plusJakartaSans(
-                              color: Colors.white54,
-                              fontSize: 11,
-                              fontWeight: FontWeight.bold,
-                              letterSpacing: 1.0,
-                            ),
-                          ),
-                          const SizedBox(height: 6),
-                          Text(
-                            CurrencyFormatter.format(metrics.savedMoney),
-                            style: GoogleFonts.jetBrainsMono(
-                              color: Colors.greenAccent,
-                              fontSize: 20,
-                              fontWeight: FontWeight.w900,
-                              fontFeatures: const <FontFeature>[
-                                FontFeature.tabularFigures()
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.all(16),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(0.05),
-                        borderRadius: BorderRadius.circular(16),
-                        border:
-                            Border.all(color: Colors.white.withOpacity(0.1)),
-                      ),
-                      child: Column(
-                        children: [
-                          Text(
-                            "PAS GEÇİLEN SİGARA",
-                            style: GoogleFonts.plusJakartaSans(
-                              color: Colors.white54,
-                              fontSize: 11,
-                              fontWeight: FontWeight.bold,
-                              letterSpacing: 1.0,
-                            ),
-                          ),
-                          const SizedBox(height: 6),
-                          Text(
-                            CurrencyFormatter.formatInteger(
-                                metrics.notSmokedCount),
-                            style: GoogleFonts.jetBrainsMono(
-                              color: Colors.lightBlueAccent,
-                              fontSize: 20,
-                              fontWeight: FontWeight.w900,
-                              fontFeatures: const <FontFeature>[
-                                FontFeature.tabularFigures()
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 20),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: const [
-                        Icon(Icons.shield_outlined,
-                            color: Colors.purpleAccent, size: 16),
-                        SizedBox(width: 6),
-                        Text(
-                          "Nefes+",
-                          style: TextStyle(
-                            color: Colors.white70,
-                            fontWeight: FontWeight.bold,
-                            letterSpacing: 1.2,
-                            fontSize: 13,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        );
-      },
-      transitionBuilder: (context, anim1, anim2, child) {
-        return ScaleTransition(
-          scale: CurvedAnimation(parent: anim1, curve: Curves.easeOutBack),
-          child: child,
-        );
-      },
-    );
-  }
-
   void _showUrgeDialog(BuildContext context) {
     Navigator.of(context).push(
       PageRouteBuilder<void>(
@@ -1043,48 +785,6 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
               child: _buildDiskContent(metrics, ceremonyState, currentRank),
             ),
           ),
-
-          // 5. Sleek Glassmorphic Theme Orb Button
-          Positioned(
-            top: 6,
-            right: 6,
-            child: Material(
-              color: Colors.transparent,
-              child: InkWell(
-                borderRadius: BorderRadius.circular(20),
-                onTap: () {
-                  HapticFeedback.lightImpact();
-                  showClockThemeBottomSheet(context, ref);
-                },
-                child: Container(
-                  width: 38,
-                  height: 38,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: const Color(0xFF0B0E14).withOpacity(0.75),
-                    border: Border.all(
-                      color: currentRank.primaryColor.withOpacity(0.5),
-                      width: 1.2,
-                    ),
-                    boxShadow: <BoxShadow>[
-                      BoxShadow(
-                        color: currentRank.primaryColor.withOpacity(0.25),
-                        blurRadius: 10,
-                        spreadRadius: 1,
-                      ),
-                    ],
-                  ),
-                  child: Center(
-                    child: Icon(
-                      Icons.palette_outlined,
-                      size: 18,
-                      color: currentRank.primaryColor,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
         ],
       ),
     );
@@ -1110,39 +810,12 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
           });
         },
         onLongPress: () {
-          HapticFeedback.heavyImpact();
-          _showMilestoneShareDialog(context, metrics);
+          HapticFeedback.mediumImpact();
+          showClockThemeBottomSheet(context, ref);
         },
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
-            // Watermark App Logo above "DUMANSIZ ZAMAN" (Below 12 o'clock position)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 6.0),
-              child: Opacity(
-                opacity: 0.35,
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(8),
-                  child: Image.asset(
-                    'assets/images/app_icon.jpg',
-                    width: 30,
-                    height: 30,
-                    fit: BoxFit.cover,
-                    errorBuilder: (_, __, ___) => Image.asset(
-                      'assets/icon.png',
-                      width: 30,
-                      height: 30,
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) => const Icon(
-                        Icons.smoke_free_rounded,
-                        color: Colors.white54,
-                        size: 26,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
             Text(
               _getHudTitle(metrics),
               style: GoogleFonts.plusJakartaSans(
@@ -1569,21 +1242,33 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
 
                   // 3. Main View Switcher: Dashboard View vs Zen View
                   AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 600),
+                    duration: const Duration(milliseconds: 500),
                     switchInCurve: Curves.easeOutCubic,
                     switchOutCurve: Curves.easeInCubic,
                     transitionBuilder:
                         (Widget child, Animation<double> animation) {
                       return FadeTransition(
                         opacity: animation,
-                        child: ScaleTransition(
-                          scale: Tween<double>(begin: 0.95, end: 1.0).animate(
+                        child: SlideTransition(
+                          position: Tween<Offset>(
+                            begin: const Offset(0.0, -0.08), // Smooth downward slide from top
+                            end: Offset.zero,
+                          ).animate(
                             CurvedAnimation(
                               parent: animation,
                               curve: Curves.easeOutCubic,
                             ),
                           ),
-                          child: child,
+                          child: ScaleTransition(
+                            alignment: Alignment.topLeft, // Expands from top-left button
+                            scale: Tween<double>(begin: 0.92, end: 1.0).animate(
+                              CurvedAnimation(
+                                parent: animation,
+                                curve: Curves.easeOutCubic,
+                              ),
+                            ),
+                            child: child,
+                          ),
                         ),
                       );
                     },
