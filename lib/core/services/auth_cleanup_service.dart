@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import '../../core/database/isar_service.dart';
 import '../../../features/auth/providers/auth_provider.dart';
 import '../../../features/auth/providers/avatar_provider.dart';
 import 'currency_rate_service.dart';
@@ -32,6 +34,7 @@ class AuthCleanupService {
   static Future<void> performFullSignOut({
     required WidgetRef ref,
     required BuildContext context,
+    bool isAccountDeletion = false,
   }) async {
     try {
       // Execute all cleanup pipelines concurrently via Future.wait
@@ -45,9 +48,25 @@ class AuthCleanupService {
         // 3. Cancel hardware sensor subscriptions
         _safeExecute(() => cancelSensorSubscriptions(), 'Sensor subscriptions cancel'),
 
-        // 4. Sign out of FirebaseAuth & clear Riverpod user state
+        // 4. Wipe Local Database & Preferences on Account Deletion
         _safeExecute(() async {
-          await ref.read(authServiceProvider).signOut();
+          if (isAccountDeletion) {
+            final prefs = await SharedPreferences.getInstance();
+            await prefs.clear(); // Complete reset of all local preferences
+
+            // Clear Isar database Collections
+            final isar = await IsarService().db;
+            await isar.writeTxn(() async {
+              await isar.clear(); // Complete wipe of all Isar local data
+            });
+          }
+        }, 'Local Database & Preferences Wipe'),
+
+        // 5. Sign out of FirebaseAuth & clear Riverpod user state
+        _safeExecute(() async {
+          if (!isAccountDeletion) {
+            await ref.read(authServiceProvider).signOut();
+          }
           await ref.read(userAvatarProvider.notifier).removeAvatar();
           ref.invalidate(currentUserProvider);
           ref.invalidate(authStateProvider);
@@ -55,13 +74,15 @@ class AuthCleanupService {
       ]);
 
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text("Güvenli çıkış yapıldı ve oturum verileri temizlendi."),
-            backgroundColor: Color(0xFF10B981),
-            behavior: SnackBarBehavior.floating,
-          ),
-        );
+        if (!isAccountDeletion) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text("Güvenli çıkış yapıldı ve oturum verileri temizlendi."),
+              backgroundColor: Color(0xFF10B981),
+              behavior: SnackBarBehavior.floating,
+            ),
+          );
+        }
         Navigator.of(context).pushNamedAndRemoveUntil('/', (Route<dynamic> r) => false);
       }
     } catch (e) {

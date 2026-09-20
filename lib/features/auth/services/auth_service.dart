@@ -61,6 +61,10 @@ class AuthService {
   }
 
   Future<void> deleteAccount() async {
-    await _auth.currentUser?.delete();
+    final User? user = _auth.currentUser;
+    if (user != null) {
+      await user.delete();
+      await _googleSignIn.signOut();
+    }
   }
 }
