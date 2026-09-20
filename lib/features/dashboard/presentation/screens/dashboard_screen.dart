@@ -371,7 +371,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
   String _getDetailedTimeBreakdown(DateTime quitDate, Duration liveDuration) {
     final DateTime now = quitDate.add(liveDuration);
     if (now.isBefore(quitDate)) {
-      return "0 Gün 0 Saat 0 Dk 0 Sn";
+      return "0 Gün 0 Saat 0 Dk";
     }
 
     int years = now.year - quitDate.year;
@@ -394,7 +394,6 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
 
     final int hours = liveDuration.inHours % 24;
     final int minutes = liveDuration.inMinutes % 60;
-    final int seconds = liveDuration.inSeconds % 60;
 
     final List<String> parts = <String>[];
     if (years > 0) parts.add("$years Yıl");
@@ -403,9 +402,12 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
     if (remainingDays > 0) parts.add("$remainingDays Gün");
     if (hours > 0) parts.add("$hours Saat");
     if (minutes > 0) parts.add("$minutes Dk");
-    parts.add("$seconds Sn");
 
-    return parts.join("\n");
+    if (parts.isEmpty) {
+      return "0 Dk";
+    }
+
+    return parts.join(" ");
   }
 
   Color _getPathAccentColor(QuitStats metrics) {
@@ -1008,9 +1010,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                       textAlign: TextAlign.center,
                       style: GoogleFonts.rajdhani(
                         color: Colors.white,
-                        fontSize: 22,
-                        height: 1.4,
-                        fontWeight: FontWeight.w800,
+                        fontSize: 20,
+                        height: 1.3,
+                        fontWeight: FontWeight.w700,
                         letterSpacing: 0.8,
                         shadows: <Shadow>[
                           Shadow(
