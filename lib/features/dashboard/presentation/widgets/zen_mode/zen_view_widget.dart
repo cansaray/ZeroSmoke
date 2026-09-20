@@ -10,13 +10,51 @@ import '../../../../../core/services/zen_slogan_service.dart';
 import '../../../domain/models/zen_slogan.dart';
 import 'breathing_text_widget.dart';
 
+/// Trigger provider to allow manual refresh of Zen content (quotes & slogans)
+final AutoDisposeStateProvider<int> zenRefreshTriggerProvider =
+    StateProvider.autoDispose<int>((_) => 0);
+
+/// Synchronized FutureProvider fetching localized quote and slogan strictly based on active locale.
+final AutoDisposeFutureProvider<ZenContent> zenContentProvider =
+    FutureProvider.autoDispose<ZenContent>((FutureProviderRef<ZenContent> ref) async {
+  // Watch refresh trigger so manual refresh re-runs the future
+  ref.watch(zenRefreshTriggerProvider);
+
+  // Strictly watch active locale for automatic reactive language switching
+  final Locale locale = ref.watch(localeProvider);
+  final String langCode = locale.languageCode.toLowerCase();
+
+  final QuoteService quoteService = ref.read(quoteServiceProvider);
+  final ZenSloganService sloganService = ref.read(zenSloganServiceProvider);
+
+  // Fetch localized quote and slogan strictly synchronized with active locale
+  final Quote? quote = await quoteService.getRandomQuote(langCode: langCode);
+  final ZenSlogan? slogan = await sloganService.getRandomSlogan(langCode: langCode);
+
+  return ZenContent(
+    quote: quote ??
+        Quote(
+          id: 0,
+          text: "Discipline is the bridge between goals and accomplishment.",
+          author: "Jim Rohn",
+          category: "motivation",
+        ),
+    slogan: slogan ??
+        const ZenSlogan(
+          id: 1,
+          prefix: "CLEAR YOUR MIND,",
+          highlight: "TAKE CONTROL.",
+        ),
+  );
+});
+
 /// Clean Zen Recovery Mode View widget.
 ///
 /// Refined, frameless, clutter-free Zen interface featuring:
 /// - Human-rhythm organic breathing App Logo (4-second pulse loop)
-/// - Dynamic JSON-based slogan with RichText & AnimatedSwitcher transition
+/// - Strict FutureBuilder / AsyncValue loading state preventing language flash
+/// - Dynamic JSON-based slogan & quote with reactive locale synchronization
 /// - 0.5px Gradient Divider fading out at edges
-/// - Clean white typography (height: 1.5, sentence case, zero neon noise)
 /// - Minimalist Dashboard Return Orb Button
 class ZenViewWidget extends ConsumerStatefulWidget {
   final Color accentColor;
@@ -37,10 +75,6 @@ class _ZenViewWidgetState extends ConsumerState<ZenViewWidget>
   late final AnimationController _breathingIconController;
   late final Animation<double> _iconScaleAnimation;
   late final Animation<double> _iconGlowAnimation;
-
-  ZenSlogan? _currentSlogan;
-  String _quoteText = "Disiplin, hedefler ile başarı arasındaki köprüdür.";
-  String? _quoteAuthor;
 
   @override
   void initState() {
@@ -65,9 +99,6 @@ class _ZenViewWidgetState extends ConsumerState<ZenViewWidget>
         curve: Curves.easeInOut,
       ),
     );
-
-    _loadRandomSlogan();
-    _loadRandomQuote();
   }
 
   @override
@@ -76,38 +107,11 @@ class _ZenViewWidgetState extends ConsumerState<ZenViewWidget>
     super.dispose();
   }
 
-  /// Asynchronously loads a random Zen Slogan via [ZenSloganService].
-  Future<void> _loadRandomSlogan() async {
-    try {
-      final ZenSloganService sloganService = ref.read(zenSloganServiceProvider);
-      final ZenSlogan? slogan = await sloganService.getRandomSlogan();
-      if (slogan != null && mounted) {
-        setState(() {
-          _currentSlogan = slogan;
-        });
-      }
-    } catch (e) {
-      debugPrint("ZenViewWidget: Error loading slogan: $e");
-    }
+  void _handleRefreshContent() {
+    HapticFeedback.mediumImpact();
+    ref.read(zenRefreshTriggerProvider.notifier).state++;
   }
 
-  /// Asynchronously loads a random localized quote via [QuoteService].
-  Future<void> _loadRandomQuote() async {
-    try {
-      final QuoteService quoteService = ref.read(quoteServiceProvider);
-      final Quote? quoteObj = await quoteService.getRandomQuote();
-      if (quoteObj != null && mounted) {
-        setState(() {
-          _quoteText = _formatSentenceCase(quoteObj.text);
-          _quoteAuthor = quoteObj.author.isNotEmpty ? quoteObj.author : null;
-        });
-      }
-    } catch (e) {
-      debugPrint("ZenViewWidget: Error loading localized quote: $e");
-    }
-  }
-
-  /// Converts ALL-CAPS or raw text to clean sentence case.
   String _formatSentenceCase(String text) {
     final String trimmed = text.trim();
     if (trimmed.isEmpty) return trimmed;
@@ -118,18 +122,10 @@ class _ZenViewWidgetState extends ConsumerState<ZenViewWidget>
     return trimmed[0].toUpperCase() + trimmed.substring(1);
   }
 
-  void _handleRefreshContent() {
-    HapticFeedback.mediumImpact();
-    _loadRandomSlogan();
-    _loadRandomQuote();
-  }
-
   @override
   Widget build(BuildContext context) {
-    ref.listen(localeProvider, (previous, next) {
-      _loadRandomSlogan();
-      _loadRandomQuote();
-    });
+    // Watch provider which strictly synchronizes with locale and handles loading state
+    final AsyncValue<ZenContent> zenContentAsync = ref.watch(zenContentProvider);
 
     return Center(
       child: Padding(
@@ -184,82 +180,121 @@ class _ZenViewWidgetState extends ConsumerState<ZenViewWidget>
 
             const SizedBox(height: 24),
 
-            // 2. Dinamik Slogan (Dokunulduğunda veya butonla yeni slogan çeker)
-            GestureDetector(
-              onTap: _handleRefreshContent,
-              behavior: HitTestBehavior.opaque,
-              child: BreathingTextWidget(
-                slogan: _currentSlogan,
-                accentColor: widget.accentColor,
-              ),
-            ),
-
-            const SizedBox(height: 20),
-
-            // 3. İnce Ayırıcı: 0.5px genişliğinde, merkezden uçlara şeffaflaşan çizgi
-            Container(
-              width: 140,
-              height: 0.5,
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: <Color>[
-                    Colors.transparent,
-                    Colors.white.withOpacity(0.35),
-                    Colors.transparent,
-                  ],
-                  stops: const <double>[0.0, 0.5, 1.0],
+            // 2. Prevent UI Flicker: AsyncValue.when showing loading indicator while loading asset json
+            zenContentAsync.when(
+              loading: () => SizedBox(
+                height: 180,
+                child: Center(
+                  child: CircularProgressIndicator(
+                    valueColor: AlwaysStoppedAnimation<Color>(widget.accentColor),
+                    strokeWidth: 2.5,
+                  ),
                 ),
               ),
-            ),
+              error: (Object err, StackTrace stack) => SizedBox(
+                height: 180,
+                child: Center(
+                  child: Text(
+                    "Zen içerik yüklenirken hata oluştu.",
+                    style: GoogleFonts.plusJakartaSans(
+                      color: Colors.white70,
+                      fontSize: 13,
+                    ),
+                  ),
+                ),
+              ),
+              data: (ZenContent content) {
+                final String formattedQuoteText =
+                    _formatSentenceCase(content.quote.text);
+                final String? quoteAuthor =
+                    content.quote.author.isNotEmpty ? content.quote.author : null;
 
-            const SizedBox(height: 20),
-
-            // 4. Temiz, Renk Disiplinli ve Nefes Alan Tipografi
-            GestureDetector(
-              onTap: _handleRefreshContent,
-              behavior: HitTestBehavior.opaque,
-              child: RepaintBoundary(
-                child: Column(
+                return Column(
                   mainAxisSize: MainAxisSize.min,
                   children: <Widget>[
-                    Text(
-                      _quoteText,
-                      textAlign: TextAlign.center,
-                      style: GoogleFonts.plusJakartaSans(
-                        color: Colors.white.withOpacity(0.85),
-                        fontSize: 16,
-                        fontWeight: FontWeight.w500,
-                        height: 1.5, // Tipografik nefes alanı
-                        letterSpacing: 0.3,
+                    // Slogan Widget with AnimatedSwitcher
+                    GestureDetector(
+                      onTap: _handleRefreshContent,
+                      behavior: HitTestBehavior.opaque,
+                      child: BreathingTextWidget(
+                        slogan: content.slogan,
+                        accentColor: widget.accentColor,
                       ),
                     ),
-                    if (_quoteAuthor != null) ...<Widget>[
-                      const SizedBox(height: 10),
-                      Text(
-                        "— $_quoteAuthor",
-                        textAlign: TextAlign.center,
-                        style: GoogleFonts.plusJakartaSans(
-                          color: Colors.white54,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w400,
-                          fontStyle: FontStyle.italic,
-                          letterSpacing: 0.4,
+
+                    const SizedBox(height: 20),
+
+                    // İnce Ayırıcı: 0.5px genişliğinde, merkezden uçlara şeffaflaşan çizgi
+                    Container(
+                      width: 140,
+                      height: 0.5,
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          colors: <Color>[
+                            Colors.transparent,
+                            Colors.white.withOpacity(0.35),
+                            Colors.transparent,
+                          ],
+                          stops: const <double>[0.0, 0.5, 1.0],
                         ),
                       ),
-                    ],
+                    ),
+
+                    const SizedBox(height: 20),
+
+                    // Temiz, Renk Disiplinli ve Nefes Alan Tipografi
+                    GestureDetector(
+                      onTap: _handleRefreshContent,
+                      behavior: HitTestBehavior.opaque,
+                      child: RepaintBoundary(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: <Widget>[
+                            AnimatedSwitcher(
+                              duration: const Duration(milliseconds: 500),
+                              child: Text(
+                                formattedQuoteText,
+                                key: ValueKey<int>(content.quote.id),
+                                textAlign: TextAlign.center,
+                                style: GoogleFonts.plusJakartaSans(
+                                  color: Colors.white.withOpacity(0.85),
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w500,
+                                  height: 1.5,
+                                  letterSpacing: 0.3,
+                                ),
+                              ),
+                            ),
+                            if (quoteAuthor != null) ...<Widget>[
+                              const SizedBox(height: 10),
+                              Text(
+                                "— $quoteAuthor",
+                                textAlign: TextAlign.center,
+                                style: GoogleFonts.plusJakartaSans(
+                                  color: Colors.white54,
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w400,
+                                  fontStyle: FontStyle.italic,
+                                  letterSpacing: 0.4,
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                    ),
                   ],
-                ),
-              ),
+                );
+              },
             ),
 
             const SizedBox(height: 28),
 
-            // 5. Alt Aksiyonlar (Yenileme & Ana Sayfaya Dönüş Butonları)
+            // 3. Alt Aksiyonlar (Yenileme & Ana Sayfaya Dönüş Butonları)
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               mainAxisSize: MainAxisSize.min,
               children: <Widget>[
-                // Slogan & Söz Yenileme Butonu
                 Material(
                   color: Colors.transparent,
                   child: InkWell(
@@ -288,8 +323,6 @@ class _ZenViewWidgetState extends ConsumerState<ZenViewWidget>
 
                 if (widget.onReturnToDashboard != null) ...<Widget>[
                   const SizedBox(width: 16),
-
-                  // Ana Ekrana Dönüş Butonu
                   Material(
                     color: Colors.transparent,
                     child: InkWell(

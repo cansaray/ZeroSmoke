@@ -1,3 +1,5 @@
+import '../../../../core/models/quote.dart';
+
 class ZenSlogan {
   final int id;
   final String prefix;
@@ -41,4 +43,14 @@ class ZenSlogan {
   String toString() {
     return 'ZenSlogan{id: $id, prefix: $prefix, highlight: $highlight}';
   }
+}
+
+class ZenContent {
+  final Quote quote;
+  final ZenSlogan slogan;
+
+  const ZenContent({
+    required this.quote,
+    required this.slogan,
+  });
 }
