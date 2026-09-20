@@ -4,12 +4,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-import '../../../dashboard/presentation/providers/willpower_score_provider.dart';
 import '../../../dashboard/presentation/providers/stats_provider.dart';
 import '../../domain/models/achievement_model.dart';
-import '../widgets/achievement_card.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../../../../core/widgets/shimmer_widget.dart';
 
 class AchievementsScreen extends ConsumerStatefulWidget {
   const AchievementsScreen({super.key});
@@ -20,18 +17,11 @@ class AchievementsScreen extends ConsumerStatefulWidget {
 
 class _AchievementsScreenState extends ConsumerState<AchievementsScreen> {
   late final ScrollController _scrollController;
-  double _scrollOffset = 0.0;
 
   @override
   void initState() {
     super.initState();
-    _scrollController = ScrollController()..addListener(() {
-      if (mounted) {
-        setState(() {
-          _scrollOffset = _scrollController.offset;
-        });
-      }
-    });
+    _scrollController = ScrollController();
   }
 
   @override

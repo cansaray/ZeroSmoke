@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:fl_chart/fl_chart.dart';
 
 import '../../../../core/services/pdf_report_service.dart';
 import '../../domain/analytics_calculation_engine.dart';
@@ -457,7 +456,7 @@ class _AnalyticsDashboardState extends ConsumerState<AnalyticsDashboard> {
       ),
     );
   }
-
+}
 
 /// Three futuristic circular micro-metric cards showing glowing status icons
 /// (brain for mental clarity, lungs for respiratory health, pulse for energy level) with percentages.
@@ -607,5 +606,5 @@ class FuturisticMicroMetricsRow extends StatelessWidget {
       ),
     );
   }
-
+}
 

@@ -2,57 +2,91 @@ import 'dart:convert';
 import 'dart:math';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../localization/locale_provider.dart';
 import '../models/quote.dart';
 import 'remote_config_service.dart';
 
 final Provider<QuoteService> quoteServiceProvider = Provider<QuoteService>((ProviderRef<QuoteService> ref) {
   final RemoteConfigService remoteConfig = ref.watch(remoteConfigServiceProvider);
-  return QuoteService(remoteConfig);
+  final String activeLanguageCode = ref.watch(localeProvider).languageCode;
+  return QuoteService(remoteConfig, activeLanguageCode);
 });
 
 class QuoteService {
   final RemoteConfigService _remoteConfigService;
-  List<Quote>? _cachedQuotes;
+  final String activeLanguageCode;
 
-  QuoteService(this._remoteConfigService);
+  // Multi-language in-memory quote cache
+  final Map<String, List<Quote>> _cachedQuotesMap = <String, List<Quote>>{};
 
-  /// Loads quotes from Remote Config or fallback to JSON asset.
-  Future<List<Quote>> _getQuotes() async {
-    if (_cachedQuotes != null) return _cachedQuotes!;
+  // Filter out removed quote IDs as an additional safety guard
+  static const Set<int> _removedQuoteIds = <int>{
+    9, 14, 18, 23, 25, 30, 33, 36, 43, 44, 48, 68, 73, 78, 82, 83, 98, 105, 109,
+    118, 124, 130, 145, 146, 150, 151, 164, 165, 166, 172, 175, 177, 178, 192, 193,
+    194, 195, 196, 197, 226, 228, 234, 257, 263
+  };
 
-    // 1. Try Remote Config first
+  QuoteService(this._remoteConfigService, [this.activeLanguageCode = 'tr']);
+
+  /// Loads quotes for a specific language or active locale from Remote Config / JSON asset.
+  Future<List<Quote>> getQuotes({String? langCode}) async {
+    final String targetLang = (langCode ?? activeLanguageCode).toLowerCase();
+
+    if (_cachedQuotesMap.containsKey(targetLang)) {
+      return _cachedQuotesMap[targetLang]!;
+    }
+
+    // 1. Check Remote Config first
     final List<Quote> remoteQuotes = _remoteConfigService.getRemoteQuotes();
     if (remoteQuotes.isNotEmpty) {
-      _cachedQuotes = remoteQuotes;
-      return _cachedQuotes!;
+      final List<Quote> filteredRemote = remoteQuotes
+          .where((Quote q) => !_removedQuoteIds.contains(q.id))
+          .toList();
+      _cachedQuotesMap[targetLang] = filteredRemote;
+      return filteredRemote;
     }
 
-    // 2. Fallback to local assets
-    try {
-      final String jsonString = await rootBundle.loadString('assets/tactical_quotes.json');
-      final dynamic decoded = json.decode(jsonString);
-      if (decoded is List) {
-        _cachedQuotes = decoded.map((item) => Quote.fromJson(item as Map<String, dynamic>)).toList();
-      } else {
-        _cachedQuotes = <Quote>[];
-      }
-      return _cachedQuotes!;
-    } catch (e) {
-      // debugPrint('Error loading local quotes: $e');
-      return <Quote>[];
+    // 2. Load localized JSON asset with fallback logic
+    List<Quote> quotes = await _loadQuotesFromAsset('assets/tactical_quotes_$targetLang.json');
+    if (quotes.isEmpty) {
+      // Fallback to default asset
+      quotes = await _loadQuotesFromAsset('assets/tactical_quotes.json');
     }
+
+    // Apply safety filter for removed IDs
+    final List<Quote> cleanQuotes = quotes
+        .where((Quote q) => !_removedQuoteIds.contains(q.id))
+        .toList();
+
+    _cachedQuotesMap[targetLang] = cleanQuotes;
+    return cleanQuotes;
   }
 
-  /// Fetches a random quote.
-  Future<Quote?> getRandomQuote({bool isCrisis = false}) async {
-    final List<Quote> quotes = await _getQuotes();
+  Future<List<Quote>> _loadQuotesFromAsset(String assetPath) async {
+    try {
+      final String jsonString = await rootBundle.loadString(assetPath);
+      final dynamic decoded = json.decode(jsonString);
+      if (decoded is List) {
+        return decoded
+            .map((dynamic item) => Quote.fromJson(item as Map<String, dynamic>))
+            .toList();
+      }
+    } catch (e) {
+      // Asset not found or decode error, return empty list
+    }
+    return <Quote>[];
+  }
+
+  /// Fetches a random quote for current or specified locale.
+  Future<Quote?> getRandomQuote({String? langCode, bool isCrisis = false}) async {
+    final List<Quote> quotes = await getQuotes(langCode: langCode);
     if (quotes.isEmpty) return null;
 
     List<Quote> targetQuotes = quotes;
     if (isCrisis) {
-      // Elite Macro Cycle: Force Discipline category during crisis days
-      targetQuotes = quotes.where((Quote q) => q.category.toLowerCase() == 'discipline').toList();
-      // Fallback if no discipline quotes found
+      targetQuotes = quotes
+          .where((Quote q) => q.category.toLowerCase() == 'discipline')
+          .toList();
       if (targetQuotes.isEmpty) targetQuotes = quotes;
     }
 
@@ -60,10 +94,12 @@ class QuoteService {
     return targetQuotes[random.nextInt(targetQuotes.length)];
   }
 
-  /// Fetches a random quote filtered by category.
-  Future<Quote?> getRandomQuoteByCategory(String category) async {
-    final List<Quote> quotes = await _getQuotes();
-    final List<Quote> filteredQuotes = quotes.where((Quote q) => q.category.toLowerCase() == category.toLowerCase()).toList();
+  /// Fetches a random quote filtered by category and language.
+  Future<Quote?> getRandomQuoteByCategory(String category, {String? langCode}) async {
+    final List<Quote> quotes = await getQuotes(langCode: langCode);
+    final List<Quote> filteredQuotes = quotes
+        .where((Quote q) => q.category.toLowerCase() == category.toLowerCase())
+        .toList();
 
     if (filteredQuotes.isEmpty) return null;
 
@@ -72,14 +108,18 @@ class QuoteService {
   }
 
   /// Fetches all unique categories available in the quotes.
-  Future<List<String>> getCategories() async {
-    final List<Quote> quotes = await _getQuotes();
+  Future<List<String>> getCategories({String? langCode}) async {
+    final List<Quote> quotes = await getQuotes(langCode: langCode);
     return quotes.map((Quote q) => q.category).toSet().toList();
   }
 
   /// Fetches multiple random quotes, optionally filtered by categories.
-  Future<List<Quote>> getRandomQuotes({int count = 1, List<String>? categories}) async {
-    final List<Quote> quotes = await _getQuotes();
+  Future<List<Quote>> getRandomQuotes({
+    int count = 1,
+    List<String>? categories,
+    String? langCode,
+  }) async {
+    final List<Quote> quotes = await getQuotes(langCode: langCode);
     List<Quote> sourceQuotes = quotes;
 
     if (categories != null && categories.isNotEmpty) {

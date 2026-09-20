@@ -43,11 +43,6 @@
     "category": "saglik"
   },
   {
-    "id": 9,
-    "text": "Yetişkin bir ağaç, günde ortalama 4 kişi için yeterli oksijen üretir.",
-    "category": "dogacevre"
-  },
-  {
     "id": 10,
     "text": "Disiplin, anlık bir isteği gelecekteki büyük bir ödülle takas etme yeteneğidir.",
     "category": "kisiselgelisim"
@@ -68,11 +63,6 @@
     "category": "saglik"
   },
   {
-    "id": 14,
-    "text": "Doğaya atılan her adım, zihinsel huzurun ve fiziksel iyileşmenin anahtarıdır.",
-    "category": "dogacevre"
-  },
-  {
     "id": 15,
     "text": "Küçük ama sürekli alışkanlıklar, zamanla hayatında büyük değişimler yaratır.",
     "category": "kisiselgelisim"
@@ -86,11 +76,6 @@
     "id": 17,
     "text": "Kan dolaşımındaki karbonmonoksit seviyesi birkaç gün içinde normal seviyeye iner.",
     "category": "saglik"
-  },
-  {
-    "id": 18,
-    "text": "Ormanlar, yeryüzünün en büyük karbon yutak alanlarıdır ve nefes almamızı sağlarlar.",
-    "category": "dogacevre"
   },
   {
     "id": 19,
@@ -113,19 +98,9 @@
     "category": "saglik"
   },
   {
-    "id": 23,
-    "text": "Her yeni dikilen fidan, gelecekteki nesillere bırakılacak en temiz mirastır.",
-    "category": "dogacevre"
-  },
-  {
     "id": 24,
     "text": "Zor anlar geçicidir, ancak kazandığın zaferler ve karakter kalıcıdır.",
     "category": "kisiselgelisim"
-  },
-  {
-    "id": 25,
-    "text": "Dünya genelinde her yıl milyonlarca insan sağlıklı yaşama geçiş için ilk adımı atıyor.",
-    "category": "bilgi"
   },
   {
     "id": 26,
@@ -148,11 +123,6 @@
     "category": "kisiselgelisim"
   },
   {
-    "id": 30,
-    "text": "Zihnin, kötü alışkanlıkları yenme konusunda inanılmaz bir nöroplastisite kapasitesine sahiptir.",
-    "category": "bilgi"
-  },
-  {
     "id": 31,
     "text": "Kriz anları sadece 3-5 dakika sürer; o dalgayı aştığında zafer senindir.",
     "category": "motivasyon"
@@ -163,11 +133,6 @@
     "category": "saglik"
   },
   {
-    "id": 33,
-    "text": "Doğadaki her canlı uyum içinde yaşar; sen de bedeninin doğal dengesine geri dönüyorsun.",
-    "category": "dogacevre"
-  },
-  {
     "id": 34,
     "text": "Kendine verdiğin sözü tutmak, öz saygını ve öz güvenini zirveye taşır.",
     "category": "kisiselgelisim"
@@ -176,11 +141,6 @@
     "id": 35,
     "text": "İlk haftayı atlattığında fiziksel yoksunluk büyük ölçüde kırılmış olur.",
     "category": "bilgi"
-  },
-  {
-    "id": 36,
-    "text": "Zorluklar seni yıldıramaz, çünkü sen bu yola baş koyarken iradeni kuşantın.",
-    "category": "motivasyon"
   },
   {
     "id": 37,
@@ -213,16 +173,6 @@
     "category": "saglik"
   },
   {
-    "id": 43,
-    "text": "Yeşil alanlar ve temiz parklar ruh sağlığının en iyi ilaçlarından biridir.",
-    "category": "dogacevre"
-  },
-  {
-    "id": 44,
-    "text": "Zamanın en değerli varlığın; onu sağlıklı ve zinde geçirmek senin elinde.",
-    "category": "kisiselgelisim"
-  },
-  {
     "id": 45,
     "text": "Her sigarasız gün, finansal ve zihinsel özgürlüğe atılan net bir imzadır.",
     "category": "bilgi"
@@ -236,11 +186,6 @@
     "id": 47,
     "text": "Uyku kaliten artar, sabahları daha dinamik ve dinlenmiş uyanırsın.",
     "category": "saglik"
-  },
-  {
-    "id": 48,
-    "text": "Ağaçlar sessizce büyür ama kökleri hayatı tutar; senin iraden de kökler gibi derinleşiyor.",
-    "category": "dogacevre"
   },
   {
     "id": 49,
@@ -338,11 +283,6 @@
     "category": "saglik"
   },
   {
-    "id": 68,
-    "text": "Doğal yaşamı desteklemek, gelecek nesillere yaşanabilir bir dünya bırakmaktır.",
-    "category": "dogacevre"
-  },
-  {
     "id": 69,
     "text": "Hayatta elde edeceğin en büyük zafer, kendi kötü alışkanlıklarına karşı kazandığındır.",
     "category": "kisiselgelisim"
@@ -361,11 +301,6 @@
     "id": 72,
     "text": "Bedenin sana teşekkür ediyor; her temiz hücre yenilenmenin sevincini yaşıyor.",
     "category": "saglik"
-  },
-  {
-    "id": 73,
-    "text": "Ağaçların gölgesinde yürümek, içsel huzurunu bulmanın en saf yoludur.",
-    "category": "dogacevre"
   },
   {
     "id": 74,
@@ -388,11 +323,6 @@
     "category": "saglik"
   },
   {
-    "id": 78,
-    "text": "Temiz çevre ve temiz beden birbirini tamamlayan iki muazzam unsurdur.",
-    "category": "dogacevre"
-  },
-  {
     "id": 79,
     "text": "Sabır, en sert kayaları bile delen en yumuşak su damlası gibidir.",
     "category": "kisiselgelisim"
@@ -406,16 +336,6 @@
     "id": 81,
     "text": "Zorluklar karşısında dik duranlar, zirvenin manzarasını hak edenlerdir.",
     "category": "motivasyon"
-  },
-  {
-    "id": 82,
-    "text": "Fiziksel zindeliğin artmasıyla birlikte günlük işlerindeki verimliliğin tavan yapar.",
-    "category": "saglik"
-  },
-  {
-    "id": 83,
-    "text": "Doğanın kalbinde atılan her adım, içindeki potansiyeli uyandırır.",
-    "category": "dogacevre"
   },
   {
     "id": 84,
@@ -488,11 +408,6 @@
     "category": "saglik"
   },
   {
-    "id": 98,
-    "text": "Ağacın fidan halinden ulu bir çınara dönüşmesi gibi, senin iraden de her gün büyüyor.",
-    "category": "dogacevre"
-  },
-  {
     "id": 99,
     "text": "Bugünkü kararlılığın, yarınki karakterini şekillendirir.",
     "category": "kisiselgelisim"
@@ -523,11 +438,6 @@
     "category": "kisiselgelisim"
   },
   {
-    "id": 105,
-    "text": "Tebrikler! 100 adımlık bu güçlü motivasyon havuzuyla hedefine her gün bir adım daha yaklaşıyorsun.",
-    "category": "bilgi"
-  },
-  {
     "id": 106,
     "text": "Geleceğin bugünden inşa edilir; temiz bir gelecek için bugün kararlı ol.",
     "category": "motivasyon"
@@ -541,11 +451,6 @@
     "id": 108,
     "text": "Doğanın kalbinde yeşeren her fidan gibi sen de yeniden doğuyorsun.",
     "category": "dogacevre"
-  },
-  {
-    "id": 109,
-    "text": "Hedefinden asla sapma; zafer inananlarındır.",
-    "category": "kisiselgelisim"
   },
   {
     "id": 110,
@@ -588,11 +493,6 @@
     "category": "saglik"
   },
   {
-    "id": 118,
-    "text": "Ormanların sessiz gücü, senin içindeki sarsılmaz iradeye ilham versin.",
-    "category": "dogacevre"
-  },
-  {
     "id": 119,
     "text": "Her gün %1 daha iyi olmak, bir yıl sonunda seni 37 kat daha ileriye taşır.",
     "category": "kisiselgelisim"
@@ -618,11 +518,6 @@
     "category": "dogacevre"
   },
   {
-    "id": 124,
-    "text": "Kendi kaderinin mimarı sensin; kalemi eline al ve yazmaya başla.",
-    "category": "kisiselgelisim"
-  },
-  {
     "id": 125,
     "text": "Kriz anlarında su içmek ve derin nefes almak beyne giden oksijeni artırarak isteği bastırır.",
     "category": "bilgi"
@@ -646,11 +541,6 @@
     "id": 129,
     "text": "Disiplin, motivasyon bittiğinde seni ayakta tutan tek güçtür.",
     "category": "kisiselgelisim"
-  },
-  {
-    "id": 130,
-    "text": "1000 adetlik bu motivasyon havuzu, senin 365 günlük yolculuğunda her gün taze bir fikir sunmak için tasarlandı.",
-    "category": "bilgi"
   },
   {
     "id": 131,
@@ -723,16 +613,6 @@
     "category": "kisiselgelisim"
   },
   {
-    "id": 145,
-    "text": "Sigara bir zevk ya da rahatlama aracı değil; sadece kendi yarattığı yoksunluk krizini geçici dindiren bir yanılsamadır.",
-    "category": "motivasyon"
-  },
-  {
-    "id": 146,
-    "text": "Nikotin canavarı zihnine fısıldadığında hatırla: O kriz isteği sadece 3-5 dakika sürer ve geçer.",
-    "category": "motivasyon"
-  },
-  {
     "id": 147,
     "text": "Bir tek nefesten bile uzak dur; bağımlılık zinciri tek bir zayıf halkayla yeniden bağlanır.",
     "category": "motivasyon"
@@ -745,16 +625,6 @@
   {
     "id": 149,
     "text": "Canın sigara istediğinde derin bir nefes al ve hatırla: Ciğerlerin artık iyileşme sürecinde.",
-    "category": "motivasyon"
-  },
-  {
-    "id": 150,
-    "text": "İçmediğin her an, iradeni çelikleştiriyor ve bağımlılık zincirini bir halka daha zayıflatıyorsun.",
-    "category": "motivasyon"
-  },
-  {
-    "id": 151,
-    "text": "Sigara içmek stresi azaltmaz; stresin asıl kaynağı, vücudun nikotin istemesiyle oluşan biyolojik gerilimdir.",
     "category": "motivasyon"
   },
   {
@@ -818,21 +688,6 @@
     "category": "motivasyon"
   },
   {
-    "id": 164,
-    "text": "Sen tütün şirketlerinin kâr marjı değilsin; kendi bedeninin ve hayatının tek yöneticisisin.",
-    "category": "motivasyon"
-  },
-  {
-    "id": 165,
-    "text": "\"Bir taneden bir şey olmaz\" cümlesi bağımlılığın en büyük tuzağıdır; o bir tane asla bir tane kalmaz.",
-    "category": "motivasyon"
-  },
-  {
-    "id": 166,
-    "text": "Kriz anında elini ve zihnini meşgul et: Bir bardak soğuk su iç, kısa egzersiz yap veya yürüyüşe çık.",
-    "category": "motivasyon"
-  },
-  {
     "id": 167,
     "text": "Sigaraya verdiğin parayla sevdiklerine unutulmaz anılar, kendine ise yeni beceriler satın alabilirsin.",
     "category": "motivasyon"
@@ -858,11 +713,6 @@
     "category": "motivasyon"
   },
   {
-    "id": 172,
-    "text": "Canın her sigara istediğinde bir kronometre tut; 3 dakikanın sonunda isteğin nasıl söndüğünü izle.",
-    "category": "motivasyon"
-  },
-  {
     "id": 173,
     "text": "Sigara seni sakinleştirmez; sadece bir sonraki kriz gelene kadar seni rehin tutar.",
     "category": "motivasyon"
@@ -873,23 +723,8 @@
     "category": "motivasyon"
   },
   {
-    "id": 175,
-    "text": "Sigara dumanında 7.000'den fazla kimyasal madde bulunur ve bunların en az 70'i doğrudan kanserojendir.",
-    "category": "bilgi"
-  },
-  {
     "id": 176,
     "text": "Sigara içen bir insanın akciğerlerine her yıl ortalama 1 su bardağı dolusu katran yapışır.",
-    "category": "bilgi"
-  },
-  {
-    "id": 177,
-    "text": "Sigara dumanındaki karbonmonoksit gazı, arabaların egzoz gazıyla aynı kimyasaldır ve kanda oksijenin yerini alır.",
-    "category": "bilgi"
-  },
-  {
-    "id": 178,
-    "text": "Tütün dumanında böcek ilacı (nikotin), fare zehiri (arsenik), çakmak gazı (bütan) ve roket yakıtı (metanol) bileşenleri yer alır.",
     "category": "bilgi"
   },
   {
@@ -955,36 +790,6 @@
   {
     "id": 191,
     "text": "Günde 1 paket sigara içen biri, 10 yılda küçük bir serveti kül eder.",
-    "category": "bilgi"
-  },
-  {
-    "id": 192,
-    "text": "Sigara tüketimi damarları daraltarak cildin erken yaşlanmasına, matlaşmasına ve kolajen kaybına neden olur.",
-    "category": "bilgi"
-  },
-  {
-    "id": 193,
-    "text": "Sigara diş minelerini sarartır, diş eti hastalıklarına ve kalıcı kronik ağız kokusuna zemin hazırlar.",
-    "category": "bilgi"
-  },
-  {
-    "id": 194,
-    "text": "Sigara tüketimi kas dokularına giden oksijeni ve besin maddelerini bloke ederek antrenman performansını baltalar.",
-    "category": "bilgi"
-  },
-  {
-    "id": 195,
-    "text": "Pasif içicilik yılda yüz binlerce insanın erken ölümüne sebep olan ölümcül bir hava kirliliğidir.",
-    "category": "bilgi"
-  },
-  {
-    "id": 196,
-    "text": "Sigara içen erkeklerde testosteron seviyesi ve sperm kalitesi düşer; kadınlarda ise erken menopoz riski artar.",
-    "category": "bilgi"
-  },
-  {
-    "id": 197,
-    "text": "Sigara içmek kemik yoğunluğunu azaltır ve ileri yaşlarda kırık ile osteoporoz riskini ikiye katlar.",
     "category": "bilgi"
   },
   {
@@ -1128,18 +933,8 @@
     "category": "motivasyon"
   },
   {
-    "id": 226,
-    "text": "Küçük ilerlemeleri kutla; dağlar tek bir kazmayla değil, sabırlı adımlarla aşılır.",
-    "category": "motivasyon"
-  },
-  {
     "id": 227,
     "text": "Karanlıktan şikayet edeceğine bir kibrit yak; eylem daima sızlanmaktan üstündür.",
-    "category": "motivasyon"
-  },
-  {
-    "id": 228,
-    "text": "Zihnini bir bahçe gibi düşün; olumsuz düşünce otlarını temizle, yerine hedeflerinin tohumlarını ek.",
     "category": "motivasyon"
   },
   {
@@ -1165,11 +960,6 @@
   {
     "id": 233,
     "text": "En karanlık an, şafağın sökmesinden hemen önceki andır; diren.",
-    "category": "motivasyon"
-  },
-  {
-    "id": 234,
-    "text": "Asla geri adım atma; geri adım attığın tek an, daha uzağa zıplamak için gerildiğin an olsun.",
     "category": "motivasyon"
   },
   {
@@ -1283,11 +1073,6 @@
     "category": "motivasyon"
   },
   {
-    "id": 257,
-    "text": "Sadece sonuca değil, o sonuca giden yolda döktüğün her damla tere aşık ol.",
-    "category": "motivasyon"
-  },
-  {
     "id": 258,
     "text": "Gelecek, bugün ne yaptığına göre şekillenir; yarın ne yapmayı planladığına göre değil.",
     "category": "motivasyon"
@@ -1310,11 +1095,6 @@
   {
     "id": 262,
     "text": "Sessizlik içinde inşa edilen başarı, en gürültülü alkışı alır.",
-    "category": "motivasyon"
-  },
-  {
-    "id": 263,
-    "text": "Zihnindeki sınırları kaldır; beden zaten zihnin izin verdiği yere kadar koşar.",
     "category": "motivasyon"
   },
   {

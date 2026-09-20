@@ -31,6 +31,7 @@ import 'package:zero_smoke/features/clock_theme/clock_theme.dart';
 import '../widgets/drop_down_greeting_banner.dart';
 import '../widgets/zen_mode/zen_view_widget.dart';
 import '../widgets/water_capsule_widget.dart';
+import '../widgets/smoke_free_timer_widget.dart';
 import '../../models/health_milestone.dart';
 import '../providers/willpower_score_provider.dart';
 import 'health_gains_screen.dart';
@@ -275,28 +276,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
     }
   }
 
-  String _getLargestSignificantUnit(Duration duration) {
-    final int totalDays = duration.inDays;
-    if (totalDays >= 365) {
-      final int years = totalDays ~/ 365;
-      return "$years Yıl";
-    } else if (totalDays >= 30) {
-      final int months = totalDays ~/ 30;
-      return "$months Ay";
-    } else if (totalDays >= 7) {
-      final int weeks = totalDays ~/ 7;
-      return "$weeks Hafta";
-    } else if (totalDays >= 1) {
-      return "$totalDays Gün";
-    } else {
-      final int hours = duration.inHours;
-      if (hours > 0) {
-        return "$hours Saat";
-      } else {
-        return "${duration.inMinutes} Dakika";
-      }
-    }
-  }
+
 
   @override
   void initState() {
@@ -356,71 +336,17 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
       case 0:
         return "DUMANSIZ ZAMAN";
       case 1:
-        return "TOPLAM GEÇEN SÜRE";
-      case 2:
         return "KAZANILAN ÖMÜR";
-      case 3:
+      case 2:
         return "İÇİLMEYEN SİGARA";
-      case 4:
+      case 3:
         return "TOPLAM TASARRUF";
       default:
         return "DUMANSIZ ZAMAN";
     }
   }
 
-  String _getDetailedTimeBreakdown(DateTime quitDate, Duration liveDuration) {
-    final DateTime now = quitDate.add(liveDuration);
-    if (now.isBefore(quitDate)) {
-      return "0 Gün 0 Saat 0 Dk";
-    }
 
-    int years = now.year - quitDate.year;
-    int months = now.month - quitDate.month;
-    int days = now.day - quitDate.day;
-
-    if (days < 0) {
-      months--;
-      final int daysInLastMonth = DateTime(now.year, now.month, 0).day;
-      days += daysInLastMonth;
-    }
-
-    if (months < 0) {
-      years--;
-      months += 12;
-    }
-
-    final int weeks = days ~/ 7;
-    final int remainingDays = days % 7;
-
-    final int hours = liveDuration.inHours % 24;
-    final int minutes = liveDuration.inMinutes % 60;
-
-    final List<String> topParts = <String>[];
-    final List<String> bottomParts = <String>[];
-
-    if (years > 0) topParts.add("$years Yıl");
-    if (months > 0) topParts.add("$months Ay");
-    if (weeks > 0) topParts.add("$weeks Hafta");
-
-    if (remainingDays > 0) bottomParts.add("$remainingDays Gün");
-    if (hours > 0) bottomParts.add("$hours Saat");
-    if (minutes > 0) bottomParts.add("$minutes Dk");
-
-    String result = "";
-    if (topParts.isNotEmpty) {
-      result += topParts.join("  ");
-    }
-    if (bottomParts.isNotEmpty) {
-      if (result.isNotEmpty) result += "\n";
-      result += bottomParts.join("  ");
-    }
-
-    if (result.isEmpty) {
-      return "0 Dk";
-    }
-
-    return result;
-  }
 
   Color _getPathAccentColor(QuitStats metrics) {
     return const Color(0xFF00D4FF); // Cyan
@@ -924,7 +850,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
         onTap: () {
           HapticFeedback.lightImpact();
           setState(() {
-            _tapIndex = (_tapIndex + 1) % 5;
+            _tapIndex = (_tapIndex + 1) % 4;
           });
         },
         onLongPress: () {
@@ -952,97 +878,21 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
             ),
             const SizedBox(height: 8),
             if (_tapIndex == 0) ...[
-              Text(
-                _getLargestSignificantUnit(metrics.duration),
-                style: GoogleFonts.rajdhani(
-                  color: Colors.white,
-                  fontSize: 34,
-                  fontWeight: FontWeight.w900,
-                  letterSpacing: 1.0,
-                  fontFeatures: const <FontFeature>[
-                    FontFeature.tabularFigures()
-                  ],
-                  shadows: <Shadow>[
-                    Shadow(
-                      color: currentRank.primaryColor.withOpacity(0.8),
-                      blurRadius: 15,
-                    ),
-                    Shadow(
-                      color: Colors.black.withOpacity(0.9),
-                      offset: const Offset(1, 2),
-                      blurRadius: 4,
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 8),
               Consumer(
                 builder: (BuildContext context, WidgetRef ref, Widget? child) {
-                  final QuitStats? liveMetrics =
-                      ref.watch(quitStatsProvider).value;
-                  final int liveHours = liveMetrics != null
-                      ? (liveMetrics.duration.inHours % 24)
-                      : (metrics.duration.inHours % 24);
-                  final int liveMinutes = liveMetrics != null
-                      ? (liveMetrics.duration.inMinutes % 60)
-                      : (metrics.duration.inMinutes % 60);
-                  final int liveSeconds = liveMetrics != null
-                      ? (liveMetrics.duration.inSeconds % 60)
-                      : (metrics.duration.inSeconds % 60);
-                  return Text(
-                    "${liveHours.toString().padLeft(2, '0')}:${liveMinutes.toString().padLeft(2, '0')}:${liveSeconds.toString().padLeft(2, '0')}",
-                    style: GoogleFonts.jetBrainsMono(
-                      color: const Color(0xFFFFFFFF),
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                      fontFeatures: const <FontFeature>[
-                        FontFeature.tabularFigures()
-                      ],
-                      letterSpacing: 1.0,
-                      shadows: <Shadow>[
-                        Shadow(
-                          color: Colors.white.withValues(alpha: 0.4),
-                          blurRadius: 10,
-                        ),
-                      ],
-                    ),
+                  final QuitStats? liveMetrics = ref.watch(quitStatsProvider).value;
+                  final DateTime startDate = liveMetrics?.startDate ?? metrics.startDate;
+                  final Duration liveDuration = liveMetrics?.duration ?? metrics.duration;
+
+                  return SmokeFreeTimerWidget(
+                    startDate: startDate,
+                    liveDuration: liveDuration,
+                    primaryColor: currentRank.primaryColor,
+                    variant: TimerDisplayVariant.glassMatrix,
                   );
                 },
               ),
             ] else if (_tapIndex == 1) ...[
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 12.0),
-                child: Consumer(
-                  builder: (BuildContext context, WidgetRef ref, Widget? child) {
-                    final QuitStats? liveMetrics = ref.watch(quitStatsProvider).value;
-                    final Duration liveDuration = liveMetrics?.duration ?? metrics.duration;
-                    
-                    return Text(
-                      _getDetailedTimeBreakdown(metrics.startDate, liveDuration),
-                      textAlign: TextAlign.center,
-                      style: GoogleFonts.rajdhani(
-                        color: Colors.white,
-                        fontSize: 20,
-                        height: 1.3,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 0.8,
-                        shadows: <Shadow>[
-                          Shadow(
-                            color: currentRank.primaryColor.withOpacity(0.8),
-                            blurRadius: 15,
-                          ),
-                          Shadow(
-                            color: Colors.black.withOpacity(0.9),
-                            offset: const Offset(1, 2),
-                            blurRadius: 4,
-                          ),
-                        ],
-                      ),
-                    );
-                  },
-                ),
-              ),
-            ] else if (_tapIndex == 2) ...[
               Text(
                 _formatLifeRegained(metrics.lifeRegainedMinutes),
                 style: GoogleFonts.rajdhani(
@@ -1060,7 +910,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                   ],
                 ),
               ),
-            ] else if (_tapIndex == 3) ...[
+            ] else if (_tapIndex == 2) ...[
               Text(
                 CurrencyFormatter.formatInteger(metrics.notSmokedCount,
                     suffix: 'Adet'),

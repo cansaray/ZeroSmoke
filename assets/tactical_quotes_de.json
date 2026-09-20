@@ -1,0 +1,1190 @@
+[
+  {
+    "id": 1,
+    "text": "Disziplin ist die Brücke zwischen Zielen und Leistungen.",
+    "category": "kisiselgelisim",
+    "author": "Jim Rohn"
+  },
+  {
+    "id": 2,
+    "text": "Wir alle müssen unter einem von zwei Schmerzen leiden: dem Schmerz der Disziplin oder dem Schmerz der Reue.",
+    "category": "kisiselgelisim",
+    "author": "Jim Rohn"
+  },
+  {
+    "id": 3,
+    "text": "Freiheit bedeutet nicht, alles zu tun, was man will, sondern die Kontrolle über den eigenen Willen zu haben.",
+    "category": "kisiselgelisim"
+  },
+  {
+    "id": 4,
+    "text": "Jede Zigarette, die du nicht rauchst, ist ein Versprechen an dein zukünftiges Ich.",
+    "category": "kisiselgelisim"
+  },
+  {
+    "id": 5,
+    "text": "Erfolg ist die Summe kleiner Disziplinen, die jeden Tag wiederholt werden.",
+    "category": "kisiselgelisim",
+    "author": "Robert Collier"
+  },
+  {
+    "id": 6,
+    "text": "Jeder saubere Atemzug ist ein Schritt in Richtung wahrer Freiheit.",
+    "category": "motivasyon"
+  },
+  {
+    "id": 7,
+    "text": "Jeder saubere Schritt heute ist das Fundament deines zukünftigen freien Atems.",
+    "category": "motivasyon"
+  },
+  {
+    "id": 8,
+    "text": "Nur 20 Minuten nach dem Aufhören normalisiert sich Ihre Herzfrequenz.",
+    "category": "saglik"
+  },
+  {
+    "id": 10,
+    "text": "Disziplin ist die Fähigkeit, ein sofortiges Verlangen gegen eine größere zukünftige Belohnung einzutauschen.",
+    "category": "kisiselgelisim"
+  },
+  {
+    "id": 11,
+    "text": "Ihr Körper beginnt sich in dem Moment selbst zu heilen, in dem Sie mit dem Rauchen aufhören.",
+    "category": "bilgi"
+  },
+  {
+    "id": 12,
+    "text": "Hindernisse sind nicht da, um dich aufzuhalten, sondern um zu zeigen, wie stark du wirklich bist.",
+    "category": "motivasyon"
+  },
+  {
+    "id": 13,
+    "text": "In den ersten 48 Stunden schärfen sich Ihr Geruchs- und Geschmackssinn.",
+    "category": "saglik"
+  },
+  {
+    "id": 15,
+    "text": "Kleine, aber konsequente Gewohnheiten bewirken im Laufe der Zeit riesige Veränderungen in Ihrem Leben.",
+    "category": "kisiselgelisim"
+  },
+  {
+    "id": 16,
+    "text": "Lass deine vergangenen Gewohnheiten dich nicht zum Gefangenen deiner Zukunft machen.",
+    "category": "motivasyon"
+  },
+  {
+    "id": 17,
+    "text": "Der Kohlenmonoxidspiegel in Ihrem Blut fällt innerhalb weniger Tage auf den Normalwert.",
+    "category": "saglik"
+  },
+  {
+    "id": 19,
+    "text": "Willenskraft ist wie ein Muskel; er wird stärker, je öfter du ihn trainierst.",
+    "category": "kisiselgelisim"
+  },
+  {
+    "id": 20,
+    "text": "Gespartes Geld durch Nichtrauchen kann sich bald in Investitionen für deine Träume verwandeln.",
+    "category": "bilgi"
+  },
+  {
+    "id": 21,
+    "text": "Jeder Moment, in dem du heute der Versuchung widerstehst, baut eine stärkere Version von dir morgen auf.",
+    "category": "motivasyon"
+  },
+  {
+    "id": 22,
+    "text": "In 1 bis 9 Monaten nehmen Husten und Kurzatmigkeit deutlich ab.",
+    "category": "saglik"
+  },
+  {
+    "id": 24,
+    "text": "Schwierige Momente sind vorübergehend, aber die Siege und der Charakter, den du aufbaust, sind dauerhaft.",
+    "category": "kisiselgelisim"
+  },
+  {
+    "id": 26,
+    "text": "Konzentriere dich nicht auf die Vergangenheit, sondern auf die sauberen und gesunden Tage, die vor dir liegen.",
+    "category": "motivasyon"
+  },
+  {
+    "id": 27,
+    "text": "Nach 1 Jahr halbiert sich Ihr Risiko für koronare Herzkrankheiten im Vergleich zu einem Raucher.",
+    "category": "saglik"
+  },
+  {
+    "id": 28,
+    "text": "Frische Luft ist die natürlichste und kraftvollste Medizin für die Zellerneuerung.",
+    "category": "dogacevre"
+  },
+  {
+    "id": 29,
+    "text": "Große Ziele werden durch kleine, entschlossene und konsequente Schritte jeden Tag erreicht.",
+    "category": "kisiselgelisim"
+  },
+  {
+    "id": 31,
+    "text": "Verlangen hält nur 3 bis 5 Minuten an; reite auf dieser Welle und der Sieg gehört dir.",
+    "category": "motivasyon"
+  },
+  {
+    "id": 32,
+    "text": "Ihre Haut sieht dank erhöhtem Sauerstoffgehalt wieder lebendiger und jugendlicher aus.",
+    "category": "saglik"
+  },
+  {
+    "id": 34,
+    "text": "Versprechen an dich selbst zu halten, hebt deinen Selbstrespekt und dein Selbstvertrauen auf die Spitze.",
+    "category": "kisiselgelisim"
+  },
+  {
+    "id": 35,
+    "text": "Sobald Sie die erste Woche hinter sich haben, ist der körperliche Entzug größtenteils gebrochen.",
+    "category": "bilgi"
+  },
+  {
+    "id": 37,
+    "text": "Ausdauer und Atemkapazität steigern sich jeden Tag beim Training.",
+    "category": "saglik"
+  },
+  {
+    "id": 38,
+    "text": "Der Schutz der Natur beginnt mit dem Schutz deiner eigenen inneren Natur.",
+    "category": "dogacevre"
+  },
+  {
+    "id": 39,
+    "text": "Erfolg ist, jeden Morgen aufzuwachen und mit derselben Entschlossenheit weiterzumachen.",
+    "category": "kisiselgelisim"
+  },
+  {
+    "id": 40,
+    "text": "Das Rauchen aufzugeben ist der sicherste Weg, deinem Leben gesunde Jahre hinzuzufügen.",
+    "category": "bilgi"
+  },
+  {
+    "id": 41,
+    "text": "Jede saubere Stunde, die du heute gewinnst, ist ein Baustein für deinen großen Sieg morgen.",
+    "category": "motivasyon"
+  },
+  {
+    "id": 42,
+    "text": "Während dein Körper entgiftet, wird dein Immunsystem stärker.",
+    "category": "saglik"
+  },
+  {
+    "id": 45,
+    "text": "Jeder rauchfreie Tag ist eine klare Erklärung finanzieller und geistiger Freiheit.",
+    "category": "bilgi"
+  },
+  {
+    "id": 46,
+    "text": "Der richtige Zeitpunkt, deine innere Stärke zu entdecken, ist genau jetzt.",
+    "category": "motivasyon"
+  },
+  {
+    "id": 47,
+    "text": "Ihre Schlafqualität verbessert sich und Sie wachen dynamischer und ausgeruhter auf.",
+    "category": "saglik"
+  },
+  {
+    "id": 49,
+    "text": "Hindernisse auf dem Weg zu deinen Träumen dienen nur dazu, deinen Charakter zu schleifen.",
+    "category": "kisiselgelisim"
+  },
+  {
+    "id": 50,
+    "text": "Menschen, die mit dem Rauchen aufhören, entwickeln im Laufe der Zeit deutlich bessere Stressbewältigungsfähigkeiten.",
+    "category": "bilgi"
+  },
+  {
+    "id": 51,
+    "text": "Gib niemals auf; die dunkelste Stunde ist kurz vor dem Morgengrauen.",
+    "category": "motivasyon"
+  },
+  {
+    "id": 52,
+    "text": "Nikotinflecken auf Zähnen und Fingern verblassen mit der Zeit und lassen dein Lächeln strahlen.",
+    "category": "saglik"
+  },
+  {
+    "id": 53,
+    "text": "Der Kreislauf der Natur arbeitet mit Geduld; deine Transformation ist der Beweis für diese Geduld.",
+    "category": "dogacevre"
+  },
+  {
+    "id": 54,
+    "text": "Wachstum beginnt in dem Moment, in dem du deine Komfortzone verlässt.",
+    "category": "kisiselgelisim"
+  },
+  {
+    "id": 55,
+    "text": "Jede 24-stündige saubere Serie schwächt alte Suchtpfade im Gehirn.",
+    "category": "bilgi"
+  },
+  {
+    "id": 56,
+    "text": "Sei der Held deiner eigenen Geschichte und brich diese Kette vollständig.",
+    "category": "motivasyon"
+  },
+  {
+    "id": 57,
+    "text": "Wenn sich deine Lungenkapazität erweitert, vervielfacht sich die Freude am Sport.",
+    "category": "saglik"
+  },
+  {
+    "id": 58,
+    "text": "Auf der Erde zu gehen und die Energie der Natur zu spüren, lindert geistige Müdigkeit.",
+    "category": "dogacevre"
+  },
+  {
+    "id": 59,
+    "text": "Kleine Siege zu feiern ist der stabilste Treibstoff für riesige Erfolge.",
+    "category": "kisiselgelisim"
+  },
+  {
+    "id": 60,
+    "text": "Nach dem Aufhören regenerieren sich deine Geschmacksknospen und du entdeckst den wahren Geschmack des Essens.",
+    "category": "bilgi"
+  },
+  {
+    "id": 61,
+    "text": "Deine Entscheidungen heute, nicht morgen, bestimmen die Richtung deines Lebens.",
+    "category": "motivasyon"
+  },
+  {
+    "id": 62,
+    "text": "Ihr Herzinfarktrisiko sinkt jeden Tag, da sich Ihr Körper verjüngt.",
+    "category": "saglik"
+  },
+  {
+    "id": 63,
+    "text": "Mit jedem Atemzug schätzt du den Wert von sauberem Sauerstoff mehr.",
+    "category": "dogacevre"
+  },
+  {
+    "id": 64,
+    "text": "Es gibt keinen Mangel an Willenskraft, nur einen Mangel an fokussiertem Ziel.",
+    "category": "kisiselgelisim"
+  },
+  {
+    "id": 65,
+    "text": "Die gesparten Beträge in deiner Schatztruhe wachsen schnell zu spürbaren Summen an.",
+    "category": "bilgi"
+  },
+  {
+    "id": 66,
+    "text": "Gesunde und glückliche zukünftige Tage warten auf dich, geh ohne Anhalten weiter.",
+    "category": "motivasyon"
+  },
+  {
+    "id": 67,
+    "text": "Verabschiede dich von Kurzatmigkeit und trete in ein energetisches Leben ein.",
+    "category": "saglik"
+  },
+  {
+    "id": 69,
+    "text": "Der größte Sieg im Leben ist der Gewinn des Kampfes gegen deine schlechten Gewohnheiten.",
+    "category": "kisiselgelisim"
+  },
+  {
+    "id": 70,
+    "text": "Das Immunsystem eines Nichtrauchers ist viel widerstandsfähiger gegen Krankheiten.",
+    "category": "bilgi"
+  },
+  {
+    "id": 71,
+    "text": "Du besitzt diese Willenskraft; du hast bisher gesiegt und wirst weiterhin siegen.",
+    "category": "motivasyon"
+  },
+  {
+    "id": 72,
+    "text": "Dein Körper dankt es dir; jede saubere Zelle freut sich über die Erneuerung.",
+    "category": "saglik"
+  },
+  {
+    "id": 74,
+    "text": "Veränderung erfordert Mut; du hast bewiesen, dass du diesen Mut besitzt.",
+    "category": "kisiselgelisim"
+  },
+  {
+    "id": 75,
+    "text": "Regelmäßige Wasseraufnahme und tiefe Atemübungen lindern das Verlangen um 80%.",
+    "category": "bilgi"
+  },
+  {
+    "id": 76,
+    "text": "Jeden Morgen mit einem sauberen Atemzug aufzuwachen ist der größte Luxus des Lebens.",
+    "category": "motivasyon"
+  },
+  {
+    "id": 77,
+    "text": "Ihr Blutdruck normalisiert sich und schützt Ihre Gefäßgesundheit schnell.",
+    "category": "saglik"
+  },
+  {
+    "id": 79,
+    "text": "Geduld ist wie ein weicher Wassertropfen, der schließlich den harten Stein durchbricht.",
+    "category": "kisiselgelisim"
+  },
+  {
+    "id": 80,
+    "text": "Im ersten Jahr nach dem Aufhören sinken Ihre allgemeinen Gesundheitskosten.",
+    "category": "bilgi"
+  },
+  {
+    "id": 81,
+    "text": "Wer in der Not aufrecht steht, verdient die Aussicht vom Gipfel.",
+    "category": "motivasyon"
+  },
+  {
+    "id": 84,
+    "text": "Richte deinen Blick auf dein Ziel und gehe weiter, ohne zurückzuschauen.",
+    "category": "kisiselgelisim"
+  },
+  {
+    "id": 85,
+    "text": "Verlangen ist wie eine Welle; sie steigt, erreicht ihren Höhepunkt und klingt ab.",
+    "category": "bilgi"
+  },
+  {
+    "id": 86,
+    "text": "Jeder saubere Schritt heute sichert dein gesundes Leben morgen.",
+    "category": "motivasyon"
+  },
+  {
+    "id": 87,
+    "text": "Der Selbstheilungsmechanismus deines Körpers arbeitet jeden Moment wundervoll.",
+    "category": "saglik"
+  },
+  {
+    "id": 88,
+    "text": "Jeder Grünton ist die schöne Farbe der Natur, die die Seele heilt.",
+    "category": "dogacevre"
+  },
+  {
+    "id": 89,
+    "text": "Messe deine Grenzen neu und erlebe selbst, wie stark du wirklich bist.",
+    "category": "kisiselgelisim"
+  },
+  {
+    "id": 90,
+    "text": "Mit der Zeit erlischt der Drang zu rauchen vollständig und wird durch Freiheit ersetzt.",
+    "category": "bilgi"
+  },
+  {
+    "id": 91,
+    "text": "Unterschätze deine Kraft nicht; du lässt eine der schwersten Gewohnheiten hinter dir.",
+    "category": "motivasyon"
+  },
+  {
+    "id": 92,
+    "text": "Wenn der Teer aus deinen Lungen verschwindet, atmest du tiefer und leichter.",
+    "category": "saglik"
+  },
+  {
+    "id": 93,
+    "text": "In Harmonie mit der Natur zu leben ist die heiligste Reise der menschlichen Seele.",
+    "category": "dogacevre"
+  },
+  {
+    "id": 94,
+    "text": "Diszipliniert zu sein ist die Freiheit selbst.",
+    "category": "kisiselgelisim"
+  },
+  {
+    "id": 95,
+    "text": "Die ersten drei Tage sind die kritischsten; sind sie vorbei, wird es viel einfacher.",
+    "category": "bilgi"
+  },
+  {
+    "id": 96,
+    "text": "Du hast diese Willenskraft und wirst jeden einzelnen Tag stärker.",
+    "category": "motivasyon"
+  },
+  {
+    "id": 97,
+    "text": "Mit verbesserter Durchblutung verschwindet das Kältegefühl in Händen und Füßen.",
+    "category": "saglik"
+  },
+  {
+    "id": 99,
+    "text": "Deine Entschlossenheit heute formt deinen Charakter morgen.",
+    "category": "kisiselgelisim"
+  },
+  {
+    "id": 100,
+    "text": "Durch Nichtrauchen gespartes Geld bildet schnell ein wunderbares Reisebudget.",
+    "category": "bilgi"
+  },
+  {
+    "id": 101,
+    "text": "Jeder saubere Tag ist ein frischer, gesunder Atemzug in deinem Leben.",
+    "category": "motivasyon"
+  },
+  {
+    "id": 102,
+    "text": "Ihr Risiko für Atemwegsinfektionen nimmt von Tag zu Tag ab.",
+    "category": "saglik"
+  },
+  {
+    "id": 103,
+    "text": "Frische Luft zu atmen ist das grundlegende Recht deines Körpers.",
+    "category": "dogacevre"
+  },
+  {
+    "id": 104,
+    "text": "Jeder Widerstand gegen Härte macht dich noch widerstandsfähiger.",
+    "category": "kisiselgelisim"
+  },
+  {
+    "id": 106,
+    "text": "Deine Zukunft wird heute gebaut; sei heute entschlossen für eine saubere Zukunft.",
+    "category": "motivasyon"
+  },
+  {
+    "id": 107,
+    "text": "Wenn sich der Sauerstoffspiegel normalisiert, schärft sich deine geistige Klarheit.",
+    "category": "saglik"
+  },
+  {
+    "id": 108,
+    "text": "Wie ein Keimling im Herzen der Natur wirst auch du neu geboren.",
+    "category": "dogacevre"
+  },
+  {
+    "id": 110,
+    "text": "Das Aufhören steigert das Selbstvertrauen und die Lebensqualität in Gesellschaft spürbar.",
+    "category": "bilgi"
+  },
+  {
+    "id": 111,
+    "text": "Jeder Moment des Verlangens ist eine goldene Gelegenheit, deine Willenskraft zu beweisen.",
+    "category": "motivasyon"
+  },
+  {
+    "id": 112,
+    "text": "Strahlende Haut und gesunde Zähne sind die natürlichen Belohnungen eines sauberen Lebens.",
+    "category": "saglik"
+  },
+  {
+    "id": 113,
+    "text": "Deine Umwelt zu schützen und deinen Körper zu pflegen sind ein und dasselbe.",
+    "category": "dogacevre"
+  },
+  {
+    "id": 114,
+    "text": "Erfolg ist der Mut, die Angst vor dem Scheitern zu besiegen und den Schritt zu wagen.",
+    "category": "kisiselgelisim"
+  },
+  {
+    "id": 115,
+    "text": "Nikotin verlässt den Körper in wenigen Tagen; der Rest ist das Brechen der geistigen Gewohnheit.",
+    "category": "bilgi"
+  },
+  {
+    "id": 116,
+    "text": "Sei stolz auf dich für jeden Schritt, den du heute tust.",
+    "category": "motivasyon"
+  },
+  {
+    "id": 117,
+    "text": "Die Energieproduktion steigt und die Müdigkeit weicht der Dynamik.",
+    "category": "saglik"
+  },
+  {
+    "id": 119,
+    "text": "Jeden Tag 1% besser zu werden macht dich nach einem Jahr 37-mal besser.",
+    "category": "kisiselgelisim"
+  },
+  {
+    "id": 120,
+    "text": "Jede rauchfreie Stunde fügt deiner Lebensspanne gesunde Minuten hinzu.",
+    "category": "bilgi"
+  },
+  {
+    "id": 121,
+    "text": "Schwierigkeiten sind die spannendsten Kapitel von Erfolgsgeschichten.",
+    "category": "motivasyon"
+  },
+  {
+    "id": 122,
+    "text": "Wenn sich dein Kreislaufsystem reinigt, feiern deine Zellen.",
+    "category": "saglik"
+  },
+  {
+    "id": 123,
+    "text": "Frische Luft ist das reinste Geschenk der Natur; schätze es.",
+    "category": "dogacevre"
+  },
+  {
+    "id": 125,
+    "text": "Wassertrinken und tiefes Durchatmen erhöhen die Sauerstoffzufuhr zum Gehirn bei Verlangen.",
+    "category": "bilgi"
+  },
+  {
+    "id": 126,
+    "text": "Du hast es heute geschafft und wirst es morgen schaffen. Halte die Serie aufrecht!",
+    "category": "motivasyon"
+  },
+  {
+    "id": 127,
+    "text": "Dein Geschmackssinn verbessert sich so sehr, dass dich der Geschmack von Essen überrascht.",
+    "category": "saglik"
+  },
+  {
+    "id": 128,
+    "text": "Respekt vor Erde und Bäumen beginnt mit dem Respekt vor dem eigenen Körper.",
+    "category": "dogacevre"
+  },
+  {
+    "id": 129,
+    "text": "Disziplin ist die einzige Kraft, die dich aufrechterhält, wenn die Motivation nachlässt.",
+    "category": "kisiselgelisim"
+  },
+  {
+    "id": 131,
+    "text": "Disziplin bedeutet, das zu tun, was getan werden muss, auch wenn man keine Lust hat.",
+    "category": "kisiselgelisim"
+  },
+  {
+    "id": 132,
+    "text": "Motivation ist ein Funke; aber Disziplin ist die Kraft, die das Ziel erreicht.",
+    "category": "kisiselgelisim"
+  },
+  {
+    "id": 133,
+    "text": "Ein Geist, der seine Grenzen nicht austestet, wird nie seine wahre Kapazität kennen.",
+    "category": "kisiselgelisim"
+  },
+  {
+    "id": 134,
+    "text": "Erfolg ist die Summe kleiner, scheinbar unbedeutender richtiger Entscheidungen täglich.",
+    "category": "kisiselgelisim"
+  },
+  {
+    "id": 135,
+    "text": "Wenn du die Kontrolle über dein Leben willst, höre auf, Ausreden zu suchen.",
+    "category": "kisiselgelisim"
+  },
+  {
+    "id": 136,
+    "text": "Versprechen an dich selbst zu halten ist das solide Fundament deines Selbstvertrauens.",
+    "category": "kisiselgelisim"
+  },
+  {
+    "id": 137,
+    "text": "Aufschieben ist die größte Schuld, die du deiner zukünftigen Leistung stiehlst.",
+    "category": "kisiselgelisim"
+  },
+  {
+    "id": 138,
+    "text": "Täglich 1% besser zu werden summiert sich zu einem 37-fachen Wachstum im Jahr.",
+    "category": "kisiselgelisim"
+  },
+  {
+    "id": 139,
+    "text": "Vergleiche dich nur mit dem, der du gestern warst, nicht mit anderen.",
+    "category": "kisiselgelisim"
+  },
+  {
+    "id": 140,
+    "text": "Setze dir große Ziele, aber halte deine täglichen Schritte klein und konsequent.",
+    "category": "kisiselgelisim"
+  },
+  {
+    "id": 141,
+    "text": "Mache es zu Tag eins, nicht zu einem Tag; Träumer stellen sich vor, Macher leben.",
+    "category": "kisiselgelisim"
+  },
+  {
+    "id": 142,
+    "text": "Charakter ist, wie du dich verhältst, wenn dich niemand beobachtet.",
+    "category": "kisiselgelisim"
+  },
+  {
+    "id": 143,
+    "text": "Große Siege sind das Ergebnis tausender leiser täglicher Kämpfe.",
+    "category": "kisiselgelisim"
+  },
+  {
+    "id": 144,
+    "text": "Selbstachtung ist die Frucht von Selbstvertrauen und gehaltenen Versprechen.",
+    "category": "kisiselgelisim"
+  },
+  {
+    "id": 147,
+    "text": "Bleibe selbst von einem einzigen Zug fern; Sucht bindet sich mit einem schwachen Glied neu.",
+    "category": "motivasyon"
+  },
+  {
+    "id": 148,
+    "text": "Das Rauchen aufzugeben ist kein Opfer; es ist das Zurückfordern von Freiheit und Gesundheit.",
+    "category": "motivasyon"
+  },
+  {
+    "id": 149,
+    "text": "Wenn du Verlangen spürst, atme tief ein: deine Lungen heilen.",
+    "category": "motivasyon"
+  },
+  {
+    "id": 152,
+    "text": "Lebe dein Leben mit einem klaren Geist, nicht versteckt hinter einem Rauchvorhang.",
+    "category": "motivasyon"
+  },
+  {
+    "id": 153,
+    "text": "Aufgeben ist einfach; wahre Stärke ist aufrecht zu stehen und 'Nein' zu sagen.",
+    "category": "motivasyon"
+  },
+  {
+    "id": 154,
+    "text": "Du bist nicht zu schwach, um von einer Packung giftiger Blätter abhängig zu sein.",
+    "category": "motivasyon"
+  },
+  {
+    "id": 155,
+    "text": "Entzug ist keine Strafe; es ist der Beweis, dass dein Körper entgiftet.",
+    "category": "motivasyon"
+  },
+  {
+    "id": 156,
+    "text": "Warte nicht auf den 'perfekten Moment'; dieser Moment ist, wenn du tief durchatmest und aufhörst.",
+    "category": "motivasyon"
+  },
+  {
+    "id": 157,
+    "text": "Du schuldest deinem zukünftigen Ich ein gesundes Herz, saubere Lungen und einen freien Geist.",
+    "category": "motivasyon"
+  },
+  {
+    "id": 158,
+    "text": "Das beste Erbe für deine Liebsten ist ein sauberes Leben, das nicht nach Rauch riecht.",
+    "category": "motivasyon"
+  },
+  {
+    "id": 159,
+    "text": "Eine Zigarette nicht anzuzünden ist eine Entscheidung von Moment zu Moment.",
+    "category": "motivasyon"
+  },
+  {
+    "id": 160,
+    "text": "Rauch einzuatmen löst keine Probleme; es schafft nur neue.",
+    "category": "motivasyon"
+  },
+  {
+    "id": 161,
+    "text": "Verlangen ist wie eine Welle; lerne auf ihr zu surfen und reiche die Sicherheit.",
+    "category": "motivasyon"
+  },
+  {
+    "id": 162,
+    "text": "Echte Selbstachtung beginnt an dem Tag, an dem du aufhörst, deinen Körper zu vergiften.",
+    "category": "motivasyon"
+  },
+  {
+    "id": 163,
+    "text": "Alle 24 Stunden ohne Nikotin sind eine Wiedergeburt für deinen Körper.",
+    "category": "motivasyon"
+  },
+  {
+    "id": 167,
+    "text": "Kaufe mit dem gesparten Geld unvergessliche Erinnerungen und neue Fähigkeiten.",
+    "category": "motivasyon"
+  },
+  {
+    "id": 168,
+    "text": "Spüre das Selbstvertrauen des frischen, sauberen Dufts deiner Kleidung und deines Atems.",
+    "category": "motivasyon"
+  },
+  {
+    "id": 169,
+    "text": "Was im Rauch verschwindet, ist nicht nur Rauch; es ist Geld, Atem und Lebenszeit.",
+    "category": "motivasyon"
+  },
+  {
+    "id": 170,
+    "text": "Dein Körper ist ein Tempel; höre auf, ihn zu vergiften und beschütze ihn.",
+    "category": "motivasyon"
+  },
+  {
+    "id": 171,
+    "text": "Willenskraft ist wie ein Muskel; dem Verlangen zu widerstehen macht sie unbesiegbar.",
+    "category": "motivasyon"
+  },
+  {
+    "id": 173,
+    "text": "Rauchen beruhigt dich nicht; es hält dich nur bis zum nächsten Verlangen gefangen.",
+    "category": "motivasyon"
+  },
+  {
+    "id": 174,
+    "text": "Unabhängigkeit bedeutet, tief durchzuatmen, ohne von Chemikalien abhängig zu sein.",
+    "category": "motivasyon"
+  },
+  {
+    "id": 176,
+    "text": "Sigara içen bir insanın akciğerlerine her yıl ortalama 1 su bardağı dolusu katran yapışır.",
+    "category": "bilgi"
+  },
+  {
+    "id": 179,
+    "text": "In den ERSTEN 20 MINUTEN nach dem Aufhören sinken Herzfrequenz und Blutdruck.",
+    "category": "bilgi"
+  },
+  {
+    "id": 180,
+    "text": "Nach 8 STUNDEN halbiert sich der Kohlenmonoxidspiegel und der Sauerstoff normalisiert sich.",
+    "category": "bilgi"
+  },
+  {
+    "id": 181,
+    "text": "Nach 24 STUNDEN beginnt das Herzinfarktrisiko spürbar zu sinken.",
+    "category": "bilgi"
+  },
+  {
+    "id": 182,
+    "text": "Nach 48 STUNDEN ist Nikotin vollständig ausgeschieden; Geschmack und Geruch leben wieder auf.",
+    "category": "bilgi"
+  },
+  {
+    "id": 183,
+    "text": "Nach 72 STUNDEN entspannen sich die Bronchien und das Atmen wird spürbar leichter.",
+    "category": "bilgi"
+  },
+  {
+    "id": 184,
+    "text": "In 2-12 WOCHEN verbessert sich die Durchblutung und die Lungenfunktion steigt um bis zu 30%.",
+    "category": "bilgi"
+  },
+  {
+    "id": 185,
+    "text": "In 1-9 MONATEN verschwinden Husten und Kurzatmigkeit.",
+    "category": "bilgi"
+  },
+  {
+    "id": 186,
+    "text": "Nach 1 JAHR halbiert sich das Risiko für koronare Herzkrankheiten.",
+    "category": "bilgi"
+  },
+  {
+    "id": 187,
+    "text": "Nach 5 JAHREN sinkt das Schlaganfallrisiko auf das eines Nichtrauchers.",
+    "category": "bilgi"
+  },
+  {
+    "id": 188,
+    "text": "Nach 10 JAHREN sinkt das Risiko, an Lungenkrebs zu sterben, um 50%.",
+    "category": "bilgi"
+  },
+  {
+    "id": 189,
+    "text": "Nach 15 JAHREN entspricht das Herzkrankheitsrisiko dem eines lebenslangen Nichtrauchers.",
+    "category": "bilgi"
+  },
+  {
+    "id": 190,
+    "text": "Jede einzelne Zigarette verkürzt die menschliche Lebensspanne um etwa 11 Minuten.",
+    "category": "bilgi"
+  },
+  {
+    "id": 191,
+    "text": "1 Packung täglich zu rauchen verbrennt in 10 Jahren ein kleines Vermögen.",
+    "category": "bilgi"
+  },
+  {
+    "id": 198,
+    "text": "Zigarettenrauch schädigt die Augenlinsen und verdoppelt das Grauer-Star-Risiko.",
+    "category": "bilgi"
+  },
+  {
+    "id": 199,
+    "text": "Die Heilfähigkeit deines Körpers ist wunderbar; Gewebereparatur beginnt sofort.",
+    "category": "bilgi"
+  },
+  {
+    "id": 200,
+    "text": "In dem Moment, in dem du glaubst, dass du es kannst, bist du schon auf dem halben Weg.",
+    "category": "motivasyon"
+  },
+  {
+    "id": 201,
+    "text": "Schmerz ist vorübergehend, aber das Bedauern des Aufgebens dauert ein Leben lang.",
+    "category": "motivasyon"
+  },
+  {
+    "id": 202,
+    "text": "Dein größter Rival ist die Person im Spiegel; besiege sie jeden Tag.",
+    "category": "motivasyon"
+  },
+  {
+    "id": 203,
+    "text": "Beruhige deinen Geist und zeige deinem Körper, wie stark er wirklich ist.",
+    "category": "motivasyon"
+  },
+  {
+    "id": 204,
+    "text": "Kleine Schritte sind großen Ausreden immer überlegen.",
+    "category": "motivasyon"
+  },
+  {
+    "id": 205,
+    "text": "Das Leben wartet nicht; die beste Zeit zum Handeln ist genau jetzt.",
+    "category": "motivasyon"
+  },
+  {
+    "id": 206,
+    "text": "Du kannst den Wind nicht ändern, aber du kannst deine Segel nach deinem Ziel ausrichten.",
+    "category": "motivasyon"
+  },
+  {
+    "id": 207,
+    "text": "Der Aufstieg zum Gipfel ist hart, aber die Aussicht von oben ist grandios.",
+    "category": "motivasyon"
+  },
+  {
+    "id": 208,
+    "text": "Kein Wind hilft einem Schiff ohne Ziel; kläre dein Ziel.",
+    "category": "motivasyon"
+  },
+  {
+    "id": 209,
+    "text": "Wahre Freiheit beginnt an dem Tag, an dem dir egal wird, was andere denken.",
+    "category": "motivasyon"
+  },
+  {
+    "id": 210,
+    "text": "Stark zu sein ist keine Option; manchmal ist es die einzige Wahl, die du hast.",
+    "category": "motivasyon"
+  },
+  {
+    "id": 211,
+    "text": "Gehe auf deine Ängste zu und du wirst sehen, dass sie nur Schatten sind.",
+    "category": "motivasyon"
+  },
+  {
+    "id": 212,
+    "text": "Glaube an dich selbst; wenn du es nicht tust, wird es niemand sonst tun.",
+    "category": "motivasyon"
+  },
+  {
+    "id": 213,
+    "text": "Geduld ist nicht passives Warten; es ist Beharrlichkeit, bis du das Ergebnis erreichst.",
+    "category": "motivasyon"
+  },
+  {
+    "id": 214,
+    "text": "Scheitern mag ein Zwischenstopp sein, aber es ist niemals das Endziel.",
+    "category": "motivasyon"
+  },
+  {
+    "id": 215,
+    "text": "Nicht jeder Sturm kommt, um dein Leben zu stören; manche kommen, um deinen Weg zu ebnen.",
+    "category": "motivasyon"
+  },
+  {
+    "id": 216,
+    "text": "Träumen ist der Anfang, Planen ist Strategie, Handeln ist der Sieg.",
+    "category": "motivasyon"
+  },
+  {
+    "id": 217,
+    "text": "Wer seinem eigenen Licht vertraut, stört sich nicht am Glanz anderer.",
+    "category": "motivasyon"
+  },
+  {
+    "id": 218,
+    "text": "Harte Zeiten schaffen starke Menschen, und starke Menschen schaffen tolle Tage.",
+    "category": "motivasyon"
+  },
+  {
+    "id": 219,
+    "text": "Dein Körper ist der Schüler deines Geistes; stärke deinen Geist und dein Körper folgt.",
+    "category": "motivasyon"
+  },
+  {
+    "id": 220,
+    "text": "Wenn das Leben dich prüft, weiche nicht zurück; beweise, wie widerstandsfähig du bist.",
+    "category": "motivasyon"
+  },
+  {
+    "id": 221,
+    "text": "Jeder Tag ist ein Neuanfang; lass nicht zu, dass gestrige Fehler heute bestimmen.",
+    "category": "motivasyon"
+  },
+  {
+    "id": 222,
+    "text": "Es ist unmöglich, einen Menschen zu besiegen, der niemals aufgibt.",
+    "category": "motivasyon"
+  },
+  {
+    "id": 223,
+    "text": "Ungenutztes Potenzial ist nur ein verschwendeter Traum.",
+    "category": "motivasyon"
+  },
+  {
+    "id": 224,
+    "text": "Fordere dich selbst heraus; an dem Tag, an dem du dich selbst besiegst, eroberst du die Welt.",
+    "category": "motivasyon"
+  },
+  {
+    "id": 225,
+    "text": "Wahre Stärke ist, ruhig und entschlossen zu bleiben, wenn es leicht ist, die Kontrolle zu verlieren.",
+    "category": "motivasyon"
+  },
+  {
+    "id": 227,
+    "text": "Statt dich über Dunkelheit zu beschweren, zünde ein Licht an; Handeln schlägt Jammern.",
+    "category": "motivasyon"
+  },
+  {
+    "id": 229,
+    "text": "Wenn du etwas wirklich willst, findest du einen Weg; wenn nicht, findest du eine Ausrede.",
+    "category": "motivasyon"
+  },
+  {
+    "id": 230,
+    "text": "Selbstliebe beginnt mit der Sorge um Körper und Geist; schließe dem Schaden die Tür.",
+    "category": "motivasyon"
+  },
+  {
+    "id": 231,
+    "text": "Die Lebensqualität steht in direktem Verhältnis zur Qualität deiner Fragen.",
+    "category": "motivasyon"
+  },
+  {
+    "id": 232,
+    "text": "Was du heute beginnst, ist das eine, wofür du dir in einem Jahr danken wirst.",
+    "category": "motivasyon"
+  },
+  {
+    "id": 233,
+    "text": "Die dunkelste Stunde ist direkt vor dem Morgengrauen; halte durch.",
+    "category": "motivasyon"
+  },
+  {
+    "id": 235,
+    "text": "Du kannst dir die Karten des Lebens nicht aussuchen, aber du entscheidest, wie du sie spielst.",
+    "category": "motivasyon"
+  },
+  {
+    "id": 236,
+    "text": "Der Wert eines Menschen misst sich an seiner Haltung in schwierigen Zeiten.",
+    "category": "motivasyon"
+  },
+  {
+    "id": 237,
+    "text": "Denken ist gut, Planen ist großartig, aber nur Wer Handelt gewinnt.",
+    "category": "motivasyon"
+  },
+  {
+    "id": 238,
+    "text": "Fürchte nicht das Scheitern; fürchte, in einem Jahr genau an derselben Stelle zu stehen.",
+    "category": "motivasyon"
+  },
+  {
+    "id": 239,
+    "text": "Breche deine eigenen Regeln nicht; wer die Selbstdisziplin bricht, steuert nichts.",
+    "category": "motivasyon"
+  },
+  {
+    "id": 240,
+    "text": "Jeder Atemzug ist eine neue Chance; fülle ihn mit Zielen, nicht mit Rauch.",
+    "category": "motivasyon"
+  },
+  {
+    "id": 241,
+    "text": "Höre auf, Mitleid mit dir zu haben; kämpfe für das, was du verdienst.",
+    "category": "motivasyon"
+  },
+  {
+    "id": 242,
+    "text": "Das Ende der Geduld ist Weisheit und eine unerschütterliche innere Stärke.",
+    "category": "motivasyon"
+  },
+  {
+    "id": 243,
+    "text": "Wann immer du ans Aufgeben denkst, erinnere dich daran, warum du angefangen hast.",
+    "category": "motivasyon"
+  },
+  {
+    "id": 244,
+    "text": "Kleine Siege gewinnen große Kriege; führe deine heutige Aufgabe makellos aus.",
+    "category": "motivasyon"
+  },
+  {
+    "id": 245,
+    "text": "Das einzige, was Stürme in deinem Kopf beruhigt, ist Handeln.",
+    "category": "motivasyon"
+  },
+  {
+    "id": 246,
+    "text": "Schwierigkeiten polieren den Charakter; Diamanten entstehen unter Druck.",
+    "category": "motivasyon"
+  },
+  {
+    "id": 247,
+    "text": "Hinter jeder Härte liegt verborgene Stärke und Chance; finde sie.",
+    "category": "motivasyon"
+  },
+  {
+    "id": 248,
+    "text": "Die einzige Person, der du etwas beweisen musst, steht jeden Morgen im Spiegel.",
+    "category": "motivasyon"
+  },
+  {
+    "id": 249,
+    "text": "Das Leben schreibt die Geschichte der Mutigen, die handeln, nicht der Zögernden.",
+    "category": "motivasyon"
+  },
+  {
+    "id": 250,
+    "text": "Wachstum ist schmerzhaft, Reue ist tödlich; die Wahl liegt bei dir.",
+    "category": "motivasyon"
+  },
+  {
+    "id": 251,
+    "text": "Stärke deinen Geist; der Körper führt aus, was der Geist befiehlt.",
+    "category": "motivasyon"
+  },
+  {
+    "id": 252,
+    "text": "Setze deine Standards und falle niemals darunter.",
+    "category": "motivasyon"
+  },
+  {
+    "id": 253,
+    "text": "Zweifle und du verlierst; sei entschlossen und gehe den ganzen Weg.",
+    "category": "motivasyon"
+  },
+  {
+    "id": 254,
+    "text": "Jeder neue Tag ist eine saubere Seite, um die beste Version deines Lebens zu bauen.",
+    "category": "motivasyon"
+  },
+  {
+    "id": 255,
+    "text": "Beginne jetzt; der perfekte Zeitpunkt kommt nie, dein Handeln macht die Zeit perfekt.",
+    "category": "motivasyon"
+  },
+  {
+    "id": 256,
+    "text": "Dinge, die unmöglich genannt werden, sind nur Grenzen von ungläubigen Köpfen.",
+    "category": "motivasyon"
+  },
+  {
+    "id": 258,
+    "text": "Die Zukunft wird dadurch geformt, was du heute tust, nicht was du morgen planst.",
+    "category": "motivasyon"
+  },
+  {
+    "id": 259,
+    "text": "Deine Ängste zu konfrontieren ist der einzige Schlüssel zu wahrer Freiheit.",
+    "category": "motivasyon"
+  },
+  {
+    "id": 260,
+    "text": "Der Charakter eines Menschen besiegelt sich durch Entscheidungen in Krisen.",
+    "category": "motivasyon"
+  },
+  {
+    "id": 261,
+    "text": "Ausreden trösten die Schwachen; die Starken schauen nur auf Ergebnisse.",
+    "category": "motivasyon"
+  },
+  {
+    "id": 262,
+    "text": "Erfolg, der in der Stille gebaut wird, erhält den lautesten Applaus.",
+    "category": "motivasyon"
+  },
+  {
+    "id": 264,
+    "text": "Wenn du heute aufgibst, wirst du es morgen bereuen, gestern aufgegeben zu haben.",
+    "category": "motivasyon"
+  },
+  {
+    "id": 265,
+    "text": "Starke Menschen verstecken sich nicht hinter Ausreden; sie ebnen den Weg.",
+    "category": "motivasyon"
+  },
+  {
+    "id": 266,
+    "text": "Nach jedem Sturm klärt sich der Himmel; deine Widerstandskraft bringt dich zum Licht.",
+    "category": "motivasyon"
+  },
+  {
+    "id": 267,
+    "text": "Kontrolliere deine Willenskraft; sonst regiert dich die Welt nach ihren Regeln.",
+    "category": "motivasyon"
+  },
+  {
+    "id": 268,
+    "text": "Gewöhnlich zu sein ist einfach; außergewöhnlich zu sein erfordert täglich einen Extra-Schritt.",
+    "category": "motivasyon"
+  },
+  {
+    "id": 269,
+    "text": "Kein Hindernis kann ewig vor einem entschlossenen Geist bestehen.",
+    "category": "motivasyon"
+  },
+  {
+    "id": 270,
+    "text": "Bahne deinen eigenen Weg; wer Spuren folgt, erreicht nur, wo andere waren.",
+    "category": "motivasyon"
+  },
+  {
+    "id": 271,
+    "text": "Die Willenskraft, die du heute zeigst, ist der Grundstein für den Stolz von morgen.",
+    "category": "motivasyon"
+  },
+  {
+    "id": 272,
+    "text": "Der Gipfel ist nicht überfüllt; der Weg dorthin ist voller Opfer und stillem Kampf.",
+    "category": "motivasyon"
+  },
+  {
+    "id": 273,
+    "text": "Respektiere deinen Körper, nähre deinen Geist und diszipliniere deine Seele.",
+    "category": "motivasyon"
+  },
+  {
+    "id": 274,
+    "text": "Atme jetzt tief durch, fokussiere dein Ziel und gehe unaufhaltsam vorwärts!",
+    "category": "motivasyon"
+  },
+  {
+    "id": 275,
+    "text": "Verzeihe dir selbst, aber verliere nie die Disziplin; gestern gehört der Vergangenheit an.",
+    "category": "motivasyon"
+  },
+  {
+    "id": 276,
+    "text": "Schwäche ist kein Schicksal; es ist nur eine Wahl derer, die aufgeben.",
+    "category": "motivasyon"
+  },
+  {
+    "id": 277,
+    "text": "Wähle den harten Weg; nur MENSCHENmassen gehen auf der einfachen Straße.",
+    "category": "motivasyon"
+  },
+  {
+    "id": 278,
+    "text": "Schaue niemals zurück; dein Ziel liegt nicht in der Vergangenheit, es liegt direkt vor dir.",
+    "category": "motivasyon"
+  },
+  {
+    "id": 279,
+    "text": "Lass niemals zu, dass irgendein Sturm deinen Glauben an dich selbst bricht.",
+    "category": "motivasyon"
+  },
+  {
+    "id": 280,
+    "text": "Beruhige deinen Geist, trainiere deinen Körper und erobere dein Ziel.",
+    "category": "motivasyon"
+  },
+  {
+    "id": 281,
+    "text": "Erfolg ist keine Ziellinie; es ist ein Disziplinmarathon, der täglich neu startet.",
+    "category": "motivasyon"
+  }
+]

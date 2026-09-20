@@ -92,6 +92,14 @@ flutter:
   assets:
     - assets/icon.png
     - assets/tactical_quotes.json
+    - assets/tactical_quotes_tr.json
+    - assets/tactical_quotes_en.json
+    - assets/tactical_quotes_de.json
+    - assets/tactical_quotes_es.json
+    - assets/tactical_quotes_it.json
+    - assets/tactical_quotes_fr.json
+    - assets/tactical_quotes_ru.json
+    - assets/tactical_quotes_ja.json
     - assets/audio/
     - assets/images/medals/
     - assets/images/app_icon.jpg
