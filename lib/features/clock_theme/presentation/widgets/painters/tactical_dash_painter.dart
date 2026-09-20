@@ -235,7 +235,7 @@ class TacticalDashPainter extends CustomPainter {
         text: number.toString(),
         style: TextStyle(
           color: Colors.white.withOpacity(0.35),
-          fontSize: 14.0, // Slightly larger for clock readability
+          fontSize: 14.0,
           fontWeight: FontWeight.w500,
           fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
         ),
@@ -258,7 +258,8 @@ class TacticalDashPainter extends CustomPainter {
     final int currentMinute = ((progress * 60).round()) % 60;
     final double minuteAngle = (progress * 2 * math.pi) - (math.pi / 2);
 
-    final double textRadius = radius + 18.0;
+    // Positioned immediately behind the pointer tip (inward along the angle, trailing the arrow)
+    final double textRadius = radius - 26.0;
     final double x = center.dx + textRadius * math.cos(minuteAngle);
     final double y = center.dy + textRadius * math.sin(minuteAngle);
 
