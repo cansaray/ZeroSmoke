@@ -3,16 +3,15 @@ import 'package:flutter/material.dart';
 
 /// Highly optimized [CustomPainter] for the [ClockThemeType.breathingPulse] theme.
 ///
-/// Features a futuristic 3-element pulsing clock mechanism:
+/// Features a clean 2-element pulsing clock mechanism:
 /// 1. Seconds: Outer dynamic comet ring with pulse scale & glow
-/// 2. Hours: 24-hour dynamic progress arc
-/// 3. Minutes: Orbital glassmorphism arrow pointer on the inner rim
-/// 4. Forbidden Dial: Zero tick marks, zero numbers, 100% clean breathing space
+/// 2. Minutes: Orbital glassmorphism arrow pointer on the inner rim
+/// 3. Clean Space: All inner colored circular lines/arcs removed
 class BreathingPulsePainter extends CustomPainter {
   final double pulseValue;      // Continuous 0.0 to 1.0 sine/pulse progress
   final double secondsProgress; // 0.0 to 1.0 (60-second scale)
   final double minutesProgress; // 0.0 to 1.0 (60-minute scale)
-  final double hoursProgress;   // 0.0 to 1.0 (24-hour scale)
+  final double hoursProgress;   // 0.0 to 1.0 (kept for interface compatibility)
   final List<Color> liquidColors;
 
   final Paint _outerGlowPaint = Paint()
@@ -61,9 +60,8 @@ class BreathingPulsePainter extends CustomPainter {
     final glowOpacity = (0.35 + (pulseFactor + 1) * 0.3).clamp(0.2, 0.95);
 
     final ringWidth = math.max(5.0, baseMaxRadius * 0.08);
-    final hourRadius = outerPulseRadius - ringWidth * 1.5;
 
-    // 1. Saniye: Pulsing Comet Ring (60s)
+    // 1. Saniye Göstergesi (Pulsing Comet Ring - 60s)
     _drawPulsingOuterRing(
       canvas: canvas,
       center: center,
@@ -73,26 +71,14 @@ class BreathingPulsePainter extends CustomPainter {
       glowOpacity: glowOpacity,
     );
 
-    // 2. Saat: 24 Saatlik Dinamik Progress Çerçeve Arc
-    _drawHourArc(
-      canvas: canvas,
-      center: center,
-      radius: hourRadius,
-      strokeWidth: ringWidth * 0.75,
-      progress: hoursProgress,
-      baseColor: liquidColors[0],
-    );
-
-    // 3. Dakika: Cam Ok / Orbital Glass Pointer
-    final arrowRadius = hourRadius - ringWidth * 1.2;
+    // 2. Dakika Göstergesi (Cam Ok / Orbital Glass Pointer)
+    final arrowRadius = outerPulseRadius - ringWidth * 1.5;
     _drawMinuteGlassPointer(
       canvas: canvas,
       center: center,
       radius: arrowRadius,
       progress: minutesProgress,
     );
-
-    // 4. Kadran Yasak: Sıfır çentik!
   }
 
   void _drawPulsingOuterRing({
@@ -131,42 +117,6 @@ class BreathingPulsePainter extends CustomPainter {
           Colors.white,
         ],
         stops: const <double>[0.0, 0.8, 1.0],
-        transform: const GradientRotation(startAngle),
-      ).createShader(rect);
-
-    canvas.drawArc(rect, startAngle, sweepAngle, false, _outerRingPaint);
-  }
-
-  void _drawHourArc({
-    required Canvas canvas,
-    required Offset center,
-    required double radius,
-    required double strokeWidth,
-    required double progress,
-    required Color baseColor,
-  }) {
-    final clampedProgress = progress.clamp(0.001, 1.0);
-
-    _trackPaint
-      ..color = Colors.white.withOpacity(0.05)
-      ..strokeWidth = strokeWidth;
-    canvas.drawCircle(center, radius, _trackPaint);
-
-    final sweepAngle = clampedProgress * 2 * math.pi;
-    const startAngle = -math.pi / 2;
-
-    final rect = Rect.fromCircle(center: center, radius: radius);
-
-    _outerRingPaint
-      ..strokeWidth = strokeWidth
-      ..shader = SweepGradient(
-        endAngle: sweepAngle,
-        colors: <Color>[
-          baseColor.withOpacity(0.2),
-          baseColor.withOpacity(0.8),
-          baseColor,
-        ],
-        stops: const <double>[0.0, 0.6, 1.0],
         transform: const GradientRotation(startAngle),
       ).createShader(rect);
 
@@ -223,7 +173,6 @@ class BreathingPulsePainter extends CustomPainter {
   bool shouldRepaint(covariant BreathingPulsePainter oldDelegate) {
     return oldDelegate.pulseValue != pulseValue ||
         oldDelegate.secondsProgress != secondsProgress ||
-        oldDelegate.minutesProgress != minutesProgress ||
-        oldDelegate.hoursProgress != hoursProgress;
+        oldDelegate.minutesProgress != minutesProgress;
   }
 }

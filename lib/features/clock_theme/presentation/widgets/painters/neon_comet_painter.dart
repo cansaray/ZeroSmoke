@@ -3,13 +3,12 @@ import 'package:flutter/material.dart';
 
 /// Highly optimized [CustomPainter] for the [ClockThemeType.neonComet] theme.
 ///
-/// Features a futuristic 3-element clock mechanism:
+/// Features a clean, uncluttered clock mechanism:
 /// 1. Seconds (Outer Comet Ring): Dynamic 60-second comet tail with SweepGradient & glowing tip
-/// 2. Hours (Outer Arc): Dynamic 24-hour progress arc tracking current hour of the day
-/// 3. Minutes (Orbital Glass Arrow Pointer): Orbital glassmorphism arrow pointing outward from inner rim
-/// 4. Forbidden Dial: Zero tick marks, zero numbers, 100% clean breathing space in center
+/// 2. Minutes (Orbital Glass Arrow Pointer): Orbital glassmorphism arrow pointing outward
+/// 3. Clean Center: All colored inner circular lines/arcs removed
 class NeonCometPainter extends CustomPainter {
-  final double hoursProgress;   // 0.0 to 1.0 (24-hour cycle)
+  final double hoursProgress;   // 0.0 to 1.0 (kept for interface compatibility)
   final double minutesProgress; // 0.0 to 1.0 (60-minute cycle)
   final double secondsProgress; // 0.0 to 1.0 (60-second cycle)
   final Color secondsColor;
@@ -59,9 +58,8 @@ class NeonCometPainter extends CustomPainter {
 
     final strokeWidth = math.max(5.0, maxRadius * 0.075);
     final secondRadius = maxRadius;
-    final hourRadius = maxRadius - strokeWidth * 1.5;
 
-    // 1. Saniye (Kuyruklu Yıldız - 60s Comet Ring)
+    // 1. Saniye Göstergesi (Kuyruklu Yıldız - 60s Comet Ring)
     _drawCometRing(
       canvas: canvas,
       center: center,
@@ -71,29 +69,17 @@ class NeonCometPainter extends CustomPainter {
       baseColor: secondsColor,
     );
 
-    // 2. Saat (24 Saatlik Dinamik Progress Çerçeve)
-    _drawHourArc(
-      canvas: canvas,
-      center: center,
-      radius: hourRadius,
-      strokeWidth: strokeWidth * 0.75,
-      progress: hoursProgress,
-      baseColor: hoursColor,
-    );
-
-    // 3. Dakika (Cam Ok / Orbital Glass Arrow Pointer)
-    final arrowRadius = hourRadius - strokeWidth * 1.2;
+    // 2. Dakika Göstergesi (Cam Ok / Orbital Glass Arrow Pointer)
+    final arrowRadius = secondRadius - strokeWidth * 1.5;
     _drawMinuteGlassPointer(
       canvas: canvas,
       center: center,
       radius: arrowRadius,
       progress: minutesProgress,
     );
-
-    // 4. Kadran Yasak: Sıfır çentik, sıfır rakam, sıfır kadran çizgisi!
   }
 
-  /// 1. Dynamic 60-second comet tail ring
+  /// Dynamic 60-second comet tail ring
   void _drawCometRing({
     required Canvas canvas,
     required Offset center,
@@ -143,44 +129,7 @@ class NeonCometPainter extends CustomPainter {
     canvas.drawCircle(headOffset, headRadius * 0.65, _coreHeadPaint);
   }
 
-  /// 2. Dynamic 24-hour progress arc
-  void _drawHourArc({
-    required Canvas canvas,
-    required Offset center,
-    required double radius,
-    required double strokeWidth,
-    required double progress,
-    required Color baseColor,
-  }) {
-    final clampedProgress = progress.clamp(0.001, 1.0);
-
-    // Background hour track
-    _trackPaint
-      ..color = Colors.white.withOpacity(0.05)
-      ..strokeWidth = strokeWidth;
-    canvas.drawCircle(center, radius, _trackPaint);
-
-    final sweepAngle = clampedProgress * 2 * math.pi;
-    const startAngle = -math.pi / 2;
-
-    final rect = Rect.fromCircle(center: center, radius: radius);
-
-    _arcPaint.strokeWidth = strokeWidth;
-    _arcPaint.shader = SweepGradient(
-      endAngle: sweepAngle,
-      colors: <Color>[
-        baseColor.withOpacity(0.2),
-        baseColor.withOpacity(0.8),
-        baseColor,
-      ],
-      stops: const <double>[0.0, 0.6, 1.0],
-      transform: const GradientRotation(startAngle),
-    ).createShader(rect);
-
-    canvas.drawArc(rect, startAngle, sweepAngle, false, _arcPaint);
-  }
-
-  /// 3. Minute Orbital Glass Arrow Pointer
+  /// Minute Orbital Glass Arrow Pointer
   void _drawMinuteGlassPointer({
     required Canvas canvas,
     required Offset center,
@@ -235,7 +184,6 @@ class NeonCometPainter extends CustomPainter {
   bool shouldRepaint(covariant NeonCometPainter oldDelegate) {
     return oldDelegate.secondsProgress != secondsProgress ||
         oldDelegate.minutesProgress != minutesProgress ||
-        oldDelegate.hoursProgress != hoursProgress ||
         oldDelegate.secondsColor != secondsColor;
   }
 }

@@ -3,15 +3,14 @@ import 'package:flutter/material.dart';
 
 /// Highly optimized [CustomPainter] for the [ClockThemeType.tacticalDash] theme.
 ///
-/// Features a futuristic 3-element tactical clock mechanism:
+/// Features a clean 2-element tactical clock mechanism:
 /// 1. Seconds: 60 sequential tactical dash segments with glowing head
-/// 2. Hours: 24-hour dynamic progress arc
-/// 3. Minutes: Orbital glassmorphism arrow pointer on inner rim
-/// 4. Forbidden Dial: Zero tick marks, zero numbers, 100% clean center space
+/// 2. Minutes: Orbital glassmorphism arrow pointer on inner rim
+/// 3. Clean Space: All inner colored circular lines/arcs removed
 class TacticalDashPainter extends CustomPainter {
   final double secondsProgress; // 0.0 to 1.0 (60-second scale)
   final double minutesProgress; // 0.0 to 1.0 (60-minute scale)
-  final double hoursProgress;   // 0.0 to 1.0 (24-hour scale)
+  final double hoursProgress;   // 0.0 to 1.0 (kept for interface compatibility)
   final Color activeColor;
   final Color minuteColor;
   final Color hourColor;
@@ -25,14 +24,6 @@ class TacticalDashPainter extends CustomPainter {
     ..strokeCap = StrokeCap.round;
 
   final Paint _glowPaint = Paint()
-    ..style = PaintingStyle.stroke
-    ..strokeCap = StrokeCap.round;
-
-  final Paint _trackPaint = Paint()
-    ..style = PaintingStyle.stroke
-    ..strokeCap = StrokeCap.round;
-
-  final Paint _arcPaint = Paint()
     ..style = PaintingStyle.stroke
     ..strokeCap = StrokeCap.round;
 
@@ -62,18 +53,12 @@ class TacticalDashPainter extends CustomPainter {
 
     final dashLength = outerRadius * 0.12;
 
-    // 1. Saniye: 60 Tactical Dashed Segments
+    // 1. Saniye Göstergesi (60 Tactical Dashed Segments)
     _drawTacticalDashes(canvas, center, outerRadius, dashLength);
 
-    // 2. Saat: 24 Saatlik Dinamik Progress Çerçeve Arc
-    final hourRadius = outerRadius - dashLength - 6.0;
-    _drawHourArc(canvas, center, hourRadius, 4.0, hoursProgress, hourColor);
-
-    // 3. Dakika: Cam Ok / Orbital Glass Pointer
-    final arrowRadius = hourRadius - 8.0;
+    // 2. Dakika Göstergesi (Cam Ok / Orbital Glass Pointer)
+    final arrowRadius = outerRadius - dashLength - 6.0;
     _drawMinuteGlassPointer(canvas, center, arrowRadius, minutesProgress);
-
-    // 4. Kadran Yasak: Sıfır çentik!
   }
 
   void _drawTacticalDashes(
@@ -139,41 +124,6 @@ class TacticalDashPainter extends CustomPainter {
     }
   }
 
-  void _drawHourArc(
-    Canvas canvas,
-    Offset center,
-    double radius,
-    double strokeWidth,
-    double progress,
-    Color baseColor,
-  ) {
-    final clampedProgress = progress.clamp(0.001, 1.0);
-
-    _trackPaint
-      ..color = Colors.white.withOpacity(0.05)
-      ..strokeWidth = strokeWidth;
-    canvas.drawCircle(center, radius, _trackPaint);
-
-    final sweepAngle = clampedProgress * 2 * math.pi;
-    const startAngle = -math.pi / 2;
-
-    final rect = Rect.fromCircle(center: center, radius: radius);
-
-    _arcPaint.strokeWidth = strokeWidth;
-    _arcPaint.shader = SweepGradient(
-      endAngle: sweepAngle,
-      colors: <Color>[
-        baseColor.withOpacity(0.2),
-        baseColor.withOpacity(0.8),
-        baseColor,
-      ],
-      stops: const <double>[0.0, 0.6, 1.0],
-      transform: const GradientRotation(startAngle),
-    ).createShader(rect);
-
-    canvas.drawArc(rect, startAngle, sweepAngle, false, _arcPaint);
-  }
-
   void _drawMinuteGlassPointer(
     Canvas canvas,
     Offset center,
@@ -224,7 +174,6 @@ class TacticalDashPainter extends CustomPainter {
   bool shouldRepaint(covariant TacticalDashPainter oldDelegate) {
     return oldDelegate.secondsProgress != secondsProgress ||
         oldDelegate.minutesProgress != minutesProgress ||
-        oldDelegate.hoursProgress != hoursProgress ||
         oldDelegate.activeColor != activeColor;
   }
 }

@@ -3,13 +3,12 @@ import 'package:flutter/material.dart';
 
 /// Highly optimized [CustomPainter] for the [ClockThemeType.sciFiMinimal] theme.
 ///
-/// Features a futuristic 3-element laser clock mechanism:
+/// Features a clean 2-element laser clock mechanism:
 /// 1. Seconds: Orbiting laser pointer head with fading laser trail
-/// 2. Hours: 24-hour dynamic laser progress arc
-/// 3. Minutes: Orbital glassmorphism arrow pointer on the inner rim
-/// 4. Forbidden Dial: Zero notches, zero tick marks, 100% clean breathing space
+/// 2. Minutes: Orbital glassmorphism arrow pointer on the inner rim
+/// 3. Clean Space: All inner colored circular lines/arcs removed
 class SciFiMinimalPainter extends CustomPainter {
-  final double hoursProgress;   // 0.0 to 1.0 (24-hour scale)
+  final double hoursProgress;   // 0.0 to 1.0 (kept for interface compatibility)
   final double minutesProgress; // 0.0 to 1.0 (60-minute scale)
   final double secondsProgress; // 0.0 to 1.0 (60-second scale)
   final Color hoursColor;
@@ -17,10 +16,6 @@ class SciFiMinimalPainter extends CustomPainter {
   final Color secondsColor;
 
   final Paint _trailPaint = Paint()
-    ..style = PaintingStyle.stroke
-    ..strokeCap = StrokeCap.round;
-
-  final Paint _trackPaint = Paint()
     ..style = PaintingStyle.stroke
     ..strokeCap = StrokeCap.round;
 
@@ -60,9 +55,8 @@ class SciFiMinimalPainter extends CustomPainter {
 
     final strokeWidth = math.max(5.0, maxRadius * 0.075);
     final secondRadius = maxRadius;
-    final hourRadius = maxRadius - strokeWidth * 1.5;
 
-    // 1. Saniye: Orbiting Laser Pointer (Outer 60s)
+    // 1. Saniye Göstergesi (Orbiting Laser Pointer - Outer 60s)
     _drawOrbitingLaser(
       canvas: canvas,
       center: center,
@@ -73,61 +67,14 @@ class SciFiMinimalPainter extends CustomPainter {
       trailSweep: math.pi / 2.0,
     );
 
-    // 2. Saat: 24 Saatlik Dinamik Progress Çerçeve Arc
-    _drawHourArc(
-      canvas: canvas,
-      center: center,
-      radius: hourRadius,
-      strokeWidth: strokeWidth * 0.75,
-      progress: hoursProgress,
-      baseColor: hoursColor,
-    );
-
-    // 3. Dakika: Cam Ok / Orbital Glass Pointer
-    final arrowRadius = hourRadius - strokeWidth * 1.2;
+    // 2. Dakika Göstergesi (Cam Ok / Orbital Glass Pointer)
+    final arrowRadius = secondRadius - strokeWidth * 1.5;
     _drawMinuteGlassPointer(
       canvas: canvas,
       center: center,
       radius: arrowRadius,
       progress: minutesProgress,
     );
-
-    // 4. Kadran Yasak: Sıfır çentik!
-  }
-
-  void _drawHourArc({
-    required Canvas canvas,
-    required Offset center,
-    required double radius,
-    required double strokeWidth,
-    required double progress,
-    required Color baseColor,
-  }) {
-    final clampedProgress = progress.clamp(0.001, 1.0);
-
-    _trackPaint
-      ..color = Colors.white.withOpacity(0.05)
-      ..strokeWidth = strokeWidth;
-    canvas.drawCircle(center, radius, _trackPaint);
-
-    final sweepAngle = clampedProgress * 2 * math.pi;
-    const startAngle = -math.pi / 2;
-
-    final rect = Rect.fromCircle(center: center, radius: radius);
-
-    _trailPaint.strokeWidth = strokeWidth;
-    _trailPaint.shader = SweepGradient(
-      endAngle: sweepAngle,
-      colors: <Color>[
-        baseColor.withOpacity(0.2),
-        baseColor.withOpacity(0.8),
-        baseColor,
-      ],
-      stops: const <double>[0.0, 0.6, 1.0],
-      transform: const GradientRotation(startAngle),
-    ).createShader(rect);
-
-    canvas.drawArc(rect, startAngle, sweepAngle, false, _trailPaint);
   }
 
   void _drawMinuteGlassPointer({
@@ -221,7 +168,6 @@ class SciFiMinimalPainter extends CustomPainter {
   bool shouldRepaint(covariant SciFiMinimalPainter oldDelegate) {
     return oldDelegate.secondsProgress != secondsProgress ||
         oldDelegate.minutesProgress != minutesProgress ||
-        oldDelegate.hoursProgress != hoursProgress ||
         oldDelegate.secondsColor != secondsColor;
   }
 }
