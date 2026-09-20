@@ -15,7 +15,6 @@ import '../../../clock_theme/clock_theme.dart';
 import '../../../settings/presentation/screens/about_screen.dart';
 import '../../../settings/presentation/screens/edit_settings_screen.dart';
 import '../../../settings/presentation/screens/settings_screen.dart';
-import '../../../debug/debug_menu_widget.dart';
 import '../providers/breathing_provider.dart';
 import '../providers/stats_provider.dart';
 import '../widgets/breathing_exercise_overlay.dart';
@@ -288,7 +287,6 @@ class TopDownMenuSheet extends ConsumerWidget {
                           _buildLogoutButton(context, ref),
 
                           const SizedBox(height: 16),
-                          const DebugMenuWidget(),
                         ],
                       ),
                     ),
@@ -927,7 +925,7 @@ class _MenuHeaderProfileWidgetState extends ConsumerState<_MenuHeaderProfileWidg
                 HapticFeedback.mediumImpact();
                 Navigator.pop(context); // Close the menu sheet
                 if (stats != null) {
-                  showRankTimelineDialog(context, stats.startDate, stats.duration);
+                  showRankTimelineDialog(context, stats.startDate, stats.duration.inDays);
                 }
               },
               child: Container(

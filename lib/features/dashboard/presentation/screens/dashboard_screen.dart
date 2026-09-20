@@ -368,10 +368,10 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
     }
   }
 
-  String _getDetailedTimeBreakdown(DateTime quitDate) {
-    final DateTime now = DateTime.now();
+  String _getDetailedTimeBreakdown(DateTime quitDate, Duration liveDuration) {
+    final DateTime now = quitDate.add(liveDuration);
     if (now.isBefore(quitDate)) {
-      return "0 Gün";
+      return "0 Gün 0 Saat 0 Dk 0 Sn";
     }
 
     int years = now.year - quitDate.year;
@@ -392,13 +392,20 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
     final int weeks = days ~/ 7;
     final int remainingDays = days % 7;
 
+    final int hours = liveDuration.inHours % 24;
+    final int minutes = liveDuration.inMinutes % 60;
+    final int seconds = liveDuration.inSeconds % 60;
+
     final List<String> parts = <String>[];
     if (years > 0) parts.add("$years Yıl");
     if (months > 0) parts.add("$months Ay");
     if (weeks > 0) parts.add("$weeks Hafta");
-    if (remainingDays > 0 || parts.isEmpty) parts.add("$remainingDays Gün");
+    if (remainingDays > 0) parts.add("$remainingDays Gün");
+    if (hours > 0) parts.add("$hours Saat");
+    if (minutes > 0) parts.add("$minutes Dk");
+    parts.add("$seconds Sn");
 
-    return parts.join(" ");
+    return parts.join("\n");
   }
 
   Color _getPathAccentColor(QuitStats metrics) {
@@ -991,46 +998,37 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
             ] else if (_tapIndex == 1) ...[
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 12.0),
-                child: Text(
-                  _getDetailedTimeBreakdown(metrics.startDate),
-                  textAlign: TextAlign.center,
-                  style: GoogleFonts.rajdhani(
-                    color: Colors.white,
-                    fontSize: 22,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: 0.8,
-                    shadows: <Shadow>[
-                      Shadow(
-                        color: currentRank.primaryColor.withOpacity(0.8),
-                        blurRadius: 15,
+                child: Consumer(
+                  builder: (BuildContext context, WidgetRef ref, Widget? child) {
+                    final QuitStats? liveMetrics = ref.watch(quitStatsProvider).value;
+                    final Duration liveDuration = liveMetrics?.duration ?? metrics.duration;
+                    
+                    return Text(
+                      _getDetailedTimeBreakdown(metrics.startDate, liveDuration),
+                      textAlign: TextAlign.center,
+                      style: GoogleFonts.rajdhani(
+                        color: Colors.white,
+                        fontSize: 22,
+                        height: 1.4,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 0.8,
+                        shadows: <Shadow>[
+                          Shadow(
+                            color: currentRank.primaryColor.withOpacity(0.8),
+                            blurRadius: 15,
+                          ),
+                          Shadow(
+                            color: Colors.black.withOpacity(0.9),
+                            offset: const Offset(1, 2),
+                            blurRadius: 4,
+                          ),
+                        ],
                       ),
-                      Shadow(
-                        color: Colors.black.withOpacity(0.9),
-                        offset: const Offset(1, 2),
-                        blurRadius: 4,
-                      ),
-                    ],
-                  ),
+                    );
+                  },
                 ),
               ),
-              const SizedBox(height: 8),
-              Consumer(
-                builder: (BuildContext context, WidgetRef ref, Widget? child) {
-                  final QuitStats? liveMetrics =
-                      ref.watch(quitStatsProvider).value;
-                  final int liveHours = liveMetrics != null
-                      ? (liveMetrics.duration.inHours % 24)
-                      : (metrics.duration.inHours % 24);
-                  final int liveMinutes = liveMetrics != null
-                      ? (liveMetrics.duration.inMinutes % 60)
-                      : (metrics.duration.inMinutes % 60);
-                  final int liveSeconds = liveMetrics != null
-                      ? (liveMetrics.duration.inSeconds % 60)
-                      : (metrics.duration.inSeconds % 60);
-                  return Text(
-                    "${liveHours.toString().padLeft(2, '0')}:${liveMinutes.toString().padLeft(2, '0')}:${liveSeconds.toString().padLeft(2, '0')}",
-                    style: GoogleFonts.jetBrainsMono(
-                      color: const Color(0xFFFFFFFF),
+            ] else if (_tapIndex == 2) ...[
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
                       fontFeatures: const <FontFeature>[
