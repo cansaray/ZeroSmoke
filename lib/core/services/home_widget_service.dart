@@ -11,8 +11,10 @@ Future<void> backgroundCallback(Uri? uri) async {
       final double targetWater = await HomeWidget.getWidgetData<double>('target_liters') ?? 3.0;
       final double newWater = (currentWater + 0.25).clamp(0.0, targetWater);
 
+      final String waterLevel = 'Su: ${newWater.toStringAsFixed(1)} / ${targetWater.toStringAsFixed(1)} L';
+
       await HomeWidget.saveWidgetData<double>('water_liters', newWater);
-      await HomeWidget.saveWidgetData<String>('water_text', 'Su: ${newWater.toStringAsFixed(1)} / ${targetWater.toStringAsFixed(1)} L');
+      await HomeWidget.saveWidgetData<String>('water_level', waterLevel);
       await HomeWidget.updateWidget(
         name: HomeWidgetService.androidWidgetName,
         androidName: HomeWidgetService.androidWidgetName,
@@ -44,11 +46,11 @@ class HomeWidgetService {
     if (!prefService.liveWidgetsEnabled) return;
 
     try {
-      final String streakText = days > 0 ? "$days Gün $hours Saat" : "$hours Saat";
-      final String waterText = "Su: ${waterLiters.toStringAsFixed(1)} / ${targetLiters.toStringAsFixed(1)} L";
+      final String smokeTime = days > 0 ? "$days Gün $hours Saat" : "$hours Saat";
+      final String waterLevel = "Su: ${waterLiters.toStringAsFixed(1)} / ${targetLiters.toStringAsFixed(1)} L";
 
-      await HomeWidget.saveWidgetData<String>('streak_text', streakText);
-      await HomeWidget.saveWidgetData<String>('water_text', waterText);
+      await HomeWidget.saveWidgetData<String>('smoke_time', smokeTime);
+      await HomeWidget.saveWidgetData<String>('water_level', waterLevel);
       await HomeWidget.saveWidgetData<double>('water_liters', waterLiters);
       await HomeWidget.saveWidgetData<double>('target_liters', targetLiters);
 

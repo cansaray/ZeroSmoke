@@ -7,7 +7,6 @@ import android.widget.RemoteViews
 import android.net.Uri
 import es.antonborri.home_widget.HomeWidgetProvider
 import es.antonborri.home_widget.HomeWidgetBackgroundIntent
-import es.antonborri.home_widget.HomeWidgetLaunchIntent
 
 class ZeroSmokeWidgetProvider : HomeWidgetProvider() {
     override fun onUpdate(
@@ -18,26 +17,18 @@ class ZeroSmokeWidgetProvider : HomeWidgetProvider() {
     ) {
         appWidgetIds.forEach { widgetId ->
             val views = RemoteViews(context.packageName, R.layout.zero_smoke_widget).apply {
-                val streakText = widgetData.getString("streak_text", "0 Gün 0 Saat") ?: "0 Gün 0 Saat"
-                val waterText = widgetData.getString("water_text", "Su: 0.0 / 3.0 L") ?: "Su: 0.0 / 3.0 L"
+                val smokeTime = widgetData.getString("smoke_time", "0 Gün 0 Saat") ?: "0 Gün 0 Saat"
+                val waterLevel = widgetData.getString("water_level", "Su: 0.0 / 3.0 L") ?: "Su: 0.0 / 3.0 L"
 
-                setTextViewText(R.id.widget_streak, streakText)
-                setTextViewText(R.id.widget_water_text, waterText)
+                setTextViewText(R.id.widget_streak, smokeTime)
+                setTextViewText(R.id.widget_water_text, waterLevel)
 
-                // 1. Water add background intent
+                // Background Action for '+' button
                 val backgroundIntent = HomeWidgetBackgroundIntent.getBroadcast(
                     context,
                     Uri.parse("zerosmoke://add_water")
                 )
                 setOnClickPendingIntent(R.id.btn_add_water, backgroundIntent)
-
-                // 2. SOS launch intent (opens app to SOS screen)
-                val sosIntent = HomeWidgetLaunchIntent.getActivity(
-                    context,
-                    MainActivity::class.java,
-                    Uri.parse("zerosmoke://sos")
-                )
-                setOnClickPendingIntent(R.id.btn_sos, sosIntent)
             }
             appWidgetManager.updateAppWidget(widgetId, views)
         }

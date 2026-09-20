@@ -4,51 +4,59 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/zero_smoke_widget_bg"
+    android:gravity="center"
     android:orientation="vertical"
     android:padding="12dp">
 
-    <!-- ÜST KATMAN: Sayaç & Taktik HUD Başlığı -->
+    <!-- ÜST KATMAN: Dumansız Zaman / Sayaç -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:gravity="center_vertical"
-        android:orientation="horizontal">
+        android:gravity="center_horizontal"
+        android:orientation="vertical">
 
-        <FrameLayout
-            android:layout_width="5dp"
-            android:layout_height="5dp"
-            android:background="#00D4FF" />
-
-        <TextView
+        <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="5dp"
-            android:text="DUMANSIZ ZAMAN"
-            android:textColor="#00D4FF"
-            android:textSize="10sp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <FrameLayout
+                android:layout_width="5dp"
+                android:layout_height="5dp"
+                android:background="#00D4FF" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="5dp"
+                android:text="DUMANSIZ ZAMAN"
+                android:textColor="#00D4FF"
+                android:textSize="10sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/widget_streak"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:text="0 Gün 0 Saat"
+            android:textColor="#FFFFFF"
+            android:textSize="16sp"
             android:textStyle="bold" />
     </LinearLayout>
 
-    <TextView
-        android:id="@+id/widget_streak"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="2dp"
-        android:text="0 Gün 0 Saat"
-        android:textColor="#FFFFFF"
-        android:textSize="15sp"
-        android:textStyle="bold" />
-
-    <!-- ORTA KATMAN: Su Takibi Kapsülü -->
+    <!-- ALT KATMAN: Su Takibi Kapsülü -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="6dp"
+        android:layout_marginTop="8dp"
         android:background="@drawable/zero_smoke_water_capsule_bg"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingHorizontal="10dp"
-        android:paddingVertical="5dp">
+        android:paddingHorizontal="12dp"
+        android:paddingVertical="6dp">
 
         <TextView
             android:id="@+id/widget_water_text"
@@ -62,8 +70,8 @@
 
         <Button
             android:id="@+id/btn_add_water"
-            android:layout_width="26dp"
-            android:layout_height="26dp"
+            android:layout_width="28dp"
+            android:layout_height="28dp"
             android:background="@drawable/zero_smoke_water_btn_bg"
             android:gravity="center"
             android:text="+"
@@ -71,17 +79,5 @@
             android:textSize="13sp"
             android:textStyle="bold" />
     </LinearLayout>
-
-    <!-- ALT KATMAN: Devasa SOS Butonu -->
-    <Button
-        android:id="@+id/btn_sos"
-        android:layout_width="match_parent"
-        android:layout_height="34dp"
-        android:layout_marginTop="6dp"
-        android:background="@drawable/zero_smoke_sos_btn_bg"
-        android:text="ACİL DURUM • SOS"
-        android:textColor="#FFFFFF"
-        android:textSize="11sp"
-        android:textStyle="bold" />
 
 </LinearLayout>
