@@ -125,6 +125,7 @@ class _DynamicClockWidgetState extends ConsumerState<DynamicClockWidget>
           minutesProgress: minutesProgress,
           secondsProgress: secondsProgress,
           pulseValue: pulseValue,
+          isAODMode: widget.isAODMode,
         );
 
       case ClockThemeType.tacticalDash:
@@ -142,14 +143,16 @@ class _DynamicClockWidgetState extends ConsumerState<DynamicClockWidget>
           minutesProgress: minutesProgress,
           secondsProgress: secondsProgress,
           pulseValue: pulseValue,
+          isAODMode: widget.isAODMode,
         );
 
       case ClockThemeType.breathingPulse:
         return BreathingPulsePainter(
           pulseValue: pulseValue,
-          hoursProgress: hoursProgress,
-          minutesProgress: minutesProgress,
           secondsProgress: secondsProgress,
+          minutesProgress: minutesProgress,
+          hoursProgress: hoursProgress,
+          isAODMode: widget.isAODMode,
         );
     }
   }

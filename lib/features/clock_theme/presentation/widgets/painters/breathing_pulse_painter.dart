@@ -2,17 +2,13 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 /// Highly optimized [CustomPainter] for the [ClockThemeType.breathingPulse] theme.
-///
-/// Features a clean pulsing clock mechanism with star sparkle / light glare transition on minute pointer:
-/// 1. Seconds: Outer dynamic comet ring with pulse scale & glow
-/// 2. Minutes: Orbital glassmorphism arrow pointer with animated star sparkle / glare effect
-/// 3. Clean Space: All inner colored circular lines/arcs removed
 class BreathingPulsePainter extends CustomPainter {
-  final double pulseValue;      // Continuous 0.0 to 1.0 sine/pulse progress
-  final double secondsProgress; // 0.0 to 1.0 (60-second scale)
-  final double minutesProgress; // 0.0 to 1.0 (60-minute scale)
-  final double hoursProgress;   // 0.0 to 1.0 (kept for interface compatibility)
+  final double pulseValue;
+  final double secondsProgress;
+  final double minutesProgress;
+  final double hoursProgress;
   final List<Color> liquidColors;
+  final bool isAODMode;
 
   final Paint _outerGlowPaint = Paint()
     ..style = PaintingStyle.stroke
@@ -46,6 +42,7 @@ class BreathingPulsePainter extends CustomPainter {
       Color(0xFF7B2CBF), // Deep Violet
       Color(0xFF3A86FF), // Electric Royal Blue
     ],
+    this.isAODMode = false,
   });
 
   @override
@@ -54,14 +51,12 @@ class BreathingPulsePainter extends CustomPainter {
     final baseMaxRadius = math.min(size.width, size.height) / 2 - 14.0;
     if (baseMaxRadius <= 0) return;
 
-    // Breathing pulse scale factor
     final pulseFactor = math.sin(pulseValue * 2 * math.pi);
     final outerPulseRadius = baseMaxRadius + (pulseFactor * 4.5);
     final glowOpacity = (0.35 + (pulseFactor + 1) * 0.3).clamp(0.2, 0.95);
 
     final ringWidth = math.max(5.0, baseMaxRadius * 0.08);
 
-    // 1. Saniye Göstergesi (Pulsing Comet Ring - 60s)
     _drawPulsingOuterRing(
       canvas: canvas,
       center: center,
@@ -71,7 +66,6 @@ class BreathingPulsePainter extends CustomPainter {
       glowOpacity: glowOpacity,
     );
 
-    // 2. Dakika Göstergesi (Cam Ok + Yıldız Parlama / Işık Geçiş Efekti)
     final arrowRadius = outerPulseRadius - ringWidth * 1.5;
     _drawMinuteGlassPointer(
       canvas: canvas,
@@ -80,6 +74,17 @@ class BreathingPulsePainter extends CustomPainter {
       progress: minutesProgress,
       pulseVal: pulseValue,
     );
+
+    if (isAODMode) {
+      _drawCardinalNumbers(canvas, center, outerPulseRadius - ringWidth - 14.0);
+      _drawKineticMinute(
+        canvas: canvas,
+        center: center,
+        radius: arrowRadius,
+        progress: minutesProgress,
+        accentColor: liquidColors[1],
+      );
+    }
   }
 
   void _drawPulsingOuterRing({
@@ -170,7 +175,6 @@ class BreathingPulsePainter extends CustomPainter {
     canvas.drawPath(path, _glassArrowFill);
     canvas.drawPath(path, _glassArrowStroke);
 
-    // Yıldız Parıldama / Işık Geçiş Efekti
     _drawStarSparkle(canvas: canvas, tip: tip, pulseVal: pulseVal);
   }
 
@@ -202,10 +206,78 @@ class BreathingPulsePainter extends CustomPainter {
     );
   }
 
+  void _drawCardinalNumbers(Canvas canvas, Offset center, double radius) {
+    final TextPainter textPainter = TextPainter(
+      textDirection: TextDirection.ltr,
+    );
+
+    const Map<int, double> cardinalAngles = <int, double>{
+      12: 0.0,
+      3: math.pi / 2,
+      6: math.pi,
+      9: (3 * math.pi) / 2,
+    };
+
+    cardinalAngles.forEach((int number, double angle) {
+      final double x = center.dx + radius * math.sin(angle);
+      final double y = center.dy - radius * math.cos(angle);
+
+      textPainter.text = TextSpan(
+        text: number.toString(),
+        style: TextStyle(
+          color: Colors.white.withOpacity(0.35),
+          fontSize: 14.0,
+          fontWeight: FontWeight.w500,
+          fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
+        ),
+      );
+      textPainter.layout();
+      textPainter.paint(
+        canvas,
+        Offset(x - textPainter.width / 2, y - textPainter.height / 2),
+      );
+    });
+  }
+
+  void _drawKineticMinute({
+    required Canvas canvas,
+    required Offset center,
+    required double radius,
+    required double progress,
+    required Color accentColor,
+  }) {
+    final int currentMinute = ((progress * 60).round()) % 60;
+    final double minuteAngle = (progress * 2 * math.pi) - (math.pi / 2);
+
+    final double textRadius = radius + 18.0;
+    final double x = center.dx + textRadius * math.cos(minuteAngle);
+    final double y = center.dy + textRadius * math.sin(minuteAngle);
+
+    final TextPainter textPainter = TextPainter(
+      textDirection: TextDirection.ltr,
+    );
+
+    textPainter.text = TextSpan(
+      text: currentMinute.toString().padLeft(2, '0'),
+      style: TextStyle(
+        color: accentColor,
+        fontSize: 11.0,
+        fontWeight: FontWeight.bold,
+        fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
+      ),
+    );
+    textPainter.layout();
+    textPainter.paint(
+      canvas,
+      Offset(x - textPainter.width / 2, y - textPainter.height / 2),
+    );
+  }
+
   @override
   bool shouldRepaint(covariant BreathingPulsePainter oldDelegate) {
     return oldDelegate.pulseValue != pulseValue ||
         oldDelegate.secondsProgress != secondsProgress ||
-        oldDelegate.minutesProgress != minutesProgress;
+        oldDelegate.minutesProgress != minutesProgress ||
+        oldDelegate.isAODMode != isAODMode;
   }
 }

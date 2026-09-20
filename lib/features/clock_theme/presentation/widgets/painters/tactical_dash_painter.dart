@@ -2,16 +2,11 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 /// Highly optimized [CustomPainter] for the [ClockThemeType.tacticalDash] theme.
-///
-/// Features a clean tactical clock mechanism with star sparkle / light glare transition on minute pointer:
-/// 1. Seconds: 60 sequential tactical dash segments with glowing head
-/// 2. Minutes: Orbital glassmorphism arrow pointer with animated star sparkle / glare effect
-/// 3. AOD Mode HUD Details: Minimalist cardinal numbers (12, 3, 6, 9) and kinetic minute text.
 class TacticalDashPainter extends CustomPainter {
-  final double secondsProgress; // 0.0 to 1.0 (60-second scale)
-  final double minutesProgress; // 0.0 to 1.0 (60-minute scale)
-  final double hoursProgress;   // 0.0 to 1.0 (kept for interface compatibility)
-  final double pulseValue;      // Continuous 0.0 to 1.0 pulse progress for sparkle
+  final double secondsProgress;
+  final double minutesProgress;
+  final double hoursProgress;
+  final double pulseValue;
   final Color activeColor;
   final Color minuteColor;
   final Color hourColor;
@@ -43,9 +38,9 @@ class TacticalDashPainter extends CustomPainter {
     required this.minutesProgress,
     required this.hoursProgress,
     this.pulseValue = 0.0,
-    this.activeColor = const Color(0xFF00FF66), // Tactical Cyber Green
-    this.minuteColor = const Color(0xFFFFFFFF), // Glass Pure White
-    this.hourColor = const Color(0xFFFF2A6D),   // High-visibility Magenta
+    this.activeColor = const Color(0xFF00FF66),
+    this.minuteColor = const Color(0xFFFFFFFF),
+    this.hourColor = const Color(0xFFFF2A6D),
     this.isAODMode = false,
   });
 
@@ -57,10 +52,8 @@ class TacticalDashPainter extends CustomPainter {
 
     final dashLength = outerRadius * 0.12;
 
-    // 1. Saniye Göstergesi (60 Tactical Dashed Segments)
     _drawTacticalDashes(canvas, center, outerRadius, dashLength);
 
-    // 2. Dakika Göstergesi (Cam Ok + Yıldız Parlama / Işık Geçiş Efekti)
     final arrowRadius = outerRadius - dashLength - 6.0;
     _drawMinuteGlassPointer(
       canvas: canvas,
@@ -70,14 +63,14 @@ class TacticalDashPainter extends CustomPainter {
       pulseVal: pulseValue,
     );
 
-    // 3. AOD Mode HUD Details (Minimalist Cardinal numbers & Kinetic Minute)
     if (isAODMode) {
-      _drawCardinalNumbers(canvas, center, outerRadius - dashLength - 16.0);
+      _drawCardinalNumbers(canvas, center, outerRadius - dashLength - 20.0);
       _drawKineticMinute(
         canvas: canvas,
         center: center,
         radius: arrowRadius,
         progress: minutesProgress,
+        accentColor: activeColor,
       );
     }
   }
@@ -191,7 +184,6 @@ class TacticalDashPainter extends CustomPainter {
     canvas.drawPath(path, _glassArrowFill);
     canvas.drawPath(path, _glassArrowStroke);
 
-    // Yıldız Parıldama / Işık Geçiş Efekti
     _drawStarSparkle(canvas: canvas, tip: tip, pulseVal: pulseVal);
   }
 
@@ -242,9 +234,9 @@ class TacticalDashPainter extends CustomPainter {
       textPainter.text = TextSpan(
         text: number.toString(),
         style: TextStyle(
-          color: Colors.white.withOpacity(0.25),
-          fontSize: 11,
-          fontWeight: FontWeight.w300, // Very thin/light font
+          color: Colors.white.withOpacity(0.35),
+          fontSize: 14.0, // Slightly larger for clock readability
+          fontWeight: FontWeight.w500,
           fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
         ),
       );
@@ -261,11 +253,12 @@ class TacticalDashPainter extends CustomPainter {
     required Offset center,
     required double radius,
     required double progress,
+    required Color accentColor,
   }) {
     final int currentMinute = ((progress * 60).round()) % 60;
     final double minuteAngle = (progress * 2 * math.pi) - (math.pi / 2);
 
-    final double textRadius = radius + 16.0;
+    final double textRadius = radius + 18.0;
     final double x = center.dx + textRadius * math.cos(minuteAngle);
     final double y = center.dy + textRadius * math.sin(minuteAngle);
 
@@ -276,8 +269,8 @@ class TacticalDashPainter extends CustomPainter {
     textPainter.text = TextSpan(
       text: currentMinute.toString().padLeft(2, '0'),
       style: TextStyle(
-        color: activeColor,
-        fontSize: 10,
+        color: accentColor,
+        fontSize: 11.0,
         fontWeight: FontWeight.bold,
         fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
       ),

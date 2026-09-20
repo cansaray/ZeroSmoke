@@ -2,19 +2,15 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 /// Highly optimized [CustomPainter] for the [ClockThemeType.sciFiMinimal] theme.
-///
-/// Features a clean laser clock mechanism with star sparkle / light glare transition on minute pointer:
-/// 1. Seconds: Orbiting laser pointer head with fading laser trail
-/// 2. Minutes: Orbital glassmorphism arrow pointer with animated star sparkle / glare effect
-/// 3. Clean Space: All inner colored circular lines/arcs removed
 class SciFiMinimalPainter extends CustomPainter {
-  final double hoursProgress;   // 0.0 to 1.0 (kept for interface compatibility)
-  final double minutesProgress; // 0.0 to 1.0 (60-minute scale)
-  final double secondsProgress; // 0.0 to 1.0 (60-second scale)
-  final double pulseValue;      // Continuous 0.0 to 1.0 pulse progress for sparkle
+  final double hoursProgress;
+  final double minutesProgress;
+  final double secondsProgress;
+  final double pulseValue;
   final Color hoursColor;
   final Color minutesColor;
   final Color secondsColor;
+  final bool isAODMode;
 
   final Paint _trailPaint = Paint()
     ..style = PaintingStyle.stroke
@@ -44,9 +40,10 @@ class SciFiMinimalPainter extends CustomPainter {
     required this.minutesProgress,
     required this.secondsProgress,
     this.pulseValue = 0.0,
-    this.hoursColor = const Color(0xFFFF2A6D),   // Laser Magenta
-    this.minutesColor = const Color(0xFFFFFFFF), // Glass Pure White
-    this.secondsColor = const Color(0xFFFFD200), // Laser Vivid Gold/Yellow
+    this.hoursColor = const Color(0xFFFF2A6D),
+    this.minutesColor = const Color(0xFFFFFFFF),
+    this.secondsColor = const Color(0xFFFFD200),
+    this.isAODMode = false,
   });
 
   @override
@@ -58,7 +55,6 @@ class SciFiMinimalPainter extends CustomPainter {
     final strokeWidth = math.max(5.0, maxRadius * 0.075);
     final secondRadius = maxRadius;
 
-    // 1. Saniye Göstergesi (Orbiting Laser Pointer - Outer 60s)
     _drawOrbitingLaser(
       canvas: canvas,
       center: center,
@@ -69,7 +65,6 @@ class SciFiMinimalPainter extends CustomPainter {
       trailSweep: math.pi / 2.0,
     );
 
-    // 2. Dakika Göstergesi (Cam Ok + Yıldız Parlama / Işık Geçiş Efekti)
     final arrowRadius = secondRadius - strokeWidth * 1.5;
     _drawMinuteGlassPointer(
       canvas: canvas,
@@ -78,6 +73,17 @@ class SciFiMinimalPainter extends CustomPainter {
       progress: minutesProgress,
       pulseVal: pulseValue,
     );
+
+    if (isAODMode) {
+      _drawCardinalNumbers(canvas, center, secondRadius - strokeWidth - 14.0);
+      _drawKineticMinute(
+        canvas: canvas,
+        center: center,
+        radius: arrowRadius,
+        progress: minutesProgress,
+        accentColor: secondsColor,
+      );
+    }
   }
 
   void _drawMinuteGlassPointer({
@@ -126,7 +132,6 @@ class SciFiMinimalPainter extends CustomPainter {
     canvas.drawPath(path, _glassArrowFill);
     canvas.drawPath(path, _glassArrowStroke);
 
-    // Yıldız Parıldama / Işık Geçiş Efekti
     _drawStarSparkle(canvas: canvas, tip: tip, pulseVal: pulseVal);
   }
 
@@ -199,11 +204,79 @@ class SciFiMinimalPainter extends CustomPainter {
     canvas.drawCircle(dotOffset, dotRadius * 0.6, _coreDotPaint);
   }
 
+  void _drawCardinalNumbers(Canvas canvas, Offset center, double radius) {
+    final TextPainter textPainter = TextPainter(
+      textDirection: TextDirection.ltr,
+    );
+
+    const Map<int, double> cardinalAngles = <int, double>{
+      12: 0.0,
+      3: math.pi / 2,
+      6: math.pi,
+      9: (3 * math.pi) / 2,
+    };
+
+    cardinalAngles.forEach((int number, double angle) {
+      final double x = center.dx + radius * math.sin(angle);
+      final double y = center.dy - radius * math.cos(angle);
+
+      textPainter.text = TextSpan(
+        text: number.toString(),
+        style: TextStyle(
+          color: Colors.white.withOpacity(0.35),
+          fontSize: 14.0,
+          fontWeight: FontWeight.w500,
+          fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
+        ),
+      );
+      textPainter.layout();
+      textPainter.paint(
+        canvas,
+        Offset(x - textPainter.width / 2, y - textPainter.height / 2),
+      );
+    });
+  }
+
+  void _drawKineticMinute({
+    required Canvas canvas,
+    required Offset center,
+    required double radius,
+    required double progress,
+    required Color accentColor,
+  }) {
+    final int currentMinute = ((progress * 60).round()) % 60;
+    final double minuteAngle = (progress * 2 * math.pi) - (math.pi / 2);
+
+    final double textRadius = radius + 18.0;
+    final double x = center.dx + textRadius * math.cos(minuteAngle);
+    final double y = center.dy + textRadius * math.sin(minuteAngle);
+
+    final TextPainter textPainter = TextPainter(
+      textDirection: TextDirection.ltr,
+    );
+
+    textPainter.text = TextSpan(
+      text: currentMinute.toString().padLeft(2, '0'),
+      style: TextStyle(
+        color: accentColor,
+        fontSize: 11.0,
+        fontWeight: FontWeight.bold,
+        fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
+      ),
+    );
+    textPainter.layout();
+    textPainter.paint(
+      canvas,
+      Offset(x - textPainter.width / 2, y - textPainter.height / 2),
+    );
+  }
+
   @override
   bool shouldRepaint(covariant SciFiMinimalPainter oldDelegate) {
     return oldDelegate.secondsProgress != secondsProgress ||
         oldDelegate.minutesProgress != minutesProgress ||
         oldDelegate.pulseValue != pulseValue ||
-        oldDelegate.secondsColor != secondsColor;
+        oldDelegate.secondsColor != secondsColor ||
+        oldDelegate.isAODMode != isAODMode;
   }
 }
