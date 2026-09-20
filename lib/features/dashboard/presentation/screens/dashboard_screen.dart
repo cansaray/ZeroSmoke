@@ -888,7 +888,6 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                     startDate: startDate,
                     liveDuration: liveDuration,
                     primaryColor: currentRank.primaryColor,
-                    variant: TimerDisplayVariant.glassMatrix,
                   );
                 },
               ),

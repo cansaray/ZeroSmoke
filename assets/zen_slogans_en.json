@@ -1,0 +1,79 @@
+{
+  "zen_slogans": [
+    {
+      "id": 1,
+      "prefix": "CLEAR YOUR MIND,",
+      "highlight": "TAKE CONTROL."
+    },
+    {
+      "id": 2,
+      "prefix": "BREAK THE CHAINS,",
+      "highlight": "SURPASS YOURSELF."
+    },
+    {
+      "id": 3,
+      "prefix": "STOP EXCUSES,",
+      "highlight": "FEEL YOUR POWER."
+    },
+    {
+      "id": 4,
+      "prefix": "FLUSH TOXINS,",
+      "highlight": "BE REBORN."
+    },
+    {
+      "id": 5,
+      "prefix": "LEAVE THE PAST,",
+      "highlight": "BUILD THE FUTURE."
+    },
+    {
+      "id": 6,
+      "prefix": "PROTECT WILLPOWER,",
+      "highlight": "FOCUS ON THE TOP."
+    },
+    {
+      "id": 7,
+      "prefix": "ONE DEEP BREATH,",
+      "highlight": "ONE CLEAR MIND."
+    },
+    {
+      "id": 8,
+      "prefix": "BELIEVE IN YOURSELF,",
+      "highlight": "NEVER GIVE UP."
+    },
+    {
+      "id": 9,
+      "prefix": "CLEAR THE FOG,",
+      "highlight": "FIND YOUR FOCUS."
+    },
+    {
+      "id": 10,
+      "prefix": "TRUST YOUR BODY,",
+      "highlight": "STRENGTHEN WILLPOWER."
+    },
+    {
+      "id": 11,
+      "prefix": "ESCAPE BONDAGE,",
+      "highlight": "CHOOSE FREEDOM."
+    },
+    {
+      "id": 12,
+      "prefix": "UNLEASH THE WARRIOR,",
+      "highlight": "SET IT FREE."
+    },
+    {
+      "id": 13,
+      "prefix": "A CLEAN SLATE,",
+      "highlight": "A NEW YOU."
+    },
+    {
+      "id": 14,
+      "prefix": "KEEP DETERMINATION,",
+      "highlight": "WALK TO YOUR GOAL."
+    },
+    {
+      "id": 15,
+      "prefix": "FOCUS ATTENTION,",
+      "highlight": "YOU ARE IN CONTROL."
+    }
+  ]
+}

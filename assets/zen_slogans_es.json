@@ -1,0 +1,79 @@
+{
+  "zen_slogans": [
+    {
+      "id": 1,
+      "prefix": "DESPEJA TU MENTE,",
+      "highlight": "TOMA EL CONTROL."
+    },
+    {
+      "id": 2,
+      "prefix": "ROMPE LAS CADENAS,",
+      "highlight": "SUPÉRATE A TI MISMO."
+    },
+    {
+      "id": 3,
+      "prefix": "FIN A LAS EXCUSAS,",
+      "highlight": "SIENTE TU PODER."
+    },
+    {
+      "id": 4,
+      "prefix": "ELIMINA LAS TOXINAS,",
+      "highlight": "RENACE DE NUEVO."
+    },
+    {
+      "id": 5,
+      "prefix": "DEJA EL PASADO,",
+      "highlight": "CONSTRUYE EL FUTURO."
+    },
+    {
+      "id": 6,
+      "prefix": "PROTEGE TU VOLUNTAD,",
+      "highlight": "ENFÓCATE EN LA CIMA."
+    },
+    {
+      "id": 7,
+      "prefix": "UNA RESPIRACIÓN PROFUNDA,",
+      "highlight": "UNA MENTE CLARA."
+    },
+    {
+      "id": 8,
+      "prefix": "CREE EN TI MISMO,",
+      "highlight": "NUNCA TE RINDAS."
+    },
+    {
+      "id": 9,
+      "prefix": "DISIPA LA NIEBLA,",
+      "highlight": "ENCUENTRA TU ENFOQUE."
+    },
+    {
+      "id": 10,
+      "prefix": "CONFÍA EN TU CUERPO,",
+      "highlight": "FORTALECE TU VOLUNTAD."
+    },
+    {
+      "id": 11,
+      "prefix": "ESCAPA DE LA ESCLAVITUD,",
+      "highlight": "ELIGE LA LIBERTAD."
+    },
+    {
+      "id": 12,
+      "prefix": "DESATAN AL GUERRERO,",
+      "highlight": "LIBÉRALO."
+    },
+    {
+      "id": 13,
+      "prefix": "UN LIENZO EN BLANCO,",
+      "highlight": "UN NUEVO TÚ."
+    },
+    {
+      "id": 14,
+      "prefix": "MANTÉN LA DETERMINACIÓN,",
+      "highlight": "CAMINA HACIA TU META."
+    },
+    {
+      "id": 15,
+      "prefix": "ENFOCA TU ATENCIÓN,",
+      "highlight": "TÚ TIENES EL CONTROL."
+    }
+  ]
+}

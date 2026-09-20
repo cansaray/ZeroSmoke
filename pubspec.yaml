@@ -100,6 +100,14 @@ flutter:
     - assets/tactical_quotes_fr.json
     - assets/tactical_quotes_ru.json
     - assets/tactical_quotes_ja.json
+    - assets/zen_slogans_tr.json
+    - assets/zen_slogans_en.json
+    - assets/zen_slogans_de.json
+    - assets/zen_slogans_es.json
+    - assets/zen_slogans_it.json
+    - assets/zen_slogans_fr.json
+    - assets/zen_slogans_ru.json
+    - assets/zen_slogans_ja.json
     - assets/audio/
     - assets/images/medals/
     - assets/images/app_icon.jpg

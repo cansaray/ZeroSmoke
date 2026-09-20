@@ -6,13 +6,15 @@ import 'package:google_fonts/google_fonts.dart';
 import '../../../../../core/localization/locale_provider.dart';
 import '../../../../../core/models/quote.dart';
 import '../../../../../core/services/quote_service.dart';
+import '../../../../../core/services/zen_slogan_service.dart';
+import '../../../domain/models/zen_slogan.dart';
 import 'breathing_text_widget.dart';
 
 /// Clean Zen Recovery Mode View widget.
 ///
 /// Refined, frameless, clutter-free Zen interface featuring:
 /// - Human-rhythm organic breathing App Logo (4-second pulse loop)
-/// - Breathing Primary Slogan
+/// - Dynamic JSON-based slogan with RichText & AnimatedSwitcher transition
 /// - 0.5px Gradient Divider fading out at edges
 /// - Clean white typography (height: 1.5, sentence case, zero neon noise)
 /// - Minimalist Dashboard Return Orb Button
@@ -36,6 +38,7 @@ class _ZenViewWidgetState extends ConsumerState<ZenViewWidget>
   late final Animation<double> _iconScaleAnimation;
   late final Animation<double> _iconGlowAnimation;
 
+  ZenSlogan? _currentSlogan;
   String _quoteText = "Disiplin, hedefler ile başarı arasındaki köprüdür.";
   String? _quoteAuthor;
 
@@ -63,6 +66,7 @@ class _ZenViewWidgetState extends ConsumerState<ZenViewWidget>
       ),
     );
 
+    _loadRandomSlogan();
     _loadRandomQuote();
   }
 
@@ -70,6 +74,21 @@ class _ZenViewWidgetState extends ConsumerState<ZenViewWidget>
   void dispose() {
     _breathingIconController.dispose();
     super.dispose();
+  }
+
+  /// Asynchronously loads a random Zen Slogan via [ZenSloganService].
+  Future<void> _loadRandomSlogan() async {
+    try {
+      final ZenSloganService sloganService = ref.read(zenSloganServiceProvider);
+      final ZenSlogan? slogan = await sloganService.getRandomSlogan();
+      if (slogan != null && mounted) {
+        setState(() {
+          _currentSlogan = slogan;
+        });
+      }
+    } catch (e) {
+      debugPrint("ZenViewWidget: Error loading slogan: $e");
+    }
   }
 
   /// Asynchronously loads a random localized quote via [QuoteService].
@@ -99,9 +118,16 @@ class _ZenViewWidgetState extends ConsumerState<ZenViewWidget>
     return trimmed[0].toUpperCase() + trimmed.substring(1);
   }
 
+  void _handleRefreshContent() {
+    HapticFeedback.mediumImpact();
+    _loadRandomSlogan();
+    _loadRandomQuote();
+  }
+
   @override
   Widget build(BuildContext context) {
     ref.listen(localeProvider, (previous, next) {
+      _loadRandomSlogan();
       _loadRandomQuote();
     });
 
@@ -158,12 +184,17 @@ class _ZenViewWidgetState extends ConsumerState<ZenViewWidget>
 
             const SizedBox(height: 24),
 
-            // 2. Slogan Metni (Nefes Alma Ritmi)
-            BreathingTextWidget(
-              accentColor: widget.accentColor,
+            // 2. Dinamik Slogan (Dokunulduğunda veya butonla yeni slogan çeker)
+            GestureDetector(
+              onTap: _handleRefreshContent,
+              behavior: HitTestBehavior.opaque,
+              child: BreathingTextWidget(
+                slogan: _currentSlogan,
+                accentColor: widget.accentColor,
+              ),
             ),
 
-            const SizedBox(height: 24),
+            const SizedBox(height: 20),
 
             // 3. İnce Ayırıcı: 0.5px genişliğinde, merkezden uçlara şeffaflaşan çizgi
             Container(
@@ -181,81 +212,122 @@ class _ZenViewWidgetState extends ConsumerState<ZenViewWidget>
               ),
             ),
 
-            const SizedBox(height: 24),
+            const SizedBox(height: 20),
 
             // 4. Temiz, Renk Disiplinli ve Nefes Alan Tipografi
-            RepaintBoundary(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: <Widget>[
-                  Text(
-                    _quoteText,
-                    textAlign: TextAlign.center,
-                    style: GoogleFonts.plusJakartaSans(
-                      color: Colors.white.withOpacity(0.85),
-                      fontSize: 16,
-                      fontWeight: FontWeight.w500,
-                      height: 1.5, // Tipografik nefes alanı
-                      letterSpacing: 0.3,
-                    ),
-                  ),
-                  if (_quoteAuthor != null) ...<Widget>[
-                    const SizedBox(height: 10),
+            GestureDetector(
+              onTap: _handleRefreshContent,
+              behavior: HitTestBehavior.opaque,
+              child: RepaintBoundary(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
                     Text(
-                      "— $_quoteAuthor",
+                      _quoteText,
                       textAlign: TextAlign.center,
                       style: GoogleFonts.plusJakartaSans(
-                        color: Colors.white54,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w400,
-                        fontStyle: FontStyle.italic,
-                        letterSpacing: 0.4,
+                        color: Colors.white.withOpacity(0.85),
+                        fontSize: 16,
+                        fontWeight: FontWeight.w500,
+                        height: 1.5, // Tipografik nefes alanı
+                        letterSpacing: 0.3,
                       ),
                     ),
+                    if (_quoteAuthor != null) ...<Widget>[
+                      const SizedBox(height: 10),
+                      Text(
+                        "— $_quoteAuthor",
+                        textAlign: TextAlign.center,
+                        style: GoogleFonts.plusJakartaSans(
+                          color: Colors.white54,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w400,
+                          fontStyle: FontStyle.italic,
+                          letterSpacing: 0.4,
+                        ),
+                      ),
+                    ],
                   ],
-                ],
+                ),
               ),
             ),
 
-            const SizedBox(height: 32),
+            const SizedBox(height: 28),
 
-            // 5. Minimalist Return Orb Button
-            if (widget.onReturnToDashboard != null)
-              Material(
-                color: Colors.transparent,
-                child: InkWell(
-                  onTap: () {
-                    HapticFeedback.mediumImpact();
-                    widget.onReturnToDashboard!();
-                  },
-                  borderRadius: BorderRadius.circular(24),
-                  child: Container(
-                    width: 46,
-                    height: 46,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: Colors.white.withOpacity(0.08),
-                      border: Border.all(
-                        color: Colors.white.withOpacity(0.18),
-                      ),
-                      boxShadow: <BoxShadow>[
-                        BoxShadow(
-                          color: Colors.black.withOpacity(0.3),
-                          blurRadius: 10,
-                          offset: const Offset(0, 4),
+            // 5. Alt Aksiyonlar (Yenileme & Ana Sayfaya Dönüş Butonları)
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                // Slogan & Söz Yenileme Butonu
+                Material(
+                  color: Colors.transparent,
+                  child: InkWell(
+                    onTap: _handleRefreshContent,
+                    borderRadius: BorderRadius.circular(24),
+                    child: Container(
+                      width: 44,
+                      height: 44,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: Colors.white.withOpacity(0.06),
+                        border: Border.all(
+                          color: Colors.white.withOpacity(0.15),
                         ),
-                      ],
-                    ),
-                    child: const Center(
-                      child: Icon(
-                        Icons.dashboard_rounded,
-                        size: 20,
-                        color: Colors.white70,
+                      ),
+                      child: const Center(
+                        child: Icon(
+                          Icons.refresh_rounded,
+                          size: 20,
+                          color: Colors.white70,
+                        ),
                       ),
                     ),
                   ),
                 ),
-              ),
+
+                if (widget.onReturnToDashboard != null) ...<Widget>[
+                  const SizedBox(width: 16),
+
+                  // Ana Ekrana Dönüş Butonu
+                  Material(
+                    color: Colors.transparent,
+                    child: InkWell(
+                      onTap: () {
+                        HapticFeedback.mediumImpact();
+                        widget.onReturnToDashboard!();
+                      },
+                      borderRadius: BorderRadius.circular(24),
+                      child: Container(
+                        width: 44,
+                        height: 44,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: Colors.white.withOpacity(0.08),
+                          border: Border.all(
+                            color: Colors.white.withOpacity(0.18),
+                          ),
+                          boxShadow: <BoxShadow>[
+                            BoxShadow(
+                              color: Colors.black.withOpacity(0.3),
+                              blurRadius: 10,
+                              offset: const Offset(0, 4),
+                            ),
+                          ],
+                        ),
+                        child: const Center(
+                          child: Icon(
+                            Icons.dashboard_rounded,
+                            size: 20,
+                            color: Colors.white70,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ],
+            ),
           ],
         ),
       ),

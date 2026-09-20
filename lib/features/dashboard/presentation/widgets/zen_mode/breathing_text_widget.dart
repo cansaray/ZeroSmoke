@@ -1,25 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../../domain/models/zen_slogan.dart';
 
-/// A custom animated widget that renders a static top line and a dynamic
-/// breathing slogan below it.
-///
-/// Features a continuous 4-second rhythm (scale up by ~5% & glow pulsation)
-/// to simulate a calm breathing pattern.
+/// A custom animated slogan widget rendering dynamic JSON-based Zen slogans
+/// using RichText, continuous 4-second breathing scale rhythm, and smooth
+/// fade transitions (AnimatedSwitcher).
 class BreathingTextWidget extends StatefulWidget {
-  final String staticText;
-  final String breathingText;
+  final ZenSlogan? slogan;
   final Color accentColor;
-  final double staticFontSize;
-  final double breathingFontSize;
+  final VoidCallback? onRefresh;
 
   const BreathingTextWidget({
     super.key,
-    this.staticText = "DUMANI BIRAK,",
-    this.breathingText = "ÖZGÜRCE NEFES AL.",
+    this.slogan,
     this.accentColor = const Color(0xFF00E5FF),
-    this.staticFontSize = 16.0,
-    this.breathingFontSize = 20.0,
+    this.onRefresh,
   });
 
   @override
@@ -64,56 +59,85 @@ class _BreathingTextWidgetState extends State<BreathingTextWidget>
 
   @override
   Widget build(BuildContext context) {
+    final ZenSlogan slogan = widget.slogan ??
+        const ZenSlogan(
+          id: 1,
+          prefix: "ZİHNİNİ TEMİZLE,",
+          highlight: "KONTROLÜ ELE AL.",
+        );
+
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        // Static Slogan Top Line
-        Text(
-          widget.staticText,
-          textAlign: TextAlign.center,
-          style: GoogleFonts.montserrat(
-            color: const Color(0xFFE2E8F0),
-            fontSize: widget.staticFontSize,
-            fontWeight: FontWeight.w600,
-            letterSpacing: 1.2,
-            height: 1.2,
-          ),
-        ),
-        const SizedBox(height: 8),
-
-        // Continuous Breathing Dynamic Slogan
-        AnimatedBuilder(
-          animation: _breathingController,
-          builder: (BuildContext context, Widget? child) {
-            final double scale = _scaleAnimation.value;
-            final double glowRadius = _glowAnimation.value;
-
-            return Transform.scale(
-              scale: scale,
-              child: Text(
-                widget.breathingText,
-                textAlign: TextAlign.center,
-                style: GoogleFonts.montserrat(
-                  color: widget.accentColor,
-                  fontSize: widget.breathingFontSize,
-                  fontWeight: FontWeight.w900,
-                  letterSpacing: 1.4,
-                  height: 1.2,
-                  shadows: <Shadow>[
-                    Shadow(
-                      color: widget.accentColor.withOpacity(0.65),
-                      blurRadius: glowRadius,
-                    ),
-                    Shadow(
-                      color: Colors.black.withOpacity(0.8),
-                      offset: const Offset(1, 2),
-                      blurRadius: 4,
-                    ),
-                  ],
-                ),
+        // AnimatedSwitcher for smooth fade transitions when slogan changes
+        AnimatedSwitcher(
+          duration: const Duration(milliseconds: 500),
+          switchInCurve: Curves.easeIn,
+          switchOutCurve: Curves.easeOut,
+          transitionBuilder: (Widget child, Animation<double> animation) {
+            return FadeTransition(
+              opacity: animation,
+              child: ScaleTransition(
+                scale: Tween<double>(begin: 0.95, end: 1.0).animate(animation),
+                child: child,
               ),
             );
           },
+          child: AnimatedBuilder(
+            key: ValueKey<int>(slogan.id),
+            animation: _breathingController,
+            builder: (BuildContext context, Widget? child) {
+              final double scale = _scaleAnimation.value;
+              final double glowRadius = _glowAnimation.value;
+
+              return Transform.scale(
+                scale: scale,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 12.0),
+                  child: Text.rich(
+                    TextSpan(
+                      children: <InlineSpan>[
+                        // Prefix: Düz beyaz (Colors.white), standart/ince font
+                        TextSpan(
+                          text: "${slogan.prefix}\n",
+                          style: GoogleFonts.montserrat(
+                            color: Colors.white,
+                            fontSize: 17,
+                            fontWeight: FontWeight.w600,
+                            letterSpacing: 1.2,
+                            height: 1.4,
+                          ),
+                        ),
+                        // Highlight: Tema rengi (accentColor), kalın (Bold) font & parlaklık
+                        TextSpan(
+                          text: slogan.highlight,
+                          style: GoogleFonts.montserrat(
+                            color: widget.accentColor,
+                            fontSize: 21,
+                            fontWeight: FontWeight.w900,
+                            letterSpacing: 1.4,
+                            height: 1.4,
+                            shadows: <Shadow>[
+                              Shadow(
+                                color: widget.accentColor.withOpacity(0.65),
+                                blurRadius: glowRadius,
+                              ),
+                              Shadow(
+                                color: Colors.black.withOpacity(0.8),
+                                offset: const Offset(1, 2),
+                                blurRadius: 4,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+              );
+            },
+          ),
         ),
       ],
     );
