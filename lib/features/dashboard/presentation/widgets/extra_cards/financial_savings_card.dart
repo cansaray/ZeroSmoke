@@ -1,103 +1,123 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
-import '../../../../../core/navigation/app_router.dart';
-import '../../../../../core/theme/day_cycle_theme.dart';
-import '../../../../../core/theme/day_cycle_controller.dart';
+
 import '../../../../../core/utils/currency_formatter.dart';
 import '../../providers/stats_provider.dart';
 import '../../screens/savings_detail_screen.dart';
+import '../interactive_3d_flip_glass_card.dart';
 
+/// Reusable 3D Flip Glassmorphism card for "Money Saved" (Tasarruf) metric.
 class FinancialSavingsCard extends ConsumerWidget {
-  final bool isCompact;
-  final bool isFrameless;
+  final double height;
 
   const FinancialSavingsCard({
     super.key,
-    this.isCompact = false,
-    this.isFrameless = true,
+    this.height = 115.0,
   });
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final stats = ref.watch(quitStatsProvider).value;
-    final double moneySaved = stats?.savedMoney ?? 0.0;
+    final QuitStats? metrics = ref.watch(quitStatsProvider).value;
+    final double savedMoney = metrics?.savedMoney ?? 0.0;
 
-    final dayCycleTheme = DayCycleTheme.of(context) ?? ref.watch(dayCycleThemeProvider) ?? DayCycleTheme.night;
-    final bool isLight = dayCycleTheme.isLightPhase;
-    final Color textColor = dayCycleTheme.textPrimary;
-    final Color iconAccentColor = isLight ? const Color(0xFF047857) : const Color(0xFF10B981);
+    return Interactive3DFlipGlassCard(
+      title: "TASARRUF",
+      value: CurrencyFormatter.format(savedMoney),
+      icon: Icons.account_balance_wallet,
+      accentColor: Colors.greenAccent,
+      height: height,
+      onLongPress: () => SavingsDetailScreen.navigateTo(context),
+      backWidget: _buildSavingsBackWidget(context, metrics),
+    );
+  }
 
-    final Widget contentRow = Row(
-      children: <Widget>[
-        Container(
-          padding: const EdgeInsets.all(8),
-          decoration: BoxDecoration(
-            color: iconAccentColor.withValues(alpha: 0.15),
-            shape: BoxShape.circle,
-          ),
-          child: Icon(
-            Icons.account_balance_wallet_rounded,
-            color: iconAccentColor,
-            size: 20,
-          ),
-        ),
-        const SizedBox(width: 10),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              Text(
-                "KAZANILAN TASARRUF",
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: GoogleFonts.plusJakartaSans(
-                  color: iconAccentColor,
-                  fontWeight: FontWeight.w800,
-                  fontSize: 10,
-                  letterSpacing: 0.8,
+  Widget _buildSavingsBackWidget(BuildContext context, QuitStats? metrics) {
+    final double packPrice =
+        (metrics != null && metrics.pricePerPack > 0) ? metrics.pricePerPack : 130.0;
+    final int packCigs =
+        (metrics != null && metrics.cigarettesPerPack > 0) ? metrics.cigarettesPerPack : 20;
+    final int perDay =
+        (metrics != null && metrics.cigarettesPerDay > 0) ? metrics.cigarettesPerDay : 20;
+    final double dailyCost = (perDay / packCigs) * packPrice;
+
+    return SingleChildScrollView(
+      physics: const NeverScrollableScrollPhysics(),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Expanded(
+                child: Text(
+                  "GELECEK TASARRUF PROJEKSİYONU",
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: GoogleFonts.plusJakartaSans(
+                    color: Colors.greenAccent,
+                    fontSize: 9,
+                    fontWeight: FontWeight.w900,
+                    letterSpacing: 0.8,
+                  ),
                 ),
               ),
-              const SizedBox(height: 2),
+              const Icon(Icons.flip_camera_android_rounded,
+                  size: 14, color: Colors.white38),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Flexible(
+                child: Text(
+                  "Aylık:",
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: GoogleFonts.plusJakartaSans(
+                      fontSize: 10, color: Colors.white70),
+                ),
+              ),
               FittedBox(
                 fit: BoxFit.scaleDown,
-                alignment: Alignment.centerLeft,
-                child: Hero(
-                  tag: 'hero-savings-metric-value',
-                  flightShuttleBuilder: metricFlightShuttleBuilder,
-                  child: Material(
-                    color: Colors.transparent,
-                    child: Text(
-                      CurrencyFormatter.format(moneySaved),
-                      maxLines: 1,
-                      style: GoogleFonts.plusJakartaSans(
-                        color: textColor,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w900,
-                        fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
-                      ),
-                    ),
-                  ),
+                child: Text(
+                  CurrencyFormatter.format(dailyCost * 30.0),
+                  style: GoogleFonts.jetBrainsMono(
+                      fontSize: 11,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.greenAccent),
                 ),
               ),
             ],
           ),
-        ),
-        Icon(
-          Icons.arrow_forward_ios_rounded,
-          size: 12,
-          color: dayCycleTheme.textSecondary,
-        ),
-      ],
-    );
-
-    return InkWell(
-      onTap: () => SavingsDetailScreen.navigateTo(context),
-      borderRadius: BorderRadius.circular(16),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
-        child: contentRow,
+          const SizedBox(height: 4),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Flexible(
+                child: Text(
+                  "Yıllık:",
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: GoogleFonts.plusJakartaSans(
+                      fontSize: 10, color: Colors.white70),
+                ),
+              ),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  CurrencyFormatter.format(dailyCost * 365.0),
+                  style: GoogleFonts.jetBrainsMono(
+                      fontSize: 11,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.cyanAccent),
+                ),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }

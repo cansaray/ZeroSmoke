@@ -15,6 +15,8 @@ import '../widgets/bento_grid_showcase.dart';
 import '../widgets/mood_trend_chart.dart';
 import '../widgets/hydration_analytics_card.dart';
 import '../widgets/metric_info_dialog.dart';
+import '../widgets/extra_cards/cigarettes_not_smoked_card.dart';
+import '../widgets/extra_cards/financial_savings_card.dart';
 
 class AnalyticsDashboard extends ConsumerStatefulWidget {
   static const String routeName = '/analytics_dashboard';
@@ -186,6 +188,20 @@ class _AnalyticsDashboardState extends ConsumerState<AnalyticsDashboard> {
                     // Three Futuristic Circular Micro-Metric Cards (Brain 94%, Lungs 96%, Pulse 93%)
                     const RepaintBoundary(
                       child: FuturisticMicroMetricsRow(),
+                    ),
+                    const SizedBox(height: 16),
+
+                    // Cigarettes Not Smoked & Financial Savings 3D Glass Cards
+                    Row(
+                      children: const <Widget>[
+                        Expanded(
+                          child: CigarettesNotSmokedCard(),
+                        ),
+                        SizedBox(width: 12),
+                        Expanded(
+                          child: FinancialSavingsCard(),
+                        ),
+                      ],
                     ),
                     const SizedBox(height: 16),
 
