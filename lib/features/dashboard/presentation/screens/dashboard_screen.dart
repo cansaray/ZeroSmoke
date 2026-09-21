@@ -11,6 +11,7 @@ import 'package:zero_smoke/core/providers/haptic_provider.dart';
 import 'package:zero_smoke/core/services/auth_cleanup_service.dart';
 import 'package:zero_smoke/core/services/home_widget_service.dart';
 import 'package:zero_smoke/core/services/preferences_service.dart';
+import 'package:zero_smoke/features/clock_theme/presentation/controllers/theme_color_controller.dart';
 import 'package:zero_smoke/core/ui/animations/breathing_circle.dart';
 import 'package:zero_smoke/core/services/notification_service.dart';
 import 'package:zero_smoke/core/utils/currency_formatter.dart';
@@ -966,9 +967,11 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
   Widget build(BuildContext context) {
     final isFocusMode = ref.watch(isFocusModeProvider);
 
+    final themeColors = ref.watch(themeColorProvider);
+
     if (isFocusMode) {
       return Scaffold(
-        backgroundColor: const Color(0xFF0F1115),
+        backgroundColor: themeColors.backgroundColor,
         body: SafeArea(
           child: Stack(
             children: <Widget>[
@@ -1041,12 +1044,12 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
         ((metrics.duration.inSeconds % 86400) / 86400.0).clamp(0.02, 1.0);
 
     return Scaffold(
-      backgroundColor: const Color(0xFF0F1115),
+      backgroundColor: themeColors.backgroundColor,
       body: Stack(
         children: [
           // Layer 1: Base Container
           Container(
-            color: const Color(0xFF0F1115),
+            color: themeColors.backgroundColor,
           ),
 
           // Layer 2: Top-right ambient blur dynamically colored by Gamification Rank

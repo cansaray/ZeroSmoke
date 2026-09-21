@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../domain/models/clock_theme_type.dart';
 import '../providers/clock_theme_provider.dart';
+import '../controllers/theme_color_controller.dart';
 import 'painters/breathing_pulse_painter.dart';
 import 'painters/neon_comet_painter.dart';
 import 'painters/sci_fi_minimal_painter.dart';
@@ -66,6 +67,9 @@ class _DynamicClockWidgetState extends ConsumerState<DynamicClockWidget>
     final themeProvider = ref.watch(clockThemeProvider);
     final currentTheme = themeProvider.currentTheme;
 
+    // Watch dynamic colors
+    final themeColors = ref.watch(themeColorProvider);
+
     return SizedBox(
       width: widget.width,
       height: widget.height,
@@ -90,6 +94,7 @@ class _DynamicClockWidgetState extends ConsumerState<DynamicClockWidget>
                   size: Size(widget.width, widget.height),
                   painter: _buildPainter(
                     theme: currentTheme,
+                    themeColors: themeColors,
                     hoursProgress: hoursProgress,
                     minutesProgress: minutesProgress,
                     secondsProgress: secondsProgress,
@@ -113,6 +118,7 @@ class _DynamicClockWidgetState extends ConsumerState<DynamicClockWidget>
   /// Selects and constructs the appropriate [CustomPainter] based on selected theme.
   CustomPainter _buildPainter({
     required ClockThemeType theme,
+    required ThemeColorController themeColors,
     required double hoursProgress,
     required double minutesProgress,
     required double secondsProgress,
@@ -125,6 +131,10 @@ class _DynamicClockWidgetState extends ConsumerState<DynamicClockWidget>
           minutesProgress: minutesProgress,
           secondsProgress: secondsProgress,
           pulseValue: pulseValue,
+          secondsColor: themeColors.secondTailColor,
+          hoursColor: themeColors.clockLineColor,
+          minutesColor: themeColors.minuteArrowColor,
+          is24HourFormat: themeColors.is24HourFormat,
           isAODMode: widget.isAODMode,
         );
 
@@ -134,6 +144,10 @@ class _DynamicClockWidgetState extends ConsumerState<DynamicClockWidget>
           minutesProgress: minutesProgress,
           secondsProgress: secondsProgress,
           pulseValue: pulseValue,
+          activeColor: themeColors.secondTailColor,
+          hourColor: themeColors.clockLineColor,
+          minuteColor: themeColors.minuteArrowColor,
+          is24HourFormat: themeColors.is24HourFormat,
           isAODMode: widget.isAODMode,
         );
 
@@ -143,6 +157,10 @@ class _DynamicClockWidgetState extends ConsumerState<DynamicClockWidget>
           minutesProgress: minutesProgress,
           secondsProgress: secondsProgress,
           pulseValue: pulseValue,
+          secondsColor: themeColors.secondTailColor,
+          hoursColor: themeColors.clockLineColor,
+          minutesColor: themeColors.minuteArrowColor,
+          is24HourFormat: themeColors.is24HourFormat,
           isAODMode: widget.isAODMode,
         );
 
@@ -152,6 +170,11 @@ class _DynamicClockWidgetState extends ConsumerState<DynamicClockWidget>
           secondsProgress: secondsProgress,
           minutesProgress: minutesProgress,
           hoursProgress: hoursProgress,
+          clockLineColor: themeColors.clockLineColor,
+          secondTailColor: themeColors.secondTailColor,
+          minuteArrowColor: themeColors.minuteArrowColor,
+          innerTextColor: themeColors.innerTextColor,
+          is24HourFormat: themeColors.is24HourFormat,
           isAODMode: widget.isAODMode,
         );
     }

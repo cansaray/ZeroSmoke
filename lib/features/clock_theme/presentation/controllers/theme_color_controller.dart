@@ -21,12 +21,15 @@ class ThemeColorController extends ChangeNotifier {
   Color _secondTailColor = defaultSecondTail;
   Color _minuteArrowColor = defaultMinuteArrow;
 
+  bool _is24HourFormat = true; // 24H or 12H format
+
   // Getterlar
   Color get backgroundColor => _backgroundColor;
   Color get innerTextColor => _innerTextColor;
   Color get clockLineColor => _clockLineColor;
   Color get secondTailColor => _secondTailColor;
   Color get minuteArrowColor => _minuteArrowColor;
+  bool get is24HourFormat => _is24HourFormat;
 
   bool _isInitialized = false;
   bool get isInitialized => _isInitialized;
@@ -44,6 +47,7 @@ class ThemeColorController extends ChangeNotifier {
     _clockLineColor = _colorFromInt(prefs.getInt('color_clockLine')) ?? defaultClockLine;
     _secondTailColor = _colorFromInt(prefs.getInt('color_secondTail')) ?? defaultSecondTail;
     _minuteArrowColor = _colorFromInt(prefs.getInt('color_minuteArrow')) ?? defaultMinuteArrow;
+    _is24HourFormat = prefs.getBool('is_24_hour_format') ?? true;
 
     _isInitialized = true;
     notifyListeners();
@@ -91,6 +95,15 @@ class ThemeColorController extends ChangeNotifier {
     await prefs.setInt('color_clockLine', _clockLineColor.value);
     await prefs.setInt('color_secondTail', _secondTailColor.value);
     await prefs.setInt('color_minuteArrow', _minuteArrowColor.value);
+    await prefs.setBool('is_24_hour_format', _is24HourFormat);
+  }
+
+  // Saat formatını (12H / 24H) değiştirme
+  Future<void> toggle24HourFormat(bool is24H) async {
+    _is24HourFormat = is24H;
+    notifyListeners();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('is_24_hour_format', _is24HourFormat);
   }
 
   // Yardımcı Metot: int'ten Color çıkarma

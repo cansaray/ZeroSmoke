@@ -11,6 +11,7 @@ class SciFiMinimalPainter extends CustomPainter {
   final Color minutesColor;
   final Color secondsColor;
   final bool isAODMode;
+  final bool is24HourFormat;
 
   final Paint _trailPaint = Paint()
     ..style = PaintingStyle.stroke
@@ -44,6 +45,7 @@ class SciFiMinimalPainter extends CustomPainter {
     this.minutesColor = const Color(0xFFFFFFFF),
     this.secondsColor = const Color(0xFFFFD200),
     this.isAODMode = false,
+    this.is24HourFormat = true,
   });
 
   @override
@@ -72,6 +74,14 @@ class SciFiMinimalPainter extends CustomPainter {
       radius: arrowRadius,
       progress: minutesProgress,
       pulseVal: pulseValue,
+    );
+
+    final hourRadius = secondRadius - strokeWidth * 2.5;
+    _drawHourGlassPointer(
+      canvas: canvas,
+      center: center,
+      radius: hourRadius,
+      progress: hoursProgress,
     );
 
     if (isAODMode) {
@@ -129,10 +139,120 @@ class SciFiMinimalPainter extends CustomPainter {
       ..close();
 
     canvas.drawShadow(path, Colors.black.withOpacity(0.50), 3.0, true);
+    
+    _glassArrowFill.color = minutesColor.withOpacity(0.40);
     canvas.drawPath(path, _glassArrowFill);
+    
+    _glassArrowStroke.color = minutesColor.withOpacity(0.75);
     canvas.drawPath(path, _glassArrowStroke);
 
+    _drawArrowText(
+      canvas: canvas,
+      center: center,
+      radius: innerRadius - 12,
+      angle: minuteAngle,
+      text: ((progress * 60).floor() % 60).toString().padLeft(2, '0'),
+      color: minutesColor,
+    );
+
     _drawStarSparkle(canvas: canvas, tip: tip, pulseVal: pulseVal);
+  }
+
+  void _drawHourGlassPointer({
+    required Canvas canvas,
+    required Offset center,
+    required double radius,
+    required double progress,
+  }) {
+    // 12 saatlik tur için analog mantık
+    final hourAngle = (progress * 24 % 12 / 12 * 2 * math.pi) - (math.pi / 2);
+
+    const double arrowLength = 12.0;
+    const double arrowWidth = 14.0; // Dakikadan daha kalın
+
+    final tip = Offset(
+      center.dx + radius * math.cos(hourAngle),
+      center.dy + radius * math.sin(hourAngle),
+    );
+
+    final innerRadius = radius - arrowLength;
+    final perpAngle = hourAngle + (math.pi / 2);
+
+    final leftBase = Offset(
+      center.dx + innerRadius * math.cos(hourAngle) + (arrowWidth / 2) * math.cos(perpAngle),
+      center.dy + innerRadius * math.sin(hourAngle) + (arrowWidth / 2) * math.sin(perpAngle),
+    );
+
+    final rightBase = Offset(
+      center.dx + innerRadius * math.cos(hourAngle) - (arrowWidth / 2) * math.cos(perpAngle),
+      center.dy + innerRadius * math.sin(hourAngle) - (arrowWidth / 2) * math.sin(perpAngle),
+    );
+
+    final notchOffset = Offset(
+      center.dx + (innerRadius + arrowLength * 0.25) * math.cos(hourAngle),
+      center.dy + (innerRadius + arrowLength * 0.25) * math.sin(hourAngle),
+    );
+
+    final Path path = Path()
+      ..moveTo(tip.dx, tip.dy)
+      ..lineTo(leftBase.dx, leftBase.dy)
+      ..lineTo(notchOffset.dx, notchOffset.dy)
+      ..lineTo(rightBase.dx, rightBase.dy)
+      ..close();
+
+    canvas.drawShadow(path, Colors.black.withOpacity(0.50), 3.0, true);
+    
+    _glassArrowFill.color = hoursColor.withOpacity(0.40);
+    canvas.drawPath(path, _glassArrowFill);
+    
+    _glassArrowStroke.color = hoursColor.withOpacity(0.75);
+    canvas.drawPath(path, _glassArrowStroke);
+
+    int hourVal = (progress * 24).floor() % 24;
+    if (!is24HourFormat) {
+      hourVal = hourVal % 12;
+      if (hourVal == 0) hourVal = 12;
+    }
+
+    _drawArrowText(
+      canvas: canvas,
+      center: center,
+      radius: innerRadius - 12,
+      angle: hourAngle,
+      text: hourVal.toString().padLeft(2, '0'),
+      color: hoursColor,
+    );
+  }
+
+  void _drawArrowText({
+    required Canvas canvas,
+    required Offset center,
+    required double radius,
+    required double angle,
+    required String text,
+    required Color color,
+  }) {
+    final x = center.dx + radius * math.cos(angle);
+    final y = center.dy + radius * math.sin(angle);
+
+    final textPainter = TextPainter(
+      text: TextSpan(
+        text: text,
+        style: TextStyle(
+          color: color,
+          fontSize: 12.0,
+          fontWeight: FontWeight.bold,
+        ),
+      ),
+      textDirection: TextDirection.ltr,
+    );
+    textPainter.layout();
+
+    canvas.save();
+    canvas.translate(x, y);
+    // Metin düz okunsun
+    textPainter.paint(canvas, Offset(-textPainter.width / 2, -textPainter.height / 2));
+    canvas.restore();
   }
 
   void _drawStarSparkle({
@@ -144,7 +264,7 @@ class SciFiMinimalPainter extends CustomPainter {
     final double flareSize = 5.5 + 2.5 * math.cos(pulseVal * 2 * math.pi);
 
     final Paint flarePaint = Paint()
-      ..color = Colors.white.withOpacity(sparkleOpacity)
+      ..color = secondsColor.withOpacity(sparkleOpacity)
       ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2.0);
 
     final Path starPath = Path()
@@ -159,7 +279,7 @@ class SciFiMinimalPainter extends CustomPainter {
     canvas.drawCircle(
       tip,
       1.3,
-      Paint()..color = const Color(0xFF00E5FF).withOpacity(sparkleOpacity),
+      Paint()..color = secondsColor.withOpacity(sparkleOpacity),
     );
   }
 
@@ -201,7 +321,7 @@ class SciFiMinimalPainter extends CustomPainter {
     _midDotPaint.color = laserColor;
     canvas.drawCircle(dotOffset, dotRadius * 1.35, _midDotPaint);
 
-    canvas.drawCircle(dotOffset, dotRadius * 0.6, _coreDotPaint);
+    canvas.drawCircle(dotOffset, dotRadius * 0.6, _coreDotPaint..color = secondsColor);
   }
 
   void _drawCardinalNumbers(Canvas canvas, Offset center, double radius) {
@@ -223,7 +343,7 @@ class SciFiMinimalPainter extends CustomPainter {
       textPainter.text = TextSpan(
         text: number.toString(),
         style: TextStyle(
-          color: Colors.white.withOpacity(0.35),
+          color: hoursColor.withOpacity(0.35),
           fontSize: 14.0,
           fontWeight: FontWeight.w500,
           fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
@@ -278,6 +398,9 @@ class SciFiMinimalPainter extends CustomPainter {
         oldDelegate.minutesProgress != minutesProgress ||
         oldDelegate.pulseValue != pulseValue ||
         oldDelegate.secondsColor != secondsColor ||
+        oldDelegate.hoursColor != hoursColor ||
+        oldDelegate.minutesColor != minutesColor ||
+        oldDelegate.is24HourFormat != is24HourFormat ||
         oldDelegate.isAODMode != isAODMode;
   }
 }

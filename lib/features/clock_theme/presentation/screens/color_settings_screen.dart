@@ -183,6 +183,27 @@ class _ColorSettingsScreenState extends ConsumerState<ColorSettingsScreen> with 
                     colorSelector: (state) => state.innerTextColor,
                     onUpdate: (controller, color, save) => controller.updateColor(innerText: color, saveToStorage: save),
                   ),
+                  const SizedBox(height: 16),
+                  const Divider(color: Colors.white24, height: 1),
+                  const SizedBox(height: 16),
+                  Consumer(
+                    builder: (context, ref, child) {
+                      final is24H = ref.watch(themeColorProvider.select((state) => state.is24HourFormat));
+                      return SwitchListTile(
+                        contentPadding: const EdgeInsets.symmetric(horizontal: 4),
+                        title: const Text('24 Saat Formatı', style: TextStyle(color: Colors.white, fontSize: 16)),
+                        subtitle: Text(
+                          is24H ? 'Şu an: 00-23 arası gösteriliyor' : 'Şu an: 01-12 arası gösteriliyor',
+                          style: const TextStyle(color: Colors.white54, fontSize: 12),
+                        ),
+                        value: is24H,
+                        activeColor: Colors.blueAccent,
+                        onChanged: (bool value) {
+                          ref.read(themeColorProvider).toggle24HourFormat(value);
+                        },
+                      );
+                    },
+                  ),
                 ],
               ),
             ),

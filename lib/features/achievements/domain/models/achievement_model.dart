@@ -44,27 +44,27 @@ class Achievement {
   String get assetPath {
     final int index = allAchievements.indexWhere((Achievement a) => a.id == id);
     final List<String> files = <String>[
-      "medal_00_first_step.jpg",
-      "medal_01_uyanis.jpg",
-      "medal_02_rookie.jpg",
-      "medal_03_resurrection.jpg",
-      "medal_04_warrior.jpg",
-      "medal_05_iron_will.jpg",
-      "medal_06_bronze_breath.jpg",
-      "medal_07_silver_blood.jpg",
-      "medal_08_golden_capacity.jpg",
-      "medal_09_platinum_mind.jpg",
-      "medal_10_legend.jpg",
-      "medal_11_titan.jpg",
-      "medal_12_olympian.jpg",
-      "medal_13_absolute.jpg",
-      "medal_14_immortal.jpg",
+      "medal_00_first_step.png",
+      "medal_01_uyanis.png",
+      "medal_02_rookie.png",
+      "medal_03_resurrection.png",
+      "medal_04_warrior.png",
+      "medal_05_iron_will.png",
+      "medal_06_bronze_breath.png",
+      "medal_07_silver_blood.png",
+      "medal_08_golden_capacity.png",
+      "medal_09_platinum_mind.png",
+      "medal_10_legend.png",
+      "medal_11_titan.png",
+      "medal_12_olympian.png",
+      "medal_13_absolute.png",
+      "medal_14_immortal.png",
     ];
 
     if (index >= 0 && index < files.length) {
       return "assets/images/medals/${files[index]}";
     }
-    return "assets/images/medals/medal_00_first_step.jpg";
+    return "assets/images/medals/medal_00_first_step.png";
   }
 }
 
