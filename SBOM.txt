@@ -381,6 +381,8 @@ zero_smoke 1.0.0+1
 │   ├── meta 1.18.3
 │   ├── sky_engine 0.0.0
 │   └── vector_math 2.4.2
+├── flutter_colorpicker 1.1.0
+│   └── flutter...
 ├── flutter_launcher_icons 0.13.1
 │   ├── args...
 │   ├── checked_yaml 2.0.4

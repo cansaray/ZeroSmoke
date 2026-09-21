@@ -64,6 +64,7 @@ dependencies:
   geolocator: ^14.0.2
   solar_calculator: ^1.0.3
   wakelock_plus: ^1.2.8
+  flutter_colorpicker: ^1.1.0
 
 dev_dependencies:
   flutter_test:

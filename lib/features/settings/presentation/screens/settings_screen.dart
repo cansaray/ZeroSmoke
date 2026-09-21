@@ -12,6 +12,7 @@ import '../../../../core/services/preferences_service.dart';
 import '../../../dashboard/presentation/providers/stats_provider.dart';
 import '../../../dashboard/presentation/providers/water_intake_provider.dart';
 import 'package:zero_smoke/features/clock_theme/clock_theme.dart';
+import 'package:zero_smoke/features/clock_theme/presentation/screens/color_settings_screen.dart';
 import '../providers/notification_provider.dart';
 import '../providers/sensory_settings_provider.dart';
 import '../widgets/custom_notification_schedule_sheet.dart';
@@ -414,6 +415,44 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         ],
                       ),
                       onTap: () => showClockThemeBottomSheet(context, ref),
+                    ),
+
+                    Divider(
+                      color: Colors.white.withValues(alpha: 0.05),
+                      height: 1,
+                    ),
+
+                    // Color Management Row
+                    ListTile(
+                      dense: true,
+                      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                      leading: const Icon(
+                        Icons.palette_outlined,
+                        size: 20,
+                        color: Color(0xFF00D4FF),
+                      ),
+                      title: Text(
+                        "Renk Yönetimi",
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
+                          color: Colors.white,
+                        ),
+                      ),
+                      trailing: const Icon(
+                        Icons.chevron_right_rounded,
+                        color: Color(0xFF8E9EB5),
+                        size: 20,
+                      ),
+                      onTap: () {
+                        HapticFeedback.lightImpact();
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => const ColorSettingsScreen(),
+                          ),
+                        );
+                      },
                     ),
 
                     Divider(

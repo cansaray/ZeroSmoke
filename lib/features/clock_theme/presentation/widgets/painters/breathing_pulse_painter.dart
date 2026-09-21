@@ -7,7 +7,13 @@ class BreathingPulsePainter extends CustomPainter {
   final double secondsProgress;
   final double minutesProgress;
   final double hoursProgress;
-  final List<Color> liquidColors;
+  
+  // Yeni 4 dinamik renk
+  final Color clockLineColor;
+  final Color secondTailColor;
+  final Color minuteArrowColor;
+  final Color innerTextColor;
+  
   final bool isAODMode;
 
   final Paint _outerGlowPaint = Paint()
@@ -23,25 +29,21 @@ class BreathingPulsePainter extends CustomPainter {
     ..strokeCap = StrokeCap.round;
 
   final Paint _glassArrowFill = Paint()
-    ..style = PaintingStyle.fill
-    ..color = Colors.white.withOpacity(0.40);
+    ..style = PaintingStyle.fill;
 
   final Paint _glassArrowStroke = Paint()
     ..style = PaintingStyle.stroke
-    ..strokeWidth = 1.2
-    ..color = Colors.white.withOpacity(0.75);
+    ..strokeWidth = 1.2;
 
   BreathingPulsePainter({
     required this.pulseValue,
     required this.secondsProgress,
     required this.minutesProgress,
     required this.hoursProgress,
-    this.liquidColors = const <Color>[
-      Color(0xFF9D4EDD), // Quantum Purple
-      Color(0xFF00F5D4), // Soft Aqua
-      Color(0xFF7B2CBF), // Deep Violet
-      Color(0xFF3A86FF), // Electric Royal Blue
-    ],
+    this.clockLineColor = const Color(0xFF9D4EDD), // Default Quantum Purple
+    this.secondTailColor = const Color(0xFF00F5D4), // Default Soft Aqua
+    this.minuteArrowColor = Colors.white, // Default White
+    this.innerTextColor = Colors.white, // Default White
     this.isAODMode = false,
   });
 
@@ -82,7 +84,7 @@ class BreathingPulsePainter extends CustomPainter {
         center: center,
         radius: arrowRadius,
         progress: minutesProgress,
-        accentColor: liquidColors[1],
+        accentColor: innerTextColor,
       );
     }
   }
@@ -100,11 +102,11 @@ class BreathingPulsePainter extends CustomPainter {
     const startAngle = -math.pi / 2;
 
     final rect = Rect.fromCircle(center: center, radius: radius);
-    final primaryLiquid = liquidColors[0];
-    final secondaryLiquid = liquidColors[1];
+    final primaryLiquid = clockLineColor;
+    final secondaryLiquid = secondTailColor;
 
     _trackPaint
-      ..color = Colors.white.withOpacity(0.06)
+      ..color = primaryLiquid.withOpacity(0.1) // Base track rengini clockLineColor'dan türettik
       ..strokeWidth = strokeWidth * 0.85;
     canvas.drawCircle(center, radius, _trackPaint);
 
@@ -172,7 +174,11 @@ class BreathingPulsePainter extends CustomPainter {
       ..close();
 
     canvas.drawShadow(path, Colors.black.withOpacity(0.50), 3.0, true);
+    
+    _glassArrowFill.color = minuteArrowColor.withOpacity(0.40);
     canvas.drawPath(path, _glassArrowFill);
+    
+    _glassArrowStroke.color = minuteArrowColor.withOpacity(0.75);
     canvas.drawPath(path, _glassArrowStroke);
 
     _drawStarSparkle(canvas: canvas, tip: tip, pulseVal: pulseVal);
@@ -187,7 +193,7 @@ class BreathingPulsePainter extends CustomPainter {
     final double flareSize = 5.5 + 2.5 * math.cos(pulseVal * 2 * math.pi);
 
     final Paint flarePaint = Paint()
-      ..color = Colors.white.withOpacity(sparkleOpacity)
+      ..color = secondTailColor.withOpacity(sparkleOpacity) // Parlaklığı secondTailColor ile uyumlu yaptık
       ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2.0);
 
     final Path starPath = Path()
@@ -202,7 +208,7 @@ class BreathingPulsePainter extends CustomPainter {
     canvas.drawCircle(
       tip,
       1.3,
-      Paint()..color = const Color(0xFF00F5D4).withOpacity(sparkleOpacity),
+      Paint()..color = secondTailColor.withOpacity(sparkleOpacity),
     );
   }
 
@@ -225,7 +231,7 @@ class BreathingPulsePainter extends CustomPainter {
       textPainter.text = TextSpan(
         text: number.toString(),
         style: TextStyle(
-          color: Colors.white.withOpacity(0.35),
+          color: innerTextColor.withOpacity(0.35),
           fontSize: 14.0,
           fontWeight: FontWeight.w500,
           fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
@@ -279,6 +285,10 @@ class BreathingPulsePainter extends CustomPainter {
     return oldDelegate.pulseValue != pulseValue ||
         oldDelegate.secondsProgress != secondsProgress ||
         oldDelegate.minutesProgress != minutesProgress ||
-        oldDelegate.isAODMode != isAODMode;
+        oldDelegate.isAODMode != isAODMode ||
+        oldDelegate.clockLineColor != clockLineColor ||
+        oldDelegate.secondTailColor != secondTailColor ||
+        oldDelegate.minuteArrowColor != minuteArrowColor ||
+        oldDelegate.innerTextColor != innerTextColor;
   }
 }
