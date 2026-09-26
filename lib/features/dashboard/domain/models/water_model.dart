@@ -26,10 +26,10 @@ class WaterSettings {
 
   // 1. Periodic / Interval Water Reminder (Periyodik Su Hatırlatıcı)
   bool isIntervalReminderEnabled = false;
-  int intervalHours = 1; // e.g. 1, 2, 3, or 4 hours
+  int intervalHours = 2; // Default 2 hours
 
   // 2. Goal Progress Target Time Notification (Hedef Kontrol Bildirimi)
   bool isGoalCheckReminderEnabled = false;
-  int goalCheckHour = 20; // Default 20:00 (8 PM)
-  int goalCheckMinute = 0;
+  int goalCheckHour = 22; // Default 22:30
+  int goalCheckMinute = 30;
 }

@@ -66,10 +66,10 @@ class WaterSettingsNotifier extends StateNotifier<WaterSettings> {
           ..reminderHour = 21
           ..reminderMinute = 0
           ..isIntervalReminderEnabled = false
-          ..intervalHours = 1
+          ..intervalHours = 2
           ..isGoalCheckReminderEnabled = false
-          ..goalCheckHour = 20
-          ..goalCheckMinute = 0;
+          ..goalCheckHour = 22
+          ..goalCheckMinute = 30;
         await isar.saveWaterSettings(defaultSettings);
         state = defaultSettings;
       }
