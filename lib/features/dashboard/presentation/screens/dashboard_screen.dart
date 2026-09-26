@@ -703,7 +703,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
     }
   }
 
-  /// Hero Bento Timer Card (Top Bento Box - Elite Overhaul)
+  /// Hero Dynamic Timer Widget (Frameless Floating Hero Gauge)
   Widget _buildHeroTimerCard({
     required QuitStats metrics,
     required GamificationRank currentRank,
@@ -720,50 +720,48 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
       },
       child: Container(
         width: double.infinity,
-        padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 16),
-        decoration: BoxDecoration(
-          color: const Color(0xFF131B26).withOpacity(0.85),
-          borderRadius: BorderRadius.circular(28),
-          border: Border.all(
-            color: pageColor.withOpacity(0.25),
-            width: 1.2,
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.45),
-              blurRadius: 24,
-              offset: const Offset(0, 10),
-            ),
-            BoxShadow(
-              color: pageColor.withOpacity(0.12),
-              blurRadius: 30,
-              spreadRadius: 1,
-            ),
-          ],
-        ),
+        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            // Top Title + Icon Badge
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(
-                  _getPageIcon(_tapIndex),
-                  color: pageColor,
-                  size: 14,
+            // Floating Glass Category Pill Badge
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+              decoration: BoxDecoration(
+                color: pageColor.withOpacity(0.12),
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(
+                  color: pageColor.withOpacity(0.35),
+                  width: 1,
                 ),
-                const SizedBox(width: 6),
-                Text(
-                  _getPageTitle(_tapIndex),
-                  style: GoogleFonts.plusJakartaSans(
-                    color: pageColor,
-                    fontSize: 11,
-                    letterSpacing: 1.8,
-                    fontWeight: FontWeight.w800,
+                boxShadow: [
+                  BoxShadow(
+                    color: pageColor.withOpacity(0.15),
+                    blurRadius: 12,
+                    spreadRadius: 1,
                   ),
-                ),
-              ],
+                ],
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    _getPageIcon(_tapIndex),
+                    color: pageColor,
+                    size: 14,
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    _getPageTitle(_tapIndex),
+                    style: GoogleFonts.plusJakartaSans(
+                      color: pageColor,
+                      fontSize: 11,
+                      letterSpacing: 1.8,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ],
+              ),
             ),
             const SizedBox(height: 12),
 
