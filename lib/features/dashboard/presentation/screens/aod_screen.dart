@@ -7,7 +7,6 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
 import '../../../../core/utils/currency_formatter.dart';
-import '../../../clock_theme/presentation/widgets/dynamic_clock_widget.dart';
 import '../providers/stats_provider.dart';
 import '../widgets/smoke_free_timer_widget.dart';
 import '../widgets/zen_mode/zen_view_widget.dart';
@@ -255,13 +254,6 @@ class _AODScreenState extends ConsumerState<AODScreen>
                               child: Stack(
                                 alignment: Alignment.center,
                                 children: <Widget>[
-                                  // Dynamic Clock Theme Painter (Rings & Comet)
-                                  const DynamicClockWidget(
-                                    width: 290,
-                                    height: 290,
-                                    isAODMode: true,
-                                  ),
-
                                   // Progress Ring
                                   SizedBox(
                                     width: 290,
