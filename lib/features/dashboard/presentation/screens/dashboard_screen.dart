@@ -703,146 +703,139 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
     }
   }
 
-  /// Hero Dynamic Timer Widget (3D Glass Arc Gauge - Enlarged & Integrated Title)
+  /// Hero Bento Timer Card (Top Bento Box - Matching yeni.jpeg)
   Widget _buildHeroTimerCard({
     required QuitStats metrics,
     required GamificationRank currentRank,
     required double progressValue,
   }) {
-    final Color pageColor = _getPageThemeColor(_tapIndex, currentRank.primaryColor);
+    final Color pageColor = currentRank.primaryColor;
 
     return GestureDetector(
       onTap: () {
-        HapticFeedback.selectionClick();
+        HapticFeedback.lightImpact();
         setState(() {
           _tapIndex = (_tapIndex + 1) % 4;
         });
       },
       child: Container(
         width: double.infinity,
-        padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
+        padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 16),
+        decoration: BoxDecoration(
+          color: const Color(0xFF131B26).withOpacity(0.85),
+          borderRadius: BorderRadius.circular(28),
+          border: Border.all(
+            color: Colors.white.withOpacity(0.12),
+            width: 1.2,
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.45),
+              blurRadius: 24,
+              offset: const Offset(0, 10),
+            ),
+            BoxShadow(
+              color: pageColor.withOpacity(0.12),
+              blurRadius: 30,
+              spreadRadius: 1,
+            ),
+          ],
+        ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            // Enlarged 3D Glass Arc Gauge Container
+            // Title Positioned Cleanly ABOVE the Arc (Between top card border & top curve of arc)
+            Text(
+              _getPageTitle(_tapIndex),
+              style: GoogleFonts.plusJakartaSans(
+                color: const Color(0xFF8E9EB5),
+                fontSize: 11,
+                letterSpacing: 1.8,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(height: 10),
+
+            // Responsive Semi-Circular Arc + Centered Timer Content
             SizedBox(
-              width: 320,
-              height: 175,
+              width: 250,
+              height: 145,
               child: Stack(
                 alignment: Alignment.center,
                 children: [
-                  // 3D Glass Arc Custom Painter (No ticks, thick 3D glass track + glowing arc)
+                  // Glowing Cyan Arc Painter
                   CustomPaint(
-                    size: const Size(320, 175),
+                    size: const Size(250, 145),
                     painter: _HeroArcPainter(
                       progress: progressValue,
                       primaryColor: pageColor,
                     ),
                   ),
 
-                  // Center Metric Text Block with Title INSIDE the Gauge (No Left Icon)
-                  Positioned.fill(
+                  // Center Metric Text Block
+                  Positioned(
+                    top: 20,
                     child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
+                      mainAxisSize: MainAxisSize.min,
                       children: [
-                        const SizedBox(height: 12),
+                        if (_tapIndex == 0) ...[
+                          Consumer(
+                            builder: (context, ref, child) {
+                              final QuitStats? liveMetrics =
+                                  ref.watch(quitStatsProvider).value;
+                              final DateTime startDate =
+                                  liveMetrics?.startDate ?? metrics.startDate;
+                              final Duration liveDuration =
+                                  liveMetrics?.duration ?? metrics.duration;
 
-                        // Title INSIDE Gauge (No Icon on left)
-                        Text(
-                          _getPageTitle(_tapIndex),
-                          style: GoogleFonts.plusJakartaSans(
-                            color: pageColor,
-                            fontSize: 12,
-                            letterSpacing: 2.0,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-
-                        // Large Scale-Protected Metric Number
-                        SizedBox(
-                          width: 220,
-                          child: AnimatedSwitcher(
-                            duration: const Duration(milliseconds: 300),
-                            transitionBuilder: (child, animation) {
-                              return FadeTransition(
-                                opacity: animation,
-                                child: ScaleTransition(
-                                  scale: Tween<double>(begin: 0.92, end: 1.0)
-                                      .animate(animation),
-                                  child: child,
-                                ),
+                              return SmokeFreeTimerWidget(
+                                startDate: startDate,
+                                liveDuration: liveDuration,
+                                primaryColor: pageColor,
                               );
                             },
-                            child: KeyedSubtree(
-                              key: ValueKey<int>(_tapIndex),
-                              child: Column(
-                                key: ValueKey<int>(_tapIndex),
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  if (_tapIndex == 0) ...[
-                                    Consumer(
-                                      builder: (context, ref, child) {
-                                        final QuitStats? liveMetrics =
-                                            ref.watch(quitStatsProvider).value;
-                                        final DateTime startDate =
-                                            liveMetrics?.startDate ?? metrics.startDate;
-                                        final Duration liveDuration =
-                                            liveMetrics?.duration ?? metrics.duration;
-
-                                        return SmokeFreeTimerWidget(
-                                          startDate: startDate,
-                                          liveDuration: liveDuration,
-                                          primaryColor: pageColor,
-                                        );
-                                      },
-                                    ),
-                                  ] else if (_tapIndex == 1) ...[
-                                    FittedBox(
-                                      fit: BoxFit.scaleDown,
-                                      child: Text(
-                                        _formatLifeRegained(metrics.lifeRegainedMinutes),
-                                        style: GoogleFonts.rajdhani(
-                                          color: pageColor,
-                                          fontSize: 36,
-                                          fontWeight: FontWeight.bold,
-                                          fontFeatures: const [FontFeature.tabularFigures()],
-                                        ),
-                                      ),
-                                    ),
-                                  ] else if (_tapIndex == 2) ...[
-                                    FittedBox(
-                                      fit: BoxFit.scaleDown,
-                                      child: Text(
-                                        CurrencyFormatter.formatInteger(metrics.notSmokedCount,
-                                            suffix: 'Adet'),
-                                        style: GoogleFonts.rajdhani(
-                                          color: pageColor,
-                                          fontSize: 36,
-                                          fontWeight: FontWeight.bold,
-                                          fontFeatures: const [FontFeature.tabularFigures()],
-                                        ),
-                                      ),
-                                    ),
-                                  ] else ...[
-                                    FittedBox(
-                                      fit: BoxFit.scaleDown,
-                                      child: Text(
-                                        CurrencyFormatter.format(metrics.savedMoney),
-                                        style: GoogleFonts.rajdhani(
-                                          color: pageColor,
-                                          fontSize: 34,
-                                          fontWeight: FontWeight.bold,
-                                          fontFeatures: const [FontFeature.tabularFigures()],
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ],
+                          ),
+                        ] else if (_tapIndex == 1) ...[
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              _formatLifeRegained(metrics.lifeRegainedMinutes),
+                              style: GoogleFonts.rajdhani(
+                                color: Colors.lightGreenAccent,
+                                fontSize: 34,
+                                fontWeight: FontWeight.bold,
+                                fontFeatures: const [FontFeature.tabularFigures()],
                               ),
                             ),
                           ),
-                        ),
+                        ] else if (_tapIndex == 2) ...[
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              CurrencyFormatter.formatInteger(metrics.notSmokedCount,
+                                  suffix: 'Adet'),
+                              style: GoogleFonts.rajdhani(
+                                color: const Color(0xFF00E5FF),
+                                fontSize: 34,
+                                fontWeight: FontWeight.bold,
+                                fontFeatures: const [FontFeature.tabularFigures()],
+                              ),
+                            ),
+                          ),
+                        ] else ...[
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              CurrencyFormatter.format(metrics.savedMoney),
+                              style: GoogleFonts.rajdhani(
+                                color: Colors.greenAccent,
+                                fontSize: 32,
+                                fontWeight: FontWeight.bold,
+                                fontFeatures: const [FontFeature.tabularFigures()],
+                              ),
+                            ),
+                          ),
+                        ],
                       ],
                     ),
                   ),
@@ -850,59 +843,28 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
               ),
             ),
 
-            const SizedBox(height: 8),
+            const SizedBox(height: 6),
 
-            // Interactive Glass Page Indicator Strip
+            // Page Indicator Dots at bottom (. . . .)
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: List.generate(4, (index) {
                 final bool isActive = index == _tapIndex;
-                final Color itemColor = _getPageThemeColor(index, currentRank.primaryColor);
-
                 return GestureDetector(
                   onTap: () {
-                    HapticFeedback.selectionClick();
+                    HapticFeedback.lightImpact();
                     setState(() {
                       _tapIndex = index;
                     });
                   },
                   child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 250),
+                    duration: const Duration(milliseconds: 300),
                     margin: const EdgeInsets.symmetric(horizontal: 4),
-                    padding: EdgeInsets.symmetric(
-                      horizontal: isActive ? 10 : 6,
-                      vertical: 4,
-                    ),
+                    width: isActive ? 16 : 6,
+                    height: 6,
                     decoration: BoxDecoration(
-                      color: isActive
-                          ? itemColor.withOpacity(0.2)
-                          : Colors.white.withOpacity(0.06),
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(
-                        color: isActive ? itemColor : Colors.transparent,
-                        width: 1,
-                      ),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          _getPageIcon(index),
-                          size: isActive ? 12 : 10,
-                          color: isActive ? itemColor : Colors.white38,
-                        ),
-                        if (isActive) ...[
-                          const SizedBox(width: 4),
-                          Container(
-                            width: 4,
-                            height: 4,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: itemColor,
-                            ),
-                          ),
-                        ],
-                      ],
+                      color: isActive ? Colors.white : Colors.white24,
+                      borderRadius: BorderRadius.circular(3),
                     ),
                   ),
                 );
@@ -1618,7 +1580,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
   }
 }
 
-/// 3D Glass Arc Gauge Custom Painter (Clean, Thick 3D Track - No Ticks)
+/// Custom Painter for the Top Hero Arc in yeni.jpeg
 class _HeroArcPainter extends CustomPainter {
   final double progress;
   final Color primaryColor;
@@ -1627,76 +1589,47 @@ class _HeroArcPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final center = Offset(size.width / 2, size.height / 2 + 10);
+    final center = Offset(size.width / 2, size.height / 2);
     final radius = math.min(size.width, size.height) / 2 - 12;
     if (radius <= 0) return;
 
     final rect = Rect.fromCircle(center: center, radius: radius);
-    const startAngle = 0.75 * math.pi; // 135 degrees
-    const totalAngle = 1.5 * math.pi;  // 270 degrees sweep
 
-    // 1. 3D Glass Track Arc Background
-    final trackBasePaint = Paint()
+    // Track Arc
+    final trackPaint = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 10.0
+      ..strokeWidth = 6.0
       ..color = Colors.white.withOpacity(0.06)
       ..strokeCap = StrokeCap.round;
 
-    final trackInnerPaint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 4.0
-      ..color = Colors.black.withOpacity(0.3)
-      ..strokeCap = StrokeCap.round;
+    canvas.drawArc(rect, 0.75 * math.pi, 1.5 * math.pi, false, trackPaint);
 
-    canvas.drawArc(rect, startAngle, totalAngle, false, trackBasePaint);
-    canvas.drawArc(rect, startAngle, totalAngle, false, trackInnerPaint);
+    // Active Arc with Glow
+    final sweepAngle = (1.5 * math.pi) * progress.clamp(0.02, 1.0);
 
-    // 2. Active Arc with Dual Layer Ambient Glow
-    final double safeProgress = progress.clamp(0.03, 1.0);
-    final double sweepAngle = totalAngle * safeProgress;
-
-    // Ambient Outer Blur Glow
     final glowPaint = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 16.0
+      ..strokeWidth = 10.0
       ..color = primaryColor.withOpacity(0.35)
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 12.0)
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8.0)
       ..strokeCap = StrokeCap.round;
 
-    // Multi-Stop Gradient Active Arc
     final activePaint = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 10.0
+      ..strokeWidth = 6.0
       ..shader = SweepGradient(
         colors: [
-          primaryColor.withOpacity(0.25),
+          primaryColor.withOpacity(0.3),
           primaryColor,
           Colors.white,
         ],
-        stops: const [0.0, 0.82, 1.0],
-        transform: GradientRotation(startAngle),
+        stops: const [0.0, 0.85, 1.0],
+        transform: GradientRotation(0.75 * math.pi),
       ).createShader(rect)
       ..strokeCap = StrokeCap.round;
 
-    canvas.drawArc(rect, startAngle, sweepAngle, false, glowPaint);
-    canvas.drawArc(rect, startAngle, sweepAngle, false, activePaint);
-
-    // 3. Glowing Endpoint Particle Orb
-    final double currentTipAngle = startAngle + sweepAngle;
-    final Offset tipCenter = Offset(
-      center.dx + radius * math.cos(currentTipAngle),
-      center.dy + radius * math.sin(currentTipAngle),
-    );
-
-    // Halo
-    final particleGlow = Paint()
-      ..color = primaryColor
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8.0);
-    canvas.drawCircle(tipCenter, 9.0, particleGlow);
-
-    // Core
-    final particleCore = Paint()..color = Colors.white;
-    canvas.drawCircle(tipCenter, 4.5, particleCore);
+    canvas.drawArc(rect, 0.75 * math.pi, sweepAngle, false, glowPaint);
+    canvas.drawArc(rect, 0.75 * math.pi, sweepAngle, false, activePaint);
   }
 
   @override
