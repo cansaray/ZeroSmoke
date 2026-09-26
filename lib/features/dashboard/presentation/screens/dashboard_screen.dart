@@ -918,76 +918,16 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
   /// Switcher for different timer styles
   Widget _buildTimerContentByStyle(HeroTimerStyle style, QuitStats metrics, Color pageColor, double progressValue) {
     switch (style) {
-      case HeroTimerStyle.circular:
-        return _buildStyleCircular(metrics, pageColor, progressValue);
       case HeroTimerStyle.eclipse:
         return _buildStyleEclipse(metrics, pageColor);
       case HeroTimerStyle.linearProgress:
         return _buildStyleLinearProgress(metrics, pageColor, progressValue);
-      case HeroTimerStyle.splitFlap:
-        return _buildStyleSplitFlap(metrics, pageColor);
       case HeroTimerStyle.minimalistTypographic:
         return _buildStyleMinimalist(metrics, pageColor);
-      case HeroTimerStyle.neonOutline:
-        return _buildStyleNeonOutline(metrics, pageColor);
     }
   }
 
-  // 1. Original Circular Theme
-  Widget _buildStyleCircular(QuitStats metrics, Color pageColor, double progressValue) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 16),
-      decoration: BoxDecoration(
-        color: const Color(0xFF131B26).withOpacity(0.85),
-        borderRadius: BorderRadius.circular(28),
-        border: Border.all(
-          color: Colors.white.withOpacity(0.12),
-          width: 1.2,
-        ),
-        boxShadow: [
-          BoxShadow(color: Colors.black.withOpacity(0.45), blurRadius: 24, offset: const Offset(0, 10)),
-          BoxShadow(color: pageColor.withOpacity(0.12), blurRadius: 30, spreadRadius: 1),
-        ],
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            _getPageTitle(_tapIndex),
-            style: GoogleFonts.plusJakartaSans(
-              color: const Color(0xFF8E9EB5),
-              fontSize: 11,
-              letterSpacing: 1.8,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          const SizedBox(height: 10),
-          SizedBox(
-            width: 250,
-            height: 145,
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                CustomPaint(
-                  size: const Size(250, 145),
-                  painter: _HeroArcPainter(progress: progressValue, primaryColor: pageColor),
-                ),
-                Positioned(
-                  top: 20,
-                  child: _buildMetricDataContent(metrics, pageColor),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 6),
-          _buildDotIndicators(),
-        ],
-      ),
-    );
-  }
-
-  // 2. Eclipse (Güneş Tutulması)
+  // 1. Eclipse (Güneş Tutulması)
   Widget _buildStyleEclipse(QuitStats metrics, Color pageColor) {
     return Container(
       width: double.infinity,
@@ -1052,64 +992,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
     );
   }
 
-  // 3. Neon Outline (Neon Çerçeve)
-  Widget _buildStyleNeonOutline(QuitStats metrics, Color pageColor) {
-    return Container(
-      width: double.infinity,
-      height: 245,
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: Colors.transparent,
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(
-          color: pageColor.withOpacity(0.6),
-          width: 2,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: pageColor.withOpacity(0.2),
-            blurRadius: 20,
-            blurStyle: BlurStyle.outer,
-          ),
-        ],
-      ),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Row(
-                children: [
-                  Icon(_getPageIcon(_tapIndex), color: pageColor, size: 16),
-                  const SizedBox(width: 8),
-                  Text(
-                    _getPageTitle(_tapIndex),
-                    style: GoogleFonts.spaceGrotesk(
-                      color: pageColor,
-                      fontSize: 13,
-                      letterSpacing: 1.5,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ],
-              ),
-              _buildDotIndicators(),
-            ],
-          ),
-          Center(
-            child: SizedBox(
-              width: double.infinity,
-              child: _buildMetricDataContent(metrics, pageColor, fontSizeScale: 1.25),
-            ),
-          ),
-          const SizedBox(height: 10),
-        ],
-      ),
-    );
-  }
-
-  // 4. Linear Progress
+  // 3. Linear Progress
   Widget _buildStyleLinearProgress(QuitStats metrics, Color pageColor, double progressValue) {
     return Container(
       width: double.infinity,
@@ -1159,52 +1042,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
     );
   }
 
-  // 5. Split Flap 3D
-  Widget _buildStyleSplitFlap(QuitStats metrics, Color pageColor) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
-      decoration: BoxDecoration(
-        color: const Color(0xFF0B1019),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Colors.white.withOpacity(0.08)),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(_getPageIcon(_tapIndex), color: pageColor, size: 16),
-              const SizedBox(width: 8),
-              Text(
-                _getPageTitle(_tapIndex),
-                style: GoogleFonts.ibmPlexMono(
-                  color: pageColor,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                  letterSpacing: 2,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 20),
-          Container(
-            padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 20),
-            decoration: BoxDecoration(
-              color: Colors.black,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: Colors.white12, width: 2),
-              boxShadow: const [BoxShadow(color: Colors.black54, blurRadius: 10, offset: Offset(0, 5) , blurStyle: BlurStyle.inner)],
-            ),
-            child: _buildMetricDataContent(metrics, pageColor, fontSizeScale: 1.1),
-          ),
-        ],
-      ),
-    );
-  }
-
-  // 6. Minimalist Ambient
+  // 4. Minimalist Ambient
   Widget _buildStyleMinimalist(QuitStats metrics, Color pageColor) {
     return Container(
       width: double.infinity,
@@ -1967,64 +1805,6 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
   }
 }
 
-/// Custom Painter for the Top Hero Arc in yeni.jpeg
-class _HeroArcPainter extends CustomPainter {
-  final double progress;
-  final Color primaryColor;
-
-  _HeroArcPainter({required this.progress, required this.primaryColor});
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final center = Offset(size.width / 2, size.height / 2);
-    final radius = math.min(size.width, size.height) / 2 - 12;
-    if (radius <= 0) return;
-
-    final rect = Rect.fromCircle(center: center, radius: radius);
-
-    // Track Arc
-    final trackPaint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 6.0
-      ..color = Colors.white.withOpacity(0.06)
-      ..strokeCap = StrokeCap.round;
-
-    canvas.drawArc(rect, 0.75 * math.pi, 1.5 * math.pi, false, trackPaint);
-
-    // Active Arc with Glow
-    final sweepAngle = (1.5 * math.pi) * progress.clamp(0.02, 1.0);
-
-    final glowPaint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 10.0
-      ..color = primaryColor.withOpacity(0.35)
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8.0)
-      ..strokeCap = StrokeCap.round;
-
-    final activePaint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 6.0
-      ..shader = SweepGradient(
-        colors: [
-          primaryColor.withOpacity(0.3),
-          primaryColor,
-          Colors.white,
-        ],
-        stops: const [0.0, 0.85, 1.0],
-        transform: GradientRotation(0.75 * math.pi),
-      ).createShader(rect)
-      ..strokeCap = StrokeCap.round;
-
-    canvas.drawArc(rect, 0.75 * math.pi, sweepAngle, false, glowPaint);
-    canvas.drawArc(rect, 0.75 * math.pi, sweepAngle, false, activePaint);
-  }
-
-  @override
-  bool shouldRepaint(covariant _HeroArcPainter oldDelegate) {
-    return oldDelegate.progress != progress || oldDelegate.primaryColor != primaryColor;
-  }
-}
-
 class _WaterBottomSheetContent extends ConsumerStatefulWidget {
   final bool isAdding;
 
@@ -2034,10 +1814,10 @@ class _WaterBottomSheetContent extends ConsumerStatefulWidget {
 
   @override
   ConsumerState<_WaterBottomSheetContent> createState() =>
-      __WaterBottomSheetContentState();
+      _WaterBottomSheetContentState();
 }
 
-class __WaterBottomSheetContentState
+class _WaterBottomSheetContentState
     extends ConsumerState<_WaterBottomSheetContent> {
   late final TextEditingController _customAmountController;
   late final FocusNode _focusNode;
