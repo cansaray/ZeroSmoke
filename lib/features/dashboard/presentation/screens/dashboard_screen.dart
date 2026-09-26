@@ -703,7 +703,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
     }
   }
 
-  /// Hero Dynamic Timer Widget (Frameless Floating Hero Gauge)
+  /// Hero Dynamic Timer Widget (3D Glass Arc Gauge - Enlarged & Integrated Title)
   Widget _buildHeroTimerCard({
     required QuitStats metrics,
     required GamificationRank currentRank,
@@ -720,74 +720,48 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
       },
       child: Container(
         width: double.infinity,
-        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
+        padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            // Floating Glass Category Pill Badge
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-              decoration: BoxDecoration(
-                color: pageColor.withOpacity(0.12),
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(
-                  color: pageColor.withOpacity(0.35),
-                  width: 1,
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: pageColor.withOpacity(0.15),
-                    blurRadius: 12,
-                    spreadRadius: 1,
-                  ),
-                ],
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    _getPageIcon(_tapIndex),
-                    color: pageColor,
-                    size: 14,
-                  ),
-                  const SizedBox(width: 8),
-                  Text(
-                    _getPageTitle(_tapIndex),
-                    style: GoogleFonts.plusJakartaSans(
-                      color: pageColor,
-                      fontSize: 11,
-                      letterSpacing: 1.8,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 12),
-
-            // Responsive Multi-Layer Arc + Scale-Protected Center Metric Text
+            // Enlarged 3D Glass Arc Gauge Container
             SizedBox(
-              width: 280,
-              height: 150,
+              width: 320,
+              height: 175,
               child: Stack(
                 alignment: Alignment.center,
                 children: [
-                  // Multi-Layer Arc & Gauge Painter
+                  // 3D Glass Arc Custom Painter (No ticks, thick 3D glass track + glowing arc)
                   CustomPaint(
-                    size: const Size(280, 150),
+                    size: const Size(320, 175),
                     painter: _HeroArcPainter(
                       progress: progressValue,
                       primaryColor: pageColor,
                     ),
                   ),
 
-                  // Center Metric Text Block with AnimatedSwitcher + Overflow Protection
+                  // Center Metric Text Block with Title INSIDE the Gauge (No Left Icon)
                   Positioned.fill(
-                    child: Center(
-                      child: Padding(
-                        padding: const EdgeInsets.only(top: 8),
-                        child: SizedBox(
-                          width: 190,
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const SizedBox(height: 12),
+
+                        // Title INSIDE Gauge (No Icon on left)
+                        Text(
+                          _getPageTitle(_tapIndex),
+                          style: GoogleFonts.plusJakartaSans(
+                            color: pageColor,
+                            fontSize: 12,
+                            letterSpacing: 2.0,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+
+                        // Large Scale-Protected Metric Number
+                        SizedBox(
+                          width: 220,
                           child: AnimatedSwitcher(
                             duration: const Duration(milliseconds: 300),
                             transitionBuilder: (child, animation) {
@@ -805,7 +779,6 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                               child: Column(
                                 key: ValueKey<int>(_tapIndex),
                                 mainAxisSize: MainAxisSize.min,
-                                mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
                                   if (_tapIndex == 0) ...[
                                     Consumer(
@@ -831,7 +804,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                                         _formatLifeRegained(metrics.lifeRegainedMinutes),
                                         style: GoogleFonts.rajdhani(
                                           color: pageColor,
-                                          fontSize: 34,
+                                          fontSize: 36,
                                           fontWeight: FontWeight.bold,
                                           fontFeatures: const [FontFeature.tabularFigures()],
                                         ),
@@ -845,7 +818,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                                             suffix: 'Adet'),
                                         style: GoogleFonts.rajdhani(
                                           color: pageColor,
-                                          fontSize: 34,
+                                          fontSize: 36,
                                           fontWeight: FontWeight.bold,
                                           fontFeatures: const [FontFeature.tabularFigures()],
                                         ),
@@ -858,7 +831,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                                         CurrencyFormatter.format(metrics.savedMoney),
                                         style: GoogleFonts.rajdhani(
                                           color: pageColor,
-                                          fontSize: 32,
+                                          fontSize: 34,
                                           fontWeight: FontWeight.bold,
                                           fontFeatures: const [FontFeature.tabularFigures()],
                                         ),
@@ -870,7 +843,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                             ),
                           ),
                         ),
-                      ),
+                      ],
                     ),
                   ),
                 ],
@@ -1217,7 +1190,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                                               _buildQuickWaterItem(
                                                   "500ml", 500, Icons.water_drop_rounded),
                                               _buildQuickWaterItem(
-                                                  "1000ml", 1000, Icons.water_drop_rounded),
+                                                  "1000ml", 1000, Icons.water_rounded),
                                               _buildUndoWaterItem(),
                                             ],
                                           ),
@@ -1623,7 +1596,8 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
     return GestureDetector(
       onTap: () => _handleQuickSubtractWater(200),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(vertical: 8),
         decoration: BoxDecoration(
           color: Colors.amberAccent.withOpacity(0.08),
           borderRadius: BorderRadius.circular(12),
@@ -1632,35 +1606,19 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
             width: 1,
           ),
         ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(
-              Icons.undo_rounded,
-              color: Colors.amberAccent,
-              size: 15,
-            ),
-            const SizedBox(height: 2),
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(
-                "Geri Al",
-                style: GoogleFonts.plusJakartaSans(
-                  color: Colors.amberAccent,
-                  fontSize: 9,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ),
-          ],
+        child: const Center(
+          child: Icon(
+            Icons.undo_rounded,
+            color: Colors.amberAccent,
+            size: 18,
+          ),
         ),
       ),
     );
   }
 }
 
-/// Multi-Layer Ultra-Lüks Custom Painter for the Top Hero Arc
+/// 3D Glass Arc Gauge Custom Painter (Clean, Thick 3D Track - No Ticks)
 class _HeroArcPainter extends CustomPainter {
   final double progress;
   final Color primaryColor;
@@ -1669,62 +1627,46 @@ class _HeroArcPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final center = Offset(size.width / 2, size.height / 2 + 6);
-    final radius = math.min(size.width, size.height) / 2 - 16;
+    final center = Offset(size.width / 2, size.height / 2 + 10);
+    final radius = math.min(size.width, size.height) / 2 - 12;
     if (radius <= 0) return;
 
     final rect = Rect.fromCircle(center: center, radius: radius);
     const startAngle = 0.75 * math.pi; // 135 degrees
     const totalAngle = 1.5 * math.pi;  // 270 degrees sweep
 
-    // 1. Radial Tick Marks (Lüks Kadran Çentikleri - Porsche/Watch Style on Outer Radius)
-    final tickPaint = Paint()
-      ..color = Colors.white.withOpacity(0.18)
-      ..strokeWidth = 1.5
-      ..strokeCap = StrokeCap.round;
-
-    const int totalTicks = 32;
-    for (int i = 0; i <= totalTicks; i++) {
-      final double tickAngle = startAngle + (totalAngle * (i / totalTicks));
-      final double innerR = radius + 6;
-      final double outerR = radius + 12;
-
-      final Offset p1 = Offset(
-        center.dx + innerR * math.cos(tickAngle),
-        center.dy + innerR * math.sin(tickAngle),
-      );
-      final Offset p2 = Offset(
-        center.dx + outerR * math.cos(tickAngle),
-        center.dy + outerR * math.sin(tickAngle),
-      );
-      canvas.drawLine(p1, p2, tickPaint);
-    }
-
-    // 2. Track Background Arc
-    final trackPaint = Paint()
+    // 1. 3D Glass Track Arc Background
+    final trackBasePaint = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 7.0
-      ..color = Colors.white.withOpacity(0.08)
+      ..strokeWidth = 10.0
+      ..color = Colors.white.withOpacity(0.06)
       ..strokeCap = StrokeCap.round;
 
-    canvas.drawArc(rect, startAngle, totalAngle, false, trackPaint);
+    final trackInnerPaint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 4.0
+      ..color = Colors.black.withOpacity(0.3)
+      ..strokeCap = StrokeCap.round;
 
-    // 3. Active Arc with Dual Layer Glow
+    canvas.drawArc(rect, startAngle, totalAngle, false, trackBasePaint);
+    canvas.drawArc(rect, startAngle, totalAngle, false, trackInnerPaint);
+
+    // 2. Active Arc with Dual Layer Ambient Glow
     final double safeProgress = progress.clamp(0.03, 1.0);
     final double sweepAngle = totalAngle * safeProgress;
 
     // Ambient Outer Blur Glow
     final glowPaint = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 13.0
-      ..color = primaryColor.withOpacity(0.4)
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 10.0)
+      ..strokeWidth = 16.0
+      ..color = primaryColor.withOpacity(0.35)
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 12.0)
       ..strokeCap = StrokeCap.round;
 
     // Multi-Stop Gradient Active Arc
     final activePaint = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 7.0
+      ..strokeWidth = 10.0
       ..shader = SweepGradient(
         colors: [
           primaryColor.withOpacity(0.25),
@@ -1739,7 +1681,7 @@ class _HeroArcPainter extends CustomPainter {
     canvas.drawArc(rect, startAngle, sweepAngle, false, glowPaint);
     canvas.drawArc(rect, startAngle, sweepAngle, false, activePaint);
 
-    // 4. Glowing Endpoint Particle Orb
+    // 3. Glowing Endpoint Particle Orb
     final double currentTipAngle = startAngle + sweepAngle;
     final Offset tipCenter = Offset(
       center.dx + radius * math.cos(currentTipAngle),
@@ -1749,12 +1691,12 @@ class _HeroArcPainter extends CustomPainter {
     // Halo
     final particleGlow = Paint()
       ..color = primaryColor
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6.0);
-    canvas.drawCircle(tipCenter, 7.5, particleGlow);
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8.0);
+    canvas.drawCircle(tipCenter, 9.0, particleGlow);
 
     // Core
     final particleCore = Paint()..color = Colors.white;
-    canvas.drawCircle(tipCenter, 3.5, particleCore);
+    canvas.drawCircle(tipCenter, 4.5, particleCore);
   }
 
   @override
