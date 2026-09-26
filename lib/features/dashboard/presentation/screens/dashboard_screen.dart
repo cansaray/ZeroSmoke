@@ -655,27 +655,77 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
     }
   }
 
-  /// Hero Bento Timer Card (Top Bento Box as seen in yeni.jpeg)
+  /// Returns theme color for current Hero Timer page (0: Cyan, 1: Emerald, 2: Amber, 3: Gold)
+  Color _getPageThemeColor(int index, Color fallback) {
+    switch (index) {
+      case 0:
+        return const Color(0xFF00E5FF); // Neon Cyan
+      case 1:
+        return const Color(0xFF10B981); // Emerald Green
+      case 2:
+        return const Color(0xFFFF9100); // Amber / Orange
+      case 3:
+        return const Color(0xFFFFD700); // Gold / Yellow
+      default:
+        return fallback;
+    }
+  }
+
+  /// Returns page title for Hero Timer
+  String _getPageTitle(int index) {
+    switch (index) {
+      case 0:
+        return "DUMANSIZ ZAMAN";
+      case 1:
+        return "KAZANILAN ÖMÜR";
+      case 2:
+        return "İÇİLMEYEN SİGARA";
+      case 3:
+        return "TOPLAM TASARRUF";
+      default:
+        return "DUMANSIZ ZAMAN";
+    }
+  }
+
+  /// Returns page icon for Hero Timer
+  IconData _getPageIcon(int index) {
+    switch (index) {
+      case 0:
+        return Icons.timer_rounded;
+      case 1:
+        return Icons.favorite_rounded;
+      case 2:
+        return Icons.smoke_free_rounded;
+      case 3:
+        return Icons.account_balance_wallet_rounded;
+      default:
+        return Icons.timer_rounded;
+    }
+  }
+
+  /// Hero Bento Timer Card (Top Bento Box - Elite Overhaul)
   Widget _buildHeroTimerCard({
     required QuitStats metrics,
     required GamificationRank currentRank,
     required double progressValue,
   }) {
+    final Color pageColor = _getPageThemeColor(_tapIndex, currentRank.primaryColor);
+
     return GestureDetector(
       onTap: () {
-        HapticFeedback.lightImpact();
+        HapticFeedback.selectionClick();
         setState(() {
           _tapIndex = (_tapIndex + 1) % 4;
         });
       },
       child: Container(
         width: double.infinity,
-        padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 16),
+        padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 16),
         decoration: BoxDecoration(
           color: const Color(0xFF131B26).withOpacity(0.85),
           borderRadius: BorderRadius.circular(28),
           border: Border.all(
-            color: Colors.white.withOpacity(0.12),
+            color: pageColor.withOpacity(0.25),
             width: 1.2,
           ),
           boxShadow: [
@@ -685,7 +735,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
               offset: const Offset(0, 10),
             ),
             BoxShadow(
-              color: currentRank.primaryColor.withOpacity(0.12),
+              color: pageColor.withOpacity(0.12),
               blurRadius: 30,
               spreadRadius: 1,
             ),
@@ -694,120 +744,195 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            // Title Positioned Cleanly ABOVE the Arc (Between top card border & top curve of arc)
-            Text(
-              _getHudTitle(metrics),
-              style: GoogleFonts.plusJakartaSans(
-                color: const Color(0xFF8E9EB5),
-                fontSize: 11,
-                letterSpacing: 1.8,
-                fontWeight: FontWeight.w700,
-              ),
+            // Top Title + Icon Badge
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(
+                  _getPageIcon(_tapIndex),
+                  color: pageColor,
+                  size: 14,
+                ),
+                const SizedBox(width: 6),
+                Text(
+                  _getPageTitle(_tapIndex),
+                  style: GoogleFonts.plusJakartaSans(
+                    color: pageColor,
+                    fontSize: 11,
+                    letterSpacing: 1.8,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ],
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: 12),
 
-            // Responsive Semi-Circular Arc + Centered Timer Content
+            // Responsive Multi-Layer Arc + Scale-Protected Center Metric Text
             SizedBox(
-              width: 250,
-              height: 145,
+              width: 280,
+              height: 150,
               child: Stack(
                 alignment: Alignment.center,
                 children: [
-                  // Glowing Cyan Arc Painter
+                  // Multi-Layer Arc & Gauge Painter
                   CustomPaint(
-                    size: const Size(250, 145),
+                    size: const Size(280, 150),
                     painter: _HeroArcPainter(
                       progress: progressValue,
-                      primaryColor: currentRank.primaryColor,
+                      primaryColor: pageColor,
                     ),
                   ),
 
-                  // Center Metric Text Block
-                  Positioned(
-                    top: 20,
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        if (_tapIndex == 0) ...[
-                          Consumer(
-                            builder: (context, ref, child) {
-                              final QuitStats? liveMetrics =
-                                  ref.watch(quitStatsProvider).value;
-                              final DateTime startDate =
-                                  liveMetrics?.startDate ?? metrics.startDate;
-                              final Duration liveDuration =
-                                  liveMetrics?.duration ?? metrics.duration;
-
-                              return SmokeFreeTimerWidget(
-                                startDate: startDate,
-                                liveDuration: liveDuration,
-                                primaryColor: currentRank.primaryColor,
+                  // Center Metric Text Block with AnimatedSwitcher + Overflow Protection
+                  Positioned.fill(
+                    child: Center(
+                      child: Padding(
+                        padding: const EdgeInsets.only(top: 8),
+                        child: SizedBox(
+                          width: 190,
+                          child: AnimatedSwitcher(
+                            duration: const Duration(milliseconds: 300),
+                            transitionBuilder: (child, animation) {
+                              return FadeTransition(
+                                opacity: animation,
+                                child: ScaleTransition(
+                                  scale: Tween<double>(begin: 0.92, end: 1.0)
+                                      .animate(animation),
+                                  child: child,
+                                ),
                               );
                             },
-                          ),
-                        ] else if (_tapIndex == 1) ...[
-                          FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: Text(
-                              _formatLifeRegained(metrics.lifeRegainedMinutes),
-                              style: GoogleFonts.rajdhani(
-                                color: Colors.lightGreenAccent,
-                                fontSize: 34,
-                                fontWeight: FontWeight.bold,
-                                fontFeatures: const [FontFeature.tabularFigures()],
+                            child: KeyedSubtree(
+                              key: ValueKey<int>(_tapIndex),
+                              child: Column(
+                                key: ValueKey<int>(_tapIndex),
+                                mainAxisSize: MainAxisSize.min,
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  if (_tapIndex == 0) ...[
+                                    Consumer(
+                                      builder: (context, ref, child) {
+                                        final QuitStats? liveMetrics =
+                                            ref.watch(quitStatsProvider).value;
+                                        final DateTime startDate =
+                                            liveMetrics?.startDate ?? metrics.startDate;
+                                        final Duration liveDuration =
+                                            liveMetrics?.duration ?? metrics.duration;
+
+                                        return SmokeFreeTimerWidget(
+                                          startDate: startDate,
+                                          liveDuration: liveDuration,
+                                          primaryColor: pageColor,
+                                        );
+                                      },
+                                    ),
+                                  ] else if (_tapIndex == 1) ...[
+                                    FittedBox(
+                                      fit: BoxFit.scaleDown,
+                                      child: Text(
+                                        _formatLifeRegained(metrics.lifeRegainedMinutes),
+                                        style: GoogleFonts.rajdhani(
+                                          color: pageColor,
+                                          fontSize: 34,
+                                          fontWeight: FontWeight.bold,
+                                          fontFeatures: const [FontFeature.tabularFigures()],
+                                        ),
+                                      ),
+                                    ),
+                                  ] else if (_tapIndex == 2) ...[
+                                    FittedBox(
+                                      fit: BoxFit.scaleDown,
+                                      child: Text(
+                                        CurrencyFormatter.formatInteger(metrics.notSmokedCount,
+                                            suffix: 'Adet'),
+                                        style: GoogleFonts.rajdhani(
+                                          color: pageColor,
+                                          fontSize: 34,
+                                          fontWeight: FontWeight.bold,
+                                          fontFeatures: const [FontFeature.tabularFigures()],
+                                        ),
+                                      ),
+                                    ),
+                                  ] else ...[
+                                    FittedBox(
+                                      fit: BoxFit.scaleDown,
+                                      child: Text(
+                                        CurrencyFormatter.format(metrics.savedMoney),
+                                        style: GoogleFonts.rajdhani(
+                                          color: pageColor,
+                                          fontSize: 32,
+                                          fontWeight: FontWeight.bold,
+                                          fontFeatures: const [FontFeature.tabularFigures()],
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ],
                               ),
                             ),
                           ),
-                        ] else if (_tapIndex == 2) ...[
-                          FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: Text(
-                              CurrencyFormatter.formatInteger(metrics.notSmokedCount,
-                                  suffix: 'Adet'),
-                              style: GoogleFonts.rajdhani(
-                                color: const Color(0xFF00E5FF),
-                                fontSize: 34,
-                                fontWeight: FontWeight.bold,
-                                fontFeatures: const [FontFeature.tabularFigures()],
-                              ),
-                            ),
-                          ),
-                        ] else ...[
-                          FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: Text(
-                              CurrencyFormatter.format(metrics.savedMoney),
-                              style: GoogleFonts.rajdhani(
-                                color: Colors.greenAccent,
-                                fontSize: 32,
-                                fontWeight: FontWeight.bold,
-                                fontFeatures: const [FontFeature.tabularFigures()],
-                              ),
-                            ),
-                          ),
-                        ],
-                      ],
+                        ),
+                      ),
                     ),
                   ),
                 ],
               ),
             ),
 
-            const SizedBox(height: 6),
+            const SizedBox(height: 8),
 
-            // Page Indicator Dots at bottom (. . . .)
+            // Interactive Glass Page Indicator Strip
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: List.generate(4, (index) {
                 final bool isActive = index == _tapIndex;
-                return AnimatedContainer(
-                  duration: const Duration(milliseconds: 300),
-                  margin: const EdgeInsets.symmetric(horizontal: 4),
-                  width: isActive ? 16 : 6,
-                  height: 6,
-                  decoration: BoxDecoration(
-                    color: isActive ? Colors.white : Colors.white24,
-                    borderRadius: BorderRadius.circular(3),
+                final Color itemColor = _getPageThemeColor(index, currentRank.primaryColor);
+
+                return GestureDetector(
+                  onTap: () {
+                    HapticFeedback.selectionClick();
+                    setState(() {
+                      _tapIndex = index;
+                    });
+                  },
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 250),
+                    margin: const EdgeInsets.symmetric(horizontal: 4),
+                    padding: EdgeInsets.symmetric(
+                      horizontal: isActive ? 10 : 6,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: isActive
+                          ? itemColor.withOpacity(0.2)
+                          : Colors.white.withOpacity(0.06),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                        color: isActive ? itemColor : Colors.transparent,
+                        width: 1,
+                      ),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          _getPageIcon(index),
+                          size: isActive ? 12 : 10,
+                          color: isActive ? itemColor : Colors.white38,
+                        ),
+                        if (isActive) ...[
+                          const SizedBox(width: 4),
+                          Container(
+                            width: 4,
+                            height: 4,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: itemColor,
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
                   ),
                 );
               }),
@@ -1537,7 +1662,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
   }
 }
 
-/// Custom Painter for the Top Hero Arc in yeni.jpeg
+/// Multi-Layer Ultra-Lüks Custom Painter for the Top Hero Arc
 class _HeroArcPainter extends CustomPainter {
   final double progress;
   final Color primaryColor;
@@ -1546,47 +1671,92 @@ class _HeroArcPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final center = Offset(size.width / 2, size.height / 2);
-    final radius = math.min(size.width, size.height) / 2 - 12;
+    final center = Offset(size.width / 2, size.height / 2 + 6);
+    final radius = math.min(size.width, size.height) / 2 - 16;
     if (radius <= 0) return;
 
     final rect = Rect.fromCircle(center: center, radius: radius);
+    const startAngle = 0.75 * math.pi; // 135 degrees
+    const totalAngle = 1.5 * math.pi;  // 270 degrees sweep
 
-    // Track Arc
+    // 1. Radial Tick Marks (Lüks Kadran Çentikleri - Porsche/Watch Style on Outer Radius)
+    final tickPaint = Paint()
+      ..color = Colors.white.withOpacity(0.18)
+      ..strokeWidth = 1.5
+      ..strokeCap = StrokeCap.round;
+
+    const int totalTicks = 32;
+    for (int i = 0; i <= totalTicks; i++) {
+      final double tickAngle = startAngle + (totalAngle * (i / totalTicks));
+      final double innerR = radius + 6;
+      final double outerR = radius + 12;
+
+      final Offset p1 = Offset(
+        center.dx + innerR * math.cos(tickAngle),
+        center.dy + innerR * math.sin(tickAngle),
+      );
+      final Offset p2 = Offset(
+        center.dx + outerR * math.cos(tickAngle),
+        center.dy + outerR * math.sin(tickAngle),
+      );
+      canvas.drawLine(p1, p2, tickPaint);
+    }
+
+    // 2. Track Background Arc
     final trackPaint = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 6.0
-      ..color = Colors.white.withOpacity(0.06)
+      ..strokeWidth = 7.0
+      ..color = Colors.white.withOpacity(0.08)
       ..strokeCap = StrokeCap.round;
 
-    canvas.drawArc(rect, 0.75 * math.pi, 1.5 * math.pi, false, trackPaint);
+    canvas.drawArc(rect, startAngle, totalAngle, false, trackPaint);
 
-    // Active Arc with Glow
-    final sweepAngle = (1.5 * math.pi) * progress.clamp(0.02, 1.0);
+    // 3. Active Arc with Dual Layer Glow
+    final double safeProgress = progress.clamp(0.03, 1.0);
+    final double sweepAngle = totalAngle * safeProgress;
 
+    // Ambient Outer Blur Glow
     final glowPaint = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 10.0
-      ..color = primaryColor.withOpacity(0.35)
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8.0)
+      ..strokeWidth = 13.0
+      ..color = primaryColor.withOpacity(0.4)
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 10.0)
       ..strokeCap = StrokeCap.round;
 
+    // Multi-Stop Gradient Active Arc
     final activePaint = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 6.0
+      ..strokeWidth = 7.0
       ..shader = SweepGradient(
         colors: [
-          primaryColor.withOpacity(0.3),
+          primaryColor.withOpacity(0.25),
           primaryColor,
           Colors.white,
         ],
-        stops: const [0.0, 0.85, 1.0],
-        transform: GradientRotation(0.75 * math.pi),
+        stops: const [0.0, 0.82, 1.0],
+        transform: GradientRotation(startAngle),
       ).createShader(rect)
       ..strokeCap = StrokeCap.round;
 
-    canvas.drawArc(rect, 0.75 * math.pi, sweepAngle, false, glowPaint);
-    canvas.drawArc(rect, 0.75 * math.pi, sweepAngle, false, activePaint);
+    canvas.drawArc(rect, startAngle, sweepAngle, false, glowPaint);
+    canvas.drawArc(rect, startAngle, sweepAngle, false, activePaint);
+
+    // 4. Glowing Endpoint Particle Orb
+    final double currentTipAngle = startAngle + sweepAngle;
+    final Offset tipCenter = Offset(
+      center.dx + radius * math.cos(currentTipAngle),
+      center.dy + radius * math.sin(currentTipAngle),
+    );
+
+    // Halo
+    final particleGlow = Paint()
+      ..color = primaryColor
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6.0);
+    canvas.drawCircle(tipCenter, 7.5, particleGlow);
+
+    // Core
+    final particleCore = Paint()..color = Colors.white;
+    canvas.drawCircle(tipCenter, 3.5, particleCore);
   }
 
   @override

@@ -61,7 +61,7 @@ class WaterSettingsNotifier extends StateNotifier<WaterSettings> {
         state = settings;
       } else {
         final defaultSettings = WaterSettings()
-          ..dailyTargetMl = 3000
+          ..dailyTargetMl = 2000
           ..isReminderEnabled = false
           ..reminderHour = 21
           ..reminderMinute = 0
