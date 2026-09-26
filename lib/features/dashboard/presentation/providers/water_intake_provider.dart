@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../../core/database/isar_service.dart';
+import '../../../../core/services/notification_service.dart';
 import '../../domain/models/water_model.dart';
 
 /// Target daily water goal in Liters
@@ -63,7 +64,12 @@ class WaterSettingsNotifier extends StateNotifier<WaterSettings> {
           ..dailyTargetMl = 3000
           ..isReminderEnabled = false
           ..reminderHour = 21
-          ..reminderMinute = 0;
+          ..reminderMinute = 0
+          ..isIntervalReminderEnabled = false
+          ..intervalHours = 1
+          ..isGoalCheckReminderEnabled = false
+          ..goalCheckHour = 20
+          ..goalCheckMinute = 0;
         await isar.saveWaterSettings(defaultSettings);
         state = defaultSettings;
       }
@@ -72,51 +78,76 @@ class WaterSettingsNotifier extends StateNotifier<WaterSettings> {
     }
   }
 
+  WaterSettings _cloneSettings(WaterSettings s) {
+    return WaterSettings()
+      ..id = s.id
+      ..dailyTargetMl = s.dailyTargetMl
+      ..isReminderEnabled = s.isReminderEnabled
+      ..reminderHour = s.reminderHour
+      ..reminderMinute = s.reminderMinute
+      ..isIntervalReminderEnabled = s.isIntervalReminderEnabled
+      ..intervalHours = s.intervalHours
+      ..isGoalCheckReminderEnabled = s.isGoalCheckReminderEnabled
+      ..goalCheckHour = s.goalCheckHour
+      ..goalCheckMinute = s.goalCheckMinute;
+  }
+
+  Future<void> _saveState(WaterSettings updated) async {
+    state = updated;
+    try {
+      final isar = _ref.read(isarServiceProvider);
+      await isar.saveWaterSettings(updated);
+    } catch (e) {
+      debugPrint("WaterSettingsNotifier _saveState error: $e");
+    }
+  }
+
   Future<void> updateTarget(int targetMl) async {
-    final updated = WaterSettings()
-      ..id = state.id
-      ..dailyTargetMl = targetMl
-      ..isReminderEnabled = state.isReminderEnabled
-      ..reminderHour = state.reminderHour
-      ..reminderMinute = state.reminderMinute;
-    state = updated;
-    try {
-      final isar = _ref.read(isarServiceProvider);
-      await isar.saveWaterSettings(updated);
-    } catch (e) {
-      debugPrint("WaterSettingsNotifier updateTarget error: $e");
+    final updated = _cloneSettings(state)..dailyTargetMl = targetMl;
+    await _saveState(updated);
+  }
+
+  Future<void> toggleIntervalReminder(bool enabled) async {
+    final updated = _cloneSettings(state)..isIntervalReminderEnabled = enabled;
+    await _saveState(updated);
+    await NotificationService.scheduleWaterIntervalNotifications(
+      intervalHours: updated.intervalHours,
+      enabled: enabled,
+    );
+  }
+
+  Future<void> updateIntervalHours(int hours) async {
+    final updated = _cloneSettings(state)..intervalHours = hours;
+    await _saveState(updated);
+    if (updated.isIntervalReminderEnabled) {
+      await NotificationService.scheduleWaterIntervalNotifications(
+        intervalHours: hours,
+        enabled: true,
+      );
     }
   }
 
-  Future<void> toggleReminder(bool enabled) async {
-    final updated = WaterSettings()
-      ..id = state.id
-      ..dailyTargetMl = state.dailyTargetMl
-      ..isReminderEnabled = enabled
-      ..reminderHour = state.reminderHour
-      ..reminderMinute = state.reminderMinute;
-    state = updated;
-    try {
-      final isar = _ref.read(isarServiceProvider);
-      await isar.saveWaterSettings(updated);
-    } catch (e) {
-      debugPrint("WaterSettingsNotifier toggleReminder error: $e");
-    }
+  Future<void> toggleGoalCheckReminder(bool enabled) async {
+    final updated = _cloneSettings(state)..isGoalCheckReminderEnabled = enabled;
+    await _saveState(updated);
+    await NotificationService.scheduleWaterGoalCheckNotification(
+      hour: updated.goalCheckHour,
+      minute: updated.goalCheckMinute,
+      enabled: enabled,
+    );
   }
 
-  Future<void> updateReminderTime(int hour, int minute) async {
-    final updated = WaterSettings()
-      ..id = state.id
-      ..dailyTargetMl = state.dailyTargetMl
-      ..isReminderEnabled = state.isReminderEnabled
-      ..reminderHour = hour
-      ..reminderMinute = minute;
-    state = updated;
-    try {
-      final isar = _ref.read(isarServiceProvider);
-      await isar.saveWaterSettings(updated);
-    } catch (e) {
-      debugPrint("WaterSettingsNotifier updateReminderTime error: $e");
+  Future<void> updateGoalCheckTime(int hour, int minute) async {
+    final updated = _cloneSettings(state)
+      ..goalCheckHour = hour
+      ..goalCheckMinute = minute;
+    await _saveState(updated);
+    if (updated.isGoalCheckReminderEnabled) {
+      await NotificationService.scheduleWaterGoalCheckNotification(
+        hour: hour,
+        minute: minute,
+        enabled: true,
+      );
     }
   }
 }

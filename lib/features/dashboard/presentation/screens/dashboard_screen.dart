@@ -1851,6 +1851,7 @@ class __WaterBottomSheetContentState
                           ],
                         ),
                       ] else ...[
+                        // 1. Günlük Hedef Miktar (Daily Target)
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
@@ -1858,17 +1859,19 @@ class __WaterBottomSheetContentState
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 const Text(
-                                  "Günlük Hedef",
+                                  "Günlük Su Hedefi",
                                   style: TextStyle(
                                     color: Colors.white,
-                                    fontWeight: FontWeight.w600,
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.w700,
                                   ),
                                 ),
                                 Text(
-                                  "${currentSettings.dailyTargetMl} ml",
+                                  "${currentSettings.dailyTargetMl} ml (${(currentSettings.dailyTargetMl / 1000).toStringAsFixed(1)} L)",
                                   style: const TextStyle(
-                                    color: Colors.lightBlueAccent,
-                                    fontSize: 12,
+                                    color: Color(0xFF00E5FF),
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w600,
                                   ),
                                 ),
                               ],
@@ -1876,26 +1879,26 @@ class __WaterBottomSheetContentState
                             Row(
                               children: [
                                 IconButton(
-                                  icon: const Icon(Icons.remove_circle_outline,
+                                  icon: const Icon(Icons.remove_circle_outline_rounded,
                                       color: Colors.white70),
                                   onPressed: () {
                                     HapticFeedback.lightImpact();
                                     final newTarget =
                                         (currentSettings.dailyTargetMl - 250)
-                                            .clamp(1500, 4000);
+                                            .clamp(1500, 5000);
                                     ref
                                         .read(waterSettingsProvider.notifier)
                                         .updateTarget(newTarget);
                                   },
                                 ),
                                 IconButton(
-                                  icon: const Icon(Icons.add_circle_outline,
+                                  icon: const Icon(Icons.add_circle_outline_rounded,
                                       color: Colors.white70),
                                   onPressed: () {
                                     HapticFeedback.lightImpact();
                                     final newTarget =
                                         (currentSettings.dailyTargetMl + 250)
-                                            .clamp(1500, 4000);
+                                            .clamp(1500, 5000);
                                     ref
                                         .read(waterSettingsProvider.notifier)
                                         .updateTarget(newTarget);
@@ -1905,6 +1908,173 @@ class __WaterBottomSheetContentState
                             ),
                           ],
                         ),
+
+                        const Divider(color: Colors.white12, height: 24),
+
+                        // 2. Periyodik Su Hatırlatıcı (Interval Reminder)
+                        SwitchListTile.adaptive(
+                          contentPadding: EdgeInsets.zero,
+                          title: const Text(
+                            "Periyodik Su Hatırlatıcı",
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 14,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          subtitle: const Text(
+                            "Gün içinde belirli aralıklarla su içme bildirimi gönderir",
+                            style: TextStyle(
+                              color: Colors.white54,
+                              fontSize: 11,
+                            ),
+                          ),
+                          activeColor: const Color(0xFF00E5FF),
+                          value: currentSettings.isIntervalReminderEnabled,
+                          onChanged: (bool value) {
+                            HapticFeedback.lightImpact();
+                            ref
+                                .read(waterSettingsProvider.notifier)
+                                .toggleIntervalReminder(value);
+                          },
+                        ),
+
+                        if (currentSettings.isIntervalReminderEnabled) ...[
+                          const SizedBox(height: 8),
+                          Row(
+                            children: [1, 2, 3, 4].map((int hours) {
+                              final bool isSelected =
+                                  currentSettings.intervalHours == hours;
+                              return Expanded(
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(horizontal: 3),
+                                  child: GestureDetector(
+                                    onTap: () {
+                                      HapticFeedback.lightImpact();
+                                      ref
+                                          .read(waterSettingsProvider.notifier)
+                                          .updateIntervalHours(hours);
+                                    },
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(vertical: 8),
+                                      decoration: BoxDecoration(
+                                        color: isSelected
+                                            ? const Color(0xFF00E5FF).withOpacity(0.2)
+                                            : Colors.white.withOpacity(0.06),
+                                        borderRadius: BorderRadius.circular(12),
+                                        border: Border.all(
+                                          color: isSelected
+                                              ? const Color(0xFF00E5FF)
+                                              : Colors.white10,
+                                          width: isSelected ? 1.5 : 1,
+                                        ),
+                                      ),
+                                      child: Center(
+                                        child: Text(
+                                          "$hours Saatte 1",
+                                          style: TextStyle(
+                                            color: isSelected
+                                                ? const Color(0xFF00E5FF)
+                                                : Colors.white70,
+                                            fontSize: 10,
+                                            fontWeight: isSelected
+                                                ? FontWeight.bold
+                                                : FontWeight.w500,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              );
+                            }).toList(),
+                          ),
+                        ],
+
+                        const Divider(color: Colors.white12, height: 24),
+
+                        // 3. Hedef Kontrol Bildirimi (Goal Check Reminder)
+                        SwitchListTile.adaptive(
+                          contentPadding: EdgeInsets.zero,
+                          title: const Text(
+                            "Günün Sonunda Hedef Kontrolü",
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 14,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          subtitle: const Text(
+                            "Belirlenen saatte hedef miktar içilmediyse uyarı gönderir",
+                            style: TextStyle(
+                              color: Colors.white54,
+                              fontSize: 11,
+                            ),
+                          ),
+                          activeColor: const Color(0xFF00E5FF),
+                          value: currentSettings.isGoalCheckReminderEnabled,
+                          onChanged: (bool value) {
+                            HapticFeedback.lightImpact();
+                            ref
+                                .read(waterSettingsProvider.notifier)
+                                .toggleGoalCheckReminder(value);
+                          },
+                        ),
+
+                        if (currentSettings.isGoalCheckReminderEnabled) ...[
+                          const SizedBox(height: 8),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              const Text(
+                                "Kontrol Saati",
+                                style: TextStyle(
+                                  color: Colors.white70,
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                              GestureDetector(
+                                onTap: () async {
+                                  HapticFeedback.lightImpact();
+                                  final TimeOfDay? picked = await showTimePicker(
+                                    context: context,
+                                    initialTime: TimeOfDay(
+                                      hour: currentSettings.goalCheckHour,
+                                      minute: currentSettings.goalCheckMinute,
+                                    ),
+                                  );
+                                  if (picked != null) {
+                                    ref
+                                        .read(waterSettingsProvider.notifier)
+                                        .updateGoalCheckTime(
+                                            picked.hour, picked.minute);
+                                  }
+                                },
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 14, vertical: 8),
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFF00E5FF).withOpacity(0.15),
+                                    borderRadius: BorderRadius.circular(12),
+                                    border: Border.all(
+                                      color: const Color(0xFF00E5FF).withOpacity(0.4),
+                                      width: 1,
+                                    ),
+                                  ),
+                                  child: Text(
+                                    "${currentSettings.goalCheckHour.toString().padLeft(2, '0')}:${currentSettings.goalCheckMinute.toString().padLeft(2, '0')}",
+                                    style: const TextStyle(
+                                      color: Color(0xFF00E5FF),
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
                       ],
                     ],
                   ),

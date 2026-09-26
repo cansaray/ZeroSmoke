@@ -331,4 +331,136 @@ class NotificationService {
       debugPrint("Error checking evening water reminder: $e");
     }
   }
+
+  // --- Water Reminder Notifications Engine ---
+  static const String _waterChannelId = 'water_reminder_channel_v1';
+  static const String _waterChannelName = 'Su Takibi Bildirimleri';
+  static const String _waterChannelDesc =
+      'Periyodik su içme ve günlük hedef kontrolü bildirimleri gönderir.';
+
+  static const List<int> _waterIntervalIds = <int>[301, 302, 303, 304, 305, 306, 307, 308, 309, 310];
+  static const int _waterGoalCheckId = 320;
+
+  /// Schedules or cancels periodic interval water notifications
+  static Future<void> scheduleWaterIntervalNotifications({
+    required int intervalHours,
+    required bool enabled,
+  }) async {
+    for (final int id in _waterIntervalIds) {
+      await _notificationsPlugin.cancel(id);
+    }
+
+    if (!enabled || intervalHours <= 0) return;
+
+    const AndroidNotificationDetails androidDetails = AndroidNotificationDetails(
+      _waterChannelId,
+      _waterChannelName,
+      channelDescription: _waterChannelDesc,
+      importance: Importance.high,
+      priority: Priority.high,
+      icon: '@mipmap/ic_launcher',
+    );
+
+    const NotificationDetails platformDetails = NotificationDetails(
+      android: androidDetails,
+    );
+
+    final AndroidFlutterLocalNotificationsPlugin? androidImplementation =
+        _notificationsPlugin.resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin>();
+
+    bool canScheduleExact = false;
+    if (androidImplementation != null) {
+      try {
+        canScheduleExact = await androidImplementation.canScheduleExactNotifications() ?? false;
+      } catch (_) {
+        canScheduleExact = false;
+      }
+    }
+
+    final AndroidScheduleMode scheduleMode = canScheduleExact
+        ? AndroidScheduleMode.exactAllowWhileIdle
+        : AndroidScheduleMode.inexactAllowWhileIdle;
+
+    // Daytime hours: 09:00 to 21:00
+    int slotIndex = 0;
+    for (int hour = 9; hour <= 21; hour += intervalHours) {
+      if (slotIndex >= _waterIntervalIds.length) break;
+      final int notificationId = _waterIntervalIds[slotIndex];
+
+      try {
+        await _notificationsPlugin.zonedSchedule(
+          notificationId,
+          "Su İçme Zamanı! 💧",
+          "Vücudunu nemli ve sağlıklı tut. Bir bardak taze su içme vakti!",
+          _nextInstanceOfTime(hour, 0),
+          platformDetails,
+          androidScheduleMode: scheduleMode,
+          uiLocalNotificationDateInterpretation:
+              UILocalNotificationDateInterpretation.absoluteTime,
+          matchDateTimeComponents: DateTimeComponents.time,
+        );
+        slotIndex++;
+      } catch (e) {
+        debugPrint("Error scheduling water interval notification $notificationId: $e");
+      }
+    }
+  }
+
+  /// Schedules or cancels end-of-day goal check notification
+  static Future<void> scheduleWaterGoalCheckNotification({
+    required int hour,
+    required int minute,
+    required bool enabled,
+  }) async {
+    await _notificationsPlugin.cancel(_waterGoalCheckId);
+
+    if (!enabled) return;
+
+    const AndroidNotificationDetails androidDetails = AndroidNotificationDetails(
+      _waterChannelId,
+      _waterChannelName,
+      channelDescription: _waterChannelDesc,
+      importance: Importance.high,
+      priority: Priority.high,
+      icon: '@mipmap/ic_launcher',
+    );
+
+    const NotificationDetails platformDetails = NotificationDetails(
+      android: androidDetails,
+    );
+
+    final AndroidFlutterLocalNotificationsPlugin? androidImplementation =
+        _notificationsPlugin.resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin>();
+
+    bool canScheduleExact = false;
+    if (androidImplementation != null) {
+      try {
+        canScheduleExact = await androidImplementation.canScheduleExactNotifications() ?? false;
+      } catch (_) {
+        canScheduleExact = false;
+      }
+    }
+
+    final AndroidScheduleMode scheduleMode = canScheduleExact
+        ? AndroidScheduleMode.exactAllowWhileIdle
+        : AndroidScheduleMode.inexactAllowWhileIdle;
+
+    try {
+      await _notificationsPlugin.zonedSchedule(
+        _waterGoalCheckId,
+        "Günlük Su Hedefi Kontrolü 💧",
+        "Bugün henüz hedefine ulaşamadın. Gün bitmeden taze bir bardak su almayı unutma!",
+        _nextInstanceOfTime(hour, minute),
+        platformDetails,
+        androidScheduleMode: scheduleMode,
+        uiLocalNotificationDateInterpretation:
+            UILocalNotificationDateInterpretation.absoluteTime,
+        matchDateTimeComponents: DateTimeComponents.time,
+      );
+    } catch (e) {
+      debugPrint("Error scheduling water goal check notification: $e");
+    }
+  }
 }
