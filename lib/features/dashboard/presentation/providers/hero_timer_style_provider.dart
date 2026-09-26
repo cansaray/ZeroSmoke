@@ -3,11 +3,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 enum HeroTimerStyle {
   circular,
-  futuristicHud,
-  glassCapsule,
+  eclipse,
   linearProgress,
   splitFlap,
-  minimalistTypographic
+  minimalistTypographic,
+  neonOutline
 }
 
 extension HeroTimerStyleExtension on HeroTimerStyle {
@@ -15,16 +15,16 @@ extension HeroTimerStyleExtension on HeroTimerStyle {
     switch (this) {
       case HeroTimerStyle.circular:
         return 'Lüks 3D Dairesel';
-      case HeroTimerStyle.futuristicHud:
-        return 'Dijital HUD Panel';
-      case HeroTimerStyle.glassCapsule:
-        return 'Çift Katmanlı Cam Kapsül';
+      case HeroTimerStyle.eclipse:
+        return 'Güneş Tutulması (Eclipse)';
       case HeroTimerStyle.linearProgress:
         return 'İnce Lineer Şerit';
       case HeroTimerStyle.splitFlap:
         return 'Split-Flap 3D Bloklar';
       case HeroTimerStyle.minimalistTypographic:
         return 'Minimalist Ambient';
+      case HeroTimerStyle.neonOutline:
+        return 'Neon Çerçeve (Wireframe)';
     }
   }
 }

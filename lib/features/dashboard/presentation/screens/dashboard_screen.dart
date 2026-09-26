@@ -920,16 +920,16 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
     switch (style) {
       case HeroTimerStyle.circular:
         return _buildStyleCircular(metrics, pageColor, progressValue);
-      case HeroTimerStyle.futuristicHud:
-        return _buildStyleFuturisticHud(metrics, pageColor);
-      case HeroTimerStyle.glassCapsule:
-        return _buildStyleGlassCapsule(metrics, pageColor);
+      case HeroTimerStyle.eclipse:
+        return _buildStyleEclipse(metrics, pageColor);
       case HeroTimerStyle.linearProgress:
         return _buildStyleLinearProgress(metrics, pageColor, progressValue);
       case HeroTimerStyle.splitFlap:
         return _buildStyleSplitFlap(metrics, pageColor);
       case HeroTimerStyle.minimalistTypographic:
         return _buildStyleMinimalist(metrics, pageColor);
+      case HeroTimerStyle.neonOutline:
+        return _buildStyleNeonOutline(metrics, pageColor);
     }
   }
 
@@ -987,106 +987,123 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
     );
   }
 
-  // 2. Futuristic HUD
-  Widget _buildStyleFuturisticHud(QuitStats metrics, Color pageColor) {
+  // 2. Eclipse (Güneş Tutulması)
+  Widget _buildStyleEclipse(QuitStats metrics, Color pageColor) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 20),
+      height: 245,
       decoration: BoxDecoration(
         color: const Color(0xFF0F172A),
-        borderRadius: BorderRadius.circular(24),
-        border: Border(
-          left: BorderSide(color: pageColor, width: 4),
-          top: BorderSide(color: Colors.white.withOpacity(0.05), width: 1),
-          right: BorderSide(color: Colors.white.withOpacity(0.05), width: 1),
-          bottom: BorderSide(color: Colors.white.withOpacity(0.05), width: 1),
+        borderRadius: BorderRadius.circular(28),
+        border: Border.all(
+          color: Colors.white.withOpacity(0.08),
+          width: 1,
         ),
       ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Icon(_getPageIcon(_tapIndex), color: pageColor, size: 14),
-                    const SizedBox(width: 8),
-                    Text(
-                      _getPageTitle(_tapIndex),
-                      style: GoogleFonts.spaceGrotesk(
-                        color: pageColor,
-                        fontSize: 12,
-                        letterSpacing: 2.0,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ],
+      child: Center(
+        child: Container(
+          width: 220,
+          height: 220,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: const Color(0xFF0B1019),
+            boxShadow: [
+              BoxShadow(
+                color: pageColor.withOpacity(0.15),
+                blurRadius: 40,
+                spreadRadius: 10,
+              ),
+              BoxShadow(
+                color: pageColor.withOpacity(0.6),
+                blurRadius: 4,
+                spreadRadius: 1,
+              ),
+            ],
+            border: Border.all(
+              color: pageColor.withOpacity(0.8),
+              width: 1.5,
+            ),
+          ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(_getPageIcon(_tapIndex), color: pageColor, size: 20),
+              const SizedBox(height: 8),
+              Text(
+                _getPageTitle(_tapIndex),
+                style: GoogleFonts.plusJakartaSans(
+                  color: Colors.white70,
+                  fontSize: 10,
+                  letterSpacing: 2.0,
+                  fontWeight: FontWeight.w600,
                 ),
-                const SizedBox(height: 16),
-                _buildMetricDataContent(metrics, pageColor, fontSizeScale: 1.1),
-              ],
-            ),
+              ),
+              const SizedBox(height: 12),
+              SizedBox(
+                width: 180,
+                child: _buildMetricDataContent(metrics, pageColor, fontSizeScale: 1.1),
+              ),
+              const SizedBox(height: 16),
+              _buildDotIndicators(),
+            ],
           ),
-          SizedBox(
-            width: 40,
-            height: 80,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: List.generate(4, (index) {
-                return AnimatedContainer(
-                  duration: const Duration(milliseconds: 300),
-                  width: 4,
-                  height: index == _tapIndex ? 60 : 20 + (index * 10).toDouble(),
-                  decoration: BoxDecoration(
-                    color: index == _tapIndex ? pageColor : pageColor.withOpacity(0.2),
-                    borderRadius: BorderRadius.circular(2),
-                    boxShadow: index == _tapIndex ? [BoxShadow(color: pageColor, blurRadius: 8)] : null,
-                  ),
-                );
-              }),
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }
 
-  // 3. Glass Capsule
-  Widget _buildStyleGlassCapsule(QuitStats metrics, Color pageColor) {
+  // 3. Neon Outline (Neon Çerçeve)
+  Widget _buildStyleNeonOutline(QuitStats metrics, Color pageColor) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.symmetric(vertical: 30, horizontal: 20),
+      height: 245,
+      padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [Colors.white.withOpacity(0.1), Colors.white.withOpacity(0.02)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(
+          color: pageColor.withOpacity(0.6),
+          width: 2,
         ),
-        borderRadius: BorderRadius.circular(100),
-        border: Border.all(color: Colors.white.withOpacity(0.15), width: 1.5),
         boxShadow: [
-          BoxShadow(color: pageColor.withOpacity(0.1), blurRadius: 40, spreadRadius: 5),
+          BoxShadow(
+            color: pageColor.withOpacity(0.2),
+            blurRadius: 20,
+            blurStyle: BlurStyle.outer,
+          ),
         ],
       ),
       child: Column(
-        mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(
-            _getPageTitle(_tapIndex),
-            style: GoogleFonts.plusJakartaSans(
-              color: Colors.white70,
-              fontSize: 10,
-              letterSpacing: 2.0,
-              fontWeight: FontWeight.w600,
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Row(
+                children: [
+                  Icon(_getPageIcon(_tapIndex), color: pageColor, size: 16),
+                  const SizedBox(width: 8),
+                  Text(
+                    _getPageTitle(_tapIndex),
+                    style: GoogleFonts.spaceGrotesk(
+                      color: pageColor,
+                      fontSize: 13,
+                      letterSpacing: 1.5,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ],
+              ),
+              _buildDotIndicators(),
+            ],
+          ),
+          Center(
+            child: SizedBox(
+              width: double.infinity,
+              child: _buildMetricDataContent(metrics, pageColor, fontSizeScale: 1.25),
             ),
           ),
-          const SizedBox(height: 12),
-          _buildMetricDataContent(metrics, pageColor, fontSizeScale: 1.15),
-          const SizedBox(height: 16),
-          _buildDotIndicators(),
+          const SizedBox(height: 10),
         ],
       ),
     );
