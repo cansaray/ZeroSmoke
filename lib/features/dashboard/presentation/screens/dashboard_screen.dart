@@ -1280,7 +1280,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
     );
   }
 
-  /// Left Side Helper: Clean Vertical Timeline Time Breakdown with Safe Zone Padding
+  /// Left Side Helper: Split-Depth Layered Time Breakdown (Outer 3D Numbers + Ring Gap + Inner Static Labels)
   Widget _buildVerticalTimeBreakdown(Duration liveDuration, Color primaryColor) {
     final int totalDays = liveDuration.inDays;
     final int years = totalDays ~/ 365;
@@ -1292,65 +1292,105 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
     final int hours = liveDuration.inHours % 24;
     final int minutes = liveDuration.inMinutes % 60;
 
-    final List<Map<String, String>> segments = [
-      {'val': '$years', 'unit': 'YIL'},
-      {'val': '$months', 'unit': 'AY'},
-      {'val': '$weeks', 'unit': 'HAFTA'},
-      {'val': '$days', 'unit': 'GÜN'},
-      {'val': '$hours', 'unit': 'SAAT'},
-      {'val': '$minutes', 'unit': 'DAKİKA'},
+    // Outer Orbit 3D Cascading Number Sizes (~15% drop per step)
+    final List<Map<String, dynamic>> timeData = [
+      {'val': '$years', 'unit': 'YIL', 'numSize': 28.0},
+      {'val': '$months', 'unit': 'AY', 'numSize': 24.0},
+      {'val': '$weeks', 'unit': 'HAFTA', 'numSize': 20.5},
+      {'val': '$days', 'unit': 'GÜN', 'numSize': 17.5},
+      {'val': '$hours', 'unit': 'SAAT', 'numSize': 15.0},
+      {'val': '$minutes', 'unit': 'DAKİKA', 'numSize': 12.8},
     ];
 
-    return Padding(
-      padding: const EdgeInsets.only(left: 45.0, right: 16.0),
-      child: Center(
-        child: FittedBox(
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final double width = constraints.maxWidth;
+        final double height = constraints.maxHeight;
+
+        if (width <= 0 || height <= 0) return const SizedBox.shrink();
+
+        return FittedBox(
           fit: BoxFit.scaleDown,
           alignment: Alignment.centerLeft,
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: segments.map((seg) {
-              return Padding(
-                padding: const EdgeInsets.symmetric(vertical: 2.0),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.baseline,
-                  textBaseline: TextBaseline.alphabetic,
-                  children: [
-                    Text(
-                      seg['val']!,
-                      style: GoogleFonts.rajdhani(
-                        fontSize: 18.0,
-                        fontWeight: FontWeight.w800,
-                        color: Colors.white,
-                        letterSpacing: -0.5,
-                        shadows: [
-                          Shadow(
-                            color: primaryColor.withOpacity(0.50),
-                            blurRadius: 8,
+          child: SizedBox(
+            width: width,
+            height: height,
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: List.generate(timeData.length, (index) {
+                final item = timeData[index];
+                final double numSize = item['numSize'] as double;
+                final String val = item['val'] as String;
+                final String unit = item['unit'] as String;
+
+                // Vertical distribution across 6 rows
+                final double yRatio = 0.08 + index * (0.84 / 5);
+                final double topPos = (height * yRatio - 12).clamp(0.0, math.max(0.0, height - 24));
+
+                // Circle ring passes through the gap around x = width * 0.28
+                // Outer Orbit (3D Numbers): placed to the left of the ring line (x = 4.0 to 16.0)
+                // Inner Orbit (Static Labels): placed to the right of the ring line (x = 48.0 to 65.0)
+                final double numLeft = (width * 0.04).clamp(2.0, 16.0);
+                final double labelLeft = (width * 0.32).clamp(44.0, 70.0);
+
+                return Positioned(
+                  top: topPos,
+                  left: 0,
+                  right: 0,
+                  child: Stack(
+                    alignment: Alignment.centerLeft,
+                    children: [
+                      // 1. Outer Orbit: 3D Cascading Numbers (Left of Ring Line)
+                      Positioned(
+                        left: numLeft,
+                        child: Text(
+                          val,
+                          style: GoogleFonts.rajdhani(
+                            fontSize: numSize,
+                            fontWeight: FontWeight.w900,
+                            color: Colors.white,
+                            letterSpacing: -0.5,
+                            shadows: [
+                              Shadow(
+                                color: primaryColor.withOpacity(0.85),
+                                blurRadius: 14,
+                              ),
+                              Shadow(
+                                color: primaryColor.withOpacity(0.50),
+                                offset: const Offset(2, 3),
+                                blurRadius: 6,
+                              ),
+                              Shadow(
+                                color: Colors.black.withOpacity(0.90),
+                                offset: const Offset(3, 4),
+                                blurRadius: 4,
+                              ),
+                            ],
                           ),
-                        ],
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: 4),
-                    Text(
-                      seg['unit']!,
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 10.0,
-                        fontWeight: FontWeight.w600,
-                        color: Colors.white54,
-                        letterSpacing: 0.8,
+
+                      // 2. Inner Orbit: Static Labels (Right of Ring Line)
+                      Positioned(
+                        left: labelLeft,
+                        child: Text(
+                          unit,
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 10.0,
+                            fontWeight: FontWeight.w700,
+                            color: Colors.white60,
+                            letterSpacing: 0.8,
+                          ),
+                        ),
                       ),
-                    ),
-                  ],
-                ),
-              );
-            }).toList(),
+                    ],
+                  ),
+                );
+              }),
+            ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 
