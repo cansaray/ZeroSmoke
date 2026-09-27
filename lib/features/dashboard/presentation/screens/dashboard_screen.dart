@@ -30,6 +30,7 @@ import 'package:zero_smoke/core/services/audio_service.dart';
 import '../providers/hero_timer_style_provider.dart';
 import '../widgets/water_capsule_widget.dart';
 import '../widgets/smoke_free_timer_widget.dart';
+import '../widgets/glass_sphere_sos_button.dart';
 import 'health_gains_screen.dart';
 import 'analytics_dashboard.dart';
 import '../widgets/medal_ceremony_overlay.dart';
@@ -705,6 +706,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
   }
 
   /// Opens the Hero Timer Style Selection Bottom Sheet
+  /// Opens the Hero Timer Style Selection Bottom Sheet using a Bento Grid Layout
   void _showTimerStyleMenu(BuildContext context, WidgetRef ref) {
     HapticFeedback.mediumImpact();
     final currentStyle = ref.watch(heroTimerStyleProvider);
@@ -715,22 +717,30 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
       isScrollControlled: true,
       builder: (context) {
         return Container(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
           decoration: BoxDecoration(
             color: const Color(0xFF131B26),
             borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
             border: Border.all(
-              color: Colors.white.withOpacity(0.08),
+              color: Colors.white.withOpacity(0.12),
               width: 1.5,
             ),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.5),
+                blurRadius: 30,
+                spreadRadius: 5,
+              ),
+            ],
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              // Top Drag Indicator Handle
               Center(
                 child: Container(
-                  width: 40,
+                  width: 42,
                   height: 4,
                   margin: const EdgeInsets.only(bottom: 20),
                   decoration: BoxDecoration(
@@ -739,65 +749,162 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                   ),
                 ),
               ),
-              const Text(
-                "Sayaç Teması",
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                  letterSpacing: 1.2,
-                ),
-              ),
-              const SizedBox(height: 8),
-              const Text(
-                "Sana en uygun sayaç görünümünü seç.",
-                style: TextStyle(
-                  color: Colors.white54,
-                  fontSize: 13,
-                ),
-              ),
-              const SizedBox(height: 24),
-              ...HeroTimerStyle.values.map((style) {
-                final bool isSelected = style == currentStyle;
-                return GestureDetector(
-                  onTap: () {
-                    HapticFeedback.selectionClick();
-                    ref.read(heroTimerStyleProvider.notifier).setStyle(style);
-                    Navigator.pop(context);
-                  },
-                  child: Container(
-                    margin: const EdgeInsets.only(bottom: 12),
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+
+              // Title & Header Row
+              Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
-                      color: isSelected ? const Color(0xFF00E5FF).withOpacity(0.1) : Colors.white.withOpacity(0.03),
-                      borderRadius: BorderRadius.circular(16),
+                      color: const Color(0xFF00E5FF).withOpacity(0.15),
+                      borderRadius: BorderRadius.circular(12),
                       border: Border.all(
-                        color: isSelected ? const Color(0xFF00E5FF).withOpacity(0.5) : Colors.white10,
-                        width: 1.5,
+                        color: const Color(0xFF00E5FF).withOpacity(0.30),
+                        width: 1,
                       ),
                     ),
-                    child: Row(
-                      children: [
-                        Icon(
-                          isSelected ? Icons.radio_button_checked : Icons.radio_button_off,
-                          color: isSelected ? const Color(0xFF00E5FF) : Colors.white38,
-                          size: 20,
-                        ),
-                        const SizedBox(width: 16),
-                        Text(
-                          style.displayName,
-                          style: TextStyle(
-                            color: isSelected ? Colors.white : Colors.white70,
-                            fontSize: 14,
-                            fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                          ),
-                        ),
-                      ],
+                    child: const Icon(
+                      Icons.palette_rounded,
+                      color: Color(0xFF00E5FF),
+                      size: 20,
                     ),
                   ),
-                );
-              }),
-              const SizedBox(height: 20),
+                  const SizedBox(width: 12),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        "SAYAÇ VE BENTO TEMASI",
+                        style: GoogleFonts.plusJakartaSans(
+                          color: Colors.white,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 1.0,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        "Dashboard ve sayaç görünümünü kişiselleştir.",
+                        style: GoogleFonts.plusJakartaSans(
+                          color: Colors.white54,
+                          fontSize: 12,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+
+              const SizedBox(height: 22),
+
+              // Bento Grid Theme Options
+              // 1. Top Row: Eclipse & Linear Progress (2 Columns)
+              Row(
+                children: [
+                  Expanded(
+                    child: _buildBentoThemeCard(
+                      context: context,
+                      ref: ref,
+                      style: HeroTimerStyle.eclipse,
+                      currentStyle: currentStyle,
+                      title: "Eclipse",
+                      subtitle: "Güneş Tutulması",
+                      icon: Icons.brightness_5_rounded,
+                      accentColor: const Color(0xFF00E5FF),
+                      previewBuilder: (isSelected) => Center(
+                        child: Container(
+                          width: 32,
+                          height: 32,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: isSelected ? const Color(0xFF00E5FF) : Colors.white54,
+                              width: 2.5,
+                            ),
+                            boxShadow: [
+                              BoxShadow(
+                                color: const Color(0xFF00E5FF).withOpacity(isSelected ? 0.6 : 0.2),
+                                blurRadius: 10,
+                                spreadRadius: 1,
+                              ),
+                            ],
+                          ),
+                          child: Center(
+                            child: Container(
+                              width: 18,
+                              height: 18,
+                              decoration: const BoxDecoration(
+                                color: Color(0xFF0F172A),
+                                shape: BoxShape.circle,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: _buildBentoThemeCard(
+                      context: context,
+                      ref: ref,
+                      style: HeroTimerStyle.linearProgress,
+                      currentStyle: currentStyle,
+                      title: "Lineer Şerit",
+                      subtitle: "İlerleme Çubuğu",
+                      icon: Icons.linear_scale_rounded,
+                      accentColor: const Color(0xFF10B981),
+                      previewBuilder: (isSelected) => Center(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Container(
+                              width: 40,
+                              height: 5,
+                              decoration: BoxDecoration(
+                                color: isSelected ? const Color(0xFF10B981) : Colors.white38,
+                                borderRadius: BorderRadius.circular(3),
+                                boxShadow: [
+                                  if (isSelected)
+                                    BoxShadow(
+                                      color: const Color(0xFF10B981).withOpacity(0.6),
+                                      blurRadius: 8,
+                                    ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(height: 6),
+                            Container(
+                              width: 40,
+                              height: 3,
+                              decoration: BoxDecoration(
+                                color: Colors.white12,
+                                borderRadius: BorderRadius.circular(2),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+
+              const SizedBox(height: 12),
+
+              // 2. Bottom Full-Width Bento Card: Minimalist Ambient
+              _buildFullWidthBentoThemeCard(
+                context: context,
+                ref: ref,
+                style: HeroTimerStyle.minimalistTypographic,
+                currentStyle: currentStyle,
+                title: "Minimal Ambient",
+                subtitle: "Sade & Tipografik Tasarım",
+                icon: Icons.text_fields_rounded,
+                accentColor: const Color(0xFFA855F7),
+              ),
+
+              const SizedBox(height: 16),
             ],
           ),
         );
@@ -805,7 +912,218 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
     );
   }
 
-  /// Master Hero Timer Widget Builder
+  Widget _buildBentoThemeCard({
+    required BuildContext context,
+    required WidgetRef ref,
+    required HeroTimerStyle style,
+    required HeroTimerStyle currentStyle,
+    required String title,
+    required String subtitle,
+    required IconData icon,
+    required Color accentColor,
+    required Widget Function(bool isSelected) previewBuilder,
+  }) {
+    final bool isSelected = style == currentStyle;
+
+    return GestureDetector(
+      onTap: () {
+        HapticFeedback.selectionClick();
+        ref.read(heroTimerStyleProvider.notifier).setStyle(style);
+        Navigator.pop(context);
+      },
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 250),
+        padding: const EdgeInsets.all(14),
+        height: 125,
+        decoration: BoxDecoration(
+          color: isSelected
+              ? accentColor.withOpacity(0.12)
+              : const Color(0xFF1E293B).withOpacity(0.50),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: isSelected ? accentColor : Colors.white.withOpacity(0.10),
+            width: isSelected ? 1.8 : 1.0,
+          ),
+          boxShadow: isSelected
+              ? [
+                  BoxShadow(
+                    color: accentColor.withOpacity(0.25),
+                    blurRadius: 16,
+                    spreadRadius: 1,
+                  ),
+                ]
+              : [],
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(6),
+                  decoration: BoxDecoration(
+                    color: accentColor.withOpacity(0.15),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Icon(icon, size: 16, color: accentColor),
+                ),
+                if (isSelected)
+                  Container(
+                    padding: const EdgeInsets.all(3),
+                    decoration: BoxDecoration(
+                      color: accentColor,
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(Icons.check, size: 10, color: Colors.black),
+                  )
+                else
+                  Container(
+                    width: 14,
+                    height: 14,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      border: Border.all(color: Colors.white24, width: 1.2),
+                    ),
+                  ),
+              ],
+            ),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: previewBuilder(isSelected),
+              ),
+            ),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: GoogleFonts.plusJakartaSans(
+                    color: isSelected ? Colors.white : Colors.white70,
+                    fontSize: 13,
+                    fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
+                  ),
+                ),
+                Text(
+                  subtitle,
+                  style: GoogleFonts.plusJakartaSans(
+                    color: Colors.white38,
+                    fontSize: 9.5,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildFullWidthBentoThemeCard({
+    required BuildContext context,
+    required WidgetRef ref,
+    required HeroTimerStyle style,
+    required HeroTimerStyle currentStyle,
+    required String title,
+    required String subtitle,
+    required IconData icon,
+    required Color accentColor,
+  }) {
+    final bool isSelected = style == currentStyle;
+
+    return GestureDetector(
+      onTap: () {
+        HapticFeedback.selectionClick();
+        ref.read(heroTimerStyleProvider.notifier).setStyle(style);
+        Navigator.pop(context);
+      },
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 250),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        decoration: BoxDecoration(
+          color: isSelected
+              ? accentColor.withOpacity(0.12)
+              : const Color(0xFF1E293B).withOpacity(0.50),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: isSelected ? accentColor : Colors.white.withOpacity(0.10),
+            width: isSelected ? 1.8 : 1.0,
+          ),
+          boxShadow: isSelected
+              ? [
+                  BoxShadow(
+                    color: accentColor.withOpacity(0.25),
+                    blurRadius: 16,
+                    spreadRadius: 1,
+                  ),
+                ]
+              : [],
+        ),
+        child: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: accentColor.withOpacity(0.15),
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(
+                  color: accentColor.withOpacity(0.30),
+                  width: 1,
+                ),
+              ),
+              child: Icon(icon, size: 20, color: accentColor),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: GoogleFonts.plusJakartaSans(
+                      color: isSelected ? Colors.white : Colors.white70,
+                      fontSize: 14,
+                      fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    subtitle,
+                    style: GoogleFonts.plusJakartaSans(
+                      color: Colors.white38,
+                      fontSize: 11,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            if (isSelected)
+              Container(
+                padding: const EdgeInsets.all(4),
+                decoration: BoxDecoration(
+                  color: accentColor,
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(Icons.check, size: 12, color: Colors.black),
+              )
+            else
+              Container(
+                width: 18,
+                height: 18,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(color: Colors.white24, width: 1.5),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// Master Hero Timer Widget Builder with Full-Width Split Layout & Theme Support
   Widget _buildHeroTimerCard({
     required QuitStats metrics,
     required GamificationRank currentRank,
@@ -814,258 +1132,396 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
     final style = ref.watch(heroTimerStyleProvider);
     final Color pageColor = currentRank.primaryColor;
 
-    return GestureDetector(
-      onLongPress: () => _showTimerStyleMenu(context, ref),
-      onTap: () {
-        HapticFeedback.lightImpact();
-        setState(() {
-          _tapIndex = (_tapIndex + 1) % 4;
-        });
-      },
-      child: AnimatedSwitcher(
-        duration: const Duration(milliseconds: 400),
-        transitionBuilder: (child, animation) {
-          return FadeTransition(opacity: animation, child: child);
-        },
-        child: KeyedSubtree(
-          key: ValueKey(style),
-          child: _buildTimerContentByStyle(style, metrics, pageColor, progressValue),
-        ),
-      ),
-    );
-  }
-
-  /// Data Element Switcher (Reused across all themes)
-  Widget _buildMetricDataContent(QuitStats metrics, Color pageColor, {double fontSizeScale = 1.0}) {
-    return AnimatedSwitcher(
-      duration: const Duration(milliseconds: 300),
-      transitionBuilder: (child, animation) {
-        return FadeTransition(
-          opacity: animation,
-          child: ScaleTransition(
-            scale: Tween<double>(begin: 0.95, end: 1.0).animate(animation),
-            child: child,
+    BoxDecoration decoration;
+    switch (style) {
+      case HeroTimerStyle.eclipse:
+        decoration = BoxDecoration(
+          color: const Color(0xFF0F172A).withOpacity(0.88),
+          borderRadius: BorderRadius.circular(24),
+          border: Border.all(
+            color: pageColor.withOpacity(0.40),
+            width: 1.2,
           ),
+          boxShadow: [
+            BoxShadow(
+              color: pageColor.withOpacity(0.18),
+              blurRadius: 20,
+              spreadRadius: 1,
+            ),
+          ],
         );
-      },
-      child: KeyedSubtree(
-        key: ValueKey<int>(_tapIndex),
-        child: Column(
-          key: ValueKey<int>(_tapIndex),
-          mainAxisSize: MainAxisSize.min,
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            if (_tapIndex == 0) ...[
-              Consumer(
-                builder: (context, ref, child) {
-                  final QuitStats? liveMetrics = ref.watch(quitStatsProvider).value;
-                  final DateTime startDate = liveMetrics?.startDate ?? metrics.startDate;
-                  final Duration liveDuration = liveMetrics?.duration ?? metrics.duration;
+        break;
+      case HeroTimerStyle.linearProgress:
+        decoration = BoxDecoration(
+          color: const Color(0xFF131B26).withOpacity(0.90),
+          borderRadius: BorderRadius.circular(24),
+          border: Border.all(
+            color: pageColor.withOpacity(0.45),
+            width: 1.2,
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: pageColor.withOpacity(0.20),
+              blurRadius: 18,
+              spreadRadius: 1,
+            ),
+          ],
+        );
+        break;
+      case HeroTimerStyle.minimalistTypographic:
+        decoration = BoxDecoration(
+          color: const Color(0xFF0F1115).withOpacity(0.80),
+          borderRadius: BorderRadius.circular(24),
+          border: Border.all(
+            color: Colors.white.withOpacity(0.14),
+            width: 1.0,
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: pageColor.withOpacity(0.12),
+              blurRadius: 24,
+              spreadRadius: 2,
+            ),
+          ],
+        );
+        break;
+    }
 
-                  return SmokeFreeTimerWidget(
-                    startDate: startDate,
-                    liveDuration: liveDuration,
-                    primaryColor: pageColor,
-                  );
-                },
-              ),
-            ] else if (_tapIndex == 1) ...[
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(
-                  _formatLifeRegained(metrics.lifeRegainedMinutes),
-                  style: GoogleFonts.rajdhani(
-                    color: Colors.lightGreenAccent,
-                    fontSize: 34 * fontSizeScale,
-                    fontWeight: FontWeight.bold,
-                    fontFeatures: const [FontFeature.tabularFigures()],
+    return GestureDetector(
+      onLongPress: () {
+        HapticFeedback.mediumImpact();
+        _showTimerStyleMenu(context, ref);
+      },
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        decoration: decoration,
+        child: Stack(
+          children: [
+            if (style == HeroTimerStyle.eclipse)
+              Positioned.fill(
+                child: RepaintBoundary(
+                  child: CustomPaint(
+                    painter: _EclipseRingPainter(
+                      ringColor: pageColor,
+                      backgroundColor: const Color(0xFF0F172A),
+                    ),
                   ),
                 ),
               ),
-            ] else if (_tapIndex == 2) ...[
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(
-                  CurrencyFormatter.formatInteger(metrics.notSmokedCount, suffix: 'Adet'),
-                  style: GoogleFonts.rajdhani(
-                    color: const Color(0xFF00E5FF),
-                    fontSize: 34 * fontSizeScale,
-                    fontWeight: FontWeight.bold,
-                    fontFeatures: const [FontFeature.tabularFigures()],
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Header Bar: Dumansız Zaman Title & Active Rota Pill
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(4),
+                          decoration: BoxDecoration(
+                            color: pageColor.withOpacity(0.15),
+                            shape: BoxShape.circle,
+                          ),
+                          child: Icon(
+                            Icons.timer_rounded,
+                            size: 13,
+                            color: pageColor,
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                        Text(
+                          "DUMANSIZ ZAMAN",
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w800,
+                            color: Colors.white70,
+                            letterSpacing: 1.1,
+                          ),
+                        ),
+                      ],
+                    ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF10B981).withOpacity(0.15),
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(
+                          color: const Color(0xFF10B981).withOpacity(0.4),
+                          width: 0.8,
+                        ),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Container(
+                            width: 5,
+                            height: 5,
+                            decoration: const BoxDecoration(
+                              color: Color(0xFF10B981),
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                          const SizedBox(width: 4),
+                          Text(
+                            "ROTA OK",
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 9,
+                              fontWeight: FontWeight.w700,
+                              color: const Color(0xFF10B981),
+                              letterSpacing: 0.8,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+
+                // Split Left & Right
+                Expanded(
+                  child: Consumer(
+                    builder: (context, ref, child) {
+                      final QuitStats? liveMetrics = ref.watch(quitStatsProvider).value;
+                      final Duration liveDuration = liveMetrics?.duration ?? metrics.duration;
+                      final int seconds = liveDuration.inSeconds % 60;
+
+                      return Row(
+                        children: [
+                          // Left Side: Vertical Detailed Time Breakdown (Years, Months, Days, Hours, Minutes)
+                          Expanded(
+                            flex: 1,
+                            child: _buildVerticalTimeBreakdown(liveDuration, pageColor),
+                          ),
+                          const SizedBox(width: 12),
+                          // Right Side: Massive Dynamic 3D Seconds Counter in FittedBox
+                          Expanded(
+                            flex: 1,
+                            child: _buildMassive3DSecondsCounter(seconds, pageColor),
+                          ),
+                        ],
+                      );
+                    },
                   ),
                 ),
-              ),
-            ] else ...[
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(
-                  CurrencyFormatter.format(metrics.savedMoney),
-                  style: GoogleFonts.rajdhani(
-                    color: Colors.greenAccent,
-                    fontSize: 32 * fontSizeScale,
-                    fontWeight: FontWeight.bold,
-                    fontFeatures: const [FontFeature.tabularFigures()],
-                  ),
-                ),
-              ),
-            ],
+              ],
+            ),
           ],
         ),
       ),
     );
   }
 
-  /// Switcher for different timer styles
-  Widget _buildTimerContentByStyle(HeroTimerStyle style, QuitStats metrics, Color pageColor, double progressValue) {
-    switch (style) {
-      case HeroTimerStyle.eclipse:
-        return _buildStyleEclipse(metrics, pageColor);
-      case HeroTimerStyle.linearProgress:
-        return _buildStyleLinearProgress(metrics, pageColor, progressValue);
-      case HeroTimerStyle.minimalistTypographic:
-        return _buildStyleMinimalist(metrics, pageColor);
-    }
-  }
+  /// Left Side Helper: Clean Vertical Detailed Time Breakdown
+  Widget _buildVerticalTimeBreakdown(Duration liveDuration, Color primaryColor) {
+    final int totalDays = liveDuration.inDays;
+    final int years = totalDays ~/ 365;
+    final int months = (totalDays % 365) ~/ 30;
+    final int days = totalDays % 30;
+    final int hours = liveDuration.inHours % 24;
+    final int minutes = liveDuration.inMinutes % 60;
 
-  // 1. Eclipse (Güneş Tutulması)
-  Widget _buildStyleEclipse(QuitStats metrics, Color pageColor) {
-    return Container(
-      width: double.infinity,
-      height: 245,
-      decoration: BoxDecoration(
-        color: const Color(0xFF0F172A),
-        borderRadius: BorderRadius.circular(28),
-        border: Border.all(
-          color: Colors.white.withOpacity(0.08),
-          width: 1,
-        ),
-      ),
-      child: Center(
-        child: Container(
-          width: 220,
-          height: 220,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: const Color(0xFF0B1019),
-            boxShadow: [
-              BoxShadow(
-                color: pageColor.withOpacity(0.15),
-                blurRadius: 40,
-                spreadRadius: 10,
-              ),
-              BoxShadow(
-                color: pageColor.withOpacity(0.6),
-                blurRadius: 4,
-                spreadRadius: 1,
-              ),
-            ],
-            border: Border.all(
-              color: pageColor.withOpacity(0.8),
-              width: 1.5,
-            ),
-          ),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
+    final List<Map<String, String>> segments = [];
+    if (years > 0) segments.add({'val': '$years', 'unit': 'YIL'});
+    if (months > 0 || years > 0) segments.add({'val': '$months', 'unit': 'AY'});
+    segments.add({'val': years > 0 || months > 0 ? '$days' : '$totalDays', 'unit': 'GÜN'});
+    segments.add({'val': '$hours', 'unit': 'SAAT'});
+    segments.add({'val': '$minutes', 'unit': 'DAKİKA'});
+
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: segments.map((seg) {
+        return Padding(
+          padding: const EdgeInsets.symmetric(vertical: 1.5),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
             children: [
-              Icon(_getPageIcon(_tapIndex), color: pageColor, size: 20),
-              const SizedBox(height: 8),
               Text(
-                _getPageTitle(_tapIndex),
-                style: GoogleFonts.plusJakartaSans(
-                  color: Colors.white70,
-                  fontSize: 10,
-                  letterSpacing: 2.0,
-                  fontWeight: FontWeight.w600,
+                seg['val']!,
+                style: GoogleFonts.rajdhani(
+                  fontSize: 22,
+                  fontWeight: FontWeight.w800,
+                  color: Colors.white,
+                  letterSpacing: -0.5,
+                  shadows: [
+                    Shadow(
+                      color: primaryColor.withOpacity(0.5),
+                      blurRadius: 8,
+                    ),
+                  ],
                 ),
               ),
-              const SizedBox(height: 12),
-              SizedBox(
-                width: 180,
-                child: _buildMetricDataContent(metrics, pageColor, fontSizeScale: 1.1),
+              const SizedBox(width: 5),
+              Text(
+                seg['unit']!,
+                style: GoogleFonts.plusJakartaSans(
+                  fontSize: 10,
+                  fontWeight: FontWeight.w600,
+                  color: Colors.white60,
+                  letterSpacing: 0.5,
+                ),
               ),
-              const SizedBox(height: 16),
-              _buildDotIndicators(),
             ],
           ),
-        ),
-      ),
+        );
+      }).toList(),
     );
   }
 
-  // 3. Linear Progress
-  Widget _buildStyleLinearProgress(QuitStats metrics, Color pageColor, double progressValue) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 20),
-      decoration: BoxDecoration(
-        color: const Color(0xFF131B26),
-        borderRadius: BorderRadius.circular(24),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            _getPageTitle(_tapIndex),
-            style: GoogleFonts.plusJakartaSans(
-              color: Colors.white54,
-              fontSize: 12,
-              fontWeight: FontWeight.w500,
+  /// Right Side Helper: Massive Dynamic 3D Seconds Counter wrapped strictly in FittedBox
+  Widget _buildMassive3DSecondsCounter(int seconds, Color primaryColor) {
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        Expanded(
+          child: Center(
+            child: FittedBox(
+              fit: BoxFit.contain,
+              child: Text(
+                seconds.toString().padLeft(2, '0'),
+                style: GoogleFonts.rajdhani(
+                  fontSize: 140,
+                  fontWeight: FontWeight.w900,
+                  color: Colors.white,
+                  letterSpacing: -3,
+                  shadows: [
+                    Shadow(
+                      color: primaryColor.withOpacity(0.85),
+                      blurRadius: 36,
+                    ),
+                    Shadow(
+                      color: primaryColor.withOpacity(0.50),
+                      offset: const Offset(3, 5),
+                      blurRadius: 14,
+                    ),
+                    Shadow(
+                      color: Colors.black.withOpacity(0.90),
+                      offset: const Offset(4, 7),
+                      blurRadius: 8,
+                    ),
+                  ],
+                ),
+              ),
             ),
           ),
-          const SizedBox(height: 8),
-          _buildMetricDataContent(metrics, pageColor, fontSizeScale: 1.3),
-          const SizedBox(height: 24),
-          Stack(
-            children: [
-              Container(
-                height: 6,
-                decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.05),
-                  borderRadius: BorderRadius.circular(3),
-                ),
+        ),
+        const SizedBox(height: 2),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+              width: 6,
+              height: 6,
+              decoration: BoxDecoration(
+                color: const Color(0xFF00E5FF),
+                shape: BoxShape.circle,
+                boxShadow: [
+                  BoxShadow(
+                    color: const Color(0xFF00E5FF).withOpacity(0.8),
+                    blurRadius: 6,
+                    spreadRadius: 1,
+                  ),
+                ],
               ),
-              AnimatedContainer(
-                duration: const Duration(milliseconds: 800),
-                curve: Curves.easeOutCubic,
-                height: 6,
-                width: MediaQuery.of(context).size.width * progressValue,
-                decoration: BoxDecoration(
-                  color: pageColor,
-                  borderRadius: BorderRadius.circular(3),
-                  boxShadow: [BoxShadow(color: pageColor, blurRadius: 8)],
-                ),
+            ),
+            const SizedBox(width: 5),
+            Text(
+              "SANİYE • CANLI",
+              style: GoogleFonts.plusJakartaSans(
+                fontSize: 9.5,
+                fontWeight: FontWeight.w800,
+                color: Colors.white70,
+                letterSpacing: 1.0,
               ),
-            ],
-          ),
-        ],
-      ),
+            ),
+          ],
+        ),
+      ],
     );
   }
 
-  // 4. Minimalist Ambient
-  Widget _buildStyleMinimalist(QuitStats metrics, Color pageColor) {
+  /// 3. Right Column: Compact Bento Card
+  Widget _buildCompactBentoCard({
+    required String title,
+    required String value,
+    required IconData icon,
+    required Color accentColor,
+    required Color pageColor,
+  }) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.symmetric(vertical: 40, horizontal: 20),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       decoration: BoxDecoration(
-        color: Colors.transparent,
-        borderRadius: BorderRadius.circular(32),
+        color: const Color(0xFF131B26).withOpacity(0.85),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: accentColor.withOpacity(0.30),
+          width: 1.0,
+        ),
         boxShadow: [
-          BoxShadow(color: pageColor.withOpacity(0.08), blurRadius: 60, spreadRadius: 10),
+          BoxShadow(
+            color: accentColor.withOpacity(0.10),
+            blurRadius: 8,
+            spreadRadius: 1,
+          ),
         ],
       ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
+      child: Row(
         children: [
-          _buildMetricDataContent(metrics, pageColor, fontSizeScale: 1.4),
-          const SizedBox(height: 16),
-          Text(
-            _getPageTitle(_tapIndex),
-            style: GoogleFonts.plusJakartaSans(
-              color: pageColor.withOpacity(0.8),
-              fontSize: 12,
-              letterSpacing: 3.0,
-              fontWeight: FontWeight.w500,
+          Container(
+            padding: const EdgeInsets.all(6),
+            decoration: BoxDecoration(
+              color: accentColor.withOpacity(0.15),
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(
+                color: accentColor.withOpacity(0.30),
+                width: 0.8,
+              ),
+            ),
+            child: Icon(
+              icon,
+              size: 14,
+              color: accentColor,
+            ),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: GoogleFonts.plusJakartaSans(
+                    fontSize: 8.5,
+                    fontWeight: FontWeight.w700,
+                    color: Colors.white54,
+                    letterSpacing: 0.7,
+                  ),
+                ),
+                const SizedBox(height: 1),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    value,
+                    style: GoogleFonts.rajdhani(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w800,
+                      color: Colors.white,
+                      letterSpacing: -0.2,
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
         ],
@@ -1216,14 +1672,13 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
             ),
           ),
 
-          // Main SafeArea Scrollable View
+          // Main Single-Screen Non-Scrollable Viewport
           SafeArea(
-            child: SingleChildScrollView(
-              physics: const BouncingScrollPhysics(),
+            child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               child: Column(
                 children: [
-                  // 1. Top Header Bar
+                  // 1. Top Header Bar (Greeting & Menu)
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
@@ -1287,395 +1742,209 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                     ],
                   ),
 
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 10),
 
-                  // 2. Main View Switcher
-                  _isZenMode
-                      ? ZenViewWidget(
-                          key: const ValueKey<String>('zen_recovery_view'),
-                          accentColor: currentRank.primaryColor,
-                          onReturnToDashboard: () {
-                            setState(() {
-                              _isZenMode = false;
-                            });
-                          },
-                        )
-                      : Column(
-                          children: [
-                            // Top Hero Bento Timer
-                            if (ceremonyState.isCeremonyActive &&
-                                ceremonyState.ceremonyMedal != null) ...[
-                              MedalCeremonyOverlay(
-                                medal: ceremonyState.ceremonyMedal!,
-                                quitDate: metrics.startDate,
-                                userName: ref.watch(currentUserProvider)?.displayName,
-                                onAccept: () {
-                                  ref
-                                      .read(medalCeremonyNotifierProvider.notifier)
-                                      .acceptCeremony();
-                                },
-                              ),
-                              const SizedBox(height: 16),
-                            ] else ...[
-                              _buildHeroTimerCard(
-                                metrics: metrics,
-                                currentRank: currentRank,
-                                progressValue: progressValue,
-                              ),
-                              const SizedBox(height: 14),
-                            ],
+                  // 2. Main Single-Screen Viewport Content
+                  Expanded(
+                    child: _isZenMode
+                        ? ZenViewWidget(
+                            key: const ValueKey<String>('zen_recovery_view'),
+                            accentColor: currentRank.primaryColor,
+                            onReturnToDashboard: () {
+                              setState(() {
+                                _isZenMode = false;
+                              });
+                            },
+                          )
+                        : Column(
+                            children: [
+                              // Top Medal Ceremony Overlay (if active)
+                              if (ceremonyState.isCeremonyActive &&
+                                  ceremonyState.ceremonyMedal != null) ...[
+                                MedalCeremonyOverlay(
+                                  medal: ceremonyState.ceremonyMedal!,
+                                  quitDate: metrics.startDate,
+                                  userName: ref.watch(currentUserProvider)?.displayName,
+                                  onAccept: () {
+                                    ref
+                                        .read(medalCeremonyNotifierProvider.notifier)
+                                        .acceptCeremony();
+                                  },
+                                ),
+                                const SizedBox(height: 10),
+                              ],
 
-                            // 3. Responsive Middle Bento Grid Section (2 Columns)
-                            Row(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                // Left Column: Water Capsule + Vertical Quick Water Action Strip Card
-                                Expanded(
-                                  flex: 1,
-                                  child: Container(
-                                    height: 290,
-                                    padding: const EdgeInsets.symmetric(
-                                        horizontal: 10, vertical: 12),
-                                    decoration: BoxDecoration(
-                                      color: const Color(0xFF131B26).withOpacity(0.85),
-                                      borderRadius: BorderRadius.circular(24),
-                                      border: Border.all(
-                                        color: const Color(0xFF10B981).withOpacity(0.4),
-                                        width: 1.2,
+                              // 2. Top Section: The Time Focal Point (Full Width)
+                              Expanded(
+                                flex: 5,
+                                child: _buildHeroTimerCard(
+                                  metrics: metrics,
+                                  currentRank: currentRank,
+                                  progressValue: progressValue,
+                                ),
+                              ),
+
+                              const SizedBox(height: 10),
+
+                              // 3. Middle Section: Water Tracker + 3 Stacked Metric Cards
+                              Expanded(
+                                flex: 4,
+                                child: Row(
+                                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                                  children: [
+                                    // Left Column: Water Capsule + Vertical Quick Water Strip
+                                    Expanded(
+                                      flex: 1,
+                                      child: Container(
+                                        padding: const EdgeInsets.symmetric(
+                                            horizontal: 10, vertical: 10),
+                                        decoration: BoxDecoration(
+                                          color: const Color(0xFF131B26).withOpacity(0.85),
+                                          borderRadius: BorderRadius.circular(22),
+                                          border: Border.all(
+                                            color: const Color(0xFF10B981).withOpacity(0.4),
+                                            width: 1.2,
+                                          ),
+                                        ),
+                                        child: Row(
+                                          children: [
+                                            // Water Capsule Tube
+                                            Expanded(
+                                              flex: 5,
+                                              child: WaterCapsuleWidget(
+                                                currentLiters: waterLiters,
+                                                targetLiters: targetLiters,
+                                                onTap: () => _showWaterLogBottomSheet(
+                                                    context,
+                                                    isAdding: true),
+                                                onLongPress: () => _showWaterLogBottomSheet(
+                                                    context,
+                                                    isAdding: true),
+                                              ),
+                                            ),
+                                            const SizedBox(width: 8),
+                                            // Vertical Water Quick Action Strip
+                                            Expanded(
+                                              flex: 4,
+                                              child: Column(
+                                                mainAxisAlignment:
+                                                    MainAxisAlignment.spaceBetween,
+                                                children: [
+                                                  _buildQuickWaterItem(
+                                                      "200ml", 200, Icons.local_drink_rounded),
+                                                  _buildQuickWaterItem(
+                                                      "330ml", 330, Icons.local_cafe_rounded),
+                                                  _buildQuickWaterItem(
+                                                      "500ml", 500, Icons.water_drop_rounded),
+                                                  _buildQuickWaterItem(
+                                                      "1000ml", 1000, Icons.water_rounded),
+                                                  _buildUndoWaterItem(),
+                                                ],
+                                              ),
+                                            ),
+                                          ],
+                                        ),
                                       ),
                                     ),
-                                    child: Row(
-                                      children: [
-                                        // Left Side: Narrowed Stadium Water Capsule Tube
-                                        Expanded(
-                                          flex: 5,
-                                          child: WaterCapsuleWidget(
-                                            currentLiters: waterLiters,
-                                            targetLiters: targetLiters,
-                                            onTap: () => _showWaterLogBottomSheet(
-                                                context,
-                                                isAdding: true),
-                                            onLongPress: () => _showWaterLogBottomSheet(
-                                                context,
-                                                isAdding: true),
-                                          ),
-                                        ),
 
-                                        const SizedBox(width: 8),
+                                    const SizedBox(width: 10),
 
-                                        // Right Side: Vertical Action Strip (200ml, 330ml, 500ml, 1000ml, and Undo)
-                                        Expanded(
-                                          flex: 4,
-                                          child: Column(
-                                            mainAxisAlignment:
-                                                MainAxisAlignment.spaceBetween,
-                                            children: [
-                                              _buildQuickWaterItem(
-                                                  "200ml", 200, Icons.local_drink_rounded),
-                                              _buildQuickWaterItem(
-                                                  "330ml", 330, Icons.local_cafe_rounded),
-                                              _buildQuickWaterItem(
-                                                  "500ml", 500, Icons.water_drop_rounded),
-                                              _buildQuickWaterItem(
-                                                  "1000ml", 1000, Icons.water_rounded),
-                                              _buildUndoWaterItem(),
-                                            ],
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-
-                                const SizedBox(width: 12),
-
-                                // Right Column: Crisis Card + Dual Gauges
-                                Expanded(
-                                  flex: 1,
-                                  child: SizedBox(
-                                    height: 290,
-                                    child: Column(
-                                      children: [
-                                        // Item 1: Prominent Crisis / SOS Card
-                                        Expanded(
-                                          flex: 3,
-                                          child: Container(
-                                            width: double.infinity,
-                                            padding: const EdgeInsets.symmetric(vertical: 10),
-                                            decoration: BoxDecoration(
-                                              color: const Color(0xFF131B26).withOpacity(0.85),
-                                              borderRadius: BorderRadius.circular(20),
-                                              border: Border.all(
-                                                color: Colors.white.withOpacity(0.12),
-                                                width: 1,
-                                              ),
-                                            ),
-                                            child: Column(
-                                              mainAxisAlignment:
-                                                  MainAxisAlignment.center,
-                                              children: [
-                                                GestureDetector(
-                                                  onTap: () {
-                                                    HapticFeedback.mediumImpact();
-                                                    ref
-                                                        .read(breathingProvider.notifier)
-                                                        .startExercise();
-                                                  },
-                                                  onLongPress: () {
-                                                    HapticFeedback.heavyImpact();
-                                                    _showUrgeDialog(context);
-                                                  },
-                                                  child: Container(
-                                                    width: 62,
-                                                    height: 62,
-                                                    decoration: BoxDecoration(
-                                                      shape: BoxShape.circle,
-                                                      gradient: const RadialGradient(
-                                                        colors: [
-                                                          Color(0xFFFF5252),
-                                                          Color(0xFFD32F2F),
-                                                        ],
-                                                      ),
-                                                      boxShadow: [
-                                                        BoxShadow(
-                                                          color: Colors.redAccent.withOpacity(0.6),
-                                                          blurRadius: 20,
-                                                          spreadRadius: 3,
-                                                        ),
-                                                      ],
-                                                    ),
-                                                    child: const Center(
-                                                      child: Text(
-                                                        "SOS",
-                                                        style: TextStyle(
-                                                          color: Colors.white,
-                                                          fontWeight: FontWeight.w900,
-                                                          fontSize: 15,
-                                                          letterSpacing: 1.1,
-                                                        ),
-                                                      ),
-                                                    ),
-                                                  ),
-                                                ),
-                                                const SizedBox(height: 6),
-                                                FittedBox(
-                                                  fit: BoxFit.scaleDown,
-                                                  child: Text(
-                                                    "Nefes & Destek Egzersizi",
-                                                    style: GoogleFonts.plusJakartaSans(
-                                                      color: Colors.redAccent.withOpacity(0.85),
-                                                      fontSize: 10,
-                                                      fontWeight: FontWeight.w600,
-                                                    ),
-                                                  ),
-                                                ),
-                                              ],
+                                    // Right Column: 3 Metric Cards Stacked Neatly
+                                    Expanded(
+                                      flex: 1,
+                                      child: Column(
+                                        children: [
+                                          // 1. TOPLAM TASARRUF
+                                          Expanded(
+                                            child: _buildCompactBentoCard(
+                                              title: "TOPLAM TASARRUF",
+                                              value: CurrencyFormatter.format(metrics.savedMoney),
+                                              icon: Icons.account_balance_wallet_rounded,
+                                              accentColor: const Color(0xFF10B981),
+                                              pageColor: currentRank.primaryColor,
                                             ),
                                           ),
-                                        ),
-
-                                        const SizedBox(height: 10),
-
-                                        // Item 2: Dual Mini Gauges Row
-                                        Expanded(
-                                          flex: 2,
-                                          child: Row(
-                                            children: [
-                                              // Lungs Card
-                                              Expanded(
-                                                child: GestureDetector(
-                                                  onTap: () {
-                                                    HapticFeedback.lightImpact();
-                                                    Navigator.push(
-                                                      context,
-                                                      MaterialPageRoute(
-                                                        builder: (context) =>
-                                                            const HealthGainsScreen(),
-                                                      ),
-                                                    );
-                                                  },
-                                                  child: Container(
-                                                    padding: const EdgeInsets.symmetric(
-                                                        vertical: 8, horizontal: 4),
-                                                    decoration: BoxDecoration(
-                                                      color: const Color(0xFF131B26).withOpacity(0.85),
-                                                      borderRadius: BorderRadius.circular(20),
-                                                      border: Border.all(
-                                                        color: Colors.white.withOpacity(0.12),
-                                                        width: 1,
-                                                      ),
-                                                    ),
-                                                    child: Column(
-                                                      mainAxisAlignment: MainAxisAlignment.center,
-                                                      children: [
-                                                        SizedBox(
-                                                          width: 28,
-                                                          height: 28,
-                                                          child: CircularProgressIndicator(
-                                                            value: 0.84,
-                                                            strokeWidth: 3,
-                                                            valueColor:
-                                                                const AlwaysStoppedAnimation<Color>(
-                                                              Color(0xFF00E5FF),
-                                                            ),
-                                                            backgroundColor: Colors.white10,
-                                                          ),
-                                                        ),
-                                                        const SizedBox(height: 4),
-                                                        FittedBox(
-                                                          fit: BoxFit.scaleDown,
-                                                          child: Text(
-                                                            "Lungs",
-                                                            style: GoogleFonts.plusJakartaSans(
-                                                              color: Colors.white70,
-                                                              fontSize: 10,
-                                                              fontWeight: FontWeight.w600,
-                                                            ),
-                                                          ),
-                                                        ),
-                                                        FittedBox(
-                                                          fit: BoxFit.scaleDown,
-                                                          child: Text(
-                                                            "%84",
-                                                            style: GoogleFonts.plusJakartaSans(
-                                                              color: const Color(0xFF00E5FF),
-                                                              fontSize: 11,
-                                                              fontWeight: FontWeight.bold,
-                                                            ),
-                                                          ),
-                                                        ),
-                                                      ],
-                                                    ),
-                                                  ),
-                                                ),
-                                              ),
-
-                                              const SizedBox(width: 8),
-
-                                              // Daily Goal Card
-                                              Expanded(
-                                                child: GestureDetector(
-                                                  onTap: () {
-                                                    HapticFeedback.lightImpact();
-                                                    Navigator.push(
-                                                      context,
-                                                      MaterialPageRoute(
-                                                        builder: (context) =>
-                                                            const AnalyticsDashboard(),
-                                                      ),
-                                                    );
-                                                  },
-                                                  child: Container(
-                                                    padding: const EdgeInsets.symmetric(
-                                                        vertical: 8, horizontal: 4),
-                                                    decoration: BoxDecoration(
-                                                      color: const Color(0xFF131B26).withOpacity(0.85),
-                                                      borderRadius: BorderRadius.circular(20),
-                                                      border: Border.all(
-                                                        color: Colors.white.withOpacity(0.12),
-                                                        width: 1,
-                                                      ),
-                                                    ),
-                                                    child: Column(
-                                                      mainAxisAlignment: MainAxisAlignment.center,
-                                                      children: [
-                                                        SizedBox(
-                                                          width: 28,
-                                                          height: 28,
-                                                          child: CircularProgressIndicator(
-                                                            value: 0.60,
-                                                            strokeWidth: 3,
-                                                            valueColor:
-                                                                const AlwaysStoppedAnimation<Color>(
-                                                              Color(0xFF10B981),
-                                                            ),
-                                                            backgroundColor: Colors.white10,
-                                                          ),
-                                                        ),
-                                                        const SizedBox(height: 4),
-                                                        FittedBox(
-                                                          fit: BoxFit.scaleDown,
-                                                          child: Text(
-                                                            "Daily Goal",
-                                                            style: GoogleFonts.plusJakartaSans(
-                                                              color: Colors.white70,
-                                                              fontSize: 10,
-                                                              fontWeight: FontWeight.w600,
-                                                            ),
-                                                          ),
-                                                        ),
-                                                        FittedBox(
-                                                          fit: BoxFit.scaleDown,
-                                                          child: Text(
-                                                            "%60",
-                                                            style: GoogleFonts.plusJakartaSans(
-                                                              color: const Color(0xFF10B981),
-                                                              fontSize: 11,
-                                                              fontWeight: FontWeight.bold,
-                                                            ),
-                                                          ),
-                                                        ),
-                                                      ],
-                                                    ),
-                                                  ),
-                                                ),
-                                              ),
-                                            ],
+                                          const SizedBox(height: 6),
+                                          // 2. KAZANILAN ÖMÜR
+                                          Expanded(
+                                            child: _buildCompactBentoCard(
+                                              title: "KAZANILAN ÖMÜR",
+                                              value: _formatLifeRegained(metrics.lifeRegainedMinutes),
+                                              icon: Icons.favorite_rounded,
+                                              accentColor: const Color(0xFFFF2A6D),
+                                              pageColor: currentRank.primaryColor,
+                                            ),
                                           ),
-                                        ),
-                                      ],
+                                          const SizedBox(height: 6),
+                                          // 3. İÇİLMEYEN SİGARA
+                                          Expanded(
+                                            child: _buildCompactBentoCard(
+                                              title: "İÇİLMEYEN SİGARA",
+                                              value: CurrencyFormatter.formatInteger(metrics.notSmokedCount, suffix: 'Dal'),
+                                              icon: Icons.smoke_free_rounded,
+                                              accentColor: const Color(0xFF00E5FF),
+                                              pageColor: currentRank.primaryColor,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
                                     ),
-                                  ),
+                                  ],
                                 ),
-                              ],
-                            ),
+                              ),
 
-                            const SizedBox(height: 100),
-                          ],
-                        ),
+                              const SizedBox(height: 72), // Space for floating bottom nav bar
+                            ],
+                          ),
+                  ),
                 ],
               ),
             ),
           ),
 
-          // Floating Navigation Bar
+          // Integrated Bottom Navigation Bar with Center Glowing SOS FAB
           Positioned(
-            bottom: 20,
-            left: 20,
-            right: 20,
+            bottom: 12,
+            left: 16,
+            right: 16,
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(35),
+              borderRadius: BorderRadius.circular(32),
               child: BackdropFilter(
                 filter: ui.ImageFilter.blur(sigmaX: 18, sigmaY: 18),
                 child: Container(
-                  height: 68,
+                  height: 64,
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF131B26).withOpacity(0.75),
+                    color: const Color(0xFF131B26).withOpacity(0.85),
                     border: Border.all(
                       color: Colors.white.withOpacity(0.12),
                       width: 1,
                     ),
-                    borderRadius: BorderRadius.circular(35),
+                    borderRadius: BorderRadius.circular(32),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.4),
+                        blurRadius: 20,
+                        offset: const Offset(0, 8),
+                      ),
+                    ],
                   ),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                     children: [
-                      // Active Home Tile
-                      Container(
-                        width: 48,
-                        height: 48,
-                        decoration: BoxDecoration(
-                          color: Colors.white.withOpacity(0.15),
-                          borderRadius: BorderRadius.circular(16),
-                        ),
-                        child: const Icon(
-                          Icons.home_rounded,
+                      // 1. Dashboard (Home)
+                      IconButton(
+                        icon: const Icon(
+                          Icons.space_dashboard_rounded,
                           color: Colors.white,
                           size: 24,
                         ),
+                        onPressed: () {
+                          HapticFeedback.lightImpact();
+                        },
                       ),
 
-                      // Heart / Health Gains Icon
+                      // 2. Health Gains (Heart)
                       IconButton(
                         icon: const Icon(
                           Icons.favorite_outline_rounded,
@@ -1693,7 +1962,10 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                         },
                       ),
 
-                      // Stats Icon
+                      // 3. Center Glowing SOS FAB
+                      const GlassSphereSOSButton(),
+
+                      // 4. Analytics / Stats
                       IconButton(
                         icon: const Icon(
                           Icons.bar_chart_rounded,
@@ -1711,7 +1983,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                         },
                       ),
 
-                      // Achievements Icon
+                      // 5. Achievements
                       IconButton(
                         icon: const Icon(
                           Icons.emoji_events_outlined,
@@ -2295,5 +2567,64 @@ class _WaterBottomSheetContentState
         ),
       ),
     );
+  }
+}
+
+class _EclipseRingPainter extends CustomPainter {
+  final Color ringColor;
+  final Color backgroundColor;
+
+  const _EclipseRingPainter({
+    required this.ringColor,
+    required this.backgroundColor,
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = Offset(size.width / 2, size.height / 2);
+    final radius = math.min(size.width, size.height) * 0.38;
+
+    if (radius <= 0) return;
+
+    // Outer glow aura (Corona effect)
+    final glowPaint = Paint()
+      ..color = ringColor.withOpacity(0.25)
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 28)
+      ..style = PaintingStyle.fill;
+    canvas.drawCircle(center, radius + 12, glowPaint);
+
+    // Subtle outer halo ring
+    final haloPaint = Paint()
+      ..color = ringColor.withOpacity(0.15)
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 10)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 14;
+    canvas.drawCircle(center, radius, haloPaint);
+
+    // Eclipse bright corona ring gradient
+    final ringPaint = Paint()
+      ..shader = RadialGradient(
+        colors: [
+          ringColor,
+          ringColor.withOpacity(0.8),
+          ringColor.withOpacity(0.0),
+        ],
+        stops: const [0.85, 0.95, 1.0],
+      ).createShader(Rect.fromCircle(center: center, radius: radius + 8))
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 3.5;
+    canvas.drawCircle(center, radius, ringPaint);
+
+    // Inner dark eclipse body
+    final darkCorePaint = Paint()
+      ..color = backgroundColor
+      ..style = PaintingStyle.fill;
+    canvas.drawCircle(center, radius - 2, darkCorePaint);
+  }
+
+  @override
+  bool shouldRepaint(covariant _EclipseRingPainter oldDelegate) {
+    return oldDelegate.ringColor != ringColor ||
+        oldDelegate.backgroundColor != backgroundColor;
   }
 }
