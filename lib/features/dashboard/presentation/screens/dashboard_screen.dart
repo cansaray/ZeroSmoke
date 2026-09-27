@@ -8,6 +8,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:sensors_plus/sensors_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:zero_smoke/core/navigation/app_router.dart';
+import 'package:zero_smoke/core/navigation/navigation_provider.dart';
 import 'package:zero_smoke/core/services/auth_cleanup_service.dart';
 import 'package:zero_smoke/core/services/home_widget_service.dart';
 import 'package:zero_smoke/core/services/preferences_service.dart';
@@ -1256,15 +1257,15 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
 
                       return Row(
                         children: [
-                          // Left Side: 6-Unit Orbital Arc Breakdown (YIL, AY, HAFTA, GÜN, SAAT, DAKİKA)
+                          // Left Side: Shifted-Right Time Breakdown (Closing Visual Gap)
                           Expanded(
-                            flex: 1,
+                            flex: 11,
                             child: _buildVerticalTimeBreakdown(liveDuration, pageColor),
                           ),
-                          const SizedBox(width: 8),
-                          // Right Side: Massive Dynamic 3D Seconds Counter in FittedBox
+                          const SizedBox(width: 4),
+                          // Right Side: 10% Reduced 3D Seconds Counter (126pt)
                           Expanded(
-                            flex: 1,
+                            flex: 9,
                             child: _buildMassive3DSecondsCounter(seconds, pageColor),
                           ),
                         ],
@@ -1280,7 +1281,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
     );
   }
 
-  /// Left Side Helper: Clean & Visible Time Breakdown (Outer 3D Numbers + Inner Labels)
+  /// Left Side Helper: Shifted-Right Decoupled Time Breakdown (Closing Center Gap)
   Widget _buildVerticalTimeBreakdown(Duration liveDuration, Color primaryColor) {
     final int totalDays = liveDuration.inDays;
     final int years = totalDays ~/ 365;
@@ -1302,11 +1303,11 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
     ];
 
     return Container(
-      padding: const EdgeInsets.only(left: 28.0, right: 6.0),
-      alignment: Alignment.centerLeft,
+      padding: const EdgeInsets.only(left: 50.0, right: 2.0),
+      alignment: Alignment.centerRight,
       child: FittedBox(
         fit: BoxFit.scaleDown,
-        alignment: Alignment.centerLeft,
+        alignment: Alignment.centerRight,
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -1362,7 +1363,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
     );
   }
 
-  /// Right Side Helper: Massive Dynamic 3D Seconds Counter
+  /// Right Side Helper: Massive Dynamic 3D Seconds Counter (Reduced 10% to 126pt)
   Widget _buildMassive3DSecondsCounter(int seconds, Color primaryColor) {
     return Center(
       child: FittedBox(
@@ -1370,7 +1371,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
         child: Text(
           seconds.toString().padLeft(2, '0'),
           style: GoogleFonts.rajdhani(
-            fontSize: 140,
+            fontSize: 126,
             fontWeight: FontWeight.w900,
             color: Colors.white,
             letterSpacing: -3,
@@ -1396,17 +1397,16 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
     );
   }
 
-  /// 3. Right Column: Compact Bento Card
+  /// 3. Right Column: Pure Data Compact Bento Card (No Icons, Pure Typography)
   Widget _buildCompactBentoCard({
     required String title,
     required String value,
-    required IconData icon,
     required Color accentColor,
     required Color pageColor,
   }) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
         color: const Color(0xFF131B26).withOpacity(0.85),
         borderRadius: BorderRadius.circular(16),
@@ -1422,59 +1422,86 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
           ),
         ],
       ),
-      child: Row(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            padding: const EdgeInsets.all(6),
-            decoration: BoxDecoration(
-              color: accentColor.withOpacity(0.15),
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(
-                color: accentColor.withOpacity(0.30),
-                width: 0.8,
-              ),
-            ),
-            child: Icon(
-              icon,
-              size: 14,
-              color: accentColor,
+          Text(
+            title,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: GoogleFonts.plusJakartaSans(
+              fontSize: 9.0,
+              fontWeight: FontWeight.w700,
+              color: Colors.white54,
+              letterSpacing: 0.8,
             ),
           ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: GoogleFonts.plusJakartaSans(
-                    fontSize: 8.5,
-                    fontWeight: FontWeight.w700,
-                    color: Colors.white54,
-                    letterSpacing: 0.7,
-                  ),
-                ),
-                const SizedBox(height: 1),
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    value,
-                    style: GoogleFonts.rajdhani(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w800,
-                      color: Colors.white,
-                      letterSpacing: -0.2,
-                    ),
-                  ),
-                ),
-              ],
+          const SizedBox(height: 2),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(
+              value,
+              style: GoogleFonts.rajdhani(
+                fontSize: 17,
+                fontWeight: FontWeight.w800,
+                color: Colors.white,
+                letterSpacing: -0.2,
+              ),
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  /// Bottom Navigation Item with Interactive Glowing Selection Pill
+  Widget _buildBottomNavItem({
+    required int index,
+    required IconData icon,
+    required IconData activeIcon,
+    required bool isSelected,
+    required VoidCallback onTap,
+  }) {
+    return GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: AnimatedScale(
+        scale: isSelected ? 1.08 : 1.0,
+        duration: const Duration(milliseconds: 200),
+        curve: Curves.easeOutCubic,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 250),
+          curve: Curves.easeOutCubic,
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          decoration: BoxDecoration(
+            color: isSelected
+                ? const Color(0xFF00E5FF).withOpacity(0.18)
+                : Colors.transparent,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(
+              color: isSelected
+                  ? const Color(0xFF00E5FF).withOpacity(0.40)
+                  : Colors.transparent,
+              width: 1,
+            ),
+            boxShadow: isSelected
+                ? [
+                    BoxShadow(
+                      color: const Color(0xFF00E5FF).withOpacity(0.25),
+                      blurRadius: 12,
+                      spreadRadius: 1,
+                    ),
+                  ]
+                : [],
+          ),
+          child: Icon(
+            isSelected ? activeIcon : icon,
+            color: isSelected ? const Color(0xFF00E5FF) : Colors.white54,
+            size: 22,
+          ),
+        ),
       ),
     );
   }
@@ -1809,7 +1836,6 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                                             child: _buildCompactBentoCard(
                                               title: "TOPLAM TASARRUF",
                                               value: CurrencyFormatter.format(metrics.savedMoney),
-                                              icon: Icons.account_balance_wallet_rounded,
                                               accentColor: const Color(0xFF10B981),
                                               pageColor: currentRank.primaryColor,
                                             ),
@@ -1820,7 +1846,6 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                                             child: _buildCompactBentoCard(
                                               title: "KAZANILAN ÖMÜR",
                                               value: _formatLifeRegained(metrics.lifeRegainedMinutes),
-                                              icon: Icons.favorite_rounded,
                                               accentColor: const Color(0xFFFF2A6D),
                                               pageColor: currentRank.primaryColor,
                                             ),
@@ -1830,8 +1855,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                                           Expanded(
                                             child: _buildCompactBentoCard(
                                               title: "İÇİLMEYEN SİGARA",
-                                              value: CurrencyFormatter.formatInteger(metrics.notSmokedCount, suffix: 'Dal'),
-                                              icon: Icons.smoke_free_rounded,
+                                              value: CurrencyFormatter.formatInteger(metrics.notSmokedCount, suffix: 'Adet'),
                                               accentColor: const Color(0xFF00E5FF),
                                               pageColor: currentRank.primaryColor,
                                             ),
@@ -1852,7 +1876,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
             ),
           ),
 
-          // Integrated Bottom Navigation Bar with Center Glowing SOS FAB
+          // Integrated Bottom Navigation Bar with Interactive Selection & Center Glowing SOS FAB
           Positioned(
             bottom: 12,
             left: 16,
@@ -1879,78 +1903,84 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                       ),
                     ],
                   ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                    children: [
-                      // 1. Dashboard (Home)
-                      IconButton(
-                        icon: const Icon(
-                          Icons.space_dashboard_rounded,
-                          color: Colors.white,
-                          size: 24,
-                        ),
-                        onPressed: () {
-                          HapticFeedback.lightImpact();
-                        },
-                      ),
+                  child: Consumer(
+                    builder: (context, ref, child) {
+                      final navIndex = ref.watch(navigationIndexProvider);
 
-                      // 2. Health Gains (Heart)
-                      IconButton(
-                        icon: const Icon(
-                          Icons.favorite_outline_rounded,
-                          color: Colors.white54,
-                          size: 24,
-                        ),
-                        onPressed: () {
-                          HapticFeedback.lightImpact();
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => const HealthGainsScreen(),
-                            ),
-                          );
-                        },
-                      ),
+                      return Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                        children: [
+                          // 1. Dashboard (Home)
+                          _buildBottomNavItem(
+                            index: 0,
+                            icon: Icons.space_dashboard_outlined,
+                            activeIcon: Icons.space_dashboard_rounded,
+                            isSelected: navIndex == 0,
+                            onTap: () {
+                              HapticFeedback.lightImpact();
+                              ref.read(navigationIndexProvider.notifier).state = 0;
+                            },
+                          ),
 
-                      // 3. Center Glowing SOS FAB
-                      const GlassSphereSOSButton(),
+                          // 2. Health Gains (Heart)
+                          _buildBottomNavItem(
+                            index: 1,
+                            icon: Icons.favorite_outline_rounded,
+                            activeIcon: Icons.favorite_rounded,
+                            isSelected: navIndex == 1,
+                            onTap: () {
+                              HapticFeedback.lightImpact();
+                              ref.read(navigationIndexProvider.notifier).state = 1;
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) => const HealthGainsScreen(),
+                                ),
+                              );
+                            },
+                          ),
 
-                      // 4. Analytics / Stats
-                      IconButton(
-                        icon: const Icon(
-                          Icons.bar_chart_rounded,
-                          color: Colors.white54,
-                          size: 24,
-                        ),
-                        onPressed: () {
-                          HapticFeedback.lightImpact();
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => const AnalyticsDashboard(),
-                            ),
-                          );
-                        },
-                      ),
+                          // 3. Center Glowing SOS FAB
+                          const GlassSphereSOSButton(),
 
-                      // 5. Achievements
-                      IconButton(
-                        icon: const Icon(
-                          Icons.emoji_events_outlined,
-                          color: Colors.white54,
-                          size: 24,
-                        ),
-                        onPressed: () {
-                          HapticFeedback.lightImpact();
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => const AchievementsScreen(),
-                            ),
-                          );
-                        },
-                      ),
-                    ],
+                          // 4. Analytics
+                          _buildBottomNavItem(
+                            index: 2,
+                            icon: Icons.bar_chart_outlined,
+                            activeIcon: Icons.bar_chart_rounded,
+                            isSelected: navIndex == 2,
+                            onTap: () {
+                              HapticFeedback.lightImpact();
+                              ref.read(navigationIndexProvider.notifier).state = 2;
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) => const AnalyticsDashboard(),
+                                ),
+                              );
+                            },
+                          ),
+
+                          // 5. Achievements
+                          _buildBottomNavItem(
+                            index: 3,
+                            icon: Icons.emoji_events_outlined,
+                            activeIcon: Icons.emoji_events_rounded,
+                            isSelected: navIndex == 3,
+                            onTap: () {
+                              HapticFeedback.lightImpact();
+                              ref.read(navigationIndexProvider.notifier).state = 3;
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) => const AchievementsScreen(),
+                                ),
+                              );
+                            },
+                          ),
+                        ],
+                      );
+                    },
                   ),
                 ),
               ),

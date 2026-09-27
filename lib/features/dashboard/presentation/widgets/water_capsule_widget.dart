@@ -187,7 +187,7 @@ class _WaterCapsuleWidgetState extends State<WaterCapsuleWidget>
                         Text(
                           "${widget.currentLiters.toStringAsFixed(1)} / ${safeTarget.toStringAsFixed(1)} L",
                           style: GoogleFonts.plusJakartaSans(
-                            color: cyanAccent,
+                            color: Colors.white,
                             fontSize: 11,
                             fontWeight: FontWeight.w700,
                             shadows: [
