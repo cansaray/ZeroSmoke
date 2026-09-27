@@ -1280,7 +1280,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
     );
   }
 
-  /// Left Side Helper: Uniform Sized 180-Degree Left Orbital Arc Time Breakdown
+  /// Left Side Helper: Clean Vertical Timeline Time Breakdown
   Widget _buildVerticalTimeBreakdown(Duration liveDuration, Color primaryColor) {
     final int totalDays = liveDuration.inDays;
     final int years = totalDays ~/ 365;
@@ -1292,10 +1292,6 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
     final int hours = liveDuration.inHours % 24;
     final int minutes = liveDuration.inMinutes % 60;
 
-    // Uniform sizing across all 6 time units
-    const double numFontSize = 16.0;
-    const double unitFontSize = 9.5;
-
     final List<Map<String, String>> segments = [
       {'val': '$years', 'unit': 'YIL'},
       {'val': '$months', 'unit': 'AY'},
@@ -1305,79 +1301,56 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
       {'val': '$minutes', 'unit': 'DAKİKA'},
     ];
 
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final double width = constraints.maxWidth;
-        final double height = constraints.maxHeight;
-
-        if (width <= 0 || height <= 0) return const SizedBox.shrink();
-
-        // Inner Radius & Center Point Math (Sweet Spot)
-        final double cx = width * 0.58;
-        final double cy = height * 0.50;
-        final double radiusX = width * 0.32;
-        final double radiusY = height * 0.38;
-
-        return FittedBox(
+    return Padding(
+      padding: const EdgeInsets.only(left: 20.0, right: 12.0),
+      child: Center(
+        child: FittedBox(
           fit: BoxFit.scaleDown,
           alignment: Alignment.centerLeft,
-          child: SizedBox(
-            width: width,
-            height: height,
-            child: Stack(
-              clipBehavior: Clip.none,
-              children: List.generate(segments.length, (index) {
-                final seg = segments[index];
-
-                // Perfect 180-degree left arc distribution: -pi/2 (12:00) to +pi/2 (06:00) with step pi/5
-                final double theta = -math.pi / 2 + index * (math.pi / 5);
-
-                final double posX = (cx - radiusX * math.cos(theta) - 10)
-                    .clamp(10.0, math.max(10.0, width - 25));
-                final double posY = (cy + radiusY * math.sin(theta) - 10)
-                    .clamp(0.0, math.max(0.0, height - 20));
-
-                return Positioned(
-                  top: posY,
-                  left: posX,
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.baseline,
-                    textBaseline: TextBaseline.alphabetic,
-                    children: [
-                      Text(
-                        seg['val']!,
-                        style: GoogleFonts.rajdhani(
-                          fontSize: numFontSize,
-                          fontWeight: FontWeight.w800,
-                          color: Colors.white,
-                          letterSpacing: -0.5,
-                          shadows: [
-                            Shadow(
-                              color: primaryColor.withOpacity(0.65),
-                              blurRadius: 10,
-                            ),
-                          ],
-                        ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: segments.map((seg) {
+              return Padding(
+                padding: const EdgeInsets.symmetric(vertical: 2.0),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.baseline,
+                  textBaseline: TextBaseline.alphabetic,
+                  children: [
+                    Text(
+                      seg['val']!,
+                      style: GoogleFonts.rajdhani(
+                        fontSize: 18.0,
+                        fontWeight: FontWeight.w800,
+                        color: Colors.white,
+                        letterSpacing: -0.5,
+                        shadows: [
+                          Shadow(
+                            color: primaryColor.withOpacity(0.50),
+                            blurRadius: 8,
+                          ),
+                        ],
                       ),
-                      const SizedBox(width: 2.5),
-                      Text(
-                        seg['unit']!,
-                        style: GoogleFonts.plusJakartaSans(
-                          fontSize: unitFontSize,
-                          fontWeight: FontWeight.w600,
-                          color: Colors.white70,
-                          letterSpacing: 0.5,
-                        ),
+                    ),
+                    const SizedBox(width: 4),
+                    Text(
+                      seg['unit']!,
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 10.0,
+                        fontWeight: FontWeight.w600,
+                        color: Colors.white54,
+                        letterSpacing: 0.8,
                       ),
-                    ],
-                  ),
-                );
-              }),
-            ),
+                    ),
+                  ],
+                ),
+              );
+            }).toList(),
           ),
-        );
-      },
+        ),
+      ),
     );
   }
 
