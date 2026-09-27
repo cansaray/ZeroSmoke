@@ -1280,7 +1280,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
     );
   }
 
-  /// Left Side Helper: Clean 6-Unit Orbital Arc Detailed Time Breakdown (Cascading Typography)
+  /// Left Side Helper: Precise Analog Clock-Face Time Breakdown (20% Cascading Typography)
   Widget _buildVerticalTimeBreakdown(Duration liveDuration, Color primaryColor) {
     final int totalDays = liveDuration.inDays;
     final int years = totalDays ~/ 365;
@@ -1292,13 +1292,51 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
     final int hours = liveDuration.inHours % 24;
     final int minutes = liveDuration.inMinutes % 60;
 
-    final List<Map<String, dynamic>> segments = [
-      {'val': '$years', 'unit': 'YIL', 'numSize': 22.0, 'unitSize': 10.5},
-      {'val': '$months', 'unit': 'AY', 'numSize': 19.5, 'unitSize': 9.5},
-      {'val': '$weeks', 'unit': 'HAFTA', 'numSize': 17.5, 'unitSize': 9.0},
-      {'val': '$days', 'unit': 'GÜN', 'numSize': 15.5, 'unitSize': 8.5},
-      {'val': '$hours', 'unit': 'SAAT', 'numSize': 13.5, 'unitSize': 8.0},
-      {'val': '$minutes', 'unit': 'DAKİKA', 'numSize': 12.0, 'unitSize': 7.5},
+    // 20% Drop Rule Cascading Scale across 6 Analog Clock Positions:
+    // YIL (12:00) -> AY (10:30) -> HAFTA (09:00) -> GÜN (08:00) -> SAAT (07:00) -> DAKİKA (06:00)
+    final List<Map<String, dynamic>> clockSegments = [
+      {
+        'val': '$years',
+        'unit': 'YIL',
+        'numSize': 36.0,
+        'unitSize': 15.0,
+        'clockAngleDeg': 0.0, // 12:00 (Top Center)
+      },
+      {
+        'val': '$months',
+        'unit': 'AY',
+        'numSize': 28.8,
+        'unitSize': 12.0,
+        'clockAngleDeg': -45.0, // 10:30 (Upper Left)
+      },
+      {
+        'val': '$weeks',
+        'unit': 'HAFTA',
+        'numSize': 23.0,
+        'unitSize': 9.6,
+        'clockAngleDeg': -90.0, // 09:00 (Middle Left Apex)
+      },
+      {
+        'val': '$days',
+        'unit': 'GÜN',
+        'numSize': 18.4,
+        'unitSize': 7.7,
+        'clockAngleDeg': -120.0, // 08:00 (Lower Left)
+      },
+      {
+        'val': '$hours',
+        'unit': 'SAAT',
+        'numSize': 14.7,
+        'unitSize': 6.1,
+        'clockAngleDeg': -150.0, // 07:00 (Bottom Left)
+      },
+      {
+        'val': '$minutes',
+        'unit': 'DAKİKA',
+        'numSize': 11.8,
+        'unitSize': 4.9,
+        'clockAngleDeg': -180.0, // 06:00 (Bottom Center)
+      },
     ];
 
     return LayoutBuilder(
@@ -1308,30 +1346,32 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
 
         if (width <= 0 || height <= 0) return const SizedBox.shrink();
 
+        final double cx = width * 0.52;
+        final double cy = height * 0.50;
+        final double rx = width * 0.36;
+        final double ry = height * 0.38;
+
         return FittedBox(
           fit: BoxFit.scaleDown,
+          alignment: Alignment.centerLeft,
           child: SizedBox(
             width: width,
             height: height,
             child: Stack(
               clipBehavior: Clip.none,
-              children: List.generate(segments.length, (index) {
-                final seg = segments[index];
+              children: List.generate(clockSegments.length, (index) {
+                final seg = clockSegments[index];
                 final double numSize = seg['numSize'] as double;
                 final double unitSize = seg['unitSize'] as double;
+                final double clockAngleDeg = seg['clockAngleDeg'] as double;
 
-                // Trigonometric C-shaped orbital arc shifted right, nestled close to the seconds counter
-                final double angle = -1.18 + index * (2.36 / 5);
-                final double centerY = height / 2;
-                final double radiusY = height * 0.38;
-                final double radiusX = width * 0.28;
-
-                final double topPos = (centerY + radiusY * math.sin(angle) - 10).clamp(0.0, math.max(0.0, height - 20));
-                final double leftPos = (width * 0.52 - radiusX * math.cos(angle)).clamp(0.0, math.max(0.0, width - 35));
+                final double angleRad = clockAngleDeg * (math.pi / 180.0);
+                final double posX = (cx + rx * math.sin(angleRad) - 10).clamp(10.0, math.max(10.0, width - 25));
+                final double posY = (cy - ry * math.cos(angleRad) - 10).clamp(0.0, math.max(0.0, height - 20));
 
                 return Positioned(
-                  top: topPos,
-                  left: leftPos,
+                  top: posY,
+                  left: posX,
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.baseline,
@@ -1346,7 +1386,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                           letterSpacing: -0.5,
                           shadows: [
                             Shadow(
-                              color: primaryColor.withOpacity(0.6),
+                              color: primaryColor.withOpacity(0.65),
                               blurRadius: 10,
                             ),
                           ],
@@ -2547,40 +2587,78 @@ class _EclipseRingPainter extends CustomPainter {
 
     if (radius <= 0) return;
 
-    // Outer glow aura (Corona effect)
-    final glowPaint = Paint()
-      ..color = ringColor.withOpacity(0.25)
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 28)
-      ..style = PaintingStyle.fill;
-    canvas.drawCircle(center, radius + 12, glowPaint);
+    // 1. Calculate current 24-hour day progress ratio (0.00 to 1.00) based on DateTime.now()
+    final DateTime now = DateTime.now();
+    final double dayProgress =
+        ((now.hour * 3600 + now.minute * 60 + now.second) / 86400.0)
+            .clamp(0.01, 1.0);
 
-    // Subtle outer halo ring
-    final haloPaint = Paint()
-      ..color = ringColor.withOpacity(0.15)
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 10)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 14;
-    canvas.drawCircle(center, radius, haloPaint);
-
-    // Eclipse bright corona ring gradient
-    final ringPaint = Paint()
-      ..shader = RadialGradient(
-        colors: [
-          ringColor,
-          ringColor.withOpacity(0.8),
-          ringColor.withOpacity(0.0),
-        ],
-        stops: const [0.85, 0.95, 1.0],
-      ).createShader(Rect.fromCircle(center: center, radius: radius + 8))
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 3.5;
-    canvas.drawCircle(center, radius, ringPaint);
-
-    // Inner dark eclipse body
+    // 2. Inner dark core background
     final darkCorePaint = Paint()
       ..color = backgroundColor
       ..style = PaintingStyle.fill;
     canvas.drawCircle(center, radius - 2, darkCorePaint);
+
+    // 3. Track halo circle (subtle background ring)
+    final trackPaint = Paint()
+      ..color = ringColor.withOpacity(0.12)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 3.5;
+    canvas.drawCircle(center, radius, trackPaint);
+
+    // 4. Glowing Outer Corona Effect along progress arc
+    final glowPaint = Paint()
+      ..color = ringColor.withOpacity(0.20)
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 20)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 8;
+    canvas.drawArc(
+      Rect.fromCircle(center: center, radius: radius),
+      -math.pi / 2,
+      dayProgress * 2 * math.pi,
+      false,
+      glowPaint,
+    );
+
+    // 5. Active Live Time Progress Arc (starts at 12:00 top = -pi/2)
+    final progressPaint = Paint()
+      ..shader = SweepGradient(
+        colors: [
+          ringColor.withOpacity(0.40),
+          ringColor,
+        ],
+        stops: const [0.0, 1.0],
+        transform: GradientRotation(-math.pi / 2),
+      ).createShader(Rect.fromCircle(center: center, radius: radius))
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round
+      ..strokeWidth = 3.8;
+
+    canvas.drawArc(
+      Rect.fromCircle(center: center, radius: radius),
+      -math.pi / 2,
+      dayProgress * 2 * math.pi,
+      false,
+      progressPaint,
+    );
+
+    // 6. Glowing Head Tip Dot at current time progress
+    final double currentAngle = -math.pi / 2 + (dayProgress * 2 * math.pi);
+    final Offset tipCenter = Offset(
+      center.dx + radius * math.cos(currentAngle),
+      center.dy + radius * math.sin(currentAngle),
+    );
+
+    final Paint tipGlowPaint = Paint()
+      ..color = ringColor
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8)
+      ..style = PaintingStyle.fill;
+    canvas.drawCircle(tipCenter, 4.5, tipGlowPaint);
+
+    final Paint tipDotPaint = Paint()
+      ..color = Colors.white
+      ..style = PaintingStyle.fill;
+    canvas.drawCircle(tipCenter, 2.5, tipDotPaint);
   }
 
   @override
