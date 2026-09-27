@@ -1281,7 +1281,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
     );
   }
 
-  /// Left Side Helper: Shifted-Right Decoupled Time Breakdown (Closing Center Gap)
+  /// Left Side Helper: Shifted-Up Decoupled Time Breakdown (Closing Center Gap & 15% Reduced Labels)
   Widget _buildVerticalTimeBreakdown(Duration liveDuration, Color primaryColor) {
     final int totalDays = liveDuration.inDays;
     final int years = totalDays ~/ 365;
@@ -1302,62 +1302,65 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
       {'val': '$minutes', 'unit': 'DAKİKA', 'numSize': 12.0},
     ];
 
-    return Container(
-      padding: const EdgeInsets.only(left: 50.0, right: 2.0),
-      alignment: Alignment.centerRight,
-      child: FittedBox(
-        fit: BoxFit.scaleDown,
+    return Transform.translate(
+      offset: const Offset(0, -14),
+      child: Container(
+        padding: const EdgeInsets.only(left: 50.0, right: 2.0),
         alignment: Alignment.centerRight,
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: timeData.map((item) {
-            return Padding(
-              padding: const EdgeInsets.symmetric(vertical: 2.0),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.baseline,
-                textBaseline: TextBaseline.alphabetic,
-                children: [
-                  SizedBox(
-                    width: 28,
-                    child: Text(
-                      item['val'] as String,
-                      textAlign: TextAlign.right,
-                      style: GoogleFonts.rajdhani(
-                        fontSize: item['numSize'] as double,
-                        fontWeight: FontWeight.w900,
-                        color: Colors.white,
-                        letterSpacing: -0.5,
-                        shadows: [
-                          Shadow(
-                            color: primaryColor.withOpacity(0.85),
-                            blurRadius: 10,
-                          ),
-                          Shadow(
-                            color: Colors.black.withOpacity(0.90),
-                            offset: const Offset(2, 2),
-                            blurRadius: 4,
-                          ),
-                        ],
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.centerRight,
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: timeData.map((item) {
+              return Padding(
+                padding: const EdgeInsets.symmetric(vertical: 2.0),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.baseline,
+                  textBaseline: TextBaseline.alphabetic,
+                  children: [
+                    SizedBox(
+                      width: 28,
+                      child: Text(
+                        item['val'] as String,
+                        textAlign: TextAlign.right,
+                        style: GoogleFonts.rajdhani(
+                          fontSize: item['numSize'] as double,
+                          fontWeight: FontWeight.w900,
+                          color: Colors.white,
+                          letterSpacing: -0.5,
+                          shadows: [
+                            Shadow(
+                              color: primaryColor.withOpacity(0.85),
+                              blurRadius: 10,
+                            ),
+                            Shadow(
+                              color: Colors.black.withOpacity(0.90),
+                              offset: const Offset(2, 2),
+                              blurRadius: 4,
+                            ),
+                          ],
+                        ),
                       ),
                     ),
-                  ),
-                  const SizedBox(width: 8),
-                  Text(
-                    item['unit'] as String,
-                    style: GoogleFonts.plusJakartaSans(
-                      fontSize: 10.0,
-                      fontWeight: FontWeight.w700,
-                      color: Colors.white70,
-                      letterSpacing: 0.8,
+                    const SizedBox(width: 8),
+                    Text(
+                      item['unit'] as String,
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 8.5,
+                        fontWeight: FontWeight.w700,
+                        color: Colors.white60,
+                        letterSpacing: 0.8,
+                      ),
                     ),
-                  ),
-                ],
-              ),
-            );
-          }).toList(),
+                  ],
+                ),
+              );
+            }).toList(),
+          ),
         ),
       ),
     );
