@@ -1280,7 +1280,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
     );
   }
 
-  /// Left Side Helper: Clean Vertical Timeline Time Breakdown
+  /// Left Side Helper: Clean Vertical Timeline Time Breakdown with Safe Zone Padding
   Widget _buildVerticalTimeBreakdown(Duration liveDuration, Color primaryColor) {
     final int totalDays = liveDuration.inDays;
     final int years = totalDays ~/ 365;
@@ -1302,7 +1302,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
     ];
 
     return Padding(
-      padding: const EdgeInsets.only(left: 20.0, right: 12.0),
+      padding: const EdgeInsets.only(left: 45.0, right: 16.0),
       child: Center(
         child: FittedBox(
           fit: BoxFit.scaleDown,
