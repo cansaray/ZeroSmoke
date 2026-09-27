@@ -1280,7 +1280,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
     );
   }
 
-  /// Left Side Helper: Precise Analog Clock-Face Time Breakdown (20% Cascading Typography)
+  /// Left Side Helper: Uniform Sized 180-Degree Left Orbital Arc Time Breakdown
   Widget _buildVerticalTimeBreakdown(Duration liveDuration, Color primaryColor) {
     final int totalDays = liveDuration.inDays;
     final int years = totalDays ~/ 365;
@@ -1292,51 +1292,17 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
     final int hours = liveDuration.inHours % 24;
     final int minutes = liveDuration.inMinutes % 60;
 
-    // 20% Drop Rule Cascading Scale across 6 Analog Clock Positions:
-    // YIL (12:00) -> AY (10:30) -> HAFTA (09:00) -> GÜN (08:00) -> SAAT (07:00) -> DAKİKA (06:00)
-    final List<Map<String, dynamic>> clockSegments = [
-      {
-        'val': '$years',
-        'unit': 'YIL',
-        'numSize': 36.0,
-        'unitSize': 15.0,
-        'clockAngleDeg': 0.0, // 12:00 (Top Center)
-      },
-      {
-        'val': '$months',
-        'unit': 'AY',
-        'numSize': 28.8,
-        'unitSize': 12.0,
-        'clockAngleDeg': -45.0, // 10:30 (Upper Left)
-      },
-      {
-        'val': '$weeks',
-        'unit': 'HAFTA',
-        'numSize': 23.0,
-        'unitSize': 9.6,
-        'clockAngleDeg': -90.0, // 09:00 (Middle Left Apex)
-      },
-      {
-        'val': '$days',
-        'unit': 'GÜN',
-        'numSize': 18.4,
-        'unitSize': 7.7,
-        'clockAngleDeg': -120.0, // 08:00 (Lower Left)
-      },
-      {
-        'val': '$hours',
-        'unit': 'SAAT',
-        'numSize': 14.7,
-        'unitSize': 6.1,
-        'clockAngleDeg': -150.0, // 07:00 (Bottom Left)
-      },
-      {
-        'val': '$minutes',
-        'unit': 'DAKİKA',
-        'numSize': 11.8,
-        'unitSize': 4.9,
-        'clockAngleDeg': -180.0, // 06:00 (Bottom Center)
-      },
+    // Uniform sizing across all 6 time units
+    const double numFontSize = 16.0;
+    const double unitFontSize = 9.5;
+
+    final List<Map<String, String>> segments = [
+      {'val': '$years', 'unit': 'YIL'},
+      {'val': '$months', 'unit': 'AY'},
+      {'val': '$weeks', 'unit': 'HAFTA'},
+      {'val': '$days', 'unit': 'GÜN'},
+      {'val': '$hours', 'unit': 'SAAT'},
+      {'val': '$minutes', 'unit': 'DAKİKA'},
     ];
 
     return LayoutBuilder(
@@ -1346,10 +1312,11 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
 
         if (width <= 0 || height <= 0) return const SizedBox.shrink();
 
-        final double cx = width * 0.52;
+        // Inner Radius & Center Point Math (Sweet Spot)
+        final double cx = width * 0.58;
         final double cy = height * 0.50;
-        final double rx = width * 0.36;
-        final double ry = height * 0.38;
+        final double radiusX = width * 0.32;
+        final double radiusY = height * 0.38;
 
         return FittedBox(
           fit: BoxFit.scaleDown,
@@ -1359,15 +1326,16 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
             height: height,
             child: Stack(
               clipBehavior: Clip.none,
-              children: List.generate(clockSegments.length, (index) {
-                final seg = clockSegments[index];
-                final double numSize = seg['numSize'] as double;
-                final double unitSize = seg['unitSize'] as double;
-                final double clockAngleDeg = seg['clockAngleDeg'] as double;
+              children: List.generate(segments.length, (index) {
+                final seg = segments[index];
 
-                final double angleRad = clockAngleDeg * (math.pi / 180.0);
-                final double posX = (cx + rx * math.sin(angleRad) - 10).clamp(10.0, math.max(10.0, width - 25));
-                final double posY = (cy - ry * math.cos(angleRad) - 10).clamp(0.0, math.max(0.0, height - 20));
+                // Perfect 180-degree left arc distribution: -pi/2 (12:00) to +pi/2 (06:00) with step pi/5
+                final double theta = -math.pi / 2 + index * (math.pi / 5);
+
+                final double posX = (cx - radiusX * math.cos(theta) - 10)
+                    .clamp(10.0, math.max(10.0, width - 25));
+                final double posY = (cy + radiusY * math.sin(theta) - 10)
+                    .clamp(0.0, math.max(0.0, height - 20));
 
                 return Positioned(
                   top: posY,
@@ -1378,9 +1346,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                     textBaseline: TextBaseline.alphabetic,
                     children: [
                       Text(
-                        seg['val'] as String,
+                        seg['val']!,
                         style: GoogleFonts.rajdhani(
-                          fontSize: numSize,
+                          fontSize: numFontSize,
                           fontWeight: FontWeight.w800,
                           color: Colors.white,
                           letterSpacing: -0.5,
@@ -1394,9 +1362,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                       ),
                       const SizedBox(width: 2.5),
                       Text(
-                        seg['unit'] as String,
+                        seg['unit']!,
                         style: GoogleFonts.plusJakartaSans(
-                          fontSize: unitSize,
+                          fontSize: unitFontSize,
                           fontWeight: FontWeight.w600,
                           color: Colors.white70,
                           letterSpacing: 0.5,
