@@ -1212,7 +1212,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Header Bar: Dumansız Zaman Title & Active Rota Pill
+                // Header Bar: Dumansız Zaman Title
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -1242,40 +1242,6 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                         ),
                       ],
                     ),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF10B981).withOpacity(0.15),
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(
-                          color: const Color(0xFF10B981).withOpacity(0.4),
-                          width: 0.8,
-                        ),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Container(
-                            width: 5,
-                            height: 5,
-                            decoration: const BoxDecoration(
-                              color: Color(0xFF10B981),
-                              shape: BoxShape.circle,
-                            ),
-                          ),
-                          const SizedBox(width: 4),
-                          Text(
-                            "ROTA OK",
-                            style: GoogleFonts.plusJakartaSans(
-                              fontSize: 9,
-                              fontWeight: FontWeight.w700,
-                              color: const Color(0xFF10B981),
-                              letterSpacing: 0.8,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
                   ],
                 ),
                 const SizedBox(height: 8),
@@ -1290,12 +1256,12 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
 
                       return Row(
                         children: [
-                          // Left Side: Vertical Detailed Time Breakdown (Years, Months, Days, Hours, Minutes)
+                          // Left Side: 6-Unit Orbital Arc Breakdown (YIL, AY, HAFTA, GÜN, SAAT, DAKİKA)
                           Expanded(
                             flex: 1,
                             child: _buildVerticalTimeBreakdown(liveDuration, pageColor),
                           ),
-                          const SizedBox(width: 12),
+                          const SizedBox(width: 8),
                           // Right Side: Massive Dynamic 3D Seconds Counter in FittedBox
                           Expanded(
                             flex: 1,
@@ -1314,135 +1280,130 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
     );
   }
 
-  /// Left Side Helper: Clean Vertical Detailed Time Breakdown
+  /// Left Side Helper: Clean 6-Unit Orbital Arc Detailed Time Breakdown (Cascading Typography)
   Widget _buildVerticalTimeBreakdown(Duration liveDuration, Color primaryColor) {
     final int totalDays = liveDuration.inDays;
     final int years = totalDays ~/ 365;
-    final int months = (totalDays % 365) ~/ 30;
-    final int days = totalDays % 30;
+    final int remDaysAfterYears = totalDays % 365;
+    final int months = remDaysAfterYears ~/ 30;
+    final int remDaysAfterMonths = remDaysAfterYears % 30;
+    final int weeks = remDaysAfterMonths ~/ 7;
+    final int days = remDaysAfterMonths % 7;
     final int hours = liveDuration.inHours % 24;
     final int minutes = liveDuration.inMinutes % 60;
 
-    final List<Map<String, String>> segments = [];
-    if (years > 0) segments.add({'val': '$years', 'unit': 'YIL'});
-    if (months > 0 || years > 0) segments.add({'val': '$months', 'unit': 'AY'});
-    segments.add({'val': years > 0 || months > 0 ? '$days' : '$totalDays', 'unit': 'GÜN'});
-    segments.add({'val': '$hours', 'unit': 'SAAT'});
-    segments.add({'val': '$minutes', 'unit': 'DAKİKA'});
+    final List<Map<String, dynamic>> segments = [
+      {'val': '$years', 'unit': 'YIL', 'numSize': 22.0, 'unitSize': 10.5},
+      {'val': '$months', 'unit': 'AY', 'numSize': 19.5, 'unitSize': 9.5},
+      {'val': '$weeks', 'unit': 'HAFTA', 'numSize': 17.5, 'unitSize': 9.0},
+      {'val': '$days', 'unit': 'GÜN', 'numSize': 15.5, 'unitSize': 8.5},
+      {'val': '$hours', 'unit': 'SAAT', 'numSize': 13.5, 'unitSize': 8.0},
+      {'val': '$minutes', 'unit': 'DAKİKA', 'numSize': 12.0, 'unitSize': 7.5},
+    ];
 
-    return Column(
-      mainAxisAlignment: MainAxisAlignment.center,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: segments.map((seg) {
-        return Padding(
-          padding: const EdgeInsets.symmetric(vertical: 1.5),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
-            children: [
-              Text(
-                seg['val']!,
-                style: GoogleFonts.rajdhani(
-                  fontSize: 22,
-                  fontWeight: FontWeight.w800,
-                  color: Colors.white,
-                  letterSpacing: -0.5,
-                  shadows: [
-                    Shadow(
-                      color: primaryColor.withOpacity(0.5),
-                      blurRadius: 8,
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 5),
-              Text(
-                seg['unit']!,
-                style: GoogleFonts.plusJakartaSans(
-                  fontSize: 10,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.white60,
-                  letterSpacing: 0.5,
-                ),
-              ),
-            ],
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final double width = constraints.maxWidth;
+        final double height = constraints.maxHeight;
+
+        if (width <= 0 || height <= 0) return const SizedBox.shrink();
+
+        return FittedBox(
+          fit: BoxFit.scaleDown,
+          child: SizedBox(
+            width: width,
+            height: height,
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: List.generate(segments.length, (index) {
+                final seg = segments[index];
+                final double numSize = seg['numSize'] as double;
+                final double unitSize = seg['unitSize'] as double;
+
+                // Trigonometric C-shaped orbital arc shifted right, nestled close to the seconds counter
+                final double angle = -1.18 + index * (2.36 / 5);
+                final double centerY = height / 2;
+                final double radiusY = height * 0.38;
+                final double radiusX = width * 0.28;
+
+                final double topPos = (centerY + radiusY * math.sin(angle) - 10).clamp(0.0, math.max(0.0, height - 20));
+                final double leftPos = (width * 0.52 - radiusX * math.cos(angle)).clamp(0.0, math.max(0.0, width - 35));
+
+                return Positioned(
+                  top: topPos,
+                  left: leftPos,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.baseline,
+                    textBaseline: TextBaseline.alphabetic,
+                    children: [
+                      Text(
+                        seg['val'] as String,
+                        style: GoogleFonts.rajdhani(
+                          fontSize: numSize,
+                          fontWeight: FontWeight.w800,
+                          color: Colors.white,
+                          letterSpacing: -0.5,
+                          shadows: [
+                            Shadow(
+                              color: primaryColor.withOpacity(0.6),
+                              blurRadius: 10,
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 2.5),
+                      Text(
+                        seg['unit'] as String,
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: unitSize,
+                          fontWeight: FontWeight.w600,
+                          color: Colors.white70,
+                          letterSpacing: 0.5,
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              }),
+            ),
           ),
         );
-      }).toList(),
+      },
     );
   }
 
-  /// Right Side Helper: Massive Dynamic 3D Seconds Counter wrapped strictly in FittedBox
+  /// Right Side Helper: Massive Dynamic 3D Seconds Counter
   Widget _buildMassive3DSecondsCounter(int seconds, Color primaryColor) {
-    return Column(
-      mainAxisAlignment: MainAxisAlignment.center,
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        Expanded(
-          child: Center(
-            child: FittedBox(
-              fit: BoxFit.contain,
-              child: Text(
-                seconds.toString().padLeft(2, '0'),
-                style: GoogleFonts.rajdhani(
-                  fontSize: 140,
-                  fontWeight: FontWeight.w900,
-                  color: Colors.white,
-                  letterSpacing: -3,
-                  shadows: [
-                    Shadow(
-                      color: primaryColor.withOpacity(0.85),
-                      blurRadius: 36,
-                    ),
-                    Shadow(
-                      color: primaryColor.withOpacity(0.50),
-                      offset: const Offset(3, 5),
-                      blurRadius: 14,
-                    ),
-                    Shadow(
-                      color: Colors.black.withOpacity(0.90),
-                      offset: const Offset(4, 7),
-                      blurRadius: 8,
-                    ),
-                  ],
-                ),
+    return Center(
+      child: FittedBox(
+        fit: BoxFit.contain,
+        child: Text(
+          seconds.toString().padLeft(2, '0'),
+          style: GoogleFonts.rajdhani(
+            fontSize: 140,
+            fontWeight: FontWeight.w900,
+            color: Colors.white,
+            letterSpacing: -3,
+            shadows: [
+              Shadow(
+                color: primaryColor.withOpacity(0.85),
+                blurRadius: 36,
               ),
-            ),
+              Shadow(
+                color: primaryColor.withOpacity(0.50),
+                offset: const Offset(3, 5),
+                blurRadius: 14,
+              ),
+              Shadow(
+                color: Colors.black.withOpacity(0.90),
+                offset: const Offset(4, 7),
+                blurRadius: 8,
+              ),
+            ],
           ),
         ),
-        const SizedBox(height: 2),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Container(
-              width: 6,
-              height: 6,
-              decoration: BoxDecoration(
-                color: const Color(0xFF00E5FF),
-                shape: BoxShape.circle,
-                boxShadow: [
-                  BoxShadow(
-                    color: const Color(0xFF00E5FF).withOpacity(0.8),
-                    blurRadius: 6,
-                    spreadRadius: 1,
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 5),
-            Text(
-              "SANİYE • CANLI",
-              style: GoogleFonts.plusJakartaSans(
-                fontSize: 9.5,
-                fontWeight: FontWeight.w800,
-                color: Colors.white70,
-                letterSpacing: 1.0,
-              ),
-            ),
-          ],
-        ),
-      ],
+      ),
     );
   }
 
