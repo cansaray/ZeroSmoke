@@ -5,13 +5,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import 'package:zero_smoke/l10n/app_localizations.dart';
+import '../../../auth/providers/auth_provider.dart';
 import '../../../../core/security/biometric_auth_service.dart';
 import '../../../../core/theme/day_cycle_theme.dart';
 import '../../../../core/theme/day_cycle_controller.dart';
 import '../../../../core/navigation/navigation_provider.dart';
 import '../../../../core/navigation/app_router.dart';
 import '../../../../core/services/auth_cleanup_service.dart';
-import '../../../auth/providers/auth_provider.dart';
 import '../../../settings/presentation/screens/about_screen.dart';
 import '../../../settings/presentation/screens/edit_settings_screen.dart';
 import '../../../settings/presentation/screens/settings_screen.dart';
@@ -281,11 +281,6 @@ class TopDownMenuSheet extends ConsumerWidget {
                             ],
                           ),
 
-                          const SizedBox(height: 24),
-
-                          // 4. Standalone Logout Button (Güvenli Çıkış)
-                          _buildLogoutButton(context, ref),
-
                           const SizedBox(height: 16),
                         ],
                       ),
@@ -463,7 +458,7 @@ class TopDownMenuSheet extends ConsumerWidget {
   static Future<void> _handleSignOut(
       BuildContext context, WidgetRef ref) async {
     HapticFeedback.mediumImpact();
-    await AuthCleanupService.performFullSignOut(ref: ref, context: context);
+    await AuthCleanupService.resetLocalData(ref: ref, context: context);
   }
 
   Future<void> _handlePasswordChange(BuildContext context, WidgetRef ref) async {
@@ -678,8 +673,7 @@ class TopDownMenuSheet extends ConsumerWidget {
 
     if (confirmed == true) {
       try {
-        await AuthCleanupService.performFullSignOut(ref: ref, context: context, isAccountDeletion: true);
-        await ref.read(authServiceProvider).deleteAccount();
+        await AuthCleanupService.resetLocalData(ref: ref, context: context);
       } catch (e) {
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
@@ -804,13 +798,7 @@ class _MenuHeaderProfileWidgetState extends ConsumerState<_MenuHeaderProfileWidg
 
   @override
   Widget build(BuildContext context) {
-    final user = ref.watch(currentUserProvider);
-    final String? rawName = user?.displayName;
-    String userName = "Kadir";
-    if (rawName != null && rawName.trim().isNotEmpty) {
-      final first = rawName.trim().split(' ').first;
-      userName = first[0].toUpperCase() + first.substring(1).toLowerCase();
-    }
+    const String userName = "Kadir";
 
     final QuitStats? stats = ref.watch(quitStatsProvider).value;
     final GamificationRank rank = GamificationRank.fromDuration(

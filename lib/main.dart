@@ -12,13 +12,13 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:intl/intl.dart';
 import 'package:workmanager/workmanager.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:zero_smoke/l10n/app_localizations.dart';
 import 'package:zero_smoke/core/localization/locale_provider.dart';
 import 'package:zero_smoke/core/navigation/app_router.dart';
 import 'package:zero_smoke/core/theme/theme_provider.dart';
 
-import 'package:zero_smoke/features/auth/presentation/screens/auth_wrapper.dart';
 import 'package:zero_smoke/core/services/preferences_service.dart';
 import 'package:zero_smoke/core/services/remote_config_service.dart';
 import 'package:zero_smoke/core/services/memory_cleanup_guard.dart';
@@ -27,9 +27,7 @@ import 'package:zero_smoke/core/theme/day_cycle_theme.dart';
 import 'package:zero_smoke/core/theme/day_cycle_controller.dart';
 
 import 'package:zero_smoke/features/dashboard/presentation/providers/milestone_provider.dart';
-
-import 'package:shared_preferences/shared_preferences.dart';
-import 'package:firebase_auth/firebase_auth.dart';
+import 'package:zero_smoke/features/onboarding/presentation/screens/splash_screen.dart';
 
 import 'package:zero_smoke/core/services/notification_service.dart';
 import 'package:zero_smoke/core/services/home_widget_service.dart';
@@ -116,19 +114,6 @@ void main() async {
     ],
   );
 
-  // Fast Session Persistence Check
-  final PreferencesService prefService = container.read(preferencesServiceProvider);
-  final User? currentUser = FirebaseAuth.instance.currentUser;
-  if (currentUser != null) {
-    final bool isGoogleUser = currentUser.providerData.any((UserInfo p) => p.providerId == 'google.com');
-    if (!isGoogleUser) {
-      final bool rememberBoth = prefService.rememberEmail && prefService.rememberPassword;
-      if (!rememberBoth) {
-        await FirebaseAuth.instance.signOut();
-      }
-    }
-  }
-
   // Crashlytics Global Handlers
   FlutterError.onError = (FlutterErrorDetails errorDetails) {
     FirebaseCrashlytics.instance.recordFlutterFatalError(errorDetails);
@@ -212,7 +197,7 @@ class ZeroSmokeApp extends ConsumerWidget {
       },
       onGenerateRoute: AppRouter.onGenerateRoute,
       navigatorObservers: <NavigatorObserver>[routeObserver],
-      home: const AuthWrapper(),
+      home: const SplashScreen(),
     );
   }
 }

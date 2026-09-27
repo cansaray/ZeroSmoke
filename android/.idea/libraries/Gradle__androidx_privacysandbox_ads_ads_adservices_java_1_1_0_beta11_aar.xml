@@ -1,0 +1,11 @@
+<component name="libraryTable">
+  <library name="Gradle: androidx.privacysandbox.ads:ads-adservices-java:1.1.0-beta11@aar" external-system-id="GRADLE">
+    <CLASSES>
+      <root url="file://$USER_HOME$/.gradle/caches/8.14.5/transforms/13b8d1ea442905ba19500e92db293cbc/transformed/ads-adservices-java-1.1.0-beta11/AndroidManifest.xml" />
+      <root url="file://$USER_HOME$/.gradle/caches/8.14.5/transforms/13b8d1ea442905ba19500e92db293cbc/transformed/ads-adservices-java-1.1.0-beta11/res" />
+      <root url="jar://$USER_HOME$/.gradle/caches/8.14.5/transforms/13b8d1ea442905ba19500e92db293cbc/transformed/ads-adservices-java-1.1.0-beta11/jars/classes.jar!/" />
+    </CLASSES>
+    <JAVADOC />
+    <SOURCES />
+  </library>
+</component>

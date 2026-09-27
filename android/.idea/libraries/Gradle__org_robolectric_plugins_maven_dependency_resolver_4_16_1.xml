@@ -1,0 +1,14 @@
+<component name="libraryTable">
+  <library name="Gradle: org.robolectric:plugins-maven-dependency-resolver:4.16.1" type="java-imported" external-system-id="GRADLE">
+    <properties groupId="org.robolectric" artifactId="plugins-maven-dependency-resolver" version="4.16.1" baseVersion="4.16.1" />
+    <CLASSES>
+      <root url="jar://$USER_HOME$/.gradle/caches/modules-2/files-2.1/org.robolectric/plugins-maven-dependency-resolver/4.16.1/35dcd628ea6a41f75583c7f4a0e3319b8568a03/plugins-maven-dependency-resolver-4.16.1.jar!/" />
+    </CLASSES>
+    <JAVADOC>
+      <root url="jar://$USER_HOME$/.gradle/caches/modules-2/files-2.1/org.robolectric/plugins-maven-dependency-resolver/4.16.1/8e6d31c7f51003e141125395e3666ddf52fde99d/plugins-maven-dependency-resolver-4.16.1-javadoc.jar!/" />
+    </JAVADOC>
+    <SOURCES>
+      <root url="jar://$USER_HOME$/.gradle/caches/modules-2/files-2.1/org.robolectric/plugins-maven-dependency-resolver/4.16.1/2677d470cecc9d3d16945cd216debb6985460937/plugins-maven-dependency-resolver-4.16.1-sources.jar!/" />
+    </SOURCES>
+  </library>
+</component>

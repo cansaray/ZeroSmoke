@@ -1,0 +1,14 @@
+<component name="libraryTable">
+  <library name="Gradle: com.google.crypto.tink:tink-android:1.21.0" type="java-imported" external-system-id="GRADLE">
+    <properties groupId="com.google.crypto.tink" artifactId="tink-android" version="1.21.0" baseVersion="1.21.0" />
+    <CLASSES>
+      <root url="jar://$USER_HOME$/.gradle/caches/modules-2/files-2.1/com.google.crypto.tink/tink-android/1.21.0/c66d1f150449a7068831c4220d10573d50a80364/tink-android-1.21.0.jar!/" />
+    </CLASSES>
+    <JAVADOC>
+      <root url="jar://$USER_HOME$/.gradle/caches/modules-2/files-2.1/com.google.crypto.tink/tink-android/1.21.0/ecb9292b6bdff947e3711886202796fdc3a087e4/tink-android-1.21.0-javadoc.jar!/" />
+    </JAVADOC>
+    <SOURCES>
+      <root url="jar://$USER_HOME$/.gradle/caches/modules-2/files-2.1/com.google.crypto.tink/tink-android/1.21.0/548a5d0b0ff95a4933094b1569a612a940e417c5/tink-android-1.21.0-sources.jar!/" />
+    </SOURCES>
+  </library>
+</component>

@@ -1,15 +1,23 @@
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../services/auth_service.dart';
 
-final Provider<AuthService> authServiceProvider = Provider<AuthService>((ProviderRef<AuthService> ref) {
+/// Offline Local User Class for 100% Offline-First Architecture
+class LocalUser {
+  final String uid;
+  final String displayName;
+  final String email;
+
+  const LocalUser({
+    this.uid = 'local_user',
+    this.displayName = 'Kadir',
+    this.email = 'local@user.app',
+  });
+}
+
+final Provider<LocalUser?> currentUserProvider = Provider<LocalUser?>((ref) {
+  return const LocalUser();
+});
+
+final authServiceProvider = Provider<AuthService>((ref) {
   return AuthService();
-});
-
-final StreamProvider<User?> authStateProvider = StreamProvider<User?>((StreamProviderRef<User?> ref) {
-  return ref.watch(authServiceProvider).authStateChanges;
-});
-
-final Provider<User?> currentUserProvider = Provider<User?>((ProviderRef<User?> ref) {
-  return ref.watch(authServiceProvider).currentUser;
 });

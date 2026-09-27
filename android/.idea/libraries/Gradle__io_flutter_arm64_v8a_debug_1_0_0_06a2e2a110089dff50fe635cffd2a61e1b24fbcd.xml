@@ -1,0 +1,10 @@
+<component name="libraryTable">
+  <library name="Gradle: io.flutter:arm64_v8a_debug:1.0.0-06a2e2a110089dff50fe635cffd2a61e1b24fbcd" type="java-imported" external-system-id="GRADLE">
+    <properties groupId="io.flutter" artifactId="arm64_v8a_debug" version="1.0.0-06a2e2a110089dff50fe635cffd2a61e1b24fbcd" baseVersion="1.0.0-06a2e2a110089dff50fe635cffd2a61e1b24fbcd" />
+    <CLASSES>
+      <root url="jar://$USER_HOME$/.gradle/caches/modules-2/files-2.1/io.flutter/arm64_v8a_debug/1.0.0-06a2e2a110089dff50fe635cffd2a61e1b24fbcd/aabb6450f1551faca2e2c054e8547727dc94cc25/arm64_v8a_debug-1.0.0-06a2e2a110089dff50fe635cffd2a61e1b24fbcd.jar!/" />
+    </CLASSES>
+    <JAVADOC />
+    <SOURCES />
+  </library>
+</component>

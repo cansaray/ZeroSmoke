@@ -1,0 +1,16 @@
+<component name="libraryTable">
+  <library name="Gradle: com.google.firebase:firebase-messaging:24.1.2@aar" external-system-id="GRADLE">
+    <ANNOTATIONS>
+      <root url="jar://$USER_HOME$/.gradle/caches/8.14.5/transforms/c318e330921683bfc7b40f847830034d/transformed/firebase-messaging-24.1.2/annotations.zip!/" />
+    </ANNOTATIONS>
+    <CLASSES>
+      <root url="file://$USER_HOME$/.gradle/caches/8.14.5/transforms/c318e330921683bfc7b40f847830034d/transformed/firebase-messaging-24.1.2/AndroidManifest.xml" />
+      <root url="file://$USER_HOME$/.gradle/caches/8.14.5/transforms/c318e330921683bfc7b40f847830034d/transformed/firebase-messaging-24.1.2/res" />
+      <root url="jar://$USER_HOME$/.gradle/caches/8.14.5/transforms/c318e330921683bfc7b40f847830034d/transformed/firebase-messaging-24.1.2/jars/classes.jar!/" />
+    </CLASSES>
+    <JAVADOC />
+    <SOURCES>
+      <root url="jar://$USER_HOME$/.gradle/caches/modules-2/files-2.1/com.google.firebase/firebase-messaging/24.1.2/b022be053d6b8d6d947c470bc9754c7ba4b752b/firebase-messaging-24.1.2-sources.jar!/" />
+    </SOURCES>
+  </library>
+</component>

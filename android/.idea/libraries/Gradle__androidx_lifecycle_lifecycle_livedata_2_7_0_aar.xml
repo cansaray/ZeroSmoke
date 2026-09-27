@@ -1,0 +1,11 @@
+<component name="libraryTable">
+  <library name="Gradle: androidx.lifecycle:lifecycle-livedata:2.7.0@aar" external-system-id="GRADLE">
+    <CLASSES>
+      <root url="file://$USER_HOME$/.gradle/caches/8.14.5/transforms/af7b365f86dd7a45918b4318e29202af/transformed/lifecycle-livedata-2.7.0/AndroidManifest.xml" />
+      <root url="file://$USER_HOME$/.gradle/caches/8.14.5/transforms/af7b365f86dd7a45918b4318e29202af/transformed/lifecycle-livedata-2.7.0/res" />
+      <root url="jar://$USER_HOME$/.gradle/caches/8.14.5/transforms/af7b365f86dd7a45918b4318e29202af/transformed/lifecycle-livedata-2.7.0/jars/classes.jar!/" />
+    </CLASSES>
+    <JAVADOC />
+    <SOURCES />
+  </library>
+</component>

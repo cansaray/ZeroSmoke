@@ -1,0 +1,13 @@
+<component name="libraryTable">
+  <library name="Gradle: androidx.glance:glance:1.0.0@aar" external-system-id="GRADLE">
+    <CLASSES>
+      <root url="file://$USER_HOME$/.gradle/caches/8.14.5/transforms/854ea44de328361f6afec93f406ae14d/transformed/glance-1.0.0/AndroidManifest.xml" />
+      <root url="file://$USER_HOME$/.gradle/caches/8.14.5/transforms/854ea44de328361f6afec93f406ae14d/transformed/glance-1.0.0/res" />
+      <root url="jar://$USER_HOME$/.gradle/caches/8.14.5/transforms/854ea44de328361f6afec93f406ae14d/transformed/glance-1.0.0/jars/classes.jar!/" />
+    </CLASSES>
+    <JAVADOC />
+    <SOURCES>
+      <root url="jar://$USER_HOME$/.gradle/caches/modules-2/files-2.1/androidx.glance/glance/1.0.0/27b16b8a74b0407f1a22e47a8860fa3746256fbc/glance-1.0.0-sources.jar!/" />
+    </SOURCES>
+  </library>
+</component>

@@ -7,7 +7,6 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:zero_smoke/l10n/app_localizations.dart';
 import 'package:zero_smoke/core/theme/day_cycle_theme.dart';
 import 'package:zero_smoke/core/theme/day_cycle_controller.dart';
-import 'package:zero_smoke/features/auth/providers/auth_provider.dart';
 
 final greetingTriggerProvider = StateProvider<int>((ref) => 0);
 
@@ -95,11 +94,7 @@ class _InteractiveGreetingBannerState extends ConsumerState<InteractiveGreetingB
         }
 
         final dayCycleTheme = DayCycleTheme.of(context) ?? ref.watch(dayCycleThemeProvider) ?? DayCycleTheme.night;
-        final user = ref.watch(currentUserProvider);
-        final String? rawName = user?.displayName;
-        final String userName = (rawName != null && rawName.trim().isNotEmpty)
-            ? rawName.trim().split(' ').first
-            : "";
+        const String userName = "Kadir";
 
         final now = DateTime.now();
         final int currentHour = now.hour;

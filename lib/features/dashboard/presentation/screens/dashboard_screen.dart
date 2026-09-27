@@ -1,7 +1,7 @@
-import 'dart:async';
-import 'dart:math' as math;
-import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
+import 'dart:math' as math;
+import 'dart:async';
+import 'dart:ui' as ui;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -15,10 +15,8 @@ import 'package:zero_smoke/core/services/preferences_service.dart';
 import 'package:zero_smoke/core/ui/animations/breathing_circle.dart';
 import 'package:zero_smoke/core/services/notification_service.dart';
 import 'package:zero_smoke/core/utils/currency_formatter.dart';
-import 'package:zero_smoke/features/auth/providers/auth_provider.dart';
 import 'package:zero_smoke/features/achievements/presentation/providers/medal_ceremony_provider.dart';
 import 'package:zero_smoke/features/achievements/presentation/screens/achievements_screen.dart';
-import 'package:zero_smoke/features/dashboard/presentation/providers/breathing_provider.dart';
 import 'package:zero_smoke/features/dashboard/presentation/providers/focus_provider.dart';
 import 'package:zero_smoke/features/dashboard/presentation/providers/milestone_provider.dart';
 import 'package:zero_smoke/features/dashboard/presentation/providers/mood_provider.dart';
@@ -30,7 +28,6 @@ import '../widgets/zen_mode/zen_view_widget.dart';
 import 'package:zero_smoke/core/services/audio_service.dart';
 import '../providers/hero_timer_style_provider.dart';
 import '../widgets/water_capsule_widget.dart';
-import '../widgets/smoke_free_timer_widget.dart';
 import '../widgets/glass_sphere_sos_button.dart';
 import 'health_gains_screen.dart';
 import 'analytics_dashboard.dart';
@@ -170,6 +167,8 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
     with TickerProviderStateMixin, WidgetsBindingObserver, RouteAware {
   late final AnimationController _appearanceController;
   late final ScrollController _scrollController;
+  late final PageController _heroTimerPageController;
+  int _heroTimerPageIndex = 0;
   StreamSubscription? _accelerometerSubscription;
   DateTime _lastAccelTime = DateTime.fromMillisecondsSinceEpoch(0);
   int _tapIndex = 0; // 0: Dumansız Zaman, 1: Kazanılan Ömür, 2: İçilmeyen Sigara, 3: Toplam Tasarruf
@@ -193,6 +192,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _scrollController = ScrollController();
+    _heroTimerPageController = PageController();
     _appearanceController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 1000),
@@ -224,16 +224,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
   }
 
   String _getGreetingText(WidgetRef ref) {
-    final user = ref.watch(currentUserProvider);
-    final String? rawName = user?.displayName;
-    String userName;
-    if (rawName != null && rawName.trim().isNotEmpty) {
-      final first = rawName.trim().split(' ').first;
-      userName = first[0].toUpperCase() + first.substring(1).toLowerCase();
-    } else {
-      userName = "Kadir";
-    }
-
+    const String userName = "Kadir";
     final now = DateTime.now();
     final int currentHour = now.hour;
     if (currentHour >= 5 && currentHour < 12) {
@@ -334,6 +325,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
     _stopFocusSensor();
     _appearanceController.dispose();
     _scrollController.dispose();
+    _heroTimerPageController.dispose();
     super.dispose();
   }
 
@@ -771,27 +763,31 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                     ),
                   ),
                   const SizedBox(width: 12),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        "SAYAÇ VE BENTO TEMASI",
-                        style: GoogleFonts.plusJakartaSans(
-                          color: Colors.white,
-                          fontSize: 16,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: 1.0,
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          "TEMALAR",
+                          style: GoogleFonts.plusJakartaSans(
+                            color: Colors.white,
+                            fontSize: 16,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: 1.0,
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        "Dashboard ve sayaç görünümünü kişiselleştir.",
-                        style: GoogleFonts.plusJakartaSans(
-                          color: Colors.white54,
-                          fontSize: 12,
+                        const SizedBox(height: 2),
+                        Text(
+                          "Dashboard ve sayaç görünümünü kişiselleştir.",
+                          style: GoogleFonts.plusJakartaSans(
+                            color: Colors.white54,
+                            fontSize: 12,
+                          ),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ],
               ),
@@ -799,110 +795,15 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
               const SizedBox(height: 22),
 
               // Bento Grid Theme Options
-              // 1. Top Row: Eclipse & Linear Progress (2 Columns)
-              Row(
-                children: [
-                  Expanded(
-                    child: _buildBentoThemeCard(
-                      context: context,
-                      ref: ref,
-                      style: HeroTimerStyle.eclipse,
-                      currentStyle: currentStyle,
-                      title: "Eclipse",
-                      subtitle: "Güneş Tutulması",
-                      icon: Icons.brightness_5_rounded,
-                      accentColor: const Color(0xFF00E5FF),
-                      previewBuilder: (isSelected) => Center(
-                        child: Container(
-                          width: 32,
-                          height: 32,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            border: Border.all(
-                              color: isSelected ? const Color(0xFF00E5FF) : Colors.white54,
-                              width: 2.5,
-                            ),
-                            boxShadow: [
-                              BoxShadow(
-                                color: const Color(0xFF00E5FF).withOpacity(isSelected ? 0.6 : 0.2),
-                                blurRadius: 10,
-                                spreadRadius: 1,
-                              ),
-                            ],
-                          ),
-                          child: Center(
-                            child: Container(
-                              width: 18,
-                              height: 18,
-                              decoration: const BoxDecoration(
-                                color: Color(0xFF0F172A),
-                                shape: BoxShape.circle,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: _buildBentoThemeCard(
-                      context: context,
-                      ref: ref,
-                      style: HeroTimerStyle.linearProgress,
-                      currentStyle: currentStyle,
-                      title: "Lineer Şerit",
-                      subtitle: "İlerleme Çubuğu",
-                      icon: Icons.linear_scale_rounded,
-                      accentColor: const Color(0xFF10B981),
-                      previewBuilder: (isSelected) => Center(
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Container(
-                              width: 40,
-                              height: 5,
-                              decoration: BoxDecoration(
-                                color: isSelected ? const Color(0xFF10B981) : Colors.white38,
-                                borderRadius: BorderRadius.circular(3),
-                                boxShadow: [
-                                  if (isSelected)
-                                    BoxShadow(
-                                      color: const Color(0xFF10B981).withOpacity(0.6),
-                                      blurRadius: 8,
-                                    ),
-                                ],
-                              ),
-                            ),
-                            const SizedBox(height: 6),
-                            Container(
-                              width: 40,
-                              height: 3,
-                              decoration: BoxDecoration(
-                                color: Colors.white12,
-                                borderRadius: BorderRadius.circular(2),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-
-              const SizedBox(height: 12),
-
-              // 2. Bottom Full-Width Bento Card: Minimalist Ambient
               _buildFullWidthBentoThemeCard(
                 context: context,
                 ref: ref,
-                style: HeroTimerStyle.minimalistTypographic,
+                style: HeroTimerStyle.eclipse,
                 currentStyle: currentStyle,
-                title: "Minimal Ambient",
-                subtitle: "Sade & Tipografik Tasarım",
-                icon: Icons.text_fields_rounded,
-                accentColor: const Color(0xFFA855F7),
+                title: "Eclipse (Bento)",
+                subtitle: "Güneş Tutulması",
+                icon: Icons.brightness_5_rounded,
+                accentColor: const Color(0xFF00E5FF),
               ),
 
               const SizedBox(height: 16),
@@ -913,114 +814,6 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
     );
   }
 
-  Widget _buildBentoThemeCard({
-    required BuildContext context,
-    required WidgetRef ref,
-    required HeroTimerStyle style,
-    required HeroTimerStyle currentStyle,
-    required String title,
-    required String subtitle,
-    required IconData icon,
-    required Color accentColor,
-    required Widget Function(bool isSelected) previewBuilder,
-  }) {
-    final bool isSelected = style == currentStyle;
-
-    return GestureDetector(
-      onTap: () {
-        HapticFeedback.selectionClick();
-        ref.read(heroTimerStyleProvider.notifier).setStyle(style);
-        Navigator.pop(context);
-      },
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 250),
-        padding: const EdgeInsets.all(14),
-        height: 125,
-        decoration: BoxDecoration(
-          color: isSelected
-              ? accentColor.withOpacity(0.12)
-              : const Color(0xFF1E293B).withOpacity(0.50),
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(
-            color: isSelected ? accentColor : Colors.white.withOpacity(0.10),
-            width: isSelected ? 1.8 : 1.0,
-          ),
-          boxShadow: isSelected
-              ? [
-                  BoxShadow(
-                    color: accentColor.withOpacity(0.25),
-                    blurRadius: 16,
-                    spreadRadius: 1,
-                  ),
-                ]
-              : [],
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(6),
-                  decoration: BoxDecoration(
-                    color: accentColor.withOpacity(0.15),
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Icon(icon, size: 16, color: accentColor),
-                ),
-                if (isSelected)
-                  Container(
-                    padding: const EdgeInsets.all(3),
-                    decoration: BoxDecoration(
-                      color: accentColor,
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Icon(Icons.check, size: 10, color: Colors.black),
-                  )
-                else
-                  Container(
-                    width: 14,
-                    height: 14,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      border: Border.all(color: Colors.white24, width: 1.2),
-                    ),
-                  ),
-              ],
-            ),
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 4),
-                child: previewBuilder(isSelected),
-              ),
-            ),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: GoogleFonts.plusJakartaSans(
-                    color: isSelected ? Colors.white : Colors.white70,
-                    fontSize: 13,
-                    fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
-                  ),
-                ),
-                Text(
-                  subtitle,
-                  style: GoogleFonts.plusJakartaSans(
-                    color: Colors.white38,
-                    fontSize: 9.5,
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
 
   Widget _buildFullWidthBentoThemeCard({
     required BuildContext context,
@@ -1130,63 +923,23 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
     required GamificationRank currentRank,
     required double progressValue,
   }) {
-    final style = ref.watch(heroTimerStyleProvider);
     final Color pageColor = currentRank.primaryColor;
 
-    BoxDecoration decoration;
-    switch (style) {
-      case HeroTimerStyle.eclipse:
-        decoration = BoxDecoration(
-          color: const Color(0xFF0F172A).withOpacity(0.88),
-          borderRadius: BorderRadius.circular(24),
-          border: Border.all(
-            color: pageColor.withOpacity(0.40),
-            width: 1.2,
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: pageColor.withOpacity(0.18),
-              blurRadius: 20,
-              spreadRadius: 1,
-            ),
-          ],
-        );
-        break;
-      case HeroTimerStyle.linearProgress:
-        decoration = BoxDecoration(
-          color: const Color(0xFF131B26).withOpacity(0.90),
-          borderRadius: BorderRadius.circular(24),
-          border: Border.all(
-            color: pageColor.withOpacity(0.45),
-            width: 1.2,
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: pageColor.withOpacity(0.20),
-              blurRadius: 18,
-              spreadRadius: 1,
-            ),
-          ],
-        );
-        break;
-      case HeroTimerStyle.minimalistTypographic:
-        decoration = BoxDecoration(
-          color: const Color(0xFF0F1115).withOpacity(0.80),
-          borderRadius: BorderRadius.circular(24),
-          border: Border.all(
-            color: Colors.white.withOpacity(0.14),
-            width: 1.0,
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: pageColor.withOpacity(0.12),
-              blurRadius: 24,
-              spreadRadius: 2,
-            ),
-          ],
-        );
-        break;
-    }
+    final BoxDecoration decoration = BoxDecoration(
+      color: const Color(0xFF0F172A).withOpacity(0.88),
+      borderRadius: BorderRadius.circular(24),
+      border: Border.all(
+        color: pageColor.withOpacity(0.40),
+        width: 1.2,
+      ),
+      boxShadow: [
+        BoxShadow(
+          color: pageColor.withOpacity(0.18),
+          blurRadius: 20,
+          spreadRadius: 1,
+        ),
+      ],
+    );
 
     return GestureDetector(
       onLongPress: () {
@@ -1197,23 +950,10 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
         width: double.infinity,
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         decoration: decoration,
-        child: Stack(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            if (style == HeroTimerStyle.eclipse)
-              Positioned.fill(
-                child: RepaintBoundary(
-                  child: CustomPaint(
-                    painter: _EclipseRingPainter(
-                      ringColor: pageColor,
-                      backgroundColor: const Color(0xFF0F172A),
-                    ),
-                  ),
-                ),
-              ),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Header Bar: Dumansız Zaman Title
+                // Header Bar: Dumansız Zaman Title + Mode Badge
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -1243,11 +983,20 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                         ),
                       ],
                     ),
+                    Text(
+                      _heroTimerPageIndex == 0 ? "ODAK" : "DETAY",
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 9,
+                        fontWeight: FontWeight.w800,
+                        color: pageColor.withOpacity(0.9),
+                        letterSpacing: 1.0,
+                      ),
+                    ),
                   ],
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: 6),
 
-                // Split Left & Right
+                // Swipeable PageView: Page 1 Focus Mode vs Page 2 Detail Mode
                 Expanded(
                   child: Consumer(
                     builder: (context, ref, child) {
@@ -1255,18 +1004,69 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                       final Duration liveDuration = liveMetrics?.duration ?? metrics.duration;
                       final int seconds = liveDuration.inSeconds % 60;
 
-                      return Row(
+                      final int totalDays = liveDuration.inDays;
+                      final int years = totalDays ~/ 365;
+                      final int remDaysAfterYears = totalDays % 365;
+                      final int months = remDaysAfterYears ~/ 30;
+                      final int remDaysAfterMonths = remDaysAfterYears % 30;
+                      final int weeks = remDaysAfterMonths ~/ 7;
+                      final int days = remDaysAfterMonths % 7;
+                      final int hours = liveDuration.inHours % 24;
+                      final int minutes = liveDuration.inMinutes % 60;
+
+                      return Column(
                         children: [
-                          // Left Side: Shifted-Right Time Breakdown (Closing Visual Gap)
                           Expanded(
-                            flex: 11,
-                            child: _buildVerticalTimeBreakdown(liveDuration, pageColor),
+                            child: PageView(
+                              controller: _heroTimerPageController,
+                              onPageChanged: (index) {
+                                setState(() {
+                                  _heroTimerPageIndex = index;
+                                });
+                              },
+                              children: [
+                                // Page 1: Focus Mode (Minimalist & Apex)
+                                _buildFocusModePage(
+                                  years: years,
+                                  months: months,
+                                  weeks: weeks,
+                                  days: days,
+                                  hours: hours,
+                                  minutes: minutes,
+                                  seconds: seconds,
+                                  primaryColor: pageColor,
+                                ),
+                                // Page 2: Detail Mode (The Full Breakdown)
+                                _buildDetailModePage(
+                                  years: years,
+                                  months: months,
+                                  weeks: weeks,
+                                  days: days,
+                                  hours: hours,
+                                  minutes: minutes,
+                                  seconds: seconds,
+                                  primaryColor: pageColor,
+                                ),
+                              ],
+                            ),
                           ),
-                          const SizedBox(width: 4),
-                          // Right Side: 10% Reduced 3D Seconds Counter (126pt)
-                          Expanded(
-                            flex: 9,
-                            child: _buildMassive3DSecondsCounter(seconds, pageColor),
+                          const SizedBox(height: 4),
+                          // Minimalist Page Indicator
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: List.generate(2, (index) {
+                              final bool isActive = _heroTimerPageIndex == index;
+                              return AnimatedContainer(
+                                duration: const Duration(milliseconds: 250),
+                                margin: const EdgeInsets.symmetric(horizontal: 3),
+                                width: isActive ? 16 : 5,
+                                height: 5,
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(3),
+                                  color: isActive ? pageColor : Colors.white24,
+                                ),
+                              );
+                            }),
                           ),
                         ],
                       );
@@ -1275,27 +1075,186 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                 ),
               ],
             ),
-          ],
-        ),
       ),
     );
   }
 
-  /// Left Side Helper: Dynamic Apex Value Time Breakdown
-  Widget _buildVerticalTimeBreakdown(Duration liveDuration, Color primaryColor) {
-    final int totalDays = liveDuration.inDays;
-    final int years = totalDays ~/ 365;
-    final int remDaysAfterYears = totalDays % 365;
-    final int months = remDaysAfterYears ~/ 30;
-    final int remDaysAfterMonths = remDaysAfterYears % 30;
-    final int weeks = remDaysAfterMonths ~/ 7;
-    final int days = remDaysAfterMonths % 7;
-    final int hours = liveDuration.inHours % 24;
-    final int minutes = liveDuration.inMinutes % 60;
-
+  /// Page 1: Focus Mode (Minimalist & Apex + 3D Seconds Counter)
+  Widget _buildFocusModePage({
+    required int years,
+    required int months,
+    required int weeks,
+    required int days,
+    required int hours,
+    required int minutes,
+    required int seconds,
+    required Color primaryColor,
+  }) {
     final List<int> rawValues = [years, months, weeks, days, hours, minutes];
-    
-    // 1. Determine Apex Index: First unit > 0 in order Year -> Month -> Week -> Day -> Hour -> Minute
+    final List<String> unitLabels = ['YIL', 'AY', 'HAFTA', 'GÜN', 'SAAT', 'DAKİKA'];
+
+    int apexIndex = 5;
+    for (int i = 0; i < rawValues.length; i++) {
+      if (rawValues[i] > 0) {
+        apexIndex = i;
+        break;
+      }
+    }
+    final String apexUnit = unitLabels[apexIndex];
+
+    return Stack(
+      children: [
+        // 1. Circle & Orbiting Comet (Belongs to Page 1 so it swipes seamlessly without lag)
+        Positioned.fill(
+          child: RepaintBoundary(
+            child: CustomPaint(
+              painter: _EclipseRingPainter(
+                ringColor: primaryColor,
+                backgroundColor: const Color(0xFF0F172A),
+              ),
+            ),
+          ),
+        ),
+        _OrbitalCometWidget(primaryColor: primaryColor),
+
+        // 2. Vertical Watermark (Strictly constrained between Top Sub-HUD Y=68 and Bottom Sub-HUD Y=Height-68)
+        Positioned(
+          top: 68.0,
+          bottom: 68.0,
+          left: 0,
+          right: 0,
+          child: Align(
+            alignment: const Alignment(-0.15, 0.0),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.center,
+              child: RotatedBox(
+                quarterTurns: 3,
+                child: Text(
+                  apexUnit.toUpperCase(),
+                  style: GoogleFonts.plusJakartaSans(
+                    fontSize: 40,
+                    fontWeight: FontWeight.w900,
+                    color: Colors.white.withOpacity(0.15),
+                    letterSpacing: 4.0,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+
+        // 3. Main Content (Apex Number + Seconds Counter)
+        Center(
+          child: Row(
+            children: [
+              Expanded(
+                flex: 11,
+                child: _buildFocusModeLeft(
+                  years: years,
+                  months: months,
+                  weeks: weeks,
+                  days: days,
+                  hours: hours,
+                  minutes: minutes,
+                  primaryColor: primaryColor,
+                ),
+              ),
+              const SizedBox(width: 4),
+              Expanded(
+                flex: 9,
+                child: _buildMassive3DSecondsCounter(seconds, primaryColor),
+              ),
+            ],
+          ),
+        ),
+
+        // 4. Top Anchor: Hour Sub-HUD (top: 38.0)
+        Positioned(
+          top: 38.0,
+          left: 0,
+          right: 0,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            children: [
+              Text(
+                hours.toString().padLeft(2, '0'),
+                style: GoogleFonts.rajdhani(
+                  fontSize: 26,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.white,
+                  fontFeatures: const <FontFeature>[
+                    FontFeature.tabularFigures(),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 4),
+              Text(
+                "SAAT",
+                style: GoogleFonts.plusJakartaSans(
+                  fontSize: 10,
+                  fontWeight: FontWeight.w800,
+                  color: Colors.white.withOpacity(0.3),
+                  letterSpacing: 1.5,
+                ),
+              ),
+            ],
+          ),
+        ),
+
+        // 5. Bottom Anchor: Minute Sub-HUD (bottom: 38.0)
+        Positioned(
+          bottom: 38.0,
+          left: 0,
+          right: 0,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            children: [
+              Text(
+                minutes.toString().padLeft(2, '0'),
+                style: GoogleFonts.rajdhani(
+                  fontSize: 26,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.white,
+                  fontFeatures: const <FontFeature>[
+                    FontFeature.tabularFigures(),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 4),
+              Text(
+                "DAKİKA",
+                style: GoogleFonts.plusJakartaSans(
+                  fontSize: 10,
+                  fontWeight: FontWeight.w800,
+                  color: Colors.white.withOpacity(0.3),
+                  letterSpacing: 1.5,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// Left Side Helper for Focus Mode: Apex Number
+  Widget _buildFocusModeLeft({
+    required int years,
+    required int months,
+    required int weeks,
+    required int days,
+    required int hours,
+    required int minutes,
+    required Color primaryColor,
+  }) {
+    final List<int> rawValues = [years, months, weeks, days, hours, minutes];
+
+    // 1. Apex Value Calculation
     int apexIndex = 5;
     for (int i = 0; i < rawValues.length; i++) {
       if (rawValues[i] > 0) {
@@ -1304,86 +1263,219 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
       }
     }
 
-    final List<Map<String, String>> units = [
-      {'val': '$years', 'unit': 'YIL'},
-      {'val': '$months', 'unit': 'AY'},
-      {'val': '$weeks', 'unit': 'HAFTA'},
-      {'val': '$days', 'unit': 'GÜN'},
-      {'val': '$hours', 'unit': 'SAAT'},
-      {'val': '$minutes', 'unit': 'DAKİKA'},
+    final int apexValue = rawValues[apexIndex];
+
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: Alignment.center,
+      child: Text(
+        '$apexValue',
+        textAlign: TextAlign.center,
+        style: GoogleFonts.rajdhani(
+          fontSize: 84,
+          fontWeight: FontWeight.w900,
+          color: Colors.white,
+          letterSpacing: -1.0,
+          fontFeatures: const <FontFeature>[
+            FontFeature.tabularFigures(),
+          ],
+          shadows: <Shadow>[
+            Shadow(
+              color: primaryColor.withOpacity(0.95),
+              blurRadius: 28,
+            ),
+            Shadow(
+              color: primaryColor.withOpacity(0.60),
+              offset: const Offset(0, 0),
+              blurRadius: 12,
+            ),
+            Shadow(
+              color: Colors.black.withOpacity(0.90),
+              offset: const Offset(2, 3),
+              blurRadius: 6,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// Page 2: Detail Mode (Master-Bento Grid)
+  Widget _buildDetailModePage({
+    required int years,
+    required int months,
+    required int weeks,
+    required int days,
+    required int hours,
+    required int minutes,
+    required int seconds,
+    required Color primaryColor,
+  }) {
+    final List<Map<String, dynamic>> units = [
+      {'unit': 'YIL', 'val': '$years', 'active': years > 0},
+      {'unit': 'AY', 'val': '$months', 'active': months > 0},
+      {'unit': 'HAFTA', 'val': '$weeks', 'active': weeks > 0},
+      {'unit': 'GÜN', 'val': '$days', 'active': days > 0},
+      {'unit': 'SAAT', 'val': hours.toString().padLeft(2, '0'), 'active': hours > 0 || days > 0 || months > 0 || years > 0},
+      {'unit': 'DAKİKA', 'val': minutes.toString().padLeft(2, '0'), 'active': minutes > 0 || hours > 0 || days > 0 || months > 0 || years > 0},
+      {'unit': 'SANİYE', 'val': seconds.toString().padLeft(2, '0'), 'active': true},
     ];
 
-    return Transform.translate(
-      offset: const Offset(0, -14),
-      child: Container(
-        padding: const EdgeInsets.only(left: 45.0, right: 2.0),
-        alignment: Alignment.centerRight,
-        child: FittedBox(
-          fit: BoxFit.scaleDown,
-          alignment: Alignment.centerRight,
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: List.generate(units.length, (index) {
-              final item = units[index];
-              final bool isApex = index == apexIndex;
-              final double numFontSize = isApex ? 32.0 : 15.0;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+        children: [
+          // Row 1: YIL (Master Row)
+          Expanded(
+            flex: 1,
+            child: Row(
+              children: [
+                Expanded(child: _buildMasterUnitTile(val: units[0]['val'], unit: units[0]['unit'], isActive: units[0]['active'], primaryColor: primaryColor)),
+              ],
+            ),
+          ),
+          const SizedBox(height: 8),
+          // Row 2: AY, HAFTA, GÜN (Mid Macros)
+          Expanded(
+            flex: 1,
+            child: Row(
+              children: [
+                Expanded(child: _buildDetailUnitTile(val: units[1]['val'], unit: units[1]['unit'], isActive: units[1]['active'], primaryColor: primaryColor)),
+                const SizedBox(width: 8),
+                Expanded(child: _buildDetailUnitTile(val: units[2]['val'], unit: units[2]['unit'], isActive: units[2]['active'], primaryColor: primaryColor)),
+                const SizedBox(width: 8),
+                Expanded(child: _buildDetailUnitTile(val: units[3]['val'], unit: units[3]['unit'], isActive: units[3]['active'], primaryColor: primaryColor)),
+              ],
+            ),
+          ),
+          const SizedBox(height: 8),
+          // Row 3: SAAT, DAKİKA, SANİYE (Micro Macros)
+          Expanded(
+            flex: 1,
+            child: Row(
+              children: [
+                Expanded(child: _buildDetailUnitTile(val: units[4]['val'], unit: units[4]['unit'], isActive: units[4]['active'], primaryColor: primaryColor)),
+                const SizedBox(width: 8),
+                Expanded(child: _buildDetailUnitTile(val: units[5]['val'], unit: units[5]['unit'], isActive: units[5]['active'], primaryColor: primaryColor)),
+                const SizedBox(width: 8),
+                Expanded(child: _buildDetailUnitTile(val: units[6]['val'], unit: units[6]['unit'], isActive: units[6]['active'], primaryColor: primaryColor, isLive: true)),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 
-              return Padding(
-                padding: EdgeInsets.symmetric(vertical: isApex ? 1.0 : 1.5),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.baseline,
-                  textBaseline: TextBaseline.alphabetic,
-                  children: [
-                    Text(
-                      item['val']!,
-                      textAlign: TextAlign.right,
-                      style: GoogleFonts.rajdhani(
-                        fontSize: numFontSize,
-                        fontWeight: FontWeight.w900,
-                        color: Colors.white,
-                        letterSpacing: -0.5,
-                        shadows: isApex
-                            ? [
-                                Shadow(
-                                  color: primaryColor.withOpacity(0.95),
-                                  blurRadius: 18,
-                                ),
-                                Shadow(
-                                  color: primaryColor.withOpacity(0.60),
-                                  offset: const Offset(2, 3),
-                                  blurRadius: 8,
-                                ),
-                                Shadow(
-                                  color: Colors.black.withOpacity(0.90),
-                                  offset: const Offset(3, 4),
-                                  blurRadius: 4,
-                                ),
-                              ]
-                            : [
-                                Shadow(
-                                  color: primaryColor.withOpacity(0.50),
-                                  blurRadius: 8,
-                                ),
-                              ],
-                      ),
-                    ),
-                    const SizedBox(width: 6),
-                    Text(
-                      item['unit']!,
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 8.5,
-                        fontWeight: FontWeight.w700,
-                        color: isApex ? Colors.white : Colors.white60,
-                        letterSpacing: 0.8,
-                      ),
-                    ),
+  Widget _buildDetailUnitTile({
+    required String val,
+    required String unit,
+    required bool isActive,
+    required Color primaryColor,
+    bool isLive = false,
+  }) {
+    return AnimatedOpacity(
+      duration: const Duration(milliseconds: 300),
+      opacity: isActive ? 1.0 : 0.3,
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 8.0),
+        decoration: BoxDecoration(
+          color: const Color(0xFF131B26).withOpacity(0.05),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: Colors.white12,
+            width: 1,
+          ),
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              val,
+              style: GoogleFonts.rajdhani(
+                fontSize: 22,
+                fontWeight: FontWeight.bold,
+                color: Colors.white,
+                fontFeatures: const <FontFeature>[
+                  FontFeature.tabularFigures(),
+                ],
+                shadows: isLive
+                    ? <Shadow>[
+                        Shadow(
+                          color: primaryColor.withOpacity(0.8),
+                          blurRadius: 8,
+                        ),
+                      ]
+                    : null,
+              ),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              unit.toUpperCase(),
+              style: GoogleFonts.plusJakartaSans(
+                fontSize: 9,
+                fontWeight: FontWeight.w700,
+                color: Colors.white54,
+                letterSpacing: 1.0,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildMasterUnitTile({
+    required String val,
+    required String unit,
+    required bool isActive,
+    required Color primaryColor,
+  }) {
+    return AnimatedOpacity(
+      duration: const Duration(milliseconds: 300),
+      opacity: isActive ? 1.0 : 0.3,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+        decoration: BoxDecoration(
+          color: const Color(0xFF131B26).withOpacity(0.05),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: Colors.white12,
+            width: 1,
+          ),
+        ),
+        child: FittedBox(
+          fit: BoxFit.contain,
+          alignment: Alignment.center,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            children: [
+              Text(
+                val,
+                style: GoogleFonts.rajdhani(
+                  fontSize: 72,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.white,
+                  fontFeatures: const <FontFeature>[
+                    FontFeature.tabularFigures(),
                   ],
                 ),
-              );
-            }),
+              ),
+              const SizedBox(width: 12),
+              Text(
+                unit.toUpperCase(),
+                style: GoogleFonts.plusJakartaSans(
+                  fontSize: 24,
+                  fontWeight: FontWeight.w700,
+                  color: Colors.white54,
+                  letterSpacing: 1.0,
+                ),
+              ),
+            ],
           ),
         ),
       ),
@@ -1449,38 +1541,41 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
           ),
         ],
       ),
-      child: Center(
-        child: FittedBox(
-          fit: BoxFit.scaleDown,
-          alignment: Alignment.centerLeft,
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: GoogleFonts.plusJakartaSans(
-                  fontSize: 9.0,
-                  fontWeight: FontWeight.w700,
-                  color: Colors.white54,
-                  letterSpacing: 0.8,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: GoogleFonts.plusJakartaSans(
+                fontSize: 9.0,
+                fontWeight: FontWeight.w700,
+                color: Colors.white54,
+                letterSpacing: 0.8,
+              ),
+            ),
+            const SizedBox(height: 2),
+            Expanded(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  value,
+                  style: GoogleFonts.rajdhani(
+                    fontSize: 24, // Significantly increased (from 16)
+                    fontWeight: FontWeight.w900, // Dominant weight
+                    color: Colors.white,
+                    letterSpacing: -0.2,
+                  ),
                 ),
               ),
-              const SizedBox(height: 1),
-              Text(
-                value,
-                style: GoogleFonts.rajdhani(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w800,
-                  color: Colors.white,
-                  letterSpacing: -0.2,
-                ),
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
@@ -1771,7 +1866,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                                 MedalCeremonyOverlay(
                                   medal: ceremonyState.ceremonyMedal!,
                                   quitDate: metrics.startDate,
-                                  userName: ref.watch(currentUserProvider)?.displayName,
+                                  userName: "Kadir",
                                   onAccept: () {
                                     ref
                                         .read(medalCeremonyNotifierProvider.notifier)
@@ -2631,5 +2726,99 @@ class _EclipseRingPainter extends CustomPainter {
   bool shouldRepaint(covariant _EclipseRingPainter oldDelegate) {
     return oldDelegate.ringColor != ringColor ||
         oldDelegate.backgroundColor != backgroundColor;
+  }
+}
+
+class _OrbitalCometWidget extends StatefulWidget {
+  final Color primaryColor;
+  const _OrbitalCometWidget({required this.primaryColor});
+
+  @override
+  State<_OrbitalCometWidget> createState() => _OrbitalCometWidgetState();
+}
+
+class _OrbitalCometWidgetState extends State<_OrbitalCometWidget> with SingleTickerProviderStateMixin {
+  late AnimationController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 60),
+    );
+    _syncComet();
+    _controller.repeat();
+  }
+
+  void _syncComet() {
+    final now = DateTime.now();
+    final ms = (now.second * 1000) + now.millisecond;
+    final value = ms / 60000.0;
+    _controller.value = value;
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Positioned.fill(
+      child: RepaintBoundary(
+        child: AnimatedBuilder(
+          animation: _controller,
+          builder: (context, child) {
+            final double angle = _controller.value * 2 * math.pi - math.pi / 2;
+            return CustomPaint(
+              painter: _CometPainter(
+                progressAngle: angle,
+                color: widget.primaryColor,
+              ),
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
+class _CometPainter extends CustomPainter {
+  final double progressAngle;
+  final Color color;
+
+  _CometPainter({required this.progressAngle, required this.color});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = Offset(size.width / 2, size.height / 2);
+    final radius = math.min(size.width, size.height) * 0.38;
+
+    final double x = center.dx + radius * math.cos(progressAngle);
+    final double y = center.dy + radius * math.sin(progressAngle);
+
+    final Paint glowPaint = Paint()
+      ..color = color
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6.0)
+      ..style = PaintingStyle.fill;
+    canvas.drawCircle(Offset(x, y), 6.0, glowPaint);
+    
+    final Paint deepGlowPaint = Paint()
+      ..color = color.withOpacity(0.5)
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 12.0)
+      ..style = PaintingStyle.fill;
+    canvas.drawCircle(Offset(x, y), 12.0, deepGlowPaint);
+
+    final Paint cometPaint = Paint()
+      ..color = Colors.white
+      ..style = PaintingStyle.fill;
+    canvas.drawCircle(Offset(x, y), 3.5, cometPaint);
+  }
+
+  @override
+  bool shouldRepaint(covariant _CometPainter oldDelegate) {
+    return oldDelegate.progressAngle != progressAngle || oldDelegate.color != color;
   }
 }

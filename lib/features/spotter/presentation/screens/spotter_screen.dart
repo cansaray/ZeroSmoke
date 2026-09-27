@@ -1,10 +1,8 @@
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:zero_smoke/core/widgets/glass_container.dart';
-import '../../../auth/providers/auth_provider.dart';
 import '../../data/spotter_service.dart';
 import '../providers/spotter_provider.dart';
 
@@ -23,11 +21,8 @@ class _SpotterScreenState extends ConsumerState<SpotterScreen> {
   Future<void> _generateCode() async {
     setState(() => _isLoading = true);
     try {
-      final User? user = ref.read(currentUserProvider);
-      if (user != null) {
-        final String code = await ref.read(spotterServiceProvider).generateInviteCode(user.uid);
-        if (mounted) setState(() => _generatedCode = code);
-      }
+      final String code = await ref.read(spotterServiceProvider).generateInviteCode("local_user");
+      if (mounted) setState(() => _generatedCode = code);
     } catch (e) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Hata: $e")));
     } finally {
@@ -39,14 +34,11 @@ class _SpotterScreenState extends ConsumerState<SpotterScreen> {
     if (_codeController.text.length != 6) return;
     setState(() => _isLoading = true);
     try {
-      final User? user = ref.read(currentUserProvider);
-      if (user != null) {
-        await ref.read(spotterServiceProvider).joinPartner(_codeController.text, user.uid);
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("Partner başarıyla bağlandı!")));
-        }
-        ref.invalidate(myPartnerIdProvider);
+      await ref.read(spotterServiceProvider).joinPartner(_codeController.text, "local_user");
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("Partner başarıyla bağlandı!")));
       }
+      ref.invalidate(myPartnerIdProvider);
     } catch (e) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Hata: $e")));
     } finally {

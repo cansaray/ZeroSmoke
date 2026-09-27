@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:ui';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -9,12 +8,10 @@ import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../core/database/isar_service.dart';
-import '../../../../core/database/firestore_service.dart';
 import '../../../../core/theme/day_cycle_theme.dart';
 import '../../../../core/theme/day_cycle_controller.dart';
 import '../../../dashboard/domain/models/user_stats.dart';
 import '../../../dashboard/presentation/screens/main_navigation_screen.dart';
-import 'package:zero_smoke/features/auth/providers/auth_provider.dart';
 import 'package:zero_smoke/l10n/app_localizations.dart';
 
 class OnboardingScreen extends ConsumerStatefulWidget {
@@ -71,15 +68,6 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
       vsync: this,
       duration: const Duration(milliseconds: 1200),
     )..forward();
-
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      try {
-        final User? user = ref.read(currentUserProvider);
-        if (user?.displayName != null && user!.displayName!.isNotEmpty) {
-          _nameController.text = user.displayName!;
-        }
-      } catch (_) {}
-    });
   }
 
   @override
@@ -146,23 +134,16 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
     HapticFeedback.heavyImpact();
     
     try {
-      final User? user = ref.read(currentUserProvider);
       final String fullName = _nameController.text.trim();
-
-      if (fullName.isNotEmpty && user != null) {
-        try {
-          await user.updateDisplayName(fullName);
-        } catch (e) {
-          debugPrint("Failed to update display name: $e");
-        }
-      }
       
       final SharedPreferences prefs = await SharedPreferences.getInstance();
+      if (fullName.isNotEmpty) {
+        await prefs.setString('user_full_name', fullName);
+      }
       await prefs.setString('user_main_motivation', _selectedMotivation);
       await prefs.setString('user_critical_crisis_hour', _selectedCrisisHour);
 
       final UserStats stats = UserStats()
-        ..uid = user?.uid
         ..userPath = _selectedUserPath
         ..userAge = int.tryParse(_ageController.text.trim()) ?? 25
         ..quitDate = _selectedDate ?? DateTime.now()
@@ -176,16 +157,6 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
         ..dreamChestCost = 0.0;
 
       await ref.read(isarServiceProvider).saveUserStats(stats);
-      
-      if (user != null) {
-        try {
-          await ref.read(firestoreServiceProvider)
-              .saveUserStats(user.uid, stats)
-              .timeout(const Duration(seconds: 10));
-        } catch (e) {
-          debugPrint("Cloud save failed or timed out: $e");
-        }
-      }
       
       if (mounted) {
         unawaited(Navigator.of(context).pushReplacement(

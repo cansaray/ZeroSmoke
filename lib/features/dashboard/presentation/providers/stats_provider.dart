@@ -1,10 +1,7 @@
 import 'dart:async';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../../../core/database/isar_service.dart';
-import '../../../../core/database/firestore_service.dart';
-import '../../../auth/providers/auth_provider.dart';
 import '../../domain/models/user_stats.dart';
 
 part 'stats_provider.g.dart';
@@ -33,19 +30,6 @@ class UserStatsNotifier extends _$UserStatsNotifier {
     // Immediately update state locally for zero lag (< 10ms)
     state = AsyncData(stats);
     ref.invalidate(quitStatsProvider);
-
-    // Sync with Firestore asynchronously in background without blocking UI
-    final User? user = ref.read(currentUserProvider);
-    if (user != null) {
-      unawaited(() async {
-        try {
-          final FirestoreService firestore = ref.read(firestoreServiceProvider);
-          await firestore.saveUserStats(user.uid, stats).timeout(const Duration(seconds: 5));
-        } catch (e) {
-          debugPrint("StatsProvider: Background Firestore sync warning: $e");
-        }
-      }());
-    }
   }
 
   Future<void> reportRelapse() async {
@@ -72,8 +56,7 @@ class UserStatsNotifier extends _$UserStatsNotifier {
   }
 
   Future<void> logUrge({int intensity = 5, String? trigger}) async {
-    // final isar = ref.read(isarServiceProvider);
-    // ... log logic
+    // Local log logic
   }
 }
 
@@ -122,11 +105,10 @@ class QuitStats {
 
 @riverpod
 Stream<QuitStats> quitStats(QuitStatsRef ref) async* {
-  // 1. Safely await the stats. It CAN be null on a fresh install/login.
+  // 1. Safely await the stats. It CAN be null on a fresh install.
   final UserStats? stats = await ref.watch(userStatsNotifierProvider.future);
 
-  // 2. If no stats exist yet (new user), yield an empty state and return. 
-  // Riverpod will AUTOMATICALLY restart this stream when userStatsNotifierProvider updates.
+  // 2. If no stats exist yet (new user), yield an empty state and return.
   if (stats == null) {
     yield QuitStats(
       startDate: DateTime.now(),
@@ -141,7 +123,7 @@ Stream<QuitStats> quitStats(QuitStatsRef ref) async* {
     return; 
   }
 
-  // 3. Standard precision ticker loop for active_fighter
+  // 3. Standard precision ticker loop for local tracking
   final int totalCigarettesSmokedPast = (stats.yearsSmoked * 365) * stats.dailyConsumption;
   final double totalPacketsSmokedPast = totalCigarettesSmokedPast / stats.cigarettesInPacket;
   final double historicalLossAmount = totalPacketsSmokedPast * stats.packetCost;
@@ -190,6 +172,5 @@ bool isCrisisDay(IsCrisisDayRef ref) {
   if (stats == null) return false;
   
   final int day = stats.duration.inDays;
-  // Critical crisis milestones: 3, 7, 21
   return <int>[3, 7, 21].contains(day);
 }

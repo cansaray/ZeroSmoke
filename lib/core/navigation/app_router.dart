@@ -1,7 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
-import '../../features/auth/presentation/screens/auth_wrapper.dart';
+import '../../features/onboarding/presentation/screens/splash_screen.dart';
 import '../../features/dashboard/presentation/screens/analytics_dashboard.dart';
 import '../../features/dashboard/presentation/screens/aod_screen.dart';
 import '../../features/dashboard/presentation/screens/avoided_detail_screen.dart';
@@ -45,7 +45,7 @@ abstract class AppRouter {
     switch (settings.name) {
       case initialRoute:
         return CupertinoPageRoute<dynamic>(
-          builder: (_) => const AuthWrapper(),
+          builder: (_) => const SplashScreen(),
           settings: settings,
         );
       case mainNavigation:

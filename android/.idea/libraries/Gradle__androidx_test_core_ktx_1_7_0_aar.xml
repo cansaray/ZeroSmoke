@@ -1,0 +1,12 @@
+<component name="libraryTable">
+  <library name="Gradle: androidx.test:core-ktx:1.7.0@aar" external-system-id="GRADLE">
+    <CLASSES>
+      <root url="file://$USER_HOME$/.gradle/caches/8.14.5/transforms/27cd0e7730e68859f1e51e27d54e05ac/transformed/core-ktx-1.7.0/AndroidManifest.xml" />
+      <root url="jar://$USER_HOME$/.gradle/caches/8.14.5/transforms/27cd0e7730e68859f1e51e27d54e05ac/transformed/core-ktx-1.7.0/jars/classes.jar!/" />
+    </CLASSES>
+    <JAVADOC />
+    <SOURCES>
+      <root url="jar://$USER_HOME$/.gradle/caches/modules-2/files-2.1/androidx.test/core-ktx/1.7.0/dd81e09e9e25bcbf32a92f4c3f05e46f98663bc6/core-ktx-1.7.0-sources.jar!/" />
+    </SOURCES>
+  </library>
+</component>

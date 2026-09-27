@@ -3,12 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/database/isar_service.dart';
-import '../../../features/auth/providers/auth_provider.dart';
-import '../../../features/auth/providers/avatar_provider.dart';
 import 'currency_rate_service.dart';
 import 'notification_service.dart';
 
-/// Centralized service handling coordinated session teardown and resource cleanup upon sign-out.
+/// Centralized service handling coordinated local data resets and resource cleanup.
 class AuthCleanupService {
   static final List<StreamSubscription<dynamic>> _activeSensorSubscriptions = <StreamSubscription<dynamic>>[];
 
@@ -30,59 +28,35 @@ class AuthCleanupService {
     }
   }
 
-  /// Performs a complete, coordinated session purge upon sign out
-  static Future<void> performFullSignOut({
+  /// Performs a complete local data reset
+  static Future<void> resetLocalData({
     required WidgetRef ref,
     required BuildContext context,
-    bool isAccountDeletion = false,
   }) async {
     try {
-      // Execute all cleanup pipelines concurrently via Future.wait
       await Future.wait<void>(<Future<void>>[
-        // 1. Cancel scheduled notifications
         _safeExecute(() => NotificationService.cancelDailyMoodNotifications(), 'Notification cleanup'),
-
-        // 2. Evict live and cached exchange rates
         _safeExecute(() => CurrencyRateService.clearRatesAndCache(), 'Currency cache eviction'),
-
-        // 3. Cancel hardware sensor subscriptions
         _safeExecute(() => cancelSensorSubscriptions(), 'Sensor subscriptions cancel'),
-
-        // 4. Wipe Local Database & Preferences on Account Deletion
         _safeExecute(() async {
-          if (isAccountDeletion) {
-            final prefs = await SharedPreferences.getInstance();
-            await prefs.clear(); // Complete reset of all local preferences
+          final prefs = await SharedPreferences.getInstance();
+          await prefs.clear();
 
-            // Clear Isar database Collections
-            final isar = await IsarService().db;
-            await isar.writeTxn(() async {
-              await isar.clear(); // Complete wipe of all Isar local data
-            });
-          }
+          final isar = await IsarService().db;
+          await isar.writeTxn(() async {
+            await isar.clear();
+          });
         }, 'Local Database & Preferences Wipe'),
-
-        // 5. Sign out of FirebaseAuth & clear Riverpod user state
-        _safeExecute(() async {
-          if (!isAccountDeletion) {
-            await ref.read(authServiceProvider).signOut();
-          }
-          await ref.read(userAvatarProvider.notifier).removeAvatar();
-          ref.invalidate(currentUserProvider);
-          ref.invalidate(authStateProvider);
-        }, 'Auth & Riverpod session purge'),
       ]);
 
       if (context.mounted) {
-        if (!isAccountDeletion) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text("Güvenli çıkış yapıldı ve oturum verileri temizlendi."),
-              backgroundColor: Color(0xFF10B981),
-              behavior: SnackBarBehavior.floating,
-            ),
-          );
-        }
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text("Tüm yerel veriler ve ayarlar başarıyla sıfırlandı."),
+            backgroundColor: Color(0xFF10B981),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
         Navigator.of(context).pushNamedAndRemoveUntil('/', (Route<dynamic> r) => false);
       }
     } catch (e) {
@@ -90,7 +64,7 @@ class AuthCleanupService {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text("Çıkış işlemi sırasında bir uyarı oluştu: $e"),
+            content: Text("Veri sıfırlama sırasında bir hata oluştu: $e"),
             backgroundColor: Colors.orangeAccent,
             behavior: SnackBarBehavior.floating,
           ),

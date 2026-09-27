@@ -2,9 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 enum HeroTimerStyle {
-  eclipse,
-  linearProgress,
-  minimalistTypographic
+  eclipse
 }
 
 extension HeroTimerStyleExtension on HeroTimerStyle {
@@ -12,10 +10,6 @@ extension HeroTimerStyleExtension on HeroTimerStyle {
     switch (this) {
       case HeroTimerStyle.eclipse:
         return 'Güneş Tutulması (Eclipse)';
-      case HeroTimerStyle.linearProgress:
-        return 'İnce Lineer Şerit';
-      case HeroTimerStyle.minimalistTypographic:
-        return 'Minimalist Ambient';
     }
   }
 }

@@ -1,0 +1,14 @@
+<component name="libraryTable">
+  <library name="Gradle: org.robolectric:utils:4.16.1" type="java-imported" external-system-id="GRADLE">
+    <properties groupId="org.robolectric" artifactId="utils" version="4.16.1" baseVersion="4.16.1" />
+    <CLASSES>
+      <root url="jar://$USER_HOME$/.gradle/caches/modules-2/files-2.1/org.robolectric/utils/4.16.1/a1161904b408aae53d895b4cd5d0238cc1f0583c/utils-4.16.1.jar!/" />
+    </CLASSES>
+    <JAVADOC>
+      <root url="jar://$USER_HOME$/.gradle/caches/modules-2/files-2.1/org.robolectric/utils/4.16.1/7b0be661a9496e14cc726194fd5f5597bbcce2e1/utils-4.16.1-javadoc.jar!/" />
+    </JAVADOC>
+    <SOURCES>
+      <root url="jar://$USER_HOME$/.gradle/caches/modules-2/files-2.1/org.robolectric/utils/4.16.1/7641c52827d31ba968e75f000a27c784a61c8339/utils-4.16.1-sources.jar!/" />
+    </SOURCES>
+  </library>
+</component>

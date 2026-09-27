@@ -1,0 +1,11 @@
+<component name="libraryTable">
+  <library name="Gradle: com.google.android.gms:play-services-base:18.3.0@aar" external-system-id="GRADLE">
+    <CLASSES>
+      <root url="file://$USER_HOME$/.gradle/caches/8.14.5/transforms/2221bde9ec568ef35f259b70590ee898/transformed/play-services-base-18.3.0/AndroidManifest.xml" />
+      <root url="file://$USER_HOME$/.gradle/caches/8.14.5/transforms/2221bde9ec568ef35f259b70590ee898/transformed/play-services-base-18.3.0/res" />
+      <root url="jar://$USER_HOME$/.gradle/caches/8.14.5/transforms/2221bde9ec568ef35f259b70590ee898/transformed/play-services-base-18.3.0/jars/classes.jar!/" />
+    </CLASSES>
+    <JAVADOC />
+    <SOURCES />
+  </library>
+</component>

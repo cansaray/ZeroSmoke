@@ -1,0 +1,12 @@
+<component name="libraryTable">
+  <library name="Gradle: io.flutter:flutter_embedding_debug:1.0.0-06a2e2a110089dff50fe635cffd2a61e1b24fbcd" type="java-imported" external-system-id="GRADLE">
+    <properties groupId="io.flutter" artifactId="flutter_embedding_debug" version="1.0.0-06a2e2a110089dff50fe635cffd2a61e1b24fbcd" baseVersion="1.0.0-06a2e2a110089dff50fe635cffd2a61e1b24fbcd" />
+    <CLASSES>
+      <root url="jar://$USER_HOME$/.gradle/caches/modules-2/files-2.1/io.flutter/flutter_embedding_debug/1.0.0-06a2e2a110089dff50fe635cffd2a61e1b24fbcd/867de4f9402725138ddf1261a69826b4fd223dc8/flutter_embedding_debug-1.0.0-06a2e2a110089dff50fe635cffd2a61e1b24fbcd.jar!/" />
+    </CLASSES>
+    <JAVADOC />
+    <SOURCES>
+      <root url="jar://$USER_HOME$/.gradle/caches/modules-2/files-2.1/io.flutter/flutter_embedding_debug/1.0.0-06a2e2a110089dff50fe635cffd2a61e1b24fbcd/ccf61340f0a5d2ea8a037d49ec5faa7df6ab8d6/flutter_embedding_debug-1.0.0-06a2e2a110089dff50fe635cffd2a61e1b24fbcd-sources.jar!/" />
+    </SOURCES>
+  </library>
+</component>

@@ -1,0 +1,15 @@
+<component name="libraryTable">
+  <library name="Gradle: com.revenuecat.purchases:purchases:8.24.0@aar" external-system-id="GRADLE">
+    <CLASSES>
+      <root url="file://$USER_HOME$/.gradle/caches/8.14.5/transforms/1e0a793f811dc9bc58a5ad3aa3a430e0/transformed/purchases-8.24.0/AndroidManifest.xml" />
+      <root url="file://$USER_HOME$/.gradle/caches/8.14.5/transforms/1e0a793f811dc9bc58a5ad3aa3a430e0/transformed/purchases-8.24.0/res" />
+      <root url="jar://$USER_HOME$/.gradle/caches/8.14.5/transforms/1e0a793f811dc9bc58a5ad3aa3a430e0/transformed/purchases-8.24.0/jars/classes.jar!/" />
+    </CLASSES>
+    <JAVADOC>
+      <root url="jar://$USER_HOME$/.gradle/caches/modules-2/files-2.1/com.revenuecat.purchases/purchases/8.24.0/42844b87be20dfc66d694f5439b6b065da18fdf8/purchases-8.24.0-javadoc.jar!/" />
+    </JAVADOC>
+    <SOURCES>
+      <root url="jar://$USER_HOME$/.gradle/caches/modules-2/files-2.1/com.revenuecat.purchases/purchases/8.24.0/9282232cf59ee0324e8ce81e2bf9f02efedb26ad/purchases-8.24.0-sources.jar!/" />
+    </SOURCES>
+  </library>
+</component>

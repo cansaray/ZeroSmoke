@@ -1,0 +1,14 @@
+<component name="libraryTable">
+  <library name="Gradle: com.revenuecat.purchases:purchases-hybrid-common:14.3.0@aar" external-system-id="GRADLE">
+    <CLASSES>
+      <root url="file://$USER_HOME$/.gradle/caches/8.14.5/transforms/9255aeae3291b87004eec35fbd0f7ed3/transformed/purchases-hybrid-common-14.3.0/AndroidManifest.xml" />
+      <root url="jar://$USER_HOME$/.gradle/caches/8.14.5/transforms/9255aeae3291b87004eec35fbd0f7ed3/transformed/purchases-hybrid-common-14.3.0/jars/classes.jar!/" />
+    </CLASSES>
+    <JAVADOC>
+      <root url="jar://$USER_HOME$/.gradle/caches/modules-2/files-2.1/com.revenuecat.purchases/purchases-hybrid-common/14.3.0/db5b3696ac0482ca5b2d61187aee734fee0a98cc/purchases-hybrid-common-14.3.0-javadoc.jar!/" />
+    </JAVADOC>
+    <SOURCES>
+      <root url="jar://$USER_HOME$/.gradle/caches/modules-2/files-2.1/com.revenuecat.purchases/purchases-hybrid-common/14.3.0/6e22248a297d60e7e19607dbc87a167988914353/purchases-hybrid-common-14.3.0-sources.jar!/" />
+    </SOURCES>
+  </library>
+</component>

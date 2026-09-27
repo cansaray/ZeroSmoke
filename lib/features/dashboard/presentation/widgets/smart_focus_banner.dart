@@ -5,7 +5,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:zero_smoke/core/theme/day_cycle_controller.dart';
 import 'package:zero_smoke/core/theme/day_cycle_theme.dart';
-import 'package:zero_smoke/features/auth/providers/auth_provider.dart';
 import 'package:zero_smoke/features/dashboard/domain/motivation_service.dart';
 
 /// Dashboard Greeting Header ("İyi Günler, [Kadir]") - Static & Time-based
@@ -14,11 +13,7 @@ class DashboardGreetingHeader extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final user = ref.watch(currentUserProvider);
-    final String? rawName = user?.displayName;
-    final String userName = (rawName != null && rawName.trim().isNotEmpty)
-        ? rawName.trim().split(' ').first
-        : "Kadir";
+    const String userName = "Kadir";
 
     final now = DateTime.now();
     final int currentHour = now.hour;

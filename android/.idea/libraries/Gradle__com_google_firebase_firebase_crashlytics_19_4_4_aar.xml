@@ -1,0 +1,16 @@
+<component name="libraryTable">
+  <library name="Gradle: com.google.firebase:firebase-crashlytics:19.4.4@aar" external-system-id="GRADLE">
+    <ANNOTATIONS>
+      <root url="jar://$USER_HOME$/.gradle/caches/8.14.5/transforms/85e4e2249e25c9f63a1f44309a83fecd/transformed/firebase-crashlytics-19.4.4/annotations.zip!/" />
+    </ANNOTATIONS>
+    <CLASSES>
+      <root url="file://$USER_HOME$/.gradle/caches/8.14.5/transforms/85e4e2249e25c9f63a1f44309a83fecd/transformed/firebase-crashlytics-19.4.4/AndroidManifest.xml" />
+      <root url="file://$USER_HOME$/.gradle/caches/8.14.5/transforms/85e4e2249e25c9f63a1f44309a83fecd/transformed/firebase-crashlytics-19.4.4/res" />
+      <root url="jar://$USER_HOME$/.gradle/caches/8.14.5/transforms/85e4e2249e25c9f63a1f44309a83fecd/transformed/firebase-crashlytics-19.4.4/jars/classes.jar!/" />
+    </CLASSES>
+    <JAVADOC />
+    <SOURCES>
+      <root url="jar://$USER_HOME$/.gradle/caches/modules-2/files-2.1/com.google.firebase/firebase-crashlytics/19.4.4/ce7999815207d3604a4c3a56b26288165dcc0660/firebase-crashlytics-19.4.4-sources.jar!/" />
+    </SOURCES>
+  </library>
+</component>
