@@ -925,22 +925,6 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
   }) {
     final Color pageColor = currentRank.primaryColor;
 
-    final BoxDecoration decoration = BoxDecoration(
-      color: const Color(0xFF0F172A).withOpacity(0.88),
-      borderRadius: BorderRadius.circular(24),
-      border: Border.all(
-        color: pageColor.withOpacity(0.40),
-        width: 1.2,
-      ),
-      boxShadow: [
-        BoxShadow(
-          color: pageColor.withOpacity(0.18),
-          blurRadius: 20,
-          spreadRadius: 1,
-        ),
-      ],
-    );
-
     return GestureDetector(
       onLongPress: () {
         HapticFeedback.mediumImpact();
@@ -948,133 +932,81 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
       },
       child: Container(
         width: double.infinity,
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        decoration: decoration,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-                // Header Bar: Dumansız Zaman Title + Mode Badge
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Row(
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.all(4),
-                          decoration: BoxDecoration(
-                            color: pageColor.withOpacity(0.15),
-                            shape: BoxShape.circle,
-                          ),
-                          child: Icon(
-                            Icons.timer_rounded,
-                            size: 13,
-                            color: pageColor,
-                          ),
-                        ),
-                        const SizedBox(width: 6),
-                        Text(
-                          "DUMANSIZ ZAMAN",
-                          style: GoogleFonts.plusJakartaSans(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w800,
-                            color: Colors.white70,
-                            letterSpacing: 1.1,
-                          ),
-                        ),
-                      ],
-                    ),
-                    Text(
-                      _heroTimerPageIndex == 0 ? "ODAK" : "DETAY",
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 9,
-                        fontWeight: FontWeight.w800,
-                        color: pageColor.withOpacity(0.9),
-                        letterSpacing: 1.0,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 6),
+        color: Colors.transparent,
+        child: Consumer(
+          builder: (context, ref, child) {
+            final QuitStats? liveMetrics = ref.watch(quitStatsProvider).value;
+            final Duration liveDuration = liveMetrics?.duration ?? metrics.duration;
+            final int seconds = liveDuration.inSeconds % 60;
 
-                // Swipeable PageView: Page 1 Focus Mode vs Page 2 Detail Mode
+            final int totalDays = liveDuration.inDays;
+            final int years = totalDays ~/ 365;
+            final int remDaysAfterYears = totalDays % 365;
+            final int months = remDaysAfterYears ~/ 30;
+            final int remDaysAfterMonths = remDaysAfterYears % 30;
+            final int weeks = remDaysAfterMonths ~/ 7;
+            final int days = remDaysAfterMonths % 7;
+            final int hours = liveDuration.inHours % 24;
+            final int minutes = liveDuration.inMinutes % 60;
+
+            return Column(
+              children: [
                 Expanded(
-                  child: Consumer(
-                    builder: (context, ref, child) {
-                      final QuitStats? liveMetrics = ref.watch(quitStatsProvider).value;
-                      final Duration liveDuration = liveMetrics?.duration ?? metrics.duration;
-                      final int seconds = liveDuration.inSeconds % 60;
-
-                      final int totalDays = liveDuration.inDays;
-                      final int years = totalDays ~/ 365;
-                      final int remDaysAfterYears = totalDays % 365;
-                      final int months = remDaysAfterYears ~/ 30;
-                      final int remDaysAfterMonths = remDaysAfterYears % 30;
-                      final int weeks = remDaysAfterMonths ~/ 7;
-                      final int days = remDaysAfterMonths % 7;
-                      final int hours = liveDuration.inHours % 24;
-                      final int minutes = liveDuration.inMinutes % 60;
-
-                      return Column(
-                        children: [
-                          Expanded(
-                            child: PageView(
-                              controller: _heroTimerPageController,
-                              onPageChanged: (index) {
-                                setState(() {
-                                  _heroTimerPageIndex = index;
-                                });
-                              },
-                              children: [
-                                // Page 1: Focus Mode (Minimalist & Apex)
-                                _buildFocusModePage(
-                                  years: years,
-                                  months: months,
-                                  weeks: weeks,
-                                  days: days,
-                                  hours: hours,
-                                  minutes: minutes,
-                                  seconds: seconds,
-                                  primaryColor: pageColor,
-                                ),
-                                // Page 2: Detail Mode (The Full Breakdown)
-                                _buildDetailModePage(
-                                  years: years,
-                                  months: months,
-                                  weeks: weeks,
-                                  days: days,
-                                  hours: hours,
-                                  minutes: minutes,
-                                  seconds: seconds,
-                                  primaryColor: pageColor,
-                                ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          // Minimalist Page Indicator
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: List.generate(2, (index) {
-                              final bool isActive = _heroTimerPageIndex == index;
-                              return AnimatedContainer(
-                                duration: const Duration(milliseconds: 250),
-                                margin: const EdgeInsets.symmetric(horizontal: 3),
-                                width: isActive ? 16 : 5,
-                                height: 5,
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(3),
-                                  color: isActive ? pageColor : Colors.white24,
-                                ),
-                              );
-                            }),
-                          ),
-                        ],
-                      );
+                  child: PageView(
+                    controller: _heroTimerPageController,
+                    onPageChanged: (index) {
+                      setState(() {
+                        _heroTimerPageIndex = index;
+                      });
                     },
+                    children: [
+                      // Page 1: Focus Mode (Minimalist & Apex)
+                      _buildFocusModePage(
+                        years: years,
+                        months: months,
+                        weeks: weeks,
+                        days: days,
+                        hours: hours,
+                        minutes: minutes,
+                        seconds: seconds,
+                        primaryColor: pageColor,
+                      ),
+                      // Page 2: Detail Mode (The Full Breakdown)
+                      _buildDetailModePage(
+                        years: years,
+                        months: months,
+                        weeks: weeks,
+                        days: days,
+                        hours: hours,
+                        minutes: minutes,
+                        seconds: seconds,
+                        primaryColor: pageColor,
+                      ),
+                    ],
                   ),
                 ),
+                const SizedBox(height: 6),
+                // Minimalist Page Indicator
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: List.generate(2, (index) {
+                    final bool isActive = _heroTimerPageIndex == index;
+                    return AnimatedContainer(
+                      duration: const Duration(milliseconds: 250),
+                      margin: const EdgeInsets.symmetric(horizontal: 3),
+                      width: isActive ? 16 : 5,
+                      height: 5,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(3),
+                        color: isActive ? pageColor : Colors.white24,
+                      ),
+                    );
+                  }),
+                ),
               ],
-            ),
+            );
+          },
+        ),
       ),
     );
   }
@@ -1117,14 +1049,14 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
         ),
         _OrbitalCometWidget(primaryColor: primaryColor),
 
-        // 2. Vertical Watermark (Strictly constrained between Top Sub-HUD Y=68 and Bottom Sub-HUD Y=Height-68)
+        // 2. Vertical Watermark (Strictly constrained between Top Sub-HUD Y=76 and Bottom Sub-HUD Y=Height-76)
         Positioned(
-          top: 68.0,
-          bottom: 68.0,
+          top: 76.0,
+          bottom: 76.0,
           left: 0,
           right: 0,
           child: Align(
-            alignment: const Alignment(-0.15, 0.0),
+            alignment: const Alignment(-0.42, 0.0),
             child: FittedBox(
               fit: BoxFit.scaleDown,
               alignment: Alignment.center,
@@ -1169,9 +1101,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
           ),
         ),
 
-        // 4. Top Anchor: Hour Sub-HUD (top: 38.0)
+        // 4. Top Anchor: Hour Sub-HUD (top: 48.0 for generous circle line padding)
         Positioned(
-          top: 38.0,
+          top: 48.0,
           left: 0,
           right: 0,
           child: Row(
@@ -1204,9 +1136,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
           ),
         ),
 
-        // 5. Bottom Anchor: Minute Sub-HUD (bottom: 38.0)
+        // 5. Bottom Anchor: Minute Sub-HUD (bottom: 48.0 for generous circle line padding)
         Positioned(
-          bottom: 38.0,
+          bottom: 48.0,
           left: 0,
           right: 0,
           child: Row(
@@ -1265,36 +1197,39 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
 
     final int apexValue = rawValues[apexIndex];
 
-    return FittedBox(
-      fit: BoxFit.scaleDown,
-      alignment: Alignment.center,
-      child: Text(
-        '$apexValue',
-        textAlign: TextAlign.center,
-        style: GoogleFonts.rajdhani(
-          fontSize: 84,
-          fontWeight: FontWeight.w900,
-          color: Colors.white,
-          letterSpacing: -1.0,
-          fontFeatures: const <FontFeature>[
-            FontFeature.tabularFigures(),
-          ],
-          shadows: <Shadow>[
-            Shadow(
-              color: primaryColor.withOpacity(0.95),
-              blurRadius: 28,
-            ),
-            Shadow(
-              color: primaryColor.withOpacity(0.60),
-              offset: const Offset(0, 0),
-              blurRadius: 12,
-            ),
-            Shadow(
-              color: Colors.black.withOpacity(0.90),
-              offset: const Offset(2, 3),
-              blurRadius: 6,
-            ),
-          ],
+    return Transform.translate(
+      offset: const Offset(-52, 0),
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: Alignment.center,
+        child: Text(
+          '$apexValue',
+          textAlign: TextAlign.center,
+          style: GoogleFonts.rajdhani(
+            fontSize: 84,
+            fontWeight: FontWeight.w900,
+            color: Colors.white,
+            letterSpacing: -1.0,
+            fontFeatures: const <FontFeature>[
+              FontFeature.tabularFigures(),
+            ],
+            shadows: <Shadow>[
+              Shadow(
+                color: primaryColor.withOpacity(0.95),
+                blurRadius: 28,
+              ),
+              Shadow(
+                color: primaryColor.withOpacity(0.60),
+                offset: const Offset(0, 0),
+                blurRadius: 12,
+              ),
+              Shadow(
+                color: Colors.black.withOpacity(0.90),
+                offset: const Offset(2, 3),
+                blurRadius: 6,
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -2687,7 +2622,7 @@ class _EclipseRingPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final center = Offset(size.width / 2, size.height / 2);
-    final radius = math.min(size.width, size.height) * 0.38;
+    final radius = math.min(size.width, size.height) * 0.46;
 
     if (radius <= 0) return;
 
@@ -2794,7 +2729,7 @@ class _CometPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final center = Offset(size.width / 2, size.height / 2);
-    final radius = math.min(size.width, size.height) * 0.38;
+    final radius = math.min(size.width, size.height) * 0.46;
 
     final double x = center.dx + radius * math.cos(progressAngle);
     final double y = center.dy + radius * math.sin(progressAngle);

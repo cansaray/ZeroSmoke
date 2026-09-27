@@ -5,21 +5,8 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="23494224-d1f1-42c6-b809-a70b76ee8d50" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/../lib/core/navigation/app_router.dart" beforeDir="false" afterPath="$PROJECT_DIR$/../lib/core/navigation/app_router.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../lib/core/services/auth_cleanup_service.dart" beforeDir="false" afterPath="$PROJECT_DIR$/../lib/core/services/auth_cleanup_service.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../lib/features/auth/providers/auth_provider.dart" beforeDir="false" afterPath="$PROJECT_DIR$/../lib/features/auth/providers/auth_provider.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../lib/features/dashboard/presentation/providers/hero_timer_style_provider.dart" beforeDir="false" afterPath="$PROJECT_DIR$/../lib/features/dashboard/presentation/providers/hero_timer_style_provider.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../lib/features/dashboard/presentation/providers/stats_provider.dart" beforeDir="false" afterPath="$PROJECT_DIR$/../lib/features/dashboard/presentation/providers/stats_provider.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/../lib/features/dashboard/presentation/screens/dashboard_screen.dart" beforeDir="false" afterPath="$PROJECT_DIR$/../lib/features/dashboard/presentation/screens/dashboard_screen.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../lib/features/dashboard/presentation/screens/main_navigation_screen.dart" beforeDir="false" afterPath="$PROJECT_DIR$/../lib/features/dashboard/presentation/screens/main_navigation_screen.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../lib/features/dashboard/presentation/widgets/app_bar_greeting_banner.dart" beforeDir="false" afterPath="$PROJECT_DIR$/../lib/features/dashboard/presentation/widgets/app_bar_greeting_banner.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../lib/features/dashboard/presentation/widgets/dynamic_greeting_widget.dart" beforeDir="false" afterPath="$PROJECT_DIR$/../lib/features/dashboard/presentation/widgets/dynamic_greeting_widget.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../lib/features/dashboard/presentation/widgets/interactive_greeting_banner.dart" beforeDir="false" afterPath="$PROJECT_DIR$/../lib/features/dashboard/presentation/widgets/interactive_greeting_banner.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../lib/features/dashboard/presentation/widgets/smart_focus_banner.dart" beforeDir="false" afterPath="$PROJECT_DIR$/../lib/features/dashboard/presentation/widgets/smart_focus_banner.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../lib/features/onboarding/presentation/screens/onboarding_screen.dart" beforeDir="false" afterPath="$PROJECT_DIR$/../lib/features/onboarding/presentation/screens/onboarding_screen.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../lib/features/spotter/presentation/providers/spotter_provider.dart" beforeDir="false" afterPath="$PROJECT_DIR$/../lib/features/spotter/presentation/providers/spotter_provider.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../lib/features/spotter/presentation/screens/spotter_screen.dart" beforeDir="false" afterPath="$PROJECT_DIR$/../lib/features/spotter/presentation/screens/spotter_screen.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../lib/main.dart" beforeDir="false" afterPath="$PROJECT_DIR$/../lib/main.dart" afterDir="false" />
       <change beforePath="$USER_HOME$/development/flutter/pubspec.lock" beforeDir="false" afterPath="$USER_HOME$/development/flutter/pubspec.lock" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
