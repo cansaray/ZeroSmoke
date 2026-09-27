@@ -1281,7 +1281,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
     );
   }
 
-  /// Left Side Helper: Shifted-Up Decoupled Time Breakdown (Closing Center Gap & 15% Reduced Labels)
+  /// Left Side Helper: Dynamic Apex Value Time Breakdown
   Widget _buildVerticalTimeBreakdown(Duration liveDuration, Color primaryColor) {
     final int totalDays = liveDuration.inDays;
     final int years = totalDays ~/ 365;
@@ -1293,19 +1293,30 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
     final int hours = liveDuration.inHours % 24;
     final int minutes = liveDuration.inMinutes % 60;
 
-    final List<Map<String, dynamic>> timeData = [
-      {'val': '$years', 'unit': 'YIL', 'numSize': 22.0},
-      {'val': '$months', 'unit': 'AY', 'numSize': 19.5},
-      {'val': '$weeks', 'unit': 'HAFTA', 'numSize': 17.5},
-      {'val': '$days', 'unit': 'GÜN', 'numSize': 15.5},
-      {'val': '$hours', 'unit': 'SAAT', 'numSize': 13.5},
-      {'val': '$minutes', 'unit': 'DAKİKA', 'numSize': 12.0},
+    final List<int> rawValues = [years, months, weeks, days, hours, minutes];
+    
+    // 1. Determine Apex Index: First unit > 0 in order Year -> Month -> Week -> Day -> Hour -> Minute
+    int apexIndex = 5;
+    for (int i = 0; i < rawValues.length; i++) {
+      if (rawValues[i] > 0) {
+        apexIndex = i;
+        break;
+      }
+    }
+
+    final List<Map<String, String>> units = [
+      {'val': '$years', 'unit': 'YIL'},
+      {'val': '$months', 'unit': 'AY'},
+      {'val': '$weeks', 'unit': 'HAFTA'},
+      {'val': '$days', 'unit': 'GÜN'},
+      {'val': '$hours', 'unit': 'SAAT'},
+      {'val': '$minutes', 'unit': 'DAKİKA'},
     ];
 
     return Transform.translate(
       offset: const Offset(0, -14),
       child: Container(
-        padding: const EdgeInsets.only(left: 50.0, right: 2.0),
+        padding: const EdgeInsets.only(left: 45.0, right: 2.0),
         alignment: Alignment.centerRight,
         child: FittedBox(
           fit: BoxFit.scaleDown,
@@ -1314,52 +1325,65 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
             mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
-            children: timeData.map((item) {
+            children: List.generate(units.length, (index) {
+              final item = units[index];
+              final bool isApex = index == apexIndex;
+              final double numFontSize = isApex ? 32.0 : 15.0;
+
               return Padding(
-                padding: const EdgeInsets.symmetric(vertical: 2.0),
+                padding: EdgeInsets.symmetric(vertical: isApex ? 1.0 : 1.5),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.baseline,
                   textBaseline: TextBaseline.alphabetic,
                   children: [
-                    SizedBox(
-                      width: 28,
-                      child: Text(
-                        item['val'] as String,
-                        textAlign: TextAlign.right,
-                        style: GoogleFonts.rajdhani(
-                          fontSize: item['numSize'] as double,
-                          fontWeight: FontWeight.w900,
-                          color: Colors.white,
-                          letterSpacing: -0.5,
-                          shadows: [
-                            Shadow(
-                              color: primaryColor.withOpacity(0.85),
-                              blurRadius: 10,
-                            ),
-                            Shadow(
-                              color: Colors.black.withOpacity(0.90),
-                              offset: const Offset(2, 2),
-                              blurRadius: 4,
-                            ),
-                          ],
-                        ),
+                    Text(
+                      item['val']!,
+                      textAlign: TextAlign.right,
+                      style: GoogleFonts.rajdhani(
+                        fontSize: numFontSize,
+                        fontWeight: FontWeight.w900,
+                        color: Colors.white,
+                        letterSpacing: -0.5,
+                        shadows: isApex
+                            ? [
+                                Shadow(
+                                  color: primaryColor.withOpacity(0.95),
+                                  blurRadius: 18,
+                                ),
+                                Shadow(
+                                  color: primaryColor.withOpacity(0.60),
+                                  offset: const Offset(2, 3),
+                                  blurRadius: 8,
+                                ),
+                                Shadow(
+                                  color: Colors.black.withOpacity(0.90),
+                                  offset: const Offset(3, 4),
+                                  blurRadius: 4,
+                                ),
+                              ]
+                            : [
+                                Shadow(
+                                  color: primaryColor.withOpacity(0.50),
+                                  blurRadius: 8,
+                                ),
+                              ],
                       ),
                     ),
-                    const SizedBox(width: 8),
+                    const SizedBox(width: 6),
                     Text(
-                      item['unit'] as String,
+                      item['unit']!,
                       style: GoogleFonts.plusJakartaSans(
                         fontSize: 8.5,
                         fontWeight: FontWeight.w700,
-                        color: Colors.white60,
+                        color: isApex ? Colors.white : Colors.white60,
                         letterSpacing: 0.8,
                       ),
                     ),
                   ],
                 ),
               );
-            }).toList(),
+            }),
           ),
         ),
       ),
@@ -1409,7 +1433,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
   }) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
         color: const Color(0xFF131B26).withOpacity(0.85),
         borderRadius: BorderRadius.circular(16),
@@ -1425,36 +1449,39 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
           ),
         ],
       ),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            title,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: GoogleFonts.plusJakartaSans(
-              fontSize: 9.0,
-              fontWeight: FontWeight.w700,
-              color: Colors.white54,
-              letterSpacing: 0.8,
-            ),
-          ),
-          const SizedBox(height: 2),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: Alignment.centerLeft,
-            child: Text(
-              value,
-              style: GoogleFonts.rajdhani(
-                fontSize: 17,
-                fontWeight: FontWeight.w800,
-                color: Colors.white,
-                letterSpacing: -0.2,
+      child: Center(
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.centerLeft,
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: GoogleFonts.plusJakartaSans(
+                  fontSize: 9.0,
+                  fontWeight: FontWeight.w700,
+                  color: Colors.white54,
+                  letterSpacing: 0.8,
+                ),
               ),
-            ),
+              const SizedBox(height: 1),
+              Text(
+                value,
+                style: GoogleFonts.rajdhani(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w800,
+                  color: Colors.white,
+                  letterSpacing: -0.2,
+                ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
