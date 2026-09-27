@@ -2566,78 +2566,35 @@ class _EclipseRingPainter extends CustomPainter {
 
     if (radius <= 0) return;
 
-    // 1. Calculate current 24-hour day progress ratio (0.00 to 1.00) based on DateTime.now()
-    final DateTime now = DateTime.now();
-    final double dayProgress =
-        ((now.hour * 3600 + now.minute * 60 + now.second) / 86400.0)
-            .clamp(0.01, 1.0);
-
-    // 2. Inner dark core background
-    final darkCorePaint = Paint()
-      ..color = backgroundColor
-      ..style = PaintingStyle.fill;
-    canvas.drawCircle(center, radius - 2, darkCorePaint);
-
-    // 3. Track halo circle (subtle background ring)
-    final trackPaint = Paint()
-      ..color = ringColor.withOpacity(0.12)
+    // 1. Deep Outer Diffused Halo Glow (35px Blur Radius expanding outwards)
+    final deepGlowPaint = Paint()
+      ..color = ringColor.withOpacity(0.35)
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 35)
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 3.5;
-    canvas.drawCircle(center, radius, trackPaint);
+      ..strokeWidth = 18;
+    canvas.drawCircle(center, radius + 4, deepGlowPaint);
 
-    // 4. Glowing Outer Corona Effect along progress arc
-    final glowPaint = Paint()
-      ..color = ringColor.withOpacity(0.20)
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 20)
+    // 2. Focused Outer Neon Halo Aura (18px Blur Radius)
+    final auraGlowPaint = Paint()
+      ..color = ringColor.withOpacity(0.50)
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 18)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 8;
-    canvas.drawArc(
-      Rect.fromCircle(center: center, radius: radius),
-      -math.pi / 2,
-      dayProgress * 2 * math.pi,
-      false,
-      glowPaint,
-    );
+    canvas.drawCircle(center, radius + 2, auraGlowPaint);
 
-    // 5. Active Live Time Progress Arc (starts at 12:00 top = -pi/2)
-    final progressPaint = Paint()
-      ..shader = SweepGradient(
-        colors: [
-          ringColor.withOpacity(0.40),
-          ringColor,
-        ],
-        stops: const [0.0, 1.0],
-        transform: GradientRotation(-math.pi / 2),
-      ).createShader(Rect.fromCircle(center: center, radius: radius))
+    // 3. Sharp, Crisp, Bright Inner Eclipse Border Line
+    final innerEdgePaint = Paint()
+      ..color = Colors.white.withOpacity(0.90)
       ..style = PaintingStyle.stroke
-      ..strokeCap = StrokeCap.round
-      ..strokeWidth = 3.8;
+      ..strokeWidth = 1.5;
+    canvas.drawCircle(center, radius, innerEdgePaint);
 
-    canvas.drawArc(
-      Rect.fromCircle(center: center, radius: radius),
-      -math.pi / 2,
-      dayProgress * 2 * math.pi,
-      false,
-      progressPaint,
-    );
-
-    // 6. Glowing Head Tip Dot at current time progress
-    final double currentAngle = -math.pi / 2 + (dayProgress * 2 * math.pi);
-    final Offset tipCenter = Offset(
-      center.dx + radius * math.cos(currentAngle),
-      center.dy + radius * math.sin(currentAngle),
-    );
-
-    final Paint tipGlowPaint = Paint()
+    // 4. Secondary Neon Accent Outline right against the sharp inner edge
+    final accentLinePaint = Paint()
       ..color = ringColor
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8)
-      ..style = PaintingStyle.fill;
-    canvas.drawCircle(tipCenter, 4.5, tipGlowPaint);
-
-    final Paint tipDotPaint = Paint()
-      ..color = Colors.white
-      ..style = PaintingStyle.fill;
-    canvas.drawCircle(tipCenter, 2.5, tipDotPaint);
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.0;
+    canvas.drawCircle(center, radius + 0.8, accentLinePaint);
   }
 
   @override
