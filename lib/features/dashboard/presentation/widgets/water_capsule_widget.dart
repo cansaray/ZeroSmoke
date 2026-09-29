@@ -115,8 +115,8 @@ class _WaterCapsuleWidgetState extends State<WaterCapsuleWidget>
               // Glass Shine Arc Overlay
               Positioned(
                 top: 0,
-                left: 12,
-                right: 12,
+                left: 8,
+                right: 8,
                 child: Container(
                   height: 14,
                   decoration: BoxDecoration(

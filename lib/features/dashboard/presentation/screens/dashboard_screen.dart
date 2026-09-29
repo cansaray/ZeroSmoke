@@ -933,10 +933,6 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
     final Color pageColor = currentRank.primaryColor;
 
     return GestureDetector(
-      onTap: () {
-        HapticFeedback.lightImpact();
-        _showDetailedTimerSheet(context, ref, currentRank.primaryColor);
-      },
       onLongPress: () {
         HapticFeedback.mediumImpact();
         _showTimerStyleMenu(context, ref);
@@ -1136,26 +1132,23 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
         ),
         _OrbitalCometWidget(primaryColor: primaryColor),
 
-        // 2. Center Call-To-Action Icon / Watermark (Arka Planda Filigran İkonu)
+        // 2. Center Watermark Icon (Sola doğru çok az kaydırıldı - tıklama özelliği kaldırıldı)
         Align(
           alignment: Alignment.center,
-          child: GestureDetector(
-            onTap: () {
-              HapticFeedback.lightImpact();
-              _showDetailedTimerSheet(context, ref, primaryColor);
-            },
+          child: Transform.translate(
+            offset: const Offset(-8, 0), // Çok az sola kaydırıldı
             child: Container(
               width: 100,
               height: 100,
-              color: Colors.transparent, // Görünmez dokunma alanı
+              color: Colors.transparent,
               child: Center(
                 child: Icon(
                   Icons.air_rounded, // Uygulama filigran ikonu
-                  color: Colors.white.withOpacity(0.12), // Biraz daha belirgin
-                  size: 90, // Saniye değerinin altında ezilmemesi için küçültüldü
+                  color: Colors.white.withOpacity(0.12),
+                  size: 90,
                   shadows: [
                     Shadow(
-                      color: primaryColor.withOpacity(0.3), // Hafif kendi renginde parlama
+                      color: primaryColor.withOpacity(0.3),
                       blurRadius: 15,
                     ),
                   ],
@@ -1187,7 +1180,14 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
               const SizedBox(width: 4),
               Expanded(
                 flex: 9,
-                child: _buildMassive3DSecondsCounter(seconds, primaryColor),
+                child: GestureDetector(
+                  onTap: () {
+                    HapticFeedback.mediumImpact();
+                    _showDetailedTimerSheet(context, ref, primaryColor);
+                  },
+                  behavior: HitTestBehavior.opaque,
+                  child: _buildMassive3DSecondsCounter(seconds, primaryColor),
+                ),
               ),
             ],
           ),
@@ -1349,6 +1349,24 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
 
     final int apexValue = rawValues[apexIndex];
 
+    double unitFontSize;
+    switch (apexUnit.toUpperCase()) {
+      case 'YIL':
+      case 'AY':
+        unitFontSize = 32.0; // Yıl ve Ay ifadeleri daha büyük ve belirgin
+        break;
+      case 'GÜN':
+        unitFontSize = 28.0;
+        break;
+      case 'HAFTA':
+      case 'SAAT':
+        unitFontSize = 24.0;
+        break;
+      default: // 'DAKİKA'
+        unitFontSize = 20.0; // Uzun kelimelerde dinamik küçültme ile sıfır taşma
+        break;
+    }
+
     return Transform.translate(
       offset: const Offset(-24, 0),
       child: FittedBox(
@@ -1378,7 +1396,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
               child: Text(
                 apexUnit.toUpperCase(),
                 style: GoogleFonts.plusJakartaSans(
-                  fontSize: 24,
+                  fontSize: unitFontSize,
                   fontWeight: FontWeight.w900,
                   color: Colors.white.withOpacity(0.35),
                   letterSpacing: 2.0,
@@ -1753,7 +1771,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
 
                                     // Right Column: 3 Metric Cards Stacked Neatly
                                     Expanded(
-                                      flex: 1,
+                                      flex: 3,
                                       child: Column(
                                         children: [
                                           // 1. TOPLAM TASARRUF
@@ -2968,12 +2986,12 @@ class _FlipWaterCardState extends State<_FlipWaterCard> with SingleTickerProvide
             ),
             // Çevirme belirteci (flip icon)
             Positioned(
-              top: 10,
-              right: 10,
+              top: 8,
+              right: 8,
               child: Icon(
                 Icons.flip_camera_android_rounded, // Kartın arkasının dönebilir olduğunu anlatan ikon
-                color: Colors.white.withOpacity(0.35), // Kapsül üzerinde daha görünür olması için opaklığı artırıldı
-                size: 20,
+                color: Colors.white.withOpacity(0.4),
+                size: 16,
               ),
             ),
           ],
@@ -2988,10 +3006,10 @@ class _FlipWaterCardState extends State<_FlipWaterCard> with SingleTickerProvide
       child: Container(
         // Arka yüz de kutunun (tüpün) orijinal ince boyutunu alsın diye
         decoration: BoxDecoration(
-          color: const Color(0xFF10B981).withOpacity(0.12), // Su teması arka plan
+          color: const Color(0xFF00E5FF).withOpacity(0.10), // Su teması arka plan
           borderRadius: BorderRadius.circular(40), // Su kapsülünün dış köşe yuvarlaklığıyla uyumlu
           border: Border.all(
-            color: const Color(0xFF10B981).withOpacity(0.4),
+            color: const Color(0xFF00E5FF).withOpacity(0.35),
             width: 1.2,
           ),
         ),
