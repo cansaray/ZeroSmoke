@@ -1118,7 +1118,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
 
     return Stack(
       children: [
-        // 1. Circle & Orbiting Comet & Progress Arc
+        // 1. Circle & Orbiting Star & Progress Arc
         Positioned.fill(
           child: RepaintBoundary(
             child: CustomPaint(
@@ -1130,28 +1130,20 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
             ),
           ),
         ),
-        _OrbitalCometWidget(primaryColor: primaryColor),
+        _OrbitalStarWidget(primaryColor: primaryColor),
 
-        // 2. Center Watermark Icon (Sola doğru çok az kaydırıldı - tıklama özelliği kaldırıldı)
+        // 2. Center Watermark Icon with Light Sweep Effect on Minute Completion
         Align(
           alignment: Alignment.center,
           child: Transform.translate(
-            offset: const Offset(-8, 0), // Çok az sola kaydırıldı
-            child: Container(
+            offset: const Offset(-8, 0),
+            child: SizedBox(
               width: 100,
               height: 100,
-              color: Colors.transparent,
               child: Center(
-                child: Icon(
-                  Icons.air_rounded, // Uygulama filigran ikonu
-                  color: Colors.white.withOpacity(0.12),
-                  size: 90,
-                  shadows: [
-                    Shadow(
-                      color: primaryColor.withOpacity(0.3),
-                      blurRadius: 15,
-                    ),
-                  ],
+                child: _CenterWatermarkIconWidget(
+                  seconds: seconds,
+                  primaryColor: primaryColor,
                 ),
               ),
             ),
@@ -2517,15 +2509,15 @@ class _EclipseRingPainter extends CustomPainter {
   }
 }
 
-class _OrbitalCometWidget extends StatefulWidget {
+class _OrbitalStarWidget extends StatefulWidget {
   final Color primaryColor;
-  const _OrbitalCometWidget({required this.primaryColor});
+  const _OrbitalStarWidget({required this.primaryColor});
 
   @override
-  State<_OrbitalCometWidget> createState() => _OrbitalCometWidgetState();
+  State<_OrbitalStarWidget> createState() => _OrbitalStarWidgetState();
 }
 
-class _OrbitalCometWidgetState extends State<_OrbitalCometWidget> with SingleTickerProviderStateMixin {
+class _OrbitalStarWidgetState extends State<_OrbitalStarWidget> with SingleTickerProviderStateMixin {
   late AnimationController _controller;
 
   @override
@@ -2535,11 +2527,11 @@ class _OrbitalCometWidgetState extends State<_OrbitalCometWidget> with SingleTic
       vsync: this,
       duration: const Duration(seconds: 60),
     );
-    _syncComet();
+    _syncStar();
     _controller.repeat();
   }
 
-  void _syncComet() {
+  void _syncStar() {
     final now = DateTime.now();
     final ms = (now.second * 1000) + now.millisecond;
     final value = ms / 60000.0;
@@ -2561,7 +2553,7 @@ class _OrbitalCometWidgetState extends State<_OrbitalCometWidget> with SingleTic
           builder: (context, child) {
             final double angle = _controller.value * 2 * math.pi - math.pi / 2;
             return CustomPaint(
-              painter: _CometPainter(
+              painter: _StarPainter(
                 progressAngle: angle,
                 color: widget.primaryColor,
               ),
@@ -2569,6 +2561,102 @@ class _OrbitalCometWidgetState extends State<_OrbitalCometWidget> with SingleTic
           },
         ),
       ),
+    );
+  }
+}
+
+class _CenterWatermarkIconWidget extends StatefulWidget {
+  final int seconds;
+  final Color primaryColor;
+
+  const _CenterWatermarkIconWidget({
+    required this.seconds,
+    required this.primaryColor,
+  });
+
+  @override
+  State<_CenterWatermarkIconWidget> createState() => _CenterWatermarkIconWidgetState();
+}
+
+class _CenterWatermarkIconWidgetState extends State<_CenterWatermarkIconWidget>
+    with SingleTickerProviderStateMixin {
+  late AnimationController _sweepController;
+  int _lastSeconds = -1;
+
+  @override
+  void initState() {
+    super.initState();
+    _sweepController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1400),
+    );
+    _lastSeconds = widget.seconds;
+  }
+
+  @override
+  void didUpdateWidget(covariant _CenterWatermarkIconWidget oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.seconds == 0 && _lastSeconds != 0 && _lastSeconds != -1) {
+      _sweepController.forward(from: 0.0);
+    }
+    _lastSeconds = widget.seconds;
+  }
+
+  @override
+  void dispose() {
+    _sweepController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _sweepController,
+      builder: (context, child) {
+        final double progress = _sweepController.value;
+        final bool isSweeping = _sweepController.isAnimating;
+
+        final double sweepPos = -1.8 + (progress * 3.6);
+        final double pulseScale = 1.0 + (math.sin(progress * math.pi) * 0.18);
+        final double glowBlur = 15.0 + (math.sin(progress * math.pi) * 25.0);
+
+        return Transform.scale(
+          scale: isSweeping ? pulseScale : 1.0,
+          child: ShaderMask(
+            shaderCallback: (Rect bounds) {
+              if (!isSweeping) {
+                return const LinearGradient(
+                  colors: [Colors.white, Colors.white],
+                ).createShader(bounds);
+              }
+              return LinearGradient(
+                begin: Alignment(sweepPos - 0.4, -1.0),
+                end: Alignment(sweepPos + 0.4, 1.0),
+                colors: [
+                  Colors.white.withOpacity(0.12),
+                  Colors.white,
+                  widget.primaryColor,
+                  Colors.white,
+                  Colors.white.withOpacity(0.12),
+                ],
+                stops: const [0.0, 0.4, 0.5, 0.6, 1.0],
+              ).createShader(bounds);
+            },
+            blendMode: BlendMode.srcIn,
+            child: Icon(
+              Icons.air_rounded,
+              color: Colors.white.withOpacity(isSweeping ? 0.95 : 0.12),
+              size: 90,
+              shadows: [
+                Shadow(
+                  color: widget.primaryColor.withOpacity(isSweeping ? 0.8 : 0.3),
+                  blurRadius: glowBlur,
+                ),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 }
@@ -2880,11 +2968,11 @@ class _AnimatedMoodEmojiState extends State<_AnimatedMoodEmoji> with SingleTicke
   }
 }
 
-class _CometPainter extends CustomPainter {
+class _StarPainter extends CustomPainter {
   final double progressAngle;
   final Color color;
 
-  _CometPainter({required this.progressAngle, required this.color});
+  _StarPainter({required this.progressAngle, required this.color});
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -2893,28 +2981,74 @@ class _CometPainter extends CustomPainter {
 
     final double x = center.dx + radius * math.cos(progressAngle);
     final double y = center.dy + radius * math.sin(progressAngle);
+    final starCenter = Offset(x, y);
 
-    final Paint glowPaint = Paint()
-      ..color = color
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6.0)
-      ..style = PaintingStyle.fill;
-    canvas.drawCircle(Offset(x, y), 6.0, glowPaint);
-    
+    // 1. Outer Deep Glow Aura
     final Paint deepGlowPaint = Paint()
-      ..color = color.withOpacity(0.5)
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 12.0)
+      ..color = color.withOpacity(0.4)
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 10.0)
       ..style = PaintingStyle.fill;
-    canvas.drawCircle(Offset(x, y), 12.0, deepGlowPaint);
+    canvas.drawCircle(starCenter, 10.0, deepGlowPaint);
 
-    final Paint cometPaint = Paint()
-      ..color = Colors.white
+    // 2. Sharp Gold Glow
+    final Paint sharpGlowPaint = Paint()
+      ..color = const Color(0xFFFFD700).withOpacity(0.7)
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4.0)
       ..style = PaintingStyle.fill;
-    canvas.drawCircle(Offset(x, y), 3.5, cometPaint);
+    canvas.drawCircle(starCenter, 6.0, sharpGlowPaint);
+
+    // 3. Draw 5-Pointed Star
+    final starPath = _createStarPath(
+      starCenter,
+      8.5,
+      3.8,
+      rotationAngle: progressAngle + math.pi / 2,
+    );
+
+    final Paint starPaint = Paint()
+      ..color = const Color(0xFFFFFAED)
+      ..style = PaintingStyle.fill;
+    canvas.drawPath(starPath, starPaint);
+
+    // Golden Outline
+    final Paint borderPaint = Paint()
+      ..color = const Color(0xFFFFD700)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.0;
+    canvas.drawPath(starPath, borderPaint);
+  }
+
+  Path _createStarPath(Offset center, double outerRadius, double innerRadius,
+      {double rotationAngle = 0}) {
+    final path = Path();
+    final double step = math.pi / 5;
+    double angle = -math.pi / 2 + rotationAngle;
+
+    path.moveTo(
+      center.dx + outerRadius * math.cos(angle),
+      center.dy + outerRadius * math.sin(angle),
+    );
+
+    for (int i = 0; i < 5; i++) {
+      angle += step;
+      path.lineTo(
+        center.dx + innerRadius * math.cos(angle),
+        center.dy + innerRadius * math.sin(angle),
+      );
+      angle += step;
+      path.lineTo(
+        center.dx + outerRadius * math.cos(angle),
+        center.dy + outerRadius * math.sin(angle),
+      );
+    }
+    path.close();
+    return path;
   }
 
   @override
-  bool shouldRepaint(covariant _CometPainter oldDelegate) {
-    return oldDelegate.progressAngle != progressAngle || oldDelegate.color != color;
+  bool shouldRepaint(covariant _StarPainter oldDelegate) {
+    return oldDelegate.progressAngle != progressAngle ||
+        oldDelegate.color != color;
   }
 }
 
