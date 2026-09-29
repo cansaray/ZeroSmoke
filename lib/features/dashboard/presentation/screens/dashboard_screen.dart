@@ -1791,7 +1791,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                                                 const SizedBox(width: 6),
                                                 Expanded(
                                                   child: _FlipBentoCard(
-                                                    title: "KAZANILAN ÖMÜR",
+                                                    title: "ÖMÜR KAZANCI",
                                                     value: _formatLifeRegained(metrics.lifeRegainedMinutes),
                                                     accentColor: const Color(0xFFFF2A6D),
                                                     pageColor: currentRank.primaryColor,
@@ -1809,7 +1809,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                                               children: [
                                                 Expanded(
                                                   child: _FlipBentoCard(
-                                                    title: "SİGARA BIRAKMA",
+                                                    title: "DUMANSIZ SİGARA",
                                                     value: CurrencyFormatter.formatInteger(metrics.notSmokedCount, suffix: 'Adet'),
                                                     accentColor: const Color(0xFF00E5FF),
                                                     pageColor: currentRank.primaryColor,
@@ -2658,7 +2658,7 @@ class _FlipBentoCardState extends State<_FlipBentoCard> with SingleTickerProvide
   Widget _buildFront() {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
         color: const Color(0xFF131B26).withOpacity(0.85),
         borderRadius: BorderRadius.circular(16),
@@ -2675,21 +2675,24 @@ class _FlipBentoCardState extends State<_FlipBentoCard> with SingleTickerProvide
         ],
       ),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+        padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 2),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(
-              widget.title,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: GoogleFonts.plusJakartaSans(
-                fontSize: 9.0,
-                fontWeight: FontWeight.w700,
-                color: Colors.white54,
-                letterSpacing: 0.8,
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Text(
+                widget.title,
+                maxLines: 1,
+                style: GoogleFonts.plusJakartaSans(
+                  fontSize: 9.0,
+                  fontWeight: FontWeight.w700,
+                  color: Colors.white54,
+                  letterSpacing: 0.6,
+                ),
               ),
             ),
             const SizedBox(height: 2),
@@ -2717,7 +2720,7 @@ class _FlipBentoCardState extends State<_FlipBentoCard> with SingleTickerProvide
   Widget _buildBack() {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
       decoration: BoxDecoration(
         color: widget.accentColor.withOpacity(0.12),
         borderRadius: BorderRadius.circular(16),
@@ -2729,39 +2732,45 @@ class _FlipBentoCardState extends State<_FlipBentoCard> with SingleTickerProvide
       child: Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
           children: [
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-              decoration: BoxDecoration(
-                color: widget.accentColor.withOpacity(0.2),
-                borderRadius: BorderRadius.circular(6),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(Icons.trending_up_rounded, size: 12, color: widget.accentColor),
-                  const SizedBox(width: 4),
-                  Text(
-                    widget.trendLabel,
-                    style: GoogleFonts.plusJakartaSans(
-                      fontSize: 10,
-                      fontWeight: FontWeight.w800,
-                      color: widget.accentColor,
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+                decoration: BoxDecoration(
+                  color: widget.accentColor.withOpacity(0.2),
+                  borderRadius: BorderRadius.circular(6),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.trending_up_rounded, size: 10, color: widget.accentColor),
+                    const SizedBox(width: 3),
+                    Text(
+                      widget.trendLabel,
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 9,
+                        fontWeight: FontWeight.w800,
+                        color: widget.accentColor,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
-            const SizedBox(height: 6),
-            Text(
-              widget.backfaceDescription,
-              textAlign: TextAlign.center,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: GoogleFonts.plusJakartaSans(
-                fontSize: 8,
-                fontWeight: FontWeight.w600,
-                color: Colors.white.withOpacity(0.85),
+            const SizedBox(height: 4),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                widget.backfaceDescription,
+                textAlign: TextAlign.center,
+                maxLines: 2,
+                style: GoogleFonts.plusJakartaSans(
+                  fontSize: 8,
+                  fontWeight: FontWeight.w600,
+                  color: Colors.white.withOpacity(0.85),
+                ),
               ),
             ),
           ],
