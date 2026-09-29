@@ -1737,15 +1737,41 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                                 child: Row(
                                   crossAxisAlignment: CrossAxisAlignment.stretch,
                                   children: [
-                                    // Left Column: Water Capsule (Flip Card)
+                                    // Left Column: Water Capsule (Flip Card) + Vertical Layout Space Fix
                                     Expanded(
                                       flex: 1,
-                                      child: _FlipWaterCard(
-                                        currentLiters: waterLiters,
-                                        targetLiters: targetLiters,
-                                        onAddWater: (amount) => _handleQuickAddWater(amount),
-                                        onSubtractWater: (amount) => _handleQuickSubtractWater(amount),
-                                        onLongPressFront: () => _showWaterLogBottomSheet(context, isAdding: true),
+                                      child: Container(
+                                        padding: const EdgeInsets.symmetric(
+                                            horizontal: 10, vertical: 10),
+                                        decoration: BoxDecoration(
+                                          color: const Color(0xFF131B26).withOpacity(0.85),
+                                          borderRadius: BorderRadius.circular(22),
+                                          border: Border.all(
+                                            color: const Color(0xFF10B981).withOpacity(0.4),
+                                            width: 1.2,
+                                          ),
+                                        ),
+                                        child: Row(
+                                          children: [
+                                            // Water Capsule Tube takes up exact width as original
+                                            Expanded(
+                                              flex: 5,
+                                              child: _FlipWaterCard(
+                                                currentLiters: waterLiters,
+                                                targetLiters: targetLiters,
+                                                onAddWater: (amount) => _handleQuickAddWater(amount),
+                                                onSubtractWater: (amount) => _handleQuickSubtractWater(amount),
+                                                onLongPressFront: () => _showWaterLogBottomSheet(context, isAdding: true),
+                                              ),
+                                            ),
+                                            const SizedBox(width: 8),
+                                            // Empty Space Placeholder to keep exact dimensions of original design
+                                            Expanded(
+                                              flex: 4,
+                                              child: Container(),
+                                            ),
+                                          ],
+                                        ),
                                       ),
                                     ),
 
@@ -2957,7 +2983,6 @@ class _FlipWaterCardState extends State<_FlipWaterCard> with SingleTickerProvide
       onTap: _toggleCard, // Dokunuca döner
       onLongPress: widget.onLongPressFront,
       child: Container(
-        // Arka plan stillendirmesini tamamen kaldırdım, sadece kapsül boyutlarını kısıtlamak için kullanıyoruz
         color: Colors.transparent, 
         child: Stack(
           children: [
@@ -2987,39 +3012,31 @@ class _FlipWaterCardState extends State<_FlipWaterCard> with SingleTickerProvide
     return GestureDetector(
       onTap: _toggleCard, // Arkadaki boşluklara dokunursa öne döner (iptal)
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+        // Arka yüz de kutunun (tüpün) orijinal ince boyutunu alsın diye
         decoration: BoxDecoration(
           color: const Color(0xFF10B981).withOpacity(0.12), // Su teması arka plan
-          borderRadius: BorderRadius.circular(22),
+          borderRadius: BorderRadius.circular(40), // Su kapsülünün dış köşe yuvarlaklığıyla uyumlu
           border: Border.all(
             color: const Color(0xFF10B981).withOpacity(0.4),
             width: 1.2,
           ),
         ),
-        child: Column(
-          children: [
-            Expanded(
-              child: Row(
-                children: [
-                  Expanded(child: _buildQuickAction("200ml", 200, Icons.local_drink_rounded)),
-                  const SizedBox(width: 8),
-                  Expanded(child: _buildQuickAction("330ml", 330, Icons.local_cafe_rounded)),
-                ],
-              ),
-            ),
-            const SizedBox(height: 8),
-            Expanded(
-              child: Row(
-                children: [
-                  Expanded(child: _buildQuickAction("500ml", 500, Icons.water_drop_rounded)),
-                  const SizedBox(width: 8),
-                  Expanded(child: _buildQuickAction("1 Litre", 1000, Icons.water_rounded)),
-                ],
-              ),
-            ),
-            const SizedBox(height: 8),
-            _buildUndoAction(),
-          ],
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 4.0),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Expanded(child: _buildQuickAction("200ml", 200, Icons.local_drink_rounded)),
+              const SizedBox(height: 4),
+              Expanded(child: _buildQuickAction("330ml", 330, Icons.local_cafe_rounded)),
+              const SizedBox(height: 4),
+              Expanded(child: _buildQuickAction("500ml", 500, Icons.water_drop_rounded)),
+              const SizedBox(height: 4),
+              Expanded(child: _buildQuickAction("1 L", 1000, Icons.water_rounded)),
+              const SizedBox(height: 4),
+              Expanded(child: _buildUndoAction()),
+            ],
+          ),
         ),
       ),
     );
@@ -3029,6 +3046,7 @@ class _FlipWaterCardState extends State<_FlipWaterCard> with SingleTickerProvide
     return GestureDetector(
       onTap: () => _onAction(() => widget.onAddWater(amount)),
       child: Container(
+        width: double.infinity,
         decoration: BoxDecoration(
           color: Colors.white.withOpacity(0.05),
           borderRadius: BorderRadius.circular(12),
@@ -3037,14 +3055,14 @@ class _FlipWaterCardState extends State<_FlipWaterCard> with SingleTickerProvide
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(icon, color: const Color(0xFF00E5FF), size: 20),
-            const SizedBox(height: 4),
+            Icon(icon, color: const Color(0xFF00E5FF), size: 16),
+            const SizedBox(height: 2),
             FittedBox(
               fit: BoxFit.scaleDown,
               child: Text(
                 label,
                 style: GoogleFonts.plusJakartaSans(
-                  color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold,
+                  color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold,
                 ),
               ),
             ),
@@ -3058,14 +3076,14 @@ class _FlipWaterCardState extends State<_FlipWaterCard> with SingleTickerProvide
     return GestureDetector(
       onTap: () => _onAction(() => widget.onSubtractWater(200)),
       child: Container(
-        height: 36,
+        width: double.infinity,
         decoration: BoxDecoration(
           color: Colors.amberAccent.withOpacity(0.08),
           borderRadius: BorderRadius.circular(12),
           border: Border.all(color: Colors.amberAccent.withOpacity(0.25), width: 1),
         ),
         child: const Center(
-          child: Icon(Icons.undo_rounded, color: Colors.amberAccent, size: 20),
+          child: Icon(Icons.undo_rounded, color: Colors.amberAccent, size: 16),
         ),
       ),
     );
