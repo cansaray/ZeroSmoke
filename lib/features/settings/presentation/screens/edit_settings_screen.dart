@@ -88,7 +88,7 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
     final DateTime? date = await showDatePicker(
       context: context,
       initialDate: _selectedDate,
-      firstDate: DateTime(2000),
+      firstDate: DateTime(1900),
       lastDate: DateTime.now(),
       builder: (BuildContext context, Widget? child) => _datePickerTheme(child!),
     );

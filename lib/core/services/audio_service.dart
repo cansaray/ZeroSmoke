@@ -39,14 +39,14 @@ class AudioService {
     } catch (_) {}
   }
 
-  /// Plays a satisfying water drop / success sound effect for hydration logging.
+  /// Plays a satisfying water drop / click sound effect for hydration logging.
   Future<void> playWaterDropSound() async {
     if (!SensoryManager.instance.isUiSoundsEnabled) return;
     try {
       if (_successPlayer.state == PlayerState.playing) {
         await _successPlayer.stop();
       }
-      await _successPlayer.play(AssetSource('audio/success.mp3'), volume: 0.7);
+      await _successPlayer.play(AssetSource('audio/click.wav'), volume: 0.8); // Su damlası yerine click efekti
     } catch (_) {}
   }
 

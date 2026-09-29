@@ -709,7 +709,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
             final DateTime? date = await showDatePicker(
               context: context,
               initialDate: _selectedDate ?? DateTime.now(),
-              firstDate: DateTime(2000),
+              firstDate: DateTime(1900),
               lastDate: DateTime.now(),
             );
             if (date != null && mounted) {

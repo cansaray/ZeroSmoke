@@ -167,11 +167,11 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
     with TickerProviderStateMixin, WidgetsBindingObserver, RouteAware {
   late final AnimationController _appearanceController;
   late final ScrollController _scrollController;
-  late final PageController _heroTimerPageController;
-  int _heroTimerPageIndex = 0;
   StreamSubscription? _accelerometerSubscription;
   DateTime _lastAccelTime = DateTime.fromMillisecondsSinceEpoch(0);
   int _tapIndex = 0; // 0: Dumansız Zaman, 1: Kazanılan Ömür, 2: İçilmeyen Sigara, 3: Toplam Tasarruf
+  Timer? _greetingTimer;
+  bool _showAppName = false;
 
   bool _isZenMode = false;
 
@@ -192,11 +192,18 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _scrollController = ScrollController();
-    _heroTimerPageController = PageController();
     _appearanceController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 1000),
     )..forward();
+
+    _greetingTimer = Timer.periodic(const Duration(seconds: 20), (_) {
+      if (mounted) {
+        setState(() {
+          _showAppName = !_showAppName;
+        });
+      }
+    });
 
     _initFocusSensor();
 
@@ -320,12 +327,12 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
 
   @override
   void dispose() {
+    _greetingTimer?.cancel();
     routeObserver.unsubscribe(this);
     WidgetsBinding.instance.removeObserver(this);
     _stopFocusSensor();
     _appearanceController.dispose();
     _scrollController.dispose();
-    _heroTimerPageController.dispose();
     super.dispose();
   }
 
@@ -926,13 +933,20 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
     final Color pageColor = currentRank.primaryColor;
 
     return GestureDetector(
+      onTap: () {
+        HapticFeedback.lightImpact();
+        _showDetailedTimerSheet(context, ref, currentRank.primaryColor);
+      },
       onLongPress: () {
         HapticFeedback.mediumImpact();
         _showTimerStyleMenu(context, ref);
       },
       child: Container(
         width: double.infinity,
-        color: Colors.transparent,
+        padding: const EdgeInsets.all(8),
+        decoration: const BoxDecoration(
+          color: Colors.transparent,
+        ),
         child: Consumer(
           builder: (context, ref, child) {
             final QuitStats? liveMetrics = ref.watch(quitStatsProvider).value;
@@ -949,64 +963,132 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
             final int hours = liveDuration.inHours % 24;
             final int minutes = liveDuration.inMinutes % 60;
 
-            return Column(
-              children: [
-                Expanded(
-                  child: PageView(
-                    controller: _heroTimerPageController,
-                    onPageChanged: (index) {
-                      setState(() {
-                        _heroTimerPageIndex = index;
-                      });
-                    },
-                    children: [
-                      // Page 1: Focus Mode (Minimalist & Apex)
-                      _buildFocusModePage(
-                        years: years,
-                        months: months,
-                        weeks: weeks,
-                        days: days,
-                        hours: hours,
-                        minutes: minutes,
-                        seconds: seconds,
-                        primaryColor: pageColor,
-                      ),
-                      // Page 2: Detail Mode (The Full Breakdown)
-                      _buildDetailModePage(
-                        years: years,
-                        months: months,
-                        weeks: weeks,
-                        days: days,
-                        hours: hours,
-                        minutes: minutes,
-                        seconds: seconds,
-                        primaryColor: pageColor,
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 6),
-                // Minimalist Page Indicator
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: List.generate(2, (index) {
-                    final bool isActive = _heroTimerPageIndex == index;
-                    return AnimatedContainer(
-                      duration: const Duration(milliseconds: 250),
-                      margin: const EdgeInsets.symmetric(horizontal: 3),
-                      width: isActive ? 16 : 5,
-                      height: 5,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(3),
-                        color: isActive ? pageColor : Colors.white24,
-                      ),
-                    );
-                  }),
-                ),
-              ],
+            return _buildFocusModePage(
+              years: years,
+              months: months,
+              weeks: weeks,
+              days: days,
+              hours: hours,
+              minutes: minutes,
+              seconds: seconds,
+              primaryColor: pageColor,
+              progressValue: progressValue,
             );
           },
         ),
+      ),
+    );
+  }
+
+  void _showDetailedTimerSheet(BuildContext context, WidgetRef ref, Color primaryColor) {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      isScrollControlled: true,
+      builder: (context) {
+        return BackdropFilter(
+          filter: ui.ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+          child: Container(
+            decoration: BoxDecoration(
+              color: const Color(0xFF0F172A).withOpacity(0.75),
+              borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
+              border: Border.all(color: Colors.white.withOpacity(0.1), width: 1),
+            ),
+            padding: const EdgeInsets.all(24),
+            child: SafeArea(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: 40,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: Colors.white24,
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+                  Text(
+                    "Detaylı Zaman Dökümü",
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.white,
+                    ),
+                  ),
+                  const SizedBox(height: 32),
+                  Consumer(
+                    builder: (context, ref, child) {
+                      final stats = ref.watch(quitStatsProvider).value;
+                      if (stats == null) return const SizedBox();
+                      final duration = stats.duration;
+
+                      final int totalDays = duration.inDays;
+                      final int years = totalDays ~/ 365;
+                      final int remDaysAfterYears = totalDays % 365;
+                      final int months = remDaysAfterYears ~/ 30;
+                      final int remDaysAfterMonths = remDaysAfterYears % 30;
+                      final int weeks = remDaysAfterMonths ~/ 7;
+                      final int days = remDaysAfterMonths % 7;
+                      final int hours = duration.inHours % 24;
+                      final int minutes = duration.inMinutes % 60;
+                      final int seconds = duration.inSeconds % 60;
+
+                      return Column(
+                        children: [
+                          _buildGlassmorphicRow("YIL", years, primaryColor),
+                          _buildGlassmorphicRow("AY", months, primaryColor),
+                          _buildGlassmorphicRow("HAFTA", weeks, primaryColor),
+                          _buildGlassmorphicRow("GÜN", days, primaryColor),
+                          _buildGlassmorphicRow("SAAT", hours, primaryColor),
+                          _buildGlassmorphicRow("DAKİKA", minutes, primaryColor),
+                          _buildGlassmorphicRow("SANİYE", seconds, primaryColor, isLive: true),
+                        ],
+                      );
+                    },
+                  ),
+                  const SizedBox(height: 16),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildGlassmorphicRow(String label, int value, Color color, {bool isLive = false}) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12.0),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(
+            label,
+            style: GoogleFonts.plusJakartaSans(
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+              color: Colors.white60,
+              letterSpacing: 2.0,
+            ),
+          ),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            children: [
+              Text(
+                value.toString().padLeft(2, '0'),
+                style: GoogleFonts.rajdhani(
+                  fontSize: 28,
+                  fontWeight: FontWeight.bold,
+                  color: isLive ? color : Colors.white,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                  shadows: isLive ? [Shadow(color: color.withOpacity(0.5), blurRadius: 8)] : [],
+                ),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }
@@ -1021,6 +1103,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
     required int minutes,
     required int seconds,
     required Color primaryColor,
+    required double progressValue,
   }) {
     final List<int> rawValues = [years, months, weeks, days, hours, minutes];
     final List<String> unitLabels = ['YIL', 'AY', 'HAFTA', 'GÜN', 'SAAT', 'DAKİKA'];
@@ -1034,62 +1117,71 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
     }
     final String apexUnit = unitLabels[apexIndex];
 
+    bool showTopHour = apexIndex < 4; // SAAT apex değilse yukarıda SAAT'i göster
+    bool showBottomMinute = apexIndex < 5; // DAKİKA apex değilse aşağıda DAKİKA'yı göster
+
     return Stack(
       children: [
-        // 1. Circle & Orbiting Comet (Belongs to Page 1 so it swipes seamlessly without lag)
+        // 1. Circle & Orbiting Comet & Progress Arc
         Positioned.fill(
           child: RepaintBoundary(
             child: CustomPaint(
               painter: _EclipseRingPainter(
                 ringColor: primaryColor,
-                backgroundColor: const Color(0xFF0F172A),
+                backgroundColor: const Color(0xFF131B26),
+                progressValue: progressValue,
               ),
             ),
           ),
         ),
         _OrbitalCometWidget(primaryColor: primaryColor),
 
-        // 2. Vertical Watermark (Strictly constrained between Top Sub-HUD Y=76 and Bottom Sub-HUD Y=Height-76)
-        Positioned(
-          top: 76.0,
-          bottom: 76.0,
-          left: 0,
-          right: 0,
-          child: Align(
-            alignment: const Alignment(-0.42, 0.0),
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: Alignment.center,
-              child: RotatedBox(
-                quarterTurns: 3,
-                child: Text(
-                  apexUnit.toUpperCase(),
-                  style: GoogleFonts.plusJakartaSans(
-                    fontSize: 40,
-                    fontWeight: FontWeight.w900,
-                    color: Colors.white.withOpacity(0.15),
-                    letterSpacing: 4.0,
-                  ),
+        // 2. Center Call-To-Action Icon / Watermark (Arka Planda Filigran İkonu)
+        Align(
+          alignment: Alignment.center,
+          child: GestureDetector(
+            onTap: () {
+              HapticFeedback.lightImpact();
+              _showDetailedTimerSheet(context, ref, primaryColor);
+            },
+            child: Container(
+              width: 100,
+              height: 100,
+              color: Colors.transparent, // Görünmez dokunma alanı
+              child: Center(
+                child: Icon(
+                  Icons.air_rounded, // Uygulama filigran ikonu
+                  color: Colors.white.withOpacity(0.12), // Biraz daha belirgin
+                  size: 90, // Saniye değerinin altında ezilmemesi için küçültüldü
+                  shadows: [
+                    Shadow(
+                      color: primaryColor.withOpacity(0.3), // Hafif kendi renginde parlama
+                      blurRadius: 15,
+                    ),
+                  ],
                 ),
               ),
             ),
           ),
         ),
 
-        // 3. Main Content (Apex Number + Seconds Counter)
+        // 3. Main Content (Apex Number + Unit + Seconds Counter)
         Center(
           child: Row(
             children: [
               Expanded(
                 flex: 11,
-                child: _buildFocusModeLeft(
-                  years: years,
-                  months: months,
-                  weeks: weeks,
-                  days: days,
-                  hours: hours,
-                  minutes: minutes,
-                  primaryColor: primaryColor,
+                child: Center(
+                  child: _buildFocusModeLeft(
+                    years: years,
+                    months: months,
+                    weeks: weeks,
+                    days: days,
+                    hours: hours,
+                    minutes: minutes,
+                    primaryColor: primaryColor,
+                    apexUnit: apexUnit,
+                  ),
                 ),
               ),
               const SizedBox(width: 4),
@@ -1101,73 +1193,133 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
           ),
         ),
 
-        // 4. Top Anchor: Hour Sub-HUD (top: 48.0 for generous circle line padding)
-        Positioned(
-          top: 48.0,
-          left: 0,
-          right: 0,
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
-            children: [
-              Text(
-                hours.toString().padLeft(2, '0'),
-                style: GoogleFonts.rajdhani(
-                  fontSize: 26,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.white,
-                  fontFeatures: const <FontFeature>[
-                    FontFeature.tabularFigures(),
-                  ],
+        // 4. Top Anchor: Hour Sub-HUD (Symmetrically Centered - Fixed Width for Text)
+        if (showTopHour)
+          Positioned(
+            top: 38.0,
+            left: 0,
+            right: 0,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.baseline,
+              textBaseline: TextBaseline.alphabetic,
+              children: [
+                Expanded(
+                  child: Align(
+                    alignment: Alignment.centerRight,
+                    child: Text(
+                      hours.toString().padLeft(2, '0'),
+                      style: GoogleFonts.rajdhani(
+                        fontSize: 42,
+                        fontWeight: FontWeight.w800,
+                        color: Colors.white,
+                        fontFeatures: const <FontFeature>[
+                          FontFeature.tabularFigures(),
+                        ],
+                        shadows: [
+                          Shadow(color: primaryColor.withOpacity(0.5), blurRadius: 12),
+                        ],
+                      ),
+                    ),
+                  ),
                 ),
-              ),
-              const SizedBox(width: 4),
-              Text(
-                "SAAT",
-                style: GoogleFonts.plusJakartaSans(
-                  fontSize: 10,
-                  fontWeight: FontWeight.w800,
-                  color: Colors.white.withOpacity(0.3),
-                  letterSpacing: 1.5,
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      "SAAT",
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w900,
+                        color: Colors.white.withOpacity(0.5),
+                        letterSpacing: 2.0,
+                      ),
+                    ),
+                  ),
                 ),
-              ),
+              ],
+            ),
+          ),
+
+        // 5. Bottom Anchor: Minute Sub-HUD (Symmetrically Centered - Fixed Width for Text)
+        if (showBottomMinute)
+          Positioned(
+            bottom: 38.0,
+            left: 0,
+            right: 0,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.baseline,
+              textBaseline: TextBaseline.alphabetic,
+              children: [
+                Expanded(
+                  child: Align(
+                    alignment: Alignment.centerRight,
+                    child: Text(
+                      minutes.toString().padLeft(2, '0'),
+                      style: GoogleFonts.rajdhani(
+                        fontSize: 42,
+                        fontWeight: FontWeight.w800,
+                        color: Colors.white,
+                        fontFeatures: const <FontFeature>[
+                          FontFeature.tabularFigures(),
+                        ],
+                        shadows: [
+                          Shadow(color: primaryColor.withOpacity(0.5), blurRadius: 12),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      "DAKİKA",
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w900,
+                        color: Colors.white.withOpacity(0.5),
+                        letterSpacing: 2.0,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+
+  /// Helper for clean sub-unit text matching SAAT and DAKİKA style
+  Widget _buildSubUnitTile(String val, String unit) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.baseline,
+      textBaseline: TextBaseline.alphabetic,
+      children: [
+        Text(
+          val,
+          style: GoogleFonts.rajdhani(
+            fontSize: 16,
+            fontWeight: FontWeight.bold,
+            color: Colors.white,
+            fontFeatures: const <FontFeature>[
+              FontFeature.tabularFigures(),
             ],
           ),
         ),
-
-        // 5. Bottom Anchor: Minute Sub-HUD (bottom: 48.0 for generous circle line padding)
-        Positioned(
-          bottom: 48.0,
-          left: 0,
-          right: 0,
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
-            children: [
-              Text(
-                minutes.toString().padLeft(2, '0'),
-                style: GoogleFonts.rajdhani(
-                  fontSize: 26,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.white,
-                  fontFeatures: const <FontFeature>[
-                    FontFeature.tabularFigures(),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 4),
-              Text(
-                "DAKİKA",
-                style: GoogleFonts.plusJakartaSans(
-                  fontSize: 10,
-                  fontWeight: FontWeight.w800,
-                  color: Colors.white.withOpacity(0.3),
-                  letterSpacing: 1.5,
-                ),
-              ),
-            ],
+        const SizedBox(width: 3),
+        Text(
+          unit,
+          style: GoogleFonts.plusJakartaSans(
+            fontSize: 9,
+            fontWeight: FontWeight.w800,
+            color: Colors.white.withOpacity(0.35),
+            letterSpacing: 1.2,
           ),
         ),
       ],
@@ -1183,10 +1335,10 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
     required int hours,
     required int minutes,
     required Color primaryColor,
+    required String apexUnit,
   }) {
     final List<int> rawValues = [years, months, weeks, days, hours, minutes];
 
-    // 1. Apex Value Calculation
     int apexIndex = 5;
     for (int i = 0; i < rawValues.length; i++) {
       if (rawValues[i] > 0) {
@@ -1198,220 +1350,42 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
     final int apexValue = rawValues[apexIndex];
 
     return Transform.translate(
-      offset: const Offset(-52, 0),
+      offset: const Offset(-24, 0),
       child: FittedBox(
         fit: BoxFit.scaleDown,
         alignment: Alignment.center,
-        child: Text(
-          '$apexValue',
-          textAlign: TextAlign.center,
-          style: GoogleFonts.rajdhani(
-            fontSize: 84,
-            fontWeight: FontWeight.w900,
-            color: Colors.white,
-            letterSpacing: -1.0,
-            fontFeatures: const <FontFeature>[
-              FontFeature.tabularFigures(),
-            ],
-            shadows: <Shadow>[
-              Shadow(
-                color: primaryColor.withOpacity(0.95),
-                blurRadius: 28,
-              ),
-              Shadow(
-                color: primaryColor.withOpacity(0.60),
-                offset: const Offset(0, 0),
-                blurRadius: 12,
-              ),
-              Shadow(
-                color: Colors.black.withOpacity(0.90),
-                offset: const Offset(2, 3),
-                blurRadius: 6,
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  /// Page 2: Detail Mode (Master-Bento Grid)
-  Widget _buildDetailModePage({
-    required int years,
-    required int months,
-    required int weeks,
-    required int days,
-    required int hours,
-    required int minutes,
-    required int seconds,
-    required Color primaryColor,
-  }) {
-    final List<Map<String, dynamic>> units = [
-      {'unit': 'YIL', 'val': '$years', 'active': years > 0},
-      {'unit': 'AY', 'val': '$months', 'active': months > 0},
-      {'unit': 'HAFTA', 'val': '$weeks', 'active': weeks > 0},
-      {'unit': 'GÜN', 'val': '$days', 'active': days > 0},
-      {'unit': 'SAAT', 'val': hours.toString().padLeft(2, '0'), 'active': hours > 0 || days > 0 || months > 0 || years > 0},
-      {'unit': 'DAKİKA', 'val': minutes.toString().padLeft(2, '0'), 'active': minutes > 0 || hours > 0 || days > 0 || months > 0 || years > 0},
-      {'unit': 'SANİYE', 'val': seconds.toString().padLeft(2, '0'), 'active': true},
-    ];
-
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-        children: [
-          // Row 1: YIL (Master Row)
-          Expanded(
-            flex: 1,
-            child: Row(
-              children: [
-                Expanded(child: _buildMasterUnitTile(val: units[0]['val'], unit: units[0]['unit'], isActive: units[0]['active'], primaryColor: primaryColor)),
-              ],
-            ),
-          ),
-          const SizedBox(height: 8),
-          // Row 2: AY, HAFTA, GÜN (Mid Macros)
-          Expanded(
-            flex: 1,
-            child: Row(
-              children: [
-                Expanded(child: _buildDetailUnitTile(val: units[1]['val'], unit: units[1]['unit'], isActive: units[1]['active'], primaryColor: primaryColor)),
-                const SizedBox(width: 8),
-                Expanded(child: _buildDetailUnitTile(val: units[2]['val'], unit: units[2]['unit'], isActive: units[2]['active'], primaryColor: primaryColor)),
-                const SizedBox(width: 8),
-                Expanded(child: _buildDetailUnitTile(val: units[3]['val'], unit: units[3]['unit'], isActive: units[3]['active'], primaryColor: primaryColor)),
-              ],
-            ),
-          ),
-          const SizedBox(height: 8),
-          // Row 3: SAAT, DAKİKA, SANİYE (Micro Macros)
-          Expanded(
-            flex: 1,
-            child: Row(
-              children: [
-                Expanded(child: _buildDetailUnitTile(val: units[4]['val'], unit: units[4]['unit'], isActive: units[4]['active'], primaryColor: primaryColor)),
-                const SizedBox(width: 8),
-                Expanded(child: _buildDetailUnitTile(val: units[5]['val'], unit: units[5]['unit'], isActive: units[5]['active'], primaryColor: primaryColor)),
-                const SizedBox(width: 8),
-                Expanded(child: _buildDetailUnitTile(val: units[6]['val'], unit: units[6]['unit'], isActive: units[6]['active'], primaryColor: primaryColor, isLive: true)),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildDetailUnitTile({
-    required String val,
-    required String unit,
-    required bool isActive,
-    required Color primaryColor,
-    bool isLive = false,
-  }) {
-    return AnimatedOpacity(
-      duration: const Duration(milliseconds: 300),
-      opacity: isActive ? 1.0 : 0.3,
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 8.0),
-        decoration: BoxDecoration(
-          color: const Color(0xFF131B26).withOpacity(0.05),
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-            color: Colors.white12,
-            width: 1,
-          ),
-        ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
+        child: Row(
           mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             Text(
-              val,
+              '$apexValue',
+              textAlign: TextAlign.center,
               style: GoogleFonts.rajdhani(
-                fontSize: 22,
-                fontWeight: FontWeight.bold,
+                fontSize: 84,
+                fontWeight: FontWeight.w900,
                 color: Colors.white,
+                letterSpacing: -1.0,
                 fontFeatures: const <FontFeature>[
                   FontFeature.tabularFigures(),
                 ],
-                shadows: isLive
-                    ? <Shadow>[
-                        Shadow(
-                          color: primaryColor.withOpacity(0.8),
-                          blurRadius: 8,
-                        ),
-                      ]
-                    : null,
               ),
             ),
-            const SizedBox(height: 2),
-            Text(
-              unit.toUpperCase(),
-              style: GoogleFonts.plusJakartaSans(
-                fontSize: 9,
-                fontWeight: FontWeight.w700,
-                color: Colors.white54,
-                letterSpacing: 1.0,
+            const SizedBox(width: 4),
+            RotatedBox(
+              quarterTurns: 3,
+              child: Text(
+                apexUnit.toUpperCase(),
+                style: GoogleFonts.plusJakartaSans(
+                  fontSize: 24,
+                  fontWeight: FontWeight.w900,
+                  color: Colors.white.withOpacity(0.35),
+                  letterSpacing: 2.0,
+                ),
               ),
             ),
           ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildMasterUnitTile({
-    required String val,
-    required String unit,
-    required bool isActive,
-    required Color primaryColor,
-  }) {
-    return AnimatedOpacity(
-      duration: const Duration(milliseconds: 300),
-      opacity: isActive ? 1.0 : 0.3,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-        decoration: BoxDecoration(
-          color: const Color(0xFF131B26).withOpacity(0.05),
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-            color: Colors.white12,
-            width: 1,
-          ),
-        ),
-        child: FittedBox(
-          fit: BoxFit.contain,
-          alignment: Alignment.center,
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
-            children: [
-              Text(
-                val,
-                style: GoogleFonts.rajdhani(
-                  fontSize: 72,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.white,
-                  fontFeatures: const <FontFeature>[
-                    FontFeature.tabularFigures(),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 12),
-              Text(
-                unit.toUpperCase(),
-                style: GoogleFonts.plusJakartaSans(
-                  fontSize: 24,
-                  fontWeight: FontWeight.w700,
-                  color: Colors.white54,
-                  letterSpacing: 1.0,
-                ),
-              ),
-            ],
-          ),
         ),
       ),
     );
@@ -1422,99 +1396,23 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
     return Center(
       child: FittedBox(
         fit: BoxFit.contain,
-        child: Text(
-          seconds.toString().padLeft(2, '0'),
-          style: GoogleFonts.rajdhani(
-            fontSize: 126,
-            fontWeight: FontWeight.w900,
-            color: Colors.white,
-            letterSpacing: -3,
-            shadows: [
-              Shadow(
-                color: primaryColor.withOpacity(0.85),
-                blurRadius: 36,
-              ),
-              Shadow(
-                color: primaryColor.withOpacity(0.50),
-                offset: const Offset(3, 5),
-                blurRadius: 14,
-              ),
-              Shadow(
-                color: Colors.black.withOpacity(0.90),
-                offset: const Offset(4, 7),
-                blurRadius: 8,
-              ),
-            ],
+        child: Transform.translate(
+          offset: const Offset(18, 0),
+          child: Text(
+            seconds.toString().padLeft(2, '0'),
+            style: GoogleFonts.rajdhani(
+              fontSize: 126,
+              fontWeight: FontWeight.w900,
+              color: Colors.white,
+              letterSpacing: -3,
+            ),
           ),
         ),
       ),
     );
   }
 
-  /// 3. Right Column: Pure Data Compact Bento Card (No Icons, Pure Typography)
-  Widget _buildCompactBentoCard({
-    required String title,
-    required String value,
-    required Color accentColor,
-    required Color pageColor,
-  }) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(
-        color: const Color(0xFF131B26).withOpacity(0.85),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: accentColor.withOpacity(0.30),
-          width: 1.0,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: accentColor.withOpacity(0.10),
-            blurRadius: 8,
-            spreadRadius: 1,
-          ),
-        ],
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              title,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: GoogleFonts.plusJakartaSans(
-                fontSize: 9.0,
-                fontWeight: FontWeight.w700,
-                color: Colors.white54,
-                letterSpacing: 0.8,
-              ),
-            ),
-            const SizedBox(height: 2),
-            Expanded(
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  value,
-                  style: GoogleFonts.rajdhani(
-                    fontSize: 24, // Significantly increased (from 16)
-                    fontWeight: FontWeight.w900, // Dominant weight
-                    color: Colors.white,
-                    letterSpacing: -0.2,
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
+
 
   /// Bottom Navigation Item with Interactive Glowing Selection Pill
   Widget _buildBottomNavItem({
@@ -1717,38 +1615,48 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                 children: [
                   // 1. Top Header Bar (Greeting & Menu)
                   Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      // Left: Leaf Badge + Greeting
-                      Row(
-                        children: [
-                          Container(
-                            width: 38,
-                            height: 38,
-                            decoration: BoxDecoration(
-                              color: const Color(0xFF0F2B2B),
-                              shape: BoxShape.circle,
-                              border: Border.all(
-                                color: const Color(0xFF00E5FF).withOpacity(0.4),
-                                width: 1,
+                      // Left: Animated Mood Menu Trigger (No Green Circle, 3D Pop, Periodic Anim)
+                      Container(
+                        width: 45, // Biraz daha büyüttük (40'tan 45'e)
+                        height: 45,
+                        alignment: Alignment.center,
+                        child: IconButton(
+                          padding: EdgeInsets.zero,
+                          icon: Consumer(
+                            builder: (context, ref, _) {
+                              final mood = ref.watch(selectedMoodProvider);
+                              return _AnimatedMoodEmoji(
+                                emoji: mood?.emoji ?? "😐",
+                                level: mood?.level ?? 2,
+                              );
+                            },
+                          ),
+                          onPressed: () {
+                            HapticFeedback.lightImpact();
+                            _showGlassmorphicMoodBottomSheet(context);
+                          },
+                        ),
+                      ),
+
+                      // Center: Animated Greeting / App Name
+                      Expanded(
+                        child: Center(
+                          child: AnimatedSwitcher(
+                            duration: const Duration(milliseconds: 1500),
+                            switchInCurve: Curves.easeInOutCubic,
+                            switchOutCurve: Curves.easeInOutCubic,
+                            child: Text(
+                              _showAppName ? "Nefes+" : _getGreetingText(ref),
+                              key: ValueKey<bool>(_showAppName),
+                              style: GoogleFonts.plusJakartaSans(
+                                color: Colors.white,
+                                fontSize: 18,
+                                fontWeight: FontWeight.w700,
                               ),
                             ),
-                            child: const Icon(
-                              Icons.air_rounded,
-                              color: Color(0xFF00E5FF),
-                              size: 20,
-                            ),
                           ),
-                          const SizedBox(width: 10),
-                          Text(
-                            _getGreetingText(ref),
-                            style: GoogleFonts.plusJakartaSans(
-                              color: Colors.white,
-                              fontSize: 18,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ],
+                        ),
                       ),
 
                       // Right: Hamburger Menu
@@ -1893,31 +1801,37 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                                         children: [
                                           // 1. TOPLAM TASARRUF
                                           Expanded(
-                                            child: _buildCompactBentoCard(
+                                            child: _FlipBentoCard(
                                               title: "TOPLAM TASARRUF",
                                               value: CurrencyFormatter.format(metrics.savedMoney),
                                               accentColor: const Color(0xFF10B981),
                                               pageColor: currentRank.primaryColor,
+                                              trendLabel: "+%12 İvme",
+                                              backfaceDescription: "Geçen haftaya göre tasarruf hızınız artıyor.",
                                             ),
                                           ),
                                           const SizedBox(height: 6),
                                           // 2. KAZANILAN ÖMÜR
                                           Expanded(
-                                            child: _buildCompactBentoCard(
+                                            child: _FlipBentoCard(
                                               title: "KAZANILAN ÖMÜR",
                                               value: _formatLifeRegained(metrics.lifeRegainedMinutes),
                                               accentColor: const Color(0xFFFF2A6D),
                                               pageColor: currentRank.primaryColor,
+                                              trendLabel: "Harika Gidişat",
+                                              backfaceDescription: "Hücresel yenilenme hedeflerinize ulaşıyorsunuz.",
                                             ),
                                           ),
                                           const SizedBox(height: 6),
                                           // 3. İÇİLMEYEN SİGARA
                                           Expanded(
-                                            child: _buildCompactBentoCard(
+                                            child: _FlipBentoCard(
                                               title: "İÇİLMEYEN SİGARA",
                                               value: CurrencyFormatter.formatInteger(metrics.notSmokedCount, suffix: 'Adet'),
                                               accentColor: const Color(0xFF00E5FF),
                                               pageColor: currentRank.primaryColor,
+                                              trendLabel: "Hedef %80",
+                                              backfaceDescription: "Yıllık içilmeyen sigara hedefine yaklaşıyorsunuz.",
                                             ),
                                           ),
                                         ],
@@ -2613,10 +2527,12 @@ class _WaterBottomSheetContentState
 class _EclipseRingPainter extends CustomPainter {
   final Color ringColor;
   final Color backgroundColor;
+  final double progressValue;
 
   const _EclipseRingPainter({
     required this.ringColor,
     required this.backgroundColor,
+    required this.progressValue,
   });
 
   @override
@@ -2626,41 +2542,44 @@ class _EclipseRingPainter extends CustomPainter {
 
     if (radius <= 0) return;
 
-    // 1. Deep Outer Diffused Halo Glow (35px Blur Radius expanding outwards)
-    final deepGlowPaint = Paint()
-      ..color = ringColor.withOpacity(0.35)
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 35)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 18;
-    canvas.drawCircle(center, radius + 4, deepGlowPaint);
-
-    // 2. Focused Outer Neon Halo Aura (18px Blur Radius)
-    final auraGlowPaint = Paint()
-      ..color = ringColor.withOpacity(0.50)
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 18)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 8;
-    canvas.drawCircle(center, radius + 2, auraGlowPaint);
-
-    // 3. Sharp, Crisp, Bright Inner Eclipse Border Line
+    // 1. Sharp, Crisp, Bright Inner Eclipse Border Line (Arka plan halkanın tamamı)
     final innerEdgePaint = Paint()
-      ..color = Colors.white.withOpacity(0.90)
+      ..color = Colors.white.withOpacity(0.15) // Sabit halkayı biraz soluk yapalım ki progress belli olsun
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.5;
     canvas.drawCircle(center, radius, innerEdgePaint);
 
-    // 4. Secondary Neon Accent Outline right against the sharp inner edge
-    final accentLinePaint = Paint()
-      ..color = ringColor
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.0;
-    canvas.drawCircle(center, radius + 0.8, accentLinePaint);
+    // 2. Progress Arc (İlerleme Yayı - Yumuşak Neon)
+    if (progressValue > 0) {
+      final rect = Rect.fromCircle(center: center, radius: radius);
+      final startAngle = -math.pi / 2; // Yukarıdan başla
+      final sweepAngle = 2 * math.pi * progressValue.clamp(0.0, 1.0);
+
+      final progressPaint = Paint()
+        ..color = ringColor
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 3.0
+        ..strokeCap = StrokeCap.round
+        ..maskFilter = const MaskFilter.blur(BlurStyle.solid, 4.0); // Neon glow efekti
+
+      canvas.drawArc(rect, startAngle, sweepAngle, false, progressPaint);
+
+      // Üstüne keskin bir çizgi (glow'un ortasındaki parlak çizgi)
+      final sharpProgressPaint = Paint()
+        ..color = Colors.white.withOpacity(0.9)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.5
+        ..strokeCap = StrokeCap.round;
+
+      canvas.drawArc(rect, startAngle, sweepAngle, false, sharpProgressPaint);
+    }
   }
 
   @override
   bool shouldRepaint(covariant _EclipseRingPainter oldDelegate) {
     return oldDelegate.ringColor != ringColor ||
-        oldDelegate.backgroundColor != backgroundColor;
+        oldDelegate.backgroundColor != backgroundColor ||
+        oldDelegate.progressValue != progressValue;
   }
 }
 
@@ -2716,6 +2635,305 @@ class _OrbitalCometWidgetState extends State<_OrbitalCometWidget> with SingleTic
           },
         ),
       ),
+    );
+  }
+}
+
+class _FlipBentoCard extends StatefulWidget {
+  final String title;
+  final String value;
+  final Color accentColor;
+  final Color pageColor;
+  final String trendLabel;
+  final String backfaceDescription;
+
+  const _FlipBentoCard({
+    required this.title,
+    required this.value,
+    required this.accentColor,
+    required this.pageColor,
+    required this.trendLabel,
+    required this.backfaceDescription,
+  });
+
+  @override
+  State<_FlipBentoCard> createState() => _FlipBentoCardState();
+}
+
+class _FlipBentoCardState extends State<_FlipBentoCard> with SingleTickerProviderStateMixin {
+  late AnimationController _controller;
+  late Animation<double> _animation;
+  bool _isFront = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 500),
+    );
+    _animation = Tween<double>(begin: 0, end: 1).animate(
+      CurvedAnimation(parent: _controller, curve: Curves.easeInOutBack),
+    );
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _toggleCard() {
+    HapticFeedback.lightImpact();
+    if (_isFront) {
+      _controller.forward();
+    } else {
+      _controller.reverse();
+    }
+    _isFront = !_isFront;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: _toggleCard,
+      child: AnimatedBuilder(
+        animation: _animation,
+        builder: (context, child) {
+          final angle = _animation.value * math.pi;
+          final transform = Matrix4.identity()
+            ..setEntry(3, 2, 0.001) // perspective
+            ..rotateX(angle); // Yatay 3D Flip (rotateX veya rotateY seçilebilir, X genelde bento'larda şıktır)
+
+          return Transform(
+            transform: transform,
+            alignment: Alignment.center,
+            child: angle >= (math.pi / 2)
+                ? Transform(
+                    transform: Matrix4.identity()..rotateX(math.pi), // Arka yüzü düzelt
+                    alignment: Alignment.center,
+                    child: _buildBack(),
+                  )
+                : _buildFront(),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _buildFront() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(
+        color: const Color(0xFF131B26).withOpacity(0.85),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: widget.accentColor.withOpacity(0.30),
+          width: 1.0,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: widget.accentColor.withOpacity(0.10),
+            blurRadius: 8,
+            spreadRadius: 1,
+          ),
+        ],
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              widget.title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: GoogleFonts.plusJakartaSans(
+                fontSize: 9.0,
+                fontWeight: FontWeight.w700,
+                color: Colors.white54,
+                letterSpacing: 0.8,
+              ),
+            ),
+            const SizedBox(height: 2),
+            Expanded(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  widget.value,
+                  style: GoogleFonts.rajdhani(
+                    fontSize: 24, // Dominant weight
+                    fontWeight: FontWeight.w900,
+                    color: Colors.white,
+                    letterSpacing: -0.2,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildBack() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(
+        color: widget.accentColor.withOpacity(0.12),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: widget.accentColor.withOpacity(0.50),
+          width: 1.0,
+        ),
+      ),
+      child: Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+              decoration: BoxDecoration(
+                color: widget.accentColor.withOpacity(0.2),
+                borderRadius: BorderRadius.circular(6),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.trending_up_rounded, size: 12, color: widget.accentColor),
+                  const SizedBox(width: 4),
+                  Text(
+                    widget.trendLabel,
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 10,
+                      fontWeight: FontWeight.w800,
+                      color: widget.accentColor,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              widget.backfaceDescription,
+              textAlign: TextAlign.center,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: GoogleFonts.plusJakartaSans(
+                fontSize: 8,
+                fontWeight: FontWeight.w600,
+                color: Colors.white.withOpacity(0.85),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _AnimatedMoodEmoji extends StatefulWidget {
+  final String emoji;
+  final int level;
+
+  const _AnimatedMoodEmoji({required this.emoji, required this.level});
+
+  @override
+  State<_AnimatedMoodEmoji> createState() => _AnimatedMoodEmojiState();
+}
+
+class _AnimatedMoodEmojiState extends State<_AnimatedMoodEmoji> with SingleTickerProviderStateMixin {
+  late AnimationController _controller;
+  Timer? _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 600),
+    );
+    _startPeriodicAnimation();
+  }
+
+  @override
+  void didUpdateWidget(covariant _AnimatedMoodEmoji oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.emoji != widget.emoji) {
+      _controller.forward(from: 0.0); // Anında animasyon oynat (emoji değiştiğinde)
+    }
+  }
+
+  void _startPeriodicAnimation() {
+    _timer = Timer.periodic(const Duration(seconds: 4), (timer) {
+      if (mounted) {
+        _controller.forward(from: 0.0);
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _controller,
+      builder: (context, child) {
+        double dx = 0.0;
+        double dy = 0.0;
+        double scale = 1.0;
+        final curve = Curves.easeOutBack.transform(_controller.value);
+
+        // Seviyeye (mood.level) göre animasyon davranışı belirleme
+        if (widget.level == 4) { // Güçlü / 😎 -> Yukarı zıplama (Bounce)
+          dy = -8.0 * math.sin(_controller.value * math.pi);
+          scale = 1.0 + 0.1 * math.sin(_controller.value * math.pi);
+        } else if (widget.level == 3) { // Kararlı / 😤 -> Hafifçe İleri Atılma / Büyüme (Pulse/Scale)
+          scale = 1.0 + 0.25 * math.sin(_controller.value * math.pi);
+        } else if (widget.level == 2) { // Zor / 😰 -> Titreme / Sağa sola sallanma (Shake)
+          dx = 3.0 * math.sin(_controller.value * 4 * math.pi);
+        } else { // Zayıf / 😔 -> Aşağı süzülme / Yumuşak sallanma (Sway)
+          dy = 4.0 * math.sin(_controller.value * math.pi);
+        }
+
+        return Transform.translate(
+          offset: Offset(dx, dy),
+          child: Transform.scale(
+            scale: scale,
+            child: Container(
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.3),
+                    blurRadius: 6,
+                    offset: const Offset(0, 3),
+                  ),
+                ],
+              ),
+              child: Text(
+                widget.emoji,
+                style: const TextStyle(
+                  fontSize: 26, // 3D efekt ve belirginlik için 18'den 26'ya büyütüldü
+                  shadows: [
+                    Shadow(color: Colors.white24, blurRadius: 10)
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 }
