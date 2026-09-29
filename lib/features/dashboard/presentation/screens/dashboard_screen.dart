@@ -1749,7 +1749,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
 
                               const SizedBox(height: 10),
 
-                              // 3. Middle Section: Water Tracker + Compact Bento Cards + 3D Mascot Companion
+                              // 3. Middle Section: Water Tracker + 2x2 Bento Matrix Cards
                               Expanded(
                                 flex: 4,
                                 child: Row(
@@ -1757,7 +1757,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                                   children: [
                                     // 1. Left: Water Capsule (Flip Card)
                                     Expanded(
-                                      flex: 7,
+                                      flex: 2,
                                       child: _FlipWaterCard(
                                         currentLiters: waterLiters,
                                         targetLiters: targetLiters,
@@ -1767,58 +1767,72 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                                       ),
                                     ),
 
-                                    const SizedBox(width: 6),
+                                    const SizedBox(width: 8),
 
-                                    // 2. Middle: Compact Bento Cards (Dinamik Daraltılmış)
+                                    // 2. Right: 2x2 Bento Matrix
                                     Expanded(
-                                      flex: 11,
+                                      flex: 5,
                                       child: Column(
                                         children: [
-                                          // 1. TOPLAM TASARRUF
+                                          // Row 1: TASARRUF & KAZANILAN ÖMÜR
                                           Expanded(
-                                            child: _FlipBentoCard(
-                                              title: "TASARRUF",
-                                              value: CurrencyFormatter.format(metrics.savedMoney),
-                                              accentColor: const Color(0xFF10B981),
-                                              pageColor: currentRank.primaryColor,
-                                              trendLabel: "+%12 İvme",
-                                              backfaceDescription: "Geçen haftaya göre tasarruf hızınız artıyor.",
+                                            child: Row(
+                                              children: [
+                                                Expanded(
+                                                  child: _FlipBentoCard(
+                                                    title: "TASARRUF",
+                                                    value: CurrencyFormatter.format(metrics.savedMoney),
+                                                    accentColor: const Color(0xFF10B981),
+                                                    pageColor: currentRank.primaryColor,
+                                                    trendLabel: "+%12 İvme",
+                                                    backfaceDescription: "Geçen haftaya göre tasarruf hızınız artıyor.",
+                                                  ),
+                                                ),
+                                                const SizedBox(width: 6),
+                                                Expanded(
+                                                  child: _FlipBentoCard(
+                                                    title: "KAZANILAN ÖMÜR",
+                                                    value: _formatLifeRegained(metrics.lifeRegainedMinutes),
+                                                    accentColor: const Color(0xFFFF2A6D),
+                                                    pageColor: currentRank.primaryColor,
+                                                    trendLabel: "Harika Gidişat",
+                                                    backfaceDescription: "Hücresel yenilenme hedeflerinize ulaşıyorsunuz.",
+                                                  ),
+                                                ),
+                                              ],
                                             ),
                                           ),
                                           const SizedBox(height: 6),
-                                          // 2. KAZANILAN ÖMÜR
+                                          // Row 2: SİGARA BIRAKMA & TEMİZ NEFES
                                           Expanded(
-                                            child: _FlipBentoCard(
-                                              title: "KAZANILAN ÖMÜR",
-                                              value: _formatLifeRegained(metrics.lifeRegainedMinutes),
-                                              accentColor: const Color(0xFFFF2A6D),
-                                              pageColor: currentRank.primaryColor,
-                                              trendLabel: "Harika Gidişat",
-                                              backfaceDescription: "Hücresel yenilenme hedeflerinize ulaşıyorsunuz.",
-                                            ),
-                                          ),
-                                          const SizedBox(height: 6),
-                                          // 3. İÇİLMEYEN SİGARA
-                                          Expanded(
-                                            child: _FlipBentoCard(
-                                              title: "SİGARA BIKAKMA",
-                                              value: CurrencyFormatter.formatInteger(metrics.notSmokedCount, suffix: 'Adet'),
-                                              accentColor: const Color(0xFF00E5FF),
-                                              pageColor: currentRank.primaryColor,
-                                              trendLabel: "Hedef %80",
-                                              backfaceDescription: "Yıllık içilmeyen sigara hedefine yaklaşıyorsunuz.",
+                                            child: Row(
+                                              children: [
+                                                Expanded(
+                                                  child: _FlipBentoCard(
+                                                    title: "SİGARA BIRAKMA",
+                                                    value: CurrencyFormatter.formatInteger(metrics.notSmokedCount, suffix: 'Adet'),
+                                                    accentColor: const Color(0xFF00E5FF),
+                                                    pageColor: currentRank.primaryColor,
+                                                    trendLabel: "Hedef %80",
+                                                    backfaceDescription: "Yıllık içilmeyen sigara hedefine yaklaşıyorsunuz.",
+                                                  ),
+                                                ),
+                                                const SizedBox(width: 6),
+                                                Expanded(
+                                                  child: _FlipBentoCard(
+                                                    title: "TEMİZ NEFES",
+                                                    value: CurrencyFormatter.formatInteger((metrics.notSmokedCount * 0.5).toInt(), suffix: 'L'),
+                                                    accentColor: const Color(0xFF8B5CF6),
+                                                    pageColor: currentRank.primaryColor,
+                                                    trendLabel: "Temiz Oksijen",
+                                                    backfaceDescription: "Akciğerlerinize girmesi engellenen duman hacmi.",
+                                                  ),
+                                                ),
+                                              ],
                                             ),
                                           ),
                                         ],
                                       ),
-                                    ),
-
-                                    const SizedBox(width: 6),
-
-                                    // 3. Right: 3D Mascot Companion (STOP Tabela Tutan Etkileşimli Maskot)
-                                    const Expanded(
-                                      flex: 7,
-                                      child: _MascotCompanionWidget(),
                                     ),
                                   ],
                                 ),
@@ -2812,7 +2826,6 @@ class _AnimatedMoodEmojiState extends State<_AnimatedMoodEmoji> with SingleTicke
         double dx = 0.0;
         double dy = 0.0;
         double scale = 1.0;
-        final curve = Curves.easeOutBack.transform(_controller.value);
 
         // Seviyeye (mood.level) göre animasyon davranışı belirleme
         if (widget.level == 4) { // Güçlü / 😎 -> Yukarı zıplama (Bounce)
@@ -3090,160 +3103,4 @@ class _FlipWaterCardState extends State<_FlipWaterCard> with SingleTickerProvide
   }
 }
 
-class _MascotCompanionWidget extends StatefulWidget {
-  const _MascotCompanionWidget();
 
-  @override
-  State<_MascotCompanionWidget> createState() => _MascotCompanionWidgetState();
-}
-
-class _MascotCompanionWidgetState extends State<_MascotCompanionWidget> with SingleTickerProviderStateMixin {
-  late AnimationController _controller;
-  int _quoteIndex = 0;
-  bool _showBubble = true;
-
-  static const List<String> _quotes = [
-    "Sigaraya\nDUR DE! 🛑",
-    "Her nefes\nbir zafer! 🫁",
-    "Harika\ngidiyorsun! 💪",
-    "İraden senin\ngücün! 🔥",
-  ];
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(seconds: 3),
-    )..repeat(reverse: true);
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  void _onMascotTap() {
-    HapticFeedback.mediumImpact();
-    setState(() {
-      _quoteIndex = (_quoteIndex + 1) % _quotes.length;
-      _showBubble = true;
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: _onMascotTap,
-      child: AnimatedBuilder(
-        animation: _controller,
-        builder: (context, child) {
-          final double floatOffset = math.sin(_controller.value * math.pi) * 5.0;
-
-          return Container(
-            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-            decoration: BoxDecoration(
-              color: const Color(0xFF131B26).withOpacity(0.85),
-              borderRadius: BorderRadius.circular(22),
-              border: Border.all(
-                color: const Color(0xFFFF2A6D).withOpacity(0.4),
-                width: 1.2,
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: const Color(0xFFFF2A6D).withOpacity(0.12),
-                  blurRadius: 10,
-                  spreadRadius: 1,
-                ),
-              ],
-            ),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                // Speech Bubble
-                if (_showBubble)
-                  AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 300),
-                    child: Container(
-                      key: ValueKey<int>(_quoteIndex),
-                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(10),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withOpacity(0.3),
-                            blurRadius: 6,
-                          ),
-                        ],
-                      ),
-                      child: Text(
-                        _quotes[_quoteIndex],
-                        textAlign: TextAlign.center,
-                        style: GoogleFonts.plusJakartaSans(
-                          fontSize: 8.5,
-                          fontWeight: FontWeight.w900,
-                          color: const Color(0xFF0F172A),
-                        ),
-                      ),
-                    ),
-                  ),
-
-                // 3D Mascot Character with STOP Sign
-                Expanded(
-                  child: Transform.translate(
-                    offset: Offset(0, floatOffset),
-                    child: Center(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          // 3D Emoji Face
-                          const Text(
-                            "😃",
-                            style: TextStyle(
-                              fontSize: 32,
-                              shadows: [
-                                Shadow(color: Colors.black38, blurRadius: 8, offset: Offset(0, 4)),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          // 3D STOP Sign Badge
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
-                            decoration: BoxDecoration(
-                              color: Colors.redAccent,
-                              borderRadius: BorderRadius.circular(8),
-                              border: Border.all(color: Colors.white, width: 1.5),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.red.withOpacity(0.5),
-                                  blurRadius: 8,
-                                ),
-                              ],
-                            ),
-                            child: Text(
-                              "STOP 🛑",
-                              style: GoogleFonts.rajdhani(
-                                fontSize: 10,
-                                fontWeight: FontWeight.w900,
-                                color: Colors.white,
-                                letterSpacing: 0.5,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          );
-        },
-      ),
-    );
-  }
-}
