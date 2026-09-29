@@ -1749,15 +1749,15 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
 
                               const SizedBox(height: 10),
 
-                              // 3. Middle Section: Water Tracker + 3 Stacked Metric Cards
+                              // 3. Middle Section: Water Tracker + Compact Bento Cards + 3D Mascot Companion
                               Expanded(
                                 flex: 4,
                                 child: Row(
                                   crossAxisAlignment: CrossAxisAlignment.stretch,
                                   children: [
-                                    // Left Column: Water Capsule (Flip Card)
+                                    // 1. Left: Water Capsule (Flip Card)
                                     Expanded(
-                                      flex: 1,
+                                      flex: 7,
                                       child: _FlipWaterCard(
                                         currentLiters: waterLiters,
                                         targetLiters: targetLiters,
@@ -1767,17 +1767,17 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                                       ),
                                     ),
 
-                                    const SizedBox(width: 10),
+                                    const SizedBox(width: 6),
 
-                                    // Right Column: 3 Metric Cards Stacked Neatly
+                                    // 2. Middle: Compact Bento Cards (Dinamik Daraltılmış)
                                     Expanded(
-                                      flex: 3,
+                                      flex: 11,
                                       child: Column(
                                         children: [
                                           // 1. TOPLAM TASARRUF
                                           Expanded(
                                             child: _FlipBentoCard(
-                                              title: "TOPLAM TASARRUF",
+                                              title: "TASARRUF",
                                               value: CurrencyFormatter.format(metrics.savedMoney),
                                               accentColor: const Color(0xFF10B981),
                                               pageColor: currentRank.primaryColor,
@@ -1801,7 +1801,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                                           // 3. İÇİLMEYEN SİGARA
                                           Expanded(
                                             child: _FlipBentoCard(
-                                              title: "İÇİLMEYEN SİGARA",
+                                              title: "SİGARA BIKAKMA",
                                               value: CurrencyFormatter.formatInteger(metrics.notSmokedCount, suffix: 'Adet'),
                                               accentColor: const Color(0xFF00E5FF),
                                               pageColor: currentRank.primaryColor,
@@ -1811,6 +1811,14 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                                           ),
                                         ],
                                       ),
+                                    ),
+
+                                    const SizedBox(width: 6),
+
+                                    // 3. Right: 3D Mascot Companion (STOP Tabela Tutan Etkileşimli Maskot)
+                                    const Expanded(
+                                      flex: 7,
+                                      child: _MascotCompanionWidget(),
                                     ),
                                   ],
                                 ),
@@ -3077,6 +3085,164 @@ class _FlipWaterCardState extends State<_FlipWaterCard> with SingleTickerProvide
         child: const Center(
           child: Icon(Icons.undo_rounded, color: Colors.amberAccent, size: 16),
         ),
+      ),
+    );
+  }
+}
+
+class _MascotCompanionWidget extends StatefulWidget {
+  const _MascotCompanionWidget();
+
+  @override
+  State<_MascotCompanionWidget> createState() => _MascotCompanionWidgetState();
+}
+
+class _MascotCompanionWidgetState extends State<_MascotCompanionWidget> with SingleTickerProviderStateMixin {
+  late AnimationController _controller;
+  int _quoteIndex = 0;
+  bool _showBubble = true;
+
+  static const List<String> _quotes = [
+    "Sigaraya\nDUR DE! 🛑",
+    "Her nefes\nbir zafer! 🫁",
+    "Harika\ngidiyorsun! 💪",
+    "İraden senin\ngücün! 🔥",
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 3),
+    )..repeat(reverse: true);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _onMascotTap() {
+    HapticFeedback.mediumImpact();
+    setState(() {
+      _quoteIndex = (_quoteIndex + 1) % _quotes.length;
+      _showBubble = true;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: _onMascotTap,
+      child: AnimatedBuilder(
+        animation: _controller,
+        builder: (context, child) {
+          final double floatOffset = math.sin(_controller.value * math.pi) * 5.0;
+
+          return Container(
+            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+            decoration: BoxDecoration(
+              color: const Color(0xFF131B26).withOpacity(0.85),
+              borderRadius: BorderRadius.circular(22),
+              border: Border.all(
+                color: const Color(0xFFFF2A6D).withOpacity(0.4),
+                width: 1.2,
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: const Color(0xFFFF2A6D).withOpacity(0.12),
+                  blurRadius: 10,
+                  spreadRadius: 1,
+                ),
+              ],
+            ),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                // Speech Bubble
+                if (_showBubble)
+                  AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 300),
+                    child: Container(
+                      key: ValueKey<int>(_quoteIndex),
+                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(10),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.3),
+                            blurRadius: 6,
+                          ),
+                        ],
+                      ),
+                      child: Text(
+                        _quotes[_quoteIndex],
+                        textAlign: TextAlign.center,
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 8.5,
+                          fontWeight: FontWeight.w900,
+                          color: const Color(0xFF0F172A),
+                        ),
+                      ),
+                    ),
+                  ),
+
+                // 3D Mascot Character with STOP Sign
+                Expanded(
+                  child: Transform.translate(
+                    offset: Offset(0, floatOffset),
+                    child: Center(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          // 3D Emoji Face
+                          const Text(
+                            "😃",
+                            style: TextStyle(
+                              fontSize: 32,
+                              shadows: [
+                                Shadow(color: Colors.black38, blurRadius: 8, offset: Offset(0, 4)),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          // 3D STOP Sign Badge
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+                            decoration: BoxDecoration(
+                              color: Colors.redAccent,
+                              borderRadius: BorderRadius.circular(8),
+                              border: Border.all(color: Colors.white, width: 1.5),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.red.withOpacity(0.5),
+                                  blurRadius: 8,
+                                ),
+                              ],
+                            ),
+                            child: Text(
+                              "STOP 🛑",
+                              style: GoogleFonts.rajdhani(
+                                fontSize: 10,
+                                fontWeight: FontWeight.w900,
+                                color: Colors.white,
+                                letterSpacing: 0.5,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          );
+        },
       ),
     );
   }
