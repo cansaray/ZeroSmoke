@@ -1737,41 +1737,15 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                                 child: Row(
                                   crossAxisAlignment: CrossAxisAlignment.stretch,
                                   children: [
-                                    // Left Column: Water Capsule (Flip Card) + Vertical Layout Space Fix
+                                    // Left Column: Water Capsule (Flip Card)
                                     Expanded(
                                       flex: 1,
-                                      child: Container(
-                                        padding: const EdgeInsets.symmetric(
-                                            horizontal: 10, vertical: 10),
-                                        decoration: BoxDecoration(
-                                          color: const Color(0xFF131B26).withOpacity(0.85),
-                                          borderRadius: BorderRadius.circular(22),
-                                          border: Border.all(
-                                            color: const Color(0xFF10B981).withOpacity(0.4),
-                                            width: 1.2,
-                                          ),
-                                        ),
-                                        child: Row(
-                                          children: [
-                                            // Water Capsule Tube takes up exact width as original
-                                            Expanded(
-                                              flex: 5,
-                                              child: _FlipWaterCard(
-                                                currentLiters: waterLiters,
-                                                targetLiters: targetLiters,
-                                                onAddWater: (amount) => _handleQuickAddWater(amount),
-                                                onSubtractWater: (amount) => _handleQuickSubtractWater(amount),
-                                                onLongPressFront: () => _showWaterLogBottomSheet(context, isAdding: true),
-                                              ),
-                                            ),
-                                            const SizedBox(width: 8),
-                                            // Empty Space Placeholder to keep exact dimensions of original design
-                                            Expanded(
-                                              flex: 4,
-                                              child: Container(),
-                                            ),
-                                          ],
-                                        ),
+                                      child: _FlipWaterCard(
+                                        currentLiters: waterLiters,
+                                        targetLiters: targetLiters,
+                                        onAddWater: (amount) => _handleQuickAddWater(amount),
+                                        onSubtractWater: (amount) => _handleQuickSubtractWater(amount),
+                                        onLongPressFront: () => _showWaterLogBottomSheet(context, isAdding: true),
                                       ),
                                     ),
 
@@ -3026,15 +3000,15 @@ class _FlipWaterCardState extends State<_FlipWaterCard> with SingleTickerProvide
           child: Column(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Expanded(child: _buildQuickAction("200ml", 200, Icons.local_drink_rounded)),
-              const SizedBox(height: 4),
-              Expanded(child: _buildQuickAction("330ml", 330, Icons.local_cafe_rounded)),
-              const SizedBox(height: 4),
-              Expanded(child: _buildQuickAction("500ml", 500, Icons.water_drop_rounded)),
-              const SizedBox(height: 4),
-              Expanded(child: _buildQuickAction("1 L", 1000, Icons.water_rounded)),
-              const SizedBox(height: 4),
-              Expanded(child: _buildUndoAction()),
+              Expanded(flex: 3, child: _buildQuickAction("200ml", 200, Icons.local_drink_rounded)),
+              const SizedBox(height: 6),
+              Expanded(flex: 3, child: _buildQuickAction("330ml", 330, Icons.local_cafe_rounded)),
+              const SizedBox(height: 6),
+              Expanded(flex: 3, child: _buildQuickAction("500ml", 500, Icons.water_drop_rounded)),
+              const SizedBox(height: 6),
+              Expanded(flex: 3, child: _buildQuickAction("1 L", 1000, Icons.water_rounded)),
+              const SizedBox(height: 10),
+              Expanded(flex: 2, child: _buildUndoAction()),
             ],
           ),
         ),
