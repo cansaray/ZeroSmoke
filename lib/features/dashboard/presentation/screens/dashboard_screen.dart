@@ -29,6 +29,7 @@ import 'package:zero_smoke/core/services/audio_service.dart';
 import '../providers/hero_timer_style_provider.dart';
 import '../widgets/water_capsule_widget.dart';
 import '../widgets/glass_sphere_sos_button.dart';
+import '../widgets/full_precision_ticker_dialog.dart';
 import 'health_gains_screen.dart';
 import 'analytics_dashboard.dart';
 import '../widgets/medal_ceremony_overlay.dart';
@@ -41,6 +42,7 @@ class GamificationRank {
   final Color primaryColor;
   final Color secondaryColor;
   final IconData icon;
+  final int level;
 
   const GamificationRank({
     required this.title,
@@ -48,6 +50,7 @@ class GamificationRank {
     required this.primaryColor,
     required this.secondaryColor,
     required this.icon,
+    required this.level,
   });
 
   static const GamificationRank defaultRank = GamificationRank(
@@ -56,6 +59,7 @@ class GamificationRank {
     primaryColor: Color(0xFF38BDF8),
     secondaryColor: Color(0xFF10B981),
     icon: Icons.electric_bolt_rounded,
+    level: 1,
   );
 
   static GamificationRank fromDuration(Duration? duration) {
@@ -71,6 +75,7 @@ class GamificationRank {
         primaryColor: Color(0xFF8B5CF6),
         secondaryColor: Color(0xFF6D28D9),
         icon: Icons.all_inclusive_rounded,
+        level: 11,
       );
     } else if (days >= 365) {
       return const GamificationRank(
@@ -79,6 +84,7 @@ class GamificationRank {
         primaryColor: Color(0xFFEF4444),
         secondaryColor: Color(0xFFB91C1C),
         icon: Icons.local_fire_department_rounded,
+        level: 10,
       );
     } else if (days >= 270) {
       return const GamificationRank(
@@ -87,6 +93,7 @@ class GamificationRank {
         primaryColor: Color(0xFFF59E0B),
         secondaryColor: Color(0xFFD97706),
         icon: Icons.shield_moon_rounded,
+        level: 9,
       );
     } else if (days >= 180) {
       return const GamificationRank(
@@ -95,6 +102,7 @@ class GamificationRank {
         primaryColor: Color(0xFFE2E8F0),
         secondaryColor: Color(0xFF94A3B8),
         icon: Icons.diamond_rounded,
+        level: 8,
       );
     } else if (days >= 90) {
       return const GamificationRank(
@@ -103,6 +111,7 @@ class GamificationRank {
         primaryColor: Color(0xFF6366F1),
         secondaryColor: Color(0xFF4338CA),
         icon: Icons.workspace_premium_rounded,
+        level: 7,
       );
     } else if (days >= 30) {
       return const GamificationRank(
@@ -111,6 +120,7 @@ class GamificationRank {
         primaryColor: Color(0xFF3B82F6),
         secondaryColor: Color(0xFF1D4ED8),
         icon: Icons.military_tech_rounded,
+        level: 6,
       );
     } else if (days >= 14) {
       return const GamificationRank(
@@ -119,6 +129,7 @@ class GamificationRank {
         primaryColor: Color(0xFF10B981),
         secondaryColor: Color(0xFF047857),
         icon: Icons.eco_rounded,
+        level: 5,
       );
     } else if (days >= 7) {
       return const GamificationRank(
@@ -127,6 +138,7 @@ class GamificationRank {
         primaryColor: Color(0xFF14B8A6),
         secondaryColor: Color(0xFF0F766E),
         icon: Icons.shield_rounded,
+        level: 4,
       );
     } else if (days >= 3) {
       return const GamificationRank(
@@ -135,6 +147,7 @@ class GamificationRank {
         primaryColor: Color(0xFF06B6D4),
         secondaryColor: Color(0xFF0369A1),
         icon: Icons.water_drop_rounded,
+        level: 3,
       );
     } else if (days >= 1) {
       return const GamificationRank(
@@ -143,6 +156,7 @@ class GamificationRank {
         primaryColor: Color(0xFF38BDF8),
         secondaryColor: Color(0xFF0284C7),
         icon: Icons.bolt_rounded,
+        level: 2,
       );
     } else {
       return const GamificationRank(
@@ -151,6 +165,7 @@ class GamificationRank {
         primaryColor: Color(0xFF38BDF8),
         secondaryColor: Color(0xFF0EA5E9),
         icon: Icons.electric_bolt_rounded,
+        level: 1,
       );
     }
   }
@@ -167,6 +182,8 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
     with TickerProviderStateMixin, WidgetsBindingObserver, RouteAware {
   late final AnimationController _appearanceController;
   late final ScrollController _scrollController;
+  late final PageController _bentoPageController;
+  int _currentBentoPage = 0;
   StreamSubscription? _accelerometerSubscription;
   DateTime _lastAccelTime = DateTime.fromMillisecondsSinceEpoch(0);
   int _tapIndex = 0; // 0: Dumansız Zaman, 1: Kazanılan Ömür, 2: İçilmeyen Sigara, 3: Toplam Tasarruf
@@ -192,6 +209,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _scrollController = ScrollController();
+    _bentoPageController = PageController();
     _appearanceController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 1000),
@@ -333,6 +351,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
     _stopFocusSensor();
     _appearanceController.dispose();
     _scrollController.dispose();
+    _bentoPageController.dispose();
     super.dispose();
   }
 
@@ -977,116 +996,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
   }
 
   void _showDetailedTimerSheet(BuildContext context, WidgetRef ref, Color primaryColor) {
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: Colors.transparent,
-      isScrollControlled: true,
-      builder: (context) {
-        return BackdropFilter(
-          filter: ui.ImageFilter.blur(sigmaX: 16, sigmaY: 16),
-          child: Container(
-            decoration: BoxDecoration(
-              color: const Color(0xFF0F172A).withOpacity(0.75),
-              borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
-              border: Border.all(color: Colors.white.withOpacity(0.1), width: 1),
-            ),
-            padding: const EdgeInsets.all(24),
-            child: SafeArea(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(
-                    width: 40,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: Colors.white24,
-                      borderRadius: BorderRadius.circular(2),
-                    ),
-                  ),
-                  const SizedBox(height: 24),
-                  Text(
-                    "Detaylı Zaman Dökümü",
-                    style: GoogleFonts.plusJakartaSans(
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.white,
-                    ),
-                  ),
-                  const SizedBox(height: 32),
-                  Consumer(
-                    builder: (context, ref, child) {
-                      final stats = ref.watch(quitStatsProvider).value;
-                      if (stats == null) return const SizedBox();
-                      final duration = stats.duration;
-
-                      final int totalDays = duration.inDays;
-                      final int years = totalDays ~/ 365;
-                      final int remDaysAfterYears = totalDays % 365;
-                      final int months = remDaysAfterYears ~/ 30;
-                      final int remDaysAfterMonths = remDaysAfterYears % 30;
-                      final int weeks = remDaysAfterMonths ~/ 7;
-                      final int days = remDaysAfterMonths % 7;
-                      final int hours = duration.inHours % 24;
-                      final int minutes = duration.inMinutes % 60;
-                      final int seconds = duration.inSeconds % 60;
-
-                      return Column(
-                        children: [
-                          _buildGlassmorphicRow("YIL", years, primaryColor),
-                          _buildGlassmorphicRow("AY", months, primaryColor),
-                          _buildGlassmorphicRow("HAFTA", weeks, primaryColor),
-                          _buildGlassmorphicRow("GÜN", days, primaryColor),
-                          _buildGlassmorphicRow("SAAT", hours, primaryColor),
-                          _buildGlassmorphicRow("DAKİKA", minutes, primaryColor),
-                          _buildGlassmorphicRow("SANİYE", seconds, primaryColor, isLive: true),
-                        ],
-                      );
-                    },
-                  ),
-                  const SizedBox(height: 16),
-                ],
-              ),
-            ),
-          ),
-        );
-      },
-    );
-  }
-
-  Widget _buildGlassmorphicRow(String label, int value, Color color, {bool isLive = false}) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12.0),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(
-            label,
-            style: GoogleFonts.plusJakartaSans(
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
-              color: Colors.white60,
-              letterSpacing: 2.0,
-            ),
-          ),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
-            children: [
-              Text(
-                value.toString().padLeft(2, '0'),
-                style: GoogleFonts.rajdhani(
-                  fontSize: 28,
-                  fontWeight: FontWeight.bold,
-                  color: isLive ? color : Colors.white,
-                  fontFeatures: const [FontFeature.tabularFigures()],
-                  shadows: isLive ? [Shadow(color: color.withOpacity(0.5), blurRadius: 8)] : [],
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
+    final stats = ref.read(quitStatsProvider).value;
+    final DateTime startDate = stats?.startDate ?? DateTime.now();
+    FullPrecisionTickerDialog.show(context, startDate);
   }
 
   /// Page 1: Focus Mode (Minimalist & Apex + 3D Seconds Counter)
@@ -1132,7 +1044,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
         ),
         _OrbitalStarWidget(primaryColor: primaryColor),
 
-        // 2. Center Watermark Icon with Light Sweep Effect on Minute Completion
+        // 2. Center Mood Emoji Trigger (In Center of Circular Counter)
         Align(
           alignment: Alignment.center,
           child: Transform.translate(
@@ -1141,9 +1053,43 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
               width: 100,
               height: 100,
               child: Center(
-                child: _CenterWatermarkIconWidget(
-                  seconds: seconds,
-                  primaryColor: primaryColor,
+                child: Consumer(
+                  builder: (context, ref, _) {
+                    final mood = ref.watch(selectedMoodProvider);
+                    final Color moodColor = mood?.color ?? primaryColor;
+                    return GestureDetector(
+                      onTap: () {
+                        HapticFeedback.lightImpact();
+                        _showGlassmorphicMoodBottomSheet(context);
+                      },
+                      behavior: HitTestBehavior.opaque,
+                      child: Container(
+                        width: 54,
+                        height: 54,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: moodColor.withOpacity(0.15),
+                          border: Border.all(
+                            color: moodColor.withOpacity(0.40),
+                            width: 1.5,
+                          ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: moodColor.withOpacity(0.30),
+                              blurRadius: 18,
+                              spreadRadius: 1,
+                            ),
+                          ],
+                        ),
+                        child: _AnimatedMoodEmoji(
+                          emoji: mood?.emoji ?? "😐",
+                          level: mood?.level ?? 2,
+                          size: 30,
+                        ),
+                      ),
+                    );
+                  },
                 ),
               ),
             ),
@@ -1626,26 +1572,39 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                   // 1. Top Header Bar (Greeting & Menu)
                   Row(
                     children: [
-                      // Left: Animated Mood Menu Trigger (No Green Circle, 3D Pop, Periodic Anim)
+                      // Left: App Logo Badge (Nefes+ Watermark Icon)
                       Container(
-                        width: 45, // Biraz daha büyüttük (40'tan 45'e)
-                        height: 45,
+                        width: 42,
+                        height: 42,
                         alignment: Alignment.center,
-                        child: IconButton(
-                          padding: EdgeInsets.zero,
-                          icon: Consumer(
-                            builder: (context, ref, _) {
-                              final mood = ref.watch(selectedMoodProvider);
-                              return _AnimatedMoodEmoji(
-                                emoji: mood?.emoji ?? "😐",
-                                level: mood?.level ?? 2,
-                              );
-                            },
+                        decoration: BoxDecoration(
+                          color: Colors.white.withOpacity(0.06),
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: currentRank.primaryColor.withOpacity(0.35),
+                            width: 1,
                           ),
-                          onPressed: () {
-                            HapticFeedback.lightImpact();
-                            _showGlassmorphicMoodBottomSheet(context);
+                          boxShadow: [
+                            BoxShadow(
+                              color: currentRank.primaryColor.withOpacity(0.20),
+                              blurRadius: 12,
+                            ),
+                          ],
+                        ),
+                        child: ShaderMask(
+                          shaderCallback: (Rect bounds) {
+                            return LinearGradient(
+                              colors: [
+                                currentRank.primaryColor,
+                                const Color(0xFF00E5FF),
+                              ],
+                            ).createShader(bounds);
                           },
+                          child: const Icon(
+                            Icons.air_rounded,
+                            color: Colors.white,
+                            size: 22,
+                          ),
                         ),
                       ),
 
@@ -1729,9 +1688,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                                 const SizedBox(height: 10),
                               ],
 
-                              // 2. Top Section: The Time Focal Point (Full Width)
+                              // 2. Top Section: Büyütülmüş Devasa Kronometre (Focal Time Center)
                               Expanded(
-                                flex: 5,
+                                flex: 6,
                                 child: _buildHeroTimerCard(
                                   metrics: metrics,
                                   currentRank: currentRank,
@@ -1739,92 +1698,174 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                                 ),
                               ),
 
-                              const SizedBox(height: 10),
+                              const SizedBox(height: 8),
 
-                              // 3. Middle Section: Water Tracker + 2x2 Bento Matrix Cards
+                              // 3. Middle Section: Bento Cards Carousel (Yatay Kaydırılabilir Bento Kartları)
                               Expanded(
                                 flex: 4,
-                                child: Row(
-                                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                                child: Column(
                                   children: [
-                                    // 1. Left: Water Capsule (Flip Card)
                                     Expanded(
-                                      flex: 2,
-                                      child: _FlipWaterCard(
-                                        currentLiters: waterLiters,
-                                        targetLiters: targetLiters,
-                                        onAddWater: (amount) => _handleQuickAddWater(amount),
-                                        onSubtractWater: (amount) => _handleQuickSubtractWater(amount),
-                                        onLongPressFront: () => _showWaterLogBottomSheet(context, isAdding: true),
-                                      ),
-                                    ),
-
-                                    const SizedBox(width: 8),
-
-                                    // 2. Right: 2x2 Bento Matrix
-                                    Expanded(
-                                      flex: 5,
-                                      child: Column(
+                                      child: PageView(
+                                        controller: _bentoPageController,
+                                        onPageChanged: (int pageIndex) {
+                                          setState(() {
+                                            _currentBentoPage = pageIndex;
+                                          });
+                                        },
                                         children: [
-                                          // Row 1: TASARRUF & KAZANILAN ÖMÜR
-                                          Expanded(
-                                            child: Row(
-                                              children: [
-                                                Expanded(
-                                                  child: _FlipBentoCard(
-                                                    title: "TASARRUF",
-                                                    value: CurrencyFormatter.format(metrics.savedMoney),
-                                                    accentColor: const Color(0xFF10B981),
-                                                    pageColor: currentRank.primaryColor,
-                                                    trendLabel: "+%12 İvme",
-                                                    backfaceDescription: "Geçen haftaya göre tasarruf hızınız artıyor.",
-                                                  ),
+                                          // Sayfa 1: Temel Finans & Sağlık Metrikleri
+                                          Column(
+                                            children: [
+                                              Expanded(
+                                                child: Row(
+                                                  children: [
+                                                    Expanded(
+                                                      child: _FlipBentoCard(
+                                                        title: "TASARRUF",
+                                                        value: CurrencyFormatter.format(metrics.savedMoney),
+                                                        accentColor: const Color(0xFF10B981),
+                                                        pageColor: currentRank.primaryColor,
+                                                        trendLabel: "+%12 İvme",
+                                                        backfaceDescription: "Geçen haftaya göre tasarruf hızınız artıyor.",
+                                                      ),
+                                                    ),
+                                                    const SizedBox(width: 6),
+                                                    Expanded(
+                                                      child: _FlipBentoCard(
+                                                        title: "ÖMÜR KAZANCI",
+                                                        value: _formatLifeRegained(metrics.lifeRegainedMinutes),
+                                                        accentColor: const Color(0xFFFF2A6D),
+                                                        pageColor: currentRank.primaryColor,
+                                                        trendLabel: "Harika Gidişat",
+                                                        backfaceDescription: "Hücresel yenilenme hedeflerinize ulaşıyorsunuz.",
+                                                      ),
+                                                    ),
+                                                  ],
                                                 ),
-                                                const SizedBox(width: 6),
-                                                Expanded(
-                                                  child: _FlipBentoCard(
-                                                    title: "ÖMÜR KAZANCI",
-                                                    value: _formatLifeRegained(metrics.lifeRegainedMinutes),
-                                                    accentColor: const Color(0xFFFF2A6D),
-                                                    pageColor: currentRank.primaryColor,
-                                                    trendLabel: "Harika Gidişat",
-                                                    backfaceDescription: "Hücresel yenilenme hedeflerinize ulaşıyorsunuz.",
-                                                  ),
+                                              ),
+                                              const SizedBox(height: 6),
+                                              Expanded(
+                                                child: Row(
+                                                  children: [
+                                                    Expanded(
+                                                      child: _FlipBentoCard(
+                                                        title: "DUMANSIZ SİGARA",
+                                                        value: CurrencyFormatter.formatInteger(metrics.notSmokedCount, suffix: 'Adet'),
+                                                        accentColor: const Color(0xFF00E5FF),
+                                                        pageColor: currentRank.primaryColor,
+                                                        trendLabel: "Hedef %80",
+                                                        backfaceDescription: "Yıllık içilmeyen sigara hedefine yaklaşıyorsunuz.",
+                                                      ),
+                                                    ),
+                                                    const SizedBox(width: 6),
+                                                    Expanded(
+                                                      child: _FlipBentoCard(
+                                                        title: "TEMİZ NEFES",
+                                                        value: CurrencyFormatter.formatInteger((metrics.notSmokedCount * 0.5).toInt(), suffix: 'L'),
+                                                        accentColor: const Color(0xFF8B5CF6),
+                                                        pageColor: currentRank.primaryColor,
+                                                        trendLabel: "Temiz Oksijen",
+                                                        backfaceDescription: "Akciğerlerinize girmesi engellenen duman hacmi.",
+                                                      ),
+                                                    ),
+                                                  ],
                                                 ),
-                                              ],
-                                            ),
+                                              ),
+                                            ],
                                           ),
-                                          const SizedBox(height: 6),
-                                          // Row 2: SİGARA BIRAKMA & TEMİZ NEFES
-                                          Expanded(
-                                            child: Row(
-                                              children: [
-                                                Expanded(
-                                                  child: _FlipBentoCard(
-                                                    title: "DUMANSIZ SİGARA",
-                                                    value: CurrencyFormatter.formatInteger(metrics.notSmokedCount, suffix: 'Adet'),
-                                                    accentColor: const Color(0xFF00E5FF),
-                                                    pageColor: currentRank.primaryColor,
-                                                    trendLabel: "Hedef %80",
-                                                    backfaceDescription: "Yıllık içilmeyen sigara hedefine yaklaşıyorsunuz.",
-                                                  ),
+
+                                          // Sayfa 2: İrade, Unvan & Hedef İlerlemesi
+                                          Column(
+                                            children: [
+                                              Expanded(
+                                                child: Row(
+                                                  children: [
+                                                    Expanded(
+                                                      child: _FlipBentoCard(
+                                                        title: "GÜNCEL UNVAN",
+                                                        value: currentRank.title,
+                                                        accentColor: currentRank.primaryColor,
+                                                        pageColor: currentRank.primaryColor,
+                                                        trendLabel: "Rütbe ${currentRank.level}",
+                                                        backfaceDescription: "Kararlılığınızla yeni rütbelere ilerliyorsunuz.",
+                                                      ),
+                                                    ),
+                                                    const SizedBox(width: 6),
+                                                    Expanded(
+                                                      child: _FlipBentoCard(
+                                                        title: "İRADE STREAK",
+                                                        value: "${metrics.days} Gün",
+                                                        accentColor: const Color(0xFFF59E0B),
+                                                        pageColor: currentRank.primaryColor,
+                                                        trendLabel: "Kesintisiz",
+                                                        backfaceDescription: "Sigarasız geçirdiğiniz toplam tam gün sayısı.",
+                                                      ),
+                                                    ),
+                                                  ],
                                                 ),
-                                                const SizedBox(width: 6),
-                                                Expanded(
-                                                  child: _FlipBentoCard(
-                                                    title: "TEMİZ NEFES",
-                                                    value: CurrencyFormatter.formatInteger((metrics.notSmokedCount * 0.5).toInt(), suffix: 'L'),
-                                                    accentColor: const Color(0xFF8B5CF6),
-                                                    pageColor: currentRank.primaryColor,
-                                                    trendLabel: "Temiz Oksijen",
-                                                    backfaceDescription: "Akciğerlerinize girmesi engellenen duman hacmi.",
-                                                  ),
+                                              ),
+                                              const SizedBox(height: 6),
+                                              Expanded(
+                                                child: Row(
+                                                  children: [
+                                                    Expanded(
+                                                      child: _FlipBentoCard(
+                                                        title: "SAĞLIK ARINMASI",
+                                                        value: "%${(metrics.targetProgress * 100).toInt()}",
+                                                        accentColor: const Color(0xFFEC4899),
+                                                        pageColor: currentRank.primaryColor,
+                                                        trendLabel: "Kalp & Akciğer",
+                                                        backfaceDescription: "Vücudunuzun nikotinden arınma oranı.",
+                                                      ),
+                                                    ),
+                                                    const SizedBox(width: 6),
+                                                    Expanded(
+                                                      child: _FlipBentoCard(
+                                                        title: "KAZANÇ GÜCÜ",
+                                                        value: "₺${(metrics.savedMoney * 1.2).toInt()}",
+                                                        accentColor: const Color(0xFF06B6D4),
+                                                        pageColor: currentRank.primaryColor,
+                                                        trendLabel: "Yatırım Gücü",
+                                                        backfaceDescription: "Bıraktığınız paranın 1 yıllık tahmini yatırım değeri.",
+                                                      ),
+                                                    ),
+                                                  ],
                                                 ),
-                                              ],
-                                            ),
+                                              ),
+                                            ],
                                           ),
                                         ],
                                       ),
+                                    ),
+                                    const SizedBox(height: 6),
+                                    // Bento Carousel Nokta Göstergesi (Dots)
+                                    Row(
+                                      mainAxisAlignment: MainAxisAlignment.center,
+                                      children: List.generate(2, (int index) {
+                                        final bool isActive = _currentBentoPage == index;
+                                        return AnimatedContainer(
+                                          duration: const Duration(milliseconds: 300),
+                                          curve: Curves.easeInOut,
+                                          margin: const EdgeInsets.symmetric(horizontal: 3),
+                                          width: isActive ? 18 : 6,
+                                          height: 5,
+                                          decoration: BoxDecoration(
+                                            color: isActive
+                                                ? currentRank.primaryColor
+                                                : Colors.white.withOpacity(0.20),
+                                            borderRadius: BorderRadius.circular(3),
+                                            boxShadow: isActive
+                                                ? [
+                                                    BoxShadow(
+                                                      color: currentRank.primaryColor.withOpacity(0.5),
+                                                      blurRadius: 6,
+                                                    ),
+                                                  ]
+                                                : [],
+                                          ),
+                                        );
+                                      }),
                                     ),
                                   ],
                                 ),
@@ -2871,8 +2912,13 @@ class _FlipBentoCardState extends State<_FlipBentoCard> with SingleTickerProvide
 class _AnimatedMoodEmoji extends StatefulWidget {
   final String emoji;
   final int level;
+  final double size;
 
-  const _AnimatedMoodEmoji({required this.emoji, required this.level});
+  const _AnimatedMoodEmoji({
+    required this.emoji,
+    required this.level,
+    this.size = 26,
+  });
 
   @override
   State<_AnimatedMoodEmoji> createState() => _AnimatedMoodEmojiState();
@@ -2953,9 +2999,9 @@ class _AnimatedMoodEmojiState extends State<_AnimatedMoodEmoji> with SingleTicke
               ),
               child: Text(
                 widget.emoji,
-                style: const TextStyle(
-                  fontSize: 26, // 3D efekt ve belirginlik için 18'den 26'ya büyütüldü
-                  shadows: [
+                style: TextStyle(
+                  fontSize: widget.size,
+                  shadows: const [
                     Shadow(color: Colors.white24, blurRadius: 10)
                   ],
                 ),
