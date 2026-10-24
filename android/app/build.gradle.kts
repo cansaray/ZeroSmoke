@@ -30,6 +30,12 @@ android {
         manifestPlaceholders["applicationName"] = "io.flutter.app.FlutterApplication"
     }
 
+    packaging {
+        jniLibs {
+            useLegacyPackaging = true
+        }
+    }
+
     buildTypes {
         release {
             // TODO: Add your own signing config for the release build.

@@ -23,12 +23,14 @@ import 'package:zero_smoke/features/dashboard/presentation/providers/mood_provid
 import 'package:zero_smoke/features/dashboard/presentation/providers/stats_provider.dart';
 import 'package:zero_smoke/features/dashboard/presentation/providers/water_intake_provider.dart';
 import 'package:zero_smoke/features/dashboard/presentation/providers/willpower_streak_provider.dart';
-import 'package:zero_smoke/features/dashboard/presentation/widgets/urge_log_dialog.dart';
+import 'package:zero_smoke/features/dashboard/models/health_milestone.dart';
+import 'package:zero_smoke/features/sharing/presentation/widgets/share_story_widget.dart';
 import '../widgets/zen_mode/zen_view_widget.dart';
 import 'package:zero_smoke/core/services/audio_service.dart';
 import '../providers/hero_timer_style_provider.dart';
 import '../widgets/water_capsule_widget.dart';
 import '../widgets/glass_sphere_sos_button.dart';
+import '../widgets/full_precision_ticker_dialog.dart';
 import 'health_gains_screen.dart';
 import 'analytics_dashboard.dart';
 import '../widgets/medal_ceremony_overlay.dart';
@@ -41,6 +43,7 @@ class GamificationRank {
   final Color primaryColor;
   final Color secondaryColor;
   final IconData icon;
+  final int level;
 
   const GamificationRank({
     required this.title,
@@ -48,6 +51,7 @@ class GamificationRank {
     required this.primaryColor,
     required this.secondaryColor,
     required this.icon,
+    required this.level,
   });
 
   static const GamificationRank defaultRank = GamificationRank(
@@ -56,6 +60,7 @@ class GamificationRank {
     primaryColor: Color(0xFF38BDF8),
     secondaryColor: Color(0xFF10B981),
     icon: Icons.electric_bolt_rounded,
+    level: 1,
   );
 
   static GamificationRank fromDuration(Duration? duration) {
@@ -71,6 +76,7 @@ class GamificationRank {
         primaryColor: Color(0xFF8B5CF6),
         secondaryColor: Color(0xFF6D28D9),
         icon: Icons.all_inclusive_rounded,
+        level: 11,
       );
     } else if (days >= 365) {
       return const GamificationRank(
@@ -79,6 +85,7 @@ class GamificationRank {
         primaryColor: Color(0xFFEF4444),
         secondaryColor: Color(0xFFB91C1C),
         icon: Icons.local_fire_department_rounded,
+        level: 10,
       );
     } else if (days >= 270) {
       return const GamificationRank(
@@ -87,6 +94,7 @@ class GamificationRank {
         primaryColor: Color(0xFFF59E0B),
         secondaryColor: Color(0xFFD97706),
         icon: Icons.shield_moon_rounded,
+        level: 9,
       );
     } else if (days >= 180) {
       return const GamificationRank(
@@ -95,6 +103,7 @@ class GamificationRank {
         primaryColor: Color(0xFFE2E8F0),
         secondaryColor: Color(0xFF94A3B8),
         icon: Icons.diamond_rounded,
+        level: 8,
       );
     } else if (days >= 90) {
       return const GamificationRank(
@@ -103,6 +112,7 @@ class GamificationRank {
         primaryColor: Color(0xFF6366F1),
         secondaryColor: Color(0xFF4338CA),
         icon: Icons.workspace_premium_rounded,
+        level: 7,
       );
     } else if (days >= 30) {
       return const GamificationRank(
@@ -111,6 +121,7 @@ class GamificationRank {
         primaryColor: Color(0xFF3B82F6),
         secondaryColor: Color(0xFF1D4ED8),
         icon: Icons.military_tech_rounded,
+        level: 6,
       );
     } else if (days >= 14) {
       return const GamificationRank(
@@ -119,6 +130,7 @@ class GamificationRank {
         primaryColor: Color(0xFF10B981),
         secondaryColor: Color(0xFF047857),
         icon: Icons.eco_rounded,
+        level: 5,
       );
     } else if (days >= 7) {
       return const GamificationRank(
@@ -127,6 +139,7 @@ class GamificationRank {
         primaryColor: Color(0xFF14B8A6),
         secondaryColor: Color(0xFF0F766E),
         icon: Icons.shield_rounded,
+        level: 4,
       );
     } else if (days >= 3) {
       return const GamificationRank(
@@ -135,6 +148,7 @@ class GamificationRank {
         primaryColor: Color(0xFF06B6D4),
         secondaryColor: Color(0xFF0369A1),
         icon: Icons.water_drop_rounded,
+        level: 3,
       );
     } else if (days >= 1) {
       return const GamificationRank(
@@ -143,6 +157,7 @@ class GamificationRank {
         primaryColor: Color(0xFF38BDF8),
         secondaryColor: Color(0xFF0284C7),
         icon: Icons.bolt_rounded,
+        level: 2,
       );
     } else {
       return const GamificationRank(
@@ -151,6 +166,7 @@ class GamificationRank {
         primaryColor: Color(0xFF38BDF8),
         secondaryColor: Color(0xFF0EA5E9),
         icon: Icons.electric_bolt_rounded,
+        level: 1,
       );
     }
   }
@@ -167,6 +183,8 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
     with TickerProviderStateMixin, WidgetsBindingObserver, RouteAware {
   late final AnimationController _appearanceController;
   late final ScrollController _scrollController;
+  late final PageController _bentoPageController;
+  int _currentBentoPage = 0;
   StreamSubscription? _accelerometerSubscription;
   DateTime _lastAccelTime = DateTime.fromMillisecondsSinceEpoch(0);
   int _tapIndex = 0; // 0: Dumansız Zaman, 1: Kazanılan Ömür, 2: İçilmeyen Sigara, 3: Toplam Tasarruf
@@ -192,6 +210,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _scrollController = ScrollController();
+    _bentoPageController = PageController();
     _appearanceController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 1000),
@@ -333,6 +352,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
     _stopFocusSensor();
     _appearanceController.dispose();
     _scrollController.dispose();
+    _bentoPageController.dispose();
     super.dispose();
   }
 
@@ -426,31 +446,6 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
           isAdding: isAdding,
         );
       },
-    );
-  }
-
-  void _showUrgeDialog(BuildContext context) {
-    Navigator.of(context).push(
-      PageRouteBuilder<void>(
-        pageBuilder: (BuildContext context, Animation<double> animation,
-            Animation<double> secondaryAnimation) {
-          return const UrgeLogDialog();
-        },
-        transitionsBuilder: (BuildContext context, Animation<double> animation,
-            Animation<double> secondaryAnimation, Widget child) {
-          final CurvedAnimation curvedAnimation = CurvedAnimation(
-            parent: animation,
-            curve: Curves.easeOutCubic,
-          );
-          return SlideTransition(
-            position: Tween<Offset>(
-              begin: const Offset(0.0, 1.0),
-              end: Offset.zero,
-            ).animate(curvedAnimation),
-            child: child,
-          );
-        },
-      ),
     );
   }
 
@@ -969,6 +964,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
               seconds: seconds,
               primaryColor: pageColor,
               progressValue: progressValue,
+              liveDuration: liveDuration,
             );
           },
         ),
@@ -977,116 +973,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
   }
 
   void _showDetailedTimerSheet(BuildContext context, WidgetRef ref, Color primaryColor) {
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: Colors.transparent,
-      isScrollControlled: true,
-      builder: (context) {
-        return BackdropFilter(
-          filter: ui.ImageFilter.blur(sigmaX: 16, sigmaY: 16),
-          child: Container(
-            decoration: BoxDecoration(
-              color: const Color(0xFF0F172A).withOpacity(0.75),
-              borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
-              border: Border.all(color: Colors.white.withOpacity(0.1), width: 1),
-            ),
-            padding: const EdgeInsets.all(24),
-            child: SafeArea(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(
-                    width: 40,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: Colors.white24,
-                      borderRadius: BorderRadius.circular(2),
-                    ),
-                  ),
-                  const SizedBox(height: 24),
-                  Text(
-                    "Detaylı Zaman Dökümü",
-                    style: GoogleFonts.plusJakartaSans(
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.white,
-                    ),
-                  ),
-                  const SizedBox(height: 32),
-                  Consumer(
-                    builder: (context, ref, child) {
-                      final stats = ref.watch(quitStatsProvider).value;
-                      if (stats == null) return const SizedBox();
-                      final duration = stats.duration;
-
-                      final int totalDays = duration.inDays;
-                      final int years = totalDays ~/ 365;
-                      final int remDaysAfterYears = totalDays % 365;
-                      final int months = remDaysAfterYears ~/ 30;
-                      final int remDaysAfterMonths = remDaysAfterYears % 30;
-                      final int weeks = remDaysAfterMonths ~/ 7;
-                      final int days = remDaysAfterMonths % 7;
-                      final int hours = duration.inHours % 24;
-                      final int minutes = duration.inMinutes % 60;
-                      final int seconds = duration.inSeconds % 60;
-
-                      return Column(
-                        children: [
-                          _buildGlassmorphicRow("YIL", years, primaryColor),
-                          _buildGlassmorphicRow("AY", months, primaryColor),
-                          _buildGlassmorphicRow("HAFTA", weeks, primaryColor),
-                          _buildGlassmorphicRow("GÜN", days, primaryColor),
-                          _buildGlassmorphicRow("SAAT", hours, primaryColor),
-                          _buildGlassmorphicRow("DAKİKA", minutes, primaryColor),
-                          _buildGlassmorphicRow("SANİYE", seconds, primaryColor, isLive: true),
-                        ],
-                      );
-                    },
-                  ),
-                  const SizedBox(height: 16),
-                ],
-              ),
-            ),
-          ),
-        );
-      },
-    );
-  }
-
-  Widget _buildGlassmorphicRow(String label, int value, Color color, {bool isLive = false}) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12.0),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(
-            label,
-            style: GoogleFonts.plusJakartaSans(
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
-              color: Colors.white60,
-              letterSpacing: 2.0,
-            ),
-          ),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
-            children: [
-              Text(
-                value.toString().padLeft(2, '0'),
-                style: GoogleFonts.rajdhani(
-                  fontSize: 28,
-                  fontWeight: FontWeight.bold,
-                  color: isLive ? color : Colors.white,
-                  fontFeatures: const [FontFeature.tabularFigures()],
-                  shadows: isLive ? [Shadow(color: color.withOpacity(0.5), blurRadius: 8)] : [],
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
+    final stats = ref.read(quitStatsProvider).value;
+    final DateTime startDate = stats?.startDate ?? DateTime.now();
+    FullPrecisionTickerDialog.show(context, startDate);
   }
 
   /// Page 1: Focus Mode (Minimalist & Apex + 3D Seconds Counter)
@@ -1100,6 +989,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
     required int seconds,
     required Color primaryColor,
     required double progressValue,
+    required Duration liveDuration,
   }) {
     final List<int> rawValues = [years, months, weeks, days, hours, minutes];
     final List<String> unitLabels = ['YIL', 'AY', 'HAFTA', 'GÜN', 'SAAT', 'DAKİKA'];
@@ -1116,74 +1006,86 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
     bool showTopHour = apexIndex < 4; // SAAT apex değilse yukarıda SAAT'i göster
     bool showBottomMinute = apexIndex < 5; // DAKİKA apex değilse aşağıda DAKİKA'yı göster
 
-    return Stack(
-      children: [
-        // 1. Circle & Orbiting Star & Progress Arc
-        Positioned.fill(
-          child: RepaintBoundary(
-            child: CustomPaint(
-              painter: _EclipseRingPainter(
-                ringColor: primaryColor,
-                backgroundColor: const Color(0xFF131B26),
-                progressValue: progressValue,
-              ),
-            ),
-          ),
-        ),
-        _OrbitalStarWidget(primaryColor: primaryColor),
-
-        // 2. Center Watermark Icon with Light Sweep Effect on Minute Completion
-        Align(
-          alignment: Alignment.center,
-          child: Transform.translate(
-            offset: const Offset(-8, 0),
-            child: SizedBox(
-              width: 100,
-              height: 100,
-              child: Center(
-                child: _CenterWatermarkIconWidget(
-                  seconds: seconds,
-                  primaryColor: primaryColor,
+    return GestureDetector(
+      onTap: () {
+        HapticFeedback.mediumImpact();
+        _showDetailedTimerSheet(context, ref, primaryColor);
+      },
+      behavior: HitTestBehavior.opaque,
+      child: Stack(
+        children: [
+          // 1. Circle & Orbiting Star & Progress Arc
+          Positioned.fill(
+            child: RepaintBoundary(
+              child: CustomPaint(
+                painter: _EclipseRingPainter(
+                  ringColor: primaryColor,
+                  backgroundColor: const Color(0xFF131B26),
+                  progressValue: progressValue,
                 ),
               ),
             ),
           ),
-        ),
+          _OrbitalStarWidget(primaryColor: primaryColor),
 
-        // 3. Main Content (Apex Number + Unit + Seconds Counter)
-        Center(
-          child: Row(
-            children: [
-              Expanded(
-                flex: 11,
-                child: Center(
-                  child: _buildFocusModeLeft(
-                    years: years,
-                    months: months,
-                    weeks: weeks,
-                    days: days,
-                    hours: hours,
-                    minutes: minutes,
-                    primaryColor: primaryColor,
-                    apexUnit: apexUnit,
+          // 2. Center Nefes Icon (Exact Geometric Center) & Left Touch Indicator
+          Align(
+            alignment: Alignment.center,
+            child: Stack(
+              alignment: Alignment.center,
+              clipBehavior: Clip.none,
+              children: [
+                Transform.translate(
+                  offset: const Offset(-36, 0),
+                  child: Icon(
+                    Icons.touch_app_rounded,
+                    color: primaryColor,
+                    size: 20,
+                    shadows: [
+                      Shadow(
+                        color: Colors.black.withOpacity(0.60),
+                        blurRadius: 4,
+                        offset: const Offset(0, 1),
+                      ),
+                      Shadow(
+                        color: primaryColor.withOpacity(0.70),
+                        blurRadius: 8,
+                      ),
+                    ],
                   ),
                 ),
-              ),
-              const SizedBox(width: 4),
-              Expanded(
-                flex: 9,
-                child: GestureDetector(
-                  onTap: () {
-                    HapticFeedback.mediumImpact();
-                    _showDetailedTimerSheet(context, ref, primaryColor);
-                  },
-                  behavior: HitTestBehavior.opaque,
+                _BreathingNefesIcon(primaryColor: primaryColor),
+              ],
+            ),
+          ),
+
+          // 3. Main Content (Apex Number + Unit + Seconds Counter)
+          Center(
+            child: Row(
+              children: [
+                Expanded(
+                  flex: 11,
+                  child: Center(
+                    child: _buildFocusModeLeft(
+                      years: years,
+                      months: months,
+                      weeks: weeks,
+                      days: days,
+                      hours: hours,
+                      minutes: minutes,
+                      primaryColor: primaryColor,
+                      apexUnit: apexUnit,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 4),
+                Expanded(
+                  flex: 9,
                   child: _buildMassive3DSecondsCounter(seconds, primaryColor),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
 
         // 4. Top Anchor: Hour Sub-HUD (Symmetrically Centered - Fixed Width for Text)
         if (showTopHour)
@@ -1282,9 +1184,61 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
               ],
             ),
           ),
+
+        // 4. Dynamic Next-Stage Health Orbit Markers
+        Builder(
+          builder: (context) {
+            final activeMilestones = _getDynamicOrbitMilestones(liveDuration);
+            return Stack(
+              children: [
+                if (activeMilestones.isNotEmpty)
+                  Positioned(
+                    top: 8,
+                    left: 8,
+                    child: _HealthOrbitMarker(
+                      icon: activeMilestones[0].icon,
+                      milestone: activeMilestones[0],
+                      primaryColor: primaryColor,
+                    ),
+                  ),
+                if (activeMilestones.length > 1)
+                  Positioned(
+                    top: 8,
+                    right: 8,
+                    child: _HealthOrbitMarker(
+                      icon: activeMilestones[1].icon,
+                      milestone: activeMilestones[1],
+                      primaryColor: primaryColor,
+                    ),
+                  ),
+                if (activeMilestones.length > 2)
+                  Positioned(
+                    bottom: 8,
+                    left: 8,
+                    child: _HealthOrbitMarker(
+                      icon: activeMilestones[2].icon,
+                      milestone: activeMilestones[2],
+                      primaryColor: primaryColor,
+                    ),
+                  ),
+                if (activeMilestones.length > 3)
+                  Positioned(
+                    bottom: 8,
+                    right: 8,
+                    child: _HealthOrbitMarker(
+                      icon: activeMilestones[3].icon,
+                      milestone: activeMilestones[3],
+                      primaryColor: primaryColor,
+                    ),
+                  ),
+              ],
+            );
+          },
+        ),
       ],
-    );
-  }
+    ),
+  );
+}
 
   /// Helper for clean sub-unit text matching SAAT and DAKİKA style
   Widget _buildSubUnitTile(String val, String unit) {
@@ -1401,7 +1355,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
     );
   }
 
-  /// Right Side Helper: Massive Dynamic 3D Seconds Counter (Reduced 10% to 126pt)
+  /// Right Side Helper: Massive Dynamic 3D Seconds Counter
   Widget _buildMassive3DSecondsCounter(int seconds, Color primaryColor) {
     return Center(
       child: FittedBox(
@@ -1626,25 +1580,27 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                   // 1. Top Header Bar (Greeting & Menu)
                   Row(
                     children: [
-                      // Left: Animated Mood Menu Trigger (No Green Circle, 3D Pop, Periodic Anim)
-                      Container(
-                        width: 45, // Biraz daha büyüttük (40'tan 45'e)
-                        height: 45,
-                        alignment: Alignment.center,
-                        child: IconButton(
-                          padding: EdgeInsets.zero,
-                          icon: Consumer(
-                            builder: (context, ref, _) {
-                              final mood = ref.watch(selectedMoodProvider);
-                              return _AnimatedMoodEmoji(
+                      // Left: Mood Emoji Trigger (Swapped from Center of Circular Counter)
+                      Padding(
+                        padding: const EdgeInsets.only(left: 4.0),
+                        child: Consumer(
+                          builder: (context, ref, _) {
+                            final mood = ref.watch(selectedMoodProvider);
+                            final liveMetrics = ref.watch(quitStatsProvider).value;
+                            final int currentSeconds = (liveMetrics?.duration.inSeconds ?? 0) % 60;
+                            return GestureDetector(
+                              onTap: () {
+                                HapticFeedback.lightImpact();
+                                _showGlassmorphicMoodBottomSheet(context);
+                              },
+                              behavior: HitTestBehavior.opaque,
+                              child: _AnimatedMoodEmoji(
                                 emoji: mood?.emoji ?? "😐",
                                 level: mood?.level ?? 2,
-                              );
-                            },
-                          ),
-                          onPressed: () {
-                            HapticFeedback.lightImpact();
-                            _showGlassmorphicMoodBottomSheet(context);
+                                size: 32,
+                                seconds: currentSeconds,
+                              ),
+                            );
                           },
                         ),
                       ),
@@ -1729,9 +1685,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                                 const SizedBox(height: 10),
                               ],
 
-                              // 2. Top Section: The Time Focal Point (Full Width)
+                              // 2. Top Section: Büyütülmüş Devasa Kronometre (Focal Time Center)
                               Expanded(
-                                flex: 5,
+                                flex: 6,
                                 child: _buildHeroTimerCard(
                                   metrics: metrics,
                                   currentRank: currentRank,
@@ -1739,92 +1695,182 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                                 ),
                               ),
 
-                              const SizedBox(height: 10),
+                              const SizedBox(height: 6),
 
-                              // 3. Middle Section: Water Tracker + 2x2 Bento Matrix Cards
+                              // Dynamic Daily Victory & Motivation Card
+                              _DailyVictoryCard(
+                                metrics: metrics,
+                                primaryColor: currentRank.primaryColor,
+                              ),
+
+                              const SizedBox(height: 6),
+
+                              // 3. Middle Section: Bento Cards Carousel (Yatay Kaydırılabilir Bento Kartları)
                               Expanded(
                                 flex: 4,
-                                child: Row(
-                                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                                child: Column(
                                   children: [
-                                    // 1. Left: Water Capsule (Flip Card)
                                     Expanded(
-                                      flex: 2,
-                                      child: _FlipWaterCard(
-                                        currentLiters: waterLiters,
-                                        targetLiters: targetLiters,
-                                        onAddWater: (amount) => _handleQuickAddWater(amount),
-                                        onSubtractWater: (amount) => _handleQuickSubtractWater(amount),
-                                        onLongPressFront: () => _showWaterLogBottomSheet(context, isAdding: true),
-                                      ),
-                                    ),
-
-                                    const SizedBox(width: 8),
-
-                                    // 2. Right: 2x2 Bento Matrix
-                                    Expanded(
-                                      flex: 5,
-                                      child: Column(
+                                      child: PageView(
+                                        controller: _bentoPageController,
+                                        onPageChanged: (int pageIndex) {
+                                          setState(() {
+                                            _currentBentoPage = pageIndex;
+                                          });
+                                        },
                                         children: [
-                                          // Row 1: TASARRUF & KAZANILAN ÖMÜR
-                                          Expanded(
-                                            child: Row(
-                                              children: [
-                                                Expanded(
-                                                  child: _FlipBentoCard(
-                                                    title: "TASARRUF",
-                                                    value: CurrencyFormatter.format(metrics.savedMoney),
-                                                    accentColor: const Color(0xFF10B981),
-                                                    pageColor: currentRank.primaryColor,
-                                                    trendLabel: "+%12 İvme",
-                                                    backfaceDescription: "Geçen haftaya göre tasarruf hızınız artıyor.",
-                                                  ),
+                                          // Sayfa 1: Temel Finans & Sağlık Metrikleri
+                                          Column(
+                                            children: [
+                                              Expanded(
+                                                child: Row(
+                                                  children: [
+                                                    Expanded(
+                                                      child: _FlipBentoCard(
+                                                        title: "TASARRUF",
+                                                        value: CurrencyFormatter.format(metrics.savedMoney),
+                                                        accentColor: const Color(0xFF10B981),
+                                                        pageColor: currentRank.primaryColor,
+                                                        trendLabel: "+%12 İvme",
+                                                        backfaceDescription: "Geçen haftaya göre tasarruf hızınız artıyor.",
+                                                      ),
+                                                    ),
+                                                    const SizedBox(width: 6),
+                                                    Expanded(
+                                                      child: _FlipBentoCard(
+                                                        title: "ÖMÜR KAZANCI",
+                                                        value: _formatLifeRegained(metrics.lifeRegainedMinutes),
+                                                        accentColor: const Color(0xFFFF2A6D),
+                                                        pageColor: currentRank.primaryColor,
+                                                        trendLabel: "Harika Gidişat",
+                                                        backfaceDescription: "Hücresel yenilenme hedeflerinize ulaşıyorsunuz.",
+                                                      ),
+                                                    ),
+                                                  ],
                                                 ),
-                                                const SizedBox(width: 6),
-                                                Expanded(
-                                                  child: _FlipBentoCard(
-                                                    title: "ÖMÜR KAZANCI",
-                                                    value: _formatLifeRegained(metrics.lifeRegainedMinutes),
-                                                    accentColor: const Color(0xFFFF2A6D),
-                                                    pageColor: currentRank.primaryColor,
-                                                    trendLabel: "Harika Gidişat",
-                                                    backfaceDescription: "Hücresel yenilenme hedeflerinize ulaşıyorsunuz.",
-                                                  ),
+                                              ),
+                                              const SizedBox(height: 6),
+                                              Expanded(
+                                                child: Row(
+                                                  children: [
+                                                    Expanded(
+                                                      child: _FlipBentoCard(
+                                                        title: "DUMANSIZ SİGARA",
+                                                        value: CurrencyFormatter.formatInteger(metrics.notSmokedCount, suffix: 'Adet'),
+                                                        accentColor: const Color(0xFF00E5FF),
+                                                        pageColor: currentRank.primaryColor,
+                                                        trendLabel: "Hedef %80",
+                                                        backfaceDescription: "Yıllık içilmeyen sigara hedefine yaklaşıyorsunuz.",
+                                                      ),
+                                                    ),
+                                                    const SizedBox(width: 6),
+                                                    Expanded(
+                                                      child: _FlipBentoCard(
+                                                        title: "TEMİZ NEFES",
+                                                        value: CurrencyFormatter.formatInteger((metrics.notSmokedCount * 0.5).toInt(), suffix: 'L'),
+                                                        accentColor: const Color(0xFF8B5CF6),
+                                                        pageColor: currentRank.primaryColor,
+                                                        trendLabel: "Temiz Oksijen",
+                                                        backfaceDescription: "Akciğerlerinize girmesi engellenen duman hacmi.",
+                                                      ),
+                                                    ),
+                                                  ],
                                                 ),
-                                              ],
-                                            ),
+                                              ),
+                                            ],
                                           ),
-                                          const SizedBox(height: 6),
-                                          // Row 2: SİGARA BIRAKMA & TEMİZ NEFES
-                                          Expanded(
-                                            child: Row(
-                                              children: [
-                                                Expanded(
-                                                  child: _FlipBentoCard(
-                                                    title: "DUMANSIZ SİGARA",
-                                                    value: CurrencyFormatter.formatInteger(metrics.notSmokedCount, suffix: 'Adet'),
-                                                    accentColor: const Color(0xFF00E5FF),
-                                                    pageColor: currentRank.primaryColor,
-                                                    trendLabel: "Hedef %80",
-                                                    backfaceDescription: "Yıllık içilmeyen sigara hedefine yaklaşıyorsunuz.",
-                                                  ),
+
+                                          // Sayfa 2: İrade, Unvan & Hedef İlerlemesi
+                                          Column(
+                                            children: [
+                                              Expanded(
+                                                child: Row(
+                                                  children: [
+                                                    Expanded(
+                                                      child: _FlipBentoCard(
+                                                        title: "GÜNCEL UNVAN",
+                                                        value: currentRank.title,
+                                                        accentColor: currentRank.primaryColor,
+                                                        pageColor: currentRank.primaryColor,
+                                                        trendLabel: "Rütbe ${currentRank.level}",
+                                                        backfaceDescription: "Kararlılığınızla yeni rütbelere ilerliyorsunuz.",
+                                                      ),
+                                                    ),
+                                                    const SizedBox(width: 6),
+                                                    Expanded(
+                                                      child: _FlipBentoCard(
+                                                        title: "İRADE STREAK",
+                                                        value: "${metrics.days} Gün",
+                                                        accentColor: const Color(0xFFF59E0B),
+                                                        pageColor: currentRank.primaryColor,
+                                                        trendLabel: "Kesintisiz",
+                                                        backfaceDescription: "Sigarasız geçirdiğiniz toplam tam gün sayısı.",
+                                                      ),
+                                                    ),
+                                                  ],
                                                 ),
-                                                const SizedBox(width: 6),
-                                                Expanded(
-                                                  child: _FlipBentoCard(
-                                                    title: "TEMİZ NEFES",
-                                                    value: CurrencyFormatter.formatInteger((metrics.notSmokedCount * 0.5).toInt(), suffix: 'L'),
-                                                    accentColor: const Color(0xFF8B5CF6),
-                                                    pageColor: currentRank.primaryColor,
-                                                    trendLabel: "Temiz Oksijen",
-                                                    backfaceDescription: "Akciğerlerinize girmesi engellenen duman hacmi.",
-                                                  ),
+                                              ),
+                                              const SizedBox(height: 6),
+                                              Expanded(
+                                                child: Row(
+                                                  children: [
+                                                    Expanded(
+                                                      child: _FlipBentoCard(
+                                                        title: "SAĞLIK ARINMASI",
+                                                        value: "%${(metrics.targetProgress * 100).toInt()}",
+                                                        accentColor: const Color(0xFFEC4899),
+                                                        pageColor: currentRank.primaryColor,
+                                                        trendLabel: "Kalp & Akciğer",
+                                                        backfaceDescription: "Vücudunuzun nikotinden arınma oranı.",
+                                                      ),
+                                                    ),
+                                                    const SizedBox(width: 6),
+                                                    Expanded(
+                                                      child: _FlipBentoCard(
+                                                        title: "KAZANÇ GÜCÜ",
+                                                        value: "₺${(metrics.savedMoney * 1.2).toInt()}",
+                                                        accentColor: const Color(0xFF06B6D4),
+                                                        pageColor: currentRank.primaryColor,
+                                                        trendLabel: "Yatırım Gücü",
+                                                        backfaceDescription: "Bıraktığınız paranın 1 yıllık tahmini yatırım değeri.",
+                                                      ),
+                                                    ),
+                                                  ],
                                                 ),
-                                              ],
-                                            ),
+                                              ),
+                                            ],
                                           ),
                                         ],
                                       ),
+                                    ),
+                                    const SizedBox(height: 6),
+                                    // Bento Carousel Nokta Göstergesi (Dots)
+                                    Row(
+                                      mainAxisAlignment: MainAxisAlignment.center,
+                                      children: List.generate(2, (int index) {
+                                        final bool isActive = _currentBentoPage == index;
+                                        return AnimatedContainer(
+                                          duration: const Duration(milliseconds: 300),
+                                          curve: Curves.easeInOut,
+                                          margin: const EdgeInsets.symmetric(horizontal: 3),
+                                          width: isActive ? 18 : 6,
+                                          height: 5,
+                                          decoration: BoxDecoration(
+                                            color: isActive
+                                                ? currentRank.primaryColor
+                                                : Colors.white.withOpacity(0.20),
+                                            borderRadius: BorderRadius.circular(3),
+                                            boxShadow: isActive
+                                                ? [
+                                                    BoxShadow(
+                                                      color: currentRank.primaryColor.withOpacity(0.5),
+                                                      blurRadius: 6,
+                                                    ),
+                                                  ]
+                                                : [],
+                                          ),
+                                        );
+                                      }),
                                     ),
                                   ],
                                 ),
@@ -2553,7 +2599,7 @@ class _OrbitalStarWidgetState extends State<_OrbitalStarWidget> with SingleTicke
           builder: (context, child) {
             final double angle = _controller.value * 2 * math.pi - math.pi / 2;
             return CustomPaint(
-              painter: _StarPainter(
+              painter: _CometOrbitalPainter(
                 progressAngle: angle,
                 color: widget.primaryColor,
               ),
@@ -2868,11 +2914,102 @@ class _FlipBentoCardState extends State<_FlipBentoCard> with SingleTickerProvide
   }
 }
 
+class _BreathingNefesIcon extends StatefulWidget {
+  final Color primaryColor;
+  const _BreathingNefesIcon({required this.primaryColor});
+
+  @override
+  State<_BreathingNefesIcon> createState() => _BreathingNefesIconState();
+}
+
+class _BreathingNefesIconState extends State<_BreathingNefesIcon>
+    with SingleTickerProviderStateMixin {
+  late AnimationController _controller;
+  late Animation<double> _scaleAnimation;
+  late Animation<double> _glowAnimation;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 3000),
+    )..repeat(reverse: true);
+
+    _scaleAnimation = Tween<double>(begin: 0.90, end: 1.15).animate(
+      CurvedAnimation(parent: _controller, curve: Curves.easeInOutSine),
+    );
+
+    _glowAnimation = Tween<double>(begin: 0.30, end: 0.85).animate(
+      CurvedAnimation(parent: _controller, curve: Curves.easeInOutSine),
+    );
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _controller,
+      builder: (context, child) {
+        final scale = _scaleAnimation.value;
+        final glow = _glowAnimation.value;
+
+        return Transform.scale(
+          scale: scale,
+          child: Container(
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              boxShadow: [
+                BoxShadow(
+                  color: widget.primaryColor.withOpacity(0.35 * glow),
+                  blurRadius: 16 * glow,
+                  spreadRadius: 2 * glow,
+                ),
+                BoxShadow(
+                  color: const Color(0xFF00E5FF).withOpacity(0.25 * glow),
+                  blurRadius: 24 * glow,
+                ),
+              ],
+            ),
+            child: ShaderMask(
+              shaderCallback: (Rect bounds) {
+                return LinearGradient(
+                  colors: [
+                    widget.primaryColor,
+                    const Color(0xFF00E5FF),
+                  ],
+                ).createShader(bounds);
+              },
+              child: const Icon(
+                Icons.air_rounded,
+                color: Colors.white,
+                size: 42,
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
 class _AnimatedMoodEmoji extends StatefulWidget {
   final String emoji;
   final int level;
+  final double size;
+  final int seconds;
 
-  const _AnimatedMoodEmoji({required this.emoji, required this.level});
+  const _AnimatedMoodEmoji({
+    required this.emoji,
+    required this.level,
+    required this.seconds,
+    this.size = 26,
+  });
 
   @override
   State<_AnimatedMoodEmoji> createState() => _AnimatedMoodEmojiState();
@@ -2880,37 +3017,35 @@ class _AnimatedMoodEmoji extends StatefulWidget {
 
 class _AnimatedMoodEmojiState extends State<_AnimatedMoodEmoji> with SingleTickerProviderStateMixin {
   late AnimationController _controller;
-  Timer? _timer;
 
   @override
   void initState() {
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 600),
+      duration: const Duration(milliseconds: 800),
     );
-    _startPeriodicAnimation();
   }
 
   @override
   void didUpdateWidget(covariant _AnimatedMoodEmoji oldWidget) {
     super.didUpdateWidget(oldWidget);
+    // Anında animasyon oynat (emoji değiştiğinde)
     if (oldWidget.emoji != widget.emoji) {
-      _controller.forward(from: 0.0); // Anında animasyon oynat (emoji değiştiğinde)
+      _controller.forward(from: 0.0);
     }
-  }
-
-  void _startPeriodicAnimation() {
-    _timer = Timer.periodic(const Duration(seconds: 4), (timer) {
-      if (mounted) {
-        _controller.forward(from: 0.0);
+    // Saniye 0, 15, 30 veya 45 olduğunda ve değer gerçekten değiştiğinde animasyonu tetikle
+    if (oldWidget.seconds != widget.seconds) {
+      if (widget.seconds == 0 || widget.seconds == 15 || widget.seconds == 30 || widget.seconds == 45) {
+        if (!_controller.isAnimating) {
+          _controller.forward(from: 0.0);
+        }
       }
-    });
+    }
   }
 
   @override
   void dispose() {
-    _timer?.cancel();
     _controller.dispose();
     super.dispose();
   }
@@ -2953,9 +3088,9 @@ class _AnimatedMoodEmojiState extends State<_AnimatedMoodEmoji> with SingleTicke
               ),
               child: Text(
                 widget.emoji,
-                style: const TextStyle(
-                  fontSize: 26, // 3D efekt ve belirginlik için 18'den 26'ya büyütüldü
-                  shadows: [
+                style: TextStyle(
+                  fontSize: widget.size,
+                  shadows: const [
                     Shadow(color: Colors.white24, blurRadius: 10)
                   ],
                 ),
@@ -2968,85 +3103,86 @@ class _AnimatedMoodEmojiState extends State<_AnimatedMoodEmoji> with SingleTicke
   }
 }
 
-class _StarPainter extends CustomPainter {
+class _CometOrbitalPainter extends CustomPainter {
   final double progressAngle;
   final Color color;
 
-  _StarPainter({required this.progressAngle, required this.color});
+  _CometOrbitalPainter({required this.progressAngle, required this.color});
 
   @override
   void paint(Canvas canvas, Size size) {
     final center = Offset(size.width / 2, size.height / 2);
     final radius = math.min(size.width, size.height) * 0.46;
 
-    final double x = center.dx + radius * math.cos(progressAngle);
-    final double y = center.dy + radius * math.sin(progressAngle);
-    final starCenter = Offset(x, y);
+    if (radius <= 0) return;
 
-    // 1. Outer Deep Glow Aura
+    final double headX = center.dx + radius * math.cos(progressAngle);
+    final double headY = center.dy + radius * math.sin(progressAngle);
+    final headCenter = Offset(headX, headY);
+
+    // 1. Trailing Comet Arc (Trailing 45 degrees behind the particle head)
+    final double trailSweepAngle = math.pi / 4; // 45 degrees
+    final double trailStartAngle = progressAngle - trailSweepAngle;
+    final rect = Rect.fromCircle(center: center, radius: radius);
+
+    final Paint trailPaint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 3.2
+      ..strokeCap = StrokeCap.round
+      ..shader = SweepGradient(
+        center: Alignment.center,
+        startAngle: trailStartAngle,
+        endAngle: progressAngle,
+        colors: [
+          color.withOpacity(0.0),
+          color.withOpacity(0.35),
+          color.withOpacity(0.85),
+          Colors.white,
+        ],
+        stops: const [0.0, 0.4, 0.85, 1.0],
+        transform: GradientRotation(trailStartAngle),
+      ).createShader(rect);
+
+    canvas.drawArc(rect, trailStartAngle, trailSweepAngle, false, trailPaint);
+
+    // 2. Head Particle - Outer Deep Neon Blur Glow
     final Paint deepGlowPaint = Paint()
-      ..color = color.withOpacity(0.4)
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 10.0)
+      ..color = color.withOpacity(0.60)
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 12.0)
       ..style = PaintingStyle.fill;
-    canvas.drawCircle(starCenter, 10.0, deepGlowPaint);
+    canvas.drawCircle(headCenter, 11.0, deepGlowPaint);
 
-    // 2. Sharp Gold Glow
+    // 3. Head Particle - Sharp Accent Ring
     final Paint sharpGlowPaint = Paint()
-      ..color = const Color(0xFFFFD700).withOpacity(0.7)
+      ..color = const Color(0xFF00E5FF).withOpacity(0.85)
       ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4.0)
       ..style = PaintingStyle.fill;
-    canvas.drawCircle(starCenter, 6.0, sharpGlowPaint);
+    canvas.drawCircle(headCenter, 6.5, sharpGlowPaint);
 
-    // 3. Draw 5-Pointed Star
-    final starPath = _createStarPath(
-      starCenter,
-      8.5,
-      3.8,
-      rotationAngle: progressAngle + math.pi / 2,
-    );
-
-    final Paint starPaint = Paint()
-      ..color = const Color(0xFFFFFAED)
+    // 4. White-Hot Core Particle
+    final Paint corePaint = Paint()
+      ..color = Colors.white
       ..style = PaintingStyle.fill;
-    canvas.drawPath(starPath, starPaint);
+    canvas.drawCircle(headCenter, 3.5, corePaint);
 
-    // Golden Outline
-    final Paint borderPaint = Paint()
-      ..color = const Color(0xFFFFD700)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.0;
-    canvas.drawPath(starPath, borderPaint);
-  }
+    // 5. Four-point diamond star flare in center
+    final flarePath = Path();
+    const double flareSize = 7.0;
+    flarePath.moveTo(headCenter.dx, headCenter.dy - flareSize);
+    flarePath.quadraticBezierTo(headCenter.dx, headCenter.dy, headCenter.dx + flareSize, headCenter.dy);
+    flarePath.quadraticBezierTo(headCenter.dx, headCenter.dy, headCenter.dx, headCenter.dy + flareSize);
+    flarePath.quadraticBezierTo(headCenter.dx, headCenter.dy, headCenter.dx - flareSize, headCenter.dy);
+    flarePath.quadraticBezierTo(headCenter.dx, headCenter.dy, headCenter.dx, headCenter.dy - flareSize);
+    flarePath.close();
 
-  Path _createStarPath(Offset center, double outerRadius, double innerRadius,
-      {double rotationAngle = 0}) {
-    final path = Path();
-    final double step = math.pi / 5;
-    double angle = -math.pi / 2 + rotationAngle;
-
-    path.moveTo(
-      center.dx + outerRadius * math.cos(angle),
-      center.dy + outerRadius * math.sin(angle),
-    );
-
-    for (int i = 0; i < 5; i++) {
-      angle += step;
-      path.lineTo(
-        center.dx + innerRadius * math.cos(angle),
-        center.dy + innerRadius * math.sin(angle),
-      );
-      angle += step;
-      path.lineTo(
-        center.dx + outerRadius * math.cos(angle),
-        center.dy + outerRadius * math.sin(angle),
-      );
-    }
-    path.close();
-    return path;
+    final Paint flarePaint = Paint()
+      ..color = Colors.white.withOpacity(0.95)
+      ..style = PaintingStyle.fill;
+    canvas.drawPath(flarePath, flarePaint);
   }
 
   @override
-  bool shouldRepaint(covariant _StarPainter oldDelegate) {
+  bool shouldRepaint(covariant _CometOrbitalPainter oldDelegate) {
     return oldDelegate.progressAngle != progressAngle ||
         oldDelegate.color != color;
   }
@@ -3244,6 +3380,447 @@ class _FlipWaterCardState extends State<_FlipWaterCard> with SingleTickerProvide
       ),
     );
   }
+}
+
+class _MarqueeText extends StatefulWidget {
+  final String text;
+  final TextStyle style;
+
+  const _MarqueeText({
+    required this.text,
+    required this.style,
+  });
+
+  @override
+  State<_MarqueeText> createState() => _MarqueeTextState();
+}
+
+class _MarqueeTextState extends State<_MarqueeText> with SingleTickerProviderStateMixin {
+  late ScrollController _scrollController;
+  Timer? _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    _scrollController = ScrollController();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _startScrolling());
+  }
+
+  void _startScrolling() {
+    if (!mounted) return;
+    _timer?.cancel();
+    _timer = Timer.periodic(const Duration(milliseconds: 50), (timer) {
+      if (!_scrollController.hasClients) return;
+      final maxScroll = _scrollController.position.maxScrollExtent;
+      if (maxScroll <= 0) return;
+
+      final current = _scrollController.offset;
+      if (current >= maxScroll) {
+        _scrollController.jumpTo(0);
+      } else {
+        _scrollController.jumpTo(current + 1.2);
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SingleChildScrollView(
+      controller: _scrollController,
+      scrollDirection: Axis.horizontal,
+      physics: const NeverScrollableScrollPhysics(),
+      child: Padding(
+        padding: const EdgeInsets.only(right: 32.0),
+        child: Text(
+          widget.text,
+          style: widget.style,
+        ),
+      ),
+    );
+  }
+}
+
+List<HealthMilestone> _getDynamicOrbitMilestones(Duration duration) {
+  final all = HealthMilestone.defaultMilestones;
+  int upcomingIndex = 0;
+  for (int i = 0; i < all.length; i++) {
+    if (all[i].getProgress(duration) < 1.0) {
+      upcomingIndex = i;
+      break;
+    }
+    upcomingIndex = i;
+  }
+
+  int start = math.max(0, upcomingIndex - 1);
+  if (start + 4 > all.length) {
+    start = math.max(0, all.length - 4);
+  }
+
+  return all.sublist(start, math.min(all.length, start + 4));
+}
+
+class _DailyVictoryCard extends ConsumerWidget {
+  final QuitStats metrics;
+  final Color primaryColor;
+
+  const _DailyVictoryCard({
+    required this.metrics,
+    required this.primaryColor,
+  });
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final int cleanDays = metrics.duration.inDays;
+    final int notSmoked = metrics.notSmokedCount;
+    final String savedFormatted = CurrencyFormatter.format(metrics.savedMoney);
+
+    String message;
+    IconData cardIcon;
+    if (cleanDays == 0) {
+      message = "İlk günün harika başlangıcı! $notSmoked sigara pas geçildi. Her geçen saat ciğerlerin yenileniyor.";
+      cardIcon = Icons.bolt_rounded;
+    } else if (cleanDays < 7) {
+      message = "$cleanDays gündür kararlısın! $savedFormatted cebinde kaldı. Vücudun nikotinden arınıyor.";
+      cardIcon = Icons.military_tech_rounded;
+    } else if (cleanDays < 30) {
+      message = "$cleanDays günlük harika seri! $notSmoked sigarayı içmedin. Akciğer kapasiten hızla yükseliyor.";
+      cardIcon = Icons.diamond_rounded;
+    } else {
+      message = "$cleanDays günlük muazzam zafer! $savedFormatted tasarruf sağladın. Sağlık hedeflerine adım adım ulaşıyorsun.";
+      cardIcon = Icons.workspace_premium_rounded;
+    }
+
+    return GestureDetector(
+      onTap: () {
+        HapticFeedback.lightImpact();
+        final rank = GamificationRank.fromDuration(metrics.duration);
+        _showShareStorySheet(context, metrics, rank);
+      },
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(16),
+          gradient: LinearGradient(
+            colors: [
+              primaryColor.withOpacity(0.18),
+              const Color(0xFF00E5FF).withOpacity(0.08),
+            ],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
+          border: Border.all(
+            color: primaryColor.withOpacity(0.35),
+            width: 1,
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: primaryColor.withOpacity(0.10),
+              blurRadius: 10,
+              offset: const Offset(0, 2),
+            ),
+          ],
+        ),
+        child: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(6),
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: primaryColor.withOpacity(0.20),
+              ),
+              child: Icon(
+                cardIcon,
+                color: primaryColor,
+                size: 16,
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: _MarqueeText(
+                text: message,
+                style: GoogleFonts.plusJakartaSans(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                  color: Colors.white.withOpacity(0.95),
+                  letterSpacing: 0.2,
+                ),
+              ),
+            ),
+            const SizedBox(width: 6),
+            Icon(
+              Icons.share_rounded,
+              color: primaryColor.withOpacity(0.85),
+              size: 14,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _HealthOrbitMarker extends ConsumerWidget {
+  final IconData icon;
+  final HealthMilestone milestone;
+  final Color primaryColor;
+
+  const _HealthOrbitMarker({
+    required this.icon,
+    required this.milestone,
+    required this.primaryColor,
+  });
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final liveMetrics = ref.watch(quitStatsProvider).value;
+    final Duration duration = liveMetrics?.duration ?? Duration.zero;
+    final double pct = milestone.getProgress(duration);
+    final int pctInt = (pct * 100).toInt();
+    final bool isComplete = pct >= 1.0;
+
+    return GestureDetector(
+      onTap: () {
+        HapticFeedback.lightImpact();
+        _showMilestoneDetailSheet(context, milestone, pctInt);
+      },
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 300),
+        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+        decoration: BoxDecoration(
+          color: isComplete
+              ? const Color(0xFF10B981).withOpacity(0.22)
+              : Colors.black.withOpacity(0.55),
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(
+            color: isComplete ? const Color(0xFF10B981) : primaryColor.withOpacity(0.5),
+            width: isComplete ? 1.5 : 1.0,
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: isComplete
+                  ? const Color(0xFF10B981).withOpacity(0.35)
+                  : primaryColor.withOpacity(0.15),
+              blurRadius: isComplete ? 8 : 4,
+              spreadRadius: isComplete ? 1 : 0,
+            ),
+          ],
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              isComplete ? Icons.check_circle_rounded : icon,
+              size: 11,
+              color: isComplete ? const Color(0xFF10B981) : primaryColor,
+            ),
+            const SizedBox(width: 3),
+            Text(
+              isComplete ? "%100 ✓" : "%$pctInt",
+              style: GoogleFonts.plusJakartaSans(
+                fontSize: 9,
+                fontWeight: FontWeight.w900,
+                color: isComplete ? const Color(0xFF10B981) : Colors.white,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+void _showShareStorySheet(BuildContext context, QuitStats metrics, GamificationRank rank) {
+  showModalBottomSheet<void>(
+    context: context,
+    backgroundColor: const Color(0xFF131B26),
+    isScrollControlled: true,
+    useSafeArea: true,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+    ),
+    builder: (context) {
+      return Padding(
+        padding: const EdgeInsets.all(20.0),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 40,
+              height: 4,
+              decoration: BoxDecoration(
+                color: Colors.white24,
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
+            const SizedBox(height: 16),
+            Text(
+              "Başarı Paylaşım Kartı",
+              style: GoogleFonts.plusJakartaSans(
+                fontSize: 18,
+                fontWeight: FontWeight.w800,
+                color: Colors.white,
+              ),
+            ),
+            const SizedBox(height: 16),
+            ShareStoryWidget(
+              quote: "${metrics.duration.inDays} gündür sigarasız özgür bir yaşam!",
+              backgroundUrl: "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=400&q=80",
+              lifeRegained: "${(metrics.lifeRegainedMinutes / 60).toStringAsFixed(1)} Saat",
+              willpowerLevel: rank.title,
+            ),
+            const SizedBox(height: 20),
+            ElevatedButton.icon(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: rank.primaryColor,
+                minimumSize: const Size(double.infinity, 48),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                ),
+              ),
+              icon: const Icon(Icons.share_rounded, color: Colors.black),
+              label: Text(
+                "Hikayede Paylaş",
+                style: GoogleFonts.plusJakartaSans(
+                  fontWeight: FontWeight.w800,
+                  color: Colors.black,
+                ),
+              ),
+              onPressed: () {
+                HapticFeedback.lightImpact();
+                Navigator.pop(context);
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text("Paylaşım kartı hazırlandı!"),
+                    duration: Duration(seconds: 2),
+                  ),
+                );
+              },
+            ),
+          ],
+        ),
+      );
+    },
+  );
+}
+
+void _showMilestoneDetailSheet(BuildContext context, HealthMilestone milestone, int pctInt) {
+  showModalBottomSheet<void>(
+    context: context,
+    backgroundColor: const Color(0xFF131B26),
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+    ),
+    builder: (context) {
+      return Padding(
+        padding: const EdgeInsets.all(24.0),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Center(
+              child: Container(
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: Colors.white24,
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+            ),
+            const SizedBox(height: 18),
+            Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF00E5FF).withOpacity(0.15),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    milestone.icon,
+                    color: const Color(0xFF00E5FF),
+                    size: 26,
+                  ),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        milestone.title,
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w800,
+                          color: Colors.white,
+                        ),
+                      ),
+                      Text(
+                        "Hedef Süre: ${milestone.timeText}",
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: Colors.white54,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: pctInt >= 100
+                        ? const Color(0xFF10B981).withOpacity(0.2)
+                        : const Color(0xFF00E5FF).withOpacity(0.2),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Text(
+                    "%$pctInt",
+                    style: GoogleFonts.rajdhani(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w900,
+                      color: pctInt >= 100 ? const Color(0xFF10B981) : const Color(0xFF00E5FF),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(8),
+              child: LinearProgressIndicator(
+                value: (pctInt / 100.0).clamp(0.0, 1.0),
+                backgroundColor: Colors.white10,
+                valueColor: AlwaysStoppedAnimation<Color>(
+                  pctInt >= 100 ? const Color(0xFF10B981) : const Color(0xFF00E5FF),
+                ),
+                minHeight: 8,
+              ),
+            ),
+            const SizedBox(height: 16),
+            Text(
+              milestone.description,
+              style: GoogleFonts.plusJakartaSans(
+                fontSize: 14,
+                fontWeight: FontWeight.w500,
+                color: Colors.white70,
+                height: 1.4,
+              ),
+            ),
+            const SizedBox(height: 24),
+          ],
+        ),
+      );
+    },
+  );
 }
 
 

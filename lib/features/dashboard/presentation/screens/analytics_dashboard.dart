@@ -12,7 +12,6 @@ import '../providers/stats_provider.dart';
 import '../providers/willpower_score_provider.dart';
 import '../widgets/bento_grid_showcase.dart';
 import '../widgets/mood_trend_chart.dart';
-import '../widgets/hydration_analytics_card.dart';
 import '../widgets/metric_info_dialog.dart';
 import '../widgets/extra_cards/cigarettes_not_smoked_card.dart';
 import '../widgets/extra_cards/financial_savings_card.dart';
@@ -74,13 +73,14 @@ class _AnalyticsDashboardState extends ConsumerState<AnalyticsDashboard> {
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
-        centerTitle: true,
+        centerTitle: false,
+        titleSpacing: 0,
         title: Text(
           "GELİŞMİŞ ANALİZ",
           style: GoogleFonts.plusJakartaSans(
             fontWeight: FontWeight.w900,
-            fontSize: 15,
-            letterSpacing: 1.4,
+            fontSize: 16,
+            letterSpacing: 0.8,
             color: Colors.white,
           ),
         ),
@@ -198,21 +198,9 @@ class _AnalyticsDashboardState extends ConsumerState<AnalyticsDashboard> {
                     ),
                     const SizedBox(height: 16),
 
-                    // Bento Grid Showcase (2x2 Glassmorphism Cards)
+                    // Bento Grid Showcase (Geçmiş Bilanço)
                     RepaintBoundary(
                       child: BentoGridShowcase(analyticsData: analytics),
-                    ),
-                    const SizedBox(height: 16),
-
-                    // Hydration & Recovery Bento Card
-                    const RepaintBoundary(
-                      child: HydrationAnalyticsCard(),
-                    ),
-                    const SizedBox(height: 16),
-
-                    // Future Savings Forecast Card
-                    RepaintBoundary(
-                      child: FutureSavingsForecastCard(analyticsData: analytics),
                     ),
                     const SizedBox(height: 16),
 

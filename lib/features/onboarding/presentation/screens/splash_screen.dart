@@ -24,16 +24,12 @@ class SplashScreen extends ConsumerStatefulWidget {
 }
 
 class _SplashScreenState extends ConsumerState<SplashScreen> with TickerProviderStateMixin {
-  late final String _sloganText;
   late final AnimationController _pulseController;
   late final Animation<double> _pulseAnimation;
 
   @override
   void initState() {
     super.initState();
-    final DateTime now = DateTime.now();
-    _sloganText = SplashScreen.getDynamicSlogan(now);
-
     _pulseController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 2000),
@@ -133,7 +129,8 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with TickerProvider
         DayCycleTheme.ofTime(dateTime: DateTime.now());
 
     final AppLocalizations? l10n = AppLocalizations.of(context);
-    final String slogan = l10n?.appSlogan ?? _sloganText;
+    final String sloganMain = l10n?.appSlogan ?? "DUMANI BIRAK,";
+    final String sloganSub = l10n?.appSloganSub ?? "ÖZGÜR OL.";
     final String brandName = l10n?.appBrandName ?? "Nefes+";
 
     return Scaffold(
@@ -203,27 +200,61 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with TickerProvider
               ),
               const SizedBox(height: 16),
 
-              // Dynamic localized slogan
+              // Dynamic localized dual-line slogan
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 36),
-                child: Text(
-                  slogan,
-                  textAlign: TextAlign.center,
-                  maxLines: 2,
-                  style: GoogleFonts.plusJakartaSans(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 0.6,
-                    height: 1.4,
-                    color: theme.textSecondary,
-                    shadows: <Shadow>[
-                      Shadow(
-                        color: Colors.black.withValues(alpha: 0.20),
-                        offset: const Offset(0, 2),
-                        blurRadius: 6,
+                padding: const EdgeInsets.symmetric(horizontal: 24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    ShaderMask(
+                      shaderCallback: (Rect bounds) {
+                        return LinearGradient(
+                          colors: [
+                            Colors.white,
+                            theme.accentColor,
+                          ],
+                        ).createShader(bounds);
+                      },
+                      child: Text(
+                        sloganMain.toUpperCase(),
+                        textAlign: TextAlign.center,
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w900,
+                          letterSpacing: 2.0,
+                          color: Colors.white,
+                        ),
                       ),
-                    ],
-                  ),
+                    ),
+                    const SizedBox(height: 8),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
+                      decoration: BoxDecoration(
+                        color: theme.accentColor.withValues(alpha: 0.14),
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color: theme.accentColor.withValues(alpha: 0.40),
+                          width: 0.8,
+                        ),
+                        boxShadow: [
+                          BoxShadow(
+                            color: theme.accentColor.withValues(alpha: 0.18),
+                            blurRadius: 10,
+                          ),
+                        ],
+                      ),
+                      child: Text(
+                        sloganSub.toUpperCase(),
+                        textAlign: TextAlign.center,
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 1.5,
+                          color: theme.accentColor,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
 

@@ -45,19 +45,13 @@ class HealthGainsScreen extends ConsumerStatefulWidget {
 class _HealthGainsScreenState extends ConsumerState<HealthGainsScreen> with TickerProviderStateMixin {
   late final AnimationController _appearanceController;
   late final ScrollController _scrollController;
-  double _scrollOffset = 0.0;
   late final ConfettiController _confettiController;
+  bool _hasPlayedConfetti = false;
 
   @override
   void initState() {
     super.initState();
-    _scrollController = ScrollController()..addListener(() {
-      if (mounted) {
-        setState(() {
-          _scrollOffset = _scrollController.offset;
-        });
-      }
-    });
+    _scrollController = ScrollController();
 
     _appearanceController = AnimationController(
       vsync: this,
@@ -73,6 +67,17 @@ class _HealthGainsScreenState extends ConsumerState<HealthGainsScreen> with Tick
     _scrollController.dispose();
     _confettiController.dispose();
     super.dispose();
+  }
+
+  void _checkAndPlayConfetti(double avgProgress) {
+    if (!_hasPlayedConfetti && (avgProgress >= 0.25 || avgProgress >= 0.50 || avgProgress >= 0.75 || avgProgress >= 1.0)) {
+      _hasPlayedConfetti = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          _confettiController.play();
+        }
+      });
+    }
   }
 
   @override
@@ -111,7 +116,7 @@ class _HealthGainsScreenState extends ConsumerState<HealthGainsScreen> with Tick
                 final double avgProgress = totalProgress / milestones.length;
 
                 return Text(
-                  "$completedCount KAZANIM | %${(avgProgress * 100).toInt()} İYİLEŞME",
+                  "$completedCount / ${milestones.length} KAZANIM | %${(avgProgress * 100).toInt()} İYİLEŞME",
                   style: GoogleFonts.plusJakartaSans(
                     fontWeight: FontWeight.bold,
                     fontSize: 10,
@@ -124,17 +129,30 @@ class _HealthGainsScreenState extends ConsumerState<HealthGainsScreen> with Tick
             ),
           ],
         ),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white, size: 20),
-          tooltip: "Geri Dön",
-          onPressed: () {
-            HapticFeedback.lightImpact();
-            Navigator.of(context).pop();
-          },
-        ),
+        leading: Navigator.of(context).canPop()
+            ? IconButton(
+                icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white, size: 20),
+                tooltip: "Geri Dön",
+                onPressed: () {
+                  HapticFeedback.lightImpact();
+                  Navigator.of(context).pop();
+                },
+              )
+            : null,
       ),
       body: Stack(
         children: <Widget>[
+          // Confetti overlay
+          Align(
+            alignment: Alignment.topCenter,
+            child: ConfettiWidget(
+              confettiController: _confettiController,
+              blastDirectionality: BlastDirectionality.explosive,
+              shouldLoop: false,
+              colors: const [Colors.greenAccent, Colors.cyanAccent, Colors.purpleAccent, Colors.amberAccent],
+            ),
+          ),
+
           // Ambient Glow Background
           Positioned(
             top: -40,
@@ -157,103 +175,158 @@ class _HealthGainsScreenState extends ConsumerState<HealthGainsScreen> with Tick
                   .map((m) => m.getProgress(metrics.duration, packYears: willpowerData.packYears))
                   .toList();
 
+              int completedCount = 0;
               double totalProgress = 0;
-              for (final p in progressValues) {
+              HealthMilestone? nextMilestone;
+              double nextMilestoneProgress = 0;
+
+              for (int i = 0; i < milestones.length; i++) {
+                final double p = progressValues[i];
                 totalProgress += p;
+                if (p >= 1.0) {
+                  completedCount++;
+                } else if (nextMilestone == null) {
+                  nextMilestone = milestones[i];
+                  nextMilestoneProgress = p;
+                }
               }
               final double avgProgress = totalProgress / milestones.length;
-
-              if ((avgProgress >= 0.25 && avgProgress < 0.26) ||
-                  (avgProgress >= 0.50 && avgProgress < 0.51) ||
-                  (avgProgress >= 0.75 && avgProgress < 0.76) ||
-                  avgProgress >= 1.0) {
-                _confettiController.play();
-              }
+              _checkAndPlayConfetti(avgProgress);
 
               return SafeArea(
-                child: ScrollOffsetProvider(
-                  scrollOffset: _scrollOffset,
-                  child: CustomScrollView(
-                    controller: _scrollController,
-                    key: const PageStorageKey('health_gains_list'),
-                    physics: const BouncingScrollPhysics(),
-                    slivers: <Widget>[
-                      SliverPadding(
-                        padding: const EdgeInsets.fromLTRB(16, 10, 16, 120),
-                        sliver: SliverList(
-                          delegate: SliverChildListDelegate(<Widget>[
-                            // Top Overall Progress Glass Card
-                            Padding(
-                              padding: const EdgeInsets.only(bottom: 16),
-                              child: ClipRRect(
-                                borderRadius: BorderRadius.circular(20),
-                                child: BackdropFilter(
-                                  filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
-                                  child: Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                                    decoration: BoxDecoration(
-                                      color: Colors.white.withValues(alpha: 0.05),
-                                      borderRadius: BorderRadius.circular(20),
-                                      border: Border.all(
-                                        color: Colors.white.withValues(alpha: 0.1),
-                                      ),
+                child: CustomScrollView(
+                  controller: _scrollController,
+                  key: const PageStorageKey('health_gains_list'),
+                  physics: const BouncingScrollPhysics(),
+                  slivers: <Widget>[
+                    SliverPadding(
+                      padding: const EdgeInsets.fromLTRB(16, 10, 16, 120),
+                      sliver: SliverList(
+                        delegate: SliverChildListDelegate(<Widget>[
+                          // Enhanced Top Overall Progress Glass Card
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 16),
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(20),
+                              child: BackdropFilter(
+                                filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+                                child: Container(
+                                  padding: const EdgeInsets.all(16),
+                                  decoration: BoxDecoration(
+                                    color: Colors.white.withValues(alpha: 0.05),
+                                    borderRadius: BorderRadius.circular(20),
+                                    border: Border.all(
+                                      color: Colors.cyanAccent.withValues(alpha: 0.25),
+                                      width: 1.0,
                                     ),
-                                    child: Row(
-                                      children: <Widget>[
-                                        const Icon(
-                                          Icons.health_and_safety_rounded,
-                                          color: Colors.cyanAccent,
-                                          size: 22,
-                                        ),
-                                        const SizedBox(width: 10),
-                                        Expanded(
-                                          child: Text(
-                                            "Toplam İyileşme: %${(avgProgress * 100).toInt()}",
-                                            style: GoogleFonts.plusJakartaSans(
-                                              fontSize: 13,
-                                              fontWeight: FontWeight.bold,
-                                              color: Colors.white,
+                                  ),
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: <Widget>[
+                                      Row(
+                                        children: <Widget>[
+                                          const Icon(
+                                            Icons.health_and_safety_rounded,
+                                            color: Colors.cyanAccent,
+                                            size: 24,
+                                          ),
+                                          const SizedBox(width: 10),
+                                          Expanded(
+                                            child: Text(
+                                              "Toplam İyileşme Oranı",
+                                              style: GoogleFonts.plusJakartaSans(
+                                                fontSize: 14,
+                                                fontWeight: FontWeight.bold,
+                                                color: Colors.white,
+                                              ),
                                             ),
                                           ),
-                                        ),
-                                        const SizedBox(width: 12),
-                                        Container(
-                                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                                          decoration: BoxDecoration(
-                                            color: Colors.cyanAccent.withValues(alpha: 0.15),
-                                            borderRadius: BorderRadius.circular(12),
-                                          ),
-                                          child: Text(
-                                            "%${(avgProgress * 100).toInt()}",
-                                            style: GoogleFonts.jetBrainsMono(
-                                              fontSize: 11,
-                                              fontWeight: FontWeight.w900,
-                                              color: Colors.cyanAccent,
+                                          Container(
+                                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                                            decoration: BoxDecoration(
+                                              color: Colors.cyanAccent.withValues(alpha: 0.15),
+                                              borderRadius: BorderRadius.circular(12),
+                                              border: Border.all(
+                                                color: Colors.cyanAccent.withValues(alpha: 0.4),
+                                                width: 0.8,
+                                              ),
+                                            ),
+                                            child: Text(
+                                              "%${(avgProgress * 100).toInt()}",
+                                              style: GoogleFonts.jetBrainsMono(
+                                                fontSize: 12,
+                                                fontWeight: FontWeight.w900,
+                                                color: Colors.cyanAccent,
+                                              ),
                                             ),
                                           ),
+                                        ],
+                                      ),
+                                      const SizedBox(height: 12),
+                                      // Visual Progress Bar
+                                      ClipRRect(
+                                        borderRadius: BorderRadius.circular(8),
+                                        child: LinearProgressIndicator(
+                                          value: avgProgress.clamp(0.0, 1.0),
+                                          minHeight: 8,
+                                          backgroundColor: Colors.white.withValues(alpha: 0.1),
+                                          valueColor: const AlwaysStoppedAnimation<Color>(Colors.cyanAccent),
+                                        ),
+                                      ),
+                                      if (nextMilestone != null) ...[
+                                        const SizedBox(height: 10),
+                                        Row(
+                                          children: [
+                                            const Icon(
+                                              Icons.track_changes_rounded,
+                                              size: 14,
+                                              color: Colors.white54,
+                                            ),
+                                            const SizedBox(width: 6),
+                                            Expanded(
+                                              child: Text(
+                                                "Sıradaki: ${nextMilestone.title} (%${(nextMilestoneProgress * 100).toInt()})",
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                                style: GoogleFonts.plusJakartaSans(
+                                                  fontSize: 11,
+                                                  fontWeight: FontWeight.w600,
+                                                  color: Colors.white70,
+                                                ),
+                                              ),
+                                            ),
+                                            Text(
+                                              nextMilestone.timeText,
+                                              style: GoogleFonts.plusJakartaSans(
+                                                fontSize: 10,
+                                                fontWeight: FontWeight.w800,
+                                                color: Colors.cyanAccent,
+                                              ),
+                                            ),
+                                          ],
                                         ),
                                       ],
-                                    ),
+                                    ],
                                   ),
                                 ),
                               ),
                             ),
+                          ),
 
-                            // List of 12 Biological Phase Flip Cards
-                            ...List<Widget>.generate(milestones.length, (int index) {
-                              return Padding(
-                                padding: const EdgeInsets.only(bottom: 14),
-                                child: BioFlipCard(
-                                  milestone: milestones[index],
-                                  progress: progressValues[index],
-                                ),
-                              );
-                            }),
-                          ]),
-                        ),
+                          // List of Biological Phase Flip Cards
+                          ...List<Widget>.generate(milestones.length, (int index) {
+                            return Padding(
+                              padding: const EdgeInsets.only(bottom: 14),
+                              child: BioFlipCard(
+                                milestone: milestones[index],
+                                progress: progressValues[index],
+                              ),
+                            );
+                          }),
+                        ]),
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               );
             },
