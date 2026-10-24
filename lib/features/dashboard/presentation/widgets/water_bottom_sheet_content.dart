@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:zero_smoke/core/services/audio_service.dart';
 import 'package:zero_smoke/features/dashboard/presentation/providers/water_intake_provider.dart';
+import 'package:zero_smoke/l10n/app_localizations.dart';
 
 /// Modal Bottom Sheet content for adding / subtracting water intake and configuring water reminders
 class WaterBottomSheetContent extends ConsumerStatefulWidget {
@@ -53,12 +54,13 @@ class _WaterBottomSheetContentState
     if (!mounted) return;
 
     final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
+    final l10n = AppLocalizations.of(context);
     Navigator.of(context).pop();
 
     final Color accentColor = widget.isAdding ? Colors.cyanAccent : Colors.redAccent;
     final String message = widget.isAdding
-        ? "💧 $amount ml su eklendi"
-        : "💧 $amount ml su azaltıldı";
+        ? (l10n != null ? l10n.waterAddedMessage(amount) : "💧 $amount ml su eklendi")
+        : (l10n != null ? l10n.waterSubtractedMessage(amount) : "💧 $amount ml su azaltıldı");
 
     messenger.hideCurrentSnackBar();
     messenger.showSnackBar(
@@ -99,8 +101,12 @@ class _WaterBottomSheetContentState
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final Color actionColor = widget.isAdding ? Colors.cyanAccent : Colors.redAccent;
-    final String actionTitle = widget.isAdding ? "SU EKLE" : "SU AZALT";
+    final String actionTitle = widget.isAdding
+        ? (l10n?.waterAdd ?? "SU EKLE")
+        : (l10n?.waterSubtract ?? "SU AZALT");
+    final String settingsTitle = l10n?.waterSettings ?? "SU AYARLARI";
 
     final currentSettings = ref.watch(waterSettingsProvider);
 
@@ -150,7 +156,7 @@ class _WaterBottomSheetContentState
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Text(
-                            _showSettings ? "SU AYARLARI" : actionTitle,
+                            _showSettings ? settingsTitle : actionTitle,
                             style: TextStyle(
                               color: _showSettings
                                   ? Colors.white

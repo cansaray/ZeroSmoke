@@ -125,18 +125,22 @@ class HeroTimerCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final Color pageColor = currentRank.primaryColor;
 
-    return GestureDetector(
-      onLongPress: () {
-        HapticFeedback.mediumImpact();
-        if (onLongPress != null) onLongPress!();
-      },
-      child: Container(
-        width: double.infinity,
-        padding: const EdgeInsets.all(8),
-        decoration: const BoxDecoration(
-          color: Colors.transparent,
-        ),
-        child: Consumer(
+    return Semantics(
+      label: "Sigarasız Geçen Süre: ${metrics.days} gün",
+      hint: "Detaylı kronometreyi açmak için dokunun",
+      button: true,
+      child: GestureDetector(
+        onLongPress: () {
+          HapticFeedback.mediumImpact();
+          if (onLongPress != null) onLongPress!();
+        },
+        child: Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(8),
+          decoration: const BoxDecoration(
+            color: Colors.transparent,
+          ),
+          child: Consumer(
           builder: (context, ref, child) {
             final QuitStats? liveMetrics = ref.watch(quitStatsProvider).value;
             final Duration liveDuration = liveMetrics?.duration ?? metrics.duration;
@@ -169,7 +173,8 @@ class HeroTimerCard extends ConsumerWidget {
           },
         ),
       ),
-    );
+    ),
+  );
   }
 
   Widget _buildFocusModePage({

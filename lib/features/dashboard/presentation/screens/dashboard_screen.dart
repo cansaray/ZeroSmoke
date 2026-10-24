@@ -13,6 +13,7 @@ import 'package:zero_smoke/core/services/home_widget_service.dart';
 import 'package:zero_smoke/core/services/preferences_service.dart';
 import 'package:zero_smoke/core/ui/animations/breathing_circle.dart';
 import 'package:zero_smoke/core/utils/currency_formatter.dart';
+import 'package:zero_smoke/l10n/app_localizations.dart';
 import 'package:zero_smoke/features/achievements/presentation/providers/medal_ceremony_provider.dart';
 import 'package:zero_smoke/features/dashboard/presentation/providers/focus_provider.dart';
 import 'package:zero_smoke/features/dashboard/presentation/providers/milestone_provider.dart';
@@ -127,18 +128,19 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
     }
   }
 
-  String _getHudTitle(QuitStats metrics) {
+  String _getHudTitle(QuitStats metrics, AppLocalizations? l10n) {
+    if (l10n == null) return "DUMANSIZ ZAMAN";
     switch (_tapIndex) {
       case 0:
-        return "DUMANSIZ ZAMAN";
+        return l10n.dashboardSmokeFreeTime;
       case 1:
-        return "KAZANILAN ÖMÜR";
+        return l10n.dashboardLifeGained;
       case 2:
-        return "İÇİLMEYEN SİGARA";
+        return l10n.dashboardNotSmoked;
       case 3:
-        return "TOPLAM TASARRUF";
+        return l10n.dashboardTotalSavings;
       default:
-        return "DUMANSIZ ZAMAN";
+        return l10n.dashboardSmokeFreeTime;
     }
   }
 

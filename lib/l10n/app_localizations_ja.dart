@@ -881,4 +881,62 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get goBack => '戻る';
+
+  @override
+  String get dashboardSmokeFreeTime => 'SMOKE-FREE TIME';
+
+  @override
+  String get dashboardLifeGained => 'LIFE GAINED';
+
+  @override
+  String get dashboardNotSmoked => 'CIGARETTES NOT SMOKED';
+
+  @override
+  String get dashboardTotalSavings => 'TOTAL SAVINGS';
+
+  @override
+  String get dashboardCleanBreath => 'CLEAN BREATH';
+
+  @override
+  String get dashboardCurrentRank => 'CURRENT RANK';
+
+  @override
+  String get dashboardWillpowerStreak => 'WILLPOWER STREAK';
+
+  @override
+  String get dashboardHealthPurification => 'HEALTH DETOX';
+
+  @override
+  String get dashboardEarningPower => 'INVESTMENT POWER';
+
+  @override
+  String get dashboardSelectMood => 'SELECT MOOD';
+
+  @override
+  String get waterAdd => 'ADD WATER';
+
+  @override
+  String get waterSubtract => 'SUBTRACT WATER';
+
+  @override
+  String get waterSettings => 'WATER SETTINGS';
+
+  @override
+  String get waterDailyTarget => 'Daily Water Goal';
+
+  @override
+  String get waterPeriodicReminder => 'Periodic Water Reminder';
+
+  @override
+  String get waterGoalCheckReminder => 'End-of-Day Goal Check';
+
+  @override
+  String waterAddedMessage(int amount) {
+    return '💧 $amount ml water added';
+  }
+
+  @override
+  String waterSubtractedMessage(int amount) {
+    return '💧 $amount ml water subtracted';
+  }
 }

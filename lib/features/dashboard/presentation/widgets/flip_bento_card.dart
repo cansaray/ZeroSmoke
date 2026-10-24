@@ -62,28 +62,33 @@ class _FlipBentoCardState extends State<FlipBentoCard>
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: _toggleCard,
-      child: AnimatedBuilder(
-        animation: _animation,
-        builder: (context, child) {
-          final angle = _animation.value * math.pi;
-          final transform = Matrix4.identity()
-            ..setEntry(3, 2, 0.001)
-            ..rotateX(angle);
+    return Semantics(
+      label: "${widget.title}: ${widget.value}",
+      hint: widget.backfaceDescription,
+      button: true,
+      child: GestureDetector(
+        onTap: _toggleCard,
+        child: AnimatedBuilder(
+          animation: _animation,
+          builder: (context, child) {
+            final angle = _animation.value * math.pi;
+            final transform = Matrix4.identity()
+              ..setEntry(3, 2, 0.001)
+              ..rotateX(angle);
 
-          return Transform(
-            transform: transform,
-            alignment: Alignment.center,
-            child: angle >= (math.pi / 2)
-                ? Transform(
-                    transform: Matrix4.identity()..rotateX(math.pi),
-                    alignment: Alignment.center,
-                    child: _buildBack(),
-                  )
-                : _buildFront(),
-          );
-        },
+            return Transform(
+              transform: transform,
+              alignment: Alignment.center,
+              child: angle >= (math.pi / 2)
+                  ? Transform(
+                      transform: Matrix4.identity()..rotateX(math.pi),
+                      alignment: Alignment.center,
+                      child: _buildBack(),
+                    )
+                  : _buildFront(),
+            );
+          },
+        ),
       ),
     );
   }

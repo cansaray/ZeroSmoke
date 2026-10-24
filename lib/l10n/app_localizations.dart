@@ -1719,6 +1719,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Go Back'**
   String get goBack;
+
+  /// No description provided for @dashboardSmokeFreeTime.
+  ///
+  /// In en, this message translates to:
+  /// **'SMOKE-FREE TIME'**
+  String get dashboardSmokeFreeTime;
+
+  /// No description provided for @dashboardLifeGained.
+  ///
+  /// In en, this message translates to:
+  /// **'LIFE GAINED'**
+  String get dashboardLifeGained;
+
+  /// No description provided for @dashboardNotSmoked.
+  ///
+  /// In en, this message translates to:
+  /// **'CIGARETTES NOT SMOKED'**
+  String get dashboardNotSmoked;
+
+  /// No description provided for @dashboardTotalSavings.
+  ///
+  /// In en, this message translates to:
+  /// **'TOTAL SAVINGS'**
+  String get dashboardTotalSavings;
+
+  /// No description provided for @dashboardCleanBreath.
+  ///
+  /// In en, this message translates to:
+  /// **'CLEAN BREATH'**
+  String get dashboardCleanBreath;
+
+  /// No description provided for @dashboardCurrentRank.
+  ///
+  /// In en, this message translates to:
+  /// **'CURRENT RANK'**
+  String get dashboardCurrentRank;
+
+  /// No description provided for @dashboardWillpowerStreak.
+  ///
+  /// In en, this message translates to:
+  /// **'WILLPOWER STREAK'**
+  String get dashboardWillpowerStreak;
+
+  /// No description provided for @dashboardHealthPurification.
+  ///
+  /// In en, this message translates to:
+  /// **'HEALTH DETOX'**
+  String get dashboardHealthPurification;
+
+  /// No description provided for @dashboardEarningPower.
+  ///
+  /// In en, this message translates to:
+  /// **'INVESTMENT POWER'**
+  String get dashboardEarningPower;
+
+  /// No description provided for @dashboardSelectMood.
+  ///
+  /// In en, this message translates to:
+  /// **'SELECT MOOD'**
+  String get dashboardSelectMood;
+
+  /// No description provided for @waterAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'ADD WATER'**
+  String get waterAdd;
+
+  /// No description provided for @waterSubtract.
+  ///
+  /// In en, this message translates to:
+  /// **'SUBTRACT WATER'**
+  String get waterSubtract;
+
+  /// No description provided for @waterSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'WATER SETTINGS'**
+  String get waterSettings;
+
+  /// No description provided for @waterDailyTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily Water Goal'**
+  String get waterDailyTarget;
+
+  /// No description provided for @waterPeriodicReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Periodic Water Reminder'**
+  String get waterPeriodicReminder;
+
+  /// No description provided for @waterGoalCheckReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'End-of-Day Goal Check'**
+  String get waterGoalCheckReminder;
+
+  /// No description provided for @waterAddedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'💧 {amount} ml water added'**
+  String waterAddedMessage(int amount);
+
+  /// No description provided for @waterSubtractedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'💧 {amount} ml water subtracted'**
+  String waterSubtractedMessage(int amount);
 }
 
 class _AppLocalizationsDelegate

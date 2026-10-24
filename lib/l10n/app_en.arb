@@ -510,5 +510,37 @@
       }
     }
   },
-  "goBack": "Go Back"
+  "goBack": "Go Back",
+  "dashboardSmokeFreeTime": "SMOKE-FREE TIME",
+  "dashboardLifeGained": "LIFE GAINED",
+  "dashboardNotSmoked": "CIGARETTES NOT SMOKED",
+  "dashboardTotalSavings": "TOTAL SAVINGS",
+  "dashboardCleanBreath": "CLEAN BREATH",
+  "dashboardCurrentRank": "CURRENT RANK",
+  "dashboardWillpowerStreak": "WILLPOWER STREAK",
+  "dashboardHealthPurification": "HEALTH DETOX",
+  "dashboardEarningPower": "INVESTMENT POWER",
+  "dashboardSelectMood": "SELECT MOOD",
+  "waterAdd": "ADD WATER",
+  "waterSubtract": "SUBTRACT WATER",
+  "waterSettings": "WATER SETTINGS",
+  "waterDailyTarget": "Daily Water Goal",
+  "waterPeriodicReminder": "Periodic Water Reminder",
+  "waterGoalCheckReminder": "End-of-Day Goal Check",
+  "waterAddedMessage": "💧 {amount} ml water added",
+  "@waterAddedMessage": {
+    "placeholders": {
+      "amount": {
+        "type": "int"
+      }
+    }
+  },
+  "waterSubtractedMessage": "💧 {amount} ml water subtracted",
+  "@waterSubtractedMessage": {
+    "placeholders": {
+      "amount": {
+        "type": "int"
+      }
+    }
+  }
 }

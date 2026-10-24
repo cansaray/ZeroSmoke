@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zero_smoke/core/services/notification_service.dart';
 import 'package:zero_smoke/features/dashboard/presentation/providers/mood_provider.dart';
 import 'package:zero_smoke/features/dashboard/presentation/providers/willpower_streak_provider.dart';
+import 'package:zero_smoke/l10n/app_localizations.dart';
 
 /// Shows Glassmorphic Mood Selector Dialog
 Future<void> showGlassmorphicMoodBottomSheet({
@@ -59,9 +60,9 @@ Future<void> showGlassmorphicMoodBottomSheet({
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          const Text(
-                            "RUH HALİNİ SEÇ",
-                            style: TextStyle(
+                          Text(
+                            AppLocalizations.of(context)?.dashboardSelectMood ?? "RUH HALİNİ SEÇ",
+                            style: const TextStyle(
                               color: Colors.white,
                               fontSize: 15,
                               fontWeight: FontWeight.bold,

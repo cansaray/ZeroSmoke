@@ -510,5 +510,37 @@
         "type": "String"
       }
     }
+  },
+  "dashboardSmokeFreeTime": "DUMANSIZ ZAMAN",
+  "dashboardLifeGained": "KAZANILAN ÖMÜR",
+  "dashboardNotSmoked": "İÇİLMEYEN SİGARA",
+  "dashboardTotalSavings": "TOPLAM TASARRUF",
+  "dashboardCleanBreath": "TEMİZ NEFES",
+  "dashboardCurrentRank": "GÜNCEL UNVAN",
+  "dashboardWillpowerStreak": "İRADE STREAK",
+  "dashboardHealthPurification": "SAĞLIK ARINMASI",
+  "dashboardEarningPower": "KAZANÇ GÜCÜ",
+  "dashboardSelectMood": "RUH HALİNİ SEÇ",
+  "waterAdd": "SU EKLE",
+  "waterSubtract": "SU AZALT",
+  "waterSettings": "SU AYARLARI",
+  "waterDailyTarget": "Günlük Su Hedefi",
+  "waterPeriodicReminder": "Periyodik Su Hatırlatıcı",
+  "waterGoalCheckReminder": "Günün Sonunda Hedef Kontrolü",
+  "waterAddedMessage": "💧 {amount} ml su eklendi",
+  "@waterAddedMessage": {
+    "placeholders": {
+      "amount": {
+        "type": "int"
+      }
+    }
+  },
+  "waterSubtractedMessage": "💧 {amount} ml su azaltıldı",
+  "@waterSubtractedMessage": {
+    "placeholders": {
+      "amount": {
+        "type": "int"
+      }
+    }
   }
 }
