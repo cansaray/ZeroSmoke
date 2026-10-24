@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../domain/analytics_calculation_engine.dart';
-import '../providers/willpower_score_provider.dart';
 import 'metric_info_dialog.dart';
 
 /// Bento Grid Metric Showcase displaying compact 2x2 frosted glassmorphism cards.
@@ -18,257 +17,75 @@ class BentoGridShowcase extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     const Color accentColor = Color(0xFF38BDF8);
-    final WillpowerScoreData willpowerData = ref.watch(willpowerScoreProvider);
 
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: <Widget>[
-        // Row 1: Card 1 (Past Balance & Opportunity Cost) & Card 2 (Nicotine Load)
-        Row(
-          children: <Widget>[
-            Expanded(
-              child: _buildBentoCard(
-                context: context,
-                accentColor: accentColor,
-                iconData: Icons.account_balance_wallet_rounded,
-                title: "Geçmiş Bilanço",
-                onTap: () {
-                  showMetricInfoDialog(
-                    context,
-                    title: "GEÇMİŞ BİLANÇO & FIRSAT MALİYETİ",
-                    badgeText: "Finansal Model",
-                    description:
-                        "Geçmişte tütüne harcanan düz tutar ile, bu paranın yatırım araçlarında (Altın / Bileşik Getiri) değerlendirilmiş olması durumundaki tahmini bugünkü Fırsat Maliyeti simülasyonudur.",
-                    icon: Icons.account_balance_wallet_rounded,
-                    accentColor: accentColor,
-                    keyTakeaways: [
-                      {
-                        "label": "Düz Harcama",
-                        "value": analyticsData.formattedHistoricalExpenditure
-                      },
-                      {
-                        "label": "Fırsat Maliyeti (Altın/Borsa)",
-                        "value": analyticsData.formattedOpportunityCost
-                      },
-                      {
-                        "label": "Bileşik Büyüme",
-                        "value": "Yıllık %12 tahmini bileşik getiri oranı baz alınmıştır."
-                      },
-                    ],
-                  );
-                },
-                valueWidget: Text(
-                  analyticsData.formattedHistoricalExpenditure.isEmpty
-                      ? "474.500 ₺"
-                      : analyticsData.formattedHistoricalExpenditure,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  softWrap: false,
-                  style: GoogleFonts.plusJakartaSans(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w700,
-                    color: Colors.white,
-                    letterSpacing: -0.5,
-                    fontFeatures: const <FontFeature>[
-                      FontFeature.tabularFigures(),
-                    ],
-                  ),
-                ),
-                subBadge: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                  decoration: BoxDecoration(
-                    color: Colors.amber.withOpacity(0.15),
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(
-                      color: Colors.amber.withOpacity(0.4),
-                      width: 0.5,
-                    ),
-                  ),
-                  child: Text(
-                    "Fırsat: ${analyticsData.formattedOpportunityCost}",
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: GoogleFonts.plusJakartaSans(
-                      fontSize: 9,
-                      fontWeight: FontWeight.w800,
-                      color: Colors.amberAccent,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: _buildBentoCard(
-                context: context,
-                accentColor: accentColor,
-                iconData: Icons.speed_rounded,
-                title: "Nikotin Yükü",
-                onTap: () {
-                  showMetricInfoDialog(
-                    context,
-                    title: "NİKOTİN YÜKÜ & PAKET-YIL",
-                    badgeText: "Tıbbi Ölçüt",
-                    description:
-                        "Paket-Yıl (Pack-Years), tıpta toplam maruz kalınan tütün toksisitesini belirlemede kullanılan uluslararası biyomedikal standarttır. Günde içilen paket ile yıl sayısının çarpımıdır.",
-                    icon: Icons.speed_rounded,
-                    accentColor: accentColor,
-                    keyTakeaways: [
-                      {
-                        "label": "Mevcut Yük",
-                        "value": "${willpowerData.packYears.toStringAsFixed(1)} Paket/Yıl"
-                      },
-                      {
-                        "label": "Risk Kategorisi",
-                        "value": willpowerData.exposureCategory.isNotEmpty
-                            ? willpowerData.exposureCategory
-                            : "Yüksek Maruziyet"
-                      },
-                      {
-                        "label": "Detoks Süreci",
-                        "value": "Sigara bırakıldığında toksisite seviyesi kademeli olarak sıfırlanır."
-                      },
-                    ],
-                  );
-                },
-                valueWidget: Text(
-                  "${willpowerData.packYears.toStringAsFixed(1)} Paket/Yıl",
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  softWrap: false,
-                  style: GoogleFonts.plusJakartaSans(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w700,
-                    color: Colors.white,
-                    letterSpacing: -0.3,
-                  ),
-                ),
-                subBadge: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                  decoration: BoxDecoration(
-                    color: accentColor.withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(
-                      color: accentColor.withValues(alpha: 0.3),
-                      width: 0.5,
-                    ),
-                  ),
-                  child: Text(
-                    willpowerData.exposureCategory.isNotEmpty
-                        ? willpowerData.exposureCategory
-                        : "Yüksek Maruziyet",
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: GoogleFonts.plusJakartaSans(
-                      fontSize: 10,
-                      fontWeight: FontWeight.w700,
-                      color: accentColor,
-                    ),
-                  ),
-                ),
-              ),
-            ),
+    return _buildBentoCard(
+      context: context,
+      accentColor: accentColor,
+      iconData: Icons.account_balance_wallet_rounded,
+      title: "Geçmiş Bilanço",
+      onTap: () {
+        showMetricInfoDialog(
+          context,
+          title: "GEÇMİŞ BİLANÇO & FIRSAT MALİYETİ",
+          badgeText: "Finansal Model",
+          description:
+              "Geçmişte tütüne harcanan düz tutar ile, bu paranın yatırım araçlarında (Altın / Bileşik Getiri) değerlendirilmiş olması durumundaki tahmini bugünkü Fırsat Maliyeti simülasyonudur.",
+          icon: Icons.account_balance_wallet_rounded,
+          accentColor: accentColor,
+          keyTakeaways: [
+            {
+              "label": "Düz Harcama",
+              "value": analyticsData.formattedHistoricalExpenditure
+            },
+            {
+              "label": "Fırsat Maliyeti (Altın/Borsa)",
+              "value": analyticsData.formattedOpportunityCost
+            },
+            {
+              "label": "Bileşik Büyüme",
+              "value": "Yıllık %12 tahmini bileşik getiri oranı baz alınmıştır."
+            },
+          ],
+        );
+      },
+      valueWidget: Text(
+        analyticsData.formattedHistoricalExpenditure.isEmpty
+            ? "474.500 ₺"
+            : analyticsData.formattedHistoricalExpenditure,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        softWrap: false,
+        style: GoogleFonts.plusJakartaSans(
+          fontSize: 18,
+          fontWeight: FontWeight.w700,
+          color: Colors.white,
+          letterSpacing: -0.5,
+          fontFeatures: const [
+            FontFeature.tabularFigures(),
           ],
         ),
-        const SizedBox(height: 12),
-
-        // Row 2: Card 3 (Crave Control) & Card 4 (Willpower Performance)
-        Row(
-          children: <Widget>[
-            Expanded(
-              child: _buildBentoCard(
-                context: context,
-                accentColor: accentColor,
-                iconData: Icons.shield_rounded,
-                title: "Kriz Kontrolü",
-                onTap: () {
-                  showMetricInfoDialog(
-                    context,
-                    title: "KRİZ KONTROLÜ & DİRENÇ",
-                    badgeText: "Nörolojik Yeniden Yapılanma",
-                    description:
-                        "Nikotin krizleri ortalama 3 ile 5 dakika sürer. Başarıyla atlatılan her kriz, beyindeki nikotin reseptörlerinin duyarsızlaşmasını sağlar ve bağımlılık bağlarını kırar.",
-                    icon: Icons.shield_rounded,
-                    accentColor: accentColor,
-                    keyTakeaways: [
-                      {
-                        "label": "Engellenen Kriz",
-                        "value": "${willpowerData.totalCrisesResisted} Adet"
-                      },
-                      {
-                        "label": "Ort. Şiddet",
-                        "value": "${willpowerData.averageResistedIntensity.toStringAsFixed(1)}/10"
-                      },
-                      {
-                        "label": "Nöronal Etki",
-                        "value": "Direnilen her kriz irade kasınızı kalıcı olarak güçlendirir."
-                      },
-                    ],
-                  );
-                },
-                valueWidget: Text(
-                  "Engellenen: ${willpowerData.totalCrisesResisted} • Şiddet: ${willpowerData.averageResistedIntensity.toStringAsFixed(1)}/10",
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  softWrap: false,
-                  style: GoogleFonts.plusJakartaSans(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                    color: Colors.white,
-                    letterSpacing: -0.3,
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: _buildBentoCard(
-                context: context,
-                accentColor: accentColor,
-                iconData: Icons.workspace_premium_rounded,
-                title: "İrade Performansı",
-                onTap: () {
-                  showMetricInfoDialog(
-                    context,
-                    title: "İRADE PERFORMANSI & SKOR",
-                    badgeText: "Bütünsel Performans",
-                    description:
-                        "Dumansız gün sayısı, engellenen kriz şiddetleri ve psikolojik kararlılık indeksinizin dinamik kombinasyonuyla hesaplanan irade puanınızdır.",
-                    icon: Icons.workspace_premium_rounded,
-                    accentColor: accentColor,
-                    keyTakeaways: [
-                      {
-                        "label": "Mevcut Skor",
-                        "value": "${willpowerData.willpowerScore} Puan"
-                      },
-                      {
-                        "label": "Dayanıklılık Seviyesi",
-                        "value": willpowerData.resilienceTier
-                      },
-                      {
-                        "label": "Hedef",
-                        "value": "1000 Puan ve üzeri 'Usta Zihin' seviyesini temsil eder."
-                      },
-                    ],
-                  );
-                },
-                valueWidget: Text(
-                  "${willpowerData.willpowerScore} Puan • ${willpowerData.resilienceTier}",
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  softWrap: false,
-                  style: GoogleFonts.plusJakartaSans(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                    color: Colors.white,
-                    letterSpacing: -0.3,
-                  ),
-                ),
-              ),
-            ),
-          ],
+      ),
+      subBadge: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+        decoration: BoxDecoration(
+          color: Colors.amber.withOpacity(0.15),
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(
+            color: Colors.amber.withOpacity(0.4),
+            width: 0.5,
+          ),
         ),
-      ],
+        child: Text(
+          "Fırsat Maliyeti: ${analyticsData.formattedOpportunityCost}",
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: GoogleFonts.plusJakartaSans(
+            fontSize: 10,
+            fontWeight: FontWeight.w800,
+            color: Colors.amberAccent,
+          ),
+        ),
+      ),
     );
   }
 

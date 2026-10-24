@@ -4,7 +4,6 @@ import '../../../../core/services/audio_service.dart';
 import '../../../../core/providers/haptic_provider.dart';
 import '../providers/sos_ui_provider.dart';
 import '../providers/stats_provider.dart';
-import 'urge_log_dialog.dart';
 import '../providers/breathing_provider.dart';
 
 class UrgeButton extends ConsumerStatefulWidget {
@@ -67,10 +66,6 @@ class _UrgeButtonState extends ConsumerState<UrgeButton> with SingleTickerProvid
     final double baseSize = widget.isLarge ? 63 : 50;
 
     return GestureDetector(
-      onLongPress: () {
-        haptics.heavy();
-        ref.read(breathingProvider.notifier).startExercise();
-      },
       onTapDown: (_) {
         setState(() => _isPressed = true);
         ref.read(sosPressedProvider.notifier).state = true;
@@ -90,11 +85,10 @@ class _UrgeButtonState extends ConsumerState<UrgeButton> with SingleTickerProvid
         if (isCrisis) {
           await haptics.rhythmicPulse(120); 
         } else {
-          await haptics.success();
+          await haptics.heavy();
         }
         
-        if (!context.mounted) return;
-        _showUrgeDialog(context);
+        ref.read(breathingProvider.notifier).startExercise();
       },
       child: AnimatedBuilder(
         animation: _pulseController,
@@ -138,29 +132,6 @@ class _UrgeButtonState extends ConsumerState<UrgeButton> with SingleTickerProvid
           color: Colors.red.withValues(alpha: maxOpacity * (1 - _pulseController.value)),
           width: 2,
         ),
-      ),
-    );
-  }
-
-  void _showUrgeDialog(BuildContext context) {
-    Navigator.of(context).push(
-      PageRouteBuilder<void>(
-        pageBuilder: (BuildContext context, Animation<double> animation, Animation<double> secondaryAnimation) {
-          return const UrgeLogDialog();
-        },
-        transitionsBuilder: (BuildContext context, Animation<double> animation, Animation<double> secondaryAnimation, Widget child) {
-          final CurvedAnimation curvedAnimation = CurvedAnimation(
-            parent: animation,
-            curve: Curves.easeOutCubic,
-          );
-          return SlideTransition(
-            position: Tween<Offset>(
-              begin: const Offset(0.0, 1.0), // Full screen slide up from bottom
-              end: Offset.zero,
-            ).animate(curvedAnimation),
-            child: child,
-          );
-        },
       ),
     );
   }

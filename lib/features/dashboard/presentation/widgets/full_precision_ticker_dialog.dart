@@ -158,19 +158,19 @@ class _FullPrecisionTickerDialogState
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
                                       Text(
-                                        "DETAYLI ZAMAN DÖKÜMÜ",
+                                        "ZAMAN ANALİZİ",
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
                                         style: GoogleFonts.plusJakartaSans(
-                                          fontSize: 15,
-                                          fontWeight: FontWeight.bold,
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.w800,
                                           color: Colors.white,
-                                          letterSpacing: 0.8,
+                                          letterSpacing: 1.0,
                                         ),
                                       ),
                                       const SizedBox(height: 2),
                                       Text(
-                                        "Sigarasız İlerleme Dökümü",
+                                        "Canlı Sigarasızlık Süresi",
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
                                         style: GoogleFonts.plusJakartaSans(
@@ -254,7 +254,7 @@ class _FullPrecisionTickerDialogState
                               maxValue: maxDaysInCurrentMonth,
                               unitSuffix: "Gün",
                               accentColor: const Color(0xFF10B981),
-                              ringSize: 74,
+                              ringSize: 84,
                             ),
                           ),
                           const SizedBox(width: 10),
@@ -265,7 +265,7 @@ class _FullPrecisionTickerDialogState
                               maxValue: 24,
                               unitSuffix: "Saat",
                               accentColor: const Color(0xFF3B82F6),
-                              ringSize: 74,
+                              ringSize: 84,
                             ),
                           ),
                         ],
@@ -282,7 +282,7 @@ class _FullPrecisionTickerDialogState
                               maxValue: 60,
                               unitSuffix: "Dk",
                               accentColor: const Color(0xFF38BDF8),
-                              ringSize: 74,
+                              ringSize: 84,
                             ),
                           ),
                           const SizedBox(width: 10),
@@ -294,7 +294,7 @@ class _FullPrecisionTickerDialogState
                               unitSuffix: "Sn",
                               accentColor: const Color(0xFF00E676),
                               isLive: true,
-                              ringSize: 74,
+                              ringSize: 84,
                             ),
                           ),
                         ],
@@ -447,44 +447,164 @@ class _GaugeRingPainter extends CustomPainter {
     required this.progress,
     required this.accentColor,
     required this.trackColor,
-    this.strokeWidth = 5.5,
+    this.strokeWidth = 6.0,
   });
 
   @override
   void paint(Canvas canvas, Size size) {
     final center = Offset(size.width / 2, size.height / 2);
-    final radius = (size.width - strokeWidth) / 2;
+    final radius = size.width / 2;
 
-    // Track
-    final trackPaint = Paint()
-      ..color = trackColor
+    if (radius <= 0) return;
+
+    final clampedProgress = progress.clamp(0.0, 1.0);
+    const startAngle = -math.pi / 2;
+    final sweepAngle = 2 * math.pi * clampedProgress;
+    final endAngle = startAngle + sweepAngle;
+
+    // 1. Inner Circle Background & Glow
+    final double innerRadius = radius * 0.45;
+    
+    // Inner dark background
+    final innerBgPaint = Paint()
+      ..color = Colors.black.withOpacity(0.5)
+      ..style = PaintingStyle.fill;
+    canvas.drawCircle(center, innerRadius, innerBgPaint);
+
+    // Inner glowing border
+    final innerBorderGlowPaint = Paint()
+      ..color = accentColor.withOpacity(0.5)
       ..style = PaintingStyle.stroke
-      ..strokeWidth = strokeWidth;
+      ..strokeWidth = 4.0
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6.0);
+    canvas.drawCircle(center, innerRadius, innerBorderGlowPaint);
 
-    canvas.drawCircle(center, radius, trackPaint);
+    final innerBorderPaint = Paint()
+      ..color = accentColor
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.0;
+    canvas.drawCircle(center, innerRadius, innerBorderPaint);
 
-    // Progress Arc
-    if (progress > 0) {
-      final progressPaint = Paint()
-        ..color = accentColor
+    // 2. Middle Segmented Progress Ring
+    final double midRadiusBase = radius * 0.68;
+    final double midStrokeWidth = radius * 0.22;
+    const int totalSegments = 36;
+    const double gapAngle = math.pi / 180 * 2.5; // 2.5 degrees gap
+    final double segmentAngle = (2 * math.pi / totalSegments) - gapAngle;
+
+    final Paint midTrackPaint = Paint()
+      ..color = trackColor.withOpacity(0.15)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = midStrokeWidth;
+
+    final Paint midProgressPaint = Paint()
+      ..color = accentColor
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = midStrokeWidth;
+
+    for (int i = 0; i < totalSegments; i++) {
+      final double currentStartAngle = startAngle + (i * (segmentAngle + gapAngle));
+      // Check if this segment falls under progress
+      if (clampedProgress > 0 && currentStartAngle < startAngle + sweepAngle - (segmentAngle / 2)) {
+        canvas.drawArc(
+          Rect.fromCircle(center: center, radius: midRadiusBase),
+          currentStartAngle,
+          segmentAngle,
+          false,
+          midProgressPaint,
+        );
+      } else {
+        canvas.drawArc(
+          Rect.fromCircle(center: center, radius: midRadiusBase),
+          currentStartAngle,
+          segmentAngle,
+          false,
+          midTrackPaint,
+        );
+      }
+    }
+
+    // Draw concentric lines to create a grid effect over the segments
+    final Paint gridLinePaint = Paint()
+      ..color = const Color(0xFF1E293B).withOpacity(0.9)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.0;
+    
+    canvas.drawCircle(center, midRadiusBase - midStrokeWidth / 4, gridLinePaint);
+    canvas.drawCircle(center, midRadiusBase + midStrokeWidth / 4, gridLinePaint);
+
+    // 3. Outer Dashed Ring
+    final double outerDashRadius = radius * 0.92;
+    final double outerDashLength = radius * 0.06;
+    const int totalOuterDashes = 72;
+    
+    final Paint outerDashTrackPaint = Paint()
+      ..color = trackColor.withOpacity(0.2)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.2;
+
+    final Paint outerDashProgressPaint = Paint()
+      ..color = accentColor
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.5;
+
+    for (int i = 0; i < totalOuterDashes; i++) {
+      final double angle = startAngle + (i * (2 * math.pi / totalOuterDashes));
+      final double startX = center.dx + (outerDashRadius - outerDashLength) * math.cos(angle);
+      final double startY = center.dy + (outerDashRadius - outerDashLength) * math.sin(angle);
+      final double endX = center.dx + outerDashRadius * math.cos(angle);
+      final double endY = center.dy + outerDashRadius * math.sin(angle);
+
+      // Normalize angle for comparison with sweep angle
+      double normalizedAngle = angle;
+      if (normalizedAngle < startAngle) {
+        normalizedAngle += 2 * math.pi;
+      }
+      
+      if (clampedProgress > 0 && (normalizedAngle - startAngle) <= sweepAngle) {
+        canvas.drawLine(Offset(startX, startY), Offset(endX, endY), outerDashProgressPaint);
+      } else {
+        canvas.drawLine(Offset(startX, startY), Offset(endX, endY), outerDashTrackPaint);
+      }
+    }
+
+    // Outer faint continuous line
+    final outerRadiusBase = radius * 0.95;
+    final Paint outerLinePaint = Paint()
+      ..color = trackColor.withOpacity(0.15)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 0.5;
+    canvas.drawCircle(center, outerRadiusBase, outerLinePaint);
+
+    // 4. Indicator Needle
+    if (clampedProgress > 0) {
+      final double needleStartX = center.dx + innerRadius * math.cos(endAngle);
+      final double needleStartY = center.dy + innerRadius * math.sin(endAngle);
+      final double needleEndX = center.dx + outerRadiusBase * math.cos(endAngle);
+      final double needleEndY = center.dy + outerRadiusBase * math.sin(endAngle);
+
+      final Paint needlePaint = Paint()
+        ..color = Colors.white
         ..style = PaintingStyle.stroke
-        ..strokeWidth = strokeWidth
+        ..strokeWidth = 1.5
         ..strokeCap = StrokeCap.round;
 
-      final sweepAngle = 2 * math.pi * progress.clamp(0.001, 1.0);
-      canvas.drawArc(
-        Rect.fromCircle(center: center, radius: radius),
-        -math.pi / 2,
-        sweepAngle,
-        false,
-        progressPaint,
-      );
+      final Paint needleGlowPaint = Paint()
+        ..color = accentColor
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 4.0
+        ..strokeCap = StrokeCap.round
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4.0);
+
+      canvas.drawLine(Offset(needleStartX, needleStartY), Offset(needleEndX, needleEndY), needleGlowPaint);
+      canvas.drawLine(Offset(needleStartX, needleStartY), Offset(needleEndX, needleEndY), needlePaint);
     }
   }
 
   @override
   bool shouldRepaint(covariant _GaugeRingPainter oldDelegate) {
     return oldDelegate.progress != progress ||
-        oldDelegate.accentColor != accentColor;
+        oldDelegate.accentColor != accentColor ||
+        oldDelegate.strokeWidth != strokeWidth;
   }
 }

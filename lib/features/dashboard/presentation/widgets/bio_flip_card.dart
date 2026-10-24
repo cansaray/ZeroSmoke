@@ -1,5 +1,4 @@
 import 'dart:math' as math;
-import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -54,6 +53,7 @@ class _BioFlipCardState extends ConsumerState<BioFlipCard> {
     final double clampedProgress = widget.progress.clamp(0.0, 1.0);
     final bool isCompleted = clampedProgress >= 1.0;
     final bool isInProgress = clampedProgress > 0.0 && clampedProgress < 1.0;
+    final int percentInt = (clampedProgress * 100).toInt();
 
     // Neon Border and Glow Styling
     final Color neonColor = isCompleted
@@ -72,100 +72,96 @@ class _BioFlipCardState extends ConsumerState<BioFlipCard> {
           ]
         : <BoxShadow>[];
 
-    final double cardHeight = widget.height ?? (widget.isDashboardView ? 190.0 : 215.0);
-    final int milestoneKey = widget.milestone.title.hashCode;
+    final double cardHeight = widget.height ?? (widget.isDashboardView ? 200.0 : 220.0);
 
-    return GestureDetector(
+    return Semantics(
+      label: "${widget.milestone.title}, ${widget.milestone.timeText}, ilerleme: %$percentInt.",
+      hint: "Detayları ve biyolojik etkiyi görmek için dokunun",
+      button: true,
       onTap: _toggleFlip,
-      behavior: HitTestBehavior.opaque,
-      child: TweenAnimationBuilder<double>(
-        key: ValueKey<String>('flip_builder_$milestoneKey'),
-        tween: Tween<double>(begin: 0.0, end: _isFlipped ? math.pi : 0.0),
-        duration: const Duration(milliseconds: 500),
-        curve: Curves.easeInOut,
-        builder: (BuildContext context, double angle, Widget? child) {
-          final bool isFront = angle < (math.pi / 2);
+      child: GestureDetector(
+        onTap: _toggleFlip,
+        behavior: HitTestBehavior.opaque,
+        child: TweenAnimationBuilder<double>(
+          tween: Tween<double>(begin: 0.0, end: _isFlipped ? math.pi : 0.0),
+          duration: const Duration(milliseconds: 500),
+          curve: Curves.easeInOut,
+          builder: (BuildContext context, double angle, Widget? child) {
+            final bool isFront = angle < (math.pi / 2);
 
-          return Transform(
-            key: ValueKey<String>('transform_$milestoneKey'),
-            transform: Matrix4.identity()
-              ..setEntry(3, 2, 0.001) // Realistic 3D perspective depth
-              ..rotateY(angle),
-            alignment: Alignment.center,
-            child: isFront
-                ? _buildGlassCardWrapper(
-                    key: ValueKey<String>('front_$milestoneKey'),
-                    height: cardHeight,
-                    neonColor: neonColor,
-                    glowShadows: glowShadows,
-                    child: _buildFrontSide(
-                      neonColor: neonColor,
-                      progress: clampedProgress,
-                      isCompleted: isCompleted,
-                      isInProgress: isInProgress,
-                    ),
-                  )
-                : Transform(
-                    key: ValueKey<String>('back_transform_$milestoneKey'),
-                    // Mirror rotation inversion so back side text renders correctly
-                    transform: Matrix4.identity()..rotateY(math.pi),
-                    alignment: Alignment.center,
-                    child: _buildGlassCardWrapper(
-                      key: ValueKey<String>('back_$milestoneKey'),
-                      height: cardHeight,
+            return Transform(
+              transform: Matrix4.identity()
+                ..setEntry(3, 2, 0.001) // Realistic 3D perspective depth
+                ..rotateY(angle),
+              alignment: Alignment.center,
+              child: isFront
+                  ? _buildGlassCardWrapper(
+                      cardHeight: cardHeight,
                       neonColor: neonColor,
                       glowShadows: glowShadows,
-                      child: _buildBackSide(
+                      child: _buildFrontSide(
                         neonColor: neonColor,
+                        progress: clampedProgress,
                         isCompleted: isCompleted,
+                        isInProgress: isInProgress,
+                      ),
+                    )
+                  : Transform(
+                      // Mirror rotation inversion so back side text renders correctly
+                      transform: Matrix4.identity()..rotateY(math.pi),
+                      alignment: Alignment.center,
+                      child: _buildGlassCardWrapper(
+                        cardHeight: cardHeight,
+                        neonColor: neonColor,
+                        glowShadows: glowShadows,
+                        child: _buildBackSide(
+                          neonColor: neonColor,
+                          isCompleted: isCompleted,
+                        ),
                       ),
                     ),
-                  ),
-          );
-        },
+            );
+          },
+        ),
       ),
     );
   }
 
-  /// Glassmorphism Base Container
+  /// Glassmorphism Base Container with Fixed Height
   Widget _buildGlassCardWrapper({
-    Key? key,
-    required double height,
+    required double cardHeight,
     required Color neonColor,
     required List<BoxShadow> glowShadows,
     required Widget child,
   }) {
     return Container(
-      key: key,
-      height: height,
+      height: cardHeight,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(24),
         boxShadow: glowShadows,
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(24),
-        child: BackdropFilter(
-          filter: ui.ImageFilter.blur(sigmaX: 16, sigmaY: 16),
-          child: Container(
-            padding: const EdgeInsets.all(18),
-            decoration: BoxDecoration(
-              color: const Color(0xFF121620).withValues(alpha: 0.88),
-              borderRadius: BorderRadius.circular(24),
-              border: Border.all(
-                color: neonColor.withOpacity(0.45),
-                width: 1.2,
-              ),
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  const Color(0xFF1A1F2C).withOpacity(0.92),
-                  const Color(0xFF0D1017).withOpacity(0.85),
-                ],
-              ),
+        child: Container(
+          height: cardHeight,
+          padding: const EdgeInsets.all(18),
+          decoration: BoxDecoration(
+            color: const Color(0xFF121620).withValues(alpha: 0.88),
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(
+              color: neonColor.withOpacity(0.45),
+              width: 1.2,
             ),
-            child: child,
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                const Color(0xFF1A1F2C).withOpacity(0.92),
+                const Color(0xFF0D1017).withOpacity(0.85),
+              ],
+            ),
           ),
+          child: child,
         ),
       ),
     );
@@ -221,24 +217,35 @@ class _BioFlipCardState extends ConsumerState<BioFlipCard> {
                 ],
               ),
             ),
-            Row(
-              children: [
-                Icon(
-                  Icons.flip_rounded,
-                  size: 16,
-                  color: Colors.white.withOpacity(0.45),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+              decoration: BoxDecoration(
+                color: Colors.white.withOpacity(0.08),
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(
+                  color: Colors.white.withOpacity(0.12),
+                  width: 0.6,
                 ),
-                const SizedBox(width: 4),
-                Text(
-                  "ÇEVİR",
-                  style: GoogleFonts.plusJakartaSans(
-                    fontSize: 9.5,
-                    fontWeight: FontWeight.w700,
-                    color: Colors.white.withOpacity(0.45),
-                    letterSpacing: 0.8,
+              ),
+              child: Row(
+                children: [
+                  Icon(
+                    Icons.threed_rotation_rounded,
+                    size: 14,
+                    color: Colors.white.withOpacity(0.65),
                   ),
-                ),
-              ],
+                  const SizedBox(width: 4),
+                  Text(
+                    "ÇEVİR",
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 9.5,
+                      fontWeight: FontWeight.w700,
+                      color: Colors.white.withOpacity(0.65),
+                      letterSpacing: 0.8,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ],
         ),
@@ -358,24 +365,35 @@ class _BioFlipCardState extends ConsumerState<BioFlipCard> {
                 ),
               ],
             ),
-            Row(
-              children: [
-                Icon(
-                  Icons.undo_rounded,
-                  size: 16,
-                  color: Colors.white.withOpacity(0.45),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+              decoration: BoxDecoration(
+                color: Colors.white.withOpacity(0.08),
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(
+                  color: Colors.white.withOpacity(0.12),
+                  width: 0.6,
                 ),
-                const SizedBox(width: 4),
-                Text(
-                  "GERİ",
-                  style: GoogleFonts.plusJakartaSans(
-                    fontSize: 9.5,
-                    fontWeight: FontWeight.w700,
-                    color: Colors.white.withOpacity(0.45),
-                    letterSpacing: 0.8,
+              ),
+              child: Row(
+                children: [
+                  Icon(
+                    Icons.undo_rounded,
+                    size: 14,
+                    color: Colors.white.withOpacity(0.65),
                   ),
-                ),
-              ],
+                  const SizedBox(width: 4),
+                  Text(
+                    "GERİ",
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 9.5,
+                      fontWeight: FontWeight.w700,
+                      color: Colors.white.withOpacity(0.65),
+                      letterSpacing: 0.8,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ],
         ),
