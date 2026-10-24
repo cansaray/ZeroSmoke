@@ -16,7 +16,6 @@ import 'package:zero_smoke/core/ui/animations/breathing_circle.dart';
 import 'package:zero_smoke/core/services/notification_service.dart';
 import 'package:zero_smoke/core/utils/currency_formatter.dart';
 import 'package:zero_smoke/features/achievements/presentation/providers/medal_ceremony_provider.dart';
-import 'package:zero_smoke/features/achievements/presentation/screens/achievements_screen.dart';
 import 'package:zero_smoke/features/dashboard/presentation/providers/focus_provider.dart';
 import 'package:zero_smoke/features/dashboard/presentation/providers/milestone_provider.dart';
 import 'package:zero_smoke/features/dashboard/presentation/providers/mood_provider.dart';
@@ -31,146 +30,12 @@ import '../providers/hero_timer_style_provider.dart';
 import '../widgets/water_capsule_widget.dart';
 import '../widgets/glass_sphere_sos_button.dart';
 import '../widgets/full_precision_ticker_dialog.dart';
-import 'health_gains_screen.dart';
-import 'analytics_dashboard.dart';
 import '../widgets/medal_ceremony_overlay.dart';
 import 'main_navigation_screen.dart';
-
-/// Zero Smoke Gamification Rank Tier Model
-class GamificationRank {
-  final String title;
-  final String phaseName;
-  final Color primaryColor;
-  final Color secondaryColor;
-  final IconData icon;
-  final int level;
-
-  const GamificationRank({
-    required this.title,
-    required this.phaseName,
-    required this.primaryColor,
-    required this.secondaryColor,
-    required this.icon,
-    required this.level,
-  });
-
-  static const GamificationRank defaultRank = GamificationRank(
-    title: "BAŞLANGIÇ",
-    phaseName: "DETOX",
-    primaryColor: Color(0xFF38BDF8),
-    secondaryColor: Color(0xFF10B981),
-    icon: Icons.electric_bolt_rounded,
-    level: 1,
-  );
-
-  static GamificationRank fromDuration(Duration? duration) {
-    if (duration == null || duration.isNegative) {
-      return defaultRank;
-    }
-    final int days = duration.inDays;
-
-    if (days >= 730) {
-      return const GamificationRank(
-        title: "ÖZGÜR RUH",
-        phaseName: "FREE SPIRIT",
-        primaryColor: Color(0xFF8B5CF6),
-        secondaryColor: Color(0xFF6D28D9),
-        icon: Icons.all_inclusive_rounded,
-        level: 11,
-      );
-    } else if (days >= 365) {
-      return const GamificationRank(
-        title: "ÇELİK İRADE",
-        phaseName: "STEEL WILL",
-        primaryColor: Color(0xFFEF4444),
-        secondaryColor: Color(0xFFB91C1C),
-        icon: Icons.local_fire_department_rounded,
-        level: 10,
-      );
-    } else if (days >= 270) {
-      return const GamificationRank(
-        title: "KORUYUCU",
-        phaseName: "PROTECTOR",
-        primaryColor: Color(0xFFF59E0B),
-        secondaryColor: Color(0xFFD97706),
-        icon: Icons.shield_moon_rounded,
-        level: 9,
-      );
-    } else if (days >= 180) {
-      return const GamificationRank(
-        title: "SAF NEFES",
-        phaseName: "PURE BREATH",
-        primaryColor: Color(0xFFE2E8F0),
-        secondaryColor: Color(0xFF94A3B8),
-        icon: Icons.diamond_rounded,
-        level: 8,
-      );
-    } else if (days >= 90) {
-      return const GamificationRank(
-        title: "EGEMENLİK",
-        phaseName: "SOVEREIGNTY",
-        primaryColor: Color(0xFF6366F1),
-        secondaryColor: Color(0xFF4338CA),
-        icon: Icons.workspace_premium_rounded,
-        level: 7,
-      );
-    } else if (days >= 30) {
-      return const GamificationRank(
-        title: "YÜKSELİŞ",
-        phaseName: "ASCENSION",
-        primaryColor: Color(0xFF3B82F6),
-        secondaryColor: Color(0xFF1D4ED8),
-        icon: Icons.military_tech_rounded,
-        level: 6,
-      );
-    } else if (days >= 14) {
-      return const GamificationRank(
-        title: "DİRİLİŞ",
-        phaseName: "RESURRECTION",
-        primaryColor: Color(0xFF10B981),
-        secondaryColor: Color(0xFF047857),
-        icon: Icons.eco_rounded,
-        level: 5,
-      );
-    } else if (days >= 7) {
-      return const GamificationRank(
-        title: "SAVAŞÇI",
-        phaseName: "WARRIOR",
-        primaryColor: Color(0xFF14B8A6),
-        secondaryColor: Color(0xFF0F766E),
-        icon: Icons.shield_rounded,
-        level: 4,
-      );
-    } else if (days >= 3) {
-      return const GamificationRank(
-        title: "ARINMA",
-        phaseName: "PURIFICATION",
-        primaryColor: Color(0xFF06B6D4),
-        secondaryColor: Color(0xFF0369A1),
-        icon: Icons.water_drop_rounded,
-        level: 3,
-      );
-    } else if (days >= 1) {
-      return const GamificationRank(
-        title: "DİRENİŞ",
-        phaseName: "RESISTANCE",
-        primaryColor: Color(0xFF38BDF8),
-        secondaryColor: Color(0xFF0284C7),
-        icon: Icons.bolt_rounded,
-        level: 2,
-      );
-    } else {
-      return const GamificationRank(
-        title: "BAŞLANGIÇ",
-        phaseName: "İLK ADIM",
-        primaryColor: Color(0xFF38BDF8),
-        secondaryColor: Color(0xFF0EA5E9),
-        icon: Icons.electric_bolt_rounded,
-        level: 1,
-      );
-    }
-  }
-}
+import 'package:zero_smoke/features/dashboard/domain/models/gamification_rank.dart';
+import '../painters/dashboard_painters.dart';
+import '../widgets/flip_bento_card.dart';
+import '../widgets/marquee_text.dart';
 
 class DashboardScreen extends ConsumerStatefulWidget {
   const DashboardScreen({super.key});
@@ -1018,7 +883,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
           Positioned.fill(
             child: RepaintBoundary(
               child: CustomPaint(
-                painter: _EclipseRingPainter(
+                painter: EclipseRingPainter(
                   ringColor: primaryColor,
                   backgroundColor: const Color(0xFF131B26),
                   progressValue: progressValue,
@@ -1500,7 +1365,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
       }
     });
 
-    final QuitStats metrics = ref.read(quitStatsProvider).value ??
+    final QuitStats metrics = ref.watch(quitStatsProvider).value ??
         QuitStats(
           startDate: DateTime.now(),
           duration: Duration.zero,
@@ -1541,7 +1406,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
             right: -60,
             child: RepaintBoundary(
               child: ImageFiltered(
-                imageFilter: ui.ImageFilter.blur(sigmaX: 120, sigmaY: 120),
+                imageFilter: ui.ImageFilter.blur(sigmaX: 32, sigmaY: 32),
                 child: Container(
                   width: 260,
                   height: 260,
@@ -1558,7 +1423,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
             left: -80,
             child: RepaintBoundary(
               child: ImageFiltered(
-                imageFilter: ui.ImageFilter.blur(sigmaX: 120, sigmaY: 120),
+                imageFilter: ui.ImageFilter.blur(sigmaX: 32, sigmaY: 32),
                 child: Container(
                   width: 260,
                   height: 260,
@@ -1726,7 +1591,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                                                 child: Row(
                                                   children: [
                                                     Expanded(
-                                                      child: _FlipBentoCard(
+                                                      child: FlipBentoCard(
                                                         title: "TASARRUF",
                                                         value: CurrencyFormatter.format(metrics.savedMoney),
                                                         accentColor: const Color(0xFF10B981),
@@ -1737,7 +1602,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                                                     ),
                                                     const SizedBox(width: 6),
                                                     Expanded(
-                                                      child: _FlipBentoCard(
+                                                      child: FlipBentoCard(
                                                         title: "ÖMÜR KAZANCI",
                                                         value: _formatLifeRegained(metrics.lifeRegainedMinutes),
                                                         accentColor: const Color(0xFFFF2A6D),
@@ -1754,7 +1619,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                                                 child: Row(
                                                   children: [
                                                     Expanded(
-                                                      child: _FlipBentoCard(
+                                                      child: FlipBentoCard(
                                                         title: "DUMANSIZ SİGARA",
                                                         value: CurrencyFormatter.formatInteger(metrics.notSmokedCount, suffix: 'Adet'),
                                                         accentColor: const Color(0xFF00E5FF),
@@ -1765,7 +1630,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                                                     ),
                                                     const SizedBox(width: 6),
                                                     Expanded(
-                                                      child: _FlipBentoCard(
+                                                      child: FlipBentoCard(
                                                         title: "TEMİZ NEFES",
                                                         value: CurrencyFormatter.formatInteger((metrics.notSmokedCount * 0.5).toInt(), suffix: 'L'),
                                                         accentColor: const Color(0xFF8B5CF6),
@@ -1787,7 +1652,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                                                 child: Row(
                                                   children: [
                                                     Expanded(
-                                                      child: _FlipBentoCard(
+                                                      child: FlipBentoCard(
                                                         title: "GÜNCEL UNVAN",
                                                         value: currentRank.title,
                                                         accentColor: currentRank.primaryColor,
@@ -1798,7 +1663,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                                                     ),
                                                     const SizedBox(width: 6),
                                                     Expanded(
-                                                      child: _FlipBentoCard(
+                                                      child: FlipBentoCard(
                                                         title: "İRADE STREAK",
                                                         value: "${metrics.days} Gün",
                                                         accentColor: const Color(0xFFF59E0B),
@@ -1815,7 +1680,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                                                 child: Row(
                                                   children: [
                                                     Expanded(
-                                                      child: _FlipBentoCard(
+                                                      child: FlipBentoCard(
                                                         title: "SAĞLIK ARINMASI",
                                                         value: "%${(metrics.targetProgress * 100).toInt()}",
                                                         accentColor: const Color(0xFFEC4899),
@@ -1826,7 +1691,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                                                     ),
                                                     const SizedBox(width: 6),
                                                     Expanded(
-                                                      child: _FlipBentoCard(
+                                                      child: FlipBentoCard(
                                                         title: "KAZANÇ GÜCÜ",
                                                         value: "₺${(metrics.savedMoney * 1.2).toInt()}",
                                                         accentColor: const Color(0xFF06B6D4),
@@ -1940,19 +1805,13 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                             onTap: () {
                               HapticFeedback.lightImpact();
                               ref.read(navigationIndexProvider.notifier).state = 1;
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (context) => const HealthGainsScreen(),
-                                ),
-                              );
                             },
                           ),
 
                           // 3. Center Glowing SOS FAB
                           const GlassSphereSOSButton(),
 
-                          // 4. Analytics
+                          // 4. Analytics & Stats
                           _buildBottomNavItem(
                             index: 2,
                             icon: Icons.bar_chart_outlined,
@@ -1961,16 +1820,10 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                             onTap: () {
                               HapticFeedback.lightImpact();
                               ref.read(navigationIndexProvider.notifier).state = 2;
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (context) => const AnalyticsDashboard(),
-                                ),
-                              );
                             },
                           ),
 
-                          // 5. Achievements
+                          // 5. Dream Chest & Goals
                           _buildBottomNavItem(
                             index: 3,
                             icon: Icons.emoji_events_outlined,
@@ -1979,12 +1832,6 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                             onTap: () {
                               HapticFeedback.lightImpact();
                               ref.read(navigationIndexProvider.notifier).state = 3;
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (context) => const AchievementsScreen(),
-                                ),
-                              );
                             },
                           ),
                         ],
@@ -2496,65 +2343,6 @@ class _WaterBottomSheetContentState
   }
 }
 
-class _EclipseRingPainter extends CustomPainter {
-  final Color ringColor;
-  final Color backgroundColor;
-  final double progressValue;
-
-  const _EclipseRingPainter({
-    required this.ringColor,
-    required this.backgroundColor,
-    required this.progressValue,
-  });
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final center = Offset(size.width / 2, size.height / 2);
-    final radius = math.min(size.width, size.height) * 0.46;
-
-    if (radius <= 0) return;
-
-    // 1. Sharp, Crisp, Bright Inner Eclipse Border Line (Arka plan halkanın tamamı)
-    final innerEdgePaint = Paint()
-      ..color = Colors.white.withOpacity(0.15) // Sabit halkayı biraz soluk yapalım ki progress belli olsun
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.5;
-    canvas.drawCircle(center, radius, innerEdgePaint);
-
-    // 2. Progress Arc (İlerleme Yayı - Yumuşak Neon)
-    if (progressValue > 0) {
-      final rect = Rect.fromCircle(center: center, radius: radius);
-      final startAngle = -math.pi / 2; // Yukarıdan başla
-      final sweepAngle = 2 * math.pi * progressValue.clamp(0.0, 1.0);
-
-      final progressPaint = Paint()
-        ..color = ringColor
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 3.0
-        ..strokeCap = StrokeCap.round
-        ..maskFilter = const MaskFilter.blur(BlurStyle.solid, 4.0); // Neon glow efekti
-
-      canvas.drawArc(rect, startAngle, sweepAngle, false, progressPaint);
-
-      // Üstüne keskin bir çizgi (glow'un ortasındaki parlak çizgi)
-      final sharpProgressPaint = Paint()
-        ..color = Colors.white.withOpacity(0.9)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.5
-        ..strokeCap = StrokeCap.round;
-
-      canvas.drawArc(rect, startAngle, sweepAngle, false, sharpProgressPaint);
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _EclipseRingPainter oldDelegate) {
-    return oldDelegate.ringColor != ringColor ||
-        oldDelegate.backgroundColor != backgroundColor ||
-        oldDelegate.progressValue != progressValue;
-  }
-}
-
 class _OrbitalStarWidget extends StatefulWidget {
   final Color primaryColor;
   const _OrbitalStarWidget({required this.primaryColor});
@@ -2599,7 +2387,7 @@ class _OrbitalStarWidgetState extends State<_OrbitalStarWidget> with SingleTicke
           builder: (context, child) {
             final double angle = _controller.value * 2 * math.pi - math.pi / 2;
             return CustomPaint(
-              painter: _CometOrbitalPainter(
+              painter: CometOrbitalPainter(
                 progressAngle: angle,
                 color: widget.primaryColor,
               ),
@@ -2703,213 +2491,6 @@ class _CenterWatermarkIconWidgetState extends State<_CenterWatermarkIconWidget>
           ),
         );
       },
-    );
-  }
-}
-
-class _FlipBentoCard extends StatefulWidget {
-  final String title;
-  final String value;
-  final Color accentColor;
-  final Color pageColor;
-  final String trendLabel;
-  final String backfaceDescription;
-
-  const _FlipBentoCard({
-    required this.title,
-    required this.value,
-    required this.accentColor,
-    required this.pageColor,
-    required this.trendLabel,
-    required this.backfaceDescription,
-  });
-
-  @override
-  State<_FlipBentoCard> createState() => _FlipBentoCardState();
-}
-
-class _FlipBentoCardState extends State<_FlipBentoCard> with SingleTickerProviderStateMixin {
-  late AnimationController _controller;
-  late Animation<double> _animation;
-  bool _isFront = true;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 500),
-    );
-    _animation = Tween<double>(begin: 0, end: 1).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeInOutBack),
-    );
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  void _toggleCard() {
-    HapticFeedback.lightImpact();
-    if (_isFront) {
-      _controller.forward();
-    } else {
-      _controller.reverse();
-    }
-    _isFront = !_isFront;
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: _toggleCard,
-      child: AnimatedBuilder(
-        animation: _animation,
-        builder: (context, child) {
-          final angle = _animation.value * math.pi;
-          final transform = Matrix4.identity()
-            ..setEntry(3, 2, 0.001) // perspective
-            ..rotateX(angle); // Yatay 3D Flip (rotateX veya rotateY seçilebilir, X genelde bento'larda şıktır)
-
-          return Transform(
-            transform: transform,
-            alignment: Alignment.center,
-            child: angle >= (math.pi / 2)
-                ? Transform(
-                    transform: Matrix4.identity()..rotateX(math.pi), // Arka yüzü düzelt
-                    alignment: Alignment.center,
-                    child: _buildBack(),
-                  )
-                : _buildFront(),
-          );
-        },
-      ),
-    );
-  }
-
-  Widget _buildFront() {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(
-        color: const Color(0xFF131B26).withOpacity(0.85),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: widget.accentColor.withOpacity(0.30),
-          width: 1.0,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: widget.accentColor.withOpacity(0.10),
-            blurRadius: 8,
-            spreadRadius: 1,
-          ),
-        ],
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 2),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: Alignment.centerLeft,
-              child: Text(
-                widget.title,
-                maxLines: 1,
-                style: GoogleFonts.plusJakartaSans(
-                  fontSize: 9.0,
-                  fontWeight: FontWeight.w700,
-                  color: Colors.white54,
-                  letterSpacing: 0.6,
-                ),
-              ),
-            ),
-            const SizedBox(height: 2),
-            Expanded(
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  widget.value,
-                  style: GoogleFonts.rajdhani(
-                    fontSize: 24, // Dominant weight
-                    fontWeight: FontWeight.w900,
-                    color: Colors.white,
-                    letterSpacing: -0.2,
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildBack() {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-      decoration: BoxDecoration(
-        color: widget.accentColor.withOpacity(0.12),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: widget.accentColor.withOpacity(0.50),
-          width: 1.0,
-        ),
-      ),
-      child: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
-                decoration: BoxDecoration(
-                  color: widget.accentColor.withOpacity(0.2),
-                  borderRadius: BorderRadius.circular(6),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(Icons.trending_up_rounded, size: 10, color: widget.accentColor),
-                    const SizedBox(width: 3),
-                    Text(
-                      widget.trendLabel,
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 9,
-                        fontWeight: FontWeight.w800,
-                        color: widget.accentColor,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(height: 4),
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(
-                widget.backfaceDescription,
-                textAlign: TextAlign.center,
-                maxLines: 2,
-                style: GoogleFonts.plusJakartaSans(
-                  fontSize: 8,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.white.withOpacity(0.85),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }
@@ -3100,91 +2681,6 @@ class _AnimatedMoodEmojiState extends State<_AnimatedMoodEmoji> with SingleTicke
         );
       },
     );
-  }
-}
-
-class _CometOrbitalPainter extends CustomPainter {
-  final double progressAngle;
-  final Color color;
-
-  _CometOrbitalPainter({required this.progressAngle, required this.color});
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final center = Offset(size.width / 2, size.height / 2);
-    final radius = math.min(size.width, size.height) * 0.46;
-
-    if (radius <= 0) return;
-
-    final double headX = center.dx + radius * math.cos(progressAngle);
-    final double headY = center.dy + radius * math.sin(progressAngle);
-    final headCenter = Offset(headX, headY);
-
-    // 1. Trailing Comet Arc (Trailing 45 degrees behind the particle head)
-    final double trailSweepAngle = math.pi / 4; // 45 degrees
-    final double trailStartAngle = progressAngle - trailSweepAngle;
-    final rect = Rect.fromCircle(center: center, radius: radius);
-
-    final Paint trailPaint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 3.2
-      ..strokeCap = StrokeCap.round
-      ..shader = SweepGradient(
-        center: Alignment.center,
-        startAngle: trailStartAngle,
-        endAngle: progressAngle,
-        colors: [
-          color.withOpacity(0.0),
-          color.withOpacity(0.35),
-          color.withOpacity(0.85),
-          Colors.white,
-        ],
-        stops: const [0.0, 0.4, 0.85, 1.0],
-        transform: GradientRotation(trailStartAngle),
-      ).createShader(rect);
-
-    canvas.drawArc(rect, trailStartAngle, trailSweepAngle, false, trailPaint);
-
-    // 2. Head Particle - Outer Deep Neon Blur Glow
-    final Paint deepGlowPaint = Paint()
-      ..color = color.withOpacity(0.60)
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 12.0)
-      ..style = PaintingStyle.fill;
-    canvas.drawCircle(headCenter, 11.0, deepGlowPaint);
-
-    // 3. Head Particle - Sharp Accent Ring
-    final Paint sharpGlowPaint = Paint()
-      ..color = const Color(0xFF00E5FF).withOpacity(0.85)
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4.0)
-      ..style = PaintingStyle.fill;
-    canvas.drawCircle(headCenter, 6.5, sharpGlowPaint);
-
-    // 4. White-Hot Core Particle
-    final Paint corePaint = Paint()
-      ..color = Colors.white
-      ..style = PaintingStyle.fill;
-    canvas.drawCircle(headCenter, 3.5, corePaint);
-
-    // 5. Four-point diamond star flare in center
-    final flarePath = Path();
-    const double flareSize = 7.0;
-    flarePath.moveTo(headCenter.dx, headCenter.dy - flareSize);
-    flarePath.quadraticBezierTo(headCenter.dx, headCenter.dy, headCenter.dx + flareSize, headCenter.dy);
-    flarePath.quadraticBezierTo(headCenter.dx, headCenter.dy, headCenter.dx, headCenter.dy + flareSize);
-    flarePath.quadraticBezierTo(headCenter.dx, headCenter.dy, headCenter.dx - flareSize, headCenter.dy);
-    flarePath.quadraticBezierTo(headCenter.dx, headCenter.dy, headCenter.dx, headCenter.dy - flareSize);
-    flarePath.close();
-
-    final Paint flarePaint = Paint()
-      ..color = Colors.white.withOpacity(0.95)
-      ..style = PaintingStyle.fill;
-    canvas.drawPath(flarePath, flarePaint);
-  }
-
-  @override
-  bool shouldRepaint(covariant _CometOrbitalPainter oldDelegate) {
-    return oldDelegate.progressAngle != progressAngle ||
-        oldDelegate.color != color;
   }
 }
 
@@ -3382,71 +2878,6 @@ class _FlipWaterCardState extends State<_FlipWaterCard> with SingleTickerProvide
   }
 }
 
-class _MarqueeText extends StatefulWidget {
-  final String text;
-  final TextStyle style;
-
-  const _MarqueeText({
-    required this.text,
-    required this.style,
-  });
-
-  @override
-  State<_MarqueeText> createState() => _MarqueeTextState();
-}
-
-class _MarqueeTextState extends State<_MarqueeText> with SingleTickerProviderStateMixin {
-  late ScrollController _scrollController;
-  Timer? _timer;
-
-  @override
-  void initState() {
-    super.initState();
-    _scrollController = ScrollController();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _startScrolling());
-  }
-
-  void _startScrolling() {
-    if (!mounted) return;
-    _timer?.cancel();
-    _timer = Timer.periodic(const Duration(milliseconds: 50), (timer) {
-      if (!_scrollController.hasClients) return;
-      final maxScroll = _scrollController.position.maxScrollExtent;
-      if (maxScroll <= 0) return;
-
-      final current = _scrollController.offset;
-      if (current >= maxScroll) {
-        _scrollController.jumpTo(0);
-      } else {
-        _scrollController.jumpTo(current + 1.2);
-      }
-    });
-  }
-
-  @override
-  void dispose() {
-    _timer?.cancel();
-    _scrollController.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      controller: _scrollController,
-      scrollDirection: Axis.horizontal,
-      physics: const NeverScrollableScrollPhysics(),
-      child: Padding(
-        padding: const EdgeInsets.only(right: 32.0),
-        child: Text(
-          widget.text,
-          style: widget.style,
-        ),
-      ),
-    );
-  }
-}
-
 List<HealthMilestone> _getDynamicOrbitMilestones(Duration duration) {
   final all = HealthMilestone.defaultMilestones;
   int upcomingIndex = 0;
@@ -3544,7 +2975,7 @@ class _DailyVictoryCard extends ConsumerWidget {
             ),
             const SizedBox(width: 10),
             Expanded(
-              child: _MarqueeText(
+              child: MarqueeText(
                 text: message,
                 style: GoogleFonts.plusJakartaSans(
                   fontSize: 12,
