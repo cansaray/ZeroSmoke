@@ -10,20 +10,6 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="8c8712cb-0d9a-46aa-8787-eef149584f99" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/.idea/caches/deviceStreaming.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/caches/deviceStreaming.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/deploymentTargetSelector.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/deploymentTargetSelector.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/build.gradle.kts" beforeDir="false" afterPath="$PROJECT_DIR$/app/build.gradle.kts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../coverage/lcov.info" beforeDir="false" afterPath="$PROJECT_DIR$/../coverage/lcov.info" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../lib/features/achievements/presentation/screens/achievements_screen.dart" beforeDir="false" afterPath="$PROJECT_DIR$/../lib/features/achievements/presentation/screens/achievements_screen.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../lib/features/dashboard/presentation/screens/analytics_dashboard.dart" beforeDir="false" afterPath="$PROJECT_DIR$/../lib/features/dashboard/presentation/screens/analytics_dashboard.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../lib/features/dashboard/presentation/screens/dashboard_screen.dart" beforeDir="false" afterPath="$PROJECT_DIR$/../lib/features/dashboard/presentation/screens/dashboard_screen.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../lib/features/dashboard/presentation/screens/health_gains_screen.dart" beforeDir="false" afterPath="$PROJECT_DIR$/../lib/features/dashboard/presentation/screens/health_gains_screen.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../lib/features/dashboard/presentation/widgets/bento_grid_showcase.dart" beforeDir="false" afterPath="$PROJECT_DIR$/../lib/features/dashboard/presentation/widgets/bento_grid_showcase.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../lib/features/dashboard/presentation/widgets/bio_flip_card.dart" beforeDir="false" afterPath="$PROJECT_DIR$/../lib/features/dashboard/presentation/widgets/bio_flip_card.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../lib/features/dashboard/presentation/widgets/full_precision_ticker_dialog.dart" beforeDir="false" afterPath="$PROJECT_DIR$/../lib/features/dashboard/presentation/widgets/full_precision_ticker_dialog.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../lib/features/dashboard/presentation/widgets/urge_button.dart" beforeDir="false" afterPath="$PROJECT_DIR$/../lib/features/dashboard/presentation/widgets/urge_button.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../lib/features/onboarding/presentation/screens/splash_screen.dart" beforeDir="false" afterPath="$PROJECT_DIR$/../lib/features/onboarding/presentation/screens/splash_screen.dart" afterDir="false" />
       <change beforePath="$USER_HOME$/development/flutter/pubspec.lock" beforeDir="false" afterPath="$USER_HOME$/development/flutter/pubspec.lock" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
@@ -63,7 +49,7 @@
     &quot;cf.first.check.clang-format&quot;: &quot;false&quot;,
     &quot;cidr.known.project.marker&quot;: &quot;true&quot;,
     &quot;dart.analysis.tool.window.visible&quot;: &quot;false&quot;,
-    &quot;git-widget-placeholder&quot;: &quot;feature/no-water-tracker-design&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;feature/dashboard-refactor-multiphase&quot;,
     &quot;kotlin-language-version-configured&quot;: &quot;true&quot;,
     &quot;last_opened_file_path&quot;: &quot;/home/kadircansaray/Masaüstü/Screenshot_20261022_205552.png&quot;,
     &quot;settings.editor.selected.configurable&quot;: &quot;templates.modelproviders.configurable&quot;,

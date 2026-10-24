@@ -916,4 +916,62 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get goBack => 'Geri Dön';
+
+  @override
+  String get dashboardSmokeFreeTime => 'DUMANSIZ ZAMAN';
+
+  @override
+  String get dashboardLifeGained => 'KAZANILAN ÖMÜR';
+
+  @override
+  String get dashboardNotSmoked => 'İÇİLMEYEN SİGARA';
+
+  @override
+  String get dashboardTotalSavings => 'TOPLAM TASARRUF';
+
+  @override
+  String get dashboardCleanBreath => 'TEMİZ NEFES';
+
+  @override
+  String get dashboardCurrentRank => 'GÜNCEL UNVAN';
+
+  @override
+  String get dashboardWillpowerStreak => 'İRADE STREAK';
+
+  @override
+  String get dashboardHealthPurification => 'SAĞLIK ARINMASI';
+
+  @override
+  String get dashboardEarningPower => 'KAZANÇ GÜCÜ';
+
+  @override
+  String get dashboardSelectMood => 'RUH HALİNİ SEÇ';
+
+  @override
+  String get waterAdd => 'SU EKLE';
+
+  @override
+  String get waterSubtract => 'SU AZALT';
+
+  @override
+  String get waterSettings => 'SU AYARLARI';
+
+  @override
+  String get waterDailyTarget => 'Günlük Su Hedefi';
+
+  @override
+  String get waterPeriodicReminder => 'Periyodik Su Hatırlatıcı';
+
+  @override
+  String get waterGoalCheckReminder => 'Günün Sonunda Hedef Kontrolü';
+
+  @override
+  String waterAddedMessage(int amount) {
+    return '💧 $amount ml su eklendi';
+  }
+
+  @override
+  String waterSubtractedMessage(int amount) {
+    return '💧 $amount ml su azaltıldı';
+  }
 }
