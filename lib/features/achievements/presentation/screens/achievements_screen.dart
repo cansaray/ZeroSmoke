@@ -6,6 +6,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:share_plus/share_plus.dart';
 
+import 'package:zero_smoke/features/dashboard/domain/models/gamification_rank.dart';
+import 'package:zero_smoke/features/sharing/presentation/widgets/share_story_widget.dart';
+
 import '../../../../core/navigation/navigation_provider.dart';
 import '../../../../core/theme/smoke_free_color_engine.dart';
 import '../../../dashboard/presentation/providers/stats_provider.dart';
@@ -856,8 +859,53 @@ class _TrophyCard extends StatelessWidget {
   }
 }
 
+void _showShareStorySheet(BuildContext context, QuitStats metrics) {
+  final GamificationRank rank = GamificationRank.fromDuration(metrics.duration);
+  showModalBottomSheet<void>(
+    context: context,
+    backgroundColor: const Color(0xFF131B26),
+    isScrollControlled: true,
+    useSafeArea: true,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+    ),
+    builder: (context) {
+      return Padding(
+        padding: const EdgeInsets.all(20.0),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 40,
+              height: 4,
+              decoration: BoxDecoration(
+                color: Colors.white24,
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
+            const SizedBox(height: 16),
+            Text(
+              "Başarı Paylaşım Kartı",
+              style: GoogleFonts.plusJakartaSans(
+                fontSize: 18,
+                fontWeight: FontWeight.w800,
+                color: Colors.white,
+              ),
+            ),
+            const SizedBox(height: 16),
+            ShareStoryWidget(
+              metrics: metrics,
+              rank: rank,
+            ),
+          ],
+        ),
+      );
+    },
+  );
+}
+
 /// 3D Interactive Medal Detail & Share Dialog
-class InteractiveMedal3DView extends StatefulWidget {
+class InteractiveMedal3DView extends ConsumerStatefulWidget {
   final Achievement achievement;
   final String assetPath;
   final String username;
@@ -872,10 +920,10 @@ class InteractiveMedal3DView extends StatefulWidget {
   });
 
   @override
-  State<InteractiveMedal3DView> createState() => _InteractiveMedal3DViewState();
+  ConsumerState<InteractiveMedal3DView> createState() => _InteractiveMedal3DViewState();
 }
 
-class _InteractiveMedal3DViewState extends State<InteractiveMedal3DView> with TickerProviderStateMixin {
+class _InteractiveMedal3DViewState extends ConsumerState<InteractiveMedal3DView> with TickerProviderStateMixin {
   bool _isFlipped = false;
   late final AnimationController _zoomController;
   late final Animation<double> _scaleAnimation;
@@ -919,9 +967,14 @@ class _InteractiveMedal3DViewState extends State<InteractiveMedal3DView> with Ti
 
   void _triggerShare() {
     HapticFeedback.lightImpact();
-    final String shareText =
-        "Nefes+ ile '${widget.achievement.title}' (${widget.achievement.requiredDays} Gün) şampiyonluk rozetimi kazandım! 🚀🏆";
-    Share.share(shareText);
+    final QuitStats? stats = ref.read(quitStatsProvider).value;
+    if (stats != null) {
+      _showShareStorySheet(context, stats);
+    } else {
+      final String shareText =
+          "Nefes+ ile '${widget.achievement.title}' (${widget.achievement.requiredDays} Gün) şampiyonluk rozetimi kazandım! 🚀🏆";
+      Share.share(shareText);
+    }
   }
 
   void _toggleFlip() {
@@ -997,30 +1050,36 @@ class _InteractiveMedal3DViewState extends State<InteractiveMedal3DView> with Ti
                   ),
                 ),
 
-                const SizedBox(height: 20),
+                const SizedBox(height: 24),
 
-                // Share Button (Elegant)
+                // Share Button (Opens Story Preview Card Sheet)
                 GestureDetector(
                   onTap: _triggerShare,
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                    padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 12),
                     decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.05),
+                      color: Colors.white.withOpacity(0.08),
                       borderRadius: BorderRadius.circular(30),
-                      border: Border.all(color: Colors.white.withOpacity(0.15), width: 1.0),
+                      border: Border.all(color: Colors.amberAccent.withOpacity(0.4), width: 1.0),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.amberAccent.withOpacity(0.15),
+                          blurRadius: 12,
+                        ),
+                      ],
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(Icons.ios_share_rounded, color: Colors.white, size: 18),
+                        const Icon(Icons.ios_share_rounded, color: Colors.amberAccent, size: 18),
                         const SizedBox(width: 8),
                         Text(
                           "Başarını Paylaş",
                           style: GoogleFonts.plusJakartaSans(
                             fontSize: 13,
-                            fontWeight: FontWeight.w500,
+                            fontWeight: FontWeight.w700,
                             color: Colors.white,
-                            letterSpacing: 1.0,
+                            letterSpacing: 0.8,
                           ),
                         ),
                       ],
@@ -1028,41 +1087,6 @@ class _InteractiveMedal3DViewState extends State<InteractiveMedal3DView> with Ti
                   ),
                 ),
               ],
-            ),
-          ),
-
-          // Bottom Hint
-          Positioned(
-            bottom: 30,
-            left: 0,
-            right: 0,
-            child: Center(
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
-                decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.08),
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(
-                    color: Colors.white.withOpacity(0.12),
-                    width: 0.8,
-                  ),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(Icons.flip_rounded, color: Color(0xFFFFD700), size: 14),
-                    const SizedBox(width: 6),
-                    Text(
-                      "Detay Kartı İçin Dokunun",
-                      style: GoogleFonts.plusJakartaSans(
-                        color: Colors.white.withOpacity(0.87),
-                        fontSize: 11.5,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
             ),
           ),
         ],
@@ -1098,45 +1122,38 @@ class _InteractiveMedal3DViewState extends State<InteractiveMedal3DView> with Ti
           ),
         ),
 
-        // Interactive Flip Indicator Chip
+        // Touch Icon Button on Top Right (Triggers Flip to Back Detail Card)
         Positioned(
           top: 12,
           right: 12,
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-            decoration: BoxDecoration(
-              color: Colors.black.withOpacity(0.65),
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(
-                color: const Color(0xFFFFD700).withOpacity(0.65),
-                width: 1.0,
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: const Color(0xFFFFD700).withOpacity(0.30),
-                  blurRadius: 10,
-                ),
-              ],
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(
-                  Icons.flip_rounded,
-                  color: Color(0xFFFFD700),
-                  size: 14,
-                ),
-                const SizedBox(width: 4),
-                Text(
-                  "ÇEVİR",
-                  style: GoogleFonts.rajdhani(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w900,
-                    color: const Color(0xFFFFD700),
-                    letterSpacing: 1.0,
+          child: Material(
+            color: Colors.transparent,
+            child: InkWell(
+              onTap: _toggleFlip,
+              borderRadius: BorderRadius.circular(24),
+              child: Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: Colors.black.withOpacity(0.65),
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: const Color(0xFFFFD700).withOpacity(0.70),
+                    width: 1.2,
                   ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: const Color(0xFFFFD700).withOpacity(0.35),
+                      blurRadius: 12,
+                      spreadRadius: 1,
+                    ),
+                  ],
                 ),
-              ],
+                child: const Icon(
+                  Icons.touch_app_rounded,
+                  color: Color(0xFFFFD700),
+                  size: 22,
+                ),
+              ),
             ),
           ),
         ),
@@ -1148,69 +1165,104 @@ class _InteractiveMedal3DViewState extends State<InteractiveMedal3DView> with Ti
     final DateTime unlockDate = widget.startDate.add(Duration(days: widget.achievement.requiredDays));
     final String dateString = "${unlockDate.day.toString().padLeft(2, '0')}.${unlockDate.month.toString().padLeft(2, '0')}.${unlockDate.year}";
 
-    return Container(
-      decoration: BoxDecoration(
-        color: const Color(0xFF161B22).withOpacity(0.9),
-        borderRadius: BorderRadius.circular(32),
-        border: Border.all(color: const Color(0xFFFFD700).withOpacity(0.6), width: 1.5),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFFFFD700).withOpacity(0.20),
-            blurRadius: 28,
-            spreadRadius: 2,
+    return Stack(
+      children: [
+        Container(
+          decoration: BoxDecoration(
+            color: const Color(0xFF161B22).withOpacity(0.92),
+            borderRadius: BorderRadius.circular(32),
+            border: Border.all(color: const Color(0xFFFFD700).withOpacity(0.6), width: 1.5),
+            boxShadow: [
+              BoxShadow(
+                color: const Color(0xFFFFD700).withOpacity(0.20),
+                blurRadius: 28,
+                spreadRadius: 2,
+              ),
+            ],
           ),
-        ],
-      ),
-      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Row(
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Icon(Icons.military_tech_rounded, color: Color(0xFFFFD700), size: 28),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  widget.achievement.title.toUpperCase(),
-                  style: GoogleFonts.rajdhani(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w900,
-                    color: const Color(0xFFFFD700),
-                    letterSpacing: 1.2,
+              Row(
+                children: [
+                  const Icon(Icons.military_tech_rounded, color: Color(0xFFFFD700), size: 28),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      widget.achievement.title.toUpperCase(),
+                      style: GoogleFonts.rajdhani(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w900,
+                        color: const Color(0xFFFFD700),
+                        letterSpacing: 1.2,
+                      ),
+                    ),
                   ),
+                ],
+              ),
+              const Divider(color: Colors.white24, height: 32),
+              _infoRow("Rütbe:", widget.achievement.tier.name.toUpperCase()),
+              const SizedBox(height: 12),
+              _infoRow("Gereksinim:", "${widget.achievement.requiredDays} Gün"),
+              const SizedBox(height: 12),
+              _infoRow("Kazanıldı:", dateString),
+              const SizedBox(height: 24),
+              Text(
+                "AÇIKLAMA:",
+                style: GoogleFonts.jetBrainsMono(
+                  fontSize: 11,
+                  color: Colors.white54,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                widget.achievement.description,
+                style: GoogleFonts.plusJakartaSans(
+                  fontSize: 13,
+                  color: Colors.white.withOpacity(0.90),
+                  height: 1.45,
                 ),
               ),
             ],
           ),
-          const Divider(color: Colors.white24, height: 32),
-          _infoRow("Rütbe:", widget.achievement.tier.name.toUpperCase()),
-          const SizedBox(height: 12),
-          _infoRow("Gereksinim:", "${widget.achievement.requiredDays} Gün"),
-          const SizedBox(height: 12),
-          _infoRow("Kazanıldı:", dateString),
-          const SizedBox(height: 24),
-          Text(
-            "AÇIKLAMA:",
-            style: GoogleFonts.jetBrainsMono(
-              fontSize: 11,
-              color: Colors.white54,
-              fontWeight: FontWeight.bold,
+        ),
+
+        // Touch Icon Button on Top Right (Flip Back to Front)
+        Positioned(
+          top: 12,
+          right: 12,
+          child: Material(
+            color: Colors.transparent,
+            child: InkWell(
+              onTap: _toggleFlip,
+              borderRadius: BorderRadius.circular(20),
+              child: Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: Colors.white.withOpacity(0.08),
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: const Color(0xFFFFD700).withOpacity(0.5),
+                    width: 1,
+                  ),
+                ),
+                child: const Icon(
+                  Icons.touch_app_rounded,
+                  color: Color(0xFFFFD700),
+                  size: 18,
+                ),
+              ),
             ),
           ),
-          const SizedBox(height: 8),
-          Text(
-            widget.achievement.description,
-            style: GoogleFonts.plusJakartaSans(
-              fontSize: 13,
-              color: Colors.white.withOpacity(0.90),
-              height: 1.45,
-            ),
-          ),
-        ],
-      ),
+        ),
+      ],
     );
   }
+
+
 
   Widget _infoRow(String label, String value) {
     return Row(
