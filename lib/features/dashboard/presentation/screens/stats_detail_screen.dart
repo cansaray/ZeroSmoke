@@ -3,22 +3,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:intl/intl.dart';
 
 import '../../../../core/theme/day_cycle_controller.dart';
 import '../../../../core/theme/day_cycle_theme.dart';
 import '../../../../core/widgets/custom_app_bar.dart';
 import '../../../../core/services/pdf_report_service.dart';
-import '../widgets/deficit_engine_card.dart';
 import '../widgets/mood_trend_chart.dart';
 import '../widgets/bento_grid_showcase.dart';
 import '../providers/stats_provider.dart';
-import '../providers/crisis_log_provider.dart';
 import '../providers/willpower_score_provider.dart';
 import '../providers/mood_history_provider.dart';
 import '../providers/financial_analytics_provider.dart';
 import '../providers/analytics_provider.dart';
-import '../../domain/models/urge_log.dart';
 
 class StatsDetailScreen extends ConsumerStatefulWidget {
   const StatsDetailScreen({super.key});
@@ -30,24 +26,16 @@ class StatsDetailScreen extends ConsumerStatefulWidget {
 class _StatsDetailScreenState extends ConsumerState<StatsDetailScreen> with TickerProviderStateMixin {
   late final AnimationController _appearanceController;
   late final ScrollController _scrollController;
-  double _scrollOffset = 0.0;
   bool _isExportingPdf = false;
 
   @override
   void initState() {
     super.initState();
+    _scrollController = ScrollController();
     _appearanceController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 1000),
     )..forward();
-
-    _scrollController = ScrollController()..addListener(() {
-      if (mounted) {
-        setState(() {
-          _scrollOffset = _scrollController.offset;
-        });
-      }
-    });
   }
 
   Future<void> _handlePdfExport() async {
@@ -94,8 +82,6 @@ class _StatsDetailScreenState extends ConsumerState<StatsDetailScreen> with Tick
   @override
   Widget build(BuildContext context) {
     final AsyncValue<QuitStats> metricsAsync = ref.watch(quitStatsProvider);
-    final AsyncValue<List<UrgeLog>> logsAsync = ref.watch(crisisLogNotifierProvider);
-    final ThemeData theme = Theme.of(context);
     final DayCycleTheme dayTheme = DayCycleTheme.of(context) ??
         ref.watch(dayCycleThemeProvider) ??
         DayCycleTheme.night;
@@ -107,6 +93,7 @@ class _StatsDetailScreenState extends ConsumerState<StatsDetailScreen> with Tick
       backgroundColor: Colors.transparent,
       appBar: CustomAppBar(
         title: "GELİŞMİŞ ANALİZ",
+        showMenuButton: false,
         titleStyle: GoogleFonts.plusJakartaSans(
           fontWeight: FontWeight.w900,
           letterSpacing: 1.5,
@@ -150,7 +137,7 @@ class _StatsDetailScreenState extends ConsumerState<StatsDetailScreen> with Tick
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
-                  // Bento Grid Metric Showcase (2x2 Glassmorphism Cards)
+                  // Bento Grid Metric Showcase (2x2 Glassmorphism Cards + Savings Forecast)
                   _buildAnimatedItem(
                     0,
                     Consumer(
@@ -173,19 +160,6 @@ class _StatsDetailScreenState extends ConsumerState<StatsDetailScreen> with Tick
                       },
                     ),
                   ),
-                  const SizedBox(height: 12),
-
-                  // Financial Loss Summary Counter
-                  _buildAnimatedItem(
-                    1,
-                    Opacity(
-                      opacity: (1 - (_scrollOffset / 300)).clamp(0.0, 1.0),
-                      child: Transform.scale(
-                        scale: (1 - (_scrollOffset / 1000)).clamp(0.9, 1.0),
-                        child: DeficitEngineCard(amount: metrics.historicalLoss),
-                      ),
-                    ),
-                  ),
                   const SizedBox(height: 16),
 
                   // Historical Inflation & FX Purchasing Power Card
@@ -199,53 +173,6 @@ class _StatsDetailScreenState extends ConsumerState<StatsDetailScreen> with Tick
                   _buildAnimatedItem(
                     2,
                     const MoodTrendChartCard(),
-                  ),
-
-                  const SizedBox(height: 32),
-
-                  // 3. Past Crises Header
-                  _buildAnimatedItem(
-                    3,
-                    Row(
-                      children: <Widget>[
-                        Container(
-                          width: 4,
-                          height: 16,
-                          decoration: BoxDecoration(
-                            color: dayTheme.accentText,
-                            borderRadius: BorderRadius.circular(2),
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Text(
-                          "GEÇMİŞ KRİZLER",
-                          style: GoogleFonts.plusJakartaSans(
-                            fontSize: 12,
-                            color: dayTheme.textSecondary,
-                            fontWeight: FontWeight.w900,
-                            letterSpacing: 2.0,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-
-                  // Crisis Log List
-                  logsAsync.when(
-                    data: (logs) => logs.isEmpty
-                        ? _buildAnimatedItem(4, _buildEmptyLogPlaceholder(dayTheme))
-                        : ListView.builder(
-                            shrinkWrap: true,
-                            physics: const NeverScrollableScrollPhysics(),
-                            itemCount: logs.length,
-                            itemBuilder: (context, index) => _buildAnimatedItem(
-                              index + 4,
-                              _buildLogCard(logs[index], theme, dayTheme),
-                            ),
-                          ),
-                    loading: () => const Center(child: CircularProgressIndicator()),
-                    error: (e, s) => const SizedBox.shrink(),
                   ),
                 ],
               ),
@@ -263,11 +190,8 @@ class _StatsDetailScreenState extends ConsumerState<StatsDetailScreen> with Tick
     DayCycleTheme dayTheme,
     PurchasingPowerAnalysis power,
   ) {
-    final Color numberColor = dayTheme.accentText;
-
-    final Color chipBg = dayTheme.accentText.withValues(alpha: 0.12);
-
-    final Color chipBorder = dayTheme.accentText.withValues(alpha: 0.30);
+    final double usdVal = power.usdValueIfConverted;
+    final int fuelTanks = (usdVal / 45).clamp(1, 999).toInt();
 
     return ClipRRect(
       borderRadius: BorderRadius.circular(20),
@@ -289,59 +213,96 @@ class _StatsDetailScreenState extends ConsumerState<StatsDetailScreen> with Tick
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
               Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: <Widget>[
-                  Icon(
-                    Icons.account_balance_rounded,
-                    size: 16,
-                    color: dayTheme.accentText,
+                  Expanded(
+                    child: Row(
+                      children: <Widget>[
+                        Icon(
+                          Icons.account_balance_rounded,
+                          size: 16,
+                          color: dayTheme.accentText,
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            "Kazanılan Kaynak Eşdeğeri",
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w800,
+                              color: Colors.white,
+                              letterSpacing: 0.3,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                   const SizedBox(width: 8),
-                  Text(
-                    "Kazanılan Kaynak Eşdeğeri",
-                    style: GoogleFonts.plusJakartaSans(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                      color: dayTheme.textSecondary,
-                      letterSpacing: 0.3,
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    decoration: BoxDecoration(
+                      color: dayTheme.accentText.withValues(alpha: 0.15),
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(
+                        color: dayTheme.accentText.withValues(alpha: 0.3),
+                        width: 0.8,
+                      ),
+                    ),
+                    child: Text(
+                      "CANLI DÖNÜŞÜM",
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 9,
+                        fontWeight: FontWeight.w900,
+                        color: dayTheme.accentText,
+                        letterSpacing: 0.8,
+                      ),
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 14),
+
+              // 3 Dynamic Bento Cards
               Row(
                 children: <Widget>[
-                  // Chip 1: USD
+                  // Card 1: USD
                   Expanded(
-                    child: _buildResourceChip(
-                      emoji: "💵",
-                      text: "${power.usdValueIfConverted.toStringAsFixed(2)} \$",
-                      numberColor: numberColor,
-                      chipBg: chipBg,
-                      chipBorder: chipBorder,
+                    child: _buildResourceCard(
+                      icon: Icons.attach_money_rounded,
+                      title: "DOLAR",
+                      value: "${power.usdValueIfConverted.toStringAsFixed(0)} \$",
+                      subtext: "Döviz",
+                      accentColor: const Color(0xFF10B981),
+                      dayTheme: dayTheme,
                     ),
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: 6),
 
-                  // Chip 2: Gold
+                  // Card 2: Gold
                   Expanded(
-                    child: _buildResourceChip(
-                      emoji: "🪙",
-                      text: "${power.goldGramsIfConverted.toStringAsFixed(2)} gr Altın",
-                      numberColor: numberColor,
-                      chipBg: chipBg,
-                      chipBorder: chipBorder,
+                    child: _buildResourceCard(
+                      icon: Icons.workspace_premium_rounded,
+                      title: "ALTIN",
+                      value: "${power.goldGramsIfConverted.toStringAsFixed(1)} gr",
+                      subtext: "Gram Altın",
+                      accentColor: const Color(0xFFFFD700),
+                      dayTheme: dayTheme,
                     ),
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: 6),
 
-                  // Chip 3: Real Purchasing Power
+                  // Card 3: Real Items
                   Expanded(
-                    child: _buildResourceChip(
-                      emoji: "📈",
-                      text: "Gerçek Alım Gücü",
-                      numberColor: numberColor,
-                      chipBg: chipBg,
-                      chipBorder: chipBorder,
+                    child: _buildResourceCard(
+                      icon: Icons.local_gas_station_rounded,
+                      title: "ALIM GÜCÜ",
+                      value: "~$fuelTanks Depo",
+                      subtext: "Yakıt",
+                      accentColor: const Color(0xFF00E5FF),
+                      dayTheme: dayTheme,
                     ),
                   ),
                 ],
@@ -353,39 +314,69 @@ class _StatsDetailScreenState extends ConsumerState<StatsDetailScreen> with Tick
     );
   }
 
-  Widget _buildResourceChip({
-    required String emoji,
-    required String text,
-    required Color numberColor,
-    required Color chipBg,
-    required Color chipBorder,
+  Widget _buildResourceCard({
+    required IconData icon,
+    required String title,
+    required String value,
+    required String subtext,
+    required Color accentColor,
+    required DayCycleTheme dayTheme,
   }) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
       decoration: BoxDecoration(
-        color: chipBg,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: chipBorder, width: 0.8),
+        color: accentColor.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: accentColor.withValues(alpha: 0.25), width: 0.8),
       ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        mainAxisSize: MainAxisSize.min,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          Text(emoji, style: const TextStyle(fontSize: 12)),
-          const SizedBox(width: 4),
-          Flexible(
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(
-                text,
-                maxLines: 1,
-                softWrap: false,
-                style: GoogleFonts.plusJakartaSans(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
-                  color: numberColor,
+          Row(
+            children: [
+              Icon(icon, size: 12, color: accentColor),
+              const SizedBox(width: 3),
+              Expanded(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    title,
+                    maxLines: 1,
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 9,
+                      fontWeight: FontWeight.w900,
+                      color: accentColor,
+                      letterSpacing: 0.5,
+                    ),
+                  ),
                 ),
               ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(
+              value,
+              maxLines: 1,
+              style: GoogleFonts.rajdhani(
+                fontSize: 15,
+                fontWeight: FontWeight.w800,
+                color: Colors.white,
+              ),
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            subtext,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: GoogleFonts.plusJakartaSans(
+              fontSize: 8.5,
+              fontWeight: FontWeight.w600,
+              color: Colors.white54,
             ),
           ),
         ],
@@ -413,192 +404,6 @@ class _StatsDetailScreenState extends ConsumerState<StatsDetailScreen> with Tick
           ),
         );
       },
-    );
-  }
-
-  Widget _buildLogCard(UrgeLog log, ThemeData theme, DayCycleTheme dayTheme) {
-    final dateStr = DateFormat('dd MMM, HH:mm').format(log.timestamp);
-
-    return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(24),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 16.0, sigmaY: 16.0),
-          child: Container(
-            padding: const EdgeInsets.all(20),
-            decoration: BoxDecoration(
-              color: dayTheme.glassCardColor,
-              borderRadius: BorderRadius.circular(24),
-              border: Border.all(color: dayTheme.glassBorderColor, width: 0.8),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      dateStr.toUpperCase(),
-                      style: GoogleFonts.plusJakartaSans(
-                        color: dayTheme.textSecondary,
-                        fontSize: 10,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: 1,
-                      ),
-                    ),
-                    Container(
-                      padding:
-                          const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                      decoration: BoxDecoration(
-                        color: Colors.redAccent.withValues(alpha: 0.15),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Text(
-                        "ŞİDDET: ${log.intensity}",
-                        style: const TextStyle(
-                            color: Colors.redAccent,
-                            fontSize: 10,
-                            fontWeight: FontWeight.bold),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                if (log.trigger != null)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
-                    child: Text(
-                      "#${log.trigger}",
-                      style: TextStyle(
-                          color: dayTheme.accentText,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600),
-                    ),
-                  ),
-                if (log.notes != null && log.notes!.isNotEmpty)
-                  Text(
-                    log.notes!,
-                    style: TextStyle(
-                        color: dayTheme.textPrimary, fontSize: 14, height: 1.4),
-                  ),
-                const SizedBox(height: 16),
-                Row(
-                  children: [
-                    _buildMetaTag(Icons.psychology_outlined, log.sentiment ?? "Neutral", dayTheme),
-                    const SizedBox(width: 8),
-                    _buildMetaTag(Icons.wb_sunny_outlined, log.weather ?? "Güneşli", dayTheme),
-                    const SizedBox(width: 8),
-                    _buildMetaTag(Icons.location_on_outlined, log.location ?? "Ev", dayTheme),
-                  ],
-                ),
-                if (log.hrv != null || log.heartRate != null) ...[
-                  const SizedBox(height: 12),
-                  Row(
-                    children: [
-                      if (log.hrv != null)
-                        _buildBioTag(Icons.monitor_heart_outlined,
-                            "${log.hrv!.toStringAsFixed(0)} ms HRV", Colors.cyanAccent),
-                      if (log.heartRate != null) ...[
-                        const SizedBox(width: 8),
-                        _buildBioTag(Icons.favorite_outline_rounded,
-                            "${log.heartRate} BPM", Colors.pinkAccent),
-                      ],
-                    ],
-                  ),
-                ],
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildMetaTag(IconData icon, String label, DayCycleTheme dayTheme) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(
-        color: dayTheme.textSecondary.withValues(alpha: 0.10),
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 12, color: dayTheme.textSecondary),
-          const SizedBox(width: 4),
-          Text(label, style: TextStyle(color: dayTheme.textSecondary, fontSize: 10)),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildBioTag(IconData icon, String label, Color color) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: color.withValues(alpha: 0.3), width: 0.8),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 12, color: color),
-          const SizedBox(width: 4),
-          Text(
-            label,
-            style: TextStyle(
-              color: color,
-              fontSize: 10,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildEmptyLogPlaceholder(DayCycleTheme dayTheme) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(14),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 16.0, sigmaY: 16.0),
-        child: Container(
-          width: double.infinity,
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-          decoration: BoxDecoration(
-            color: dayTheme.glassCardColor,
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(
-              color: dayTheme.glassBorderColor,
-              width: 0.8,
-            ),
-          ),
-          child: Row(
-            children: <Widget>[
-              Icon(
-                Icons.check_circle_outline_rounded,
-                size: 16,
-                color: dayTheme.accentText,
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  "Henüz kriz kaydı bulunmuyor — güçlü kalmaya devam edin!",
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: GoogleFonts.plusJakartaSans(
-                    color: dayTheme.textSecondary,
-                    fontWeight: FontWeight.w600,
-                    fontSize: 11,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
     );
   }
 }

@@ -14,12 +14,11 @@ class MoodTrendChartCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     const Color barColor = Color(0xFF38BDF8);
-    const Color cardBg = Color(0x0DFFFFFF); // Colors.white.withValues(alpha: 0.05)
-    const Color borderColor = Color(0x19FFFFFF); // Colors.white.withValues(alpha: 0.1)
+    const Color cardBg = Color(0x0DFFFFFF);
+    const Color borderColor = Color(0x19FFFFFF);
 
     final List<MoodEntry> history = ref.watch(moodHistoryProvider);
-    
-    // Domain Isolation: Process mood chart data via AnalyticsCalculationEngine
+
     final List<MoodChartBarData> chartBars = AnalyticsCalculationEngine.processRecentMoodHistory(
       history,
     );
@@ -97,84 +96,115 @@ class MoodTrendChartCard extends ConsumerWidget {
                         ],
                       ),
                     ),
-                    const Icon(
-                      Icons.info_outline_rounded,
-                      size: 16,
-                      color: Colors.white38,
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF10B981).withValues(alpha: 0.15),
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(
+                          color: const Color(0xFF10B981).withValues(alpha: 0.35),
+                          width: 0.8,
+                        ),
+                      ),
+                      child: Row(
+                        children: [
+                          const Icon(Icons.trending_up_rounded, size: 12, color: Color(0xFF10B981)),
+                          const SizedBox(width: 4),
+                          Text(
+                            "STABİL",
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 9,
+                              fontWeight: FontWeight.w900,
+                              color: const Color(0xFF10B981),
+                              letterSpacing: 0.8,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 20),
 
-              // 7-Day Discrete Emoji & Bar Trend Visualizer
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceAround,
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: chartBars.isEmpty
-                    ? <Widget>[
-                        Expanded(
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 12),
-                            child: Text(
-                              "Henüz kaydedilmiş mood geçmişiniz bulunmuyor.",
-                              textAlign: TextAlign.center,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: GoogleFonts.plusJakartaSans(
-                                fontSize: 11,
-                                color: Colors.white70,
-                              ),
-                            ),
-                          ),
-                        )
-                      ]
-                    : List.generate(chartBars.length, (int index) {
-                        final MoodChartBarData item = chartBars[index];
-
-                        return Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: <Widget>[
-                            Text(
-                              item.emoji,
-                              style: const TextStyle(fontSize: 16),
-                            ),
-                            const SizedBox(height: 6),
-                            Container(
-                              height: 48,
-                              alignment: Alignment.bottomCenter,
-                              child: Container(
-                                width: 8,
-                                height: 48 * item.heightFactor,
-                                decoration: BoxDecoration(
-                                  color: barColor.withValues(alpha: 0.4 + (0.6 * item.heightFactor)),
-                                  borderRadius: BorderRadius.circular(4),
-                                  boxShadow: <BoxShadow>[
-                                    BoxShadow(
-                                      color: barColor.withValues(alpha: 0.3 * item.heightFactor),
-                                      blurRadius: 6,
-                                    ),
-                                  ],
+                // 7-Day High Precision Mood Trend Chart
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceAround,
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: chartBars.isEmpty
+                      ? <Widget>[
+                          Expanded(
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 12),
+                              child: Text(
+                                "Henüz kaydedilmiş mood geçmişiniz bulunmuyor.",
+                                textAlign: TextAlign.center,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: GoogleFonts.plusJakartaSans(
+                                  fontSize: 11,
+                                  color: Colors.white70,
                                 ),
                               ),
                             ),
-                            const SizedBox(height: 6),
-                            Text(
-                              item.dayName,
-                              style: GoogleFonts.plusJakartaSans(
-                                fontSize: 10,
-                                fontWeight: FontWeight.w700,
-                                color: Colors.white70,
+                          )
+                        ]
+                      : List.generate(chartBars.length, (int index) {
+                          final MoodChartBarData item = chartBars[index];
+                          final double heightFactor = item.heightFactor.clamp(0.2, 1.0);
+
+                          return Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: <Widget>[
+                              Text(
+                                item.emoji,
+                                style: const TextStyle(fontSize: 18),
                               ),
-                            ),
-                          ],
-                        );
-                      }),
-              ),
-            ],
+                              const SizedBox(height: 8),
+                              Container(
+                                height: 56,
+                                alignment: Alignment.bottomCenter,
+                                child: AnimatedContainer(
+                                  duration: const Duration(milliseconds: 400),
+                                  width: 10,
+                                  height: 56 * heightFactor,
+                                  decoration: BoxDecoration(
+                                    gradient: const LinearGradient(
+                                      begin: Alignment.topCenter,
+                                      end: Alignment.bottomCenter,
+                                      colors: [
+                                        Color(0xFF00E5FF),
+                                        Color(0xFF38BDF8),
+                                      ],
+                                    ),
+                                    borderRadius: BorderRadius.circular(6),
+                                    boxShadow: <BoxShadow>[
+                                      BoxShadow(
+                                        color: barColor.withValues(alpha: 0.40 * heightFactor),
+                                        blurRadius: 8,
+                                        spreadRadius: 1,
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              Text(
+                                item.dayName,
+                                style: GoogleFonts.plusJakartaSans(
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.w800,
+                                  color: Colors.white70,
+                                ),
+                              ),
+                            ],
+                          );
+                        }),
+                ),
+              ],
+            ),
           ),
         ),
       ),
-    ),
-  );
-}
+    );
+  }
 }

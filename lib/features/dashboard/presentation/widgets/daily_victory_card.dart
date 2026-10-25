@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:zero_smoke/core/utils/currency_formatter.dart';
 import 'package:zero_smoke/features/dashboard/presentation/providers/stats_provider.dart';
 import 'package:zero_smoke/features/dashboard/presentation/widgets/marquee_text.dart';
+import 'package:zero_smoke/features/dashboard/domain/motivation_service.dart';
 
-/// Dynamic Daily Victory & Motivation Card for Dashboard
-class DailyVictoryCard extends ConsumerWidget {
+/// Dynamic Daily Victory & Motivation Card for Dashboard with Continuous Marquee
+class DailyVictoryCard extends StatefulWidget {
   final QuitStats metrics;
   final Color primaryColor;
   final VoidCallback? onTapShare;
@@ -20,32 +20,52 @@ class DailyVictoryCard extends ConsumerWidget {
   });
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  State<DailyVictoryCard> createState() => _DailyVictoryCardState();
+}
+
+class _DailyVictoryCardState extends State<DailyVictoryCard> {
+  late List<MotivationItem> _quotes;
+
+  @override
+  void initState() {
+    super.initState();
+    _quotes = [
+      MotivationService.getDailyMotivation(),
+      MotivationService.getDailyMotivation(),
+    ];
+  }
+
+  String _buildStatsMessage(QuitStats metrics) {
     final int cleanDays = metrics.duration.inDays;
     final int notSmoked = metrics.notSmokedCount;
     final String savedFormatted = CurrencyFormatter.format(metrics.savedMoney);
 
-    String message;
-    IconData cardIcon;
     if (cleanDays == 0) {
-      message = "İlk günün harika başlangıcı! $notSmoked sigara pas geçildi. Her geçen saat ciğerlerin yenileniyor.";
-      cardIcon = Icons.bolt_rounded;
+      return "İlk günün harika başlangıcı! $notSmoked sigara pas geçildi. Her geçen saat ciğerlerin yenileniyor.";
     } else if (cleanDays < 7) {
-      message = "$cleanDays gündür kararlısın! $savedFormatted cebinde kaldı. Vücudun nikotinden arınıyor.";
-      cardIcon = Icons.military_tech_rounded;
+      return "$cleanDays gündür kararlısın! $savedFormatted cebinde kaldı. Vücudun nikotinden arınıyor.";
     } else if (cleanDays < 30) {
-      message = "$cleanDays günlük harika seri! $notSmoked sigarayı içmedin. Akciğer kapasiten hızla yükseliyor.";
-      cardIcon = Icons.diamond_rounded;
+      return "$cleanDays günlük harika seri! $notSmoked sigarayı içmedin. Akciğer kapasiten hızla yükseliyor.";
     } else {
-      message = "$cleanDays günlük muazzam zafer! $savedFormatted tasarruf sağladın. Sağlık hedeflerine adım adım ulaşıyorsun.";
-      cardIcon = Icons.workspace_premium_rounded;
+      return "$cleanDays günlük muazzam zafer! $savedFormatted tasarruf sağladın. Sağlık hedeflerine adım adım ulaşıyorsun.";
     }
+  }
+
+  String _buildContinuousText(QuitStats metrics) {
+    final String statsMsg = _buildStatsMessage(metrics);
+    const String divider = "   ✦   ";
+    return "$statsMsg$divider${_quotes[0].content}$divider${_quotes[1].content}$divider";
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final String fullText = _buildContinuousText(widget.metrics);
 
     return GestureDetector(
       onTap: () {
         HapticFeedback.lightImpact();
-        if (onTapShare != null) {
-          onTapShare!();
+        if (widget.onTapShare != null) {
+          widget.onTapShare!();
         }
       },
       child: Container(
@@ -55,19 +75,19 @@ class DailyVictoryCard extends ConsumerWidget {
           borderRadius: BorderRadius.circular(16),
           gradient: LinearGradient(
             colors: [
-              primaryColor.withOpacity(0.18),
-              const Color(0xFF00E5FF).withOpacity(0.08),
+              widget.primaryColor.withValues(alpha: 0.18),
+              const Color(0xFF00E5FF).withValues(alpha: 0.08),
             ],
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
           ),
           border: Border.all(
-            color: primaryColor.withOpacity(0.35),
+            color: widget.primaryColor.withValues(alpha: 0.35),
             width: 1,
           ),
           boxShadow: [
             BoxShadow(
-              color: primaryColor.withOpacity(0.10),
+              color: widget.primaryColor.withValues(alpha: 0.10),
               blurRadius: 10,
               offset: const Offset(0, 2),
             ),
@@ -75,34 +95,22 @@ class DailyVictoryCard extends ConsumerWidget {
         ),
         child: Row(
           children: [
-            Container(
-              padding: const EdgeInsets.all(6),
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: primaryColor.withOpacity(0.20),
-              ),
-              child: Icon(
-                cardIcon,
-                color: primaryColor,
-                size: 16,
-              ),
-            ),
-            const SizedBox(width: 10),
+            const SizedBox(width: 4),
             Expanded(
               child: MarqueeText(
-                text: message,
+                text: fullText,
                 style: GoogleFonts.plusJakartaSans(
                   fontSize: 12,
                   fontWeight: FontWeight.w700,
-                  color: Colors.white.withOpacity(0.95),
+                  color: Colors.white.withValues(alpha: 0.95),
                   letterSpacing: 0.2,
                 ),
               ),
             ),
-            const SizedBox(width: 6),
+            const SizedBox(width: 12),
             Icon(
               Icons.share_rounded,
-              color: primaryColor.withOpacity(0.85),
+              color: widget.primaryColor.withValues(alpha: 0.85),
               size: 14,
             ),
           ],

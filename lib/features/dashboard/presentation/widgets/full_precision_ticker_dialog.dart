@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+/// Full-Screen "Zaman Analizi" (Time Analysis) Page with High-Precision Gauge Rings & Enriched Readability
 class FullPrecisionTickerDialog extends ConsumerStatefulWidget {
   final DateTime startDate;
 
@@ -13,26 +14,25 @@ class FullPrecisionTickerDialog extends ConsumerStatefulWidget {
 
   static void show(BuildContext context, DateTime startDate) {
     HapticFeedback.lightImpact();
-    showGeneralDialog(
-      context: context,
-      barrierDismissible: true,
-      barrierLabel: 'Kapat',
-      barrierColor: Colors.black.withOpacity(0.70),
-      transitionDuration: const Duration(milliseconds: 300),
-      pageBuilder: (context, animation, secondaryAnimation) {
-        return FullPrecisionTickerDialog(startDate: startDate);
-      },
-      transitionBuilder: (context, animation, secondaryAnimation, child) {
-        return FadeTransition(
-          opacity: animation,
-          child: ScaleTransition(
-            scale: Tween<double>(begin: 0.92, end: 1.0).animate(
-              CurvedAnimation(parent: animation, curve: Curves.easeOutCubic),
+    Navigator.of(context).push(
+      PageRouteBuilder<void>(
+        transitionDuration: const Duration(milliseconds: 350),
+        reverseTransitionDuration: const Duration(milliseconds: 300),
+        pageBuilder: (context, animation, secondaryAnimation) {
+          return FullPrecisionTickerDialog(startDate: startDate);
+        },
+        transitionsBuilder: (context, animation, secondaryAnimation, child) {
+          return FadeTransition(
+            opacity: CurvedAnimation(parent: animation, curve: Curves.easeInOut),
+            child: ScaleTransition(
+              scale: Tween<double>(begin: 0.95, end: 1.0).animate(
+                CurvedAnimation(parent: animation, curve: Curves.easeOutCubic),
+              ),
+              child: child,
             ),
-            child: child,
-          ),
-        );
-      },
+          );
+        },
+      ),
     );
   }
 
@@ -88,223 +88,323 @@ class _FullPrecisionTickerDialogState
       seconds = duration.inSeconds % 60;
     }
 
-    // Dynamic max days in current month (handles February leap years 28/29, 30, and 31 days)
     final int maxDaysInCurrentMonth =
         DateTime(now.year, now.month + 1, 0).day;
 
     return Scaffold(
-      backgroundColor: Colors.transparent,
-      body: Center(
-        child: SingleChildScrollView(
-          child: Container(
-            width: MediaQuery.of(context).size.width * 0.92,
-            constraints: const BoxConstraints(maxWidth: 420),
-            margin: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
-            decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                colors: [Color(0xFF0F172A), Color(0xFF1E293B)],
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-              ),
-              borderRadius: BorderRadius.circular(28),
-              border: Border.all(
-                color: Colors.white.withOpacity(0.12),
-                width: 1.5,
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: const Color(0xFF00E676).withOpacity(0.12),
-                  blurRadius: 32,
-                  spreadRadius: 4,
-                ),
-                BoxShadow(
-                  color: Colors.black.withOpacity(0.6),
-                  blurRadius: 20,
-                  offset: const Offset(0, 10),
-                ),
-              ],
-            ),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(28),
-              child: BackdropFilter(
-                filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
-                child: Padding(
-                  padding: const EdgeInsets.all(20.0),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      // Header Section (Overflow Safe with Expanded)
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Expanded(
-                            child: Row(
-                              children: [
-                                Container(
-                                  padding: const EdgeInsets.all(8),
-                                  decoration: BoxDecoration(
-                                    color: const Color(0xFF00E676).withOpacity(0.15),
-                                    shape: BoxShape.circle,
-                                  ),
-                                  child: const Icon(
-                                    Icons.access_time_filled_rounded,
-                                    color: Color(0xFF00E676),
-                                    size: 22,
-                                  ),
-                                ),
-                                const SizedBox(width: 12),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        "ZAMAN ANALİZİ",
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: GoogleFonts.plusJakartaSans(
-                                          fontSize: 16,
-                                          fontWeight: FontWeight.w800,
-                                          color: Colors.white,
-                                          letterSpacing: 1.0,
-                                        ),
-                                      ),
-                                      const SizedBox(height: 2),
-                                      Text(
-                                        "Canlı Sigarasızlık Süresi",
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: GoogleFonts.plusJakartaSans(
-                                          fontSize: 11,
-                                          fontWeight: FontWeight.w500,
-                                          color: Colors.white60,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          GestureDetector(
-                            onTap: () {
-                              HapticFeedback.lightImpact();
-                              Navigator.of(context).pop();
-                            },
-                            child: Container(
-                              padding: const EdgeInsets.all(6),
-                              decoration: BoxDecoration(
-                                color: Colors.white.withOpacity(0.08),
-                                shape: BoxShape.circle,
-                              ),
-                              child: const Icon(
-                                Icons.close_rounded,
-                                color: Colors.white70,
-                                size: 20,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 20),
-
-                      // Row 1: Years (0-15), Months (0-12), Weeks (0-4)
-                      Row(
-                        children: [
-                          Expanded(
-                            child: _GaugeRingCard(
-                              title: "YIL",
-                              value: years,
-                              maxValue: 15,
-                              unitSuffix: "Yıl",
-                              accentColor: const Color(0xFFA855F7),
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: _GaugeRingCard(
-                              title: "AY",
-                              value: months,
-                              maxValue: 12,
-                              unitSuffix: "Ay",
-                              accentColor: const Color(0xFF06B6D4),
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: _GaugeRingCard(
-                              title: "HAFTA",
-                              value: weeks,
-                              maxValue: 4,
-                              unitSuffix: "Hft",
-                              accentColor: const Color(0xFFF59E0B),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 10),
-
-                      // Row 2: Days (1-maxDaysInCurrentMonth), Hours (0-24)
-                      Row(
-                        children: [
-                          Expanded(
-                            child: _GaugeRingCard(
-                              title: "GÜN",
-                              value: days,
-                              maxValue: maxDaysInCurrentMonth,
-                              unitSuffix: "Gün",
-                              accentColor: const Color(0xFF10B981),
-                              ringSize: 84,
-                            ),
-                          ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: _GaugeRingCard(
-                              title: "SAAT",
-                              value: hours,
-                              maxValue: 24,
-                              unitSuffix: "Saat",
-                              accentColor: const Color(0xFF3B82F6),
-                              ringSize: 84,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 10),
-
-                      // Row 3: Minutes (0-60), Seconds (0-60, live)
-                      Row(
-                        children: [
-                          Expanded(
-                            child: _GaugeRingCard(
-                              title: "DAKİKA",
-                              value: minutes,
-                              maxValue: 60,
-                              unitSuffix: "Dk",
-                              accentColor: const Color(0xFF38BDF8),
-                              ringSize: 84,
-                            ),
-                          ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: _GaugeRingCard(
-                              title: "SANİYE",
-                              value: seconds,
-                              maxValue: 60,
-                              unitSuffix: "Sn",
-                              accentColor: const Color(0xFF00E676),
-                              isLive: true,
-                              ringSize: 84,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
+      backgroundColor: const Color(0xFF0F1115),
+      body: Stack(
+        children: [
+          // Background Ambient Glows
+          Positioned(
+            top: -60,
+            right: -60,
+            child: ImageFiltered(
+              imageFilter: ImageFilter.blur(sigmaX: 80, sigmaY: 80),
+              child: Container(
+                width: 240,
+                height: 240,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: const Color(0xFFA855F7).withValues(alpha: 0.12),
                 ),
               ),
             ),
           ),
+          Positioned(
+            bottom: -60,
+            left: -60,
+            child: ImageFiltered(
+              imageFilter: ImageFilter.blur(sigmaX: 80, sigmaY: 80),
+              child: Container(
+                width: 240,
+                height: 240,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: const Color(0xFF00E676).withValues(alpha: 0.12),
+                ),
+              ),
+            ),
+          ),
+
+          // Main Viewport
+          SafeArea(
+            child: Column(
+              children: [
+                // Top App Bar / Navigation Header
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  child: Row(
+                    children: [
+                      // Home / Back Button
+                      IconButton(
+                        icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white, size: 20),
+                        tooltip: "Ana Ekran'a Dön",
+                        onPressed: () {
+                          HapticFeedback.lightImpact();
+                          Navigator.of(context).pop();
+                        },
+                      ),
+                      const SizedBox(width: 8),
+                      // Title & Subtitle
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              "ZAMAN ANALİZİ",
+                              style: GoogleFonts.plusJakartaSans(
+                                fontSize: 18,
+                                fontWeight: FontWeight.w900,
+                                color: Colors.white,
+                                letterSpacing: 1.2,
+                              ),
+                            ),
+                            Text(
+                              "Canlı Sigarasızlık Süresi & Biyolojik Zaman",
+                              style: GoogleFonts.plusJakartaSans(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w500,
+                                color: Colors.white60,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+
+                const Divider(color: Colors.white10, height: 1),
+
+                // Single-Screen Compact Layout
+                Expanded(
+                  child: SingleChildScrollView(
+                    physics: const BouncingScrollPhysics(),
+                    padding: const EdgeInsets.fromLTRB(14, 10, 14, 14),
+                    child: Column(
+                      children: [
+                        // Two-Line Textual Time Summary Banner
+                        Container(
+                          width: double.infinity,
+                          margin: const EdgeInsets.only(bottom: 10),
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF1E293B).withValues(alpha: 0.55),
+                            borderRadius: BorderRadius.circular(16),
+                            border: Border.all(
+                              color: const Color(0xFF00E676).withValues(alpha: 0.30),
+                              width: 1.0,
+                            ),
+                            boxShadow: [
+                              BoxShadow(
+                                color: const Color(0xFF00E676).withValues(alpha: 0.08),
+                                blurRadius: 10,
+                                spreadRadius: 1,
+                              ),
+                            ],
+                          ),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              // Line 1: Macro Time Units (Years, Months, Weeks, Days)
+                              FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    _buildTimeSegment(value: years, unit: "YIL", color: const Color(0xFFA855F7)),
+                                    _buildDotSeparator(),
+                                    _buildTimeSegment(value: months, unit: "AY", color: const Color(0xFF06B6D4)),
+                                    _buildDotSeparator(),
+                                    _buildTimeSegment(value: weeks, unit: "HAFTA", color: const Color(0xFFF59E0B)),
+                                    _buildDotSeparator(),
+                                    _buildTimeSegment(value: days, unit: "GÜN", color: const Color(0xFF10B981)),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              const Divider(color: Colors.white10, height: 1, indent: 16, endIndent: 16),
+                              const SizedBox(height: 4),
+                              // Line 2: Live Micro Time Units (Hours, Minutes, Seconds)
+                              FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    _buildTimeSegment(value: hours, unit: "SAAT", color: const Color(0xFF3B82F6), padZero: true),
+                                    _buildDotSeparator(),
+                                    _buildTimeSegment(value: minutes, unit: "DAKİKA", color: const Color(0xFF38BDF8), padZero: true),
+                                    _buildDotSeparator(),
+                                    _buildTimeSegment(value: seconds, unit: "SANİYE", color: const Color(0xFF00E676), padZero: true, isLive: true),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+
+                        // Row 1: Years, Months, Weeks
+                        Row(
+                          children: [
+                            Expanded(
+                              child: _GaugeRingCard(
+                                title: "YIL",
+                                value: years,
+                                maxValue: 15,
+                                unitSuffix: "Yıl",
+                                accentColor: const Color(0xFFA855F7),
+                                ringSize: 68,
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: _GaugeRingCard(
+                                title: "AY",
+                                value: months,
+                                maxValue: 12,
+                                unitSuffix: "Ay",
+                                accentColor: const Color(0xFF06B6D4),
+                                ringSize: 68,
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: _GaugeRingCard(
+                                title: "HAFTA",
+                                value: weeks,
+                                maxValue: 4,
+                                unitSuffix: "Hft",
+                                accentColor: const Color(0xFFF59E0B),
+                                ringSize: 68,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 10),
+
+                        // Row 2: Days, Hours
+                        Row(
+                          children: [
+                            Expanded(
+                              child: _GaugeRingCard(
+                                title: "GÜN",
+                                value: days,
+                                maxValue: maxDaysInCurrentMonth,
+                                unitSuffix: "Gün",
+                                accentColor: const Color(0xFF10B981),
+                                ringSize: 90,
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: _GaugeRingCard(
+                                title: "SAAT",
+                                value: hours,
+                                maxValue: 24,
+                                unitSuffix: "Saat",
+                                accentColor: const Color(0xFF3B82F6),
+                                ringSize: 90,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 10),
+
+                        // Row 3: Minutes, Seconds
+                        Row(
+                          children: [
+                            Expanded(
+                              child: _GaugeRingCard(
+                                title: "DAKİKA",
+                                value: minutes,
+                                maxValue: 60,
+                                unitSuffix: "Dk",
+                                accentColor: const Color(0xFF38BDF8),
+                                ringSize: 90,
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: _GaugeRingCard(
+                                title: "SANİYE",
+                                value: seconds,
+                                maxValue: 60,
+                                unitSuffix: "Sn",
+                                accentColor: const Color(0xFF00E676),
+                                isLive: true,
+                                ringSize: 90,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildTimeSegment({
+    required int value,
+    required String unit,
+    required Color color,
+    bool padZero = false,
+    bool isLive = false,
+  }) {
+    final String formattedVal =
+        padZero ? value.toString().padLeft(2, '0') : '$value';
+
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.baseline,
+      textBaseline: TextBaseline.alphabetic,
+      children: [
+        Text(
+          formattedVal,
+          style: GoogleFonts.rajdhani(
+            fontSize: 18,
+            fontWeight: FontWeight.w900,
+            color: Colors.white,
+            fontFeatures: const [FontFeature.tabularFigures()],
+            shadows: isLive
+                ? [
+                    Shadow(
+                      color: color.withValues(alpha: 0.80),
+                      blurRadius: 8,
+                    ),
+                  ]
+                : null,
+          ),
+        ),
+        const SizedBox(width: 3),
+        Text(
+          unit,
+          style: GoogleFonts.plusJakartaSans(
+            fontSize: 10,
+            fontWeight: FontWeight.w800,
+            color: color,
+            letterSpacing: 0.8,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildDotSeparator() {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 5),
+      child: Text(
+        "•",
+        style: GoogleFonts.plusJakartaSans(
+          color: Colors.white24,
+          fontSize: 11,
+          fontWeight: FontWeight.bold,
         ),
       ),
     );
@@ -327,7 +427,7 @@ class _GaugeRingCard extends StatelessWidget {
     required this.unitSuffix,
     required this.accentColor,
     this.isLive = false,
-    this.ringSize = 64.0,
+    this.ringSize = 56.0,
   });
 
   @override
@@ -335,31 +435,32 @@ class _GaugeRingCard extends StatelessWidget {
     final double progress =
         maxValue > 0 ? (value / maxValue.toDouble()).clamp(0.0, 1.0) : 0.0;
     final String formattedValue = value.toString().padLeft(2, '0');
+    final double valueFontSize = (ringSize * 0.32).clamp(20.0, 30.0);
 
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 6),
       decoration: BoxDecoration(
-        color: const Color(0xFF1E293B).withOpacity(0.55),
+        color: const Color(0xFF1E293B).withValues(alpha: 0.55),
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
           color: isLive
-              ? accentColor.withOpacity(0.6)
-              : Colors.white.withOpacity(0.08),
+              ? accentColor.withValues(alpha: 0.60)
+              : Colors.white.withValues(alpha: 0.08),
           width: isLive ? 1.5 : 1.0,
         ),
         boxShadow: isLive
             ? [
                 BoxShadow(
-                  color: accentColor.withOpacity(0.25),
-                  blurRadius: 16,
-                  spreadRadius: 2,
+                  color: accentColor.withValues(alpha: 0.25),
+                  blurRadius: 12,
+                  spreadRadius: 1,
                 )
               ]
             : [
                 BoxShadow(
-                  color: Colors.black.withOpacity(0.2),
-                  blurRadius: 6,
-                  offset: const Offset(0, 3),
+                  color: Colors.black.withValues(alpha: 0.20),
+                  blurRadius: 4,
+                  offset: const Offset(0, 2),
                 )
               ],
       ),
@@ -379,21 +480,21 @@ class _GaugeRingCard extends StatelessWidget {
                   painter: _GaugeRingPainter(
                     progress: progress,
                     accentColor: accentColor,
-                    trackColor: Colors.white.withOpacity(0.10),
-                    strokeWidth: isLive ? 6.5 : 5.5,
+                    trackColor: Colors.white.withValues(alpha: 0.10),
+                    strokeWidth: isLive ? 6.0 : 5.0,
                   ),
                 ),
                 Text(
                   formattedValue,
                   style: GoogleFonts.rajdhani(
-                    fontSize: isLive ? 22 : 19,
+                    fontSize: valueFontSize,
                     fontWeight: FontWeight.bold,
                     color: Colors.white,
                     fontFeatures: const [FontFeature.tabularFigures()],
                     shadows: isLive
                         ? [
                             Shadow(
-                              color: accentColor.withOpacity(0.8),
+                              color: accentColor.withValues(alpha: 0.80),
                               blurRadius: 8,
                             )
                           ]
@@ -403,31 +504,31 @@ class _GaugeRingCard extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 4),
           // Title
           Text(
             title,
             style: GoogleFonts.plusJakartaSans(
-              fontSize: 10.5,
+              fontSize: 10,
               fontWeight: FontWeight.w800,
               color: isLive ? accentColor : Colors.white70,
-              letterSpacing: 1.0,
+              letterSpacing: 0.8,
             ),
           ),
-          const SizedBox(height: 3),
+          const SizedBox(height: 2),
           // Value / Max Tag
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
             decoration: BoxDecoration(
-              color: accentColor.withOpacity(0.12),
-              borderRadius: BorderRadius.circular(8),
+              color: accentColor.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(6),
             ),
             child: Text(
               "$value / $maxValue $unitSuffix",
               style: GoogleFonts.plusJakartaSans(
                 fontSize: 9.0,
                 fontWeight: FontWeight.w700,
-                color: isLive ? accentColor : accentColor.withOpacity(0.9),
+                color: isLive ? accentColor : accentColor.withValues(alpha: 0.90),
               ),
             ),
           ),
@@ -460,20 +561,17 @@ class _GaugeRingPainter extends CustomPainter {
     final clampedProgress = progress.clamp(0.0, 1.0);
     const startAngle = -math.pi / 2;
     final sweepAngle = 2 * math.pi * clampedProgress;
-    final endAngle = startAngle + sweepAngle;
 
     // 1. Inner Circle Background & Glow
     final double innerRadius = radius * 0.45;
-    
-    // Inner dark background
+
     final innerBgPaint = Paint()
-      ..color = Colors.black.withOpacity(0.5)
+      ..color = Colors.black.withValues(alpha: 0.50)
       ..style = PaintingStyle.fill;
     canvas.drawCircle(center, innerRadius, innerBgPaint);
 
-    // Inner glowing border
     final innerBorderGlowPaint = Paint()
-      ..color = accentColor.withOpacity(0.5)
+      ..color = accentColor.withValues(alpha: 0.50)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 4.0
       ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6.0);
@@ -489,11 +587,11 @@ class _GaugeRingPainter extends CustomPainter {
     final double midRadiusBase = radius * 0.68;
     final double midStrokeWidth = radius * 0.22;
     const int totalSegments = 36;
-    const double gapAngle = math.pi / 180 * 2.5; // 2.5 degrees gap
+    const double gapAngle = math.pi / 180 * 2.5;
     final double segmentAngle = (2 * math.pi / totalSegments) - gapAngle;
 
     final Paint midTrackPaint = Paint()
-      ..color = trackColor.withOpacity(0.15)
+      ..color = trackColor.withValues(alpha: 0.15)
       ..style = PaintingStyle.stroke
       ..strokeWidth = midStrokeWidth;
 
@@ -504,7 +602,6 @@ class _GaugeRingPainter extends CustomPainter {
 
     for (int i = 0; i < totalSegments; i++) {
       final double currentStartAngle = startAngle + (i * (segmentAngle + gapAngle));
-      // Check if this segment falls under progress
       if (clampedProgress > 0 && currentStartAngle < startAngle + sweepAngle - (segmentAngle / 2)) {
         canvas.drawArc(
           Rect.fromCircle(center: center, radius: midRadiusBase),
@@ -524,12 +621,11 @@ class _GaugeRingPainter extends CustomPainter {
       }
     }
 
-    // Draw concentric lines to create a grid effect over the segments
     final Paint gridLinePaint = Paint()
-      ..color = const Color(0xFF1E293B).withOpacity(0.9)
+      ..color = const Color(0xFF1E293B).withValues(alpha: 0.90)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.0;
-    
+
     canvas.drawCircle(center, midRadiusBase - midStrokeWidth / 4, gridLinePaint);
     canvas.drawCircle(center, midRadiusBase + midStrokeWidth / 4, gridLinePaint);
 
@@ -537,9 +633,9 @@ class _GaugeRingPainter extends CustomPainter {
     final double outerDashRadius = radius * 0.92;
     final double outerDashLength = radius * 0.06;
     const int totalOuterDashes = 72;
-    
+
     final Paint outerDashTrackPaint = Paint()
-      ..color = trackColor.withOpacity(0.2)
+      ..color = trackColor.withValues(alpha: 0.20)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.2;
 
@@ -555,12 +651,11 @@ class _GaugeRingPainter extends CustomPainter {
       final double endX = center.dx + outerDashRadius * math.cos(angle);
       final double endY = center.dy + outerDashRadius * math.sin(angle);
 
-      // Normalize angle for comparison with sweep angle
       double normalizedAngle = angle;
       if (normalizedAngle < startAngle) {
         normalizedAngle += 2 * math.pi;
       }
-      
+
       if (clampedProgress > 0 && (normalizedAngle - startAngle) <= sweepAngle) {
         canvas.drawLine(Offset(startX, startY), Offset(endX, endY), outerDashProgressPaint);
       } else {
@@ -568,36 +663,38 @@ class _GaugeRingPainter extends CustomPainter {
       }
     }
 
-    // Outer faint continuous line
     final outerRadiusBase = radius * 0.95;
     final Paint outerLinePaint = Paint()
-      ..color = trackColor.withOpacity(0.15)
+      ..color = trackColor.withValues(alpha: 0.15)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 0.5;
     canvas.drawCircle(center, outerRadiusBase, outerLinePaint);
 
     // 4. Indicator Needle
     if (clampedProgress > 0) {
-      final double needleStartX = center.dx + innerRadius * math.cos(endAngle);
-      final double needleStartY = center.dy + innerRadius * math.sin(endAngle);
-      final double needleEndX = center.dx + outerRadiusBase * math.cos(endAngle);
-      final double needleEndY = center.dy + outerRadiusBase * math.sin(endAngle);
+      final endAngle = startAngle + sweepAngle;
+      final needleLength = radius * 0.35;
+      final innerNeedlePos = Offset(
+        center.dx + (midRadiusBase - needleLength / 2) * math.cos(endAngle),
+        center.dy + (midRadiusBase - needleLength / 2) * math.sin(endAngle),
+      );
+      final outerNeedlePos = Offset(
+        center.dx + (midRadiusBase + needleLength / 2) * math.cos(endAngle),
+        center.dy + (midRadiusBase + needleLength / 2) * math.sin(endAngle),
+      );
 
-      final Paint needlePaint = Paint()
+      final needleGlowPaint = Paint()
         ..color = Colors.white
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.5
-        ..strokeCap = StrokeCap.round;
-
-      final Paint needleGlowPaint = Paint()
-        ..color = accentColor
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 4.0
-        ..strokeCap = StrokeCap.round
+        ..strokeWidth = 3.5
         ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4.0);
+      canvas.drawLine(innerNeedlePos, outerNeedlePos, needleGlowPaint);
 
-      canvas.drawLine(Offset(needleStartX, needleStartY), Offset(needleEndX, needleEndY), needleGlowPaint);
-      canvas.drawLine(Offset(needleStartX, needleStartY), Offset(needleEndX, needleEndY), needlePaint);
+      final needlePaint = Paint()
+        ..color = Colors.white
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.0;
+      canvas.drawLine(innerNeedlePos, outerNeedlePos, needlePaint);
     }
   }
 
@@ -605,6 +702,6 @@ class _GaugeRingPainter extends CustomPainter {
   bool shouldRepaint(covariant _GaugeRingPainter oldDelegate) {
     return oldDelegate.progress != progress ||
         oldDelegate.accentColor != accentColor ||
-        oldDelegate.strokeWidth != strokeWidth;
+        oldDelegate.trackColor != trackColor;
   }
 }

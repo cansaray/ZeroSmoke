@@ -55,6 +55,7 @@ class IsarService {
           WaterSettingsSchema,
         ],
         directory: dir.path,
+        inspector: false,
       );
       debugPrint("Isar: Database opened successfully.");
       return isar;

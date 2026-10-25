@@ -146,6 +146,19 @@ class _BreathingExerciseOverlayState extends ConsumerState<BreathingExerciseOver
     }
   }
 
+  Color _getPhaseColor(BreathingPhase phase) {
+    switch (phase) {
+      case BreathingPhase.inhale:
+        return const Color(0xFF00E5FF); // Siber Turkuaz
+      case BreathingPhase.hold:
+        return const Color(0xFF00FF87); // Zümrüt Yeşil
+      case BreathingPhase.exhale:
+        return const Color(0xFF38BDF8); // Safir Mavi
+      case BreathingPhase.idle:
+        return const Color(0xFF00E5FF);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final breathingState = ref.watch(breathingProvider);
@@ -163,24 +176,42 @@ class _BreathingExerciseOverlayState extends ConsumerState<BreathingExerciseOver
     }
 
     final String phaseTitle = _getPhaseTitle(breathingState.phase);
+    final Color phaseColor = _getPhaseColor(breathingState.phase);
 
     return Scaffold(
       backgroundColor: const Color(0xFF0F1115),
       body: SafeArea(
         child: Stack(
           children: <Widget>[
-            // Ambient Top Blur
+            // Ambient Calming Cyan Glow (Top Right)
             Positioned(
-              top: -50,
-              right: -50,
+              top: -60,
+              right: -60,
               child: ImageFiltered(
-                imageFilter: ImageFilter.blur(sigmaX: 100, sigmaY: 100),
+                imageFilter: ImageFilter.blur(sigmaX: 120, sigmaY: 120),
                 child: Container(
-                  width: 220,
-                  height: 220,
+                  width: 240,
+                  height: 240,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: Colors.purpleAccent.withOpacity(0.2),
+                    color: const Color(0xFF00E5FF).withValues(alpha: 0.18),
+                  ),
+                ),
+              ),
+            ),
+
+            // Ambient Calming Emerald Glow (Bottom Left)
+            Positioned(
+              bottom: -60,
+              left: -60,
+              child: ImageFiltered(
+                imageFilter: ImageFilter.blur(sigmaX: 120, sigmaY: 120),
+                child: Container(
+                  width: 240,
+                  height: 240,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: const Color(0xFF00FF87).withValues(alpha: 0.15),
                   ),
                 ),
               ),
@@ -224,8 +255,8 @@ class _BreathingExerciseOverlayState extends ConsumerState<BreathingExerciseOver
                           letterSpacing: 4.0,
                           shadows: <Shadow>[
                             Shadow(
-                              color: Colors.purpleAccent.withOpacity(0.85),
-                              blurRadius: 20,
+                              color: phaseColor.withValues(alpha: 0.85),
+                              blurRadius: 22,
                             ),
                           ],
                         ),
@@ -259,12 +290,12 @@ class _BreathingExerciseOverlayState extends ConsumerState<BreathingExerciseOver
                                   shape: BoxShape.circle,
                                   boxShadow: <BoxShadow>[
                                     BoxShadow(
-                                      color: Colors.purpleAccent.withOpacity(0.35 * scaleFactor),
+                                      color: phaseColor.withValues(alpha: 0.35 * scaleFactor),
                                       blurRadius: 60 * scaleFactor,
                                       spreadRadius: 20 * scaleFactor,
                                     ),
                                     BoxShadow(
-                                      color: Colors.blueAccent.withOpacity(0.20 * scaleFactor),
+                                      color: const Color(0xFF00FF87).withValues(alpha: 0.18 * scaleFactor),
                                       blurRadius: 90 * scaleFactor,
                                       spreadRadius: 40 * scaleFactor,
                                     ),
@@ -277,8 +308,8 @@ class _BreathingExerciseOverlayState extends ConsumerState<BreathingExerciseOver
                                 size: Size(250 * scaleFactor, 250 * scaleFactor),
                                 painter: RadialProgressPainter(
                                   progress: _breathController.value,
-                                  progressColor: Colors.purpleAccent,
-                                  trackColor: Colors.white.withOpacity(0.10),
+                                  progressColor: phaseColor,
+                                  trackColor: Colors.white.withValues(alpha: 0.10),
                                 ),
                               ),
 
@@ -290,7 +321,7 @@ class _BreathingExerciseOverlayState extends ConsumerState<BreathingExerciseOver
                                   shape: BoxShape.circle,
                                   color: const Color(0xFF0F1115),
                                   border: Border.all(
-                                    color: Colors.white.withOpacity(0.25 + (0.15 * scaleFactor)),
+                                    color: phaseColor.withValues(alpha: 0.40 + (0.15 * scaleFactor)),
                                     width: 1.5,
                                   ),
                                 ),
@@ -304,8 +335,8 @@ class _BreathingExerciseOverlayState extends ConsumerState<BreathingExerciseOver
                                       fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
                                       shadows: <Shadow>[
                                         Shadow(
-                                          color: Colors.purpleAccent.withOpacity(0.90),
-                                          blurRadius: 20,
+                                          color: phaseColor.withValues(alpha: 0.90),
+                                          blurRadius: 22,
                                         ),
                                       ],
                                     ),
@@ -337,12 +368,12 @@ class _BreathingExerciseOverlayState extends ConsumerState<BreathingExerciseOver
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
                             color: isCompleted || isActive
-                                ? Colors.purpleAccent
+                                ? phaseColor
                                 : Colors.white24,
                             boxShadow: isActive
                                 ? <BoxShadow>[
                                     BoxShadow(
-                                      color: Colors.purpleAccent.withOpacity(0.80),
+                                      color: phaseColor.withValues(alpha: 0.80),
                                       blurRadius: 8,
                                       spreadRadius: 2,
                                     ),
@@ -364,11 +395,18 @@ class _BreathingExerciseOverlayState extends ConsumerState<BreathingExerciseOver
                       child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
                         decoration: BoxDecoration(
-                          color: Colors.white.withOpacity(0.05),
+                          color: Colors.white.withValues(alpha: 0.05),
                           borderRadius: BorderRadius.circular(30),
                           border: Border.all(
-                            color: Colors.white.withOpacity(0.1),
+                            color: phaseColor.withValues(alpha: 0.35),
+                            width: 1.0,
                           ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: phaseColor.withValues(alpha: 0.12),
+                              blurRadius: 10,
+                            ),
+                          ],
                         ),
                         child: Text(
                           "Egzersizi Bitir",

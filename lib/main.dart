@@ -13,6 +13,7 @@ import 'package:intl/intl.dart';
 import 'package:workmanager/workmanager.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:wakelock_plus/wakelock_plus.dart';
 
 import 'package:zero_smoke/l10n/app_localizations.dart';
 import 'package:zero_smoke/core/localization/locale_provider.dart';
@@ -160,11 +161,40 @@ Future<void> _initializeDeferredServices(ProviderContainer container) async {
   }
 }
 
-class ZeroSmokeApp extends ConsumerWidget {
+class ZeroSmokeApp extends ConsumerStatefulWidget {
   const ZeroSmokeApp({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<ZeroSmokeApp> createState() => _ZeroSmokeAppState();
+}
+
+class _ZeroSmokeAppState extends ConsumerState<ZeroSmokeApp> with WidgetsBindingObserver {
+  
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    WakelockPlus.enable();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      WakelockPlus.enable();
+    } else if (state == AppLifecycleState.paused || state == AppLifecycleState.inactive) {
+      WakelockPlus.disable();
+    }
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    WakelockPlus.disable();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final Locale locale = ref.watch(localeProvider);
     final ThemeData themeData = ref.watch(themeDataProvider);
     

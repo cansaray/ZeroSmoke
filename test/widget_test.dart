@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zero_smoke/features/onboarding/presentation/screens/onboarding_screen.dart';
-import 'package:zero_smoke/features/onboarding/presentation/screens/splash_screen.dart';
 import 'package:zero_smoke/features/auth/providers/auth_provider.dart';
 import 'package:zero_smoke/l10n/app_localizations.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -24,16 +23,6 @@ class MockDashboardNotifier extends DashboardNotifier {
 }
 
 void main() {
-  group('SplashScreen Dynamic Slogan Tests', () {
-    test('Unified motto string test', () {
-      final now = DateTime.now();
-      expect(
-        SplashScreen.getDynamicSlogan(now),
-        "Dumanı geride bırak, kendi rengini keşfet.",
-      );
-    });
-  });
-
   testWidgets('Onboarding screen shows correct title', (WidgetTester tester) async {
     await tester.pumpWidget(
       ProviderScope(

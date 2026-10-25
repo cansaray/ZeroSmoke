@@ -4,27 +4,12 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:confetti/confetti.dart';
+import 'package:zero_smoke/core/navigation/navigation_provider.dart';
 
 import '../providers/stats_provider.dart';
 import '../providers/willpower_score_provider.dart';
 import '../../models/health_milestone.dart';
 import '../widgets/bio_flip_card.dart';
-
-class ScrollOffsetProvider extends InheritedWidget {
-  final double scrollOffset;
-  const ScrollOffsetProvider({
-    super.key,
-    required this.scrollOffset,
-    required super.child,
-  });
-
-  static double of(BuildContext context) {
-    return context.dependOnInheritedWidgetOfExactType<ScrollOffsetProvider>()?.scrollOffset ?? 0.0;
-  }
-
-  @override
-  bool updateShouldNotify(ScrollOffsetProvider oldWidget) => scrollOffset != oldWidget.scrollOffset;
-}
 
 class HealthGainsScreen extends ConsumerStatefulWidget {
   const HealthGainsScreen({super.key});
@@ -80,10 +65,105 @@ class _HealthGainsScreenState extends ConsumerState<HealthGainsScreen> with Tick
     }
   }
 
+  Widget _buildTimelineItem({
+    required HealthMilestone milestone,
+    required double progress,
+    required bool isFirst,
+    required bool isLast,
+  }) {
+    final double clampedProgress = progress.clamp(0.0, 1.0);
+    final bool isCompleted = clampedProgress >= 1.0;
+    final bool isInProgress = clampedProgress > 0.0 && clampedProgress < 1.0;
+
+    final Color nodeColor = isCompleted
+        ? const Color(0xFF00FF87)
+        : (isInProgress ? const Color(0xFF00E5FF) : Colors.white24);
+
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // Left Vertical Connected Timeline Bar Column
+          SizedBox(
+            width: 24,
+            child: Column(
+              children: [
+                // Top connecting line
+                Expanded(
+                  child: Container(
+                    width: 2,
+                    color: isFirst
+                        ? Colors.transparent
+                        : (isCompleted
+                            ? const Color(0xFF00FF87).withValues(alpha: 0.50)
+                            : Colors.white12),
+                  ),
+                ),
+                // Timeline Node Dot
+                Container(
+                  width: 16,
+                  height: 16,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: nodeColor.withValues(alpha: 0.20),
+                    border: Border.all(color: nodeColor, width: 2),
+                    boxShadow: (isCompleted || isInProgress)
+                        ? [
+                            BoxShadow(
+                              color: nodeColor.withValues(alpha: 0.40),
+                              blurRadius: 8,
+                              spreadRadius: 1,
+                            )
+                          ]
+                        : [],
+                  ),
+                  child: Center(
+                    child: Container(
+                      width: 5,
+                      height: 5,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: nodeColor,
+                      ),
+                    ),
+                  ),
+                ),
+                // Bottom connecting line
+                Expanded(
+                  child: Container(
+                    width: 2,
+                    color: isLast
+                        ? Colors.transparent
+                        : (isCompleted
+                            ? const Color(0xFF00FF87).withValues(alpha: 0.50)
+                            : Colors.white12),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+
+          // Right Content: Compact Sleek BioFlipCard
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: BioFlipCard(
+                milestone: milestone,
+                progress: progress,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final AsyncValue<QuitStats> metricsAsync = ref.watch(quitStatsProvider);
     final WillpowerScoreData willpowerData = ref.watch(willpowerScoreProvider);
+    final bool canPop = Navigator.of(context).canPop();
 
     return Scaffold(
       backgroundColor: const Color(0xFF0F1115),
@@ -91,54 +171,31 @@ class _HealthGainsScreenState extends ConsumerState<HealthGainsScreen> with Tick
         backgroundColor: Colors.transparent,
         elevation: 0,
         centerTitle: true,
-        title: Column(
-          children: <Widget>[
-            Text(
-              "BİYOLOJİK İYİLEŞME",
-              style: GoogleFonts.plusJakartaSans(
-                color: Colors.white,
-                fontWeight: FontWeight.bold,
-                letterSpacing: 1.5,
-                fontSize: 16,
-              ),
-            ),
-            metricsAsync.maybeWhen(
-              data: (QuitStats metrics) {
-                final List<double> progressValues = milestones
-                    .map((m) => m.getProgress(metrics.duration, packYears: willpowerData.packYears))
-                    .toList();
-                int completedCount = 0;
-                double totalProgress = 0;
-                for (final p in progressValues) {
-                  if (p >= 1.0) completedCount++;
-                  totalProgress += p;
-                }
-                final double avgProgress = totalProgress / milestones.length;
-
-                return Text(
-                  "$completedCount / ${milestones.length} KAZANIM | %${(avgProgress * 100).toInt()} İYİLEŞME",
-                  style: GoogleFonts.plusJakartaSans(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 10,
-                    letterSpacing: 1.2,
-                    color: Colors.white54,
-                  ),
-                );
-              },
-              orElse: () => const SizedBox.shrink(),
-            ),
-          ],
+        title: Text(
+          "BİYOLOJİK İYİLEŞME",
+          style: GoogleFonts.plusJakartaSans(
+            color: Colors.white,
+            fontWeight: FontWeight.bold,
+            letterSpacing: 1.5,
+            fontSize: 16,
+          ),
         ),
-        leading: Navigator.of(context).canPop()
-            ? IconButton(
-                icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white, size: 20),
-                tooltip: "Geri Dön",
-                onPressed: () {
-                  HapticFeedback.lightImpact();
-                  Navigator.of(context).pop();
-                },
-              )
-            : null,
+        leading: IconButton(
+          icon: const Icon(
+            Icons.arrow_back_ios_new_rounded,
+            color: Colors.white,
+            size: 20,
+          ),
+          tooltip: "Geri Dön",
+          onPressed: () {
+            HapticFeedback.lightImpact();
+            if (canPop) {
+              Navigator.of(context).pop();
+            } else {
+              ref.read(navigationIndexProvider.notifier).state = 0;
+            }
+          },
+        ),
       ),
       body: Stack(
         children: <Widget>[
@@ -241,23 +298,30 @@ class _HealthGainsScreenState extends ConsumerState<HealthGainsScreen> with Tick
                                               ),
                                             ),
                                           ),
-                                          Container(
-                                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                                            decoration: BoxDecoration(
-                                              color: Colors.cyanAccent.withValues(alpha: 0.15),
-                                              borderRadius: BorderRadius.circular(12),
-                                              border: Border.all(
-                                                color: Colors.cyanAccent.withValues(alpha: 0.4),
-                                                width: 0.8,
-                                              ),
-                                            ),
-                                            child: Text(
-                                              "%${(avgProgress * 100).toInt()}",
-                                              style: GoogleFonts.jetBrainsMono(
-                                                fontSize: 12,
-                                                fontWeight: FontWeight.w900,
-                                                color: Colors.cyanAccent,
-                                              ),
+                                          // Segmented Gauge Ring displaying overall percentage!
+                                          SizedBox(
+                                            width: 48,
+                                            height: 48,
+                                            child: Stack(
+                                              alignment: Alignment.center,
+                                              children: [
+                                                CustomPaint(
+                                                  size: const Size(48, 48),
+                                                  painter: BioGaugeRingPainter(
+                                                    progress: avgProgress,
+                                                    activeColor: Colors.cyanAccent,
+                                                    trackColor: Colors.white,
+                                                  ),
+                                                ),
+                                                Text(
+                                                  "%${(avgProgress * 100).toInt()}",
+                                                  style: GoogleFonts.jetBrainsMono(
+                                                    fontSize: 11,
+                                                    fontWeight: FontWeight.w900,
+                                                    color: Colors.cyanAccent,
+                                                  ),
+                                                ),
+                                              ],
                                             ),
                                           ),
                                         ],
@@ -313,14 +377,13 @@ class _HealthGainsScreenState extends ConsumerState<HealthGainsScreen> with Tick
                             ),
                           ),
 
-                          // List of Biological Phase Flip Cards
+                          // List of Biological Recovery Connected Timeline Items
                           ...List<Widget>.generate(milestones.length, (int index) {
-                            return Padding(
-                              padding: const EdgeInsets.only(bottom: 14),
-                              child: BioFlipCard(
-                                milestone: milestones[index],
-                                progress: progressValues[index],
-                              ),
+                            return _buildTimelineItem(
+                              milestone: milestones[index],
+                              progress: progressValues[index],
+                              isFirst: index == 0,
+                              isLast: index == milestones.length - 1,
                             );
                           }),
                         ]),

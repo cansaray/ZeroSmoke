@@ -1,3 +1,4 @@
+import 'dart:ui' as ui;
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -12,25 +13,31 @@ import 'package:zero_smoke/features/dashboard/presentation/widgets/full_precisio
 
 List<HealthMilestone> _getDynamicOrbitMilestones(Duration duration) {
   final all = HealthMilestone.defaultMilestones;
-  int upcomingIndex = 0;
-  for (int i = 0; i < all.length; i++) {
-    if (all[i].getProgress(duration) < 1.0) {
-      upcomingIndex = i;
-      break;
-    }
-    upcomingIndex = i;
+
+  // Filter all milestones that are not yet 100% completed
+  final uncompleted = all.where((m) => m.getProgress(duration) < 1.0).toList();
+
+  // If there are at least 4 uncompleted milestones, return the first 4 active ones
+  if (uncompleted.length >= 4) {
+    return uncompleted.sublist(0, 4);
   }
 
-  int start = math.max(0, upcomingIndex - 1);
-  if (start + 4 > all.length) {
-    start = math.max(0, all.length - 4);
+  // If fewer than 4 uncompleted remain, fill with the most recent completed ones
+  if (uncompleted.isNotEmpty) {
+    final completed = all.where((m) => m.getProgress(duration) >= 1.0).toList();
+    final neededFromCompleted = 4 - uncompleted.length;
+    final recentCompleted = completed.length >= neededFromCompleted
+        ? completed.sublist(completed.length - neededFromCompleted)
+        : completed;
+    return [...recentCompleted, ...uncompleted];
   }
 
-  return all.sublist(start, math.min(all.length, start + 4));
+  // If all milestones are 100% completed, show the final 4 milestones
+  return all.sublist(math.max(0, all.length - 4));
 }
 
 /// Health Orbit Marker Widget for displaying active milestones around the timer
-class HealthOrbitMarker extends ConsumerWidget {
+class HealthOrbitMarker extends ConsumerStatefulWidget {
   final IconData icon;
   final HealthMilestone milestone;
   final Color primaryColor;
@@ -43,55 +50,212 @@ class HealthOrbitMarker extends ConsumerWidget {
   });
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<HealthOrbitMarker> createState() => _HealthOrbitMarkerState();
+}
+
+class _HealthOrbitMarkerState extends ConsumerState<HealthOrbitMarker>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _rotationController;
+
+  @override
+  void initState() {
+    super.initState();
+    // Very slow, smooth rotation animation (1 full turn every 25 seconds)
+    _rotationController = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 25),
+    )..repeat();
+  }
+
+  @override
+  void dispose() {
+    _rotationController.dispose();
+    super.dispose();
+  }
+
+  void _showMilestoneDetails(BuildContext context, double pct) {
+    final int pctInt = (pct * 100).toInt().clamp(0, 100);
+    final bool isComplete = pct >= 1.0;
+    final Color statusColor = isComplete ? const Color(0xFF10B981) : widget.primaryColor;
+
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: Colors.transparent,
+      isScrollControlled: true,
+      builder: (BuildContext sheetContext) {
+        return ClipRRect(
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+          child: BackdropFilter(
+            filter: ui.ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+            child: Container(
+              padding: const EdgeInsets.fromLTRB(24, 16, 24, 28),
+              decoration: BoxDecoration(
+                color: const Color(0xFF0B0E14).withValues(alpha: 0.95),
+                borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+                border: Border(
+                  top: BorderSide(
+                    color: Colors.white.withValues(alpha: 0.12),
+                    width: 1,
+                  ),
+                ),
+              ),
+              child: SafeArea(
+                top: false,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Center(
+                      child: Container(
+                        width: 36,
+                        height: 4,
+                        margin: const EdgeInsets.only(bottom: 20),
+                        decoration: BoxDecoration(
+                          color: Colors.white24,
+                          borderRadius: BorderRadius.circular(2),
+                        ),
+                      ),
+                    ),
+                    Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: statusColor.withValues(alpha: 0.15),
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: statusColor.withValues(alpha: 0.4),
+                              width: 1.5,
+                            ),
+                          ),
+                          child: Icon(
+                            isComplete ? Icons.check_circle_rounded : widget.icon,
+                            size: 28,
+                            color: statusColor,
+                          ),
+                        ),
+                        const SizedBox(width: 16),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                widget.milestone.title,
+                                style: GoogleFonts.plusJakartaSans(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w800,
+                                  color: Colors.white,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                "Hedef Süre: ${widget.milestone.timeText}",
+                                style: GoogleFonts.plusJakartaSans(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w500,
+                                  color: Colors.white60,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                          decoration: BoxDecoration(
+                            color: statusColor.withValues(alpha: 0.2),
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(
+                              color: statusColor.withValues(alpha: 0.5),
+                              width: 1,
+                            ),
+                          ),
+                          child: Text(
+                            isComplete ? "%100 ✓" : "%$pctInt",
+                            style: GoogleFonts.rajdhani(
+                              fontSize: 18,
+                              fontWeight: FontWeight.w900,
+                              color: statusColor,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 18),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(6),
+                      child: LinearProgressIndicator(
+                        value: pct.clamp(0.0, 1.0),
+                        backgroundColor: Colors.white10,
+                        valueColor: AlwaysStoppedAnimation<Color>(statusColor),
+                        minHeight: 6,
+                      ),
+                    ),
+                    const SizedBox(height: 18),
+                    Text(
+                      widget.milestone.description,
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w500,
+                        color: Colors.white70,
+                        height: 1.5,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final liveMetrics = ref.watch(quitStatsProvider).value;
     final Duration duration = liveMetrics?.duration ?? Duration.zero;
-    final double pct = milestone.getProgress(duration);
-    final int pctInt = (pct * 100).toInt();
+    final double pct = widget.milestone.getProgress(duration);
     final bool isComplete = pct >= 1.0;
+
+    final Color statusColor = isComplete ? const Color(0xFF10B981) : widget.primaryColor;
 
     return GestureDetector(
       onTap: () {
         HapticFeedback.lightImpact();
+        _showMilestoneDetails(context, pct);
       },
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 300),
-        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+      child: Container(
+        width: 52,
+        height: 52,
         decoration: BoxDecoration(
-          color: isComplete
-              ? const Color(0xFF10B981).withOpacity(0.22)
-              : Colors.black.withOpacity(0.55),
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(
-            color: isComplete ? const Color(0xFF10B981) : primaryColor.withOpacity(0.5),
-            width: isComplete ? 1.5 : 1.0,
-          ),
+          shape: BoxShape.circle,
           boxShadow: [
             BoxShadow(
-              color: isComplete
-                  ? const Color(0xFF10B981).withOpacity(0.35)
-                  : primaryColor.withOpacity(0.15),
-              blurRadius: isComplete ? 8 : 4,
-              spreadRadius: isComplete ? 1 : 0,
+              color: statusColor.withValues(alpha: 0.25),
+              blurRadius: 10,
+              spreadRadius: 1,
             ),
           ],
         ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
+        child: Stack(
+          alignment: Alignment.center,
           children: [
-            Icon(
-              isComplete ? Icons.check_circle_rounded : icon,
-              size: 11,
-              color: isComplete ? const Color(0xFF10B981) : primaryColor,
-            ),
-            const SizedBox(width: 3),
-            Text(
-              isComplete ? "%100 ✓" : "%$pctInt",
-              style: GoogleFonts.plusJakartaSans(
-                fontSize: 9,
-                fontWeight: FontWeight.w900,
-                color: isComplete ? const Color(0xFF10B981) : Colors.white,
+            // Slowly rotating outer gauge ring
+            RotationTransition(
+              turns: _rotationController,
+              child: CustomPaint(
+                size: const Size(52, 52),
+                painter: OrbitGaugePainter(
+                  progress: isComplete ? 1.0 : pct,
+                  accentColor: statusColor,
+                  trackColor: Colors.white,
+                ),
               ),
+            ),
+            // Stationary center icon
+            Icon(
+              isComplete ? Icons.check_rounded : widget.icon,
+              size: 16,
+              color: statusColor,
             ),
           ],
         ),
@@ -241,12 +405,12 @@ class HeroTimerCard extends ConsumerWidget {
                     size: 20,
                     shadows: [
                       Shadow(
-                        color: Colors.black.withOpacity(0.60),
+                        color: Colors.black.withValues(alpha: 0.60),
                         blurRadius: 4,
                         offset: const Offset(0, 1),
                       ),
                       Shadow(
-                        color: primaryColor.withOpacity(0.70),
+                        color: primaryColor.withValues(alpha: 0.70),
                         blurRadius: 8,
                       ),
                     ],
@@ -307,7 +471,7 @@ class HeroTimerCard extends ConsumerWidget {
                             FontFeature.tabularFigures(),
                           ],
                           shadows: [
-                            Shadow(color: primaryColor.withOpacity(0.5), blurRadius: 12),
+                            Shadow(color: primaryColor.withValues(alpha: 0.5), blurRadius: 12),
                           ],
                         ),
                       ),
@@ -322,7 +486,7 @@ class HeroTimerCard extends ConsumerWidget {
                         style: GoogleFonts.plusJakartaSans(
                           fontSize: 12,
                           fontWeight: FontWeight.w900,
-                          color: Colors.white.withOpacity(0.5),
+                          color: Colors.white.withValues(alpha: 0.5),
                           letterSpacing: 2.0,
                         ),
                       ),
@@ -355,7 +519,7 @@ class HeroTimerCard extends ConsumerWidget {
                             FontFeature.tabularFigures(),
                           ],
                           shadows: [
-                            Shadow(color: primaryColor.withOpacity(0.5), blurRadius: 12),
+                            Shadow(color: primaryColor.withValues(alpha: 0.5), blurRadius: 12),
                           ],
                         ),
                       ),
@@ -370,7 +534,7 @@ class HeroTimerCard extends ConsumerWidget {
                         style: GoogleFonts.plusJakartaSans(
                           fontSize: 12,
                           fontWeight: FontWeight.w900,
-                          color: Colors.white.withOpacity(0.5),
+                          color: Colors.white.withValues(alpha: 0.5),
                           letterSpacing: 2.0,
                         ),
                       ),
@@ -383,49 +547,49 @@ class HeroTimerCard extends ConsumerWidget {
           Builder(
             builder: (context) {
               final activeMilestones = _getDynamicOrbitMilestones(liveDuration);
-              return Stack(
-                children: [
-                  if (activeMilestones.isNotEmpty)
-                    Positioned(
-                      top: 8,
-                      left: 8,
-                      child: HealthOrbitMarker(
-                        icon: activeMilestones[0].icon,
-                        milestone: activeMilestones[0],
-                        primaryColor: primaryColor,
+              if (activeMilestones.isEmpty) return const SizedBox.shrink();
+
+              // 4 Outward Corner Anchor Alignments (TL, TR, BL, BR)
+              const List<Alignment> cornerAlignments = [
+                Alignment.topLeft,
+                Alignment.topRight,
+                Alignment.bottomLeft,
+                Alignment.bottomRight,
+              ];
+
+              return LayoutBuilder(
+                builder: (context, constraints) {
+                  final orbitRadius = math.min(constraints.maxWidth, constraints.maxHeight) / 2 - 28;
+
+                  return Stack(
+                    children: [
+                      // Orbital Connectors
+                      Positioned.fill(
+                        child: CustomPaint(
+                          painter: SatelliteOrbitPainter(
+                            radius: orbitRadius,
+                            color: primaryColor,
+                            cornerCount: activeMilestones.length,
+                          ),
+                        ),
                       ),
-                    ),
-                  if (activeMilestones.length > 1)
-                    Positioned(
-                      top: 8,
-                      right: 8,
-                      child: HealthOrbitMarker(
-                        icon: activeMilestones[1].icon,
-                        milestone: activeMilestones[1],
-                        primaryColor: primaryColor,
-                      ),
-                    ),
-                  if (activeMilestones.length > 2)
-                    Positioned(
-                      bottom: 8,
-                      left: 8,
-                      child: HealthOrbitMarker(
-                        icon: activeMilestones[2].icon,
-                        milestone: activeMilestones[2],
-                        primaryColor: primaryColor,
-                      ),
-                    ),
-                  if (activeMilestones.length > 3)
-                    Positioned(
-                      bottom: 8,
-                      right: 8,
-                      child: HealthOrbitMarker(
-                        icon: activeMilestones[3].icon,
-                        milestone: activeMilestones[3],
-                        primaryColor: primaryColor,
-                      ),
-                    ),
-                ],
+
+                      // 4 Outward Independent Corner Anchors (Guaranteed No Overlap!)
+                      for (int i = 0; i < activeMilestones.length && i < 4; i++)
+                        Align(
+                          alignment: cornerAlignments[i],
+                          child: Padding(
+                            padding: const EdgeInsets.all(4.0),
+                            child: HealthOrbitMarker(
+                              icon: activeMilestones[i].icon,
+                              milestone: activeMilestones[i],
+                              primaryColor: primaryColor,
+                            ),
+                          ),
+                        ),
+                    ],
+                  );
+                },
               );
             },
           ),
@@ -505,7 +669,7 @@ class HeroTimerCard extends ConsumerWidget {
                 style: GoogleFonts.plusJakartaSans(
                   fontSize: unitFontSize,
                   fontWeight: FontWeight.w900,
-                  color: Colors.white.withOpacity(0.35),
+                  color: Colors.white.withValues(alpha: 0.35),
                   letterSpacing: 2.0,
                 ),
               ),
@@ -534,5 +698,244 @@ class HeroTimerCard extends ConsumerWidget {
         ),
       ),
     );
+  }
+}
+
+class SatelliteOrbitPainter extends CustomPainter {
+  final double radius;
+  final Color color;
+  final int cornerCount;
+
+  SatelliteOrbitPainter({
+    required this.radius,
+    required this.color,
+    required this.cornerCount,
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = Offset(size.width / 2, size.height / 2);
+
+    // 1. Primary Clean Planetary Orbit Ring
+    final ringPaint = Paint()
+      ..color = color.withValues(alpha: 0.22)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.2;
+
+    final ringGlowPaint = Paint()
+      ..color = color.withValues(alpha: 0.12)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 3.5
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4.0);
+
+    canvas.drawCircle(center, radius, ringGlowPaint);
+    canvas.drawCircle(center, radius, ringPaint);
+
+    // Diagonal corner angles: TL (-135°), TR (-45°), BL (135°), BR (45°)
+    const diagonalAngles = [
+      -3 * math.pi / 4,
+      -math.pi / 4,
+      3 * math.pi / 4,
+      math.pi / 4,
+    ];
+
+    final rayPaint = Paint()
+      ..color = color.withValues(alpha: 0.35)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.0;
+
+    final arcPaint = Paint()
+      ..color = color.withValues(alpha: 0.60)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.0;
+
+    final dotPaint = Paint()
+      ..color = color.withValues(alpha: 0.90)
+      ..style = PaintingStyle.fill;
+
+    for (int i = 0; i < cornerCount && i < 4; i++) {
+      final angle = diagonalAngles[i];
+
+      // Draw subtle orbital arc along the ring
+      canvas.drawArc(
+        Rect.fromCircle(center: center, radius: radius),
+        angle - (math.pi / 12),
+        math.pi / 6,
+        false,
+        arcPaint,
+      );
+
+      final innerAnchor = Offset(
+        center.dx + radius * math.cos(angle),
+        center.dy + radius * math.sin(angle),
+      );
+
+      final rayEnd = Offset(
+        center.dx + (radius + 24) * math.cos(angle),
+        center.dy + (radius + 24) * math.sin(angle),
+      );
+
+      // Ray pointing towards corner
+      canvas.drawLine(innerAnchor, rayEnd, rayPaint);
+
+      // Node anchor dot on the primary orbit ring
+      canvas.drawCircle(innerAnchor, 2.5, dotPaint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant SatelliteOrbitPainter oldDelegate) {
+    return oldDelegate.radius != radius ||
+        oldDelegate.color != color ||
+        oldDelegate.cornerCount != cornerCount;
+  }
+}
+
+class OrbitGaugePainter extends CustomPainter {
+  final double progress;
+  final Color accentColor;
+  final Color trackColor;
+
+  OrbitGaugePainter({
+    required this.progress,
+    required this.accentColor,
+    required this.trackColor,
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = Offset(size.width / 2, size.height / 2);
+    final radius = size.width / 2;
+
+    if (radius <= 0) return;
+
+    final clampedProgress = progress.clamp(0.0, 1.0);
+    const startAngle = -math.pi / 2;
+    final sweepAngle = 2 * math.pi * clampedProgress;
+
+    // 1. Inner Circle Background & Glow
+    final double innerRadius = radius * 0.45;
+
+    final innerBgPaint = Paint()
+      ..color = const Color(0xFF0B0E14).withValues(alpha: 0.85)
+      ..style = PaintingStyle.fill;
+    canvas.drawCircle(center, innerRadius, innerBgPaint);
+
+    final innerBorderGlowPaint = Paint()
+      ..color = accentColor.withValues(alpha: 0.4)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 3.0
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4.0);
+    canvas.drawCircle(center, innerRadius, innerBorderGlowPaint);
+
+    final innerBorderPaint = Paint()
+      ..color = accentColor
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.5;
+    canvas.drawCircle(center, innerRadius, innerBorderPaint);
+
+    // 2. Middle Segmented Progress Ring
+    final double midRadiusBase = radius * 0.68;
+    final double midStrokeWidth = radius * 0.20;
+    const int totalSegments = 24;
+    const double gapAngle = math.pi / 180 * 3.0;
+    final double segmentAngle = (2 * math.pi / totalSegments) - gapAngle;
+
+    final Paint midTrackPaint = Paint()
+      ..color = trackColor.withValues(alpha: 0.12)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = midStrokeWidth;
+
+    final Paint midProgressPaint = Paint()
+      ..color = accentColor
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = midStrokeWidth;
+
+    for (int i = 0; i < totalSegments; i++) {
+      final double currentStartAngle = startAngle + (i * (segmentAngle + gapAngle));
+      if (clampedProgress > 0 && currentStartAngle < startAngle + sweepAngle - (segmentAngle / 2)) {
+        canvas.drawArc(
+          Rect.fromCircle(center: center, radius: midRadiusBase),
+          currentStartAngle,
+          segmentAngle,
+          false,
+          midProgressPaint,
+        );
+      } else {
+        canvas.drawArc(
+          Rect.fromCircle(center: center, radius: midRadiusBase),
+          currentStartAngle,
+          segmentAngle,
+          false,
+          midTrackPaint,
+        );
+      }
+    }
+
+    // 3. Outer Dashed Ring / Ticks
+    final double outerDashRadius = radius * 0.92;
+    final double outerDashLength = radius * 0.08;
+    const int totalOuterDashes = 36;
+
+    final Paint outerDashTrackPaint = Paint()
+      ..color = trackColor.withValues(alpha: 0.2)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.0;
+
+    final Paint outerDashProgressPaint = Paint()
+      ..color = accentColor
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.2;
+
+    for (int i = 0; i < totalOuterDashes; i++) {
+      final double angle = startAngle + (i * (2 * math.pi / totalOuterDashes));
+      final double startX = center.dx + (outerDashRadius - outerDashLength) * math.cos(angle);
+      final double startY = center.dy + (outerDashRadius - outerDashLength) * math.sin(angle);
+      final double endX = center.dx + outerDashRadius * math.cos(angle);
+      final double endY = center.dy + outerDashRadius * math.sin(angle);
+
+      double normalizedAngle = angle;
+      if (normalizedAngle < startAngle) {
+        normalizedAngle += 2 * math.pi;
+      }
+
+      if (clampedProgress > 0 && (normalizedAngle - startAngle) <= sweepAngle) {
+        canvas.drawLine(Offset(startX, startY), Offset(endX, endY), outerDashProgressPaint);
+      } else {
+        canvas.drawLine(Offset(startX, startY), Offset(endX, endY), outerDashTrackPaint);
+      }
+    }
+
+    // 4. Glowing tip needle
+    if (clampedProgress > 0) {
+      final endAngle = startAngle + sweepAngle;
+      final needleLength = radius * 0.25;
+      final innerNeedlePos = Offset(
+        center.dx + (midRadiusBase - needleLength / 2) * math.cos(endAngle),
+        center.dy + (midRadiusBase - needleLength / 2) * math.sin(endAngle),
+      );
+      final outerNeedlePos = Offset(
+        center.dx + (midRadiusBase + needleLength / 2) * math.cos(endAngle),
+        center.dy + (midRadiusBase + needleLength / 2) * math.sin(endAngle),
+      );
+
+      final needleGlowPaint = Paint()
+        ..color = Colors.white
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 3.0
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3.0);
+      canvas.drawLine(innerNeedlePos, outerNeedlePos, needleGlowPaint);
+
+      final needlePaint = Paint()
+        ..color = Colors.white
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.5;
+      canvas.drawLine(innerNeedlePos, outerNeedlePos, needlePaint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant OrbitGaugePainter oldDelegate) {
+    return oldDelegate.progress != progress || oldDelegate.accentColor != accentColor;
   }
 }

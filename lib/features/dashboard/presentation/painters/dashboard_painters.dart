@@ -1,13 +1,48 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
-/// Eclipse Ring Painter for tactical HUD / circular countdown graphics
+/// Single Pulsing Ring Painter for Zen Focus Mode
+class PulsingRingPainter extends CustomPainter {
+  final double animationValue;
+  final Color primaryColor;
+
+  PulsingRingPainter({
+    required this.animationValue,
+    required this.primaryColor,
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = Offset(size.width / 2, size.height / 2);
+    final maxRadius = math.min(size.width, size.height) * 0.48;
+
+    if (maxRadius <= 0) return;
+
+    final currentRadius = maxRadius * (0.85 + 0.15 * animationValue);
+    final opacity = (1.0 - animationValue).clamp(0.0, 1.0);
+
+    final paint = Paint()
+      ..color = primaryColor.withValues(alpha: opacity * 0.4)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.0;
+
+    canvas.drawCircle(center, currentRadius, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant PulsingRingPainter oldDelegate) {
+    return oldDelegate.animationValue != animationValue ||
+        oldDelegate.primaryColor != primaryColor;
+  }
+}
+
+/// Dynamic Eclipse Ring Painter for the central timer dial
 class EclipseRingPainter extends CustomPainter {
   final Color ringColor;
   final Color backgroundColor;
   final double progressValue;
 
-  const EclipseRingPainter({
+  EclipseRingPainter({
     required this.ringColor,
     required this.backgroundColor,
     required this.progressValue,
@@ -16,56 +51,51 @@ class EclipseRingPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final center = Offset(size.width / 2, size.height / 2);
-    final radius = math.min(size.width, size.height) * 0.46;
+    final radius = math.min(size.width, size.height) * 0.44;
 
     if (radius <= 0) return;
 
-    // 1. Inner Eclipse Border Line
-    final innerEdgePaint = Paint()
-      ..color = Colors.white.withOpacity(0.15)
+    final bgPaint = Paint()
+      ..color = backgroundColor.withValues(alpha: 0.85)
+      ..style = PaintingStyle.fill;
+    canvas.drawCircle(center, radius, bgPaint);
+
+    final trackPaint = Paint()
+      ..color = Colors.white.withValues(alpha: 0.08)
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.5;
-    canvas.drawCircle(center, radius, innerEdgePaint);
+      ..strokeWidth = 2.0;
+    canvas.drawCircle(center, radius, trackPaint);
 
-    // 2. Progress Arc
-    if (progressValue > 0) {
-      final rect = Rect.fromCircle(center: center, radius: radius);
-      final startAngle = -math.pi / 2;
-      final sweepAngle = 2 * math.pi * progressValue.clamp(0.0, 1.0);
+    final progressPaint = Paint()
+      ..color = ringColor
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 3.0
+      ..strokeCap = StrokeCap.round;
 
-      final progressPaint = Paint()
-        ..color = ringColor
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 3.0
-        ..strokeCap = StrokeCap.round
-        ..maskFilter = const MaskFilter.blur(BlurStyle.solid, 4.0);
-
-      canvas.drawArc(rect, startAngle, sweepAngle, false, progressPaint);
-
-      final sharpProgressPaint = Paint()
-        ..color = Colors.white.withOpacity(0.9)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.5
-        ..strokeCap = StrokeCap.round;
-
-      canvas.drawArc(rect, startAngle, sweepAngle, false, sharpProgressPaint);
-    }
+    final sweepAngle = 2 * math.pi * progressValue.clamp(0.0, 1.0);
+    canvas.drawArc(
+      Rect.fromCircle(center: center, radius: radius),
+      -math.pi / 2,
+      sweepAngle,
+      false,
+      progressPaint,
+    );
   }
 
   @override
   bool shouldRepaint(covariant EclipseRingPainter oldDelegate) {
-    return oldDelegate.ringColor != ringColor ||
-        oldDelegate.backgroundColor != backgroundColor ||
-        oldDelegate.progressValue != progressValue;
+    return oldDelegate.progressValue != progressValue ||
+        oldDelegate.ringColor != ringColor ||
+        oldDelegate.backgroundColor != backgroundColor;
   }
 }
 
-/// Comet Orbital Painter for spinning particle effects on dashboard counters
-class CometOrbitalPainter extends CustomPainter {
+/// Inter-Ring Gap Plasma Sweeper Painter utilizing the gap space between inner & outer rings
+class PrecisionOrbitalScanPainter extends CustomPainter {
   final double progressAngle;
   final Color color;
 
-  CometOrbitalPainter({
+  PrecisionOrbitalScanPainter({
     required this.progressAngle,
     required this.color,
   });
@@ -73,72 +103,81 @@ class CometOrbitalPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final center = Offset(size.width / 2, size.height / 2);
-    final radius = math.min(size.width, size.height) * 0.46;
+    final outerRadius = math.min(size.width, size.height) * 0.46;
 
-    if (radius <= 0) return;
+    if (outerRadius <= 0) return;
 
-    final double headX = center.dx + radius * math.cos(progressAngle);
-    final double headY = center.dy + radius * math.sin(progressAngle);
-    final headCenter = Offset(headX, headY);
+    // Inter-Ring Gap Geometry (14px thickness between outer and inner rings)
+    const double gapThickness = 14.0;
+    final double midGapRadius = outerRadius - (gapThickness / 2);
+    final double innerRadius = outerRadius - gapThickness;
 
-    final double trailSweepAngle = math.pi / 4;
-    final double trailStartAngle = progressAngle - trailSweepAngle;
-    final rect = Rect.fromCircle(center: center, radius: radius);
+    final gapRect = Rect.fromCircle(center: center, radius: midGapRadius);
 
-    final Paint trailPaint = Paint()
+    const double sweepArc = math.pi / 2.5; // ~72 degrees trailing wave
+    final double startArc = progressAngle - sweepArc;
+
+    // 1. High-Tech Smooth Plasma Wave Arc filling the Inter-Ring Gap
+    final Paint plasmaWavePaint = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 3.2
+      ..strokeWidth = gapThickness - 2.0
       ..strokeCap = StrokeCap.round
       ..shader = SweepGradient(
         center: Alignment.center,
-        startAngle: trailStartAngle,
+        startAngle: startArc,
         endAngle: progressAngle,
         colors: [
-          color.withOpacity(0.0),
-          color.withOpacity(0.35),
-          color.withOpacity(0.85),
-          Colors.white,
+          color.withValues(alpha: 0.0),
+          color.withValues(alpha: 0.20),
+          color.withValues(alpha: 0.60),
+          color.withValues(alpha: 0.95),
         ],
-        stops: const [0.0, 0.4, 0.85, 1.0],
-        transform: GradientRotation(trailStartAngle),
-      ).createShader(rect);
+        stops: const [0.0, 0.35, 0.75, 1.0],
+        transform: GradientRotation(startArc),
+      ).createShader(gapRect);
 
-    canvas.drawArc(rect, trailStartAngle, trailSweepAngle, false, trailPaint);
+    // Glowing plasma aura
+    final Paint plasmaGlowPaint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = gapThickness
+      ..strokeCap = StrokeCap.round
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6.0)
+      ..color = color.withValues(alpha: 0.35);
 
-    final Paint deepGlowPaint = Paint()
-      ..color = color.withOpacity(0.60)
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 12.0)
-      ..style = PaintingStyle.fill;
-    canvas.drawCircle(headCenter, 11.0, deepGlowPaint);
+    canvas.drawArc(gapRect, startArc, sweepArc, false, plasmaGlowPaint);
+    canvas.drawArc(gapRect, startArc, sweepArc, false, plasmaWavePaint);
 
-    final Paint sharpGlowPaint = Paint()
-      ..color = const Color(0xFF00E5FF).withOpacity(0.85)
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4.0)
-      ..style = PaintingStyle.fill;
-    canvas.drawCircle(headCenter, 6.5, sharpGlowPaint);
+    // 3. Leading Edge Laser Wave Front (Sharp glowing cap across the gap)
+    final Offset innerFront = Offset(
+      center.dx + innerRadius * math.cos(progressAngle),
+      center.dy + innerRadius * math.sin(progressAngle),
+    );
+    final Offset outerFront = Offset(
+      center.dx + outerRadius * math.cos(progressAngle),
+      center.dy + outerRadius * math.sin(progressAngle),
+    );
 
-    final Paint corePaint = Paint()
+    final Paint frontLaserGlow = Paint()
       ..color = Colors.white
-      ..style = PaintingStyle.fill;
-    canvas.drawCircle(headCenter, 3.5, corePaint);
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 3.5
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4.0);
+    canvas.drawLine(innerFront, outerFront, frontLaserGlow);
 
-    final flarePath = Path();
-    const double flareSize = 7.0;
-    flarePath.moveTo(headCenter.dx, headCenter.dy - flareSize);
-    flarePath.quadraticBezierTo(headCenter.dx, headCenter.dy, headCenter.dx + flareSize, headCenter.dy);
-    flarePath.quadraticBezierTo(headCenter.dx, headCenter.dy, headCenter.dx, headCenter.dy + flareSize);
-    flarePath.quadraticBezierTo(headCenter.dx, headCenter.dy, headCenter.dx - flareSize, headCenter.dy);
-    flarePath.quadraticBezierTo(headCenter.dx, headCenter.dy, headCenter.dx, headCenter.dy - flareSize);
-    flarePath.close();
-
-    final Paint flarePaint = Paint()
-      ..color = Colors.white.withOpacity(0.9)
-      ..style = PaintingStyle.fill;
-    canvas.drawPath(flarePath, flarePaint);
+    final Paint frontLaserCore = Paint()
+      ..color = Colors.white
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.8
+      ..strokeCap = StrokeCap.round;
+    canvas.drawLine(innerFront, outerFront, frontLaserCore);
   }
 
   @override
-  bool shouldRepaint(covariant CometOrbitalPainter oldDelegate) {
-    return oldDelegate.progressAngle != progressAngle || oldDelegate.color != color;
+  bool shouldRepaint(covariant PrecisionOrbitalScanPainter oldDelegate) {
+    return oldDelegate.progressAngle != progressAngle ||
+        oldDelegate.color != color;
   }
 }
+
+// Retain alias for backward compatibility
+typedef CometOrbitalPainter = PrecisionOrbitalScanPainter;

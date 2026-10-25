@@ -6,6 +6,7 @@ import 'package:google_fonts/google_fonts.dart';
 
 import 'package:zero_smoke/l10n/app_localizations.dart';
 import '../../../auth/providers/auth_provider.dart';
+import '../../../auth/providers/avatar_provider.dart';
 import '../../../../core/security/biometric_auth_service.dart';
 import '../../../../core/theme/day_cycle_theme.dart';
 import '../../../../core/theme/day_cycle_controller.dart';
@@ -138,13 +139,13 @@ class TopDownMenuSheet extends ConsumerWidget {
         filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
         child: Container(
           decoration: BoxDecoration(
-            color: const Color(0xFF0B0E14).withOpacity(0.75),
+            color: const Color(0xFF0B0E14).withValues(alpha: 0.75),
             borderRadius: const BorderRadius.vertical(
               top: Radius.circular(28),
             ),
             border: Border(
               top: BorderSide(
-                color: Colors.white.withOpacity(0.12),
+                color: Colors.white.withValues(alpha: 0.12),
                 width: 1,
               ),
             ),
@@ -314,8 +315,8 @@ class TopDownMenuSheet extends ConsumerWidget {
   Widget _buildGlassGroup({required List<Widget> children}) {
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.03),
-        border: Border.all(color: Colors.white.withOpacity(0.08)),
+        color: Colors.white.withValues(alpha: 0.03),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
         borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
@@ -384,8 +385,8 @@ class TopDownMenuSheet extends ConsumerWidget {
   Widget _buildLogoutButton(BuildContext context, WidgetRef ref) {
     return Container(
       decoration: BoxDecoration(
-        color: Colors.redAccent.withOpacity(0.05),
-        border: Border.all(color: Colors.redAccent.withOpacity(0.2)),
+        color: Colors.redAccent.withValues(alpha: 0.05),
+        border: Border.all(color: Colors.redAccent.withValues(alpha: 0.2)),
         borderRadius: BorderRadius.circular(16),
       ),
       child: Material(
@@ -686,51 +687,10 @@ class TopDownMenuSheet extends ConsumerWidget {
   }
 }
 
-class _MenuHeaderProfileWidget extends ConsumerStatefulWidget {
+class _MenuHeaderProfileWidget extends ConsumerWidget {
   const _MenuHeaderProfileWidget();
-  @override
-  ConsumerState<_MenuHeaderProfileWidget> createState() => _MenuHeaderProfileWidgetState();
-}
 
-class _MenuHeaderProfileWidgetState extends ConsumerState<_MenuHeaderProfileWidget> {
-  String? _avatarPath;
-
-  @override
-  void initState() {
-    super.initState();
-    _loadAvatarPath();
-  }
-
-  Future<void> _loadAvatarPath() async {
-    final SharedPreferences prefs = await SharedPreferences.getInstance();
-    setState(() {
-      _avatarPath = prefs.getString('user_avatar_path');
-    });
-  }
-
-  Future<void> _pickAvatar(ImageSource source) async {
-    try {
-      final ImagePicker picker = ImagePicker();
-      final XFile? image = await picker.pickImage(
-        source: source,
-        maxWidth: 800,
-        maxHeight: 800,
-        imageQuality: 85,
-      );
-
-      if (image != null) {
-        final SharedPreferences prefs = await SharedPreferences.getInstance();
-        await prefs.setString('user_avatar_path', image.path);
-        setState(() {
-          _avatarPath = image.path;
-        });
-      }
-    } catch (e) {
-      debugPrint('Error picking avatar: $e');
-    }
-  }
-
-  void _showAvatarPickerModal() {
+  void _showAvatarPickerModal(BuildContext context, WidgetRef ref) {
     showModalBottomSheet<void>(
       context: context,
       backgroundColor: Colors.transparent,
@@ -761,7 +721,7 @@ class _MenuHeaderProfileWidgetState extends ConsumerState<_MenuHeaderProfileWidg
               ),
               onTap: () {
                 Navigator.pop(ctx);
-                _pickAvatar(ImageSource.camera);
+                ref.read(userAvatarProvider.notifier).pickAndSaveAvatar(ImageSource.camera);
               },
             ),
             ListTile(
@@ -772,10 +732,10 @@ class _MenuHeaderProfileWidgetState extends ConsumerState<_MenuHeaderProfileWidg
               ),
               onTap: () {
                 Navigator.pop(ctx);
-                _pickAvatar(ImageSource.gallery);
+                ref.read(userAvatarProvider.notifier).pickAndSaveAvatar(ImageSource.gallery);
               },
             ),
-            if (_avatarPath != null)
+            if (ref.read(userAvatarProvider) != null)
               ListTile(
                 leading: const Icon(Icons.delete_outline, color: Colors.redAccent),
                 title: Text(
@@ -783,11 +743,7 @@ class _MenuHeaderProfileWidgetState extends ConsumerState<_MenuHeaderProfileWidg
                   style: GoogleFonts.plusJakartaSans(color: Colors.redAccent),
                 ),
                 onTap: () async {
-                  final SharedPreferences prefs = await SharedPreferences.getInstance();
-                  await prefs.remove('user_avatar_path');
-                  setState(() {
-                    _avatarPath = null;
-                  });
+                  await ref.read(userAvatarProvider.notifier).removeAvatar();
                   if (ctx.mounted) Navigator.pop(ctx);
                 },
               ),
@@ -798,8 +754,9 @@ class _MenuHeaderProfileWidgetState extends ConsumerState<_MenuHeaderProfileWidg
   }
 
   @override
-  Widget build(BuildContext context) {
-    const String userName = "Kadir";
+  Widget build(BuildContext context, WidgetRef ref) {
+    final String userName = ref.watch(currentUserProvider)?.displayName ?? "Kullanıcı";
+    final String? avatarPath = ref.watch(userAvatarProvider);
 
     final QuitStats? stats = ref.watch(quitStatsProvider).value;
     final GamificationRank rank = GamificationRank.fromDuration(
@@ -809,7 +766,7 @@ class _MenuHeaderProfileWidgetState extends ConsumerState<_MenuHeaderProfileWidg
       children: <Widget>[
         // Avatar
         GestureDetector(
-          onTap: _showAvatarPickerModal,
+          onTap: () => _showAvatarPickerModal(context, ref),
           child: Stack(
             alignment: Alignment.bottomRight,
             children: <Widget>[
@@ -831,9 +788,9 @@ class _MenuHeaderProfileWidgetState extends ConsumerState<_MenuHeaderProfileWidg
                   ],
                 ),
                 child: ClipOval(
-                  child: _avatarPath != null && File(_avatarPath!).existsSync()
+                  child: avatarPath != null && File(avatarPath).existsSync()
                       ? Image.file(
-                          File(_avatarPath!),
+                          File(avatarPath),
                           fit: BoxFit.cover,
                         )
                       : Image.asset(

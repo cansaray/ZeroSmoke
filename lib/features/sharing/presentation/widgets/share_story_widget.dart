@@ -1,206 +1,526 @@
+import 'dart:io';
+import 'dart:typed_data';
+import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:share_plus/share_plus.dart';
+import 'package:zero_smoke/core/utils/currency_formatter.dart';
+import 'package:zero_smoke/features/dashboard/domain/models/gamification_rank.dart';
+import 'package:zero_smoke/features/dashboard/presentation/providers/stats_provider.dart';
 
-class ShareStoryWidget extends StatelessWidget {
-  final String quote;
-  final String backgroundUrl;
-  final String? lifeRegained;
-  final String willpowerLevel;
-  
+class ShareThemeOption {
+  final String name;
+  final Color primaryColor;
+  final Color secondaryColor;
+  final IconData icon;
+
+  const ShareThemeOption({
+    required this.name,
+    required this.primaryColor,
+    required this.secondaryColor,
+    required this.icon,
+  });
+
+  static const List<ShareThemeOption> options = [
+    ShareThemeOption(
+      name: "Siber Mavi",
+      primaryColor: Color(0xFF00E5FF),
+      secondaryColor: Color(0xFF3B82F6),
+      icon: Icons.auto_awesome_rounded,
+    ),
+    ShareThemeOption(
+      name: "Altın Prestij",
+      primaryColor: Color(0xFFFFD700),
+      secondaryColor: Color(0xFFF59E0B),
+      icon: Icons.workspace_premium_rounded,
+    ),
+    ShareThemeOption(
+      name: "Zümrüt Sağlık",
+      primaryColor: Color(0xFF10B981),
+      secondaryColor: Color(0xFF059669),
+      icon: Icons.eco_rounded,
+    ),
+    ShareThemeOption(
+      name: "Kraliyet Mor",
+      primaryColor: Color(0xFFA855F7),
+      secondaryColor: Color(0xFFEC4899),
+      icon: Icons.diamond_rounded,
+    ),
+    ShareThemeOption(
+      name: "Yakut Tutku",
+      primaryColor: Color(0xFFFF2A6D),
+      secondaryColor: Color(0xFFE11D48),
+      icon: Icons.favorite_rounded,
+    ),
+    ShareThemeOption(
+      name: "Gün Batımı",
+      primaryColor: Color(0xFFFF7A00),
+      secondaryColor: Color(0xFFFF2E93),
+      icon: Icons.wb_sunny_rounded,
+    ),
+    ShareThemeOption(
+      name: "Gece Mavisi",
+      primaryColor: Color(0xFF6366F1),
+      secondaryColor: Color(0xFF4F46E5),
+      icon: Icons.nightlight_round,
+    ),
+  ];
+}
+
+class ShareStoryWidget extends StatefulWidget {
+  final QuitStats metrics;
+  final GamificationRank rank;
+
   const ShareStoryWidget({
-    super.key, 
-    required this.quote, 
-    required this.backgroundUrl,
-    this.lifeRegained,
-    this.willpowerLevel = "Çırak",
+    super.key,
+    required this.metrics,
+    required this.rank,
   });
 
   @override
+  State<ShareStoryWidget> createState() => _ShareStoryWidgetState();
+}
+
+class _ShareStoryWidgetState extends State<ShareStoryWidget> {
+  final GlobalKey _cardKey = GlobalKey();
+  ShareThemeOption _selectedTheme = ShareThemeOption.options[0];
+  bool _isSharing = false;
+
+  String _formatLifeRegained(double minutes) {
+    if (minutes >= 1440) {
+      return "${(minutes / 1440).toStringAsFixed(1)} Gün";
+    } else {
+      return "${(minutes / 60).toStringAsFixed(1)} Saat";
+    }
+  }
+
+  Future<void> _captureAndShareImage() async {
+    if (_isSharing) return;
+
+    setState(() {
+      _isSharing = true;
+    });
+
+    try {
+      HapticFeedback.mediumImpact();
+      await Future.delayed(const Duration(milliseconds: 120));
+
+      final RenderRepaintBoundary? boundary =
+          _cardKey.currentContext?.findRenderObject() as RenderRepaintBoundary?;
+
+      if (boundary == null) {
+        throw Exception("Paylaşım kartı hazırlanamadı.");
+      }
+
+      final ui.Image image = await boundary.toImage(pixelRatio: 3.0);
+      final ByteData? byteData =
+          await image.toByteData(format: ui.ImageByteFormat.png);
+
+      if (byteData == null) {
+        throw Exception("Görsel dönüştürülemedi.");
+      }
+
+      final Uint8List pngBytes = byteData.buffer.asUint8List();
+
+      final Directory tempDir = await getTemporaryDirectory();
+      final String filePath =
+          '${tempDir.path}/nefes_plus_story_${DateTime.now().millisecondsSinceEpoch}.png';
+      final File imgFile = File(filePath);
+      await imgFile.writeAsBytes(pngBytes, flush: true);
+
+      if (!mounted) return;
+
+      final String shareText =
+          "${widget.metrics.duration.inDays} gündür sigarasız özgür bir yaşam! 🚀 Nefes+ ile Kendi Rengini Keşfet.";
+
+      await Share.shareXFiles(
+        [XFile(imgFile.path)],
+        text: shareText,
+      );
+    } catch (e) {
+      debugPrint("Story card capture error: $e");
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text("Paylaşım başlatılamadı: $e")),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isSharing = false;
+        });
+      }
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      height: 400,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(32),
-        image: DecorationImage(
-          image: NetworkImage(backgroundUrl),
-          fit: BoxFit.cover,
-        ),
-      ),
-      child: Container(
-        padding: const EdgeInsets.all(30),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(32),
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [Colors.black.withOpacity(0.1), Colors.black.withOpacity(0.8)],
+    final int cleanDays = widget.metrics.duration.inDays;
+    final String savedMoney = CurrencyFormatter.format(widget.metrics.savedMoney);
+    final String notSmoked = CurrencyFormatter.formatInteger(widget.metrics.notSmokedCount, suffix: 'Adet');
+    final String lifeRegained = _formatLifeRegained(widget.metrics.lifeRegainedMinutes);
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        // Color Theme Dropdown Menu
+        PopupMenuButton<ShareThemeOption>(
+          onSelected: (ShareThemeOption theme) {
+            setState(() {
+              _selectedTheme = theme;
+            });
+          },
+          color: const Color(0xFF0F172A),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+            side: BorderSide(
+              color: _selectedTheme.primaryColor.withValues(alpha: 0.3),
+              width: 1,
+            ),
           ),
-        ),
-        child: Stack(
-          children: [
-            Column(
-              mainAxisAlignment: MainAxisAlignment.center,
+          itemBuilder: (BuildContext context) {
+            return ShareThemeOption.options.map((ShareThemeOption theme) {
+              final bool isSelected = theme.name == _selectedTheme.name;
+              return PopupMenuItem<ShareThemeOption>(
+                value: theme,
+                child: Row(
+                  children: [
+                    Container(
+                      width: 12,
+                      height: 12,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: theme.primaryColor,
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Text(
+                      theme.name,
+                      style: GoogleFonts.plusJakartaSans(
+                        color: isSelected ? theme.primaryColor : Colors.white,
+                        fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                        fontSize: 13,
+                      ),
+                    ),
+                    if (isSelected) ...[
+                      const Spacer(),
+                      Icon(Icons.check_rounded, color: theme.primaryColor, size: 16),
+                    ],
+                  ],
+                ),
+              );
+            }).toList();
+          },
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.06),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(
+                color: _selectedTheme.primaryColor.withValues(alpha: 0.40),
+                width: 1.2,
+              ),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.air_rounded, color: Colors.amberAccent, size: 40),
-                const SizedBox(height: 16),
-                Text(
-                  quote,
-                  textAlign: TextAlign.center,
-                  style: GoogleFonts.plusJakartaSans(
-                    color: Colors.white,
-                    fontSize: 18,
-                    fontWeight: FontWeight.w600,
-                    height: 1.4,
+                Container(
+                  width: 10,
+                  height: 10,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: _selectedTheme.primaryColor,
+                    boxShadow: [
+                      BoxShadow(
+                        color: _selectedTheme.primaryColor.withValues(alpha: 0.6),
+                        blurRadius: 6,
+                      ),
+                    ],
                   ),
                 ),
-                if (lifeRegained != null) ...[
-                  const SizedBox(height: 20),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                    decoration: BoxDecoration(
-                      color: Colors.amberAccent.withOpacity(0.2),
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: Colors.amberAccent.withOpacity(0.5)),
-                    ),
-                    child: Text(
-                      "+$lifeRegained Hayat Kazanıldı",
-                      style: GoogleFonts.plusJakartaSans(
-                        color: Colors.amberAccent,
-                        fontSize: 14,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
+                const SizedBox(width: 8),
+                Text(
+                  "Tema: ${_selectedTheme.name}",
+                  style: GoogleFonts.plusJakartaSans(
+                    fontSize: 13,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white,
                   ),
-                ],
-                const SizedBox(height: 24),
-                Column(
-                  children: [
-                    Text(
-                      "Nefes+",
-                      style: GoogleFonts.plusJakartaSans(
-                        color: Colors.white,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w900,
-                        letterSpacing: 1.2,
-                      ),
-                    ),
-                    Text(
-                      "Özgürlüğüne Kavuş",
-                      style: GoogleFonts.plusJakartaSans(
-                        color: Colors.white70,
-                        fontSize: 11,
-                        letterSpacing: 1.0,
-                      ),
-                    ),
-                  ],
+                ),
+                const SizedBox(width: 6),
+                Icon(
+                  Icons.keyboard_arrow_down_rounded,
+                  color: _selectedTheme.primaryColor,
+                  size: 20,
                 ),
               ],
             ),
-            Positioned(
-              top: -10,
-              right: -10,
-              child: _buildWillpowerSeal(),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildWillpowerSeal() {
-    return Transform.rotate(
-      angle: -0.2,
-      child: Container(
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          border: Border.all(color: Colors.amberAccent.withOpacity(0.5), width: 2),
-          color: Colors.black.withOpacity(0.5),
-          boxShadow: [
-            BoxShadow(color: Colors.amberAccent.withOpacity(0.2), blurRadius: 10),
-          ],
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(Icons.verified_rounded, color: Colors.amberAccent, size: 14),
-            Text(
-              willpowerLevel.toUpperCase(),
-              style: GoogleFonts.plusJakartaSans(
-                color: Colors.amberAccent,
-                fontSize: 8,
-                fontWeight: FontWeight.w900,
-              ),
-            ),
-            Text(
-              "MÜHÜR",
-              style: GoogleFonts.plusJakartaSans(
-                color: Colors.white38,
-                fontSize: 6,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class ShareBackgroundPicker extends StatelessWidget {
-  final Function(String) onSelected;
-  final String currentUrl;
-
-  const ShareBackgroundPicker({
-    super.key,
-    required this.onSelected,
-    required this.currentUrl,
-  });
-
-  static const Map<String, String> backgrounds = {
-    "Dağ": "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=400&q=80",
-    "Deniz": "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=400&q=80",
-    "Orman": "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=400&q=80",
-  };
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-      children: backgrounds.entries.map((e) {
-        final isSelected = e.value == currentUrl;
-        return GestureDetector(
-          onTap: () => onSelected(e.value),
-          child: Column(
-            children: [
-              Container(
-                width: 50,
-                height: 50,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                    color: isSelected ? Colors.amberAccent : Colors.transparent,
-                    width: 2,
-                  ),
-                  image: DecorationImage(
-                    image: NetworkImage(e.value),
-                    fit: BoxFit.cover,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                e.key,
-                style: GoogleFonts.plusJakartaSans(
-                  color: isSelected ? Colors.amberAccent : Colors.white70,
-                  fontSize: 10,
-                ),
-              ),
-            ],
           ),
-        );
-      }).toList(),
+        ),
+
+        const SizedBox(height: 14),
+
+        // Main Capturable Card
+        RepaintBoundary(
+          key: _cardKey,
+          child: Container(
+            width: double.infinity,
+            height: 420,
+            clipBehavior: Clip.antiAlias,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(28),
+              gradient: const LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  Color(0xFF0F172A),
+                  Color(0xFF090D16),
+                ],
+              ),
+              border: Border.all(
+                color: _selectedTheme.primaryColor.withValues(alpha: 0.35),
+                width: 1.5,
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: _selectedTheme.primaryColor.withValues(alpha: 0.15),
+                  blurRadius: 20,
+                  spreadRadius: 2,
+                ),
+              ],
+            ),
+            child: Stack(
+              children: [
+                // Ambient Glow Orbs
+                Positioned(
+                  top: -40,
+                  left: -40,
+                  child: ImageFiltered(
+                    imageFilter: ui.ImageFilter.blur(sigmaX: 70, sigmaY: 70),
+                    child: Container(
+                      width: 200,
+                      height: 200,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: _selectedTheme.primaryColor.withValues(alpha: 0.25),
+                      ),
+                    ),
+                  ),
+                ),
+                Positioned(
+                  bottom: -50,
+                  right: -50,
+                  child: ImageFiltered(
+                    imageFilter: ui.ImageFilter.blur(sigmaX: 70, sigmaY: 70),
+                    child: Container(
+                      width: 220,
+                      height: 220,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: _selectedTheme.secondaryColor.withValues(alpha: 0.20),
+                      ),
+                    ),
+                  ),
+                ),
+
+                // Card Content
+                Padding(
+                  padding: const EdgeInsets.all(22.0),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const SizedBox(height: 4),
+
+                      // Central Hero Stat
+                      Column(
+                        children: [
+                          Icon(
+                            Icons.air_rounded,
+                            color: _selectedTheme.primaryColor,
+                            size: 42,
+                            shadows: [
+                              Shadow(
+                                color: _selectedTheme.primaryColor.withValues(alpha: 0.8),
+                                blurRadius: 18,
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            "$cleanDays",
+                            style: GoogleFonts.rajdhani(
+                              fontSize: 76,
+                              fontWeight: FontWeight.w900,
+                              color: Colors.white,
+                              letterSpacing: -2,
+                              shadows: [
+                                Shadow(
+                                  color: _selectedTheme.primaryColor.withValues(alpha: 0.8),
+                                  blurRadius: 22,
+                                ),
+                              ],
+                            ),
+                          ),
+                          Text(
+                            "GÜNDÜR DUMANSIZ & ÖZGÜR",
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w800,
+                              color: _selectedTheme.primaryColor,
+                              letterSpacing: 2.0,
+                            ),
+                          ),
+                        ],
+                      ),
+
+                      // 2x2 Bento Metrics Grid
+                      Column(
+                        children: [
+                          Row(
+                            children: [
+                              Expanded(
+                                child: _buildMetricTile(
+                                  title: "TASARRUF",
+                                  value: savedMoney,
+                                  color: const Color(0xFF10B981),
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: _buildMetricTile(
+                                  title: "KAZANILAN ÖMÜR",
+                                  value: lifeRegained,
+                                  color: const Color(0xFFFF2A6D),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 8),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: _buildMetricTile(
+                                  title: "İÇİLMEYEN",
+                                  value: notSmoked,
+                                  color: const Color(0xFF00E5FF),
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: _buildMetricTile(
+                                  title: "GÜNCEL RÜTBE",
+                                  value: widget.rank.title,
+                                  color: _selectedTheme.primaryColor,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+
+                      // Footer Tag
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const Icon(Icons.qr_code_2_rounded, size: 14, color: Colors.white38),
+                          const SizedBox(width: 6),
+                          Text(
+                            "Nefes+ ile Kendi Rengini Keşfet",
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 10,
+                              fontWeight: FontWeight.w600,
+                              color: Colors.white38,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+
+        const SizedBox(height: 20),
+
+        // Action Share Button
+        ElevatedButton.icon(
+          style: ElevatedButton.styleFrom(
+            backgroundColor: _selectedTheme.primaryColor,
+            minimumSize: const Size(double.infinity, 50),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+            ),
+            elevation: 4,
+          ),
+          icon: _isSharing
+              ? const SizedBox(
+                  width: 20,
+                  height: 20,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: Colors.black,
+                  ),
+                )
+              : const Icon(Icons.share_rounded, color: Colors.black),
+          label: Text(
+            _isSharing ? "Görsel Hazırlanıyor..." : "Hikayede Paylaş",
+            style: GoogleFonts.plusJakartaSans(
+              fontWeight: FontWeight.w800,
+              fontSize: 15,
+              color: Colors.black,
+            ),
+          ),
+          onPressed: _isSharing ? null : _captureAndShareImage,
+        ),
+      ],
+    );
+  }
+
+  Widget _buildMetricTile({
+    required String title,
+    required String value,
+    required Color color,
+  }) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.05),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(
+          color: color.withValues(alpha: 0.25),
+          width: 1,
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            title,
+            style: GoogleFonts.plusJakartaSans(
+              fontSize: 8,
+              fontWeight: FontWeight.bold,
+              color: Colors.white54,
+              letterSpacing: 0.8,
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            value,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: GoogleFonts.rajdhani(
+              fontSize: 16,
+              fontWeight: FontWeight.w800,
+              color: color,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

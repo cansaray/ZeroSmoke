@@ -19,6 +19,7 @@ import 'package:zero_smoke/features/dashboard/presentation/providers/focus_provi
 import 'package:zero_smoke/features/dashboard/presentation/providers/milestone_provider.dart';
 import 'package:zero_smoke/features/dashboard/presentation/providers/mood_provider.dart';
 import 'package:zero_smoke/features/dashboard/presentation/providers/stats_provider.dart';
+import '../../../auth/providers/auth_provider.dart';
 import 'package:zero_smoke/features/dashboard/presentation/providers/water_intake_provider.dart';
 import 'package:zero_smoke/features/dashboard/models/health_milestone.dart';
 import 'package:zero_smoke/features/sharing/presentation/widgets/share_story_widget.dart';
@@ -29,7 +30,7 @@ import '../widgets/glass_sphere_sos_button.dart';
 import '../widgets/medal_ceremony_overlay.dart';
 import 'main_navigation_screen.dart';
 import 'package:zero_smoke/features/dashboard/domain/models/gamification_rank.dart';
-import '../widgets/flip_bento_card.dart';
+import '../widgets/bento_card.dart';
 import '../widgets/water_bottom_sheet_content.dart';
 import '../widgets/daily_victory_card.dart';
 import '../widgets/animated_mood_emoji.dart';
@@ -49,8 +50,6 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
   late final ScrollController _scrollController;
   late final PageController _bentoPageController;
   int _currentBentoPage = 0;
-  StreamSubscription? _accelerometerSubscription;
-  DateTime _lastAccelTime = DateTime.fromMillisecondsSinceEpoch(0);
   int _tapIndex = 0; // 0: Dumansız Zaman, 1: Kazanılan Ömür, 2: İçilmeyen Sigara, 3: Toplam Tasarruf
   Timer? _greetingTimer;
   bool _showAppName = false;
@@ -88,7 +87,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
       }
     });
 
-    _initFocusSensor();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      ref.read(isFocusModeProvider.notifier).startListening();
+    });
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _checkAndPromptDailyMoodLog();
@@ -114,7 +115,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
   }
 
   String _getGreetingText(WidgetRef ref) {
-    const String userName = "Kadir";
+    final String userName = ref.watch(currentUserProvider)?.displayName ?? "Kullanıcı";
     final now = DateTime.now();
     final int currentHour = now.hour;
     if (currentHour >= 5 && currentHour < 12) {
@@ -155,7 +156,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
 
   @override
   void didPushNext() {
-    _stopFocusSensor();
+    ref.read(isFocusModeProvider.notifier).stopListening();
     if (_appearanceController.isAnimating) {
       _appearanceController.stop();
     }
@@ -163,49 +164,19 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
 
   @override
   void didPopNext() {
-    _initFocusSensor();
+    ref.read(isFocusModeProvider.notifier).startListening();
     if (!_appearanceController.isCompleted) {
       _appearanceController.forward();
     }
-  }
-
-  void _initFocusSensor() {
-    _accelerometerSubscription?.cancel();
-    _accelerometerSubscription = accelerometerEvents.listen(
-      (AccelerometerEvent event) {
-        if (!mounted) return;
-        final DateTime now = DateTime.now();
-        if (now.difference(_lastAccelTime).inMilliseconds < 200) return;
-        _lastAccelTime = now;
-
-        final bool isFaceDown = event.z < -8.5;
-        if (ref.read(isFocusModeProvider) != isFaceDown) {
-          ref.read(isFocusModeProvider.notifier).state = isFaceDown;
-          if (isFaceDown) {
-            HapticFeedback.vibrate();
-          }
-        }
-      },
-      onError: (Object error) {
-        debugPrint("Accelerometer sensor stream error handled: $error");
-      },
-      cancelOnError: false,
-    );
-    AuthCleanupService.registerSensorSubscription(_accelerometerSubscription!);
-  }
-
-  void _stopFocusSensor() {
-    _accelerometerSubscription?.cancel();
-    _accelerometerSubscription = null;
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.paused ||
         state == AppLifecycleState.inactive) {
-      _stopFocusSensor();
+      ref.read(isFocusModeProvider.notifier).stopListening();
     } else if (state == AppLifecycleState.resumed) {
-      _initFocusSensor();
+      ref.read(isFocusModeProvider.notifier).startListening();
     }
   }
 
@@ -214,7 +185,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
     _greetingTimer?.cancel();
     routeObserver.unsubscribe(this);
     WidgetsBinding.instance.removeObserver(this);
-    _stopFocusSensor();
+    // Focus listener is auto-disposed or stopped by notifier.
     _appearanceController.dispose();
     _scrollController.dispose();
     _bentoPageController.dispose();
@@ -452,12 +423,12 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
             color: const Color(0xFF131B26),
             borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
             border: Border.all(
-              color: Colors.white.withOpacity(0.12),
+              color: Colors.white.withValues(alpha: 0.12),
               width: 1.5,
             ),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withOpacity(0.5),
+                color: Colors.black.withValues(alpha: 0.5),
                 blurRadius: 30,
                 spreadRadius: 5,
               ),
@@ -486,10 +457,10 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                   Container(
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF00E5FF).withOpacity(0.15),
+                      color: const Color(0xFF00E5FF).withValues(alpha: 0.15),
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(
-                        color: const Color(0xFF00E5FF).withOpacity(0.30),
+                        color: const Color(0xFF00E5FF).withValues(alpha: 0.30),
                         width: 1,
                       ),
                     ),
@@ -575,17 +546,17 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         decoration: BoxDecoration(
           color: isSelected
-              ? accentColor.withOpacity(0.12)
-              : const Color(0xFF1E293B).withOpacity(0.50),
+              ? accentColor.withValues(alpha: 0.12)
+              : const Color(0xFF1E293B).withValues(alpha: 0.50),
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: isSelected ? accentColor : Colors.white.withOpacity(0.10),
+            color: isSelected ? accentColor : Colors.white.withValues(alpha: 0.10),
             width: isSelected ? 1.8 : 1.0,
           ),
           boxShadow: isSelected
               ? [
                   BoxShadow(
-                    color: accentColor.withOpacity(0.25),
+                    color: accentColor.withValues(alpha: 0.25),
                     blurRadius: 16,
                     spreadRadius: 1,
                   ),
@@ -597,10 +568,10 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
             Container(
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: accentColor.withOpacity(0.15),
+                color: accentColor.withValues(alpha: 0.15),
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(
-                  color: accentColor.withOpacity(0.30),
+                  color: accentColor.withValues(alpha: 0.30),
                   width: 1,
                 ),
               ),
@@ -675,19 +646,19 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           decoration: BoxDecoration(
             color: isSelected
-                ? const Color(0xFF00E5FF).withOpacity(0.18)
+                ? const Color(0xFF00E5FF).withValues(alpha: 0.18)
                 : Colors.transparent,
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
               color: isSelected
-                  ? const Color(0xFF00E5FF).withOpacity(0.40)
+                  ? const Color(0xFF00E5FF).withValues(alpha: 0.40)
                   : Colors.transparent,
               width: 1,
             ),
             boxShadow: isSelected
                 ? [
                     BoxShadow(
-                      color: const Color(0xFF00E5FF).withOpacity(0.25),
+                      color: const Color(0xFF00E5FF).withValues(alpha: 0.25),
                       blurRadius: 12,
                       spreadRadius: 1,
                     ),
@@ -823,7 +794,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                   height: 260,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: currentRank.primaryColor.withOpacity(0.18),
+                    color: currentRank.primaryColor.withValues(alpha: 0.18),
                   ),
                 ),
               ),
@@ -840,7 +811,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                   height: 260,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: const Color(0xFF00E5FF).withOpacity(0.12),
+                    color: const Color(0xFF00E5FF).withValues(alpha: 0.12),
                   ),
                 ),
               ),
@@ -910,10 +881,10 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                         width: 40,
                         height: 40,
                         decoration: BoxDecoration(
-                          color: Colors.white.withOpacity(0.06),
+                          color: Colors.white.withValues(alpha: 0.06),
                           shape: BoxShape.circle,
                           border: Border.all(
-                            color: Colors.white.withOpacity(0.12),
+                            color: Colors.white.withValues(alpha: 0.12),
                             width: 1,
                           ),
                         ),
@@ -955,7 +926,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                                 MedalCeremonyOverlay(
                                   medal: ceremonyState.ceremonyMedal!,
                                   quitDate: metrics.startDate,
-                                  userName: "Kadir",
+                                  userName: ref.watch(currentUserProvider)?.displayName ?? "Kullanıcı",
                                   onAccept: () {
                                     ref
                                         .read(medalCeremonyNotifierProvider.notifier)
@@ -1011,24 +982,24 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                                                 child: Row(
                                                   children: [
                                                     Expanded(
-                                                      child: FlipBentoCard(
+                                                      child: BentoCard(
                                                         title: "TASARRUF",
                                                         value: CurrencyFormatter.format(metrics.savedMoney),
                                                         accentColor: const Color(0xFF10B981),
-                                                        pageColor: currentRank.primaryColor,
-                                                        trendLabel: "+%12 İvme",
-                                                        backfaceDescription: "Geçen haftaya göre tasarruf hızınız artıyor.",
+                                                        
+                                                        
+                                                        
                                                       ),
                                                     ),
                                                     const SizedBox(width: 6),
                                                     Expanded(
-                                                      child: FlipBentoCard(
+                                                      child: BentoCard(
                                                         title: "ÖMÜR KAZANCI",
                                                         value: _formatLifeRegained(metrics.lifeRegainedMinutes),
                                                         accentColor: const Color(0xFFFF2A6D),
-                                                        pageColor: currentRank.primaryColor,
-                                                        trendLabel: "Harika Gidişat",
-                                                        backfaceDescription: "Hücresel yenilenme hedeflerinize ulaşıyorsunuz.",
+                                                        
+                                                        
+                                                        
                                                       ),
                                                     ),
                                                   ],
@@ -1039,24 +1010,24 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                                                 child: Row(
                                                   children: [
                                                     Expanded(
-                                                      child: FlipBentoCard(
+                                                      child: BentoCard(
                                                         title: "DUMANSIZ SİGARA",
                                                         value: CurrencyFormatter.formatInteger(metrics.notSmokedCount, suffix: 'Adet'),
                                                         accentColor: const Color(0xFF00E5FF),
-                                                        pageColor: currentRank.primaryColor,
-                                                        trendLabel: "Hedef %80",
-                                                        backfaceDescription: "Yıllık içilmeyen sigara hedefine yaklaşıyorsunuz.",
+                                                        
+                                                        
+                                                        
                                                       ),
                                                     ),
                                                     const SizedBox(width: 6),
                                                     Expanded(
-                                                      child: FlipBentoCard(
+                                                      child: BentoCard(
                                                         title: "TEMİZ NEFES",
                                                         value: CurrencyFormatter.formatInteger((metrics.notSmokedCount * 0.5).toInt(), suffix: 'L'),
                                                         accentColor: const Color(0xFF8B5CF6),
-                                                        pageColor: currentRank.primaryColor,
-                                                        trendLabel: "Temiz Oksijen",
-                                                        backfaceDescription: "Akciğerlerinize girmesi engellenen duman hacmi.",
+                                                        
+                                                        
+                                                        
                                                       ),
                                                     ),
                                                   ],
@@ -1072,24 +1043,24 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                                                 child: Row(
                                                   children: [
                                                     Expanded(
-                                                      child: FlipBentoCard(
+                                                      child: BentoCard(
                                                         title: "GÜNCEL UNVAN",
                                                         value: currentRank.title,
                                                         accentColor: currentRank.primaryColor,
-                                                        pageColor: currentRank.primaryColor,
-                                                        trendLabel: "Rütbe ${currentRank.level}",
-                                                        backfaceDescription: "Kararlılığınızla yeni rütbelere ilerliyorsunuz.",
+                                                        
+                                                        
+                                                        
                                                       ),
                                                     ),
                                                     const SizedBox(width: 6),
                                                     Expanded(
-                                                      child: FlipBentoCard(
+                                                      child: BentoCard(
                                                         title: "İRADE STREAK",
                                                         value: "${metrics.days} Gün",
                                                         accentColor: const Color(0xFFF59E0B),
-                                                        pageColor: currentRank.primaryColor,
-                                                        trendLabel: "Kesintisiz",
-                                                        backfaceDescription: "Sigarasız geçirdiğiniz toplam tam gün sayısı.",
+                                                        
+                                                        
+                                                        
                                                       ),
                                                     ),
                                                   ],
@@ -1100,24 +1071,24 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                                                 child: Row(
                                                   children: [
                                                     Expanded(
-                                                      child: FlipBentoCard(
+                                                      child: BentoCard(
                                                         title: "SAĞLIK ARINMASI",
                                                         value: "%${(metrics.targetProgress * 100).toInt()}",
                                                         accentColor: const Color(0xFFEC4899),
-                                                        pageColor: currentRank.primaryColor,
-                                                        trendLabel: "Kalp & Akciğer",
-                                                        backfaceDescription: "Vücudunuzun nikotinden arınma oranı.",
+                                                        
+                                                        
+                                                        
                                                       ),
                                                     ),
                                                     const SizedBox(width: 6),
                                                     Expanded(
-                                                      child: FlipBentoCard(
+                                                      child: BentoCard(
                                                         title: "KAZANÇ GÜCÜ",
                                                         value: "₺${(metrics.savedMoney * 1.2).toInt()}",
                                                         accentColor: const Color(0xFF06B6D4),
-                                                        pageColor: currentRank.primaryColor,
-                                                        trendLabel: "Yatırım Gücü",
-                                                        backfaceDescription: "Bıraktığınız paranın 1 yıllık tahmini yatırım değeri.",
+                                                        
+                                                        
+                                                        
                                                       ),
                                                     ),
                                                   ],
@@ -1143,12 +1114,12 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                                           decoration: BoxDecoration(
                                             color: isActive
                                                 ? currentRank.primaryColor
-                                                : Colors.white.withOpacity(0.20),
+                                                : Colors.white.withValues(alpha: 0.20),
                                             borderRadius: BorderRadius.circular(3),
                                             boxShadow: isActive
                                                 ? [
                                                     BoxShadow(
-                                                      color: currentRank.primaryColor.withOpacity(0.5),
+                                                      color: currentRank.primaryColor.withValues(alpha: 0.5),
                                                       blurRadius: 6,
                                                     ),
                                                   ]
@@ -1183,15 +1154,15 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                   height: 64,
                   padding: const EdgeInsets.symmetric(horizontal: 8),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF131B26).withOpacity(0.85),
+                    color: const Color(0xFF131B26).withValues(alpha: 0.85),
                     border: Border.all(
-                      color: Colors.white.withOpacity(0.12),
+                      color: Colors.white.withValues(alpha: 0.12),
                       width: 1,
                     ),
                     borderRadius: BorderRadius.circular(32),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.withOpacity(0.4),
+                        color: Colors.black.withValues(alpha: 0.4),
                         blurRadius: 20,
                         offset: const Offset(0, 8),
                       ),
@@ -1304,38 +1275,8 @@ void _showShareStorySheet(BuildContext context, QuitStats metrics, GamificationR
             ),
             const SizedBox(height: 16),
             ShareStoryWidget(
-              quote: "${metrics.duration.inDays} gündür sigarasız özgür bir yaşam!",
-              backgroundUrl: "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=400&q=80",
-              lifeRegained: "${(metrics.lifeRegainedMinutes / 60).toStringAsFixed(1)} Saat",
-              willpowerLevel: rank.title,
-            ),
-            const SizedBox(height: 20),
-            ElevatedButton.icon(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: rank.primaryColor,
-                minimumSize: const Size(double.infinity, 48),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
-                ),
-              ),
-              icon: const Icon(Icons.share_rounded, color: Colors.black),
-              label: Text(
-                "Hikayede Paylaş",
-                style: GoogleFonts.plusJakartaSans(
-                  fontWeight: FontWeight.w800,
-                  color: Colors.black,
-                ),
-              ),
-              onPressed: () {
-                HapticFeedback.lightImpact();
-                Navigator.pop(context);
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text("Paylaşım kartı hazırlandı!"),
-                    duration: Duration(seconds: 2),
-                  ),
-                );
-              },
+              metrics: metrics,
+              rank: rank,
             ),
           ],
         ),
@@ -1374,7 +1315,7 @@ void _showMilestoneDetailSheet(BuildContext context, HealthMilestone milestone, 
                 Container(
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF00E5FF).withOpacity(0.15),
+                    color: const Color(0xFF00E5FF).withValues(alpha: 0.15),
                     shape: BoxShape.circle,
                   ),
                   child: Icon(
@@ -1411,8 +1352,8 @@ void _showMilestoneDetailSheet(BuildContext context, HealthMilestone milestone, 
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                   decoration: BoxDecoration(
                     color: pctInt >= 100
-                        ? const Color(0xFF10B981).withOpacity(0.2)
-                        : const Color(0xFF00E5FF).withOpacity(0.2),
+                        ? const Color(0xFF10B981).withValues(alpha: 0.2)
+                        : const Color(0xFF00E5FF).withValues(alpha: 0.2),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Text(

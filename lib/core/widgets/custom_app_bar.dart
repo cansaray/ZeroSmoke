@@ -22,6 +22,7 @@ class CustomAppBar extends ConsumerStatefulWidget implements PreferredSizeWidget
   final TextStyle? titleStyle;
   final TextStyle? subtitleStyle;
   final bool showLogo;
+  final bool showMenuButton;
   final ScrollController? scrollController;
 
   const CustomAppBar({
@@ -34,6 +35,7 @@ class CustomAppBar extends ConsumerStatefulWidget implements PreferredSizeWidget
     this.titleStyle,
     this.subtitleStyle,
     this.showLogo = false,
+    this.showMenuButton = true,
     this.scrollController,
   });
 
@@ -177,7 +179,7 @@ class _CustomAppBarState extends ConsumerState<CustomAppBar> {
                     ),
                     const SizedBox(width: 4),
                   ],
-                  if (!canPop)
+                  if (!canPop && widget.showMenuButton)
                     IconButton(
                       icon: const Icon(Icons.menu_rounded, size: 28, color: Color(0xFF8E9EB5)),
                       onPressed: () {

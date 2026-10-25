@@ -10,6 +10,32 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="8c8712cb-0d9a-46aa-8787-eef149584f99" name="Changes" comment="">
+      <change afterPath="$PROJECT_DIR$/../integration_test/app_flow_test.dart" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/../lib/features/dashboard/presentation/widgets/bento_card.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../SBOM.txt" beforeDir="false" afterPath="$PROJECT_DIR$/../SBOM.txt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/caches/deviceStreaming.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/caches/deviceStreaming.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../lib/core/database/isar_service.dart" beforeDir="false" afterPath="$PROJECT_DIR$/../lib/core/database/isar_service.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../lib/core/widgets/custom_app_bar.dart" beforeDir="false" afterPath="$PROJECT_DIR$/../lib/core/widgets/custom_app_bar.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../lib/features/dashboard/presentation/painters/dashboard_painters.dart" beforeDir="false" afterPath="$PROJECT_DIR$/../lib/features/dashboard/presentation/painters/dashboard_painters.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../lib/features/dashboard/presentation/providers/focus_provider.dart" beforeDir="false" afterPath="$PROJECT_DIR$/../lib/features/dashboard/presentation/providers/focus_provider.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../lib/features/dashboard/presentation/screens/dashboard_screen.dart" beforeDir="false" afterPath="$PROJECT_DIR$/../lib/features/dashboard/presentation/screens/dashboard_screen.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../lib/features/dashboard/presentation/screens/health_gains_screen.dart" beforeDir="false" afterPath="$PROJECT_DIR$/../lib/features/dashboard/presentation/screens/health_gains_screen.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../lib/features/dashboard/presentation/screens/main_navigation_screen.dart" beforeDir="false" afterPath="$PROJECT_DIR$/../lib/features/dashboard/presentation/screens/main_navigation_screen.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../lib/features/dashboard/presentation/screens/stats_detail_screen.dart" beforeDir="false" afterPath="$PROJECT_DIR$/../lib/features/dashboard/presentation/screens/stats_detail_screen.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../lib/features/dashboard/presentation/widgets/bio_flip_card.dart" beforeDir="false" afterPath="$PROJECT_DIR$/../lib/features/dashboard/presentation/widgets/bio_flip_card.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../lib/features/dashboard/presentation/widgets/breathing_exercise_overlay.dart" beforeDir="false" afterPath="$PROJECT_DIR$/../lib/features/dashboard/presentation/widgets/breathing_exercise_overlay.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../lib/features/dashboard/presentation/widgets/daily_victory_card.dart" beforeDir="false" afterPath="$PROJECT_DIR$/../lib/features/dashboard/presentation/widgets/daily_victory_card.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../lib/features/dashboard/presentation/widgets/flip_bento_card.dart" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../lib/features/dashboard/presentation/widgets/full_precision_ticker_dialog.dart" beforeDir="false" afterPath="$PROJECT_DIR$/../lib/features/dashboard/presentation/widgets/full_precision_ticker_dialog.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../lib/features/dashboard/presentation/widgets/hero_timer_card.dart" beforeDir="false" afterPath="$PROJECT_DIR$/../lib/features/dashboard/presentation/widgets/hero_timer_card.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../lib/features/dashboard/presentation/widgets/mood_trend_chart.dart" beforeDir="false" afterPath="$PROJECT_DIR$/../lib/features/dashboard/presentation/widgets/mood_trend_chart.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../lib/features/onboarding/presentation/screens/splash_screen.dart" beforeDir="false" afterPath="$PROJECT_DIR$/../lib/features/onboarding/presentation/screens/splash_screen.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../lib/features/sharing/presentation/widgets/share_story_widget.dart" beforeDir="false" afterPath="$PROJECT_DIR$/../lib/features/sharing/presentation/widgets/share_story_widget.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../lib/main.dart" beforeDir="false" afterPath="$PROJECT_DIR$/../lib/main.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../pubspec.lock" beforeDir="false" afterPath="$PROJECT_DIR$/../pubspec.lock" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../pubspec.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/../pubspec.yaml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../test/widget_test.dart" beforeDir="false" afterPath="$PROJECT_DIR$/../test/widget_test.dart" afterDir="false" />
       <change beforePath="$USER_HOME$/development/flutter/pubspec.lock" beforeDir="false" afterPath="$USER_HOME$/development/flutter/pubspec.lock" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
@@ -49,7 +75,7 @@
     &quot;cf.first.check.clang-format&quot;: &quot;false&quot;,
     &quot;cidr.known.project.marker&quot;: &quot;true&quot;,
     &quot;dart.analysis.tool.window.visible&quot;: &quot;false&quot;,
-    &quot;git-widget-placeholder&quot;: &quot;feature/dashboard-refactor-multiphase&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;main&quot;,
     &quot;kotlin-language-version-configured&quot;: &quot;true&quot;,
     &quot;last_opened_file_path&quot;: &quot;/home/kadircansaray/Masaüstü/Screenshot_20261022_205552.png&quot;,
     &quot;settings.editor.selected.configurable&quot;: &quot;templates.modelproviders.configurable&quot;,

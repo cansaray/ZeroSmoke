@@ -15,10 +15,6 @@ import 'onboarding_screen.dart';
 class SplashScreen extends ConsumerStatefulWidget {
   const SplashScreen({super.key});
 
-  static String getDynamicSlogan([DateTime? dateTime]) {
-    return "Dumanı geride bırak, kendi rengini keşfet.";
-  }
-
   @override
   ConsumerState<SplashScreen> createState() => _SplashScreenState();
 }
@@ -50,43 +46,46 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with TickerProvider
   }
 
   Future<void> _initialize() async {
-    await Future.delayed(const Duration(milliseconds: 2500));
+    // Hem animasyonu hem de veritabanı işlemlerini AYNI ANDA başlatıyoruz.
+    final minimumDelay = Future.delayed(const Duration(milliseconds: 2500));
 
     try {
-      final PreferencesService prefs = ref.read(preferencesServiceProvider);
+      final prefs = ref.read(preferencesServiceProvider);
+      final isarService = ref.read(isarServiceProvider);
+
       final bool isLanguageSelected = prefs.isLanguageSelected;
+      UserStats? stats;
+      bool isFirstLaunch = false;
+
+      // Eğer dil önceden seçilmişse, bekleme süresinde diğer verileri de hazırla
+      if (isLanguageSelected) {
+        stats = await isarService.getUserStats();
+        isFirstLaunch = prefs.isFirstLaunch;
+      }
+
+      // Minimum animasyon süresinin dolmasını kesinlikle bekle
+      await minimumDelay;
 
       if (!mounted) return;
 
+      // Duruma göre ilgili ekrana yönlendir
       if (!isLanguageSelected) {
         _navigateToScreen(const LanguageSelectionScreen());
+      } else if (stats == null) {
+        _navigateToScreen(const OnboardingScreen());
       } else {
-        unawaited(_proceedAfterLanguage());
+        if (isFirstLaunch) {
+          await prefs.setFirstLaunchComplete();
+        }
+        if (!mounted) return;
+        _navigateToScreen(const MainNavigationScreen());
       }
     } catch (e) {
       debugPrint("Splash Init Error: $e");
+      await minimumDelay; // Hata durumunda da splash süresi kadar ekranda kalmasını sağla
       if (mounted) {
         _navigateToScreen(const LanguageSelectionScreen());
       }
-    }
-  }
-
-  Future<void> _proceedAfterLanguage() async {
-    final IsarService isarService = ref.read(isarServiceProvider);
-    final PreferencesService prefs = ref.read(preferencesServiceProvider);
-    final UserStats? stats = await isarService.getUserStats();
-    final bool isFirstLaunch = prefs.isFirstLaunch;
-
-    if (!mounted) return;
-
-    if (stats == null) {
-      _navigateToScreen(const OnboardingScreen());
-    } else {
-      if (isFirstLaunch) {
-        await prefs.setFirstLaunchComplete();
-      }
-      if (!mounted) return;
-      _navigateToScreen(const MainNavigationScreen());
     }
   }
 
@@ -255,21 +254,6 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with TickerProvider
                       ),
                     ),
                   ],
-                ),
-              ),
-
-              const SizedBox(height: 28),
-
-              // Minimal Slim Rounded LinearProgressIndicator (140 dp wide, 3 dp thick)
-              ClipRRect(
-                borderRadius: BorderRadius.circular(1.5),
-                child: SizedBox(
-                  width: 140,
-                  height: 3,
-                  child: LinearProgressIndicator(
-                    color: theme.accentColor,
-                    backgroundColor: theme.textSecondary.withValues(alpha: 0.2),
-                  ),
                 ),
               ),
             ],
