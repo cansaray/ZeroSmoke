@@ -24,6 +24,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:io';
 import 'package:zero_smoke/features/dashboard/domain/models/gamification_rank.dart';
+import '../../../achievements/presentation/screens/achievements_screen.dart';
 import 'dashboard_screen.dart';
 import 'dream_chest_screen.dart';
 import 'health_gains_screen.dart';
@@ -61,7 +62,7 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> {
     DashboardScreen(),
     HealthGainsScreen(),
     StatsDetailScreen(),
-    DreamChestScreen(),
+    AchievementsScreen(),
   ];
 
   @override
