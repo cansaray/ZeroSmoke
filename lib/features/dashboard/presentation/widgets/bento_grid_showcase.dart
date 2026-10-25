@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import '../../domain/analytics_calculation_engine.dart';
+import '../screens/dream_chest_screen.dart';
 import 'metric_info_dialog.dart';
 
 /// Geçmiş Bilanço 3D Flip Card (Tütüne Harcanan Net Tutar vs. Yatırım Fırsat Maliyeti)
@@ -1396,7 +1397,14 @@ class _FutureSavingsForecastCardState
                         // Add Custom Goal Button Card at the end of the list
                         if (index == displayRewards.length) {
                           return InkWell(
-                            onTap: () => _showAddCustomGoalDialog(context),
+                            onTap: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute<void>(
+                                  builder: (context) => const DreamChestScreen(),
+                                ),
+                              );
+                            },
                             borderRadius: BorderRadius.circular(12),
                             child: Container(
                               width: 130,

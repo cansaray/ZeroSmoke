@@ -35,7 +35,6 @@ import 'package:zero_smoke/features/dashboard/domain/models/gamification_rank.da
 import '../widgets/bento_card.dart';
 import '../widgets/metric_info_dialog.dart';
 import '../widgets/water_bottom_sheet_content.dart';
-import '../widgets/daily_victory_card.dart';
 import '../widgets/animated_mood_emoji.dart';
 import '../widgets/mood_selection_bottom_sheet.dart';
 import '../widgets/hero_timer_card.dart';
@@ -1007,18 +1006,6 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
 
                               const SizedBox(height: 6),
 
-                              // Dynamic Daily Victory & Motivation Card
-                              DailyVictoryCard(
-                                metrics: metrics,
-                                primaryColor: currentRank.primaryColor,
-                                onTapShare: () {
-                                  final rank = GamificationRank.fromDuration(metrics.duration);
-                                  _showShareStorySheet(context, metrics, rank);
-                                },
-                              ),
-
-                              const SizedBox(height: 6),
-
                               // 3. Middle Section: Bento Cards Carousel (Yatay Kaydırılabilir Bento Kartları)
                               Expanded(
                                 flex: 4,
@@ -1232,54 +1219,11 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                                                             value: goalValueStr,
                                                             accentColor: const Color(0xFF06B6D4),
                                                             onTap: () {
-                                                              showMetricInfoDialog(
+                                                              HapticFeedback.lightImpact();
+                                                              Navigator.push(
                                                                 context,
-                                                                title: "Hayal Sandığı Hedefi",
-                                                                badgeText: "Tasarruf & Motivasyon",
-                                                                icon: Icons.card_giftcard_rounded,
-                                                                accentColor: const Color(0xFF06B6D4),
-                                                                description: hasGoal
-                                                                    ? "Biriktirdiğiniz ₺${CurrencyFormatter.format(metrics.savedMoney)} tasarruf ile '${metrics.dreamChestName}' hayalinize ne kadar yaklaştığınızı gösterir. Hedef tutarınız: ₺${CurrencyFormatter.format(metrics.dreamChestCost!)}."
-                                                                    : "Henüz bir Hayal Sandığı hedefi belirlemediniz. Sigarayı bırakarak biriktirdiğiniz parayla almak istediğiniz bir hedef (telefon, tatil, bilgisayar vb.) belirleyerek motivasyonunuzu katlayabilirsiniz.",
-                                                                keyTakeaways: [
-                                                                  {"label": "Hedef Adı", "value": metrics.dreamChestName ?? "Belirlenmedi"},
-                                                                  {"label": "Hedef Tutar", "value": hasGoal ? "₺${CurrencyFormatter.format(metrics.dreamChestCost!)}" : "Belirlenmedi"},
-                                                                  {"label": "Mevcut Tamamlanma", "value": "%${(dreamPct * 100).toInt()}"},
-                                                                ],
-                                                                customContent: SizedBox(
-                                                                  width: double.infinity,
-                                                                  height: 44,
-                                                                  child: ElevatedButton.icon(
-                                                                    style: ElevatedButton.styleFrom(
-                                                                      backgroundColor: const Color(0xFF06B6D4).withOpacity(0.2),
-                                                                      foregroundColor: Colors.white,
-                                                                      elevation: 0,
-                                                                      shape: RoundedRectangleBorder(
-                                                                        borderRadius: BorderRadius.circular(14),
-                                                                        side: const BorderSide(
-                                                                          color: Color(0xFF06B6D4),
-                                                                          width: 1,
-                                                                        ),
-                                                                      ),
-                                                                    ),
-                                                                    onPressed: () {
-                                                                      Navigator.pop(context);
-                                                                      Navigator.push(
-                                                                        context,
-                                                                        MaterialPageRoute<void>(
-                                                                          builder: (context) => const DreamChestScreen(),
-                                                                        ),
-                                                                      );
-                                                                    },
-                                                                    icon: const Icon(Icons.stars_rounded, size: 18),
-                                                                    label: Text(
-                                                                      hasGoal ? "Hedefleri Yönet" : "Hedef Belirle",
-                                                                      style: GoogleFonts.plusJakartaSans(
-                                                                        fontWeight: FontWeight.w800,
-                                                                        fontSize: 13,
-                                                                      ),
-                                                                    ),
-                                                                  ),
+                                                                MaterialPageRoute<void>(
+                                                                  builder: (context) => const DreamChestScreen(),
                                                                 ),
                                                               );
                                                             },
