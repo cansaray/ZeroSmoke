@@ -7,6 +7,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:zero_smoke/core/widgets/procedural_animations.dart';
 import '../../../../core/theme/day_cycle_controller.dart';
 import '../../../../core/theme/day_cycle_theme.dart';
+import '../../../../core/theme/smoke_free_color_engine.dart';
 import '../../../../core/utils/currency_formatter.dart';
 import '../../../../core/widgets/custom_app_bar.dart';
 import '../../domain/models/dream_chest_goal.dart';
@@ -50,12 +51,122 @@ class _DreamChestScreenState extends ConsumerState<DreamChestScreen> with Single
     super.dispose();
   }
 
+  static final List<DreamChestGoal> _defaultGoals = [
+    DreamChestGoal(title: "Kahve & Tatlı", targetAmount: 250, iconPath: "☕"),
+    DreamChestGoal(title: "Sinema Bilet & Mısır", targetAmount: 500, iconPath: "🍿"),
+    DreamChestGoal(title: "Kablosuz Kulaklık", targetAmount: 1500, iconPath: "🎧"),
+    DreamChestGoal(title: "Spor Ayakkabı", targetAmount: 3500, iconPath: "👟"),
+    DreamChestGoal(title: "Akıllı Saat", targetAmount: 7500, iconPath: "⌚"),
+    DreamChestGoal(title: "Hafta Sonu Tatili", targetAmount: 15000, iconPath: "✈️"),
+    DreamChestGoal(title: "Yeni Akıllı Telefon", targetAmount: 35000, iconPath: "📱"),
+    DreamChestGoal(title: "Scooter / Motor", targetAmount: 80000, iconPath: "🛵"),
+    DreamChestGoal(title: "Araç Peşinatı", targetAmount: 200000, iconPath: "🚘"),
+  ];
+
+  Widget _buildTimelineItem({
+    required Widget child,
+    required double progress,
+    required bool isFirst,
+    required bool isLast,
+    required DayCycleTheme dayCycleTheme,
+    required Color accentColor,
+  }) {
+    final double clampedProgress = progress.clamp(0.0, 1.0);
+    final bool isCompleted = clampedProgress >= 1.0;
+    final bool isInProgress = clampedProgress > 0.0 && clampedProgress < 1.0;
+
+    final Color nodeColor = isCompleted
+        ? dayCycleTheme.badgeLabelColor
+        : (isInProgress ? accentColor : Colors.white24);
+
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // Left Vertical Connected Timeline Bar Column
+          SizedBox(
+            width: 24,
+            child: Column(
+              children: [
+                // Top connecting line
+                Expanded(
+                  child: Container(
+                    width: 2,
+                    color: isFirst
+                        ? Colors.transparent
+                        : (isCompleted
+                            ? dayCycleTheme.badgeLabelColor.withValues(alpha: 0.50)
+                            : Colors.white12),
+                  ),
+                ),
+                // Timeline Node Dot
+                Container(
+                  width: 16,
+                  height: 16,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: nodeColor.withValues(alpha: 0.20),
+                    border: Border.all(color: nodeColor, width: 2),
+                    boxShadow: (isCompleted || isInProgress)
+                        ? [
+                            BoxShadow(
+                              color: nodeColor.withValues(alpha: 0.40),
+                              blurRadius: 8,
+                              spreadRadius: 1,
+                            )
+                          ]
+                        : [],
+                  ),
+                  child: Center(
+                    child: Container(
+                      width: 5,
+                      height: 5,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: nodeColor,
+                      ),
+                    ),
+                  ),
+                ),
+                // Bottom connecting line
+                Expanded(
+                  child: Container(
+                    width: 2,
+                    color: isLast
+                        ? Colors.transparent
+                        : (isCompleted
+                            ? dayCycleTheme.badgeLabelColor.withValues(alpha: 0.50)
+                            : Colors.white12),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+
+          // Right Content: Card
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: child,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final DashboardState dashboardState = ref.watch(dashboardNotifierProvider);
     final AsyncValue<QuitStats> statsAsync = ref.watch(quitStatsProvider);
     final dayCycleTheme = DayCycleTheme.of(context) ?? ref.watch(dayCycleThemeProvider) ?? DayCycleTheme.night;
     final ThemeData theme = Theme.of(context);
+
+    // Dinamik sayaç rengi
+    final Color dynamicTimerColor = statsAsync.value != null
+        ? SmokeFreeColorEngine.getColorForDuration(statsAsync.value!.duration)
+        : dayCycleTheme.accentColor;
 
     return Container(
       decoration: BoxDecoration(
@@ -86,19 +197,12 @@ class _DreamChestScreenState extends ConsumerState<DreamChestScreen> with Single
                 ? (stats.cigarettesPerDay / stats.cigarettesPerPack) * stats.pricePerPack
                 : 75.0;
 
-            // Sort Goals: Goals closest to completion (highest progress < 100%) listed FIRST
-            final List<DreamChestGoal> sortedGoals = List<DreamChestGoal>.from(dashboardState.savingsGoals);
-            sortedGoals.sort((a, b) {
-              final double progressA = (stats.savedMoney / a.targetAmount).clamp(0.0, 1.0);
-              final double progressB = (stats.savedMoney / b.targetAmount).clamp(0.0, 1.0);
-
-              final bool aCompleted = progressA >= 1.0;
-              final bool bCompleted = progressB >= 1.0;
-
-              if (aCompleted && !bCompleted) return 1;
-              if (!aCompleted && bCompleted) return -1;
-              return progressB.compareTo(progressA); // Higher progress first
-            });
+            // Combine and Sort Goals: Smallest targetAmount first
+            final List<DreamChestGoal> allGoals = [
+              ...dashboardState.savingsGoals,
+              ..._defaultGoals,
+            ];
+            allGoals.sort((a, b) => a.targetAmount.compareTo(b.targetAmount));
 
             return Container(
               width: double.infinity,
@@ -148,7 +252,7 @@ class _DreamChestScreenState extends ConsumerState<DreamChestScreen> with Single
                               ),
                             ),
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: dayCycleTheme.accentColor,
+                              backgroundColor: dynamicTimerColor,
                               foregroundColor: Colors.white,
                               elevation: 0,
                               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
@@ -163,24 +267,35 @@ class _DreamChestScreenState extends ConsumerState<DreamChestScreen> with Single
                       ),
                     ),
                     Expanded(
-                      child: sortedGoals.isEmpty
+                      child: allGoals.isEmpty
                           ? _buildEmptyState(dayCycleTheme, context, ref)
                           : ListView.builder(
                               padding: const EdgeInsets.only(bottom: 120, top: 14),
                               physics: const BouncingScrollPhysics(),
-                              itemCount: sortedGoals.length,
+                              itemCount: allGoals.length,
                               itemBuilder: (BuildContext context, int index) {
-                                final DreamChestGoal goal = sortedGoals[index];
+                                final DreamChestGoal goal = allGoals[index];
+                                final bool isDefault = goal.id < 0 || goal.id == -9223372036854775808; // Check if it's default
+                                final double progress = (stats.savedMoney / goal.targetAmount).clamp(0.0, 1.0);
+                                
                                 return _buildAnimatedItem(
                                   index + 2,
-                                  _GoalCard(
-                                    key: ValueKey<int>(goal.id),
-                                    goal: goal,
-                                    currentSavings: stats.savedMoney,
-                                    dailyCost: dailyCost,
-                                    theme: theme,
+                                  _buildTimelineItem(
+                                    isFirst: index == 0,
+                                    isLast: index == allGoals.length - 1,
+                                    progress: progress,
                                     dayCycleTheme: dayCycleTheme,
-                                    onDelete: () => ref.read(dashboardNotifierProvider.notifier).deleteSavingsGoal(goal.id),
+                                    accentColor: dynamicTimerColor,
+                                    child: _GoalCard(
+                                      key: ValueKey<int>(goal.id),
+                                      goal: goal,
+                                      currentSavings: stats.savedMoney,
+                                      dailyCost: dailyCost,
+                                      theme: theme,
+                                      dayCycleTheme: dayCycleTheme,
+                                      dynamicTimerColor: dynamicTimerColor,
+                                      onDelete: isDefault ? null : () => ref.read(dashboardNotifierProvider.notifier).deleteSavingsGoal(goal.id),
+                                    ),
                                   ),
                                 );
                               },
@@ -481,7 +596,8 @@ class _GoalCard extends StatefulWidget {
   final double dailyCost;
   final ThemeData theme;
   final DayCycleTheme dayCycleTheme;
-  final VoidCallback onDelete;
+  final Color dynamicTimerColor;
+  final VoidCallback? onDelete; // Nullable for default goals
 
   const _GoalCard({
     super.key,
@@ -490,7 +606,8 @@ class _GoalCard extends StatefulWidget {
     required this.dailyCost,
     required this.theme,
     required this.dayCycleTheme,
-    required this.onDelete,
+    required this.dynamicTimerColor,
+    this.onDelete,
   });
 
   @override
@@ -582,7 +699,7 @@ class _GoalCardState extends State<_GoalCard> {
                                   width: 44,
                                   height: 44,
                                   decoration: BoxDecoration(
-                                    color: dayCycleTheme.accentColor.withValues(alpha: 0.15),
+                                    color: widget.dynamicTimerColor.withValues(alpha: 0.15),
                                     shape: BoxShape.circle,
                                   ),
                                   alignment: Alignment.center,
@@ -738,13 +855,14 @@ class _GoalCardState extends State<_GoalCard> {
                                           color: dayCycleTheme.textSecondary,
                                         ),
                                       ),
-                                      IconButton(
-                                        onPressed: widget.onDelete,
-                                        icon: const Icon(Icons.delete_outline_rounded, size: 20, color: Colors.redAccent),
-                                        tooltip: "Hedefi Sil",
-                                        padding: EdgeInsets.zero,
-                                        constraints: const BoxConstraints(),
-                                      ),
+                                      if (widget.onDelete != null)
+                                        IconButton(
+                                          onPressed: widget.onDelete,
+                                          icon: const Icon(Icons.delete_outline_rounded, size: 20, color: Colors.redAccent),
+                                          tooltip: "Hedefi Sil",
+                                          padding: EdgeInsets.zero,
+                                          constraints: const BoxConstraints(),
+                                        ),
                                     ],
                                   ),
                                 ],
