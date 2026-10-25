@@ -8,6 +8,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:zero_smoke/core/utils/currency_formatter.dart';
+import 'package:zero_smoke/features/achievements/domain/models/achievement_model.dart';
 import 'package:zero_smoke/features/dashboard/domain/models/gamification_rank.dart';
 import 'package:zero_smoke/features/dashboard/presentation/providers/stats_provider.dart';
 
@@ -162,6 +163,11 @@ class _ShareStoryWidgetState extends State<ShareStoryWidget> {
     final String savedMoney = CurrencyFormatter.format(widget.metrics.savedMoney);
     final String notSmoked = CurrencyFormatter.formatInteger(widget.metrics.notSmokedCount, suffix: 'Adet');
     final String lifeRegained = _formatLifeRegained(widget.metrics.lifeRegainedMinutes);
+
+    final Achievement currentMedal = allAchievements.lastWhere(
+      (Achievement a) => a.isUnlocked(cleanDays),
+      orElse: () => allAchievements.first,
+    );
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -332,30 +338,83 @@ class _ShareStoryWidgetState extends State<ShareStoryWidget> {
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const SizedBox(height: 4),
-
-                      // Central Hero Stat
-                      Column(
+                      // Top Row: App Logo (Top Left) & Rank Badge (Top Right)
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Icon(
-                            Icons.air_rounded,
-                            color: _selectedTheme.primaryColor,
-                            size: 42,
-                            shadows: [
-                              Shadow(
-                                color: _selectedTheme.primaryColor.withValues(alpha: 0.8),
-                                blurRadius: 18,
+                          Row(
+                            children: [
+                              ClipRRect(
+                                borderRadius: BorderRadius.circular(6),
+                                child: Image.asset(
+                                  'assets/icon.png',
+                                  width: 22,
+                                  height: 22,
+                                  fit: BoxFit.cover,
+                                  errorBuilder: (context, error, stackTrace) => Icon(
+                                    Icons.eco_rounded,
+                                    size: 22,
+                                    color: _selectedTheme.primaryColor,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Text(
+                                "Nefes+",
+                                style: GoogleFonts.rajdhani(
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.w900,
+                                  color: Colors.white,
+                                  letterSpacing: 1.0,
+                                ),
                               ),
                             ],
                           ),
-                          const SizedBox(height: 6),
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                            decoration: BoxDecoration(
+                              color: _selectedTheme.primaryColor.withValues(alpha: 0.15),
+                              borderRadius: BorderRadius.circular(10),
+                              border: Border.all(
+                                color: _selectedTheme.primaryColor.withValues(alpha: 0.40),
+                                width: 0.8,
+                              ),
+                            ),
+                            child: Text(
+                              widget.rank.title,
+                              style: GoogleFonts.plusJakartaSans(
+                                fontSize: 10,
+                                fontWeight: FontWeight.bold,
+                                color: _selectedTheme.primaryColor,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+
+                      // Central Hero Stat: Medal Image directly above Clean Days
+                      Column(
+                        children: [
+                          Image.asset(
+                            currentMedal.assetPath,
+                            width: 68,
+                            height: 68,
+                            fit: BoxFit.contain,
+                            errorBuilder: (context, error, stackTrace) => Icon(
+                              Icons.military_tech_rounded,
+                              color: _selectedTheme.primaryColor,
+                              size: 54,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
                           Text(
                             "$cleanDays",
                             style: GoogleFonts.rajdhani(
-                              fontSize: 76,
+                              fontSize: 72,
                               fontWeight: FontWeight.w900,
                               color: Colors.white,
                               letterSpacing: -2,
+                              height: 1.0,
                               shadows: [
                                 Shadow(
                                   color: _selectedTheme.primaryColor.withValues(alpha: 0.8),
@@ -364,13 +423,14 @@ class _ShareStoryWidgetState extends State<ShareStoryWidget> {
                               ],
                             ),
                           ),
+                          const SizedBox(height: 2),
                           Text(
                             "GÜNDÜR DUMANSIZ & ÖZGÜR",
                             style: GoogleFonts.plusJakartaSans(
-                              fontSize: 12,
+                              fontSize: 11,
                               fontWeight: FontWeight.w800,
                               color: _selectedTheme.primaryColor,
-                              letterSpacing: 2.0,
+                              letterSpacing: 1.8,
                             ),
                           ),
                         ],

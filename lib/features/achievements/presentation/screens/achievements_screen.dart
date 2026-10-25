@@ -1010,43 +1010,48 @@ class _InteractiveMedal3DViewState extends ConsumerState<InteractiveMedal3DView>
             ),
           ),
 
-          // Center 3D Interactive Card (Tap to flip)
+          // Center 3D Interactive Card (Tap to flip, pinch to zoom)
           Center(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                GestureDetector(
-                  onTap: _toggleFlip,
-                  behavior: HitTestBehavior.opaque,
-                  child: TweenAnimationBuilder<double>(
-                    tween: Tween<double>(begin: 0.0, end: _isFlipped ? math.pi : 0.0),
-                    duration: const Duration(milliseconds: 500),
-                    curve: Curves.easeInOut,
-                    builder: (context, angle, child) {
-                      final bool isFront = angle < (math.pi / 2);
+                InteractiveViewer(
+                  minScale: 0.6,
+                  maxScale: 3.5,
+                  clipBehavior: Clip.none,
+                  child: GestureDetector(
+                    onTap: _toggleFlip,
+                    behavior: HitTestBehavior.opaque,
+                    child: TweenAnimationBuilder<double>(
+                      tween: Tween<double>(begin: 0.0, end: _isFlipped ? math.pi : 0.0),
+                      duration: const Duration(milliseconds: 500),
+                      curve: Curves.easeInOut,
+                      builder: (context, angle, child) {
+                        final bool isFront = angle < (math.pi / 2);
 
-                      return Transform(
-                        transform: Matrix4.identity()
-                          ..setEntry(3, 2, 0.001) // perspective
-                          ..rotateY(angle),
-                        alignment: Alignment.center,
-                        child: SizedBox(
-                          width: 290,
-                          height: 420,
-                          child: isFront
-                              ? ScaleTransition(
-                                  scale: _scaleAnimation,
-                                  child: _buildFrontCard(),
-                                )
-                              : Transform(
-                                  // Invert back card
-                                  transform: Matrix4.identity()..rotateY(math.pi),
-                                  alignment: Alignment.center,
-                                  child: _buildBackCard(),
-                                ),
-                        ),
-                      );
-                    },
+                        return Transform(
+                          transform: Matrix4.identity()
+                            ..setEntry(3, 2, 0.001) // perspective
+                            ..rotateY(angle),
+                          alignment: Alignment.center,
+                          child: SizedBox(
+                            width: 290,
+                            height: 420,
+                            child: isFront
+                                ? ScaleTransition(
+                                    scale: _scaleAnimation,
+                                    child: _buildFrontCard(),
+                                  )
+                                : Transform(
+                                    // Invert back card
+                                    transform: Matrix4.identity()..rotateY(math.pi),
+                                    alignment: Alignment.center,
+                                    child: _buildBackCard(),
+                                  ),
+                          ),
+                        );
+                      },
+                    ),
                   ),
                 ),
 
