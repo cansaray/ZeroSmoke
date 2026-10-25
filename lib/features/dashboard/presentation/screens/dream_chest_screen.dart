@@ -244,7 +244,7 @@ class _DreamChestScreenState extends ConsumerState<DreamChestScreen> with Single
                             onPressed: () => _showAddGoalDialog(context, ref, dayCycleTheme),
                             icon: const Icon(Icons.add_rounded, size: 16, color: Colors.white),
                             label: Text(
-                              "+ Yeni Hedef",
+                              "Yeni Hedef",
                               style: GoogleFonts.plusJakartaSans(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w800,
@@ -725,28 +725,6 @@ class _GoalCardState extends State<_GoalCard> {
                               ),
                               const SizedBox(width: 8),
 
-                              // Percentage Badge
-                              Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                                decoration: BoxDecoration(
-                                  color: percentColor.withValues(alpha: 0.15),
-                                  borderRadius: BorderRadius.circular(8),
-                                  border: Border.all(
-                                    color: percentColor.withValues(alpha: 0.35),
-                                    width: 0.8,
-                                  ),
-                                ),
-                                child: Text(
-                                  "%${(progress * 100).toInt()}",
-                                  style: GoogleFonts.jetBrainsMono(
-                                    fontWeight: FontWeight.w900,
-                                    fontSize: 12,
-                                    color: percentColor,
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(width: 8),
-
                               // Expand Chevron
                               AnimatedRotation(
                                 turns: _isExpanded ? 0.5 : 0.0,
@@ -761,115 +739,146 @@ class _GoalCardState extends State<_GoalCard> {
                           ),
 
                           // Expanded Details Content
-                          AnimatedCrossFade(
-                            firstChild: const SizedBox(width: double.infinity, height: 0),
-                            secondChild: Padding(
-                              padding: const EdgeInsets.only(top: 14),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: <Widget>[
-                                  Divider(color: dayCycleTheme.glassBorderColor, height: 1),
-                                  const SizedBox(height: 12),
-
-                                  // Target Price & Remaining Amount
-                                  Row(
-                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                    children: <Widget>[
-                                      Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
-                                        children: <Widget>[
-                                          Text(
-                                            "Hedef Fiyat",
-                                            style: GoogleFonts.plusJakartaSans(
-                                              fontSize: 11,
-                                              fontWeight: FontWeight.w600,
-                                              color: dayCycleTheme.textSecondary,
-                                            ),
-                                          ),
-                                          const SizedBox(height: 2),
-                                          Text(
-                                            formatCurrency(widget.goal.targetAmount),
-                                            style: GoogleFonts.jetBrainsMono(
-                                              fontSize: 14,
-                                              fontWeight: FontWeight.w800,
-                                              color: dayCycleTheme.textPrimary,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                      Column(
-                                        crossAxisAlignment: CrossAxisAlignment.end,
-                                        children: <Widget>[
-                                          Text(
-                                            isCompleted ? "Durum" : "Hedefe Kalan",
-                                            style: GoogleFonts.plusJakartaSans(
-                                              fontSize: 11,
-                                              fontWeight: FontWeight.w600,
-                                              color: dayCycleTheme.textSecondary,
-                                            ),
-                                          ),
-                                          const SizedBox(height: 2),
-                                          Text(
-                                            isCompleted
-                                                ? "HEDEFE ULAŞILDI!"
-                                                : formatCurrency(remainingAmount),
-                                            style: GoogleFonts.plusJakartaSans(
-                                              fontSize: 13,
-                                              fontWeight: FontWeight.w800,
-                                              color: isCompleted
-                                                  ? dayCycleTheme.badgeLabelColor
-                                                  : dayCycleTheme.accentText,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ],
-                                  ),
-                                  const SizedBox(height: 12),
-
-                                  // Horizontal Progress Bar
-                                  ClipRRect(
-                                    borderRadius: BorderRadius.circular(6),
-                                    child: LinearProgressIndicator(
-                                      value: progress,
-                                      minHeight: 8,
-                                      backgroundColor: dayCycleTheme.accentText.withValues(alpha: 0.15),
-                                      valueColor: AlwaysStoppedAnimation<Color>(
-                                        isCompleted ? dayCycleTheme.badgeLabelColor : dayCycleTheme.accentText,
-                                      ),
-                                    ),
-                                  ),
-                                  const SizedBox(height: 10),
-
-                                  // Remaining Days & Delete Button Row
-                                  Row(
-                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                    children: <Widget>[
-                                      Text(
-                                        isCompleted
-                                            ? "Tebrikler! Ödülünüz hazır 🎉"
-                                            : (remainingDays > 0 ? "Tahmini $remainingDays gün kaldı" : "Birikim devam ediyor"),
-                                        style: GoogleFonts.plusJakartaSans(
-                                          fontSize: 11,
-                                          fontWeight: FontWeight.w700,
-                                          color: dayCycleTheme.textSecondary,
-                                        ),
-                                      ),
-                                      if (widget.onDelete != null)
-                                        IconButton(
-                                          onPressed: widget.onDelete,
-                                          icon: const Icon(Icons.delete_outline_rounded, size: 20, color: Colors.redAccent),
-                                          tooltip: "Hedefi Sil",
-                                          padding: EdgeInsets.zero,
-                                          constraints: const BoxConstraints(),
-                                        ),
-                                    ],
-                                  ),
-                                ],
-                              ),
-                            ),
-                            crossFadeState: _isExpanded ? CrossFadeState.showSecond : CrossFadeState.showFirst,
+                          AnimatedSize(
                             duration: const Duration(milliseconds: 250),
+                            curve: Curves.easeInOut,
+                            alignment: Alignment.topCenter,
+                            child: _isExpanded
+                                ? Padding(
+                                    padding: const EdgeInsets.only(top: 14),
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: <Widget>[
+                                        Divider(color: dayCycleTheme.glassBorderColor, height: 1),
+                                        const SizedBox(height: 12),
+
+                                        // Target Price & Remaining Amount
+                                        Row(
+                                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                          children: <Widget>[
+                                            Column(
+                                              crossAxisAlignment: CrossAxisAlignment.start,
+                                              children: <Widget>[
+                                                Text(
+                                                  "Hedef Fiyat",
+                                                  style: GoogleFonts.plusJakartaSans(
+                                                    fontSize: 11,
+                                                    fontWeight: FontWeight.w600,
+                                                    color: dayCycleTheme.textSecondary,
+                                                  ),
+                                                ),
+                                                const SizedBox(height: 2),
+                                                Text(
+                                                  formatCurrency(widget.goal.targetAmount),
+                                                  style: GoogleFonts.jetBrainsMono(
+                                                    fontSize: 14,
+                                                    fontWeight: FontWeight.w800,
+                                                    color: dayCycleTheme.textPrimary,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                            Column(
+                                              crossAxisAlignment: CrossAxisAlignment.end,
+                                              children: <Widget>[
+                                                Text(
+                                                  isCompleted ? "Durum" : "Hedefe Kalan",
+                                                  style: GoogleFonts.plusJakartaSans(
+                                                    fontSize: 11,
+                                                    fontWeight: FontWeight.w600,
+                                                    color: dayCycleTheme.textSecondary,
+                                                  ),
+                                                ),
+                                                const SizedBox(height: 2),
+                                                Text(
+                                                  isCompleted
+                                                      ? "HEDEFE ULAŞILDI!"
+                                                      : formatCurrency(remainingAmount),
+                                                  style: GoogleFonts.plusJakartaSans(
+                                                    fontSize: 13,
+                                                    fontWeight: FontWeight.w800,
+                                                    color: isCompleted
+                                                        ? dayCycleTheme.badgeLabelColor
+                                                        : dayCycleTheme.accentText,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ],
+                                        ),
+                                        const SizedBox(height: 12),
+
+                                        // Horizontal Progress Bar with Percentage
+                                        Row(
+                                          children: <Widget>[
+                                            Expanded(
+                                              child: ClipRRect(
+                                                borderRadius: BorderRadius.circular(6),
+                                                child: LinearProgressIndicator(
+                                                  value: progress,
+                                                  minHeight: 8,
+                                                  backgroundColor: dayCycleTheme.accentText.withValues(alpha: 0.15),
+                                                  valueColor: AlwaysStoppedAnimation<Color>(
+                                                    isCompleted ? dayCycleTheme.badgeLabelColor : dayCycleTheme.accentText,
+                                                  ),
+                                                ),
+                                              ),
+                                            ),
+                                            const SizedBox(width: 12),
+                                            Container(
+                                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                              decoration: BoxDecoration(
+                                                color: percentColor.withValues(alpha: 0.15),
+                                                borderRadius: BorderRadius.circular(8),
+                                                border: Border.all(
+                                                  color: percentColor.withValues(alpha: 0.35),
+                                                  width: 0.8,
+                                                ),
+                                              ),
+                                              child: Text(
+                                                "%${(progress * 100).toInt()}",
+                                                style: GoogleFonts.jetBrainsMono(
+                                                  fontWeight: FontWeight.w900,
+                                                  fontSize: 12,
+                                                  color: percentColor,
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                        const SizedBox(height: 10),
+
+                                        // Remaining Days & Delete Button Row
+                                        Row(
+                                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                          children: <Widget>[
+                                            Expanded(
+                                              child: Text(
+                                                isCompleted
+                                                    ? "Tebrikler! Ödülünüz hazır 🎉"
+                                                    : (remainingDays > 0 ? "Tahmini $remainingDays gün kaldı" : "Birikim devam ediyor"),
+                                                style: GoogleFonts.plusJakartaSans(
+                                                  fontSize: 11,
+                                                  fontWeight: FontWeight.w700,
+                                                  color: dayCycleTheme.textSecondary,
+                                                ),
+                                                overflow: TextOverflow.ellipsis,
+                                              ),
+                                            ),
+                                            if (widget.onDelete != null)
+                                              IconButton(
+                                                onPressed: widget.onDelete,
+                                                icon: const Icon(Icons.delete_outline_rounded, size: 20, color: Colors.redAccent),
+                                                tooltip: "Hedefi Sil",
+                                                padding: EdgeInsets.zero,
+                                                constraints: const BoxConstraints(),
+                                              ),
+                                          ],
+                                        ),
+                                      ],
+                                    ),
+                                  )
+                                : const SizedBox(width: double.infinity),
                           ),
                         ],
                       ),
