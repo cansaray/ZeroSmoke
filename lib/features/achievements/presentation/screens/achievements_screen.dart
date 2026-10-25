@@ -17,11 +17,10 @@ class AchievementsScreen extends ConsumerStatefulWidget {
 }
 
 class _AchievementsScreenState extends ConsumerState<AchievementsScreen> {
-  int _selectedFilterIndex = 0; // 0 = TÜMÜ, 1 = KAZANILANLAR, 2 = KİLİTLİ
-
   @override
   Widget build(BuildContext context) {
     final AsyncValue<QuitStats> statsAsync = ref.watch(quitStatsProvider);
+    final bool canPop = Navigator.of(context).canPop();
 
     return Scaffold(
       backgroundColor: const Color(0xFF0F1115),
@@ -29,7 +28,8 @@ class _AchievementsScreenState extends ConsumerState<AchievementsScreen> {
         backgroundColor: Colors.transparent,
         elevation: 0,
         centerTitle: false,
-        titleSpacing: 0,
+        automaticallyImplyLeading: false,
+        titleSpacing: canPop ? 0 : 16,
         title: Text(
           "MADALYA VİTRİNİ",
           style: GoogleFonts.plusJakartaSans(
@@ -39,14 +39,16 @@ class _AchievementsScreenState extends ConsumerState<AchievementsScreen> {
             color: Colors.white,
           ),
         ),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white, size: 20),
-          tooltip: "Geri Dön",
-          onPressed: () {
-            HapticFeedback.lightImpact();
-            Navigator.of(context).pop();
-          },
-        ),
+        leading: canPop
+            ? IconButton(
+                icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white, size: 20),
+                tooltip: "Geri Dön",
+                onPressed: () {
+                  HapticFeedback.lightImpact();
+                  Navigator.of(context).pop();
+                },
+              )
+            : null,
       ),
       body: statsAsync.when(
         data: (QuitStats stats) {
@@ -77,25 +79,16 @@ class _AchievementsScreenState extends ConsumerState<AchievementsScreen> {
                 currentDays: stats.days,
               ),
 
-              const SizedBox(height: 10),
+              const SizedBox(height: 14),
 
-              // 2. Segmented Filter Bar (TÜMÜ, KAZANILANLAR, KİLİTLİ)
-              _buildFilterBar(
-                totalCount: allAchievements.length,
-                unlockedCount: unlockedList.length,
-                lockedCount: lockedList.length,
-              ),
-
-              const SizedBox(height: 10),
-
-              // 3. Scrollable Trophy Hall View
+              // 2. Scrollable Trophy Hall View
               Expanded(
                 child: ListView(
                   physics: const BouncingScrollPhysics(),
                   padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
                   children: [
-                    // Stage Showcase for Latest Unlocked Medal (Visible in TÜMÜ & KAZANILANLAR)
-                    if (latestUnlocked != null && _selectedFilterIndex != 2) ...[
+                    // Stage Showcase for Latest Unlocked Medal
+                    if (latestUnlocked != null) ...[
                       _IlluminatedPedestalStage(
                         achievement: latestUnlocked,
                         currentDays: stats.days,
@@ -105,7 +98,7 @@ class _AchievementsScreenState extends ConsumerState<AchievementsScreen> {
                     ],
 
                     // Section: Other Unlocked Medals (Chronological Order: Earliest Left -> Recent Right)
-                    if (_selectedFilterIndex != 2 && otherUnlockedList.isNotEmpty) ...[
+                    if (otherUnlockedList.isNotEmpty) ...[
                       _buildSectionHeader(
                         title: "DİĞER KAZANILAN ZAFERLER",
                         countText: "${otherUnlockedList.length} Rozet",
@@ -123,7 +116,7 @@ class _AchievementsScreenState extends ConsumerState<AchievementsScreen> {
                     ],
 
                     // Section: Locked Target Medals (In order of required days)
-                    if (_selectedFilterIndex != 1 && lockedList.isNotEmpty) ...[
+                    if (lockedList.isNotEmpty) ...[
                       _buildSectionHeader(
                         title: "KAZANILMAYI BEKLEYEN HEDEFLER",
                         countText: "${lockedList.length} Rozet",
@@ -322,62 +315,7 @@ class _AchievementsScreenState extends ConsumerState<AchievementsScreen> {
     );
   }
 
-  /// 2. Segmented Filter Bar
-  Widget _buildFilterBar({
-    required int totalCount,
-    required int unlockedCount,
-    required int lockedCount,
-  }) {
-    final List<String> labels = [
-      "TÜMÜ ($totalCount)",
-      "KAZANILAN ($unlockedCount)",
-      "KİLİTLİ ($lockedCount)",
-    ];
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: Row(
-        children: List.generate(labels.length, (index) {
-          final bool isSelected = _selectedFilterIndex == index;
-          return Expanded(
-            child: GestureDetector(
-              onTap: () {
-                HapticFeedback.selectionClick();
-                setState(() => _selectedFilterIndex = index);
-              },
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 200),
-                margin: EdgeInsets.only(right: index < labels.length - 1 ? 8 : 0),
-                padding: const EdgeInsets.symmetric(vertical: 8),
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: isSelected
-                      ? const Color(0xFFFFD700).withOpacity(0.18)
-                      : Colors.white.withOpacity(0.05),
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(
-                    color: isSelected
-                        ? const Color(0xFFFFD700).withOpacity(0.50)
-                        : Colors.white.withOpacity(0.08),
-                    width: 1.0,
-                  ),
-                ),
-                child: Text(
-                  labels[index],
-                  style: GoogleFonts.plusJakartaSans(
-                    fontSize: 10,
-                    fontWeight: FontWeight.w800,
-                    color: isSelected ? const Color(0xFFFFD700) : Colors.white60,
-                    letterSpacing: 0.5,
-                  ),
-                ),
-              ),
-            ),
-          );
-        }),
-      ),
-    );
-  }
 
   /// Section Header Helper
   Widget _buildSectionHeader({
@@ -389,21 +327,28 @@ class _AchievementsScreenState extends ConsumerState<AchievementsScreen> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Row(
-          children: [
-            Icon(icon, size: 16, color: accentColor),
-            const SizedBox(width: 6),
-            Text(
-              title,
-              style: GoogleFonts.rajdhani(
-                fontSize: 13.5,
-                fontWeight: FontWeight.w900,
-                color: Colors.white,
-                letterSpacing: 1.0,
+        Expanded(
+          child: Row(
+            children: [
+              Icon(icon, size: 16, color: accentColor),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  title,
+                  style: GoogleFonts.rajdhani(
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w900,
+                    color: Colors.white,
+                    letterSpacing: 1.0,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
+        const SizedBox(width: 8),
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
           decoration: BoxDecoration(
