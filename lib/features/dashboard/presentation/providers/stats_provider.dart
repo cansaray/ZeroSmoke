@@ -33,6 +33,14 @@ class UserStatsNotifier extends _$UserStatsNotifier {
     ref.invalidate(quitStatsProvider);
   }
 
+  Future<void> setActiveDreamChestGoal(String name, double cost) async {
+    final IsarService isar = ref.read(isarServiceProvider);
+    final UserStats stats = await isar.getUserStats() ?? UserStats();
+    stats.dreamChestName = name;
+    stats.dreamChestCost = cost;
+    await updateStats(stats);
+  }
+
   Future<void> reportRelapse() async {
     if (state.value == null) return;
     final UserStats stats = state.value!;

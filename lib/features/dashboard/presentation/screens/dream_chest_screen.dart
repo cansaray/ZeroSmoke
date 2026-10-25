@@ -568,10 +568,15 @@ class _DreamChestScreenState extends ConsumerState<DreamChestScreen> with Single
             onPressed: () {
               final double amount = double.tryParse(amountController.text) ?? 0.0;
               if (titleController.text.isNotEmpty && amount > 0) {
+                final String title = titleController.text;
                 ref.read(dashboardNotifierProvider.notifier).addSavingsGoal(
-                  titleController.text,
+                  title,
                   amount,
                   selectedIcon,
+                );
+                ref.read(userStatsNotifierProvider.notifier).setActiveDreamChestGoal(
+                  title,
+                  amount,
                 );
                 Navigator.pop(context);
                 HapticFeedback.heavyImpact();
@@ -590,7 +595,7 @@ class _DreamChestScreenState extends ConsumerState<DreamChestScreen> with Single
   }
 }
 
-class _GoalCard extends StatefulWidget {
+class _GoalCard extends ConsumerStatefulWidget {
   final DreamChestGoal goal;
   final double currentSavings;
   final double dailyCost;
@@ -611,10 +616,10 @@ class _GoalCard extends StatefulWidget {
   });
 
   @override
-  State<_GoalCard> createState() => _GoalCardState();
+  ConsumerState<_GoalCard> createState() => _GoalCardState();
 }
 
-class _GoalCardState extends State<_GoalCard> with SingleTickerProviderStateMixin {
+class _GoalCardState extends ConsumerState<_GoalCard> with SingleTickerProviderStateMixin {
   late final AnimationController _flipController;
   bool _showFront = true;
   bool _animateBurst = false;
@@ -668,6 +673,10 @@ class _GoalCardState extends State<_GoalCard> with SingleTickerProviderStateMixi
 
     final double remainingAmount = (widget.goal.targetAmount - widget.currentSavings).clamp(0.0, double.infinity);
 
+    final QuitStats? stats = ref.watch(quitStatsProvider).value;
+    final bool isMainGoal = stats?.dreamChestName == widget.goal.title &&
+        (stats?.dreamChestCost != null && (stats!.dreamChestCost! - widget.goal.targetAmount).abs() < 0.5);
+
     final Color percentColor = isCompleted
         ? dayCycleTheme.badgeLabelColor
         : (dayCycleTheme.isLightPhase ? const Color(0xFF0369A1) : dayCycleTheme.accentColor);
@@ -707,6 +716,7 @@ class _GoalCardState extends State<_GoalCard> with SingleTickerProviderStateMixi
                             progress: progress,
                             isCompleted: isCompleted,
                             remainingAmount: remainingAmount,
+                            isMainGoal: isMainGoal,
                           ),
                         ),
                       )
@@ -718,6 +728,7 @@ class _GoalCardState extends State<_GoalCard> with SingleTickerProviderStateMixi
                           progress: progress,
                           isCompleted: isCompleted,
                           percentColor: percentColor,
+                          isMainGoal: isMainGoal,
                         ),
                       ),
               );
@@ -760,6 +771,7 @@ class _GoalCardState extends State<_GoalCard> with SingleTickerProviderStateMixi
     required double progress,
     required bool isCompleted,
     required Color percentColor,
+    required bool isMainGoal,
   }) {
     return Row(
       children: <Widget>[
@@ -788,7 +800,7 @@ class _GoalCardState extends State<_GoalCard> with SingleTickerProviderStateMixi
         ),
         const SizedBox(width: 14),
 
-        // Goal Title & Percentage Badge
+        // Goal Title & Percentage Badge + Main Goal Badge
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -823,6 +835,34 @@ class _GoalCardState extends State<_GoalCard> with SingleTickerProviderStateMixi
                       ),
                     ),
                   ),
+                  if (isMainGoal) ...[
+                    const SizedBox(width: 6),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF10B981).withValues(alpha: 0.20),
+                        borderRadius: BorderRadius.circular(6),
+                        border: Border.all(
+                          color: const Color(0xFF10B981).withValues(alpha: 0.40),
+                          width: 0.6,
+                        ),
+                      ),
+                      child: Row(
+                        children: [
+                          const Icon(Icons.star_rounded, size: 10, color: Color(0xFF10B981)),
+                          const SizedBox(width: 2),
+                          Text(
+                            "Ana Hedef",
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 9.5,
+                              fontWeight: FontWeight.w800,
+                              color: const Color(0xFF10B981),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ],
               ),
             ],
@@ -860,6 +900,7 @@ class _GoalCardState extends State<_GoalCard> with SingleTickerProviderStateMixi
     required double progress,
     required bool isCompleted,
     required double remainingAmount,
+    required bool isMainGoal,
   }) {
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -938,7 +979,7 @@ class _GoalCardState extends State<_GoalCard> with SingleTickerProviderStateMixi
             ),
           ],
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 8),
 
         // Linear Progress Bar
         ClipRRect(
@@ -951,6 +992,91 @@ class _GoalCardState extends State<_GoalCard> with SingleTickerProviderStateMixi
               isCompleted ? dayCycleTheme.badgeLabelColor : dayCycleTheme.accentText,
             ),
           ),
+        ),
+
+        const SizedBox(height: 10),
+
+        // Set as Main Goal Action Button / Active Status Badge
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: <Widget>[
+            if (isMainGoal)
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF10B981).withValues(alpha: 0.20),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                    color: const Color(0xFF10B981).withValues(alpha: 0.50),
+                    width: 0.8,
+                  ),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.star_rounded, size: 13, color: Color(0xFF10B981)),
+                    const SizedBox(width: 4),
+                    Text(
+                      "ANA EKRANDA GÖSTERİLİYOR",
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 9.5,
+                        fontWeight: FontWeight.w800,
+                        color: const Color(0xFF10B981),
+                      ),
+                    ),
+                  ],
+                ),
+              )
+            else
+              InkWell(
+                onTap: () {
+                  HapticFeedback.heavyImpact();
+                  final String goalTitle = widget.goal.title ?? "İsimsiz Hedef";
+                  ref.read(userStatsNotifierProvider.notifier).setActiveDreamChestGoal(
+                    goalTitle,
+                    widget.goal.targetAmount,
+                  );
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(
+                        "\"$goalTitle\" ana ekrandaki Hayal Hedefi olarak seçildi! ⭐",
+                        style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.bold),
+                      ),
+                      backgroundColor: dayCycleTheme.accentColor,
+                      duration: const Duration(seconds: 2),
+                      behavior: SnackBarBehavior.floating,
+                    ),
+                  );
+                },
+                borderRadius: BorderRadius.circular(12),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: dayCycleTheme.accentColor.withValues(alpha: 0.18),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(
+                      color: dayCycleTheme.accentColor.withValues(alpha: 0.45),
+                      width: 0.8,
+                    ),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.push_pin_rounded, size: 11, color: dayCycleTheme.accentText),
+                      const SizedBox(width: 4),
+                      Text(
+                        "ANA EKRANDA GÖSTER",
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 9.5,
+                          fontWeight: FontWeight.w800,
+                          color: dayCycleTheme.accentText,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+          ],
         ),
       ],
     );
