@@ -17,6 +17,7 @@ import '../providers/willpower_score_provider.dart';
 import '../providers/mood_history_provider.dart';
 import '../providers/financial_analytics_provider.dart';
 import '../providers/analytics_provider.dart';
+import 'analytics_dashboard.dart'; // AssetConversionCard ve FutureSavingsForecastCard için
 
 class StatsDetailScreen extends ConsumerStatefulWidget {
   const StatsDetailScreen({super.key});
@@ -236,10 +237,19 @@ class _StatsDetailScreenState extends ConsumerState<StatsDetailScreen> with Tick
                   ),
                   const SizedBox(height: 16),
 
-                  // 4. En Alt: Kazanılan Kaynak Eşdeğeri Kartı
+                  // 4. En Alt: Kazanılan Kaynak Eşdeğeri Kartı (AssetConversionCard)
                   _buildAnimatedItem(
                     2,
-                    _buildPurchasingPowerCard(dayTheme, ref.watch(purchasingPowerAnalyticsProvider)),
+                    Consumer(
+                      builder: (context, ref, child) {
+                        final analyticsAsync = ref.watch(analyticsEngineProvider);
+                        return analyticsAsync.when(
+                          data: (analyticsData) => AssetConversionCard(analyticsData: analyticsData),
+                          loading: () => const SizedBox.shrink(),
+                          error: (_, __) => const SizedBox.shrink(),
+                        );
+                      },
+                    ),
                   ),
                 ],
               ),
