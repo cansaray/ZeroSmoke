@@ -106,7 +106,6 @@ class _AchievementsScreenState extends ConsumerState<AchievementsScreen> {
                     if (otherUnlockedList.isNotEmpty) ...[
                       _buildSectionHeader(
                         title: "DİĞER KAZANILAN ZAFERLER",
-                        countText: "${otherUnlockedList.length} Rozet",
                         icon: Icons.military_tech_rounded,
                         accentColor: const Color(0xFF00E5FF),
                       ),
@@ -124,8 +123,7 @@ class _AchievementsScreenState extends ConsumerState<AchievementsScreen> {
                     // Section: Locked Target Medals (In order of required days)
                     if (lockedList.isNotEmpty) ...[
                       _buildSectionHeader(
-                        title: "KAZANILMAYI BEKLEYEN HEDEFLER",
-                        countText: "${lockedList.length} Rozet",
+                        title: "GELECEK HEDEFLER",
                         icon: Icons.lock_clock_rounded,
                         accentColor: dynamicTimerColor,
                       ),
@@ -324,50 +322,45 @@ class _AchievementsScreenState extends ConsumerState<AchievementsScreen> {
   /// Section Header Helper
   Widget _buildSectionHeader({
     required String title,
-    required String countText,
+    String? countText,
     required IconData icon,
     required Color accentColor,
   }) {
     return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
+        Icon(icon, size: 16, color: accentColor),
+        const SizedBox(width: 8),
         Expanded(
-          child: Row(
-            children: [
-              Icon(icon, size: 16, color: accentColor),
-              const SizedBox(width: 6),
-              Expanded(
-                child: Text(
-                  title,
-                  style: GoogleFonts.rajdhani(
-                    fontSize: 13.5,
-                    fontWeight: FontWeight.w900,
-                    color: Colors.white,
-                    letterSpacing: 1.0,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-            ],
+          child: Text(
+            title,
+            style: GoogleFonts.rajdhani(
+              fontSize: 14,
+              fontWeight: FontWeight.w900,
+              color: Colors.white,
+              letterSpacing: 1.0,
+            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
           ),
         ),
-        const SizedBox(width: 8),
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-          decoration: BoxDecoration(
-            color: accentColor.withOpacity(0.15),
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: Text(
-            countText,
-            style: GoogleFonts.plusJakartaSans(
-              fontSize: 9.5,
-              fontWeight: FontWeight.w800,
-              color: accentColor,
+        if (countText != null) ...[
+          const SizedBox(width: 8),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+            decoration: BoxDecoration(
+              color: accentColor.withOpacity(0.15),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Text(
+              countText,
+              style: GoogleFonts.plusJakartaSans(
+                fontSize: 9.5,
+                fontWeight: FontWeight.w800,
+                color: accentColor,
+              ),
             ),
           ),
-        ),
+        ],
       ],
     );
   }
