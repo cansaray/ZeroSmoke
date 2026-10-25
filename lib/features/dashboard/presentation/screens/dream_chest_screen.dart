@@ -686,28 +686,53 @@ class _GoalCardState extends State<_GoalCard> {
                           // Header Row (Icon + Progress Ring, Title, Percentage, Chevron)
                           Row(
                             children: <Widget>[
-                              // Icon with circular progress bar
-                              CustomPaint(
-                                painter: _GoalIconProgressRingPainter(
-                                  progress: progress,
-                                  activeColor: percentColor,
-                                  trackColor: dayCycleTheme.isLightPhase
-                                      ? Colors.black.withValues(alpha: 0.12)
-                                      : Colors.white.withValues(alpha: 0.12),
-                                ),
-                                child: Container(
-                                  width: 44,
-                                  height: 44,
-                                  decoration: BoxDecoration(
-                                    color: widget.dynamicTimerColor.withValues(alpha: 0.15),
-                                    shape: BoxShape.circle,
+                              // Icon with circular progress bar & Percentage
+                              Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  CustomPaint(
+                                    painter: _GoalIconProgressRingPainter(
+                                      progress: progress,
+                                      activeColor: percentColor,
+                                      trackColor: dayCycleTheme.isLightPhase
+                                          ? Colors.black.withValues(alpha: 0.12)
+                                          : Colors.white.withValues(alpha: 0.12),
+                                    ),
+                                    child: Container(
+                                      width: 44,
+                                      height: 44,
+                                      decoration: BoxDecoration(
+                                        color: widget.dynamicTimerColor.withValues(alpha: 0.15),
+                                        shape: BoxShape.circle,
+                                      ),
+                                      alignment: Alignment.center,
+                                      child: Text(
+                                        widget.goal.iconPath ?? "🎁",
+                                        style: const TextStyle(fontSize: 20),
+                                      ),
+                                    ),
                                   ),
-                                  alignment: Alignment.center,
-                                  child: Text(
-                                    widget.goal.iconPath ?? "🎁",
-                                    style: const TextStyle(fontSize: 20),
+                                  const SizedBox(height: 6),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                    decoration: BoxDecoration(
+                                      color: percentColor.withValues(alpha: 0.15),
+                                      borderRadius: BorderRadius.circular(6),
+                                      border: Border.all(
+                                        color: percentColor.withValues(alpha: 0.35),
+                                        width: 0.8,
+                                      ),
+                                    ),
+                                    child: Text(
+                                      "%${(progress * 100).toInt()}",
+                                      style: GoogleFonts.jetBrainsMono(
+                                        fontWeight: FontWeight.w900,
+                                        fontSize: 10,
+                                        color: percentColor,
+                                      ),
+                                    ),
                                   ),
-                                ),
+                                ],
                               ),
                               const SizedBox(width: 14),
 
@@ -806,75 +831,34 @@ class _GoalCardState extends State<_GoalCard> {
                                             ),
                                           ],
                                         ),
-                                        const SizedBox(height: 12),
-
-                                        // Horizontal Progress Bar with Percentage
-                                        Row(
-                                          children: <Widget>[
-                                            Expanded(
-                                              child: ClipRRect(
-                                                borderRadius: BorderRadius.circular(6),
-                                                child: LinearProgressIndicator(
-                                                  value: progress,
-                                                  minHeight: 8,
-                                                  backgroundColor: dayCycleTheme.accentText.withValues(alpha: 0.15),
-                                                  valueColor: AlwaysStoppedAnimation<Color>(
-                                                    isCompleted ? dayCycleTheme.badgeLabelColor : dayCycleTheme.accentText,
+                                        // Delete Button Row (and optional Completion Text)
+                                        if (isCompleted || widget.onDelete != null) ...[
+                                          const SizedBox(height: 8),
+                                          Row(
+                                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                            children: <Widget>[
+                                              Expanded(
+                                                child: Text(
+                                                  isCompleted ? "Tebrikler! Ödülünüz hazır 🎉" : "",
+                                                  style: GoogleFonts.plusJakartaSans(
+                                                    fontSize: 12,
+                                                    fontWeight: FontWeight.w700,
+                                                    color: dayCycleTheme.textSecondary,
                                                   ),
+                                                  overflow: TextOverflow.ellipsis,
                                                 ),
                                               ),
-                                            ),
-                                            const SizedBox(width: 12),
-                                            Container(
-                                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                                              decoration: BoxDecoration(
-                                                color: percentColor.withValues(alpha: 0.15),
-                                                borderRadius: BorderRadius.circular(8),
-                                                border: Border.all(
-                                                  color: percentColor.withValues(alpha: 0.35),
-                                                  width: 0.8,
+                                              if (widget.onDelete != null)
+                                                IconButton(
+                                                  onPressed: widget.onDelete,
+                                                  icon: const Icon(Icons.delete_outline_rounded, size: 20, color: Colors.redAccent),
+                                                  tooltip: "Hedefi Sil",
+                                                  padding: EdgeInsets.zero,
+                                                  constraints: const BoxConstraints(),
                                                 ),
-                                              ),
-                                              child: Text(
-                                                "%${(progress * 100).toInt()}",
-                                                style: GoogleFonts.jetBrainsMono(
-                                                  fontWeight: FontWeight.w900,
-                                                  fontSize: 12,
-                                                  color: percentColor,
-                                                ),
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                        const SizedBox(height: 10),
-
-                                        // Remaining Days & Delete Button Row
-                                        Row(
-                                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                          children: <Widget>[
-                                            Expanded(
-                                              child: Text(
-                                                isCompleted
-                                                    ? "Tebrikler! Ödülünüz hazır 🎉"
-                                                    : (remainingDays > 0 ? "Tahmini $remainingDays gün kaldı" : "Birikim devam ediyor"),
-                                                style: GoogleFonts.plusJakartaSans(
-                                                  fontSize: 11,
-                                                  fontWeight: FontWeight.w700,
-                                                  color: dayCycleTheme.textSecondary,
-                                                ),
-                                                overflow: TextOverflow.ellipsis,
-                                              ),
-                                            ),
-                                            if (widget.onDelete != null)
-                                              IconButton(
-                                                onPressed: widget.onDelete,
-                                                icon: const Icon(Icons.delete_outline_rounded, size: 20, color: Colors.redAccent),
-                                                tooltip: "Hedefi Sil",
-                                                padding: EdgeInsets.zero,
-                                                constraints: const BoxConstraints(),
-                                              ),
-                                          ],
-                                        ),
+                                            ],
+                                          ),
+                                        ],
                                       ],
                                     ),
                                   )
