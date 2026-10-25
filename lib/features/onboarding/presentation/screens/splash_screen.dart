@@ -8,6 +8,8 @@ import '../../../../core/database/isar_service.dart';
 import '../../../../core/services/preferences_service.dart';
 import '../../../../core/theme/day_cycle_controller.dart';
 import '../../../../core/theme/day_cycle_theme.dart';
+import '../../../../core/theme/smoke_free_color_engine.dart';
+import '../../../dashboard/presentation/providers/stats_provider.dart';
 import '../../../dashboard/presentation/screens/main_navigation_screen.dart';
 import 'language_selection_screen.dart';
 import 'onboarding_screen.dart';
@@ -127,6 +129,11 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with TickerProvider
         ref.watch(dayCycleThemeProvider) ??
         DayCycleTheme.ofTime(dateTime: DateTime.now());
 
+    final QuitStats? stats = ref.watch(quitStatsProvider).value;
+    final Color accentColor = stats != null
+        ? SmokeFreeColorEngine.getColorForDuration(stats.duration)
+        : theme.accentColor;
+
     final AppLocalizations? l10n = AppLocalizations.of(context);
     final String sloganMain = l10n?.appSlogan ?? "DUMANI BIRAK,";
     final String sloganSub = l10n?.appSloganSub ?? "ÖZGÜR OL.";
@@ -149,7 +156,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with TickerProvider
             mainAxisAlignment: MainAxisAlignment.center,
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              // Central wind/smoke logo with breathing pulse aura in theme.accentColor
+              // Central wind/smoke logo with breathing pulse aura in accentColor
               AnimatedBuilder(
                 animation: _pulseAnimation,
                 builder: (BuildContext context, Widget? child) {
@@ -159,10 +166,10 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with TickerProvider
                     height: 140 + (p * 20),
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: theme.accentColor.withValues(alpha: 0.12 + (p * 0.08)),
+                      color: accentColor.withValues(alpha: 0.12 + (p * 0.08)),
                       boxShadow: <BoxShadow>[
                         BoxShadow(
-                          color: theme.accentColor.withValues(alpha: 0.35 + (p * 0.25)),
+                          color: accentColor.withValues(alpha: 0.35 + (p * 0.25)),
                           blurRadius: 36 + (p * 24),
                           spreadRadius: 6 + (p * 12),
                         ),
@@ -172,7 +179,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with TickerProvider
                       child: Icon(
                         Icons.air_rounded,
                         size: 92,
-                        color: theme.accentColor,
+                        color: accentColor,
                       ),
                     ),
                   );
@@ -210,7 +217,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with TickerProvider
                         return LinearGradient(
                           colors: [
                             Colors.white,
-                            theme.accentColor,
+                            accentColor,
                           ],
                         ).createShader(bounds);
                       },
@@ -229,15 +236,15 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with TickerProvider
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
                       decoration: BoxDecoration(
-                        color: theme.accentColor.withValues(alpha: 0.14),
+                        color: accentColor.withValues(alpha: 0.14),
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(
-                          color: theme.accentColor.withValues(alpha: 0.40),
+                          color: accentColor.withValues(alpha: 0.40),
                           width: 0.8,
                         ),
                         boxShadow: [
                           BoxShadow(
-                            color: theme.accentColor.withValues(alpha: 0.18),
+                            color: accentColor.withValues(alpha: 0.18),
                             blurRadius: 10,
                           ),
                         ],
@@ -249,7 +256,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with TickerProvider
                           fontSize: 11.5,
                           fontWeight: FontWeight.w800,
                           letterSpacing: 1.5,
-                          color: theme.accentColor,
+                          color: accentColor,
                         ),
                       ),
                     ),

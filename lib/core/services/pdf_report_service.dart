@@ -39,14 +39,13 @@ class PdfReportData {
 }
 
 class PdfReportService {
-  /// Entry point for non-blocking PDF generation and layout/export
-  static Future<void> exportHealthAndMoodReport({
+  /// Compiles PDF binary bytes in background isolate
+  static Future<Uint8List> generatePdfBytes({
     required QuitStats stats,
     required WillpowerScoreData willpowerData,
     required List<MoodEntry> moodEntries,
     String userName = "Nefes+ Kullanıcısı",
   }) async {
-    // 1. Raw serialization for thread-safe background isolate processing
     final List<Map<String, dynamic>> rawMoods = moodEntries.map((e) => e.toJson()).toList();
 
     final PdfReportData reportData = PdfReportData(
@@ -63,10 +62,24 @@ class PdfReportService {
       moodHistoryRaw: rawMoods,
     );
 
-    // 2. Offload document binary compilation to non-blocking compute worker Isolate
-    final Uint8List pdfBytes = await compute(_buildPdfDocumentIsolate, reportData);
+    return await compute(_buildPdfDocumentIsolate, reportData);
+  }
 
-    // 3. Trigger printing / export sheet
+  /// Entry point for non-blocking PDF generation and layout/export
+  static Future<void> exportHealthAndMoodReport({
+    required QuitStats stats,
+    required WillpowerScoreData willpowerData,
+    required List<MoodEntry> moodEntries,
+    String userName = "Nefes+ Kullanıcısı",
+  }) async {
+    final Uint8List pdfBytes = await generatePdfBytes(
+      stats: stats,
+      willpowerData: willpowerData,
+      moodEntries: moodEntries,
+      userName: userName,
+    );
+
+    // Trigger printing / export sheet
     await Printing.sharePdf(
       bytes: pdfBytes,
       filename: 'Nefes+_Saglik_ve_Mod_Raporu.pdf',

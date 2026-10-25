@@ -166,9 +166,12 @@ class _CenterWatermarkIconWidgetState extends State<CenterWatermarkIconWidget>
 /// Breathing Animated Nefes / Oxygen Icon
 class BreathingNefesIcon extends StatefulWidget {
   final Color primaryColor;
+  final int seconds;
+
   const BreathingNefesIcon({
     super.key,
     required this.primaryColor,
+    this.seconds = 0,
   });
 
   @override
@@ -176,9 +179,9 @@ class BreathingNefesIcon extends StatefulWidget {
 }
 
 class _BreathingNefesIconState extends State<BreathingNefesIcon>
-    with SingleTickerProviderStateMixin {
+    with TickerProviderStateMixin {
   late AnimationController _controller;
-  late Animation<double> _scaleAnimation;
+  late AnimationController _shimmerController;
   late Animation<double> _glowAnimation;
 
   @override
@@ -189,8 +192,9 @@ class _BreathingNefesIconState extends State<BreathingNefesIcon>
       duration: const Duration(milliseconds: 3000),
     )..repeat(reverse: true);
 
-    _scaleAnimation = Tween<double>(begin: 0.90, end: 1.15).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeInOutSine),
+    _shimmerController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 900),
     );
 
     _glowAnimation = Tween<double>(begin: 0.30, end: 0.85).animate(
@@ -199,21 +203,39 @@ class _BreathingNefesIconState extends State<BreathingNefesIcon>
   }
 
   @override
+  void didUpdateWidget(covariant BreathingNefesIcon oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.seconds != widget.seconds) {
+      if (widget.seconds == 0 ||
+          widget.seconds == 15 ||
+          widget.seconds == 30 ||
+          widget.seconds == 45) {
+        if (!_shimmerController.isAnimating) {
+          _shimmerController.forward(from: 0.0);
+        }
+      }
+    }
+  }
+
+  @override
   void dispose() {
     _controller.dispose();
+    _shimmerController.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     return AnimatedBuilder(
-      animation: _controller,
+      animation: Listenable.merge([_controller, _shimmerController]),
       builder: (context, child) {
-        final scale = _scaleAnimation.value;
         final glow = _glowAnimation.value;
+        final double shimmerVal = _shimmerController.value;
+        final bool isShimmering =
+            _shimmerController.isAnimating || _shimmerController.value > 0;
 
         return Transform.scale(
-          scale: scale,
+          scale: 1.0, // Büyüme/ufalma (scale) efekti kaldırıldı
           child: Container(
             decoration: BoxDecoration(
               shape: BoxShape.circle,
@@ -231,6 +253,19 @@ class _BreathingNefesIconState extends State<BreathingNefesIcon>
             ),
             child: ShaderMask(
               shaderCallback: (Rect bounds) {
+                if (isShimmering) {
+                  return LinearGradient(
+                    begin: Alignment(-2.0 + (shimmerVal * 4.0), -0.5),
+                    end: Alignment(-1.0 + (shimmerVal * 4.0), 0.5),
+                    colors: [
+                      widget.primaryColor,
+                      Colors.white,
+                      const Color(0xFF00E5FF),
+                      widget.primaryColor,
+                    ],
+                    stops: const [0.0, 0.45, 0.55, 1.0],
+                  ).createShader(bounds);
+                }
                 return LinearGradient(
                   colors: [
                     widget.primaryColor,
@@ -241,7 +276,7 @@ class _BreathingNefesIconState extends State<BreathingNefesIcon>
               child: const Icon(
                 Icons.air_rounded,
                 color: Colors.white,
-                size: 42,
+                size: 48, // Logo boyutu biraz büyütüldü (42 -> 48)
               ),
             ),
           ),

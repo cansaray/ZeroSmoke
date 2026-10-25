@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -5,6 +6,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../core/services/pdf_report_service.dart';
+import 'package:printing/printing.dart';
+import 'package:pdf/pdf.dart';
 import '../../domain/analytics_calculation_engine.dart';
 import '../providers/analytics_provider.dart';
 import '../providers/mood_history_provider.dart';
@@ -26,40 +29,105 @@ class AnalyticsDashboard extends ConsumerStatefulWidget {
 }
 
 class _AnalyticsDashboardState extends ConsumerState<AnalyticsDashboard> {
-  bool _isExportingPdf = false;
+  final bool _isExportingPdf = false;
+
+  void _showPdfPreviewDialog(BuildContext context) {
+    HapticFeedback.mediumImpact();
+    final QuitStats? metrics = ref.read(quitStatsProvider).value;
+    final WillpowerScoreData willpowerData = ref.read(willpowerScoreProvider);
+    final List<MoodEntry> moodHistory = ref.read(moodHistoryProvider);
+
+    if (metrics == null) return;
+
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (BuildContext sheetContext) {
+        return ClipRRect(
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+            child: Container(
+              height: MediaQuery.of(sheetContext).size.height * 0.88,
+              decoration: BoxDecoration(
+                color: const Color(0xFF0F1115).withOpacity(0.96),
+                borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+                border: Border(
+                  top: BorderSide(
+                    color: const Color(0xFF38BDF8).withOpacity(0.4),
+                    width: 1.5,
+                  ),
+                ),
+              ),
+              child: Column(
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 16, 16, 12),
+                    child: Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(8),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF38BDF8).withOpacity(0.15),
+                            shape: BoxShape.circle,
+                          ),
+                          child: const Icon(
+                            Icons.picture_as_pdf_rounded,
+                            color: Color(0xFF38BDF8),
+                            size: 20,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Text(
+                          "PDF RAPOR ÖN İZLEME",
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w900,
+                            color: Colors.white,
+                            letterSpacing: 0.5,
+                          ),
+                        ),
+                        const Spacer(),
+                        IconButton(
+                          icon: const Icon(Icons.close_rounded, color: Colors.white70),
+                          onPressed: () => Navigator.pop(sheetContext),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const Divider(color: Colors.white12, height: 1),
+                  Expanded(
+                    child: PdfPreview(
+                      build: (PdfPageFormat format) => PdfReportService.generatePdfBytes(
+                        stats: metrics,
+                        willpowerData: willpowerData,
+                        moodEntries: moodHistory,
+                      ),
+                      allowPrinting: true,
+                      allowSharing: true,
+                      canChangeOrientation: false,
+                      canChangePageFormat: false,
+                      pdfFileName: 'Nefes+_Saglik_ve_Mod_Raporu.pdf',
+                      loadingWidget: const Center(
+                        child: CircularProgressIndicator(color: Color(0xFF38BDF8)),
+                      ),
+                      scrollViewDecoration: const BoxDecoration(
+                        color: Color(0xFF0F1115),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
 
   Future<void> _handlePdfExport() async {
-    HapticFeedback.mediumImpact();
-    setState(() => _isExportingPdf = true);
-    try {
-      final QuitStats? metrics = ref.read(quitStatsProvider).value;
-      final WillpowerScoreData willpowerData = ref.read(willpowerScoreProvider);
-      final List<MoodEntry> moodHistory = ref.read(moodHistoryProvider);
-
-      if (metrics != null && mounted) {
-        await PdfReportService.exportHealthAndMoodReport(
-          stats: metrics,
-          willpowerData: willpowerData,
-          moodEntries: moodHistory,
-        );
-
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text("Resmi sağlık, finans & mod raporu (PDF) dışa aktarıldı!"),
-              backgroundColor: Color(0xFF10B981),
-              behavior: SnackBarBehavior.floating,
-            ),
-          );
-        }
-      }
-    } catch (e) {
-      debugPrint("PDF export error: $e");
-    } finally {
-      if (mounted) {
-        setState(() => _isExportingPdf = false);
-      }
-    }
+    _showPdfPreviewDialog(context);
   }
 
   @override
@@ -198,27 +266,27 @@ class _AnalyticsDashboardState extends ConsumerState<AnalyticsDashboard> {
                     ),
                     const SizedBox(height: 16),
 
-                    // Bento Grid Showcase (Geçmiş Bilanço)
-                    RepaintBoundary(
-                      child: BentoGridShowcase(analyticsData: analytics),
-                    ),
-                    const SizedBox(height: 16),
-
-                    // Willpower & Mood History Chart Card
+                    // 1. İradesel Mood Geçmişi Grafiği
                     const RepaintBoundary(
                       child: MoodTrendChartCard(),
                     ),
                     const SizedBox(height: 16),
 
-                    // "The Heavy Cost of the Past" Comparison Badge
+                    // 2. Dumansız Gelecek Projeksiyonu Grafiği
                     RepaintBoundary(
-                      child: HeavyCostOfPastBadge(analyticsData: analytics),
+                      child: FutureSavingsForecastCard(analyticsData: analytics),
                     ),
                     const SizedBox(height: 16),
 
-                    // Historical Expenditure Showcase Card
+                    // 3. Geçmiş Bilanço Kartı
                     RepaintBoundary(
-                      child: _buildHistoricalExpenditureCard(context, analytics),
+                      child: BentoGridShowcase(analyticsData: analytics),
+                    ),
+                    const SizedBox(height: 16),
+
+                    // 4. Kazanılan Kaynak & Canlı Dönüşüm Kartı
+                    RepaintBoundary(
+                      child: AssetConversionCard(analyticsData: analytics),
                     ),
                   ],
                 ),
@@ -238,207 +306,441 @@ class _AnalyticsDashboardState extends ConsumerState<AnalyticsDashboard> {
       ),
     );
   }
+}
 
-  Widget _buildHistoricalExpenditureCard(
-    BuildContext context,
-    AnalyticsData analytics,
-  ) {
+/// Dönüştürülen Canlı Varlıklar 3D Flip Card (Dolar, Altın, Akaryakıt, Kahve)
+class AssetConversionCard extends StatefulWidget {
+  final AnalyticsData analyticsData;
+
+  const AssetConversionCard({
+    super.key,
+    required this.analyticsData,
+  });
+
+  @override
+  State<AssetConversionCard> createState() => _AssetConversionCardState();
+}
+
+class _AssetConversionCardState extends State<AssetConversionCard>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _flipController;
+  bool _showFront = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _flipController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 500),
+    );
+  }
+
+  @override
+  void dispose() {
+    _flipController.dispose();
+    super.dispose();
+  }
+
+  void _toggleFlip() {
+    HapticFeedback.mediumImpact();
+    if (_showFront) {
+      _flipController.forward();
+    } else {
+      _flipController.reverse();
+    }
+    setState(() {
+      _showFront = !_showFront;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: _toggleFlip,
+      child: AnimatedBuilder(
+        animation: _flipController,
+        builder: (BuildContext context, Widget? child) {
+          final double angle = _flipController.value * math.pi;
+          final bool isBack = _flipController.value >= 0.5;
+
+          return Transform(
+            transform: Matrix4.identity()
+              ..setEntry(3, 2, 0.001) // 3D Perspective
+              ..rotateY(angle),
+            alignment: Alignment.center,
+            child: isBack
+                ? Transform(
+                    transform: Matrix4.identity()..rotateY(math.pi),
+                    alignment: Alignment.center,
+                    child: _buildBackFace(context),
+                  )
+                : _buildFrontFace(context),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _buildFrontFace(BuildContext context) {
     const Color accentColor = Color(0xFF38BDF8);
+    const Color successColor = Color(0xFF10B981);
+    const Color goldColor = Color(0xFFEAB308);
+
+    final double moneySaved = widget.analyticsData.moneySaved;
+    final double usdSaved = moneySaved / 33.0;
+    final double goldGrams = moneySaved / 2500.0;
+    final double fuelTanks = moneySaved / 1800.0;
+    final double coffeeCups = moneySaved / 120.0;
+
+    final List<Map<String, dynamic>> items = <Map<String, dynamic>>[
+      <String, dynamic>{
+        "title": "DOLAR",
+        "value": "${usdSaved.toStringAsFixed(0)} \$",
+        "category": "Döviz Varlığı",
+        "color": successColor,
+        "icon": Icons.attach_money_rounded,
+      },
+      <String, dynamic>{
+        "title": "ALTIN",
+        "value": "${goldGrams.toStringAsFixed(1)} gr",
+        "category": "Gram Altın",
+        "color": goldColor,
+        "icon": Icons.stars_rounded,
+      },
+      <String, dynamic>{
+        "title": "ALIM GÜCÜ",
+        "value": "~${fuelTanks.toStringAsFixed(0)} Depo",
+        "category": "Akaryakıt",
+        "color": accentColor,
+        "icon": Icons.local_gas_station_rounded,
+      },
+      <String, dynamic>{
+        "title": "GÜNLÜK KEYİF",
+        "value": "~${coffeeCups.toStringAsFixed(0)} Fincan",
+        "category": "Kahve & Yaşam",
+        "color": const Color(0xFFF97316),
+        "icon": Icons.local_cafe_rounded,
+      },
+    ];
+
     return ClipRRect(
-      borderRadius: BorderRadius.circular(20),
+      borderRadius: BorderRadius.circular(24),
       child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-        child: InkWell(
-          onTap: () {
-            showMetricInfoDialog(
-              context,
-              title: "GEÇMİŞ HARCAMA & FIRSAT MALİYETİ",
-              badgeText: "Finansal Model",
-              description:
-                  "Tütüne harcanan düz tutar ile, bu paranın düzenli olarak Altın/Borsa gibi birikim araçlarına yatırılmış olması durumundaki simüle edilmiş Fırsat Maliyetidir.",
-              icon: Icons.history_toggle_off_rounded,
-              accentColor: accentColor,
-              keyTakeaways: [
-                {
-                  "label": "Tütüne Verilen Net Tutar",
-                  "value": analytics.formattedHistoricalExpenditure
-                },
-                {
-                  "label": "Yatırım Fırsat Maliyeti",
-                  "value": analytics.formattedOpportunityCost
-                },
-                {
-                  "label": "Modelleme",
-                  "value": "Yıllık %12 bileşik reel getiri ve enflasyon/altın çarpanı simülasyonu."
-                },
-              ],
-            );
-          },
-          borderRadius: BorderRadius.circular(20),
-          child: Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(18),
-            decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.05),
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(
-                color: Colors.white.withOpacity(0.08),
-                width: 0.8,
-              ),
+        filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+        child: Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(18),
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.05),
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(
+              color: Colors.white.withValues(alpha: 0.1),
+              width: 0.8,
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                // Header
-                Row(
-                  children: <Widget>[
-                    Container(
-                      padding: const EdgeInsets.all(8),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              // Full Length Clean Header (No truncation!)
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: <Widget>[
+                  Text(
+                    "Dönüştürülen Canlı Varlıklar",
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w800,
+                      color: Colors.white,
+                      letterSpacing: 0.3,
+                    ),
+                  ),
+                  Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    decoration: BoxDecoration(
+                      color: successColor.withValues(alpha: 0.15),
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(
+                        color: successColor.withValues(alpha: 0.35),
+                        width: 0.5,
+                      ),
+                    ),
+                    child: Text(
+                      "CANLI DÖNÜŞÜM",
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 9,
+                        fontWeight: FontWeight.w800,
+                        color: successColor,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
+
+              // Horizontally Scrollable Asset Cards Carousel in a Stack
+              Stack(
+                children: <Widget>[
+                  SizedBox(
+                    height: 98,
+                    child: ListView.separated(
+                      scrollDirection: Axis.horizontal,
+                      physics: const BouncingScrollPhysics(),
+                      padding: const EdgeInsets.only(right: 24),
+                      itemCount: items.length,
+                      separatorBuilder: (BuildContext context, int index) =>
+                          const SizedBox(width: 10),
+                      itemBuilder: (BuildContext context, int index) {
+                        final Map<String, dynamic> item = items[index];
+                        final Color itemColor = item["color"] as Color;
+
+                        return Container(
+                          width: 130,
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: itemColor.withValues(alpha: 0.1),
+                            borderRadius: BorderRadius.circular(16),
+                            border: Border.all(
+                              color: itemColor.withValues(alpha: 0.3),
+                              width: 0.8,
+                            ),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: <Widget>[
+                              Row(
+                                children: <Widget>[
+                                  Icon(
+                                    item["icon"] as IconData,
+                                    size: 14,
+                                    color: itemColor,
+                                  ),
+                                  const SizedBox(width: 4),
+                                  Text(
+                                    item["title"] as String,
+                                    style: GoogleFonts.plusJakartaSans(
+                                      fontSize: 9.5,
+                                      fontWeight: FontWeight.w800,
+                                      letterSpacing: 0.5,
+                                      color: itemColor,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              FittedBox(
+                                fit: BoxFit.scaleDown,
+                                alignment: Alignment.centerLeft,
+                                child: Text(
+                                  item["value"] as String,
+                                  style: GoogleFonts.plusJakartaSans(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w900,
+                                    color: Colors.white,
+                                    letterSpacing: -0.3,
+                                  ),
+                                ),
+                              ),
+                              Text(
+                                item["category"] as String,
+                                style: GoogleFonts.plusJakartaSans(
+                                  fontSize: 9.5,
+                                  fontWeight: FontWeight.w500,
+                                  color: Colors.white60,
+                                ),
+                              ),
+                            ],
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+
+                  // Right Edge Scroll Cue Gradient & Chevron Icon
+                  Positioned(
+                    right: 0,
+                    top: 0,
+                    bottom: 0,
+                    child: Container(
+                      width: 24,
                       decoration: BoxDecoration(
-                        color: accentColor.withOpacity(0.15),
-                        borderRadius: BorderRadius.circular(12),
+                        gradient: LinearGradient(
+                          colors: <Color>[
+                            Colors.transparent,
+                            const Color(0xFF0F1115).withValues(alpha: 0.75),
+                          ],
+                          begin: Alignment.centerLeft,
+                          end: Alignment.centerRight,
+                        ),
                       ),
-                      child: const Icon(
-                        Icons.history_toggle_off_rounded,
-                        color: accentColor,
-                        size: 20,
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: <Widget>[
-                          Text(
-                            "GEÇMİŞ HARCAMA MİKTARI",
-                            style: GoogleFonts.plusJakartaSans(
-                              fontSize: 10,
-                              fontWeight: FontWeight.w900,
-                              letterSpacing: 1.2,
-                              color: accentColor,
-                            ),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            analytics.formattedHistoricalExpenditure,
-                            style: GoogleFonts.plusJakartaSans(
-                              fontSize: 22,
-                              fontWeight: FontWeight.w900,
-                              color: Colors.white,
-                              letterSpacing: -0.5,
-                              fontFeatures: const <FontFeature>[
-                                FontFeature.tabularFigures(),
-                              ],
-                            ),
-                          ),
-                        ],
+                      child: const Center(
+                        child: Icon(
+                          Icons.chevron_right_rounded,
+                          size: 18,
+                          color: accentColor,
+                        ),
                       ),
                     ),
+                  ),
+                ],
+              ),
+
+              const SizedBox(height: 16),
+
+              // Bottom Banner Button ("Portföy Tercihleri & Detaylar")
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(vertical: 10),
+                decoration: BoxDecoration(
+                  color: accentColor.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(
+                    color: accentColor.withValues(alpha: 0.3),
+                    width: 0.8,
+                  ),
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: <Widget>[
                     const Icon(
-                      Icons.info_outline_rounded,
-                      size: 16,
-                      color: Colors.white38,
+                      Icons.flip_rounded,
+                      size: 14,
+                      color: accentColor,
+                    ),
+                    const SizedBox(width: 8),
+                    Text(
+                      "Portföy Tercihleri & Detaylar",
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w800,
+                        color: accentColor,
+                      ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 14),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 
-                // Dual View Comparison Box (Flat Burned vs Opportunity Cost)
-                Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.03),
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(
-                      color: Colors.white.withOpacity(0.06),
-                      width: 0.8,
-                    ),
-                  ),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              "Tütüne Harcanan",
-                              style: GoogleFonts.plusJakartaSans(
-                                fontSize: 10,
-                                fontWeight: FontWeight.w600,
-                                color: Colors.white54,
-                              ),
-                            ),
-                            const SizedBox(height: 4),
-                            FittedBox(
-                              fit: BoxFit.scaleDown,
-                              alignment: Alignment.centerLeft,
-                              child: Text(
-                                analytics.formattedHistoricalExpenditure,
-                                style: GoogleFonts.plusJakartaSans(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w800,
-                                  color: Colors.white,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      Container(
-                        height: 28,
-                        width: 1,
-                        color: Colors.white10,
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              children: [
-                                Icon(Icons.trending_up_rounded,
-                                    size: 12, color: Colors.amberAccent),
-                                const SizedBox(width: 4),
-                                Text(
-                                  "Fırsat Maliyeti",
-                                  style: GoogleFonts.plusJakartaSans(
-                                    fontSize: 10,
-                                    fontWeight: FontWeight.w700,
-                                    color: Colors.amberAccent,
-                                  ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 4),
-                            FittedBox(
-                              fit: BoxFit.scaleDown,
-                              alignment: Alignment.centerLeft,
-                              child: Text(
-                                analytics.formattedOpportunityCost,
-                                style: GoogleFonts.plusJakartaSans(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w900,
-                                  color: Colors.amberAccent,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 12),
-                Text(
-                  "${analytics.yearsSmoked} Yıl boyunca günde ${analytics.packsPerDay.toStringAsFixed(1)} paket (${analytics.cigarettesPerPack} sigara/paket) tütüne harcanan tahmini toplam tutar.",
-                  style: GoogleFonts.plusJakartaSans(
-                    fontSize: 11,
-                    color: Colors.white70,
-                    height: 1.4,
-                  ),
-                ),
-              ],
+  Widget _buildBackFace(BuildContext context) {
+    const Color accentColor = Color(0xFF38BDF8);
+    const Color successColor = Color(0xFF10B981);
+
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(24),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+        child: Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.05),
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(
+              color: Colors.white.withValues(alpha: 0.1),
+              width: 0.8,
             ),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              // Header
+              Text(
+                "Canlı Varlık Dönüşüm Tercihleri",
+                style: GoogleFonts.plusJakartaSans(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w800,
+                  color: Colors.white,
+                ),
+              ),
+              const SizedBox(height: 12),
+
+              // Key Stats Summary Card
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: successColor.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(
+                    color: successColor.withValues(alpha: 0.3),
+                    width: 0.8,
+                  ),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Row(
+                      children: <Widget>[
+                        const Icon(
+                          Icons.insights_rounded,
+                          size: 16,
+                          color: successColor,
+                        ),
+                        const SizedBox(width: 6),
+                        Text(
+                          "Dönüşüm Hesabı & Model Parametreleri",
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w800,
+                            color: successColor,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      "Sigarasız kaldığınız her saniye biriken tutar; Dolar, Altın, Akaryakıt ve Temel İhtiyaç kurlarına anlık olarak dönüştürülmektedir.",
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 10.5,
+                        height: 1.4,
+                        fontWeight: FontWeight.w500,
+                        color: Colors.white70,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 12),
+
+              // Bottom Banner Button ("Canlı Varlık Görünümü")
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(vertical: 10),
+                decoration: BoxDecoration(
+                  color: accentColor.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(
+                    color: accentColor.withValues(alpha: 0.3),
+                    width: 0.8,
+                  ),
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: <Widget>[
+                    const Icon(
+                      Icons.flip_rounded,
+                      size: 14,
+                      color: accentColor,
+                    ),
+                    const SizedBox(width: 8),
+                    Text(
+                      "Canlı Varlık Görünümü",
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w800,
+                        color: accentColor,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
         ),
       ),
@@ -455,7 +757,7 @@ class FuturisticMicroMetricsRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
+      children: <Widget>[
         Expanded(
           child: _buildCircularMetricCard(
             context: context,
@@ -520,14 +822,14 @@ class FuturisticMicroMetricsRow extends StatelessWidget {
               description: description,
               icon: icon,
               accentColor: color,
-              keyTakeaways: [
-                {
+              keyTakeaways: <Map<String, String>>[
+                <String, String>{
                   "label": "Mevcut Kapasite",
-                  "value": percentage
+                  "value": percentage,
                 },
-                {
+                <String, String>{
                   "label": "Fizyolojik Durum",
-                  "value": "Sürekli yükselen iyileşme ivmesi kaydetmektedir."
+                  "value": "Sürekli yükselen iyileşme ivmesi kaydetmektedir.",
                 },
               ],
             );
@@ -542,7 +844,7 @@ class FuturisticMicroMetricsRow extends StatelessWidget {
                 color: color.withOpacity(0.3),
                 width: 1,
               ),
-              boxShadow: [
+              boxShadow: <BoxShadow>[
                 BoxShadow(
                   color: color.withOpacity(0.12),
                   blurRadius: 15,
@@ -552,14 +854,15 @@ class FuturisticMicroMetricsRow extends StatelessWidget {
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
-              children: [
+              children: <Widget>[
                 Container(
                   width: 44,
                   height: 44,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     color: color.withOpacity(0.15),
-                    border: Border.all(color: color.withOpacity(0.5), width: 1.2),
+                    border:
+                        Border.all(color: color.withOpacity(0.5), width: 1.2),
                   ),
                   child: Center(
                     child: Icon(icon, color: color, size: 22),
@@ -572,7 +875,9 @@ class FuturisticMicroMetricsRow extends StatelessWidget {
                     fontSize: 18,
                     fontWeight: FontWeight.w900,
                     color: Colors.white,
-                    fontFeatures: const [FontFeature.tabularFigures()],
+                    fontFeatures: const <FontFeature>[
+                      FontFeature.tabularFigures()
+                    ],
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -582,7 +887,7 @@ class FuturisticMicroMetricsRow extends StatelessWidget {
                     title,
                     style: GoogleFonts.plusJakartaSans(
                       fontSize: 10,
-                      fontWeight: FontWeight.bold,
+                      fontWeight: FontWeight.w700,
                       color: Colors.white70,
                     ),
                   ),
@@ -595,4 +900,3 @@ class FuturisticMicroMetricsRow extends StatelessWidget {
     );
   }
 }
-

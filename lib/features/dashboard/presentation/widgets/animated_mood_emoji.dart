@@ -7,6 +7,7 @@ class AnimatedMoodEmoji extends StatefulWidget {
   final int level;
   final double size;
   final int seconds;
+  final bool isRolling;
 
   const AnimatedMoodEmoji({
     super.key,
@@ -14,6 +15,7 @@ class AnimatedMoodEmoji extends StatefulWidget {
     required this.level,
     required this.seconds,
     this.size = 26,
+    this.isRolling = false,
   });
 
   @override
@@ -39,7 +41,8 @@ class _AnimatedMoodEmojiState extends State<AnimatedMoodEmoji>
     if (oldWidget.emoji != widget.emoji) {
       _controller.forward(from: 0.0);
     }
-    if (oldWidget.seconds != widget.seconds) {
+    // Suppress bounce/jump motion if rolling
+    if (!widget.isRolling && oldWidget.seconds != widget.seconds) {
       if (widget.seconds == 0 ||
           widget.seconds == 15 ||
           widget.seconds == 30 ||
@@ -66,15 +69,18 @@ class _AnimatedMoodEmojiState extends State<AnimatedMoodEmoji>
         double dy = 0.0;
         double scale = 1.0;
 
-        if (widget.level == 4) {
-          dy = -8.0 * math.sin(_controller.value * math.pi);
-          scale = 1.0 + 0.1 * math.sin(_controller.value * math.pi);
-        } else if (widget.level == 3) {
-          scale = 1.0 + 0.25 * math.sin(_controller.value * math.pi);
-        } else if (widget.level == 2) {
-          dx = 3.0 * math.sin(_controller.value * 4 * math.pi);
-        } else {
-          dy = 4.0 * math.sin(_controller.value * math.pi);
+        // If rolling, ignore level-based bounce/jump animation
+        if (!widget.isRolling) {
+          if (widget.level == 4) {
+            dy = -8.0 * math.sin(_controller.value * math.pi);
+            scale = 1.0 + 0.1 * math.sin(_controller.value * math.pi);
+          } else if (widget.level == 3) {
+            scale = 1.0 + 0.25 * math.sin(_controller.value * math.pi);
+          } else if (widget.level == 2) {
+            dx = 3.0 * math.sin(_controller.value * 4 * math.pi);
+          } else {
+            dy = 4.0 * math.sin(_controller.value * math.pi);
+          }
         }
 
         return Transform.translate(

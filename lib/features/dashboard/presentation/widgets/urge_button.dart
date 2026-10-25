@@ -5,6 +5,7 @@ import '../../../../core/providers/haptic_provider.dart';
 import '../providers/sos_ui_provider.dart';
 import '../providers/stats_provider.dart';
 import '../providers/breathing_provider.dart';
+import 'urge_log_dialog.dart';
 
 class UrgeButton extends ConsumerStatefulWidget {
   final bool isLarge;
@@ -89,6 +90,18 @@ class _UrgeButtonState extends ConsumerState<UrgeButton> with SingleTickerProvid
         }
         
         ref.read(breathingProvider.notifier).startExercise();
+      },
+      onLongPress: () async {
+        setState(() => _isPressed = false);
+        ref.read(sosPressedProvider.notifier).state = false;
+        await haptics.heavy();
+        if (context.mounted) {
+          Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (BuildContext context) => const UrgeLogDialog(),
+            ),
+          );
+        }
       },
       child: AnimatedBuilder(
         animation: _pulseController,

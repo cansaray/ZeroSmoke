@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'dart:async';
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -29,8 +30,10 @@ import '../providers/hero_timer_style_provider.dart';
 import '../widgets/glass_sphere_sos_button.dart';
 import '../widgets/medal_ceremony_overlay.dart';
 import 'main_navigation_screen.dart';
+import 'dream_chest_screen.dart';
 import 'package:zero_smoke/features/dashboard/domain/models/gamification_rank.dart';
 import '../widgets/bento_card.dart';
+import '../widgets/metric_info_dialog.dart';
 import '../widgets/water_bottom_sheet_content.dart';
 import '../widgets/daily_victory_card.dart';
 import '../widgets/animated_mood_emoji.dart';
@@ -47,6 +50,7 @@ class DashboardScreen extends ConsumerStatefulWidget {
 class _DashboardScreenState extends ConsumerState<DashboardScreen>
     with TickerProviderStateMixin, WidgetsBindingObserver, RouteAware {
   late final AnimationController _appearanceController;
+  late final AnimationController _moodRollController;
   late final ScrollController _scrollController;
   late final PageController _bentoPageController;
   int _currentBentoPage = 0;
@@ -68,6 +72,22 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
     }
   }
 
+  void _triggerMoodRollEffect() {
+    final mood = ref.read(selectedMoodProvider);
+    // Yuvarlanma efekti sadece "Güçlü" (level == 4) olarak seçili ise çalışır
+    if (mood?.level != 4) return;
+
+    _moodRollController.forward(from: 0.0).then((_) {
+      if (mounted) {
+        Future.delayed(const Duration(milliseconds: 600), () {
+          if (mounted) {
+            _moodRollController.reverse();
+          }
+        });
+      }
+    });
+  }
+
   @override
   void initState() {
     super.initState();
@@ -79,11 +99,19 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
       duration: const Duration(milliseconds: 1000),
     )..forward();
 
+    _moodRollController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1800), // Yavaşlatılmış, akıcı yuvarlanma süresi
+    );
+
     _greetingTimer = Timer.periodic(const Duration(seconds: 20), (_) {
       if (mounted) {
         setState(() {
           _showAppName = !_showAppName;
         });
+        if (_showAppName) {
+          _triggerMoodRollEffect();
+        }
       }
     });
 
@@ -187,6 +215,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
     WidgetsBinding.instance.removeObserver(this);
     // Focus listener is auto-disposed or stopped by notifier.
     _appearanceController.dispose();
+    _moodRollController.dispose();
     _scrollController.dispose();
     _bentoPageController.dispose();
     super.dispose();
@@ -827,7 +856,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                   // 1. Top Header Bar (Greeting & Menu)
                   Row(
                     children: [
-                      // Left: Mood Emoji Trigger (Swapped from Center of Circular Counter)
+                      // Left: Mood Emoji Trigger with Rolling Animation
                       Padding(
                         padding: const EdgeInsets.only(left: 4.0),
                         child: Consumer(
@@ -835,22 +864,42 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                             final mood = ref.watch(selectedMoodProvider);
                             final liveMetrics = ref.watch(quitStatsProvider).value;
                             final int currentSeconds = (liveMetrics?.duration.inSeconds ?? 0) % 60;
-                            return GestureDetector(
-                              onTap: () {
-                                HapticFeedback.lightImpact();
-                                showGlassmorphicMoodBottomSheet(
-                                  context: context,
-                                  ref: ref,
-                                  onMoodLogged: _markDailyMoodLogged,
+
+                            return AnimatedBuilder(
+                              animation: _moodRollController,
+                              builder: (context, child) {
+                                final double p = Curves.easeInOutCubic.transform(_moodRollController.value);
+                                final double screenWidth = MediaQuery.of(context).size.width;
+                                final double targetX = math.max(30.0, (screenWidth / 2) - 98.0); // N harfine değmeden hemen önünde durup geri döner
+                                final double translateX = p * targetX;
+                                final double rotationAngle = p * (4 * math.pi);
+                                final bool isRollingNow = _moodRollController.isAnimating || _moodRollController.value > 0;
+
+                                return Transform.translate(
+                                  offset: Offset(translateX, 0),
+                                  child: Transform.rotate(
+                                    angle: rotationAngle,
+                                    child: GestureDetector(
+                                      onTap: () {
+                                        HapticFeedback.lightImpact();
+                                        showGlassmorphicMoodBottomSheet(
+                                          context: context,
+                                          ref: ref,
+                                          onMoodLogged: _markDailyMoodLogged,
+                                        );
+                                      },
+                                      behavior: HitTestBehavior.opaque,
+                                      child: AnimatedMoodEmoji(
+                                        emoji: mood?.emoji ?? "😐",
+                                        level: mood?.level ?? 2,
+                                        size: 32,
+                                        seconds: currentSeconds,
+                                        isRolling: isRollingNow,
+                                      ),
+                                    ),
+                                  ),
                                 );
                               },
-                              behavior: HitTestBehavior.opaque,
-                              child: AnimatedMoodEmoji(
-                                emoji: mood?.emoji ?? "😐",
-                                level: mood?.level ?? 2,
-                                size: 32,
-                                seconds: currentSeconds,
-                              ),
                             );
                           },
                         ),
@@ -918,34 +967,39 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                               });
                             },
                           )
-                        : Column(
-                            children: [
-                              // Top Medal Ceremony Overlay (if active)
-                              if (ceremonyState.isCeremonyActive &&
-                                  ceremonyState.ceremonyMedal != null) ...[
-                                MedalCeremonyOverlay(
-                                  medal: ceremonyState.ceremonyMedal!,
-                                  quitDate: metrics.startDate,
-                                  userName: ref.watch(currentUserProvider)?.displayName ?? "Kullanıcı",
-                                  onAccept: () {
-                                    ref
-                                        .read(medalCeremonyNotifierProvider.notifier)
-                                        .acceptCeremony();
-                                  },
+                        : ceremonyState.isCeremonyActive &&
+                                ceremonyState.ceremonyMedal != null
+                            ? Center(
+                                child: SingleChildScrollView(
+                                  physics: const BouncingScrollPhysics(),
+                                  child: MedalCeremonyOverlay(
+                                    medal: ceremonyState.ceremonyMedal!,
+                                    quitDate: metrics.startDate,
+                                    userName:
+                                        ref.watch(currentUserProvider)?.displayName ??
+                                            "Kullanıcı",
+                                    onAccept: () {
+                                      ref
+                                          .read(
+                                              medalCeremonyNotifierProvider.notifier)
+                                          .acceptCeremony();
+                                    },
+                                  ),
                                 ),
-                                const SizedBox(height: 10),
-                              ],
-
-                              // 2. Top Section: Büyütülmüş Devasa Kronometre (Focal Time Center)
-                              Expanded(
-                                flex: 6,
-                                child: HeroTimerCard(
-                                  metrics: metrics,
-                                  currentRank: currentRank,
-                                  progressValue: progressValue,
-                                  onLongPress: () => _showTimerStyleMenu(context, ref),
-                                ),
-                              ),
+                              )
+                            : Column(
+                                children: [
+                                  // 2. Top Section: Büyütülmüş Devasa Kronometre (Focal Time Center)
+                                  Expanded(
+                                    flex: 6,
+                                    child: HeroTimerCard(
+                                      metrics: metrics,
+                                      currentRank: currentRank,
+                                      progressValue: progressValue,
+                                      onLongPress: () =>
+                                          _showTimerStyleMenu(context, ref),
+                                    ),
+                                  ),
 
                               const SizedBox(height: 6),
 
@@ -986,9 +1040,20 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                                                         title: "TASARRUF",
                                                         value: CurrencyFormatter.format(metrics.savedMoney),
                                                         accentColor: const Color(0xFF10B981),
-                                                        
-                                                        
-                                                        
+                                                        onTap: () {
+                                                          showMetricInfoDialog(
+                                                            context,
+                                                            title: "Biriken Net Tasarruf",
+                                                            badgeText: "Finansal Metrik",
+                                                            icon: Icons.account_balance_wallet_rounded,
+                                                            accentColor: const Color(0xFF10B981),
+                                                            description: "Sigarayı bıraktığınız andan itibaren satın almadığınız paketlerden elde ettiğiniz net birikimdir. Saniye bazlı hassasiyetle hesaplanır.",
+                                                            keyTakeaways: [
+                                                              {"label": "Hesaplama Yöntemi", "value": "Günlük Tüketim × Paket Fiyatı × Geçen Süre"},
+                                                              {"label": "Finansal Etki", "value": "Cebinizde kalan para doğrudan bütçenize eklenir."},
+                                                            ],
+                                                          );
+                                                        },
                                                       ),
                                                     ),
                                                     const SizedBox(width: 6),
@@ -997,9 +1062,20 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                                                         title: "ÖMÜR KAZANCI",
                                                         value: _formatLifeRegained(metrics.lifeRegainedMinutes),
                                                         accentColor: const Color(0xFFFF2A6D),
-                                                        
-                                                        
-                                                        
+                                                        onTap: () {
+                                                          showMetricInfoDialog(
+                                                            context,
+                                                            title: "Geri Kazanılan Yaşam Süresi",
+                                                            badgeText: "Biyolojik Metrik",
+                                                            icon: Icons.favorite_rounded,
+                                                            accentColor: const Color(0xFFFF2A6D),
+                                                            description: "Dünya Sağlık Örgütü (WHO) klinik verilerine göre içilmeyen her 1 sigara insan ömrünü ortalama 11 dakika uzatır.",
+                                                            keyTakeaways: [
+                                                              {"label": "Klinik Oran", "value": "1 İçilmeyen Sigara = +11 Dakika Yaşam Süresi"},
+                                                              {"label": "Hücresel Yenilenme", "value": "Kardiyovasküler sistem rahatlayarak biyolojik yaşlanmayı yavaşlatır."},
+                                                            ],
+                                                          );
+                                                        },
                                                       ),
                                                     ),
                                                   ],
@@ -1014,9 +1090,20 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                                                         title: "DUMANSIZ SİGARA",
                                                         value: CurrencyFormatter.formatInteger(metrics.notSmokedCount, suffix: 'Adet'),
                                                         accentColor: const Color(0xFF00E5FF),
-                                                        
-                                                        
-                                                        
+                                                        onTap: () {
+                                                          showMetricInfoDialog(
+                                                            context,
+                                                            title: "İçilmeyen Toplam Sigara",
+                                                            badgeText: "Tüketim Analizi",
+                                                            icon: Icons.smoke_free_rounded,
+                                                            accentColor: const Color(0xFF00E5FF),
+                                                            description: "Sigarayı bıraktığınız andan itibaren vücudunuza girmesini engellediğiniz toplam dal sigara adedidir.",
+                                                            keyTakeaways: [
+                                                              {"label": "Zehir Engelleme", "value": "7000'den fazla zararlı kimyasal maddeden korundunuz."},
+                                                              {"label": "Akciğer İyileşmesi", "value": "Akciğer sillerinizin doğal temizleme fonksiyonu aktifleşir."},
+                                                            ],
+                                                          );
+                                                        },
                                                       ),
                                                     ),
                                                     const SizedBox(width: 6),
@@ -1025,9 +1112,20 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                                                         title: "TEMİZ NEFES",
                                                         value: CurrencyFormatter.formatInteger((metrics.notSmokedCount * 0.5).toInt(), suffix: 'L'),
                                                         accentColor: const Color(0xFF8B5CF6),
-                                                        
-                                                        
-                                                        
+                                                        onTap: () {
+                                                          showMetricInfoDialog(
+                                                            context,
+                                                            title: "Temiz Oksijen Hacmi",
+                                                            badgeText: "Solunum Kapasitesi",
+                                                            icon: Icons.air_rounded,
+                                                            accentColor: const Color(0xFF8B5CF6),
+                                                            description: "Sigara dumanı yerine ciğerlerinize soluduğunuz saf hava ve oksijen hacmini gösterir.",
+                                                            keyTakeaways: [
+                                                              {"label": "Oksijen Düzeyi", "value": "Kandaki oksijen seviyeniz normale dönerek organları besler."},
+                                                              {"label": "Akciğer Kapasitesi", "value": "Vital akciğer kapasiteniz belirgin şekilde artar."},
+                                                            ],
+                                                          );
+                                                        },
                                                       ),
                                                     ),
                                                   ],
@@ -1047,20 +1145,42 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                                                         title: "GÜNCEL UNVAN",
                                                         value: currentRank.title,
                                                         accentColor: currentRank.primaryColor,
-                                                        
-                                                        
-                                                        
+                                                        onTap: () {
+                                                          showMetricInfoDialog(
+                                                            context,
+                                                            title: "Oyunlaştırma ve Unvan",
+                                                            badgeText: "Rütbe Sistemi",
+                                                            icon: Icons.workspace_premium_rounded,
+                                                            accentColor: currentRank.primaryColor,
+                                                            description: "Sigarasız geçirdiğiniz toplam süreye bağlı olarak kazanılan unvan seviyesidir. Süreniz arttıkça rütbeniz yükselir.",
+                                                            keyTakeaways: [
+                                                              {"label": "Mevcut Unvan", "value": currentRank.title},
+                                                              {"label": "Disiplin Seviyesi", "value": "Sigarasız kalma iradenizi temsil eden topluluk nişanıdır."},
+                                                            ],
+                                                          );
+                                                        },
                                                       ),
                                                     ),
                                                     const SizedBox(width: 6),
                                                     Expanded(
                                                       child: BentoCard(
-                                                        title: "İRADE STREAK",
+                                                        title: "İRADE SERİSİ",
                                                         value: "${metrics.days} Gün",
                                                         accentColor: const Color(0xFFF59E0B),
-                                                        
-                                                        
-                                                        
+                                                        onTap: () {
+                                                          showMetricInfoDialog(
+                                                            context,
+                                                            title: "İrade ve Kesintisiz Seri",
+                                                            badgeText: "Disiplin Metriği",
+                                                            icon: Icons.local_fire_department_rounded,
+                                                            accentColor: const Color(0xFFF59E0B),
+                                                            description: "Sigarayı bıraktığınız andan itibaren kesintisiz olarak sürdürdüğünüz sigarasız gün sayısı serisidir.",
+                                                            keyTakeaways: [
+                                                              {"label": "Nörolojik İyileşme", "value": "Her geçen gün beyindeki dopamin reseptörleri dengelenir."},
+                                                              {"label": "Kararlılık", "value": "Sigarasız geçen her gün psikolojik direncinizi artırır."},
+                                                            ],
+                                                          );
+                                                        },
                                                       ),
                                                     ),
                                                   ],
@@ -1073,22 +1193,94 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                                                     Expanded(
                                                       child: BentoCard(
                                                         title: "SAĞLIK ARINMASI",
-                                                        value: "%${(metrics.targetProgress * 100).toInt()}",
+                                                        value: "%${(metrics.healthRecoveryProgress * 100).toInt()}",
                                                         accentColor: const Color(0xFFEC4899),
-                                                        
-                                                        
-                                                        
+                                                        onTap: () {
+                                                          showMetricInfoDialog(
+                                                            context,
+                                                            title: "Genel Sağlık Arınması",
+                                                            badgeText: "Tıbbi İyileşme",
+                                                            icon: Icons.health_and_safety_rounded,
+                                                            accentColor: const Color(0xFFEC4899),
+                                                            description: "Dünya Sağlık Örgütü standartlarına dayalı olarak kan basıncı, oksijen düzeyi ve kalp/akciğer yenilenme süreçlerinizin ortalama arınma yüzdesidir.",
+                                                            keyTakeaways: [
+                                                              {"label": "Klinik Arınma", "value": "Vücudun toksinlerden temizlenme oranını gösterir."},
+                                                              {"label": "Dinamik İlerleme", "value": "Sigarasız geçen her dakika bu oran yükselmeye devam eder."},
+                                                            ],
+                                                          );
+                                                        },
                                                       ),
                                                     ),
                                                     const SizedBox(width: 6),
                                                     Expanded(
-                                                      child: BentoCard(
-                                                        title: "KAZANÇ GÜCÜ",
-                                                        value: "₺${(metrics.savedMoney * 1.2).toInt()}",
-                                                        accentColor: const Color(0xFF06B6D4),
-                                                        
-                                                        
-                                                        
+                                                      child: Builder(
+                                                        builder: (context) {
+                                                          final double dreamPct = (metrics.dreamChestCost != null && metrics.dreamChestCost! > 0)
+                                                              ? (metrics.savedMoney / metrics.dreamChestCost!).clamp(0.0, 1.0)
+                                                              : 0.0;
+                                                          final bool hasGoal = metrics.dreamChestCost != null && metrics.dreamChestCost! > 0;
+                                                          final String goalValueStr = hasGoal
+                                                              ? "%${(dreamPct * 100).toInt()} ${metrics.dreamChestName ?? ''}".trim()
+                                                              : "%0 (Hedef Yok)";
+
+                                                          return BentoCard(
+                                                            title: "HAYAL HEDEFİ",
+                                                            value: goalValueStr,
+                                                            accentColor: const Color(0xFF06B6D4),
+                                                            onTap: () {
+                                                              showMetricInfoDialog(
+                                                                context,
+                                                                title: "Hayal Sandığı Hedefi",
+                                                                badgeText: "Tasarruf & Motivasyon",
+                                                                icon: Icons.card_giftcard_rounded,
+                                                                accentColor: const Color(0xFF06B6D4),
+                                                                description: hasGoal
+                                                                    ? "Biriktirdiğiniz ₺${CurrencyFormatter.format(metrics.savedMoney)} tasarruf ile '${metrics.dreamChestName}' hayalinize ne kadar yaklaştığınızı gösterir. Hedef tutarınız: ₺${CurrencyFormatter.format(metrics.dreamChestCost!)}."
+                                                                    : "Henüz bir Hayal Sandığı hedefi belirlemediniz. Sigarayı bırakarak biriktirdiğiniz parayla almak istediğiniz bir hedef (telefon, tatil, bilgisayar vb.) belirleyerek motivasyonunuzu katlayabilirsiniz.",
+                                                                keyTakeaways: [
+                                                                  {"label": "Hedef Adı", "value": metrics.dreamChestName ?? "Belirlenmedi"},
+                                                                  {"label": "Hedef Tutar", "value": hasGoal ? "₺${CurrencyFormatter.format(metrics.dreamChestCost!)}" : "Belirlenmedi"},
+                                                                  {"label": "Mevcut Tamamlanma", "value": "%${(dreamPct * 100).toInt()}"},
+                                                                ],
+                                                                customContent: SizedBox(
+                                                                  width: double.infinity,
+                                                                  height: 44,
+                                                                  child: ElevatedButton.icon(
+                                                                    style: ElevatedButton.styleFrom(
+                                                                      backgroundColor: const Color(0xFF06B6D4).withOpacity(0.2),
+                                                                      foregroundColor: Colors.white,
+                                                                      elevation: 0,
+                                                                      shape: RoundedRectangleBorder(
+                                                                        borderRadius: BorderRadius.circular(14),
+                                                                        side: const BorderSide(
+                                                                          color: Color(0xFF06B6D4),
+                                                                          width: 1,
+                                                                        ),
+                                                                      ),
+                                                                    ),
+                                                                    onPressed: () {
+                                                                      Navigator.pop(context);
+                                                                      Navigator.push(
+                                                                        context,
+                                                                        MaterialPageRoute<void>(
+                                                                          builder: (context) => const DreamChestScreen(),
+                                                                        ),
+                                                                      );
+                                                                    },
+                                                                    icon: const Icon(Icons.stars_rounded, size: 18),
+                                                                    label: Text(
+                                                                      hasGoal ? "Hedefleri Yönet" : "Hedef Belirle",
+                                                                      style: GoogleFonts.plusJakartaSans(
+                                                                        fontWeight: FontWeight.w800,
+                                                                        fontSize: 13,
+                                                                      ),
+                                                                    ),
+                                                                  ),
+                                                                ),
+                                                              );
+                                                            },
+                                                          );
+                                                        },
                                                       ),
                                                     ),
                                                   ],

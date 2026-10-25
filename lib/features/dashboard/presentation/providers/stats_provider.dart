@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../../../core/database/isar_service.dart';
 import '../../domain/models/user_stats.dart';
+import '../../models/health_milestone.dart';
 
 part 'stats_provider.g.dart';
 
@@ -101,6 +102,16 @@ class QuitStats {
 
   int get days => duration.inDays;
   int get volumeDays => totalVolumeDuration.inDays;
+
+  double get healthRecoveryProgress {
+    final milestones = HealthMilestone.defaultMilestones;
+    if (milestones.isEmpty) return 0.0;
+    double sum = 0.0;
+    for (final m in milestones) {
+      sum += m.getProgress(duration);
+    }
+    return (sum / milestones.length).clamp(0.0, 1.0);
+  }
 }
 
 @riverpod

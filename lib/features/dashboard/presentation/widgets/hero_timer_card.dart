@@ -10,6 +10,7 @@ import 'package:zero_smoke/features/dashboard/presentation/painters/dashboard_pa
 import 'package:zero_smoke/features/dashboard/presentation/providers/stats_provider.dart';
 import 'package:zero_smoke/features/dashboard/presentation/widgets/dashboard_hero_widgets.dart';
 import 'package:zero_smoke/features/dashboard/presentation/widgets/full_precision_ticker_dialog.dart';
+import 'package:zero_smoke/core/theme/smoke_free_color_engine.dart';
 
 List<HealthMilestone> _getDynamicOrbitMilestones(Duration duration) {
   final all = HealthMilestone.defaultMilestones;
@@ -287,8 +288,6 @@ class HeroTimerCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final Color pageColor = currentRank.primaryColor;
-
     return Semantics(
       label: "Sigarasız Geçen Süre: ${metrics.days} gün",
       hint: "Detaylı kronometreyi açmak için dokunun",
@@ -320,6 +319,8 @@ class HeroTimerCard extends ConsumerWidget {
             final int hours = liveDuration.inHours % 24;
             final int minutes = liveDuration.inMinutes % 60;
 
+            final Color dynamicTimerColor = SmokeFreeColorEngine.getColorForDuration(liveDuration);
+
             return _buildFocusModePage(
               context: context,
               ref: ref,
@@ -330,7 +331,7 @@ class HeroTimerCard extends ConsumerWidget {
               hours: hours,
               minutes: minutes,
               seconds: seconds,
-              primaryColor: pageColor,
+              primaryColor: dynamicTimerColor,
               progressValue: progressValue,
               liveDuration: liveDuration,
             );
@@ -385,12 +386,11 @@ class HeroTimerCard extends ConsumerWidget {
                   ringColor: primaryColor,
                   backgroundColor: const Color(0xFF131B26),
                   progressValue: progressValue,
+                  currentSecond: seconds,
                 ),
               ),
             ),
           ),
-          OrbitalStarWidget(primaryColor: primaryColor),
-
           Align(
             alignment: Alignment.center,
             child: Stack(
@@ -398,7 +398,7 @@ class HeroTimerCard extends ConsumerWidget {
               clipBehavior: Clip.none,
               children: [
                 Transform.translate(
-                  offset: const Offset(-36, 0),
+                  offset: const Offset(-22, 0),
                   child: Icon(
                     Icons.touch_app_rounded,
                     color: primaryColor,
@@ -416,7 +416,13 @@ class HeroTimerCard extends ConsumerWidget {
                     ],
                   ),
                 ),
-                BreathingNefesIcon(primaryColor: primaryColor),
+                Transform.translate(
+                  offset: const Offset(6, 0), // Çok az sağ tarafa doğru konumlandırıldı
+                  child: BreathingNefesIcon(
+                    primaryColor: primaryColor,
+                    seconds: seconds,
+                  ),
+                ),
               ],
             ),
           ),
@@ -450,46 +456,37 @@ class HeroTimerCard extends ConsumerWidget {
 
           if (showTopHour)
             Positioned(
-              top: 38.0,
+              top: 50.0,
               left: 0,
               right: 0,
-              child: Row(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
                 mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.baseline,
-                textBaseline: TextBaseline.alphabetic,
+                crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  Expanded(
-                    child: Align(
-                      alignment: Alignment.centerRight,
-                      child: Text(
-                        hours.toString().padLeft(2, '0'),
-                        style: GoogleFonts.rajdhani(
-                          fontSize: 42,
-                          fontWeight: FontWeight.w800,
-                          color: Colors.white,
-                          fontFeatures: const <FontFeature>[
-                            FontFeature.tabularFigures(),
-                          ],
-                          shadows: [
-                            Shadow(color: primaryColor.withValues(alpha: 0.5), blurRadius: 12),
-                          ],
-                        ),
-                      ),
+                  Text(
+                    hours.toString().padLeft(2, '0'),
+                    style: GoogleFonts.rajdhani(
+                      fontSize: 32,
+                      fontWeight: FontWeight.w800,
+                      color: Colors.white,
+                      height: 1.0,
+                      fontFeatures: const <FontFeature>[
+                        FontFeature.tabularFigures(),
+                      ],
+                      shadows: [
+                        Shadow(color: primaryColor.withValues(alpha: 0.5), blurRadius: 10),
+                      ],
                     ),
                   ),
-                  const SizedBox(width: 6),
-                  Expanded(
-                    child: Align(
-                      alignment: Alignment.centerLeft,
-                      child: Text(
-                        "SAAT",
-                        style: GoogleFonts.plusJakartaSans(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w900,
-                          color: Colors.white.withValues(alpha: 0.5),
-                          letterSpacing: 2.0,
-                        ),
-                      ),
+                  const SizedBox(height: 2),
+                  Text(
+                    "SAAT",
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 10.5,
+                      fontWeight: FontWeight.w900,
+                      color: Colors.white.withValues(alpha: 0.5),
+                      letterSpacing: 2.0,
                     ),
                   ),
                 ],
@@ -498,46 +495,37 @@ class HeroTimerCard extends ConsumerWidget {
 
           if (showBottomMinute)
             Positioned(
-              bottom: 38.0,
+              bottom: 54.0,
               left: 0,
               right: 0,
-              child: Row(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
                 mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.baseline,
-                textBaseline: TextBaseline.alphabetic,
+                crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  Expanded(
-                    child: Align(
-                      alignment: Alignment.centerRight,
-                      child: Text(
-                        minutes.toString().padLeft(2, '0'),
-                        style: GoogleFonts.rajdhani(
-                          fontSize: 42,
-                          fontWeight: FontWeight.w800,
-                          color: Colors.white,
-                          fontFeatures: const <FontFeature>[
-                            FontFeature.tabularFigures(),
-                          ],
-                          shadows: [
-                            Shadow(color: primaryColor.withValues(alpha: 0.5), blurRadius: 12),
-                          ],
-                        ),
-                      ),
+                  Text(
+                    minutes.toString().padLeft(2, '0'),
+                    style: GoogleFonts.rajdhani(
+                      fontSize: 32,
+                      fontWeight: FontWeight.w800,
+                      color: Colors.white,
+                      height: 1.0,
+                      fontFeatures: const <FontFeature>[
+                        FontFeature.tabularFigures(),
+                      ],
+                      shadows: [
+                        Shadow(color: primaryColor.withValues(alpha: 0.5), blurRadius: 10),
+                      ],
                     ),
                   ),
-                  const SizedBox(width: 6),
-                  Expanded(
-                    child: Align(
-                      alignment: Alignment.centerLeft,
-                      child: Text(
-                        "DAKİKA",
-                        style: GoogleFonts.plusJakartaSans(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w900,
-                          color: Colors.white.withValues(alpha: 0.5),
-                          letterSpacing: 2.0,
-                        ),
-                      ),
+                  const SizedBox(height: 2),
+                  Text(
+                    "DAKİKA",
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 10.5,
+                      fontWeight: FontWeight.w900,
+                      color: Colors.white.withValues(alpha: 0.5),
+                      letterSpacing: 2.0,
                     ),
                   ),
                 ],
@@ -639,7 +627,7 @@ class HeroTimerCard extends ConsumerWidget {
     }
 
     return Transform.translate(
-      offset: const Offset(-24, 0),
+      offset: const Offset(-10, 0),
       child: FittedBox(
         fit: BoxFit.scaleDown,
         alignment: Alignment.center,
@@ -685,11 +673,11 @@ class HeroTimerCard extends ConsumerWidget {
       child: FittedBox(
         fit: BoxFit.contain,
         child: Transform.translate(
-          offset: const Offset(18, 0),
+          offset: const Offset(10, 0),
           child: Text(
             seconds.toString().padLeft(2, '0'),
             style: GoogleFonts.rajdhani(
-              fontSize: 126,
+              fontSize: 108,
               fontWeight: FontWeight.w900,
               color: Colors.white,
               letterSpacing: -3,

@@ -8,6 +8,8 @@ import '../../../../core/theme/day_cycle_controller.dart';
 import '../../../../core/theme/day_cycle_theme.dart';
 import '../../../../core/widgets/custom_app_bar.dart';
 import '../../../../core/services/pdf_report_service.dart';
+import 'package:printing/printing.dart';
+import 'package:pdf/pdf.dart';
 import '../widgets/mood_trend_chart.dart';
 import '../widgets/bento_grid_showcase.dart';
 import '../providers/stats_provider.dart';
@@ -38,38 +40,103 @@ class _StatsDetailScreenState extends ConsumerState<StatsDetailScreen> with Tick
     )..forward();
   }
 
-  Future<void> _handlePdfExport() async {
+  void _showPdfPreviewDialog(BuildContext context) {
     HapticFeedback.mediumImpact();
-    setState(() => _isExportingPdf = true);
-    try {
-      final QuitStats? metrics = ref.read(quitStatsProvider).value;
-      final WillpowerScoreData willpowerData = ref.read(willpowerScoreProvider);
-      final List<MoodEntry> moodHistory = ref.read(moodHistoryProvider);
+    final QuitStats? metrics = ref.read(quitStatsProvider).value;
+    final WillpowerScoreData willpowerData = ref.read(willpowerScoreProvider);
+    final List<MoodEntry> moodHistory = ref.read(moodHistoryProvider);
 
-      if (metrics != null && mounted) {
-        await PdfReportService.exportHealthAndMoodReport(
-          stats: metrics,
-          willpowerData: willpowerData,
-          moodEntries: moodHistory,
-        );
+    if (metrics == null) return;
 
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text("Resmi sağlık, finans & mod raporu (PDF) dışa aktarıldı!"),
-              backgroundColor: Color(0xFF10B981),
-              behavior: SnackBarBehavior.floating,
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (BuildContext sheetContext) {
+        return ClipRRect(
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+            child: Container(
+              height: MediaQuery.of(sheetContext).size.height * 0.88,
+              decoration: BoxDecoration(
+                color: const Color(0xFF0F1115).withOpacity(0.96),
+                borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+                border: Border(
+                  top: BorderSide(
+                    color: const Color(0xFF38BDF8).withOpacity(0.4),
+                    width: 1.5,
+                  ),
+                ),
+              ),
+              child: Column(
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 16, 16, 12),
+                    child: Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(8),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF38BDF8).withOpacity(0.15),
+                            shape: BoxShape.circle,
+                          ),
+                          child: const Icon(
+                            Icons.picture_as_pdf_rounded,
+                            color: Color(0xFF38BDF8),
+                            size: 20,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Text(
+                          "PDF RAPOR ÖN İZLEME",
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w900,
+                            color: Colors.white,
+                            letterSpacing: 0.5,
+                          ),
+                        ),
+                        const Spacer(),
+                        IconButton(
+                          icon: const Icon(Icons.close_rounded, color: Colors.white70),
+                          onPressed: () => Navigator.pop(sheetContext),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const Divider(color: Colors.white12, height: 1),
+                  Expanded(
+                    child: PdfPreview(
+                      build: (PdfPageFormat format) => PdfReportService.generatePdfBytes(
+                        stats: metrics,
+                        willpowerData: willpowerData,
+                        moodEntries: moodHistory,
+                      ),
+                      allowPrinting: true,
+                      allowSharing: true,
+                      canChangeOrientation: false,
+                      canChangePageFormat: false,
+                      pdfFileName: 'Nefes+_Saglik_ve_Mod_Raporu.pdf',
+                      loadingWidget: const Center(
+                        child: CircularProgressIndicator(color: Color(0xFF38BDF8)),
+                      ),
+                      scrollViewDecoration: const BoxDecoration(
+                        color: Color(0xFF0F1115),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
-          );
-        }
-      }
-    } catch (e) {
-      debugPrint("PDF export error: $e");
-    } finally {
-      if (mounted) {
-        setState(() => _isExportingPdf = false);
-      }
-    }
+          ),
+        );
+      },
+    );
+  }
+
+  Future<void> _handlePdfExport() async {
+    _showPdfPreviewDialog(context);
   }
 
   @override
@@ -137,9 +204,16 @@ class _StatsDetailScreenState extends ConsumerState<StatsDetailScreen> with Tick
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
-                  // Bento Grid Metric Showcase (2x2 Glassmorphism Cards + Savings Forecast)
+                  // 1. En Üst: İradesel Mood Geçmişi Grafiği
                   _buildAnimatedItem(
                     0,
+                    const MoodTrendChartCard(),
+                  ),
+                  const SizedBox(height: 16),
+
+                  // 2. Dumansız Gelecek Projeksiyonu & 3. Geçmiş Bilanço Kartı
+                  _buildAnimatedItem(
+                    1,
                     Consumer(
                       builder: (context, ref, child) {
                         final analyticsAsync = ref.watch(analyticsEngineProvider);
@@ -147,11 +221,11 @@ class _StatsDetailScreenState extends ConsumerState<StatsDetailScreen> with Tick
                           data: (analyticsData) => Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              BentoGridShowcase(analyticsData: analyticsData),
-                              const SizedBox(height: 12),
+                              // 2. Dumansız Gelecek Projeksiyonu
                               FutureSavingsForecastCard(analyticsData: analyticsData),
                               const SizedBox(height: 12),
-                              HeavyCostOfPastBadge(analyticsData: analyticsData),
+                              // 3. Geçmiş Bilanço
+                              BentoGridShowcase(analyticsData: analyticsData),
                             ],
                           ),
                           loading: () => const SizedBox.shrink(),
@@ -162,17 +236,10 @@ class _StatsDetailScreenState extends ConsumerState<StatsDetailScreen> with Tick
                   ),
                   const SizedBox(height: 16),
 
-                  // Historical Inflation & FX Purchasing Power Card
-                  _buildAnimatedItem(
-                    1,
-                    _buildPurchasingPowerCard(dayTheme, ref.watch(purchasingPowerAnalyticsProvider)),
-                  ),
-                  const SizedBox(height: 16),
-
-                  // 7-Day Willpower & Mood Trend Chart Card
+                  // 4. En Alt: Kazanılan Kaynak Eşdeğeri Kartı
                   _buildAnimatedItem(
                     2,
-                    const MoodTrendChartCard(),
+                    _buildPurchasingPowerCard(dayTheme, ref.watch(purchasingPowerAnalyticsProvider)),
                   ),
                 ],
               ),
