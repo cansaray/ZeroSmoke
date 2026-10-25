@@ -7,6 +7,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../../dashboard/presentation/providers/stats_provider.dart';
+import '../../../../core/theme/smoke_free_color_engine.dart';
 import '../../domain/models/achievement_model.dart';
 
 class AchievementsScreen extends ConsumerStatefulWidget {
@@ -52,6 +53,9 @@ class _AchievementsScreenState extends ConsumerState<AchievementsScreen> {
       ),
       body: statsAsync.when(
         data: (QuitStats stats) {
+          final Color dynamicTimerColor =
+              SmokeFreeColorEngine.getColorForDuration(stats.duration);
+
           // 1. Separate Unlocked and Locked Medals
           final List<Achievement> unlockedList =
               allAchievements.where((a) => a.isUnlocked(stats.days)).toList();
@@ -77,6 +81,7 @@ class _AchievementsScreenState extends ConsumerState<AchievementsScreen> {
                 unlockedCount: unlockedList.length,
                 totalCount: allAchievements.length,
                 currentDays: stats.days,
+                themeColor: dynamicTimerColor,
               ),
 
               const SizedBox(height: 14),
@@ -111,6 +116,7 @@ class _AchievementsScreenState extends ConsumerState<AchievementsScreen> {
                         currentDays: stats.days,
                         startDate: stats.startDate,
                         isUnlocked: true,
+                        themeColor: dynamicTimerColor,
                       ),
                       const SizedBox(height: 20),
                     ],
@@ -121,7 +127,7 @@ class _AchievementsScreenState extends ConsumerState<AchievementsScreen> {
                         title: "KAZANILMAYI BEKLEYEN HEDEFLER",
                         countText: "${lockedList.length} Rozet",
                         icon: Icons.lock_clock_rounded,
-                        accentColor: Colors.orangeAccent,
+                        accentColor: dynamicTimerColor,
                       ),
                       const SizedBox(height: 10),
                       _buildGridSection(
@@ -129,6 +135,7 @@ class _AchievementsScreenState extends ConsumerState<AchievementsScreen> {
                         currentDays: stats.days,
                         startDate: stats.startDate,
                         isUnlocked: false,
+                        themeColor: dynamicTimerColor,
                       ),
                     ],
                   ],
@@ -155,29 +162,26 @@ class _AchievementsScreenState extends ConsumerState<AchievementsScreen> {
     required int unlockedCount,
     required int totalCount,
     required int currentDays,
+    required Color themeColor,
   }) {
     final double progress = (unlockedCount / totalCount).clamp(0.0, 1.0);
     final int percentInt = (progress * 100).toInt();
 
     String rankTitle;
-    Color rankColor;
+    final Color rankColor = themeColor;
     IconData rankIcon;
 
     if (unlockedCount >= 10) {
       rankTitle = "Efsanevi Şampiyon";
-      rankColor = const Color(0xFFFFD700); // Gold
       rankIcon = Icons.military_tech_rounded;
     } else if (unlockedCount >= 6) {
       rankTitle = "Yenilmez Zihin";
-      rankColor = const Color(0xFF00E5FF); // Cyan
       rankIcon = Icons.auto_awesome_rounded;
     } else if (unlockedCount >= 3) {
       rankTitle = "Çelik İrade";
-      rankColor = const Color(0xFFA855F7); // Purple
       rankIcon = Icons.shield_rounded;
     } else {
       rankTitle = "Aday Savaşçı";
-      rankColor = const Color(0xFF10B981); // Emerald
       rankIcon = Icons.eco_rounded;
     }
 
@@ -374,6 +378,7 @@ class _AchievementsScreenState extends ConsumerState<AchievementsScreen> {
     required int currentDays,
     required DateTime startDate,
     required bool isUnlocked,
+    required Color themeColor,
   }) {
     return GridView.builder(
       shrinkWrap: true,
@@ -392,6 +397,7 @@ class _AchievementsScreenState extends ConsumerState<AchievementsScreen> {
           isUnlocked: isUnlocked,
           currentDays: currentDays,
           startDate: startDate,
+          themeColor: themeColor,
         );
       },
     );
@@ -586,12 +592,14 @@ class _TrophyCard extends StatelessWidget {
   final bool isUnlocked;
   final int currentDays;
   final DateTime startDate;
+  final Color themeColor;
 
   const _TrophyCard({
     required this.achievement,
     required this.isUnlocked,
     required this.currentDays,
     required this.startDate,
+    required this.themeColor,
   });
 
   Color _getTierColor() {
@@ -642,17 +650,17 @@ class _TrophyCard extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                   decoration: BoxDecoration(
-                    color: Colors.orangeAccent.withOpacity(0.15),
+                    color: themeColor.withOpacity(0.15),
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(
-                      color: Colors.orangeAccent.withOpacity(0.35),
+                      color: themeColor.withOpacity(0.35),
                       width: 0.8,
                     ),
                   ),
                   child: Text(
                     "Açılmasına $daysLeft Gün Kaldı",
                     style: GoogleFonts.jetBrainsMono(
-                      color: Colors.orangeAccent,
+                      color: themeColor,
                       fontWeight: FontWeight.w800,
                       fontSize: 11,
                     ),
@@ -767,25 +775,25 @@ class _TrophyCard extends StatelessWidget {
                   : Container(
                       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                       decoration: BoxDecoration(
-                        color: Colors.orangeAccent.withOpacity(0.15),
+                        color: themeColor.withOpacity(0.15),
                         borderRadius: BorderRadius.circular(8),
                         border: Border.all(
-                          color: Colors.orangeAccent.withOpacity(0.35),
+                          color: themeColor.withOpacity(0.35),
                           width: 0.6,
                         ),
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(Icons.lock_outline_rounded,
-                              size: 10, color: Colors.orangeAccent),
+                          Icon(Icons.lock_outline_rounded,
+                              size: 10, color: themeColor),
                           const SizedBox(width: 3),
                           Text(
                             "${achievement.requiredDays} Gün",
                             style: GoogleFonts.jetBrainsMono(
                               fontSize: 8.5,
                               fontWeight: FontWeight.w700,
-                              color: Colors.orangeAccent,
+                              color: themeColor,
                             ),
                           ),
                         ],
