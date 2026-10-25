@@ -3,8 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../../../core/theme/smoke_free_color_engine.dart';
 import '../providers/crisis_log_provider.dart';
 import '../providers/forecasting_provider.dart';
+import '../providers/stats_provider.dart';
 
 /// Full screen page for logging crisis / urge events
 class UrgeLogDialog extends ConsumerStatefulWidget {
@@ -28,21 +30,17 @@ class _UrgeLogDialogState extends ConsumerState<UrgeLogDialog> {
     super.dispose();
   }
 
-  Color _getIntensityColor(int intensity) {
-    if (intensity <= 3) {
-      return const Color(0xFF10B981);
-    } else if (intensity <= 7) {
-      return const Color(0xFFF59E0B);
-    } else {
-      return const Color(0xFFEF4444);
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final riskScore = ref.watch(riskForecastingNotifierProvider).value?[DateTime.now().hour] ?? 0.0;
     final riskWarning = ref.watch(getRiskWarningProvider(riskScore));
-    final Color targetIntensityColor = _getIntensityColor(_intensity);
+    final statsAsync = ref.watch(quitStatsProvider);
+    
+    final Color dynamicTimerColor = statsAsync.value != null
+        ? SmokeFreeColorEngine.getColorForDuration(statsAsync.value!.duration)
+        : const Color(0xFFEF4444); // default red
+
+    final Color targetIntensityColor = dynamicTimerColor;
 
     return PopScope(
       onPopInvokedWithResult: (bool didPop, dynamic result) {

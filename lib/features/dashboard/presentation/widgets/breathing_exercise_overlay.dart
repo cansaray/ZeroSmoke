@@ -5,7 +5,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../../../core/theme/smoke_free_color_engine.dart';
 import '../providers/breathing_provider.dart';
+import '../providers/stats_provider.dart';
 
 /// Millisecond-precise radial progress painter along the breathing sphere
 class RadialProgressPainter extends CustomPainter {
@@ -146,22 +148,16 @@ class _BreathingExerciseOverlayState extends ConsumerState<BreathingExerciseOver
     }
   }
 
-  Color _getPhaseColor(BreathingPhase phase) {
-    switch (phase) {
-      case BreathingPhase.inhale:
-        return const Color(0xFF00E5FF); // Siber Turkuaz
-      case BreathingPhase.hold:
-        return const Color(0xFF00FF87); // Zümrüt Yeşil
-      case BreathingPhase.exhale:
-        return const Color(0xFF38BDF8); // Safir Mavi
-      case BreathingPhase.idle:
-        return const Color(0xFF00E5FF);
-    }
-  }
+
 
   @override
   Widget build(BuildContext context) {
     final breathingState = ref.watch(breathingProvider);
+    final statsAsync = ref.watch(quitStatsProvider);
+    
+    final Color dynamicTimerColor = statsAsync.value != null
+        ? SmokeFreeColorEngine.getColorForDuration(statsAsync.value!.duration)
+        : const Color(0xFF00E5FF);
 
     if (breathingState.phase == BreathingPhase.idle) {
       return const SizedBox.shrink();
@@ -176,7 +172,7 @@ class _BreathingExerciseOverlayState extends ConsumerState<BreathingExerciseOver
     }
 
     final String phaseTitle = _getPhaseTitle(breathingState.phase);
-    final Color phaseColor = _getPhaseColor(breathingState.phase);
+    final Color phaseColor = dynamicTimerColor;
 
     return Scaffold(
       backgroundColor: const Color(0xFF0F1115),
@@ -194,7 +190,7 @@ class _BreathingExerciseOverlayState extends ConsumerState<BreathingExerciseOver
                   height: 240,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: const Color(0xFF00E5FF).withValues(alpha: 0.18),
+                    color: dynamicTimerColor.withValues(alpha: 0.18),
                   ),
                 ),
               ),
@@ -211,7 +207,7 @@ class _BreathingExerciseOverlayState extends ConsumerState<BreathingExerciseOver
                   height: 240,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: const Color(0xFF00FF87).withValues(alpha: 0.15),
+                    color: dynamicTimerColor.withValues(alpha: 0.15),
                   ),
                 ),
               ),
@@ -295,7 +291,7 @@ class _BreathingExerciseOverlayState extends ConsumerState<BreathingExerciseOver
                                       spreadRadius: 20 * scaleFactor,
                                     ),
                                     BoxShadow(
-                                      color: const Color(0xFF00FF87).withValues(alpha: 0.18 * scaleFactor),
+                                      color: dynamicTimerColor.withValues(alpha: 0.18 * scaleFactor),
                                       blurRadius: 90 * scaleFactor,
                                       spreadRadius: 40 * scaleFactor,
                                     ),
