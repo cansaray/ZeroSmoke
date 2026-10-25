@@ -190,10 +190,10 @@ class _UrgeLogDialogState extends ConsumerState<UrgeLogDialog> {
                               SliderTheme(
                                 data: SliderTheme.of(context).copyWith(
                                   trackHeight: 6,
-                                  activeTrackColor: Colors.purpleAccent,
+                                  activeTrackColor: dynamicTimerColor,
                                   inactiveTrackColor: Colors.white24,
-                                  thumbColor: Colors.purpleAccent,
-                                  overlayColor: Colors.purpleAccent.withOpacity(0.20),
+                                  thumbColor: dynamicTimerColor,
+                                  overlayColor: dynamicTimerColor.withOpacity(0.20),
                                   thumbShape: const RoundSliderThumbShape(),
                                   overlayShape: const RoundSliderOverlayShape(overlayRadius: 18),
                                 ),
@@ -202,9 +202,9 @@ class _UrgeLogDialogState extends ConsumerState<UrgeLogDialog> {
                                   min: 1,
                                   max: 10,
                                   divisions: 9,
-                                  activeColor: Colors.purpleAccent,
+                                  activeColor: dynamicTimerColor,
                                   inactiveColor: Colors.white24,
-                                  thumbColor: Colors.purpleAccent,
+                                  thumbColor: dynamicTimerColor,
                                   onChanged: (double val) {
                                     HapticFeedback.lightImpact();
                                     setState(() => _intensity = val.toInt());
@@ -248,12 +248,12 @@ class _UrgeLogDialogState extends ConsumerState<UrgeLogDialog> {
                         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                         decoration: BoxDecoration(
                           color: isSelected
-                              ? Colors.purpleAccent.withOpacity(0.25)
+                              ? dynamicTimerColor.withOpacity(0.25)
                               : Colors.white.withOpacity(0.05),
                           borderRadius: BorderRadius.circular(14),
                           border: Border.all(
                             color: isSelected
-                                ? Colors.purpleAccent
+                                ? dynamicTimerColor
                                 : Colors.white.withOpacity(0.1),
                             width: isSelected ? 1.2 : 1.0,
                           ),
@@ -314,8 +314,8 @@ class _UrgeLogDialogState extends ConsumerState<UrgeLogDialog> {
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(16),
-                      borderSide: const BorderSide(
-                        color: Colors.purpleAccent,
+                      borderSide: BorderSide(
+                        color: dynamicTimerColor,
                         width: 1.5,
                       ),
                     ),
@@ -333,15 +333,15 @@ class _UrgeLogDialogState extends ConsumerState<UrgeLogDialog> {
                       width: double.infinity,
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(20),
-                        gradient: const LinearGradient(
+                        gradient: LinearGradient(
                           colors: <Color>[
-                            Color(0xFF4A148C),
-                            Colors.purpleAccent,
+                            Color.lerp(dynamicTimerColor, Colors.black, 0.35)!,
+                            dynamicTimerColor,
                           ],
                         ),
                         boxShadow: <BoxShadow>[
                           BoxShadow(
-                            color: Colors.purpleAccent.withOpacity(0.30),
+                            color: dynamicTimerColor.withOpacity(0.35),
                             blurRadius: 14,
                             offset: const Offset(0, 4),
                           ),
