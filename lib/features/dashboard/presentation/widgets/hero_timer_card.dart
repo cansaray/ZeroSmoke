@@ -456,7 +456,7 @@ class HeroTimerCard extends ConsumerWidget {
 
           if (showTopHour)
             Positioned(
-              top: 50.0,
+              top: 48.0,
               left: 0,
               right: 0,
               child: Column(
@@ -495,7 +495,7 @@ class HeroTimerCard extends ConsumerWidget {
 
           if (showBottomMinute)
             Positioned(
-              bottom: 54.0,
+              bottom: 48.0,
               left: 0,
               right: 0,
               child: Column(

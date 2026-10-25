@@ -7,7 +7,9 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
 import '../../../../core/utils/currency_formatter.dart';
+import '../../domain/models/gamification_rank.dart';
 import '../providers/stats_provider.dart';
+import '../widgets/hero_timer_card.dart';
 import '../widgets/smoke_free_timer_widget.dart';
 import '../widgets/zen_mode/zen_view_widget.dart';
 
@@ -193,6 +195,9 @@ class _AODScreenState extends ConsumerState<AODScreen>
     final double progressValue =
         ((metrics.duration.inSeconds % 86400) / 86400.0).clamp(0.02, 1.0);
 
+    final GamificationRank currentRank =
+        GamificationRank.fromDuration(metrics.duration);
+
     return PopScope(
       canPop: true,
       child: Scaffold(
@@ -247,97 +252,14 @@ class _AODScreenState extends ConsumerState<AODScreen>
                             },
                           )
                         : Center(
-                            key: const ValueKey<String>('aod_clock_view'),
+                            key: const ValueKey<String>('aod_hero_timer_view'),
                             child: SizedBox(
-                              width: 300,
-                              height: 300,
-                              child: Stack(
-                                alignment: Alignment.center,
-                                children: <Widget>[
-                                  // Progress Ring
-                                  SizedBox(
-                                    width: 290,
-                                    height: 290,
-                                    child: CircularProgressIndicator(
-                                      value: progressValue,
-                                      strokeWidth: 4,
-                                      strokeCap: StrokeCap.round,
-                                      valueColor:
-                                          const AlwaysStoppedAnimation<Color>(
-                                        Color(0xFF00D4FF),
-                                      ),
-                                      backgroundColor: Colors.white10,
-                                    ),
-                                  ),
-
-                                  // Center Content with ShaderMask Shimmer Sweep & AnimatedSwitcher
-                                  Column(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: <Widget>[
-                                      Text(
-                                        _getHudTitle(),
-                                        style: GoogleFonts.plusJakartaSans(
-                                          color: const Color(0xFF8E9EB5),
-                                          fontSize: 11,
-                                          letterSpacing: 1.6,
-                                          fontWeight: FontWeight.w700,
-                                        ),
-                                      ),
-                                      const SizedBox(height: 8),
-                                      AnimatedBuilder(
-                                        animation: _shimmerController,
-                                        builder: (BuildContext context,
-                                            Widget? child) {
-                                          return ShaderMask(
-                                            shaderCallback: (Rect bounds) {
-                                              final double val =
-                                                  _shimmerController.value;
-                                              return LinearGradient(
-                                                begin: Alignment.topLeft,
-                                                end: Alignment.bottomRight,
-                                                colors: const <Color>[
-                                                  Colors.white,
-                                                  Color(0xFF00E5FF),
-                                                  Colors.white,
-                                                ],
-                                                stops: <double>[
-                                                  (val - 0.3)
-                                                      .clamp(0.0, 1.0),
-                                                  val.clamp(0.0, 1.0),
-                                                  (val + 0.3)
-                                                      .clamp(0.0, 1.0),
-                                                ],
-                                              ).createShader(bounds);
-                                            },
-                                            blendMode: BlendMode.srcIn,
-                                            child: child,
-                                          );
-                                        },
-                                        child: AnimatedSwitcher(
-                                          duration:
-                                              const Duration(milliseconds: 400),
-                                          switchInCurve: Curves.easeInOutCubic,
-                                          switchOutCurve: Curves.easeInOutCubic,
-                                          transitionBuilder: (Widget child,
-                                              Animation<double> animation) {
-                                            return FadeTransition(
-                                              opacity: animation,
-                                              child: SlideTransition(
-                                                position: Tween<Offset>(
-                                                  begin: const Offset(
-                                                      0.0, 0.15),
-                                                  end: Offset.zero,
-                                                ).animate(animation),
-                                                child: child,
-                                              ),
-                                            );
-                                          },
-                                          child: _buildMetricContent(metrics),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ],
+                              width: 320,
+                              height: 320,
+                              child: HeroTimerCard(
+                                metrics: metrics,
+                                currentRank: currentRank,
+                                progressValue: progressValue,
                               ),
                             ),
                           ),
