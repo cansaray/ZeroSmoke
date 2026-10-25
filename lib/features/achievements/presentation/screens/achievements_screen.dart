@@ -123,7 +123,7 @@ class _AchievementsScreenState extends ConsumerState<AchievementsScreen> {
                     // Section: Locked Target Medals (In order of required days)
                     if (lockedList.isNotEmpty) ...[
                       _buildSectionHeader(
-                        title: "GELECEK HEDEFLER",
+                        title: "BEKLEYEN ZAFERLER",
                         icon: Icons.lock_clock_rounded,
                         accentColor: dynamicTimerColor,
                       ),
@@ -872,8 +872,47 @@ class InteractiveMedal3DView extends StatefulWidget {
   State<InteractiveMedal3DView> createState() => _InteractiveMedal3DViewState();
 }
 
-class _InteractiveMedal3DViewState extends State<InteractiveMedal3DView> with SingleTickerProviderStateMixin {
+class _InteractiveMedal3DViewState extends State<InteractiveMedal3DView> with TickerProviderStateMixin {
   bool _isFlipped = false;
+  late final AnimationController _zoomController;
+  late final Animation<double> _scaleAnimation;
+
+  @override
+  void initState() {
+    super.initState();
+
+    _zoomController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 2600),
+    );
+
+    _scaleAnimation = TweenSequence<double>([
+      TweenSequenceItem(
+        tween: Tween<double>(begin: 1.0, end: 1.35).chain(CurveTween(curve: Curves.easeOutBack)),
+        weight: 30, // 0ms - 780ms: Growth zoom-in effect
+      ),
+      TweenSequenceItem(
+        tween: ConstantTween<double>(1.35),
+        weight: 40, // 780ms - 1820ms: Hold large (~1 sec)
+      ),
+      TweenSequenceItem(
+        tween: Tween<double>(begin: 1.35, end: 1.0).chain(CurveTween(curve: Curves.easeInOutCubic)),
+        weight: 30, // 1820ms - 2600ms: Smoothly return to original size
+      ),
+    ]).animate(_zoomController);
+
+    Future.delayed(const Duration(milliseconds: 150), () {
+      if (mounted) {
+        _zoomController.forward();
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _zoomController.dispose();
+    super.dispose();
+  }
 
   void _triggerShare() {
     HapticFeedback.lightImpact();
@@ -939,7 +978,10 @@ class _InteractiveMedal3DViewState extends State<InteractiveMedal3DView> with Si
                           width: 290,
                           height: 420,
                           child: isFront
-                              ? _buildFrontCard()
+                              ? ScaleTransition(
+                                  scale: _scaleAnimation,
+                                  child: _buildFrontCard(),
+                                )
                               : Transform(
                                   // Invert back card
                                   transform: Matrix4.identity()..rotateY(math.pi),
@@ -992,11 +1034,30 @@ class _InteractiveMedal3DViewState extends State<InteractiveMedal3DView> with Si
             left: 0,
             right: 0,
             child: Center(
-              child: Text(
-                "Çevirmek için dokunun",
-                style: GoogleFonts.plusJakartaSans(
-                  color: Colors.white54,
-                  fontSize: 11,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+                decoration: BoxDecoration(
+                  color: Colors.white.withOpacity(0.08),
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(
+                    color: Colors.white.withOpacity(0.12),
+                    width: 0.8,
+                  ),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.flip_rounded, color: Color(0xFFFFD700), size: 14),
+                    const SizedBox(width: 6),
+                    Text(
+                      "Detay Kartı İçin Dokunun",
+                      style: GoogleFonts.plusJakartaSans(
+                        color: Colors.white.withOpacity(0.87),
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -1007,28 +1068,76 @@ class _InteractiveMedal3DViewState extends State<InteractiveMedal3DView> with Si
   }
 
   Widget _buildFrontCard() {
-    return Container(
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFFFFD700).withOpacity(0.30),
-            blurRadius: 60,
-            spreadRadius: 10,
+    return Stack(
+      alignment: Alignment.center,
+      children: [
+        Container(
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            boxShadow: [
+              BoxShadow(
+                color: const Color(0xFFFFD700).withOpacity(0.30),
+                blurRadius: 60,
+                spreadRadius: 10,
+              ),
+            ],
           ),
-        ],
-      ),
-      child: Center(
-        child: Hero(
-          tag: 'medal_${widget.achievement.id}',
-          child: Image.asset(
-            widget.assetPath,
-            width: 280,
-            height: 280,
-            fit: BoxFit.contain,
+          child: Center(
+            child: Hero(
+              tag: 'medal_${widget.achievement.id}',
+              child: Image.asset(
+                widget.assetPath,
+                width: 280,
+                height: 280,
+                fit: BoxFit.contain,
+              ),
+            ),
           ),
         ),
-      ),
+
+        // Interactive Flip Indicator Chip
+        Positioned(
+          top: 12,
+          right: 12,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+            decoration: BoxDecoration(
+              color: Colors.black.withOpacity(0.65),
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(
+                color: const Color(0xFFFFD700).withOpacity(0.65),
+                width: 1.0,
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: const Color(0xFFFFD700).withOpacity(0.30),
+                  blurRadius: 10,
+                ),
+              ],
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(
+                  Icons.flip_rounded,
+                  color: Color(0xFFFFD700),
+                  size: 14,
+                ),
+                const SizedBox(width: 4),
+                Text(
+                  "ÇEVİR",
+                  style: GoogleFonts.rajdhani(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w900,
+                    color: const Color(0xFFFFD700),
+                    letterSpacing: 1.0,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
     );
   }
 
