@@ -73,15 +73,19 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
   }
 
   void _triggerMoodRollEffect() {
+    // Sadece "Nefes+" uygulama ismi gösterilirken VE mood "Güçlü" (level == 4) ise çalışır.
+    // Karşılama mesajı ve kullanıcı ismi varken ASLA gerçekleşmez.
+    if (!_showAppName) return;
     final mood = ref.read(selectedMoodProvider);
-    // Yuvarlanma efekti sadece "Güçlü" (level == 4) olarak seçili ise çalışır
     if (mood?.level != 4) return;
 
     _moodRollController.forward(from: 0.0).then((_) {
       if (mounted) {
         Future.delayed(const Duration(milliseconds: 600), () {
-          if (mounted) {
+          if (mounted && _showAppName) {
             _moodRollController.reverse();
+          } else if (mounted) {
+            _moodRollController.reset();
           }
         });
       }

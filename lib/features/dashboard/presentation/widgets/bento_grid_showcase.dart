@@ -137,27 +137,11 @@ class _BentoGridShowcaseState extends ConsumerState<BentoGridShowcase>
                     width: 0.8,
                   ),
                 ),
-                child: Row(
-                  children: <Widget>[
-                    Container(
-                      padding: const EdgeInsets.all(8),
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: accentColor.withValues(alpha: 0.15),
-                      ),
-                      child: const Icon(
-                        Icons.history_toggle_off_rounded,
-                        size: 20,
-                        color: accentColor,
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
+                child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: <Widget>[
                           Text(
-                            "GEÇMİŞTE TÜTÜNE HARCANAN NET PARANIZ",
+                            "NET TÜTÜN KAYBI",
                             style: GoogleFonts.plusJakartaSans(
                               fontSize: 9,
                               fontWeight: FontWeight.w800,
@@ -182,9 +166,6 @@ class _BentoGridShowcaseState extends ConsumerState<BentoGridShowcase>
                           ),
                         ],
                       ),
-                    ),
-                  ],
-                ),
               ),
               const SizedBox(height: 12),
 
@@ -300,7 +281,7 @@ class _BentoGridShowcaseState extends ConsumerState<BentoGridShowcase>
                     ),
                     const SizedBox(width: 8),
                     Text(
-                      "Kayıp Kaynak Detayları 🔄",
+                      "Kayıp Kaynak Detayları",
                       style: GoogleFonts.plusJakartaSans(
                         fontSize: 12,
                         fontWeight: FontWeight.w800,
@@ -344,7 +325,7 @@ class _BentoGridShowcaseState extends ConsumerState<BentoGridShowcase>
             children: <Widget>[
               // Header
               Text(
-                "Geçmiş Kayıp Detayı & Fırsat Maliyeti",
+                "Bilanço & Fırsat Maliyeti",
                 style: GoogleFonts.plusJakartaSans(
                   fontSize: 15,
                   fontWeight: FontWeight.w800,
@@ -499,7 +480,7 @@ class _BentoGridShowcaseState extends ConsumerState<BentoGridShowcase>
                     ),
                     const SizedBox(width: 8),
                     Text(
-                      "Geçmiş Bilanço Görünümü 🔄",
+                      "Geçmiş Bilanço Görünümü",
                       style: GoogleFonts.plusJakartaSans(
                         fontSize: 12,
                         fontWeight: FontWeight.w800,

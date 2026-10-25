@@ -385,40 +385,47 @@ class _AssetConversionCardState extends State<AssetConversionCard>
     const Color accentColor = Color(0xFF38BDF8);
     const Color successColor = Color(0xFF10B981);
     const Color goldColor = Color(0xFFEAB308);
+    const Color fuelColor = Color(0xFFF43F5E);
+    const Color coffeeColor = Color(0xFFF97316);
 
     final double moneySaved = widget.analyticsData.moneySaved;
-    final double usdSaved = moneySaved / 33.0;
-    final double goldGrams = moneySaved / 2500.0;
+    // Güncel kurlar (Tahmini ortalamalar)
+    final double usdSaved = moneySaved / 33.0; 
+    final double goldGrams = moneySaved / 2500.0; 
     final double fuelTanks = moneySaved / 1800.0;
     final double coffeeCups = moneySaved / 120.0;
 
     final List<Map<String, dynamic>> items = <Map<String, dynamic>>[
       <String, dynamic>{
         "title": "DOLAR",
-        "value": "${usdSaved.toStringAsFixed(0)} \$",
+        "value": "${usdSaved.toStringAsFixed(2)} \$",
+        "progress": usdSaved == 0 ? 0.0 : (usdSaved < 1.0 ? usdSaved : usdSaved % 1.0),
         "category": "Döviz Varlığı",
         "color": successColor,
         "icon": Icons.attach_money_rounded,
       },
       <String, dynamic>{
         "title": "ALTIN",
-        "value": "${goldGrams.toStringAsFixed(1)} gr",
+        "value": "${goldGrams.toStringAsFixed(3)} gr",
+        "progress": goldGrams == 0 ? 0.0 : (goldGrams < 1.0 ? goldGrams : goldGrams % 1.0),
         "category": "Gram Altın",
         "color": goldColor,
         "icon": Icons.stars_rounded,
       },
       <String, dynamic>{
         "title": "ALIM GÜCÜ",
-        "value": "~${fuelTanks.toStringAsFixed(0)} Depo",
+        "value": "~${fuelTanks.toStringAsFixed(2)} Depo",
+        "progress": fuelTanks == 0 ? 0.0 : (fuelTanks < 1.0 ? fuelTanks : fuelTanks % 1.0),
         "category": "Akaryakıt",
-        "color": accentColor,
+        "color": fuelColor,
         "icon": Icons.local_gas_station_rounded,
       },
       <String, dynamic>{
         "title": "GÜNLÜK KEYİF",
-        "value": "~${coffeeCups.toStringAsFixed(0)} Fincan",
+        "value": "~${coffeeCups.toStringAsFixed(1)} Fincan",
+        "progress": coffeeCups == 0 ? 0.0 : (coffeeCups < 1.0 ? coffeeCups : coffeeCups % 1.0),
         "category": "Kahve & Yaşam",
-        "color": const Color(0xFFF97316),
+        "color": coffeeColor,
         "icon": Icons.local_cafe_rounded,
       },
     ];
@@ -441,22 +448,47 @@ class _AssetConversionCardState extends State<AssetConversionCard>
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              // Full Length Clean Header (No truncation!)
+              // Header
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: <Widget>[
-                  Text(
-                    "Dönüştürülen Canlı Varlıklar",
-                    style: GoogleFonts.plusJakartaSans(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w800,
-                      color: Colors.white,
-                      letterSpacing: 0.3,
+                  Expanded(
+                    child: Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(6),
+                          decoration: BoxDecoration(
+                            color: accentColor.withValues(alpha: 0.15),
+                            shape: BoxShape.circle,
+                          ),
+                          child: const Icon(
+                            Icons.account_balance_wallet_rounded,
+                            size: 16,
+                            color: accentColor,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerLeft,
+                            child: Text(
+                              "Kazanılan Kaynaklar",
+                              style: GoogleFonts.plusJakartaSans(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w800,
+                                color: Colors.white,
+                                letterSpacing: 0.3,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
+                  const SizedBox(width: 8),
                   Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                     decoration: BoxDecoration(
                       color: successColor.withValues(alpha: 0.15),
                       borderRadius: BorderRadius.circular(8),
@@ -469,8 +501,9 @@ class _AssetConversionCardState extends State<AssetConversionCard>
                       "CANLI DÖNÜŞÜM",
                       style: GoogleFonts.plusJakartaSans(
                         fontSize: 9,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w900,
                         color: successColor,
+                        letterSpacing: 0.5,
                       ),
                     ),
                   ),
@@ -482,74 +515,119 @@ class _AssetConversionCardState extends State<AssetConversionCard>
               Stack(
                 children: <Widget>[
                   SizedBox(
-                    height: 98,
+                    height: 110,
                     child: ListView.separated(
                       scrollDirection: Axis.horizontal,
                       physics: const BouncingScrollPhysics(),
                       padding: const EdgeInsets.only(right: 24),
                       itemCount: items.length,
                       separatorBuilder: (BuildContext context, int index) =>
-                          const SizedBox(width: 10),
+                          const SizedBox(width: 12),
                       itemBuilder: (BuildContext context, int index) {
                         final Map<String, dynamic> item = items[index];
                         final Color itemColor = item["color"] as Color;
+                        final double progress = item["progress"] as double;
 
-                        return Container(
-                          width: 130,
-                          padding: const EdgeInsets.all(12),
-                          decoration: BoxDecoration(
-                            color: itemColor.withValues(alpha: 0.1),
-                            borderRadius: BorderRadius.circular(16),
-                            border: Border.all(
-                              color: itemColor.withValues(alpha: 0.3),
-                              width: 0.8,
-                            ),
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: <Widget>[
-                              Row(
-                                children: <Widget>[
-                                  Icon(
-                                    item["icon"] as IconData,
-                                    size: 14,
-                                    color: itemColor,
+                        return ClipRRect(
+                          borderRadius: BorderRadius.circular(16),
+                          child: BackdropFilter(
+                            filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
+                            child: Container(
+                              width: 135,
+                              padding: const EdgeInsets.all(12),
+                              decoration: BoxDecoration(
+                                color: Colors.white.withValues(alpha: 0.03),
+                                borderRadius: BorderRadius.circular(16),
+                                border: Border.all(
+                                  color: itemColor.withValues(alpha: 0.4),
+                                  width: 1.0,
+                                ),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: itemColor.withValues(alpha: 0.1),
+                                    blurRadius: 10,
+                                    spreadRadius: 1,
                                   ),
-                                  const SizedBox(width: 4),
-                                  Text(
-                                    item["title"] as String,
-                                    style: GoogleFonts.plusJakartaSans(
-                                      fontSize: 9.5,
-                                      fontWeight: FontWeight.w800,
-                                      letterSpacing: 0.5,
-                                      color: itemColor,
+                                ],
+                              ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: <Widget>[
+                                  Row(
+                                    children: <Widget>[
+                                      Icon(
+                                        item["icon"] as IconData,
+                                        size: 14,
+                                        color: itemColor,
+                                      ),
+                                      const SizedBox(width: 4),
+                                      Text(
+                                        item["title"] as String,
+                                        style: GoogleFonts.plusJakartaSans(
+                                          fontSize: 9.5,
+                                          fontWeight: FontWeight.w800,
+                                          letterSpacing: 0.5,
+                                          color: itemColor,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    alignment: Alignment.centerLeft,
+                                    child: Text(
+                                      item["value"] as String,
+                                      style: GoogleFonts.plusJakartaSans(
+                                        fontSize: 18,
+                                        fontWeight: FontWeight.w900,
+                                        color: Colors.white,
+                                        letterSpacing: -0.3,
+                                      ),
+                                    ),
+                                  ),
+                                  Row(
+                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Text(
+                                        item["category"] as String,
+                                        style: GoogleFonts.plusJakartaSans(
+                                          fontSize: 9,
+                                          fontWeight: FontWeight.w500,
+                                          color: Colors.white60,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  // Mini Target Progress Bar
+                                  Container(
+                                    height: 4,
+                                    width: double.infinity,
+                                    margin: const EdgeInsets.only(top: 4),
+                                    decoration: BoxDecoration(
+                                      color: Colors.white.withValues(alpha: 0.1),
+                                      borderRadius: BorderRadius.circular(2),
+                                    ),
+                                    child: FractionallySizedBox(
+                                      alignment: Alignment.centerLeft,
+                                      widthFactor: progress.clamp(0.0, 1.0),
+                                      child: Container(
+                                        decoration: BoxDecoration(
+                                          color: itemColor,
+                                          borderRadius: BorderRadius.circular(2),
+                                          boxShadow: [
+                                            BoxShadow(
+                                              color: itemColor.withValues(alpha: 0.5),
+                                              blurRadius: 4,
+                                            ),
+                                          ],
+                                        ),
+                                      ),
                                     ),
                                   ),
                                 ],
                               ),
-                              FittedBox(
-                                fit: BoxFit.scaleDown,
-                                alignment: Alignment.centerLeft,
-                                child: Text(
-                                  item["value"] as String,
-                                  style: GoogleFonts.plusJakartaSans(
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.w900,
-                                    color: Colors.white,
-                                    letterSpacing: -0.3,
-                                  ),
-                                ),
-                              ),
-                              Text(
-                                item["category"] as String,
-                                style: GoogleFonts.plusJakartaSans(
-                                  fontSize: 9.5,
-                                  fontWeight: FontWeight.w500,
-                                  color: Colors.white60,
-                                ),
-                              ),
-                            ],
+                            ),
                           ),
                         );
                       },
@@ -561,23 +639,25 @@ class _AssetConversionCardState extends State<AssetConversionCard>
                     right: 0,
                     top: 0,
                     bottom: 0,
-                    child: Container(
-                      width: 24,
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          colors: <Color>[
-                            Colors.transparent,
-                            const Color(0xFF0F1115).withValues(alpha: 0.75),
-                          ],
-                          begin: Alignment.centerLeft,
-                          end: Alignment.centerRight,
+                    child: IgnorePointer(
+                      child: Container(
+                        width: 32,
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            colors: <Color>[
+                              Colors.transparent,
+                              const Color(0xFF0F1115).withValues(alpha: 0.85),
+                            ],
+                            begin: Alignment.centerLeft,
+                            end: Alignment.centerRight,
+                          ),
                         ),
-                      ),
-                      child: const Center(
-                        child: Icon(
-                          Icons.chevron_right_rounded,
-                          size: 18,
-                          color: accentColor,
+                        child: const Center(
+                          child: Icon(
+                            Icons.chevron_right_rounded,
+                            size: 20,
+                            color: Colors.white54,
+                          ),
                         ),
                       ),
                     ),
