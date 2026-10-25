@@ -6,8 +6,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:share_plus/share_plus.dart';
 
-import '../../../dashboard/presentation/providers/stats_provider.dart';
+import '../../../../core/navigation/navigation_provider.dart';
 import '../../../../core/theme/smoke_free_color_engine.dart';
+import '../../../dashboard/presentation/providers/stats_provider.dart';
 import '../../domain/models/achievement_model.dart';
 
 class AchievementsScreen extends ConsumerStatefulWidget {
@@ -30,7 +31,7 @@ class _AchievementsScreenState extends ConsumerState<AchievementsScreen> {
         elevation: 0,
         centerTitle: false,
         automaticallyImplyLeading: false,
-        titleSpacing: canPop ? 0 : 16,
+        titleSpacing: 0,
         title: Text(
           "MADALYA VİTRİNİ",
           style: GoogleFonts.plusJakartaSans(
@@ -40,16 +41,18 @@ class _AchievementsScreenState extends ConsumerState<AchievementsScreen> {
             color: Colors.white,
           ),
         ),
-        leading: canPop
-            ? IconButton(
-                icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white, size: 20),
-                tooltip: "Geri Dön",
-                onPressed: () {
-                  HapticFeedback.lightImpact();
-                  Navigator.of(context).pop();
-                },
-              )
-            : null,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white, size: 20),
+          tooltip: "Geri Dön",
+          onPressed: () {
+            HapticFeedback.lightImpact();
+            if (Navigator.of(context).canPop()) {
+              Navigator.of(context).pop();
+            } else {
+              ref.read(navigationIndexProvider.notifier).state = 0;
+            }
+          },
+        ),
       ),
       body: statsAsync.when(
         data: (QuitStats stats) {
