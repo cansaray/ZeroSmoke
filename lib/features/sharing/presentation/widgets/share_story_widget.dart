@@ -74,11 +74,13 @@ class ShareThemeOption {
 class ShareStoryWidget extends StatefulWidget {
   final QuitStats metrics;
   final GamificationRank rank;
+  final Achievement? achievement;
 
   const ShareStoryWidget({
     super.key,
     required this.metrics,
     required this.rank,
+    this.achievement,
   });
 
   @override
@@ -338,24 +340,21 @@ class _ShareStoryWidgetState extends State<ShareStoryWidget> {
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      // Top Row: App Logo (Top Left) & Rank Badge (Top Right)
+                      // Top Row: App Logo (Top Left, frameless) & Badge (Top Right)
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Row(
                             children: [
-                              ClipRRect(
-                                borderRadius: BorderRadius.circular(6),
-                                child: Image.asset(
-                                  'assets/icon.png',
-                                  width: 22,
-                                  height: 22,
-                                  fit: BoxFit.cover,
-                                  errorBuilder: (context, error, stackTrace) => Icon(
-                                    Icons.eco_rounded,
-                                    size: 22,
-                                    color: _selectedTheme.primaryColor,
-                                  ),
+                              Image.asset(
+                                'assets/icon.png',
+                                width: 24,
+                                height: 24,
+                                fit: BoxFit.contain,
+                                errorBuilder: (context, error, stackTrace) => Icon(
+                                  Icons.eco_rounded,
+                                  size: 24,
+                                  color: _selectedTheme.primaryColor,
                                 ),
                               ),
                               const SizedBox(width: 8),
@@ -381,7 +380,9 @@ class _ShareStoryWidgetState extends State<ShareStoryWidget> {
                               ),
                             ),
                             child: Text(
-                              widget.rank.title,
+                              widget.achievement != null
+                                  ? widget.achievement!.title.toUpperCase()
+                                  : widget.rank.title,
                               style: GoogleFonts.plusJakartaSans(
                                 fontSize: 10,
                                 fontWeight: FontWeight.bold,

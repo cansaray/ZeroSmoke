@@ -491,19 +491,19 @@ class _IlluminatedPedestalStage extends StatelessWidget {
 
             const SizedBox(height: 12),
 
-            // Spotlight Beam & Pedestal Stage Base
+            // Spotlight Beam & Medal Image
             Stack(
               alignment: Alignment.center,
               children: [
                 // Upper Radial Spotlight Beam
                 Container(
-                  width: 180,
-                  height: 120,
+                  width: 220,
+                  height: 170,
                   decoration: BoxDecoration(
                     gradient: RadialGradient(
                       colors: [
-                        const Color(0xFFFFD700).withOpacity(0.30),
-                        const Color(0xFF00E5FF).withOpacity(0.10),
+                        const Color(0xFFFFD700).withOpacity(0.35),
+                        const Color(0xFF00E5FF).withOpacity(0.12),
                         Colors.transparent,
                       ],
                       stops: const [0.0, 0.5, 1.0],
@@ -511,53 +511,20 @@ class _IlluminatedPedestalStage extends StatelessWidget {
                   ),
                 ),
 
-                // Main Medal Asset Image touching stage base
-                Transform.translate(
-                  offset: const Offset(0, 8),
-                  child: Hero(
-                    tag: 'medal_${achievement.id}',
-                    child: Image.asset(
-                      achievement.assetPath,
-                      width: 118,
-                      height: 118,
-                      fit: BoxFit.contain,
-                    ),
+                // Main Medal Asset Image (Enlarged size)
+                Hero(
+                  tag: 'medal_${achievement.id}',
+                  child: Image.asset(
+                    achievement.assetPath,
+                    width: 165,
+                    height: 165,
+                    fit: BoxFit.contain,
                   ),
                 ),
               ],
             ),
 
-            // 3D Illuminated Wall Shelf / Pedestal Base
-            Container(
-              width: 160,
-              height: 12,
-              decoration: BoxDecoration(
-                borderRadius: const BorderRadius.all(Radius.elliptical(160, 12)),
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    const Color(0xFFFFD700).withOpacity(0.90),
-                    const Color(0xFF332600),
-                    Colors.black,
-                  ],
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: const Color(0xFFFFD700).withOpacity(0.40),
-                    blurRadius: 16,
-                    spreadRadius: 2,
-                  ),
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.80),
-                    blurRadius: 10,
-                    offset: const Offset(0, 8),
-                  ),
-                ],
-              ),
-            ),
-
-            const SizedBox(height: 14),
+            const SizedBox(height: 10),
 
             // Title & Days
             Text(
