@@ -13,6 +13,8 @@ import '../../../../core/theme/day_cycle_controller.dart';
 import '../../../dashboard/domain/models/user_stats.dart';
 import '../../../dashboard/presentation/screens/main_navigation_screen.dart';
 import 'package:zero_smoke/l10n/app_localizations.dart';
+import '../../../../core/localization/locale_provider.dart';
+import 'onboarding_translations.dart';
 
 class OnboardingScreen extends ConsumerStatefulWidget {
   const OnboardingScreen({super.key});
@@ -282,21 +284,23 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
 
   /// 2. Glass Quote Panel Component
   Widget _buildQuotePanel(DayCycleTheme theme) {
+    final String langCode = ref.watch(localeProvider).languageCode;
+    
     final List<Map<String, String>> stepQuotes = <Map<String, String>>[
       {
-        'normal1': 'Hiç kimse geriye gidip yeni bir başlangıç yapamaz; ama bugün ',
-        'highlight': 'YENİ BİR SON',
-        'normal2': ' yapıp yeniden başlayabilirsin.',
+        'normal1': OnboardingTranslations.get(langCode, 'q1_n1'),
+        'highlight': OnboardingTranslations.get(langCode, 'q1_h'),
+        'normal2': OnboardingTranslations.get(langCode, 'q1_n2'),
       },
       {
-        'normal1': 'Güçlü bir yolculuk, ',
-        'highlight': 'KENDİNE VERDİĞİN İSİMLE',
-        'normal2': ' ve doğru kimlikle başlar.',
+        'normal1': OnboardingTranslations.get(langCode, 'q2_n1'),
+        'highlight': OnboardingTranslations.get(langCode, 'q2_h'),
+        'normal2': OnboardingTranslations.get(langCode, 'q2_n2'),
       },
       {
-        'normal1': 'Kendi potansiyelini keşfet, ',
-        'highlight': 'BİYOLOJİK KORUMA',
-        'normal2': ' seviyeni üst düzeye çıkar.',
+        'normal1': OnboardingTranslations.get(langCode, 'q3_n1'),
+        'highlight': OnboardingTranslations.get(langCode, 'q3_h'),
+        'normal2': OnboardingTranslations.get(langCode, 'q3_n2'),
       },
       {
         'normal1': 'Öne geçmenin sırrı ',
@@ -421,15 +425,15 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
 
   // STEP 2: Name Input
   Widget _buildStep2NameAndPath(DayCycleTheme theme) {
-    final l10n = AppLocalizations.of(context)!;
+    final String langCode = ref.read(localeProvider).languageCode;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         const SizedBox(height: 12),
-        _buildSectionTitle("Kullanıcı Profili & Kimlik", theme),
+        _buildSectionTitle(OnboardingTranslations.get(langCode, 'profile_title'), theme),
         const SizedBox(height: 8),
         Text(
-          "Yolculuğunu kişiselleştirmek için adını ve soyadını gir.",
+          OnboardingTranslations.get(langCode, 'profile_desc'),
           style: GoogleFonts.plusJakartaSans(
             fontSize: 13,
             color: theme.textSecondary,
@@ -438,8 +442,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
         const SizedBox(height: 24),
         _buildGlassTextField(
           controller: _nameController,
-          label: l10n.nameLabel,
-          hint: l10n.nameHint,
+          label: OnboardingTranslations.get(langCode, 'profile_hint'),
+          hint: OnboardingTranslations.get(langCode, 'profile_eg'),
           icon: Icons.person_outline_rounded,
           theme: theme,
         ),

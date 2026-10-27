@@ -155,7 +155,6 @@ Future<void> _initializeDeferredServices(ProviderContainer container) async {
       CurrencyRateService.precacheOnAppLaunch(),
       _precacheFonts(),
     ]);
-    unawaited(NotificationService.checkAndSendEveningWaterReminder());
   } catch (e) {
     debugPrint('Deferred service initialization non-blocking error: $e');
   }

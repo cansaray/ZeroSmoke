@@ -15,6 +15,37 @@ class MoodOption {
     required this.color,
     required this.coachingSubtext,
   });
+  String getLocalizedLabel(String langCode) {
+    if (langCode == 'tr') return label;
+    switch (label) {
+      case "Güçlü":
+        return "Strong";
+      case "Kararlı":
+        return "Determined";
+      case "Zor":
+        return "Struggling";
+      case "Zayıf":
+        return "Weak";
+      default:
+        return label;
+    }
+  }
+
+  String getLocalizedSubtext(String langCode) {
+    if (langCode == 'tr') return coachingSubtext;
+    switch (label) {
+      case "Güçlü":
+        return "You're doing great! Keep up this energy. 🔥";
+      case "Kararlı":
+        return "Your determination will bring victory! Stay strong. 💪";
+      case "Zor":
+        return "Tough moments are temporary. Press SOS if you need help! 🆘";
+      case "Zayıf":
+        return "It's okay to feel weak. Don't give up, breathe and re-focus. 🛡️";
+      default:
+        return coachingSubtext;
+    }
+  }
 }
 
 const List<MoodOption> kMoodOptions = <MoodOption>[

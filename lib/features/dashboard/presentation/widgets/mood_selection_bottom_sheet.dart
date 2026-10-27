@@ -6,6 +6,7 @@ import 'package:zero_smoke/core/services/notification_service.dart';
 import 'package:zero_smoke/features/dashboard/presentation/providers/mood_provider.dart';
 import 'package:zero_smoke/features/dashboard/presentation/providers/willpower_streak_provider.dart';
 import 'package:zero_smoke/l10n/app_localizations.dart';
+import '../../../../core/localization/locale_provider.dart';
 
 /// Shows Glassmorphic Mood Selector Dialog
 Future<void> showGlassmorphicMoodBottomSheet({
@@ -115,7 +116,7 @@ Future<void> showGlassmorphicMoodBottomSheet({
                                   ),
                                   const SizedBox(width: 14),
                                   Text(
-                                    mood.label,
+                                    mood.getLocalizedLabel(ref.read(localeProvider).languageCode),
                                     style: TextStyle(
                                       color: mood.color,
                                       fontSize: 16,
