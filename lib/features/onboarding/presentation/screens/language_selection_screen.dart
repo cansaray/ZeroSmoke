@@ -173,7 +173,7 @@ class _LanguageSelectionScreenState extends ConsumerState<LanguageSelectionScree
                     physics: const BouncingScrollPhysics(),
                     gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                       crossAxisCount: 2,
-                      childAspectRatio: 1.45,
+                      childAspectRatio: 1.25,
                       crossAxisSpacing: 12,
                       mainAxisSpacing: 12,
                     ),

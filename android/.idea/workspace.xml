@@ -10,9 +10,6 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="8c8712cb-0d9a-46aa-8787-eef149584f99" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/../lib/features/dashboard/presentation/providers/stats_provider.dart" beforeDir="false" afterPath="$PROJECT_DIR$/../lib/features/dashboard/presentation/providers/stats_provider.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../lib/features/dashboard/presentation/screens/dream_chest_screen.dart" beforeDir="false" afterPath="$PROJECT_DIR$/../lib/features/dashboard/presentation/screens/dream_chest_screen.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../lib/features/dashboard/presentation/widgets/hero_timer_card.dart" beforeDir="false" afterPath="$PROJECT_DIR$/../lib/features/dashboard/presentation/widgets/hero_timer_card.dart" afterDir="false" />
       <change beforePath="$USER_HOME$/development/flutter/pubspec.lock" beforeDir="false" afterPath="$USER_HOME$/development/flutter/pubspec.lock" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
@@ -171,13 +168,6 @@
             <State>
               <option name="FILTERS">
                 <map>
-                  <entry key="branch">
-                    <value>
-                      <list>
-                        <option value="main" />
-                      </list>
-                    </value>
-                  </entry>
                   <entry key="date">
                     <value>
                       <list>

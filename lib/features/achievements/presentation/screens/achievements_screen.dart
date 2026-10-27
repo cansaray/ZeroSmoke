@@ -25,7 +25,6 @@ class _AchievementsScreenState extends ConsumerState<AchievementsScreen> {
   @override
   Widget build(BuildContext context) {
     final AsyncValue<QuitStats> statsAsync = ref.watch(quitStatsProvider);
-    final bool canPop = Navigator.of(context).canPop();
 
     return Scaffold(
       backgroundColor: const Color(0xFF0F1115),

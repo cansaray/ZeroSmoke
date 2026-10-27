@@ -21,7 +21,6 @@ import 'package:zero_smoke/features/dashboard/presentation/providers/milestone_p
 import 'package:zero_smoke/features/dashboard/presentation/providers/mood_provider.dart';
 import 'package:zero_smoke/features/dashboard/presentation/providers/stats_provider.dart';
 import '../../../auth/providers/auth_provider.dart';
-import 'package:zero_smoke/features/dashboard/presentation/providers/water_intake_provider.dart';
 import 'package:zero_smoke/features/dashboard/models/health_milestone.dart';
 import 'package:zero_smoke/features/sharing/presentation/widgets/share_story_widget.dart';
 import '../widgets/zen_mode/zen_view_widget.dart';
@@ -34,7 +33,6 @@ import 'dream_chest_screen.dart';
 import 'package:zero_smoke/features/dashboard/domain/models/gamification_rank.dart';
 import '../widgets/bento_card.dart';
 import '../widgets/metric_info_dialog.dart';
-import '../widgets/water_bottom_sheet_content.dart';
 import '../widgets/animated_mood_emoji.dart';
 import '../widgets/mood_selection_bottom_sheet.dart';
 import '../widgets/hero_timer_card.dart';
@@ -128,17 +126,14 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
       if (stats != null) {
         final int days = stats.duration.inDays;
         final int hours = stats.duration.inHours % 24;
-        final double waterLiters = ref.read(waterIntakeProvider);
-        final int targetWaterMl = ref.read(waterSettingsProvider).dailyTargetMl;
-        final double targetLiters = targetWaterMl / 1000.0;
         final PreferencesService prefService =
             ref.read(preferencesServiceProvider);
         HomeWidgetService.updateWidgetIfEnabled(
           ref: ref,
           days: days,
           hours: hours,
-          waterLiters: waterLiters,
-          targetLiters: targetLiters,
+          
+          
           prefService: prefService,
         );
       }
@@ -233,89 +228,6 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
     );
   }
 
-  void _handleQuickAddWater(int amount) async {
-    HapticFeedback.mediumImpact();
-    ref.read(audioServiceProvider).playWaterDropSound();
-    await ref.read(waterIntakeProvider.notifier).addWaterMl(amount);
-
-    if (!mounted) return;
-    ScaffoldMessenger.of(context).hideCurrentSnackBar();
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Row(
-          children: <Widget>[
-            const Icon(Icons.water_drop_rounded, color: Colors.cyanAccent, size: 20),
-            const SizedBox(width: 10),
-            Text(
-              "💧 $amount ml su eklendi",
-              style: GoogleFonts.plusJakartaSans(
-                fontWeight: FontWeight.w700,
-                fontSize: 14,
-                color: Colors.white,
-              ),
-            ),
-          ],
-        ),
-        backgroundColor: const Color(0xFF0F172A),
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-          side: const BorderSide(color: Colors.cyanAccent, width: 0.5),
-        ),
-        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        duration: const Duration(seconds: 2),
-      ),
-    );
-  }
-
-  void _handleQuickSubtractWater(int amount) async {
-    HapticFeedback.mediumImpact();
-    ref.read(audioServiceProvider).playWaterDropSound();
-    await ref.read(waterIntakeProvider.notifier).subtractWaterMl(amount);
-
-    if (!mounted) return;
-    ScaffoldMessenger.of(context).hideCurrentSnackBar();
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Row(
-          children: <Widget>[
-            const Icon(Icons.undo_rounded, color: Colors.amberAccent, size: 20),
-            const SizedBox(width: 10),
-            Text(
-              "↩ $amount ml geri alındı",
-              style: GoogleFonts.plusJakartaSans(
-                fontWeight: FontWeight.w700,
-                fontSize: 14,
-                color: Colors.white,
-              ),
-            ),
-          ],
-        ),
-        backgroundColor: const Color(0xFF0F172A),
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-          side: const BorderSide(color: Colors.amberAccent, width: 0.5),
-        ),
-        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        duration: const Duration(seconds: 2),
-      ),
-    );
-  }
-
-  void _showWaterLogBottomSheet(BuildContext context, {bool isAdding = true}) {
-    showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: Colors.transparent,
-      isScrollControlled: true,
-      useSafeArea: true,
-      builder: (BuildContext modalContext) {
-        return WaterBottomSheetContent(
-          isAdding: isAdding,
-        );
-      },
-    );
-  }
 
   static const String _prefDailyMoodKey = 'last_daily_mood_log_date';
 
@@ -803,9 +715,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
 
     final GamificationRank currentRank =
         GamificationRank.fromDuration(metrics.duration);
-    final double waterLiters = ref.watch(waterIntakeProvider);
-    final int targetWaterMl = ref.watch(waterSettingsProvider).dailyTargetMl;
-    final double targetLiters = targetWaterMl / 1000.0;
+
 
     final double progressValue =
         ((metrics.duration.inSeconds % 86400) / 86400.0).clamp(0.02, 1.0);
