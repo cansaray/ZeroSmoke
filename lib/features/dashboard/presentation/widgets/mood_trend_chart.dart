@@ -7,6 +7,8 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 
 import '../../domain/analytics_calculation_engine.dart';
+import '../../../../core/localization/dynamic_translations.dart';
+import '../../../../core/localization/locale_provider.dart';
 import '../providers/mood_history_provider.dart';
 
 /// Modernized 3D Flip Interactive Willpower & Mood Trend Chart Component
@@ -306,7 +308,7 @@ class _MoodTrendChartCardState extends ConsumerState<MoodTrendChartCard>
           children: <Widget>[
             Expanded(
               child: Text(
-                "İRADESEL MOOD GEÇMİŞİ",
+                DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'mood_history'),
                 maxLines: 1,
                 softWrap: false,
                 overflow: TextOverflow.ellipsis,

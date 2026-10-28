@@ -59,6 +59,9 @@ class DynamicTranslations {
       // Achievements
       'achievements_title': 'BAŞARILAR & ROZETLER',
       'share_story': 'Hikayeni Paylaş',
+      'pending_victories': 'BEKLEYEN ZAFERLER',
+      'locked_badge': 'Kilitli Rozet',
+      'badges_earned': 'Rozet Kazanıldı',
 
       // Bento Grid Showcase
       'daily_saves': 'Günlük ~{amount} birikiyor',
@@ -75,12 +78,15 @@ class DynamicTranslations {
       'custom_goal_name': 'Hedef Adı (ör. PlayStation 5)',
       'custom_goal_amount': 'Hedef Tutarı ({symbol})',
       'custom_goal_save': 'Hedefi Kaydet ✨',
+      'suggestion_analysis': 'Öneri & Analiz',
       
-      // Analytics Data
+      // Analytics & Health
       'mood_history': 'İRADESEL MOOD GEÇMİŞİ',
       'summary_analysis': 'Özet Analiz & Detaylar',
       'analysis_title': 'Gelişmiş Bilanço & Analiz',
       'analysis_desc': 'Tüm istatistikler ve finansal projeksiyonlar.',
+      'total_recovery_rate': 'Toplam İyileşme Oranı',
+      'next_milestone_label': 'Sıradaki',
     },
     'en': {
       'greeting_morning': 'Good Morning',
@@ -137,6 +143,9 @@ class DynamicTranslations {
 
       'achievements_title': 'ACHIEVEMENTS & BADGES',
       'share_story': 'Share Your Story',
+      'pending_victories': 'PENDING VICTORIES',
+      'locked_badge': 'Locked Badge',
+      'badges_earned': 'Badges Earned',
 
       'daily_saves': 'Saving ~{amount} daily',
       'forecast_add_goal': 'New Goal',
@@ -152,11 +161,14 @@ class DynamicTranslations {
       'custom_goal_name': 'Goal Name (e.g. PlayStation 5)',
       'custom_goal_amount': 'Goal Amount ({symbol})',
       'custom_goal_save': 'Save Goal ✨',
+      'suggestion_analysis': 'Suggestion & Analysis',
 
       'mood_history': 'WILLPOWER MOOD HISTORY',
       'summary_analysis': 'Summary Analysis & Details',
       'analysis_title': 'Advanced Balance & Analysis',
       'analysis_desc': 'All statistics and financial projections.',
+      'total_recovery_rate': 'Total Recovery Rate',
+      'next_milestone_label': 'Next',
     },
     'de': {
       'greeting_morning': 'Guten Morgen',
@@ -213,6 +225,9 @@ class DynamicTranslations {
 
       'achievements_title': 'ERFOLGE & ABZEICHEN',
       'share_story': 'Deine Geschichte teilen',
+      'pending_victories': 'AUSSTEHENDE ERFOLGE',
+      'locked_badge': 'Gesperrtes Abzeichen',
+      'badges_earned': 'Abzeichen verdient',
 
       'daily_saves': 'Täglich ~{amount} gespart',
       'forecast_add_goal': 'Neues Ziel',
@@ -228,11 +243,14 @@ class DynamicTranslations {
       'custom_goal_name': 'Zielname (z.B. PlayStation 5)',
       'custom_goal_amount': 'Zielbetrag ({symbol})',
       'custom_goal_save': 'Ziel speichern ✨',
+      'suggestion_analysis': 'Vorschlag & Analyse',
 
       'mood_history': 'WILLENSKRAFT-STIMMUNGSVERLAUF',
       'summary_analysis': 'Zusammenfassende Analyse',
       'analysis_title': 'Erweiterte Bilanz & Analyse',
       'analysis_desc': 'Alle Statistiken und finanziellen Prognosen.',
+      'total_recovery_rate': 'Gesamte Wiederherstellungsrate',
+      'next_milestone_label': 'Nächste',
     },
     'es': {
       'greeting_morning': 'Buenos Días',
@@ -289,6 +307,9 @@ class DynamicTranslations {
 
       'achievements_title': 'LOGROS Y INSIGNIAS',
       'share_story': 'Comparte tu Historia',
+      'pending_victories': 'VICTORIAS PENDIENTES',
+      'locked_badge': 'Insignia Bloqueada',
+      'badges_earned': 'Insignias Ganadas',
 
       'daily_saves': 'Ahorrando ~{amount} diario',
       'forecast_add_goal': 'Nueva Meta',
@@ -304,11 +325,14 @@ class DynamicTranslations {
       'custom_goal_name': 'Nombre de la Meta (ej. PlayStation 5)',
       'custom_goal_amount': 'Cantidad de la Meta ({symbol})',
       'custom_goal_save': 'Guardar Meta ✨',
+      'suggestion_analysis': 'Sugerencia y Análisis',
 
       'mood_history': 'HISTORIAL DE ESTADO DE ÁNIMO',
       'summary_analysis': 'Análisis Resumido',
       'analysis_title': 'Balance y Análisis Avanzado',
       'analysis_desc': 'Todas las estadísticas y proyecciones financieras.',
+      'total_recovery_rate': 'Tasa de Recuperación Total',
+      'next_milestone_label': 'Siguiente',
     },
     'fr': {
       'greeting_morning': 'Bonjour',
@@ -365,6 +389,9 @@ class DynamicTranslations {
 
       'achievements_title': 'RÉALISATIONS & BADGES',
       'share_story': 'Partager ton histoire',
+      'pending_victories': 'VICTOIRES EN ATTENTE',
+      'locked_badge': 'Badge Verrouillé',
+      'badges_earned': 'Badges Gagnés',
 
       'daily_saves': 'Économise ~{amount} par jour',
       'forecast_add_goal': 'Nouvel Objectif',
@@ -380,11 +407,14 @@ class DynamicTranslations {
       'custom_goal_name': 'Nom de l\'objectif (ex. PlayStation 5)',
       'custom_goal_amount': 'Montant de l\'objectif ({symbol})',
       'custom_goal_save': 'Sauvegarder l\'objectif ✨',
+      'suggestion_analysis': 'Suggestion & Analyse',
 
       'mood_history': 'HISTORIQUE DE L\'HUMEUR',
       'summary_analysis': 'Analyse Résumée',
       'analysis_title': 'Bilan & Analyse Avancée',
       'analysis_desc': 'Toutes les statistiques et projections financières.',
+      'total_recovery_rate': 'Taux de Récupération Total',
+      'next_milestone_label': 'Suivant',
     },
     'it': {
       'greeting_morning': 'Buongiorno',
@@ -441,6 +471,9 @@ class DynamicTranslations {
 
       'achievements_title': 'RISULTATI & BADGE',
       'share_story': 'Condividi la tua Storia',
+      'pending_victories': 'VITTORIE IN SOSPESO',
+      'locked_badge': 'Badge Bloccato',
+      'badges_earned': 'Badge Guadagnati',
 
       'daily_saves': 'Risparmio di ~{amount} al giorno',
       'forecast_add_goal': 'Nuovo Obiettivo',
@@ -456,11 +489,14 @@ class DynamicTranslations {
       'custom_goal_name': 'Nome dell\'Obiettivo (es. PlayStation 5)',
       'custom_goal_amount': 'Importo Obiettivo ({symbol})',
       'custom_goal_save': 'Salva Obiettivo ✨',
+      'suggestion_analysis': 'Suggerimento & Analisi',
 
       'mood_history': 'STORIA DELL\'UMORE',
       'summary_analysis': 'Analisi Riassuntiva',
       'analysis_title': 'Bilancio & Analisi Avanzata',
       'analysis_desc': 'Tutte le statistiche e proiezioni finanziarie.',
+      'total_recovery_rate': 'Tasso di Recupero Totale',
+      'next_milestone_label': 'Prossimo',
     },
     'ru': {
       'greeting_morning': 'Доброе утро',
@@ -517,6 +553,9 @@ class DynamicTranslations {
 
       'achievements_title': 'ДОСТИЖЕНИЯ И ЗНАЧКИ',
       'share_story': 'Поделиться историей',
+      'pending_victories': 'ОЖИДАЮЩИЕ ПОБЕДЫ',
+      'locked_badge': 'Заблокированный значок',
+      'badges_earned': 'Заработано значков',
 
       'daily_saves': 'Ежедневная экономия ~{amount}',
       'forecast_add_goal': 'Новая цель',
@@ -532,11 +571,14 @@ class DynamicTranslations {
       'custom_goal_name': 'Название цели (напр. PlayStation 5)',
       'custom_goal_amount': 'Сумма цели ({symbol})',
       'custom_goal_save': 'Сохранить цель ✨',
+      'suggestion_analysis': 'Предложение и анализ',
 
       'mood_history': 'ИСТОРИЯ НАСТРОЕНИЯ',
       'summary_analysis': 'Краткий анализ',
       'analysis_title': 'Расширенный баланс и анализ',
       'analysis_desc': 'Все статистические данные и финансовые прогнозы.',
+      'total_recovery_rate': 'Общий коэффициент восстановления',
+      'next_milestone_label': 'Следующий',
     },
     'ja': {
       'greeting_morning': 'おはようございます',
@@ -593,6 +635,9 @@ class DynamicTranslations {
 
       'achievements_title': '実績とバッジ',
       'share_story': 'ストーリーを共有する',
+      'pending_victories': '保留中の勝利',
+      'locked_badge': 'ロックされたバッジ',
+      'badges_earned': '獲得したバッジ',
 
       'daily_saves': '毎日約 {amount} を節約',
       'forecast_add_goal': '新しい目標',
@@ -608,11 +653,14 @@ class DynamicTranslations {
       'custom_goal_name': '目標名 (例: PlayStation 5)',
       'custom_goal_amount': '目標金額 ({symbol})',
       'custom_goal_save': '目標を保存 ✨',
+      'suggestion_analysis': '提案と分析',
 
       'mood_history': '気分の履歴',
       'summary_analysis': '要約分析',
       'analysis_title': '詳細な残高と分析',
       'analysis_desc': 'すべての統計と財務予測。',
+      'total_recovery_rate': '総合回復率',
+      'next_milestone_label': '次',
     },
   };
 

@@ -10,6 +10,8 @@ import 'package:zero_smoke/features/dashboard/domain/models/gamification_rank.da
 import 'package:zero_smoke/features/sharing/presentation/widgets/share_story_widget.dart';
 
 import '../../../../core/navigation/navigation_provider.dart';
+import '../../../../core/localization/dynamic_translations.dart';
+import '../../../../core/localization/locale_provider.dart';
 import '../../../../core/theme/smoke_free_color_engine.dart';
 import '../../../dashboard/presentation/providers/stats_provider.dart';
 import '../../domain/models/achievement_model.dart';
@@ -128,7 +130,7 @@ class _AchievementsScreenState extends ConsumerState<AchievementsScreen> {
                     // Section: Locked Target Medals (In order of required days)
                     if (lockedList.isNotEmpty) ...[
                       _buildSectionHeader(
-                        title: "BEKLEYEN ZAFERLER",
+                        title: DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'pending_victories'),
                         icon: Icons.lock_clock_rounded,
                         accentColor: dynamicTimerColor,
                       ),
@@ -809,7 +811,7 @@ class _TrophyCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  isUnlocked ? "${achievement.requiredDays} Gün Başarısı" : "Kilitli Rozet",
+                  isUnlocked ? "${achievement.requiredDays} Gün Başarısı" : DynamicTranslations.get(Localizations.localeOf(context).languageCode, 'locked_badge'),
                   style: GoogleFonts.plusJakartaSans(
                     fontSize: 10,
                     fontWeight: FontWeight.w600,

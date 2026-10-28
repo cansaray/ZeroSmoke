@@ -5,6 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:confetti/confetti.dart';
 import 'package:zero_smoke/core/navigation/navigation_provider.dart';
+import '../../../../core/localization/dynamic_translations.dart';
+import '../../../../core/localization/locale_provider.dart';
 
 import '../providers/stats_provider.dart';
 import '../providers/willpower_score_provider.dart';
@@ -290,7 +292,7 @@ class _HealthGainsScreenState extends ConsumerState<HealthGainsScreen> with Tick
                                           const SizedBox(width: 10),
                                           Expanded(
                                             child: Text(
-                                              "Toplam İyileşme Oranı",
+                                              DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'total_recovery_rate'),
                                               style: GoogleFonts.plusJakartaSans(
                                                 fontSize: 14,
                                                 fontWeight: FontWeight.bold,
