@@ -7,6 +7,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import '../../domain/analytics_calculation_engine.dart';
+import '../../../../core/localization/dynamic_translations.dart';
+import '../../../../core/localization/locale_provider.dart';
 import '../screens/dream_chest_screen.dart';
 import 'hero_timer_card.dart';
 import 'metric_info_dialog.dart';
@@ -501,10 +503,11 @@ class _BentoGridShowcaseState extends ConsumerState<BentoGridShowcase>
 }
 
 class _SavingsMilestone {
-  final String label;
+  final String number;
+  final String unitKey;
   final double days;
 
-  const _SavingsMilestone(this.label, this.days);
+  const _SavingsMilestone(this.number, this.unitKey, this.days);
 }
 
 class _RewardOption {
@@ -545,18 +548,18 @@ class _FutureSavingsForecastCardState
   final List<_RewardOption> _customRewards = <_RewardOption>[];
 
   static const List<_SavingsMilestone> _milestones = <_SavingsMilestone>[
-    _SavingsMilestone("1 Hafta", 7.0),
-    _SavingsMilestone("1 Ay", 30.0),
-    _SavingsMilestone("3 Ay", 90.0),
-    _SavingsMilestone("6 Ay", 180.0),
-    _SavingsMilestone("1 Yıl", 365.0),
-    _SavingsMilestone("2 Yıl", 730.0),
-    _SavingsMilestone("3 Yıl", 1095.0),
-    _SavingsMilestone("4 Yıl", 1460.0),
-    _SavingsMilestone("5 Yıl", 1825.0),
-    _SavingsMilestone("8 Yıl", 2920.0),
-    _SavingsMilestone("10 Yıl", 3650.0),
-    _SavingsMilestone("15 Yıl", 5475.0),
+    _SavingsMilestone("1", "week", 7.0),
+    _SavingsMilestone("1", "month", 30.0),
+    _SavingsMilestone("3", "month", 90.0),
+    _SavingsMilestone("6", "month", 180.0),
+    _SavingsMilestone("1", "year", 365.0),
+    _SavingsMilestone("2", "year", 730.0),
+    _SavingsMilestone("3", "year", 1095.0),
+    _SavingsMilestone("4", "year", 1460.0),
+    _SavingsMilestone("5", "year", 1825.0),
+    _SavingsMilestone("8", "year", 2920.0),
+    _SavingsMilestone("10", "year", 3650.0),
+    _SavingsMilestone("15", "year", 5475.0),
   ];
 
   static const List<_RewardOption> _defaultRewards = <_RewardOption>[
@@ -1070,10 +1073,10 @@ class _FutureSavingsForecastCardState
                                               ),
                                             ],
                                             Text(
-                                              milestone.label,
+                                              milestone.number,
                                               textAlign: TextAlign.center,
-                                              style: GoogleFonts.plusJakartaSans(
-                                                fontSize: isCompleted ? 8.0 : 9.0,
+                                              style: GoogleFonts.rajdhani(
+                                                fontSize: isCompleted ? 14.0 : 16.0,
                                                 fontWeight: FontWeight.w900,
                                                 color: isCompleted
                                                     ? const Color(0xFF10B981)
@@ -1087,7 +1090,20 @@ class _FutureSavingsForecastCardState
                                   ),
                                 ),
 
-                                const SizedBox(height: 8),
+                                const SizedBox(height: 6),
+                                
+                                Text(
+                                  DynamicTranslations.get(ref.read(localeProvider).languageCode, milestone.unitKey),
+                                  style: GoogleFonts.plusJakartaSans(
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.w800,
+                                    color: isCompleted
+                                        ? const Color(0xFF10B981)
+                                        : const Color(0xFF38BDF8),
+                                  ),
+                                ),
+
+                                const SizedBox(height: 6),
 
                                 // Formatted Savings Amount
                                 Container(
