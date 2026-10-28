@@ -353,7 +353,7 @@ class _DreamChestScreenState extends ConsumerState<DreamChestScreen> with Single
             );
           },
           loading: () => Center(child: CircularProgressIndicator(color: dayCycleTheme.accentColor)),
-          error: (Object e, StackTrace s) => Center(child: Text("Hata: $e", style: TextStyle(color: dayCycleTheme.textPrimary))),
+          error: (Object e, StackTrace s) => Center(child: Text("${DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'error_label')}: $e", style: TextStyle(color: dayCycleTheme.textPrimary))),
         ),
       ),
     );

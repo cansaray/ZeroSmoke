@@ -137,7 +137,7 @@ class _AchievementCardState extends State<AchievementCard> with TickerProviderSt
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                     minimumSize: const Size(double.infinity, 50),
                   ),
-                  child: const Text("DEVAM ET", style: TextStyle(fontWeight: FontWeight.bold)),
+                  child: Text(DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'btn_continue').toUpperCase(), style: TextStyle(fontWeight: FontWeight.bold)),
                 ),
               ],
             ),

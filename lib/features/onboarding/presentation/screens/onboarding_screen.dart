@@ -3,6 +3,8 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:zero_smoke/core/localization/dynamic_translations.dart';
+import 'package:zero_smoke/core/localization/locale_provider.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -88,27 +90,27 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
     if (_currentStep == 1) {
       if (_nameController.text.trim().isEmpty) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text("Lütfen adınızı girin"), backgroundColor: Colors.orange),
+          SnackBar(content: Text(DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'onboarding_error_name')), backgroundColor: Colors.orange),
         );
         return;
       }
     } else if (_currentStep == 2) {
       if (_selectedDate == null) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text("Lütfen bırakma tarihinizi seçin"), backgroundColor: Colors.orange),
+          SnackBar(content: Text(DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'onboarding_error_date')), backgroundColor: Colors.orange),
         );
         return;
       }
       if (_countController.text.trim().isEmpty || _packSizeController.text.trim().isEmpty) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text("Lütfen tüketim bilgilerini eksiksiz doldurun"), backgroundColor: Colors.orange),
+          SnackBar(content: Text(DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'onboarding_error_consumption')), backgroundColor: Colors.orange),
         );
         return;
       }
     } else if (_currentStep == 3) {
       if (_priceController.text.trim().isEmpty || _yearsController.text.trim().isEmpty) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text("Lütfen maliyet ve kullanım süresini girin"), backgroundColor: Colors.orange),
+          SnackBar(content: Text(DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'onboarding_error_cost')), backgroundColor: Colors.orange),
         );
         return;
       }

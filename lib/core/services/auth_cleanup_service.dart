@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:zero_smoke/core/localization/dynamic_translations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/database/isar_service.dart';
@@ -51,9 +52,9 @@ class AuthCleanupService {
 
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text("Tüm yerel veriler ve ayarlar başarıyla sıfırlandı."),
-            backgroundColor: Color(0xFF10B981),
+          SnackBar(
+            content: Text(DynamicTranslations.get(Localizations.localeOf(context).languageCode, 'reset_success_msg')),
+            backgroundColor: const Color(0xFF10B981),
             behavior: SnackBarBehavior.floating,
           ),
         );
@@ -64,7 +65,7 @@ class AuthCleanupService {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text("Veri sıfırlama sırasında bir hata oluştu: $e"),
+            content: Text("${DynamicTranslations.get(Localizations.localeOf(context).languageCode, 'reset_error_msg')}: $e"),
             backgroundColor: Colors.orangeAccent,
             behavior: SnackBarBehavior.floating,
           ),

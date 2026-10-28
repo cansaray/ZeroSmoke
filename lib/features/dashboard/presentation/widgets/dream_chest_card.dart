@@ -70,7 +70,7 @@ class _DreamChestCardState extends ConsumerState<DreamChestCard> {
         actions: <Widget>[
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: Text("İPTAL", style: GoogleFonts.jetBrainsMono(color: Colors.white38)),
+            child: Text(DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'cancel').toUpperCase(), style: GoogleFonts.jetBrainsMono(color: Colors.white38)),
           ),
           ElevatedButton(
             onPressed: () async {
@@ -93,7 +93,7 @@ class _DreamChestCardState extends ConsumerState<DreamChestCard> {
               foregroundColor: Colors.black,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
             ),
-            child: Text("KAYDET", style: GoogleFonts.jetBrainsMono(fontWeight: FontWeight.bold)),
+            child: Text(DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'save').toUpperCase(), style: GoogleFonts.jetBrainsMono(fontWeight: FontWeight.bold)),
           ),
         ],
       ),

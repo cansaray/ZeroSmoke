@@ -267,9 +267,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
   Future<void> _pickCustomAudio() async {
     HapticFeedback.lightImpact();
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
+      SnackBar(
           content:
-              Text("Ses seçme özelliği için 'file_picker' paketi gereklidir.")),
+              Text(DynamicTranslations.get(ref.read(localeProvider).languageCode, 'error_file_picker_needed'))),
     );
   }
 
@@ -713,7 +713,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                     onPressed: _pickCustomAudio,
                     icon: const Icon(Icons.music_note_rounded,
                         color: Colors.cyanAccent),
-                    label: const Text("Özel Ses Seç",
+                    label: Text(DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'select_custom_sound'),
                         style: TextStyle(color: Colors.cyanAccent)),
                     style:
                         TextButton.styleFrom(backgroundColor: Colors.white10),

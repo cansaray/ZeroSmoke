@@ -154,7 +154,7 @@ class _ShareStoryWidgetState extends State<ShareStoryWidget> {
       debugPrint("Story card capture error: $e");
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text("Paylaşım başlatılamadı: $e")),
+          SnackBar(content: Text("${DynamicTranslations.get(ProviderScope.containerOf(context).read(localeProvider).languageCode, 'share_failed')}: $e")),
         );
       }
     } finally {

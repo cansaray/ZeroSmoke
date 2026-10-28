@@ -613,7 +613,7 @@ class _HealthMilestoneCardState extends ConsumerState<HealthMilestoneCard> with 
                               Navigator.pop(context);
                               ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(
-                                  content: Text("Paylaşım hatası: $e"),
+                                  content: Text("${DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'share_error')}: $e"),
                                   backgroundColor: Colors.redAccent,
                                 ),
                               );

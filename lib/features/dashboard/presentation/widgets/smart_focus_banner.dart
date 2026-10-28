@@ -218,7 +218,7 @@ class _SmartFocusBannerState extends ConsumerState<SmartFocusBanner> {
             Clipboard.setData(ClipboardData(text: bodyText));
             ScaffoldMessenger.of(context).showSnackBar(
               const SnackBar(
-                content: Text("Motivasyon sözü panoya kopyalandı!"),
+                content: Text(DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'quote_copied')),
                 duration: Duration(seconds: 2),
                 behavior: SnackBarBehavior.floating,
               ),

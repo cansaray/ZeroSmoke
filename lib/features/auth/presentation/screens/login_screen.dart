@@ -343,7 +343,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> with SingleTickerProv
                                     });
                                     scaffoldMessenger.showSnackBar(
                                       SnackBar(
-                                        content: Text("Giriş başarısız: $e"),
+                                        content: Text("${DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'login_failed')}: $e"),
                                         backgroundColor: Colors.redAccent,
                                         behavior: SnackBarBehavior.floating,
                                       ),

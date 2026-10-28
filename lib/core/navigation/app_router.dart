@@ -131,7 +131,7 @@ abstract class AppRouter {
         backgroundColor: const Color(0xFF0D0F12),
         appBar: AppBar(
           backgroundColor: Colors.transparent,
-          title: const Text("Sayfa Bulunamadı"),
+          title: Text('Page Not Found'),
         ),
         body: const Center(
           child: Text(

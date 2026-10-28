@@ -259,7 +259,7 @@ class _StatsDetailScreenState extends ConsumerState<StatsDetailScreen> with Tick
           ),
           loading: () => const Center(child: CircularProgressIndicator()),
           error: (Object e, StackTrace s) =>
-              Center(child: Text("Hata: $e", style: TextStyle(color: dayTheme.textPrimary))),
+              Center(child: Text("${DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'error_label')}: $e", style: TextStyle(color: dayTheme.textPrimary))),
         ),
       ),
     );

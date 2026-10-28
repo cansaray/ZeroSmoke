@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:zero_smoke/core/localization/dynamic_translations.dart';
+import 'package:zero_smoke/core/localization/locale_provider.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/navigation/app_router.dart';
 import '../../../../core/services/currency_rate_service.dart';
@@ -67,7 +69,7 @@ class _SavingsDetailScreenState extends ConsumerState<SavingsDetailScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text("Kurlar güncellenirken hata oluştu: $e"),
+            content: Text("${DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'error_currency_update')}: $e"),
             backgroundColor: Colors.redAccent,
             behavior: SnackBarBehavior.floating,
           ),

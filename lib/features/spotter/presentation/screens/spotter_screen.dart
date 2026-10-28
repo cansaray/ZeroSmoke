@@ -24,7 +24,7 @@ class _SpotterScreenState extends ConsumerState<SpotterScreen> {
       final String code = await ref.read(spotterServiceProvider).generateInviteCode("local_user");
       if (mounted) setState(() => _generatedCode = code);
     } catch (e) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Hata: $e")));
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("${DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'error_label')}: $e")));
     } finally {
       setState(() => _isLoading = false);
     }
@@ -36,11 +36,11 @@ class _SpotterScreenState extends ConsumerState<SpotterScreen> {
     try {
       await ref.read(spotterServiceProvider).joinPartner(_codeController.text, "local_user");
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("Partner başarıyla bağlandı!")));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'spotter_connected'))));
       }
       ref.invalidate(myPartnerIdProvider);
     } catch (e) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Hata: $e")));
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("${DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'error_label')}: $e")));
     } finally {
       setState(() => _isLoading = false);
     }
@@ -54,7 +54,7 @@ class _SpotterScreenState extends ConsumerState<SpotterScreen> {
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
-        title: Text("SPOTTER (ACCOUNTABILITY)", style: GoogleFonts.jetBrainsMono(fontWeight: FontWeight.bold, fontSize: 16)),
+        title: Text(DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'spotter_title').toUpperCase(), style: GoogleFonts.jetBrainsMono(fontWeight: FontWeight.bold, fontSize: 16)),
         backgroundColor: Colors.transparent,
         elevation: 0,
       ),
@@ -74,7 +74,7 @@ class _SpotterScreenState extends ConsumerState<SpotterScreen> {
                 }
               },
               loading: () => const Center(child: CircularProgressIndicator()),
-              error: (Object e, StackTrace s) => Text("Hata: $e"),
+              error: (Object e, StackTrace s) => Text("${DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'error_label')}: $e"),
             ),
           ],
         ),
@@ -112,7 +112,7 @@ class _SpotterScreenState extends ConsumerState<SpotterScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        Text("DAVET KODU OLUŞTUR", style: GoogleFonts.jetBrainsMono(fontSize: 12, fontWeight: FontWeight.bold)),
+        Text(DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'spotter_create_code').toUpperCase(), style: GoogleFonts.jetBrainsMono(fontSize: 12, fontWeight: FontWeight.bold)),
         const SizedBox(height: 12),
         if (_generatedCode != null)
           _buildGeneratedCodeCard(theme)
@@ -131,7 +131,7 @@ class _SpotterScreenState extends ConsumerState<SpotterScreen> {
             ),
           ),
         const SizedBox(height: 40),
-        Text("BİR PARTNER'A KATIL", style: GoogleFonts.jetBrainsMono(fontSize: 12, fontWeight: FontWeight.bold)),
+        Text(DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'spotter_join').toUpperCase(), style: GoogleFonts.jetBrainsMono(fontSize: 12, fontWeight: FontWeight.bold)),
         const SizedBox(height: 12),
         TextField(
           controller: _codeController,
@@ -157,7 +157,7 @@ class _SpotterScreenState extends ConsumerState<SpotterScreen> {
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
               padding: const EdgeInsets.all(16),
             ),
-            child: const Text("KOD İLE BAĞLAN", style: TextStyle(fontWeight: FontWeight.bold)),
+            child: Text(DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'spotter_connect_with_code').toUpperCase(), style: TextStyle(fontWeight: FontWeight.bold)),
           ),
         ),
       ],
@@ -179,17 +179,17 @@ class _SpotterScreenState extends ConsumerState<SpotterScreen> {
             style: GoogleFonts.jetBrainsMono(fontSize: 48, fontWeight: FontWeight.w900, letterSpacing: 10, color: theme.colorScheme.primary),
           ),
           const SizedBox(height: 8),
-          const Text("Arkadaşın bu kodu girerek sana bağlanabilir.", style: TextStyle(fontSize: 12, color: Colors.white54)),
+          Text(DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'spotter_code_hint'), style: TextStyle(fontSize: 12, color: Colors.white54)),
           const SizedBox(height: 16),
           TextButton.icon(
             onPressed: () {
               Clipboard.setData(ClipboardData(text: _generatedCode!));
               if (mounted) {
-                ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("Kod kopyalandı!")));
+                ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'code_copied'))));
               }
             },
             icon: const Icon(Icons.copy_rounded, size: 18),
-            label: const Text("KODU KOPYALA"),
+            label: Text(DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'copy_code')),
           ),
         ],
       ),
@@ -203,11 +203,11 @@ class _SpotterScreenState extends ConsumerState<SpotterScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        Text("PARTNER DURUMU (CANLI)", style: GoogleFonts.jetBrainsMono(fontSize: 12, fontWeight: FontWeight.bold)),
+        Text(DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'spotter_status_title').toUpperCase(), style: GoogleFonts.jetBrainsMono(fontSize: 12, fontWeight: FontWeight.bold)),
         const SizedBox(height: 12),
         statusAsync.when(
           data: (Map<String, dynamic>? status) {
-            if (status == null) return const Text("Veri bekleniyor...");
+            if (status == null) return Text(DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'waiting_data'));
             final bool isCrisis = status['isCrisis'] as bool? ?? false;
             
             return GlassContainer(
@@ -236,7 +236,7 @@ class _SpotterScreenState extends ConsumerState<SpotterScreen> {
                         // TODO: Implement instant message/nudge
                       },
                       style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
-                      child: const Text("ONA DESTEK MESAJI AT"),
+                      child: Text(DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'spotter_send_support')),
                     ),
                   ],
                 ],
@@ -244,7 +244,7 @@ class _SpotterScreenState extends ConsumerState<SpotterScreen> {
             );
           },
           loading: () => const Center(child: CircularProgressIndicator()),
-          error: (Object e, StackTrace s) => Text("Hata: $e"),
+          error: (Object e, StackTrace s) => Text("${DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'error_label')}: $e"),
         ),
       ],
     );

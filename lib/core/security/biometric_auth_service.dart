@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'package:zero_smoke/core/localization/dynamic_translations.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:local_auth/local_auth.dart';
@@ -179,7 +180,7 @@ class _BiometricCooldownDialogState extends State<BiometricCooldownDialog> {
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                 padding: const EdgeInsets.symmetric(vertical: 12),
               ),
-              child: const Text("Anladım", style: TextStyle(fontWeight: FontWeight.bold)),
+              child: Text(DynamicTranslations.get(Localizations.localeOf(context).languageCode, 'info_got_it'), style: TextStyle(fontWeight: FontWeight.bold)),
             ),
           ),
         ],

@@ -52,7 +52,7 @@ class _RelapseAutopsyScreenState extends ConsumerState<RelapseAutopsyScreen> {
                   foregroundColor: Colors.white,
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                 ),
-                child: const Text("ANALİZİ TAMAMLA", style: TextStyle(fontWeight: FontWeight.bold, letterSpacing: 1)),
+                child: Text(DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'complete_analysis'), style: TextStyle(fontWeight: FontWeight.bold, letterSpacing: 1)),
               ),
             ),
           ],

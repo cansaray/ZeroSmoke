@@ -489,7 +489,7 @@ class _MetricBreakdownSheetState extends State<MetricBreakdownSheet>
       });
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text("Canlı Döviz Kurları Güncellendi! 💱"),
+          content: Text(DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'currency_updated')),
           backgroundColor: Color(0xFF00E5FF),
           behavior: SnackBarBehavior.floating,
           duration: Duration(seconds: 2),

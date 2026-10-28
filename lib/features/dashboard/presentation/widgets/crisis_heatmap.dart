@@ -33,7 +33,7 @@ class CrisisHeatmap extends StatelessWidget {
           const Row(
             mainAxisAlignment: MainAxisAlignment.end,
             children: <Widget>[
-              Text("Düşük ", style: TextStyle(color: Colors.white38, fontSize: 9)),
+              Text("${DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'low')} ", style: TextStyle(color: Colors.white38, fontSize: 9)),
               _LegendBox(color: Colors.white10),
               _LegendBox(color: Color(0xFFEF4444), opacity: 0.3),
               _LegendBox(color: Color(0xFFEF4444), opacity: 0.6),
