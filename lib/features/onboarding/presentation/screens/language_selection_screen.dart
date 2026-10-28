@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../../../core/localization/dynamic_translations.dart';
 import '../../../../core/localization/locale_provider.dart';
 import '../../../../core/services/preferences_service.dart';
 import '../../../../core/theme/day_cycle_controller.dart';
@@ -138,7 +139,7 @@ class _LanguageSelectionScreenState extends ConsumerState<LanguageSelectionScree
                         ],
                         Expanded(
                           child: Text(
-                            "Dilinizi Seçin / Choose Your Language",
+                            DynamicTranslations.get(_selectedLanguageCode, 'select_language_title'),
                             style: GoogleFonts.plusJakartaSans(
                               fontSize: 20,
                               fontWeight: FontWeight.w800,
@@ -151,7 +152,7 @@ class _LanguageSelectionScreenState extends ConsumerState<LanguageSelectionScree
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      "Lütfen tercih ettiğiniz dili seçin / Select your preferred language",
+                      DynamicTranslations.get(_selectedLanguageCode, 'select_language_subtitle'),
                       style: GoogleFonts.plusJakartaSans(
                         fontSize: 13,
                         fontWeight: FontWeight.w500,
@@ -215,7 +216,9 @@ class _LanguageSelectionScreenState extends ConsumerState<LanguageSelectionScree
                       ),
                     ),
                     child: Text(
-                      widget.isFromSettings ? "Kaydet / Save" : "Devam Et / Continue",
+                      widget.isFromSettings
+                          ? DynamicTranslations.get(_selectedLanguageCode, 'save')
+                          : DynamicTranslations.get(_selectedLanguageCode, 'btn_continue'),
                       style: GoogleFonts.plusJakartaSans(
                         fontSize: 17,
                         fontWeight: FontWeight.w800,

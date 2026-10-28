@@ -1,6 +1,9 @@
 class DynamicTranslations {
   static const Map<String, Map<String, String>> _strings = {
     'tr': {
+      'select_language_title': 'Dilinizi Seçin',
+      'select_language_subtitle': 'Lütfen tercih ettiğiniz dili seçin',
+
       'unit_minute_plural': 'DAKİKA',
       'unit_hour_plural': 'SAAT',
       'unit_day_plural': 'GÜN',
@@ -348,6 +351,9 @@ class DynamicTranslations {
       'menu_logout': 'Çıkış Yap',
     },
     'en': {
+      'select_language_title': 'Select Your Language',
+      'select_language_subtitle': 'Please select your preferred language',
+
       'unit_minute_plural': 'MINUTES',
       'unit_hour_plural': 'HOURS',
       'unit_day_plural': 'DAYS',
@@ -689,6 +695,9 @@ class DynamicTranslations {
       'menu_logout': 'Log Out',
     },
     'de': {
+      'select_language_title': 'Wählen Sie Ihre Sprache',
+      'select_language_subtitle': 'Bitte wählen Sie Ihre bevorzugte Sprache',
+
       'unit_minute_plural': 'MINUTEN',
       'unit_hour_plural': 'STUNDEN',
       'unit_day_plural': 'TAGE',
@@ -1030,6 +1039,9 @@ class DynamicTranslations {
       'menu_logout': 'Abmelden',
     },
     'es': {
+      'select_language_title': 'Selecciona Tu Idioma',
+      'select_language_subtitle': 'Por favor seleccione su idioma preferido',
+
       'unit_minute_plural': 'MINUTOS',
       'unit_hour_plural': 'HORAS',
       'unit_day_plural': 'DÍAS',
@@ -1371,6 +1383,9 @@ class DynamicTranslations {
       'menu_logout': 'Cerrar Sesión',
     },
     'fr': {
+      'select_language_title': 'Choisissez Votre Langue',
+      'select_language_subtitle': 'Veuillez sélectionner votre langue préférée',
+
       'unit_minute_plural': 'MINUTES',
       'unit_hour_plural': 'HEURES',
       'unit_day_plural': 'JOURS',
@@ -1712,6 +1727,9 @@ class DynamicTranslations {
       'menu_logout': 'Déconnexion',
     },
     'it': {
+      'select_language_title': 'Seleziona la Tua Lingua',
+      'select_language_subtitle': 'Seleziona la lingua preferita',
+
       'unit_minute_plural': 'MINUTI',
       'unit_hour_plural': 'ORE',
       'unit_day_plural': 'GIORNI',
@@ -2053,6 +2071,9 @@ class DynamicTranslations {
       'menu_logout': 'Esci',
     },
     'ru': {
+      'select_language_title': 'Выберите ваш язык',
+      'select_language_subtitle': 'Пожалуйста, выберите предпочитаемый язык',
+
       'unit_minute_plural': 'МИНУТ',
       'unit_hour_plural': 'ЧАСОВ',
       'unit_day_plural': 'ДНЕЙ',
@@ -2394,6 +2415,9 @@ class DynamicTranslations {
       'menu_logout': 'Выйти',
     },
     'ja': {
+      'select_language_title': '言語を選択してください',
+      'select_language_subtitle': 'ご希望の言語を選択してください',
+
       'unit_minute_plural': '分',
       'unit_hour_plural': '時間',
       'unit_day_plural': '日',
