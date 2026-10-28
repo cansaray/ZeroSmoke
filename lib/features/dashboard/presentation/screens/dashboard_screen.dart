@@ -1004,11 +1004,11 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                                                   children: [
                                                     Expanded(
                                                       child: BentoCard(
-                                                        title: DynamicTranslations.get(ProviderScope.containerOf(context).read(localeProvider).languageCode, 'total_savings'),
+                                                        title: DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'total_savings'),
                                                         value: CurrencyFormatter.format(metrics.savedMoney),
                                                         accentColor: const Color(0xFF10B981),
                                                         onTap: () {
-                                                          final lang = ProviderScope.containerOf(context).read(localeProvider).languageCode;
+                                                          final lang = ref.watch(localeProvider).languageCode;
                                                           showMetricInfoDialog(
                                                             context,
                                                             title: DynamicTranslations.get(lang, 'savings_title'),
@@ -1027,11 +1027,11 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                                                     const SizedBox(width: 6),
                                                     Expanded(
                                                       child: BentoCard(
-                                                        title: DynamicTranslations.get(ProviderScope.containerOf(context).read(localeProvider).languageCode, 'life_regained'),
+                                                        title: DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'life_regained'),
                                                         value: _formatLifeRegained(metrics.lifeRegainedMinutes, ref.watch(localeProvider).languageCode),
                                                         accentColor: const Color(0xFFFF2A6D),
                                                         onTap: () {
-                                                          final lang = ProviderScope.containerOf(context).read(localeProvider).languageCode;
+                                                          final lang = ref.watch(localeProvider).languageCode;
                                                           showMetricInfoDialog(
                                                             context,
                                                             title: DynamicTranslations.get(lang, 'life_title'),
@@ -1056,11 +1056,11 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                                                   children: [
                                                     Expanded(
                                                       child: BentoCard(
-                                                        title: DynamicTranslations.get(ProviderScope.containerOf(context).read(localeProvider).languageCode, 'smoke_free'),
+                                                        title: DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'smoke_free'),
                                                         value: CurrencyFormatter.formatInteger(metrics.notSmokedCount, suffix: AppLocalizations.of(context)?.pieces ?? 'Adet'),
                                                         accentColor: const Color(0xFF00E5FF),
                                                         onTap: () {
-                                                          final lang = ProviderScope.containerOf(context).read(localeProvider).languageCode;
+                                                          final lang = ref.watch(localeProvider).languageCode;
                                                           showMetricInfoDialog(
                                                             context,
                                                             title: DynamicTranslations.get(lang, 'smoke_free_title'),
@@ -1079,11 +1079,11 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                                                     const SizedBox(width: 6),
                                                     Expanded(
                                                       child: BentoCard(
-                                                        title: DynamicTranslations.get(ProviderScope.containerOf(context).read(localeProvider).languageCode, 'clean_breath'),
+                                                        title: DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'clean_breath'),
                                                         value: CurrencyFormatter.formatInteger((metrics.notSmokedCount * 0.5).toInt(), suffix: 'L'),
                                                         accentColor: const Color(0xFF8B5CF6),
                                                         onTap: () {
-                                                          final lang = ProviderScope.containerOf(context).read(localeProvider).languageCode;
+                                                          final lang = ref.watch(localeProvider).languageCode;
                                                           showMetricInfoDialog(
                                                             context,
                                                             title: DynamicTranslations.get(lang, 'clean_breath_title'),
@@ -1113,11 +1113,11 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                                                   children: [
                                                     Expanded(
                                                       child: BentoCard(
-                                                        title: DynamicTranslations.get(ProviderScope.containerOf(context).read(localeProvider).languageCode, 'current_rank'),
-                                                        value: currentRank.getLocalizedTitle(ProviderScope.containerOf(context).read(localeProvider).languageCode),
+                                                        title: DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'current_rank'),
+                                                        value: currentRank.getLocalizedTitle(ref.watch(localeProvider).languageCode),
                                                         accentColor: currentRank.primaryColor,
                                                         onTap: () {
-                                                          final lang = ProviderScope.containerOf(context).read(localeProvider).languageCode;
+                                                          final lang = ref.watch(localeProvider).languageCode;
                                                           showMetricInfoDialog(
                                                             context,
                                                             title: DynamicTranslations.get(lang, 'rank_title'),
@@ -1136,11 +1136,11 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                                                     const SizedBox(width: 6),
                                                     Expanded(
                                                       child: BentoCard(
-                                                        title: DynamicTranslations.get(ProviderScope.containerOf(context).read(localeProvider).languageCode, 'willpower_streak'),
+                                                        title: DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'willpower_streak'),
                                                         value: "${metrics.days} ${metrics.days == 1 ? DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'day') : DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'day_plural')}",
                                                         accentColor: const Color(0xFFF59E0B),
                                                         onTap: () {
-                                                          final lang = ProviderScope.containerOf(context).read(localeProvider).languageCode;
+                                                          final lang = ref.watch(localeProvider).languageCode;
                                                           showMetricInfoDialog(
                                                             context,
                                                             title: DynamicTranslations.get(lang, 'streak_title'),
@@ -1165,13 +1165,13 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                                                   children: [
                                                     Expanded(
                                                       child: BentoCard(
-                                                        title: DynamicTranslations.get(ProviderScope.containerOf(context).read(localeProvider).languageCode, 'health_recovery'),
+                                                        title: DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'health_recovery'),
                                                         value: ref.watch(localeProvider).languageCode == 'tr'
                                                             ? "%${(metrics.healthRecoveryProgress * 100).toInt()}"
                                                             : "${(metrics.healthRecoveryProgress * 100).toInt()}%",
                                                         accentColor: const Color(0xFFEC4899),
                                                         onTap: () {
-                                                          final lang = ProviderScope.containerOf(context).read(localeProvider).languageCode;
+                                                          final lang = ref.watch(localeProvider).languageCode;
                                                           showMetricInfoDialog(
                                                             context,
                                                             title: DynamicTranslations.get(lang, 'health_title'),
@@ -1487,7 +1487,7 @@ void _showMilestoneDetailSheet(BuildContext context, HealthMilestone milestone, 
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        milestone.getLocalizedTitle(ProviderScope.containerOf(context).read(localeProvider).languageCode),
+                        milestone.getLocalizedTitle(Localizations.localeOf(context).languageCode),
                         style: GoogleFonts.plusJakartaSans(
                           fontSize: 18,
                           fontWeight: FontWeight.w800,
@@ -1538,7 +1538,7 @@ void _showMilestoneDetailSheet(BuildContext context, HealthMilestone milestone, 
             ),
             const SizedBox(height: 16),
             Text(
-              milestone.getLocalizedDescription(ProviderScope.containerOf(context).read(localeProvider).languageCode),
+              milestone.getLocalizedDescription(Localizations.localeOf(context).languageCode),
               style: GoogleFonts.plusJakartaSans(
                 fontSize: 14,
                 fontWeight: FontWeight.w500,
