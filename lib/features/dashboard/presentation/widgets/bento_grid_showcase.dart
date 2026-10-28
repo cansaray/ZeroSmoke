@@ -8,6 +8,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import '../../domain/analytics_calculation_engine.dart';
 import '../screens/dream_chest_screen.dart';
+import 'hero_timer_card.dart';
 import 'metric_info_dialog.dart';
 
 /// Geçmiş Bilanço 3D Flip Card (Tütüne Harcanan Net Tutar vs. Yatırım Fırsat Maliyeti)
@@ -1039,86 +1040,51 @@ class _FutureSavingsForecastCardState
                             Column(
                               mainAxisSize: MainAxisSize.min,
                               children: <Widget>[
-                                // Circular Node Indicator
+                                // Circular Orbit Gauge Node Indicator
                                 SizedBox(
                                   width: 50,
                                   height: 50,
-                                  child: isCompleted
-                                      ? Container(
-                                          decoration: BoxDecoration(
-                                            shape: BoxShape.circle,
-                                            color: const Color(0xFF10B981)
-                                                .withValues(alpha: 0.18),
-                                            border: Border.all(
-                                              color: const Color(0xFF10B981),
-                                              width: 2.2,
-                                            ),
-                                            boxShadow: <BoxShadow>[
-                                              BoxShadow(
-                                                color: const Color(0xFF10B981)
-                                                    .withValues(alpha: 0.35),
-                                                blurRadius: 10,
-                                                spreadRadius: 1,
+                                  child: Stack(
+                                    alignment: Alignment.center,
+                                    children: <Widget>[
+                                      CustomPaint(
+                                        size: const Size(50, 50),
+                                        painter: OrbitGaugePainter(
+                                          progress: isCompleted ? 1.0 : progress,
+                                          accentColor: isCompleted
+                                              ? const Color(0xFF10B981)
+                                              : const Color(0xFF38BDF8),
+                                          trackColor: Colors.white,
+                                        ),
+                                      ),
+                                      Center(
+                                        child: Column(
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.center,
+                                          children: <Widget>[
+                                            if (isCompleted) ...<Widget>[
+                                              const Icon(
+                                                Icons.check_rounded,
+                                                size: 13,
+                                                color: Color(0xFF10B981),
                                               ),
                                             ],
-                                          ),
-                                          child: Center(
-                                            child: Column(
-                                              mainAxisAlignment:
-                                                  MainAxisAlignment.center,
-                                              children: <Widget>[
-                                                const Icon(
-                                                  Icons.check_circle_rounded,
-                                                  size: 14,
-                                                  color: Color(0xFF10B981),
-                                                ),
-                                                const SizedBox(height: 1),
-                                                Text(
-                                                  milestone.label,
-                                                  textAlign: TextAlign.center,
-                                                  style:
-                                                      GoogleFonts.plusJakartaSans(
-                                                    fontSize: 8.5,
-                                                    fontWeight: FontWeight.w900,
-                                                    color: const Color(0xFF10B981),
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                        )
-                                      : Stack(
-                                          alignment: Alignment.center,
-                                          children: <Widget>[
-                                            SizedBox(
-                                              width: 50,
-                                              height: 50,
-                                              child: CircularProgressIndicator(
-                                                value: progress,
-                                                strokeWidth: 3.2,
-                                                strokeCap: StrokeCap.round,
-                                                backgroundColor: Colors.white
-                                                    .withValues(alpha: 0.08),
-                                                valueColor:
-                                                    const AlwaysStoppedAnimation<
-                                                        Color>(
-                                                  Color(0xFF38BDF8),
-                                                ),
-                                              ),
-                                            ),
-                                            Center(
-                                              child: Text(
-                                                milestone.label,
-                                                textAlign: TextAlign.center,
-                                                style: GoogleFonts.plusJakartaSans(
-                                                  fontSize: 9.5,
-                                                  fontWeight: FontWeight.w800,
-                                                  color: const Color(0xFF38BDF8),
-                                                ),
+                                            Text(
+                                              milestone.label,
+                                              textAlign: TextAlign.center,
+                                              style: GoogleFonts.plusJakartaSans(
+                                                fontSize: isCompleted ? 8.0 : 9.0,
+                                                fontWeight: FontWeight.w900,
+                                                color: isCompleted
+                                                    ? const Color(0xFF10B981)
+                                                    : const Color(0xFF38BDF8),
                                               ),
                                             ),
                                           ],
                                         ),
+                                      ),
+                                    ],
+                                  ),
                                 ),
 
                                 const SizedBox(height: 8),

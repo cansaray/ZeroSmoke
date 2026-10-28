@@ -112,6 +112,43 @@ class DashboardNotifier extends _$DashboardNotifier {
     await _loadData();
   }
 
+  Future<void> updateSavingsGoalPrice(String title, double newAmount, {String? iconPath, int? id}) async {
+    final IsarService isar = ref.read(isarServiceProvider);
+    final Isar db = await isar.db;
+
+    if (id != null && id > 0) {
+      final DreamChestGoal? existing = await db.dreamChestGoals.get(id);
+      if (existing != null) {
+        existing.targetAmount = newAmount;
+        await db.writeTxn(() => db.dreamChestGoals.put(existing));
+      } else {
+        final DreamChestGoal newGoal = DreamChestGoal(
+          title: title,
+          targetAmount: newAmount,
+          iconPath: iconPath ?? "🎁",
+          createdAt: DateTime.now(),
+        )..id = id;
+        await db.writeTxn(() => db.dreamChestGoals.put(newGoal));
+      }
+    } else {
+      final List<DreamChestGoal> goals = await db.dreamChestGoals.where().findAll();
+      final DreamChestGoal? match = goals.where((g) => g.title == title).firstOrNull;
+      if (match != null) {
+        match.targetAmount = newAmount;
+        await db.writeTxn(() => db.dreamChestGoals.put(match));
+      } else {
+        final DreamChestGoal newGoal = DreamChestGoal(
+          title: title,
+          targetAmount: newAmount,
+          iconPath: iconPath ?? "🎁",
+          createdAt: DateTime.now(),
+        );
+        await db.writeTxn(() => db.dreamChestGoals.put(newGoal));
+      }
+    }
+    await _loadData();
+  }
+
   Future<void> deleteSavingsGoal(int id) async {
     final IsarService isar = ref.read(isarServiceProvider);
     final Isar db = await isar.db;

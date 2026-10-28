@@ -677,6 +677,119 @@ class _GoalCardState extends ConsumerState<_GoalCard> with SingleTickerProviderS
     HapticFeedback.mediumImpact();
   }
 
+  void _showEditPriceDialog(BuildContext context) {
+    HapticFeedback.mediumImpact();
+    final TextEditingController amountController = TextEditingController(
+      text: widget.goal.targetAmount.toInt().toString(),
+    );
+    final DayCycleTheme dayCycleTheme = widget.dayCycleTheme;
+
+    showDialog<void>(
+      context: context,
+      builder: (BuildContext dialogContext) {
+        return AlertDialog(
+          backgroundColor: const Color(0xFF0F141C),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+            side: BorderSide(
+              color: dayCycleTheme.accentColor.withValues(alpha: 0.4),
+              width: 1,
+            ),
+          ),
+          title: Text(
+            "HEDEF FİYATINI DÜZENLE",
+            style: GoogleFonts.plusJakartaSans(
+              fontSize: 15,
+              fontWeight: FontWeight.w900,
+              color: Colors.white,
+              letterSpacing: 0.5,
+            ),
+          ),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                "${widget.goal.title ?? 'Hedef'} için yeni hedef tutar girin:",
+                style: GoogleFonts.plusJakartaSans(
+                  fontSize: 12,
+                  color: Colors.white70,
+                ),
+              ),
+              const SizedBox(height: 14),
+              TextField(
+                controller: amountController,
+                keyboardType: TextInputType.number,
+                autofocus: true,
+                style: GoogleFonts.plusJakartaSans(color: Colors.white),
+                decoration: InputDecoration(
+                  labelText: "Yeni Tutar (₺)",
+                  labelStyle: GoogleFonts.plusJakartaSans(color: Colors.white60),
+                  filled: true,
+                  fillColor: Colors.white.withValues(alpha: 0.08),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(14),
+                    borderSide: BorderSide.none,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: const Text("İptal", style: TextStyle(color: Colors.white54)),
+            ),
+            ElevatedButton(
+              onPressed: () {
+                final double? newAmount = double.tryParse(amountController.text.trim());
+                if (newAmount != null && newAmount > 0) {
+                  final String title = widget.goal.title ?? "İsimsiz Hedef";
+                  ref.read(dashboardNotifierProvider.notifier).updateSavingsGoalPrice(
+                    title,
+                    newAmount,
+                    iconPath: widget.goal.iconPath,
+                    id: widget.goal.id,
+                  );
+
+                  final QuitStats? stats = ref.read(quitStatsProvider).value;
+                  if (stats?.dreamChestName == title) {
+                    ref.read(userStatsNotifierProvider.notifier).setActiveDreamChestGoal(
+                      title,
+                      newAmount,
+                    );
+                  }
+
+                  Navigator.pop(dialogContext);
+                  HapticFeedback.heavyImpact();
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(
+                        "\"$title\" hedef fiyatı ${formatCurrency(newAmount)} olarak güncellendi! ✨",
+                        style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.bold),
+                      ),
+                      backgroundColor: dayCycleTheme.accentColor,
+                      duration: const Duration(seconds: 2),
+                      behavior: SnackBarBehavior.floating,
+                    ),
+                  );
+                }
+              },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: dayCycleTheme.accentColor,
+                foregroundColor: Colors.white,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
+              child: const Text("Kaydet", style: TextStyle(fontWeight: FontWeight.bold)),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final DayCycleTheme dayCycleTheme = widget.dayCycleTheme;
@@ -932,13 +1045,31 @@ class _GoalCardState extends ConsumerState<_GoalCard> with SingleTickerProviderS
                   ),
                 ),
                 const SizedBox(height: 1),
-                Text(
-                  formatCurrency(widget.goal.targetAmount),
-                  style: GoogleFonts.jetBrainsMono(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w800,
-                    color: dayCycleTheme.textPrimary,
-                  ),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      formatCurrency(widget.goal.targetAmount),
+                      style: GoogleFonts.jetBrainsMono(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w800,
+                        color: dayCycleTheme.textPrimary,
+                      ),
+                    ),
+                    const SizedBox(width: 4),
+                    InkWell(
+                      onTap: () => _showEditPriceDialog(context),
+                      borderRadius: BorderRadius.circular(10),
+                      child: Padding(
+                        padding: const EdgeInsets.all(3),
+                        child: Icon(
+                          Icons.edit_outlined,
+                          size: 14,
+                          color: dayCycleTheme.accentText,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),
