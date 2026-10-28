@@ -882,7 +882,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                               switchInCurve: Curves.easeInOutCubic,
                               switchOutCurve: Curves.easeInOutCubic,
                               child: Text(
-                                _showAppName ? "Nefes+" : _getGreetingText(ref),
+                                _showAppName
+                                    ? DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'app_name')
+                                    : _getGreetingText(ref),
                                 key: ValueKey<bool>(_showAppName),
                                 style: GoogleFonts.plusJakartaSans(
                                   color: Colors.white,
