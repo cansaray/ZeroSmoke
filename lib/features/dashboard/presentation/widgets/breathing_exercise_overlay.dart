@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../../../core/localization/dynamic_translations.dart';
+import '../../../../core/localization/locale_provider.dart';
 import '../../../../core/theme/smoke_free_color_engine.dart';
 import '../providers/breathing_provider.dart';
 import '../providers/stats_provider.dart';
@@ -135,14 +137,14 @@ class _BreathingExerciseOverlayState extends ConsumerState<BreathingExerciseOver
     }
   }
 
-  String _getPhaseTitle(BreathingPhase phase) {
+  String _getPhaseTitle(BreathingPhase phase, String langCode) {
     switch (phase) {
       case BreathingPhase.inhale:
-        return "NEFES AL";
+        return DynamicTranslations.get(langCode, 'breath_inhale');
       case BreathingPhase.hold:
-        return "TUT";
+        return DynamicTranslations.get(langCode, 'breath_hold');
       case BreathingPhase.exhale:
-        return "VER";
+        return DynamicTranslations.get(langCode, 'breath_exhale');
       case BreathingPhase.idle:
         return "";
     }
@@ -171,7 +173,8 @@ class _BreathingExerciseOverlayState extends ConsumerState<BreathingExerciseOver
       });
     }
 
-    final String phaseTitle = _getPhaseTitle(breathingState.phase);
+    final String langCode = ref.watch(localeProvider).languageCode;
+    final String phaseTitle = _getPhaseTitle(breathingState.phase, langCode);
     final Color phaseColor = dynamicTimerColor;
 
     return Scaffold(
@@ -220,7 +223,7 @@ class _BreathingExerciseOverlayState extends ConsumerState<BreathingExerciseOver
               child: IconButton(
                 icon: const Icon(Icons.close_rounded, size: 24),
                 color: Colors.white70,
-                tooltip: "Egzersizi Bitir",
+                tooltip: DynamicTranslations.get(langCode, 'breath_end_exercise'),
                 onPressed: () {
                   HapticFeedback.lightImpact();
                   ref.read(breathingProvider.notifier).stopExercise();
@@ -405,7 +408,7 @@ class _BreathingExerciseOverlayState extends ConsumerState<BreathingExerciseOver
                           ],
                         ),
                         child: Text(
-                          "Egzersizi Bitir",
+                          DynamicTranslations.get(langCode, 'breath_end_exercise'),
                           style: GoogleFonts.plusJakartaSans(
                             color: Colors.white,
                             fontSize: 14,

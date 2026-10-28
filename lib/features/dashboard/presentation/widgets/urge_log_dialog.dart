@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../../../core/localization/dynamic_translations.dart';
+import '../../../../core/localization/locale_provider.dart';
 import '../../../../core/theme/smoke_free_color_engine.dart';
 import '../providers/crisis_log_provider.dart';
 import '../providers/forecasting_provider.dart';
@@ -41,6 +43,15 @@ class _UrgeLogDialogState extends ConsumerState<UrgeLogDialog> {
         : const Color(0xFFEF4444); // default red
 
     final Color targetIntensityColor = dynamicTimerColor;
+    final String langCode = ref.watch(localeProvider).languageCode;
+
+    final List<Map<String, String>> triggerOptions = [
+      {'key': 'Stres', 'label': DynamicTranslations.get(langCode, 'trigger_stress')},
+      {'key': 'Yemek Sonrası', 'label': DynamicTranslations.get(langCode, 'trigger_after_meal')},
+      {'key': 'Alkol', 'label': DynamicTranslations.get(langCode, 'trigger_alcohol')},
+      {'key': 'Sosyal', 'label': DynamicTranslations.get(langCode, 'trigger_social')},
+      {'key': 'Sıkılma', 'label': DynamicTranslations.get(langCode, 'trigger_boredom')},
+    ];
 
     return PopScope(
       onPopInvokedWithResult: (bool didPop, dynamic result) {
@@ -56,7 +67,7 @@ class _UrgeLogDialogState extends ConsumerState<UrgeLogDialog> {
           elevation: 0,
           centerTitle: true,
           title: Text(
-            "KRİZ GÜNLÜĞÜ",
+            DynamicTranslations.get(langCode, 'urge_log_title'),
             style: GoogleFonts.plusJakartaSans(
               color: Colors.white,
               fontWeight: FontWeight.bold,
@@ -66,7 +77,7 @@ class _UrgeLogDialogState extends ConsumerState<UrgeLogDialog> {
           ),
           leading: IconButton(
             icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white, size: 20),
-            tooltip: "Geri Dön",
+            tooltip: DynamicTranslations.get(langCode, 'back_tooltip'),
             onPressed: () {
               HapticFeedback.lightImpact();
               Navigator.of(context).pop();
@@ -82,7 +93,7 @@ class _UrgeLogDialogState extends ConsumerState<UrgeLogDialog> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
                 Text(
-                  "Şu an ne hissediyorsun?",
+                  DynamicTranslations.get(langCode, 'urge_log_question'),
                   style: GoogleFonts.plusJakartaSans(
                     color: Colors.white,
                     fontSize: 22,
@@ -157,7 +168,7 @@ class _UrgeLogDialogState extends ConsumerState<UrgeLogDialog> {
                                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                 children: <Widget>[
                                   Text(
-                                    "İSTEK ŞİDDETİ",
+                                    DynamicTranslations.get(langCode, 'urge_log_intensity'),
                                     style: GoogleFonts.plusJakartaSans(
                                       color: Colors.white70,
                                       fontWeight: FontWeight.bold,
@@ -223,7 +234,7 @@ class _UrgeLogDialogState extends ConsumerState<UrgeLogDialog> {
 
                 // Trigger Chips
                 Text(
-                  "TETİKLEYİCİ",
+                  DynamicTranslations.get(langCode, 'urge_log_trigger'),
                   style: GoogleFonts.plusJakartaSans(
                     color: Colors.white,
                     fontWeight: FontWeight.bold,
@@ -235,12 +246,14 @@ class _UrgeLogDialogState extends ConsumerState<UrgeLogDialog> {
                 Wrap(
                   spacing: 8,
                   runSpacing: 8,
-                  children: _triggers.map((String t) {
-                    final bool isSelected = _selectedTrigger == t;
+                  children: triggerOptions.map((Map<String, String> item) {
+                    final String key = item['key']!;
+                    final String label = item['label']!;
+                    final bool isSelected = _selectedTrigger == key;
                     return GestureDetector(
                       onTap: () {
                         HapticFeedback.selectionClick();
-                        setState(() => _selectedTrigger = isSelected ? null : t);
+                        setState(() => _selectedTrigger = isSelected ? null : key);
                       },
                       child: AnimatedContainer(
                         duration: const Duration(milliseconds: 200),
@@ -259,7 +272,7 @@ class _UrgeLogDialogState extends ConsumerState<UrgeLogDialog> {
                           ),
                         ),
                         child: Text(
-                          t,
+                          label,
                           style: GoogleFonts.plusJakartaSans(
                             color: isSelected ? Colors.white : Colors.white70,
                             fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
@@ -275,7 +288,7 @@ class _UrgeLogDialogState extends ConsumerState<UrgeLogDialog> {
 
                 // Notes Input
                 Text(
-                  "NOTLARINIZ",
+                  DynamicTranslations.get(langCode, 'urge_log_notes'),
                   style: GoogleFonts.plusJakartaSans(
                     color: Colors.white,
                     fontWeight: FontWeight.bold,
@@ -293,7 +306,7 @@ class _UrgeLogDialogState extends ConsumerState<UrgeLogDialog> {
                     fontWeight: FontWeight.w500,
                   ),
                   decoration: InputDecoration(
-                    hintText: "Düşüncelerini buraya yaz... (Örn: Çok stresliyim)",
+                    hintText: DynamicTranslations.get(langCode, 'urge_log_hint'),
                     hintStyle: GoogleFonts.plusJakartaSans(
                       color: Colors.white38,
                       fontSize: 12,
@@ -375,7 +388,7 @@ class _UrgeLogDialogState extends ConsumerState<UrgeLogDialog> {
                                 const Icon(Icons.add_task_rounded, color: Colors.white),
                                 const SizedBox(width: 8),
                                 Text(
-                                  "GÜNLÜĞE EKLE",
+                                  DynamicTranslations.get(langCode, 'urge_log_save_btn'),
                                   style: GoogleFonts.plusJakartaSans(
                                     fontWeight: FontWeight.bold,
                                     letterSpacing: 1.5,
