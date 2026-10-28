@@ -102,7 +102,7 @@ class _HealthMilestoneCardState extends ConsumerState<HealthMilestoneCard> with 
                     fit: BoxFit.scaleDown,
                     alignment: Alignment.centerLeft,
                     child: Text(
-                      widget.milestone.title,
+                      widget.milestone.getLocalizedTitle(ref.watch(localeProvider).languageCode),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: standardizedTitleStyle,
@@ -190,7 +190,7 @@ class _HealthMilestoneCardState extends ConsumerState<HealthMilestoneCard> with 
                     fit: BoxFit.scaleDown,
                     alignment: Alignment.centerLeft,
                     child: Text(
-                      widget.milestone.title,
+                      widget.milestone.getLocalizedTitle(ref.watch(localeProvider).languageCode),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: standardizedTitleStyle,
@@ -203,7 +203,7 @@ class _HealthMilestoneCardState extends ConsumerState<HealthMilestoneCard> with 
             ),
             const SizedBox(height: 12),
             Text(
-              widget.milestone.description,
+              widget.milestone.getLocalizedDescription(ref.watch(localeProvider).languageCode),
               style: GoogleFonts.plusJakartaSans(
                 color: Colors.white70,
                 fontSize: 12.5,
