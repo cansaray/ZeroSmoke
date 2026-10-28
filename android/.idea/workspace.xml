@@ -10,6 +10,9 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="8c8712cb-0d9a-46aa-8787-eef149584f99" name="Changes" comment="">
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../lib/features/dashboard/presentation/screens/dashboard_screen.dart" beforeDir="false" afterPath="$PROJECT_DIR$/../lib/features/dashboard/presentation/screens/dashboard_screen.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../lib/features/dashboard/presentation/screens/dream_chest_screen.dart" beforeDir="false" afterPath="$PROJECT_DIR$/../lib/features/dashboard/presentation/screens/dream_chest_screen.dart" afterDir="false" />
       <change beforePath="$USER_HOME$/development/flutter/pubspec.lock" beforeDir="false" afterPath="$USER_HOME$/development/flutter/pubspec.lock" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
@@ -20,7 +23,7 @@
   <component name="ClangdSettings">
     <option name="formatViaClangd" value="false" />
   </component>
-  <component name="ExecutionTargetManager" SELECTED_TARGET="device_and_snapshot_combo_box_target[LocalEmulator::path=/home/kadircansaray/.android/avd/Pixel_7.avd]" />
+  <component name="ExecutionTargetManager" SELECTED_TARGET="device_and_snapshot_combo_box_target[PhysicalDevice::serial=AXUG025103005711]" />
   <component name="ExternalProjectsData">
     <projectState path="$PROJECT_DIR$">
       <ProjectState />

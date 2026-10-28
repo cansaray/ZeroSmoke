@@ -16,6 +16,9 @@ import 'package:zero_smoke/core/ui/animations/breathing_circle.dart';
 import 'package:zero_smoke/core/utils/currency_formatter.dart';
 import 'package:zero_smoke/l10n/app_localizations.dart';
 import 'package:zero_smoke/features/achievements/presentation/providers/medal_ceremony_provider.dart';
+import 'package:zero_smoke/features/dashboard/domain/models/dream_chest_goal.dart';
+import 'package:zero_smoke/core/theme/smoke_free_color_engine.dart';
+import 'package:zero_smoke/features/dashboard/presentation/providers/dashboard_provider.dart';
 import 'package:zero_smoke/features/dashboard/presentation/providers/focus_provider.dart';
 import 'package:zero_smoke/features/dashboard/presentation/providers/milestone_provider.dart';
 import 'package:zero_smoke/features/dashboard/presentation/providers/mood_provider.dart';
@@ -36,6 +39,7 @@ import '../widgets/metric_info_dialog.dart';
 import '../widgets/animated_mood_emoji.dart';
 import '../widgets/mood_selection_bottom_sheet.dart';
 import '../widgets/hero_timer_card.dart';
+import '../widgets/motivational_quote_wall_art_widget.dart';
 
 class DashboardScreen extends ConsumerStatefulWidget {
   const DashboardScreen({super.key});
@@ -56,6 +60,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
   bool _showAppName = false;
 
   bool _isZenMode = false;
+  bool _showQuoteWallArt = false;
 
   String _formatLifeRegained(double minutes) {
     if (minutes >= 1440) {
@@ -716,6 +721,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
     final GamificationRank currentRank =
         GamificationRank.fromDuration(metrics.duration);
 
+    final Color dynamicTimerColor =
+        SmokeFreeColorEngine.getColorForDuration(metrics.duration);
+
 
     final double progressValue =
         ((metrics.duration.inSeconds % 86400) / 86400.0).clamp(0.02, 1.0);
@@ -820,18 +828,27 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
 
                       // Center: Animated Greeting / App Name
                       Expanded(
-                        child: Center(
-                          child: AnimatedSwitcher(
-                            duration: const Duration(milliseconds: 1500),
-                            switchInCurve: Curves.easeInOutCubic,
-                            switchOutCurve: Curves.easeInOutCubic,
-                            child: Text(
-                              _showAppName ? "Nefes+" : _getGreetingText(ref),
-                              key: ValueKey<bool>(_showAppName),
-                              style: GoogleFonts.plusJakartaSans(
-                                color: Colors.white,
-                                fontSize: 18,
-                                fontWeight: FontWeight.w700,
+                        child: GestureDetector(
+                          onTap: () {
+                            HapticFeedback.mediumImpact();
+                            setState(() {
+                              _showQuoteWallArt = !_showQuoteWallArt;
+                            });
+                          },
+                          behavior: HitTestBehavior.opaque,
+                          child: Center(
+                            child: AnimatedSwitcher(
+                              duration: const Duration(milliseconds: 1500),
+                              switchInCurve: Curves.easeInOutCubic,
+                              switchOutCurve: Curves.easeInOutCubic,
+                              child: Text(
+                                _showAppName ? "Nefes+" : _getGreetingText(ref),
+                                key: ValueKey<bool>(_showAppName),
+                                style: GoogleFonts.plusJakartaSans(
+                                  color: Colors.white,
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.w700,
+                                ),
                               ),
                             ),
                           ),
@@ -902,16 +919,25 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                               )
                             : Column(
                                 children: [
-                                  // 2. Top Section: Büyütülmüş Devasa Kronometre (Focal Time Center)
+                                  // 2. Top Section: Büyütülmüş Devasa Kronometre VEYA Motivasyon Duvarı
                                   Expanded(
                                     flex: 6,
-                                    child: HeroTimerCard(
-                                      metrics: metrics,
-                                      currentRank: currentRank,
-                                      progressValue: progressValue,
-                                      onLongPress: () =>
-                                          _showTimerStyleMenu(context, ref),
-                                    ),
+                                    child: _showQuoteWallArt
+                                        ? MotivationalQuoteWallArtWidget(
+                                            accentColor: dynamicTimerColor,
+                                            onClose: () {
+                                              setState(() {
+                                                _showQuoteWallArt = false;
+                                              });
+                                            },
+                                          )
+                                        : HeroTimerCard(
+                                            metrics: metrics,
+                                            currentRank: currentRank,
+                                            progressValue: progressValue,
+                                            onLongPress: () =>
+                                                _showTimerStyleMenu(context, ref),
+                                          ),
                                   ),
 
                               const SizedBox(height: 6),
@@ -1116,13 +1142,40 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                                                     Expanded(
                                                       child: Builder(
                                                         builder: (context) {
-                                                          final double dreamPct = (metrics.dreamChestCost != null && metrics.dreamChestCost! > 0)
-                                                              ? (metrics.savedMoney / metrics.dreamChestCost!).clamp(0.0, 1.0)
+                                                          final dashboardState = ref.watch(dashboardNotifierProvider);
+                                                          String goalName;
+                                                          double goalCost;
+
+                                                          if (metrics.dreamChestName != null &&
+                                                              metrics.dreamChestName!.trim().isNotEmpty &&
+                                                              metrics.dreamChestCost != null &&
+                                                              metrics.dreamChestCost! > 0) {
+                                                            goalName = metrics.dreamChestName!;
+                                                            goalCost = metrics.dreamChestCost!;
+                                                          } else {
+                                                            final List<DreamChestGoal> allGoals = [
+                                                              ...dashboardState.savingsGoals,
+                                                              ...DreamChestScreen.defaultGoals,
+                                                            ];
+                                                            allGoals.sort((a, b) => a.targetAmount.compareTo(b.targetAmount));
+
+                                                            final uncompleted = allGoals.where((g) => g.targetAmount > metrics.savedMoney).toList();
+                                                            if (uncompleted.isNotEmpty) {
+                                                              goalName = uncompleted.first.title ?? "Kahve & Çikolata";
+                                                              goalCost = uncompleted.first.targetAmount;
+                                                            } else if (allGoals.isNotEmpty) {
+                                                              goalName = allGoals.last.title ?? "Ev Peşinatı / Yatırım";
+                                                              goalCost = allGoals.last.targetAmount;
+                                                            } else {
+                                                              goalName = "Kahve & Çikolata";
+                                                              goalCost = 150.0;
+                                                            }
+                                                          }
+
+                                                          final double dreamPct = (goalCost > 0)
+                                                              ? (metrics.savedMoney / goalCost).clamp(0.0, 1.0)
                                                               : 0.0;
-                                                          final bool hasGoal = metrics.dreamChestCost != null && metrics.dreamChestCost! > 0;
-                                                          final String goalValueStr = hasGoal
-                                                              ? "%${(dreamPct * 100).toInt()} ${metrics.dreamChestName ?? ''}".trim()
-                                                              : "%0 (Hedef Yok)";
+                                                          final String goalValueStr = "%${(dreamPct * 100).toInt()} $goalName".trim();
 
                                                           return BentoCard(
                                                             title: "HAYAL HEDEFİ",

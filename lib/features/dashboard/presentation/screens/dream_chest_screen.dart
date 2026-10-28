@@ -13,6 +13,7 @@ import '../../../../core/widgets/custom_app_bar.dart';
 import '../../domain/models/dream_chest_goal.dart';
 import '../providers/dashboard_provider.dart';
 import '../providers/stats_provider.dart';
+import '../widgets/hero_timer_card.dart';
 
 String formatCurrency(double amount, {String symbol = '₺', int decimals = 2}) {
   return CurrencyFormatter.format(amount, symbol: symbol, decimals: decimals);
@@ -20,6 +21,29 @@ String formatCurrency(double amount, {String symbol = '₺', int decimals = 2}) 
 
 class DreamChestScreen extends ConsumerStatefulWidget {
   const DreamChestScreen({super.key});
+
+  static final List<DreamChestGoal> defaultGoals = [
+    DreamChestGoal(title: "Kahve & Çikolata", targetAmount: 150, iconPath: "☕"),
+    DreamChestGoal(title: "Kitap & Dergi", targetAmount: 300, iconPath: "📚"),
+    DreamChestGoal(title: "Sinema Bilet & Mısır", targetAmount: 500, iconPath: "🍿"),
+    DreamChestGoal(title: "Akşam Yemeği", targetAmount: 850, iconPath: "🍽️"),
+    DreamChestGoal(title: "Tiyatro & Konser Bileti", targetAmount: 1200, iconPath: "🎟️"),
+    DreamChestGoal(title: "Kablosuz Kulaklık", targetAmount: 1800, iconPath: "🎧"),
+    DreamChestGoal(title: "Masaj & Spa Seansı", targetAmount: 2500, iconPath: "💆‍♂️"),
+    DreamChestGoal(title: "Spor Ayakkabı", targetAmount: 3800, iconPath: "👟"),
+    DreamChestGoal(title: "Güneş Gözlüğü", targetAmount: 5000, iconPath: "🕶️"),
+    DreamChestGoal(title: "Akıllı Saat / Bileklik", targetAmount: 7500, iconPath: "⌚"),
+    DreamChestGoal(title: "Şık Mont / Ceket", targetAmount: 10000, iconPath: "🧥"),
+    DreamChestGoal(title: "Hafta Sonu Doğa Kampı", targetAmount: 15000, iconPath: "🏕️"),
+    DreamChestGoal(title: "Oyun Konsolu", targetAmount: 22000, iconPath: "🎮"),
+    DreamChestGoal(title: "Yeni Akıllı Telefon", targetAmount: 38000, iconPath: "📱"),
+    DreamChestGoal(title: "Dizüstü Bilgisayar", targetAmount: 55000, iconPath: "💻"),
+    DreamChestGoal(title: "Yurt Dışı Tatili", targetAmount: 85000, iconPath: "✈️"),
+    DreamChestGoal(title: "Elektrikli Scooter / Motor", targetAmount: 120000, iconPath: "🛵"),
+    DreamChestGoal(title: "Profesyonel Kamera", targetAmount: 180000, iconPath: "📷"),
+    DreamChestGoal(title: "Araç Peşinatı", targetAmount: 300000, iconPath: "🚘"),
+    DreamChestGoal(title: "Ev Peşinatı / Yatırım", targetAmount: 500000, iconPath: "🏠"),
+  ];
 
   static Future<void> navigateTo(BuildContext context) {
     HapticFeedback.mediumImpact();
@@ -50,18 +74,6 @@ class _DreamChestScreenState extends ConsumerState<DreamChestScreen> with Single
     _appearanceController.dispose();
     super.dispose();
   }
-
-  static final List<DreamChestGoal> _defaultGoals = [
-    DreamChestGoal(title: "Kahve & Tatlı", targetAmount: 250, iconPath: "☕"),
-    DreamChestGoal(title: "Sinema Bilet & Mısır", targetAmount: 500, iconPath: "🍿"),
-    DreamChestGoal(title: "Kablosuz Kulaklık", targetAmount: 1500, iconPath: "🎧"),
-    DreamChestGoal(title: "Spor Ayakkabı", targetAmount: 3500, iconPath: "👟"),
-    DreamChestGoal(title: "Akıllı Saat", targetAmount: 7500, iconPath: "⌚"),
-    DreamChestGoal(title: "Hafta Sonu Tatili", targetAmount: 15000, iconPath: "✈️"),
-    DreamChestGoal(title: "Yeni Akıllı Telefon", targetAmount: 35000, iconPath: "📱"),
-    DreamChestGoal(title: "Scooter / Motor", targetAmount: 80000, iconPath: "🛵"),
-    DreamChestGoal(title: "Araç Peşinatı", targetAmount: 200000, iconPath: "🚘"),
-  ];
 
   Widget _buildTimelineItem({
     required Widget child,
@@ -200,7 +212,7 @@ class _DreamChestScreenState extends ConsumerState<DreamChestScreen> with Single
             // Combine and Sort Goals: Smallest targetAmount first
             final List<DreamChestGoal> allGoals = [
               ...dashboardState.savingsGoals,
-              ..._defaultGoals,
+              ...DreamChestScreen.defaultGoals,
             ];
             allGoals.sort((a, b) => a.targetAmount.compareTo(b.targetAmount));
 
@@ -775,26 +787,24 @@ class _GoalCardState extends ConsumerState<_GoalCard> with SingleTickerProviderS
   }) {
     return Row(
       children: <Widget>[
-        // Icon with circular progress bar ring
+        // Icon with orbiting segmented HUD progress ring
         CustomPaint(
-          painter: _GoalIconProgressRingPainter(
+          size: const Size(48, 48),
+          painter: OrbitGaugePainter(
             progress: progress,
-            activeColor: percentColor,
+            accentColor: percentColor,
             trackColor: dayCycleTheme.isLightPhase
                 ? Colors.black.withValues(alpha: 0.12)
                 : Colors.white.withValues(alpha: 0.12),
           ),
-          child: Container(
-            width: 44,
-            height: 44,
-            decoration: BoxDecoration(
-              color: widget.dynamicTimerColor.withValues(alpha: 0.15),
-              shape: BoxShape.circle,
-            ),
-            alignment: Alignment.center,
-            child: Text(
-              widget.goal.iconPath ?? "🎁",
-              style: const TextStyle(fontSize: 20),
+          child: SizedBox(
+            width: 48,
+            height: 48,
+            child: Center(
+              child: Text(
+                widget.goal.iconPath ?? "🎁",
+                style: const TextStyle(fontSize: 18),
+              ),
             ),
           ),
         ),
