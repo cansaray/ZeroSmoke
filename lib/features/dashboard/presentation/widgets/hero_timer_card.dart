@@ -118,20 +118,26 @@ class _HealthOrbitMarkerState extends ConsumerState<HealthOrbitMarker>
                     ),
                     Row(
                       children: [
-                        Container(
-                          padding: const EdgeInsets.all(12),
-                          decoration: BoxDecoration(
-                            color: statusColor.withValues(alpha: 0.15),
-                            shape: BoxShape.circle,
-                            border: Border.all(
-                              color: statusColor.withValues(alpha: 0.4),
-                              width: 1.5,
-                            ),
-                          ),
-                          child: Icon(
-                            isComplete ? Icons.check_circle_rounded : widget.icon,
-                            size: 28,
-                            color: statusColor,
+                        SizedBox(
+                          width: 56,
+                          height: 56,
+                          child: Stack(
+                            alignment: Alignment.center,
+                            children: [
+                              CustomPaint(
+                                size: const Size(56, 56),
+                                painter: OrbitGaugePainter(
+                                  progress: isComplete ? 1.0 : pct,
+                                  accentColor: statusColor,
+                                  trackColor: Colors.white,
+                                ),
+                              ),
+                              Icon(
+                                isComplete ? Icons.check_rounded : widget.icon,
+                                size: 20,
+                                color: statusColor,
+                              ),
+                            ],
                           ),
                         ),
                         const SizedBox(width: 16),
@@ -179,16 +185,6 @@ class _HealthOrbitMarkerState extends ConsumerState<HealthOrbitMarker>
                           ),
                         ),
                       ],
-                    ),
-                    const SizedBox(height: 18),
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(6),
-                      child: LinearProgressIndicator(
-                        value: pct.clamp(0.0, 1.0),
-                        backgroundColor: Colors.white10,
-                        valueColor: AlwaysStoppedAnimation<Color>(statusColor),
-                        minHeight: 6,
-                      ),
                     ),
                     const SizedBox(height: 18),
                     Text(
