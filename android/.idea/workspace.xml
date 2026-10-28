@@ -11,15 +11,21 @@
   <component name="ChangeListManager">
     <list default="true" id="8c8712cb-0d9a-46aa-8787-eef149584f99" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../fix_all.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../fix_refs.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../fix_refs_2.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../fix_refs_3.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../fix_refs_4.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../fix_ui_achievements.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../fix_ui_dashboard.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../fix_ui_hero.py" beforeDir="false" />
       <change beforePath="$PROJECT_DIR$/../lib/core/localization/dynamic_translations.dart" beforeDir="false" afterPath="$PROJECT_DIR$/../lib/core/localization/dynamic_translations.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../lib/features/achievements/domain/models/achievement_model.dart" beforeDir="false" afterPath="$PROJECT_DIR$/../lib/features/achievements/domain/models/achievement_model.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../lib/features/dashboard/presentation/screens/analytics_dashboard.dart" beforeDir="false" afterPath="$PROJECT_DIR$/../lib/features/dashboard/presentation/screens/analytics_dashboard.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../lib/features/dashboard/presentation/screens/dashboard_screen.dart" beforeDir="false" afterPath="$PROJECT_DIR$/../lib/features/dashboard/presentation/screens/dashboard_screen.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../lib/features/dashboard/presentation/screens/dream_chest_screen.dart" beforeDir="false" afterPath="$PROJECT_DIR$/../lib/features/dashboard/presentation/screens/dream_chest_screen.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../lib/features/dashboard/presentation/screens/main_navigation_screen.dart" beforeDir="false" afterPath="$PROJECT_DIR$/../lib/features/dashboard/presentation/screens/main_navigation_screen.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../lib/features/dashboard/presentation/screens/stats_detail_screen.dart" beforeDir="false" afterPath="$PROJECT_DIR$/../lib/features/dashboard/presentation/screens/stats_detail_screen.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../lib/features/dashboard/presentation/widgets/app_bar_greeting_banner.dart" beforeDir="false" afterPath="$PROJECT_DIR$/../lib/features/dashboard/presentation/widgets/app_bar_greeting_banner.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../lib/features/dashboard/presentation/widgets/metric_info_dialog.dart" beforeDir="false" afterPath="$PROJECT_DIR$/../lib/features/dashboard/presentation/widgets/metric_info_dialog.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../update_achievements.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../update_app_bar_greeting.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../update_dashboard_screen.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../update_gamification_rank.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../update_health_milestone.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../update_translations.py" beforeDir="false" />
       <change beforePath="$USER_HOME$/development/flutter/pubspec.lock" beforeDir="false" afterPath="$USER_HOME$/development/flutter/pubspec.lock" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
@@ -30,7 +36,7 @@
   <component name="ClangdSettings">
     <option name="formatViaClangd" value="false" />
   </component>
-  <component name="ExecutionTargetManager" SELECTED_TARGET="device_and_snapshot_combo_box_target[LocalEmulator::path=/home/kadircansaray/.android/avd/Pixel_7.avd]" />
+  <component name="ExecutionTargetManager" SELECTED_TARGET="device_and_snapshot_combo_box_target[PhysicalDevice::serial=AXUG025103005711]" />
   <component name="ExternalProjectsData">
     <projectState path="$PROJECT_DIR$">
       <ProjectState />

@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../../../core/localization/dynamic_translations.dart';
+import '../../../../core/localization/locale_provider.dart';
 
 /// Full-Screen "Zaman Analizi" (Time Analysis) Page with High-Precision Gauge Rings & Enriched Readability
 class FullPrecisionTickerDialog extends ConsumerStatefulWidget {
@@ -152,7 +154,7 @@ class _FullPrecisionTickerDialogState
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              "ZAMAN ANALİZİ",
+                              DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'time_analysis_title'),
                               style: GoogleFonts.plusJakartaSans(
                                 fontSize: 18,
                                 fontWeight: FontWeight.w900,
@@ -161,7 +163,7 @@ class _FullPrecisionTickerDialogState
                               ),
                             ),
                             Text(
-                              "Canlı Sigarasızlık Süresi & Biyolojik Zaman",
+                              DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'time_analysis_subtitle'),
                               style: GoogleFonts.plusJakartaSans(
                                 fontSize: 11,
                                 fontWeight: FontWeight.w500,
@@ -213,13 +215,13 @@ class _FullPrecisionTickerDialogState
                                 child: Row(
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
-                                    _buildTimeSegment(value: years, unit: "YIL", color: const Color(0xFFA855F7)),
+                                    _buildTimeSegment(value: years, unit: DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'unit_year'), color: const Color(0xFFA855F7)),
                                     _buildDotSeparator(),
-                                    _buildTimeSegment(value: months, unit: "AY", color: const Color(0xFF06B6D4)),
+                                    _buildTimeSegment(value: months, unit: DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'unit_month'), color: const Color(0xFF06B6D4)),
                                     _buildDotSeparator(),
-                                    _buildTimeSegment(value: weeks, unit: "HAFTA", color: const Color(0xFFF59E0B)),
+                                    _buildTimeSegment(value: weeks, unit: DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'unit_week'), color: const Color(0xFFF59E0B)),
                                     _buildDotSeparator(),
-                                    _buildTimeSegment(value: days, unit: "GÜN", color: const Color(0xFF10B981)),
+                                    _buildTimeSegment(value: days, unit: DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'unit_day'), color: const Color(0xFF10B981)),
                                   ],
                                 ),
                               ),
@@ -232,11 +234,11 @@ class _FullPrecisionTickerDialogState
                                 child: Row(
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
-                                    _buildTimeSegment(value: hours, unit: "SAAT", color: const Color(0xFF3B82F6), padZero: true),
+                                    _buildTimeSegment(value: hours, unit: DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'unit_hour'), color: const Color(0xFF3B82F6), padZero: true),
                                     _buildDotSeparator(),
-                                    _buildTimeSegment(value: minutes, unit: "DAKİKA", color: const Color(0xFF38BDF8), padZero: true),
+                                    _buildTimeSegment(value: minutes, unit: DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'unit_minute'), color: const Color(0xFF38BDF8), padZero: true),
                                     _buildDotSeparator(),
-                                    _buildTimeSegment(value: seconds, unit: "SANİYE", color: const Color(0xFF00E676), padZero: true, isLive: true),
+                                    _buildTimeSegment(value: seconds, unit: DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'unit_second'), color: const Color(0xFF00E676), padZero: true, isLive: true),
                                   ],
                                 ),
                               ),
@@ -249,10 +251,10 @@ class _FullPrecisionTickerDialogState
                           children: [
                             Expanded(
                               child: _GaugeRingCard(
-                                title: "YIL",
+                                title: DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'unit_year'),
                                 value: years,
                                 maxValue: 15,
-                                unitSuffix: "Yıl",
+                                unitSuffix: DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'unit_year'),
                                 accentColor: const Color(0xFFA855F7),
                                 ringSize: 68,
                               ),
@@ -260,10 +262,10 @@ class _FullPrecisionTickerDialogState
                             const SizedBox(width: 8),
                             Expanded(
                               child: _GaugeRingCard(
-                                title: "AY",
+                                title: DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'unit_month'),
                                 value: months,
                                 maxValue: 12,
-                                unitSuffix: "Ay",
+                                unitSuffix: DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'unit_month'),
                                 accentColor: const Color(0xFF06B6D4),
                                 ringSize: 68,
                               ),
@@ -271,10 +273,10 @@ class _FullPrecisionTickerDialogState
                             const SizedBox(width: 8),
                             Expanded(
                               child: _GaugeRingCard(
-                                title: "HAFTA",
+                                title: DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'unit_week'),
                                 value: weeks,
                                 maxValue: 4,
-                                unitSuffix: "Hft",
+                                unitSuffix: DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'unit_week'),
                                 accentColor: const Color(0xFFF59E0B),
                                 ringSize: 68,
                               ),
@@ -288,10 +290,10 @@ class _FullPrecisionTickerDialogState
                           children: [
                             Expanded(
                               child: _GaugeRingCard(
-                                title: "GÜN",
+                                title: DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'unit_day'),
                                 value: days,
                                 maxValue: maxDaysInCurrentMonth,
-                                unitSuffix: "Gün",
+                                unitSuffix: DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'unit_day'),
                                 accentColor: const Color(0xFF10B981),
                                 ringSize: 90,
                               ),
@@ -299,10 +301,10 @@ class _FullPrecisionTickerDialogState
                             const SizedBox(width: 10),
                             Expanded(
                               child: _GaugeRingCard(
-                                title: "SAAT",
+                                title: DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'unit_hour'),
                                 value: hours,
                                 maxValue: 24,
-                                unitSuffix: "Saat",
+                                unitSuffix: DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'unit_hour'),
                                 accentColor: const Color(0xFF3B82F6),
                                 ringSize: 90,
                               ),
@@ -316,10 +318,10 @@ class _FullPrecisionTickerDialogState
                           children: [
                             Expanded(
                               child: _GaugeRingCard(
-                                title: "DAKİKA",
+                                title: DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'unit_minute'),
                                 value: minutes,
                                 maxValue: 60,
-                                unitSuffix: "Dk",
+                                unitSuffix: DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'unit_minute'),
                                 accentColor: const Color(0xFF38BDF8),
                                 ringSize: 90,
                               ),
@@ -327,10 +329,10 @@ class _FullPrecisionTickerDialogState
                             const SizedBox(width: 10),
                             Expanded(
                               child: _GaugeRingCard(
-                                title: "SANİYE",
+                                title: DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'unit_second'),
                                 value: seconds,
                                 maxValue: 60,
-                                unitSuffix: "Sn",
+                                unitSuffix: DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'unit_second'),
                                 accentColor: const Color(0xFF00E676),
                                 isLive: true,
                                 ringSize: 90,

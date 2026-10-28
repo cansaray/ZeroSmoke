@@ -479,7 +479,7 @@ class HeroTimerCard extends ConsumerWidget {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    "SAAT",
+                    DynamicTranslations.get(ref.read(localeProvider).languageCode, 'unit_hour'),
                     style: GoogleFonts.plusJakartaSans(
                       fontSize: 10.5,
                       fontWeight: FontWeight.w900,
@@ -518,7 +518,7 @@ class HeroTimerCard extends ConsumerWidget {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    "DAKİKA",
+                    DynamicTranslations.get(ref.read(localeProvider).languageCode, 'unit_minute'),
                     style: GoogleFonts.plusJakartaSans(
                       fontSize: 10.5,
                       fontWeight: FontWeight.w900,
