@@ -6,6 +6,8 @@ import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../core/theme/day_cycle_controller.dart';
 import '../../../../core/theme/day_cycle_theme.dart';
+import '../../../../core/localization/dynamic_translations.dart';
+import '../../../../core/localization/locale_provider.dart';
 import '../../../../core/widgets/custom_app_bar.dart';
 import '../../../../core/services/pdf_report_service.dart';
 import 'package:printing/printing.dart';
@@ -160,7 +162,7 @@ class _StatsDetailScreenState extends ConsumerState<StatsDetailScreen> with Tick
     return Scaffold(
       backgroundColor: Colors.transparent,
       appBar: CustomAppBar(
-        title: "GELİŞMİŞ ANALİZ",
+        title: DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'nav_analytics').toUpperCase(),
         showMenuButton: false,
         titleStyle: GoogleFonts.plusJakartaSans(
           fontWeight: FontWeight.w900,

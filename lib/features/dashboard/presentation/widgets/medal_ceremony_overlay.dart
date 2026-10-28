@@ -2,6 +2,8 @@ import 'dart:async';
 import 'dart:math';
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
+import 'package:zero_smoke/core/localization/locale_provider.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:zero_smoke/core/services/sensory_manager.dart';
@@ -344,7 +346,7 @@ class _MedalCeremonyOverlayState extends State<MedalCeremonyOverlay>
           ),
           const SizedBox(height: 6),
           Text(
-            widget.medal.title.toUpperCase(),
+            widget.medal.getLocalizedTitle(ProviderScope.containerOf(context).read(localeProvider).languageCode).toUpperCase(),
             textAlign: TextAlign.center,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
@@ -491,7 +493,7 @@ class _MedalCeremonyOverlayState extends State<MedalCeremonyOverlay>
               ),
               const SizedBox(height: 10),
               Text(
-                widget.medal.title.toUpperCase(),
+                widget.medal.getLocalizedTitle(ProviderScope.containerOf(context).read(localeProvider).languageCode).toUpperCase(),
                 textAlign: TextAlign.center,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
@@ -531,7 +533,7 @@ class _MedalCeremonyOverlayState extends State<MedalCeremonyOverlay>
               ),
               const SizedBox(height: 14),
               Text(
-                widget.medal.description,
+                widget.medal.getLocalizedDescription(ProviderScope.containerOf(context).read(localeProvider).languageCode),
                 textAlign: TextAlign.center,
                 maxLines: 3,
                 overflow: TextOverflow.ellipsis,
@@ -576,7 +578,7 @@ class _MedalCeremonyOverlayState extends State<MedalCeremonyOverlay>
         ),
         const SizedBox(height: 14),
         Text(
-          widget.medal.title.toUpperCase(),
+          widget.medal.getLocalizedTitle(ProviderScope.containerOf(context).read(localeProvider).languageCode).toUpperCase(),
           textAlign: TextAlign.center,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
@@ -597,7 +599,7 @@ class _MedalCeremonyOverlayState extends State<MedalCeremonyOverlay>
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 24),
           child: Text(
-            widget.medal.description,
+            widget.medal.getLocalizedDescription(ProviderScope.containerOf(context).read(localeProvider).languageCode),
             textAlign: TextAlign.center,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,

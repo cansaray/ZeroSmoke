@@ -1,24 +1,38 @@
 import 'package:flutter/material.dart';
 import '../../../../core/services/health_calculation_service.dart';
 
+import '../../../../core/localization/dynamic_translations.dart';
+
 class HealthMilestone {
   final Duration duration;
-  final String title;
-  final String description;
+  final String _title;
+  final String _description;
   final String timeText; // Eklendi: "20 dakika", "15 yıl" gibi
   final IconData icon;
   final double? progress;
   final bool? isUnlocked;
 
+  String getLocalizedTitle(String langCode) {
+    int idx = defaultMilestones.indexOf(this);
+    if (idx != -1) return DynamicTranslations.get(langCode, 'milestone_${idx + 1}_t');
+    return _title;
+  }
+
+  String getLocalizedDescription(String langCode) {
+    int idx = defaultMilestones.indexOf(this);
+    if (idx != -1) return DynamicTranslations.get(langCode, 'milestone_${idx + 1}_d');
+    return _description;
+  }
+
   HealthMilestone({
     required this.duration,
-    required this.title,
-    required this.description,
+    required String title,
+    required String description,
     required this.timeText,
     required this.icon,
     this.progress,
     this.isUnlocked,
-  });
+  }) : _title = title, _description = description;
 
   static List<HealthMilestone> get defaultMilestones => milestones;
 
@@ -35,8 +49,8 @@ class HealthMilestone {
   }) {
     return HealthMilestone(
       duration: duration ?? this.duration,
-      title: title ?? this.title,
-      description: description ?? this.description,
+      title: title ?? this._title,
+      description: description ?? this._description,
       timeText: timeText ?? this.timeText,
       icon: icon ?? this.icon,
       progress: progress ?? this.progress,

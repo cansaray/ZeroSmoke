@@ -2,6 +2,9 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:zero_smoke/core/localization/dynamic_translations.dart';
+import 'package:zero_smoke/core/localization/locale_provider.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Glassmorphism Info Sheet explaining the scientific/mathematical background of analytics metrics.
 void showMetricInfoDialog(
@@ -163,7 +166,7 @@ void showMetricInfoDialog(
                   if (keyTakeaways != null && keyTakeaways.isNotEmpty) ...[
                     const SizedBox(height: 20),
                     Text(
-                      "ÖNEMLİ DETAYLAR",
+                      DynamicTranslations.get(ProviderScope.containerOf(context).read(localeProvider).languageCode, 'info_important_details'),
                       style: GoogleFonts.plusJakartaSans(
                         fontSize: 11,
                         fontWeight: FontWeight.w900,
@@ -232,7 +235,7 @@ void showMetricInfoDialog(
                       ),
                       onPressed: () => Navigator.pop(context),
                       child: Text(
-                        "Anladım",
+                        DynamicTranslations.get(ProviderScope.containerOf(context).read(localeProvider).languageCode, 'info_got_it'),
                         style: GoogleFonts.plusJakartaSans(
                           fontWeight: FontWeight.w800,
                           fontSize: 14,

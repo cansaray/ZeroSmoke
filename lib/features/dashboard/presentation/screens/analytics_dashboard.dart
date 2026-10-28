@@ -6,6 +6,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../core/services/pdf_report_service.dart';
+import '../../../../core/localization/dynamic_translations.dart';
+import '../../../../core/localization/locale_provider.dart';
 import 'package:printing/printing.dart';
 import 'package:pdf/pdf.dart';
 import '../../domain/analytics_calculation_engine.dart';
@@ -144,7 +146,7 @@ class _AnalyticsDashboardState extends ConsumerState<AnalyticsDashboard> {
         centerTitle: false,
         titleSpacing: 0,
         title: Text(
-          "GELİŞMİŞ ANALİZ",
+          DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'nav_analytics').toUpperCase(),
           style: GoogleFonts.plusJakartaSans(
             fontWeight: FontWeight.w900,
             fontSize: 16,

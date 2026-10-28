@@ -2,6 +2,8 @@ import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
+import 'package:zero_smoke/core/localization/locale_provider.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -381,8 +383,8 @@ class _ShareStoryWidgetState extends State<ShareStoryWidget> {
                             ),
                             child: Text(
                               widget.achievement != null
-                                  ? widget.achievement!.title.toUpperCase()
-                                  : widget.rank.title,
+                                  ? widget.achievement!.getLocalizedTitle(ProviderScope.containerOf(context).read(localeProvider).languageCode).toUpperCase()
+                                  : widget.rank.getLocalizedTitle(ProviderScope.containerOf(context).read(localeProvider).languageCode),
                               style: GoogleFonts.plusJakartaSans(
                                 fontSize: 10,
                                 fontWeight: FontWeight.bold,
@@ -473,7 +475,7 @@ class _ShareStoryWidgetState extends State<ShareStoryWidget> {
                               Expanded(
                                 child: _buildMetricTile(
                                   title: "GÜNCEL RÜTBE",
-                                  value: widget.rank.title,
+                                  value: widget.rank.getLocalizedTitle(ProviderScope.containerOf(context).read(localeProvider).languageCode),
                                   color: _selectedTheme.primaryColor,
                                 ),
                               ),

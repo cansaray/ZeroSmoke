@@ -351,7 +351,7 @@ class _HealthGainsScreenState extends ConsumerState<HealthGainsScreen> with Tick
                                             const SizedBox(width: 6),
                                             Expanded(
                                               child: Text(
-                                                "Sıradaki: ${nextMilestone.title} (%${(nextMilestoneProgress * 100).toInt()})",
+                                                "Sıradaki: ${nextMilestone.getLocalizedTitle(ref.watch(localeProvider).languageCode)} (%${(nextMilestoneProgress * 100).toInt()})",
                                                 maxLines: 1,
                                                 overflow: TextOverflow.ellipsis,
                                                 style: GoogleFonts.plusJakartaSans(

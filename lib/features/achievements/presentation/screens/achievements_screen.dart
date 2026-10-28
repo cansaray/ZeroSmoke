@@ -130,7 +130,7 @@ class _AchievementsScreenState extends ConsumerState<AchievementsScreen> {
                     // Section: Locked Target Medals (In order of required days)
                     if (lockedList.isNotEmpty) ...[
                       _buildSectionHeader(
-                        title: DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'pending_victories'),
+                        title: DynamicTranslations.get(ProviderScope.containerOf(context).read(localeProvider).languageCode, 'pending_victories'),
                         icon: Icons.lock_clock_rounded,
                         accentColor: dynamicTimerColor,
                       ),
@@ -529,7 +529,7 @@ class _IlluminatedPedestalStage extends StatelessWidget {
 
             // Title & Days
             Text(
-              achievement.title.toUpperCase(),
+              achievement.getLocalizedTitle(ProviderScope.containerOf(context).read(localeProvider).languageCode).toUpperCase(),
               style: GoogleFonts.rajdhani(
                 fontSize: 18,
                 fontWeight: FontWeight.w900,
@@ -604,7 +604,7 @@ class _TrophyCard extends StatelessWidget {
                 Icon(Icons.lock_clock_rounded, size: 56, color: tierColor),
                 const SizedBox(height: 16),
                 Text(
-                  achievement.title.toUpperCase(),
+                  achievement.getLocalizedTitle(ProviderScope.containerOf(context).read(localeProvider).languageCode).toUpperCase(),
                   textAlign: TextAlign.center,
                   style: GoogleFonts.rajdhani(
                     color: tierColor,
@@ -635,7 +635,7 @@ class _TrophyCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 16),
                 Text(
-                  achievement.description,
+                  achievement.getLocalizedDescription(ProviderScope.containerOf(context).read(localeProvider).languageCode),
                   textAlign: TextAlign.center,
                   style: GoogleFonts.plusJakartaSans(
                     color: Colors.white70,
@@ -798,7 +798,7 @@ class _TrophyCard extends StatelessWidget {
             Column(
               children: [
                 Text(
-                  achievement.title,
+                  achievement.getLocalizedTitle(ProviderScope.containerOf(context).read(localeProvider).languageCode),
                   textAlign: TextAlign.center,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -940,7 +940,7 @@ class _InteractiveMedal3DViewState extends ConsumerState<InteractiveMedal3DView>
       _showShareStorySheet(context, stats);
     } else {
       final String shareText =
-          "Nefes+ ile '${widget.achievement.title}' (${widget.achievement.requiredDays} Gün) şampiyonluk rozetimi kazandım! 🚀🏆";
+          "Nefes+ ile '${widget.achievement.getLocalizedTitle(ProviderScope.containerOf(context).read(localeProvider).languageCode)}' (${widget.achievement.requiredDays} Gün) şampiyonluk rozetimi kazandım! 🚀🏆";
       Share.share(shareText);
     }
   }
@@ -1164,7 +1164,7 @@ class _InteractiveMedal3DViewState extends ConsumerState<InteractiveMedal3DView>
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
-                      widget.achievement.title.toUpperCase(),
+                      widget.achievement.getLocalizedTitle(ProviderScope.containerOf(context).read(localeProvider).languageCode).toUpperCase(),
                       style: GoogleFonts.rajdhani(
                         fontSize: 20,
                         fontWeight: FontWeight.w900,
@@ -1192,7 +1192,7 @@ class _InteractiveMedal3DViewState extends ConsumerState<InteractiveMedal3DView>
               ),
               const SizedBox(height: 8),
               Text(
-                widget.achievement.description,
+                widget.achievement.getLocalizedDescription(ProviderScope.containerOf(context).read(localeProvider).languageCode),
                 style: GoogleFonts.plusJakartaSans(
                   fontSize: 13,
                   color: Colors.white.withOpacity(0.90),

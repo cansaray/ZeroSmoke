@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:zero_smoke/core/localization/dynamic_translations.dart';
+import 'package:zero_smoke/core/localization/locale_provider.dart';
 import 'package:zero_smoke/features/dashboard/domain/models/gamification_rank.dart';
 import 'package:zero_smoke/features/dashboard/models/health_milestone.dart';
 import 'package:zero_smoke/features/dashboard/presentation/painters/dashboard_painters.dart';
@@ -146,7 +148,7 @@ class _HealthOrbitMarkerState extends ConsumerState<HealthOrbitMarker>
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                widget.milestone.title,
+                                widget.milestone.getLocalizedTitle(ref.watch(localeProvider).languageCode),
                                 style: GoogleFonts.plusJakartaSans(
                                   fontSize: 16,
                                   fontWeight: FontWeight.w800,
@@ -155,7 +157,7 @@ class _HealthOrbitMarkerState extends ConsumerState<HealthOrbitMarker>
                               ),
                               const SizedBox(height: 2),
                               Text(
-                                "Hedef Süre: ${widget.milestone.timeText}",
+                                "Hedef Süre: ${DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'target_duration', params: {'timeText': widget.milestone.timeText})}",
                                 style: GoogleFonts.plusJakartaSans(
                                   fontSize: 12,
                                   fontWeight: FontWeight.w500,
@@ -188,7 +190,7 @@ class _HealthOrbitMarkerState extends ConsumerState<HealthOrbitMarker>
                     ),
                     const SizedBox(height: 18),
                     Text(
-                      widget.milestone.description,
+                      widget.milestone.getLocalizedDescription(ref.watch(localeProvider).languageCode),
                       style: GoogleFonts.plusJakartaSans(
                         fontSize: 13,
                         fontWeight: FontWeight.w500,

@@ -2,6 +2,8 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:zero_smoke/core/localization/locale_provider.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../models/health_milestone.dart';
 
@@ -49,7 +51,7 @@ class BioFlipCard extends ConsumerWidget {
         : <BoxShadow>[];
 
     return Semantics(
-      label: "${milestone.title}, ${milestone.timeText}, ilerleme: %$percentInt.",
+      label: "${milestone.getLocalizedTitle(ref.watch(localeProvider).languageCode)}, ${milestone.timeText}, ilerleme: %$percentInt.",
       child: Container(
         width: double.infinity,
         decoration: BoxDecoration(
@@ -159,7 +161,7 @@ class BioFlipCard extends ConsumerWidget {
 
                 // Card Title
                 Text(
-                  milestone.title,
+                  milestone.getLocalizedTitle(ref.watch(localeProvider).languageCode),
                   style: GoogleFonts.plusJakartaSans(
                     color: Colors.white,
                     fontSize: isDashboardView ? 14.5 : 15.5,
@@ -172,7 +174,7 @@ class BioFlipCard extends ConsumerWidget {
 
                 // Biological Description
                 Text(
-                  milestone.description,
+                  milestone.getLocalizedDescription(ref.watch(localeProvider).languageCode),
                   style: GoogleFonts.plusJakartaSans(
                     color: Colors.white.withValues(alpha: 0.82),
                     fontSize: 12.0,

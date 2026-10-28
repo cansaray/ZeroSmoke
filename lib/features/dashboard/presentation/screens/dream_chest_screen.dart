@@ -10,6 +10,8 @@ import '../../../../core/theme/day_cycle_theme.dart';
 import '../../../../core/theme/smoke_free_color_engine.dart';
 import '../../../../core/utils/currency_formatter.dart';
 import '../../../../core/widgets/custom_app_bar.dart';
+import '../../../../core/localization/dynamic_translations.dart';
+import '../../../../core/localization/locale_provider.dart';
 import '../../domain/models/dream_chest_goal.dart';
 import '../providers/dashboard_provider.dart';
 import '../providers/stats_provider.dart';
@@ -194,7 +196,7 @@ class _DreamChestScreenState extends ConsumerState<DreamChestScreen> with Single
       child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: CustomAppBar(
-          title: "BAŞARI & HEDEFLER",
+          title: DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'dream_chest_title'),
           titleStyle: GoogleFonts.plusJakartaSans(
             color: dayCycleTheme.textPrimary,
             fontWeight: FontWeight.w900,
@@ -242,7 +244,7 @@ class _DreamChestScreenState extends ConsumerState<DreamChestScreen> with Single
                               ),
                               const SizedBox(width: 10),
                               Text(
-                                "HEDEFLERİM",
+                                DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'my_goals'),
                                 style: GoogleFonts.plusJakartaSans(
                                   color: dayCycleTheme.textSecondary,
                                   fontWeight: FontWeight.w900,
@@ -256,7 +258,7 @@ class _DreamChestScreenState extends ConsumerState<DreamChestScreen> with Single
                             onPressed: () => _showAddGoalDialog(context, ref, dayCycleTheme),
                             icon: const Icon(Icons.add_rounded, size: 16, color: Colors.white),
                             label: Text(
-                              "Yeni Hedef",
+                              DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'new_goal'),
                               style: GoogleFonts.plusJakartaSans(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w800,
@@ -366,7 +368,7 @@ class _DreamChestScreenState extends ConsumerState<DreamChestScreen> with Single
           child: Column(
             children: <Widget>[
               Text(
-                "TOPLAM TASARRUF",
+                DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'total_savings_amount'),
                 style: GoogleFonts.plusJakartaSans(
                   fontWeight: FontWeight.w900,
                   letterSpacing: 1.5,
@@ -541,7 +543,7 @@ class _DreamChestScreenState extends ConsumerState<DreamChestScreen> with Single
           side: BorderSide(color: dayCycleTheme.glassBorderColor),
         ),
         title: Text(
-          "YENİ HEDEF EKLE",
+          DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'add_new_goal'),
           style: GoogleFonts.plusJakartaSans(
             fontWeight: FontWeight.w900,
             letterSpacing: 1,
@@ -555,7 +557,7 @@ class _DreamChestScreenState extends ConsumerState<DreamChestScreen> with Single
               controller: titleController,
               style: GoogleFonts.plusJakartaSans(color: dayCycleTheme.textPrimary),
               decoration: InputDecoration(
-                labelText: "Hedefin Nedir?",
+                labelText: DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'goal_name_hint'),
                 labelStyle: TextStyle(color: dayCycleTheme.textSecondary),
               ),
             ),
@@ -565,7 +567,7 @@ class _DreamChestScreenState extends ConsumerState<DreamChestScreen> with Single
               keyboardType: TextInputType.number,
               style: GoogleFonts.plusJakartaSans(color: dayCycleTheme.textPrimary),
               decoration: InputDecoration(
-                labelText: "Gerekli Tutar (₺)",
+                labelText: DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'goal_amount_hint'),
                 labelStyle: TextStyle(color: dayCycleTheme.textSecondary),
               ),
             ),
@@ -574,7 +576,7 @@ class _DreamChestScreenState extends ConsumerState<DreamChestScreen> with Single
         actions: <Widget>[
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: Text("İptal", style: TextStyle(color: dayCycleTheme.textSecondary)),
+            child: Text(DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'cancel'), style: TextStyle(color: dayCycleTheme.textSecondary)),
           ),
           ElevatedButton(
             onPressed: () {
@@ -599,7 +601,7 @@ class _DreamChestScreenState extends ConsumerState<DreamChestScreen> with Single
               foregroundColor: Colors.white,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
             ),
-            child: const Text("EKLE", style: TextStyle(fontWeight: FontWeight.w900)),
+            child: Text(DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'save'), style: const TextStyle(fontWeight: FontWeight.w900)),
           ),
         ],
       ),
@@ -697,7 +699,7 @@ class _GoalCardState extends ConsumerState<_GoalCard> with SingleTickerProviderS
             ),
           ),
           title: Text(
-            "HEDEF FİYATINI DÜZENLE",
+            DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'edit_goal_price'),
             style: GoogleFonts.plusJakartaSans(
               fontSize: 15,
               fontWeight: FontWeight.w900,
@@ -710,7 +712,7 @@ class _GoalCardState extends ConsumerState<_GoalCard> with SingleTickerProviderS
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                "${widget.goal.title ?? 'Hedef'} için yeni hedef tutar girin:",
+                DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'edit_goal_desc', params: {'title': widget.goal.title ?? 'Hedef'}),
                 style: GoogleFonts.plusJakartaSans(
                   fontSize: 12,
                   color: Colors.white70,
@@ -723,7 +725,7 @@ class _GoalCardState extends ConsumerState<_GoalCard> with SingleTickerProviderS
                 autofocus: true,
                 style: GoogleFonts.plusJakartaSans(color: Colors.white),
                 decoration: InputDecoration(
-                  labelText: "Yeni Tutar (₺)",
+                  labelText: DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'new_amount_hint'),
                   labelStyle: GoogleFonts.plusJakartaSans(color: Colors.white60),
                   filled: true,
                   fillColor: Colors.white.withValues(alpha: 0.08),
@@ -738,7 +740,7 @@ class _GoalCardState extends ConsumerState<_GoalCard> with SingleTickerProviderS
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialogContext),
-              child: const Text("İptal", style: TextStyle(color: Colors.white54)),
+              child: Text(DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'cancel'), style: const TextStyle(color: Colors.white54)),
             ),
             ElevatedButton(
               onPressed: () {
@@ -782,7 +784,7 @@ class _GoalCardState extends ConsumerState<_GoalCard> with SingleTickerProviderS
                   borderRadius: BorderRadius.circular(12),
                 ),
               ),
-              child: const Text("Kaydet", style: TextStyle(fontWeight: FontWeight.bold)),
+              child: Text(DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'save'), style: const TextStyle(fontWeight: FontWeight.bold)),
             ),
           ],
         );
@@ -930,7 +932,7 @@ class _GoalCardState extends ConsumerState<_GoalCard> with SingleTickerProviderS
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
               Text(
-                widget.goal.title ?? "İsimsiz Hedef",
+                widget.goal.title ?? "",
                 style: GoogleFonts.plusJakartaSans(
                   fontWeight: FontWeight.w800,
                   color: dayCycleTheme.textPrimary,
@@ -1037,7 +1039,7 @@ class _GoalCardState extends ConsumerState<_GoalCard> with SingleTickerProviderS
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
                 Text(
-                  "Hedef Fiyat",
+                  DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'target_price'),
                   style: GoogleFonts.plusJakartaSans(
                     fontSize: 10,
                     fontWeight: FontWeight.w600,
@@ -1079,7 +1081,7 @@ class _GoalCardState extends ConsumerState<_GoalCard> with SingleTickerProviderS
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: <Widget>[
                     Text(
-                      isCompleted ? "Durum" : "Hedefe Kalan",
+                      isCompleted ? DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'status') : DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'remaining_amount'),
                       style: GoogleFonts.plusJakartaSans(
                         fontSize: 10,
                         fontWeight: FontWeight.w600,
@@ -1089,7 +1091,7 @@ class _GoalCardState extends ConsumerState<_GoalCard> with SingleTickerProviderS
                     const SizedBox(height: 1),
                     Text(
                       isCompleted
-                          ? "TAMAMLANDI 🎉"
+                          ? DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'completed_cheer')
                           : formatCurrency(remainingAmount),
                       style: GoogleFonts.plusJakartaSans(
                         fontSize: 12,
@@ -1158,7 +1160,7 @@ class _GoalCardState extends ConsumerState<_GoalCard> with SingleTickerProviderS
                     const Icon(Icons.star_rounded, size: 13, color: Color(0xFF10B981)),
                     const SizedBox(width: 4),
                     Text(
-                      "ANA EKRANDA GÖSTERİLİYOR",
+                      DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'main_goal_badge'),
                       style: GoogleFonts.plusJakartaSans(
                         fontSize: 9.5,
                         fontWeight: FontWeight.w800,
@@ -1206,7 +1208,7 @@ class _GoalCardState extends ConsumerState<_GoalCard> with SingleTickerProviderS
                       Icon(Icons.push_pin_rounded, size: 11, color: dayCycleTheme.accentText),
                       const SizedBox(width: 4),
                       Text(
-                        "ANA EKRANDA GÖSTER",
+                        DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'set_main_goal'),
                         style: GoogleFonts.plusJakartaSans(
                           fontSize: 9.5,
                           fontWeight: FontWeight.w800,

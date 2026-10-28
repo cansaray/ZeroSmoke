@@ -1,25 +1,35 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/localization/dynamic_translations.dart';
+
 enum AchievementTier { bronze, silver, gold }
 
 class Achievement {
   final String id;
-  final String title;
-  final String description;
+  final String _title;
+  final String _description;
   final IconData icon;
   final int requiredDays;
   final AchievementTier tier;
   final bool isCelebrated;
 
+  String getLocalizedTitle(String langCode) {
+    return DynamicTranslations.get(langCode, 'ach_${id}_t');
+  }
+
+  String getLocalizedDescription(String langCode) {
+    return DynamicTranslations.get(langCode, 'ach_${id}_d');
+  }
+
   Achievement({
     required this.id,
-    required this.title,
-    required this.description,
+    required String title,
+    required String description,
     required this.icon,
     required this.requiredDays,
     this.tier = AchievementTier.bronze,
     this.isCelebrated = false,
-  });
+  }) : _title = title, _description = description;
 
   double getProgress(int currentDays) {
     return (currentDays / requiredDays).clamp(0.0, 1.0);
@@ -32,8 +42,8 @@ class Achievement {
   }) {
     return Achievement(
       id: id,
-      title: title,
-      description: description,
+      title: _title,
+      description: _description,
       icon: icon,
       requiredDays: requiredDays,
       tier: tier,

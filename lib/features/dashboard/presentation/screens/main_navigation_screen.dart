@@ -5,6 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import 'package:zero_smoke/l10n/app_localizations.dart';
+import '../../../../core/localization/dynamic_translations.dart';
+import '../../../../core/localization/locale_provider.dart';
 import '../../../auth/providers/auth_provider.dart';
 import '../../../auth/providers/avatar_provider.dart';
 import '../../../../core/security/biometric_auth_service.dart';
@@ -187,7 +189,7 @@ class TopDownMenuSheet extends ConsumerWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: <Widget>[
                           // 1. HESAP YÖNETİMİ
-                          _buildCategoryHeader("HESAP YÖNETİMİ"),
+                          _buildCategoryHeader(DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'menu_account_management')),
                           _buildGlassGroup(
                             children: <Widget>[
                               _buildMenuItem(
@@ -195,7 +197,7 @@ class TopDownMenuSheet extends ConsumerWidget {
                                 ref,
                                 icon: Icons.edit_note_rounded,
                                 iconColor: const Color(0xFF00D4FF),
-                                title: "Bilgilerimi Düzenle",
+                                title: DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'menu_edit_info'),
                                 routeKey: 'edit_settings',
                                 isFirst: true,
                                 isLast: false,
@@ -211,7 +213,7 @@ class TopDownMenuSheet extends ConsumerWidget {
                                 ref,
                                 icon: Icons.lock_reset_rounded,
                                 iconColor: const Color(0xFF00D4FF),
-                                title: "Şifre Değiştir",
+                                title: DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'menu_change_password'),
                                 routeKey: 'change_password',
                                 isFirst: false,
                                 isLast: false,
@@ -227,7 +229,7 @@ class TopDownMenuSheet extends ConsumerWidget {
                                 ref,
                                 icon: Icons.person_remove_rounded,
                                 iconColor: Colors.redAccent,
-                                title: "Hesabımı Sil",
+                                title: DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'menu_delete_account'),
                                 routeKey: 'delete_account',
                                 isFirst: false,
                                 isLast: true,
@@ -236,7 +238,7 @@ class TopDownMenuSheet extends ConsumerWidget {
                           ),
 
                           // 2. UYGULAMA & SİSTEM
-                          _buildCategoryHeader("UYGULAMA & SİSTEM"),
+                          _buildCategoryHeader(DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'menu_app_system')),
                           _buildGlassGroup(
                             children: <Widget>[
                               _buildMenuItem(
@@ -244,7 +246,7 @@ class TopDownMenuSheet extends ConsumerWidget {
                                 ref,
                                 icon: Icons.tune_rounded,
                                 iconColor: const Color(0xFF00D4FF),
-                                title: "Uygulama Ayarları",
+                                title: DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'menu_app_settings'),
                                 routeKey: 'settings',
                                 isFirst: true,
                                 isLast: false,
@@ -260,7 +262,7 @@ class TopDownMenuSheet extends ConsumerWidget {
                                 ref,
                                 icon: Icons.nightlight_round_rounded,
                                 iconColor: const Color(0xFFFFB703),
-                                title: "Masa Saati / AOD Modu",
+                                title: DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'menu_aod_mode'),
                                 routeKey: 'aod_mode',
                                 isFirst: false,
                                 isLast: false,
@@ -276,7 +278,7 @@ class TopDownMenuSheet extends ConsumerWidget {
                                 ref,
                                 icon: Icons.info_outline_rounded,
                                 iconColor: const Color(0xFF8E9EB5),
-                                title: "Hakkında",
+                                title: DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'menu_about'),
                                 routeKey: 'about',
                                 isFirst: false,
                                 isLast: true,
@@ -411,7 +413,7 @@ class TopDownMenuSheet extends ConsumerWidget {
                 ),
                 const SizedBox(width: 10),
                 Text(
-                  "Güvenli Çıkış",
+                  DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'menu_logout'),
                   style: GoogleFonts.plusJakartaSans(
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
@@ -894,7 +896,7 @@ class _MenuHeaderProfileWidget extends ConsumerWidget {
                     ),
                     const SizedBox(width: 4),
                     Text(
-                      rank.title,
+                      rank.getLocalizedTitle(ref.watch(localeProvider).languageCode),
                       style: GoogleFonts.plusJakartaSans(
                         fontSize: 11,
                         fontWeight: FontWeight.bold,

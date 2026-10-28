@@ -4,6 +4,7 @@ import 'stats_provider.dart';
 import '../../models/health_milestone.dart';
 import '../../../../core/services/notification_service.dart';
 import '../../../settings/presentation/providers/notification_provider.dart';
+import '../../../../core/localization/locale_provider.dart';
 
 final milestonePulseProvider = StateProvider<bool>((ref) => false);
 
@@ -21,14 +22,14 @@ final milestoneObserverProvider = Provider<void>((ref) {
         final nextProgress = milestone.getProgress(nextStats.duration);
         
         if (nextProgress >= 1.0 && prevProgress < 1.0) {
-          final milestoneKey = milestone.title;
+          final milestoneKey = milestone.getLocalizedTitle(ref.read(localeProvider).languageCode);
           if (!sentMilestones.contains(milestoneKey)) {
             final isEnabled = ref.read(notificationProvider).milestonesEnabled;
             if (isEnabled) {
               await NotificationService.showNotification(
                 id: milestone.hashCode,
                 title: "Tebrikler! 🎉",
-                body: "${milestone.title} iyileşmesi tamamlandı. Sağlıklı bir yaşama bir adım daha yaklaştın!",
+                body: "${milestone.getLocalizedTitle(ref.read(localeProvider).languageCode)} iyileşmesi tamamlandı. Sağlıklı bir yaşama bir adım daha yaklaştın!",
               );
             }
             sentMilestones.add(milestoneKey);

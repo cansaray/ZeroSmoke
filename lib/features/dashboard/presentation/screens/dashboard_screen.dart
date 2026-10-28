@@ -11,6 +11,8 @@ import 'package:zero_smoke/core/navigation/app_router.dart';
 import 'package:zero_smoke/core/navigation/navigation_provider.dart';
 import 'package:zero_smoke/core/services/auth_cleanup_service.dart';
 import 'package:zero_smoke/core/services/home_widget_service.dart';
+import 'package:zero_smoke/core/localization/dynamic_translations.dart';
+import 'package:zero_smoke/core/localization/locale_provider.dart';
 import 'package:zero_smoke/core/services/preferences_service.dart';
 import 'package:zero_smoke/core/ui/animations/breathing_circle.dart';
 import 'package:zero_smoke/core/utils/currency_formatter.dart';
@@ -146,6 +148,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
   }
 
   String _getGreetingText(WidgetRef ref) {
+    final String langCode = ref.read(localeProvider).languageCode;
     final String userName = ref.watch(currentUserProvider)?.displayName ?? "Kullanıcı";
     final now = DateTime.now();
     final int currentHour = now.hour;
@@ -964,14 +967,14 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                                                   children: [
                                                     Expanded(
                                                       child: BentoCard(
-                                                        title: "TASARRUF",
+                                                        title: DynamicTranslations.get(ProviderScope.containerOf(context).read(localeProvider).languageCode, 'total_savings'),
                                                         value: CurrencyFormatter.format(metrics.savedMoney),
                                                         accentColor: const Color(0xFF10B981),
                                                         onTap: () {
                                                           showMetricInfoDialog(
                                                             context,
-                                                            title: "Biriken Net Tasarruf",
-                                                            badgeText: "Finansal Metrik",
+                                                            title: DynamicTranslations.get(ProviderScope.containerOf(context).read(localeProvider).languageCode, 'savings_title'),
+                                                            badgeText: DynamicTranslations.get(ProviderScope.containerOf(context).read(localeProvider).languageCode, 'savings_badge'),
                                                             icon: Icons.account_balance_wallet_rounded,
                                                             accentColor: const Color(0xFF10B981),
                                                             description: "Sigarayı bıraktığınız andan itibaren satın almadığınız paketlerden elde ettiğiniz net birikimdir. Saniye bazlı hassasiyetle hesaplanır.",
@@ -986,14 +989,14 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                                                     const SizedBox(width: 6),
                                                     Expanded(
                                                       child: BentoCard(
-                                                        title: "ÖMÜR KAZANCI",
+                                                        title: DynamicTranslations.get(ProviderScope.containerOf(context).read(localeProvider).languageCode, 'life_regained'),
                                                         value: _formatLifeRegained(metrics.lifeRegainedMinutes),
                                                         accentColor: const Color(0xFFFF2A6D),
                                                         onTap: () {
                                                           showMetricInfoDialog(
                                                             context,
-                                                            title: "Geri Kazanılan Yaşam Süresi",
-                                                            badgeText: "Biyolojik Metrik",
+                                                            title: DynamicTranslations.get(ProviderScope.containerOf(context).read(localeProvider).languageCode, 'life_title'),
+                                                            badgeText: DynamicTranslations.get(ProviderScope.containerOf(context).read(localeProvider).languageCode, 'life_badge'),
                                                             icon: Icons.favorite_rounded,
                                                             accentColor: const Color(0xFFFF2A6D),
                                                             description: "Dünya Sağlık Örgütü (WHO) klinik verilerine göre içilmeyen her 1 sigara insan ömrünü ortalama 11 dakika uzatır.",
@@ -1014,14 +1017,14 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                                                   children: [
                                                     Expanded(
                                                       child: BentoCard(
-                                                        title: "DUMANSIZ SİGARA",
+                                                        title: DynamicTranslations.get(ProviderScope.containerOf(context).read(localeProvider).languageCode, 'smoke_free'),
                                                         value: CurrencyFormatter.formatInteger(metrics.notSmokedCount, suffix: 'Adet'),
                                                         accentColor: const Color(0xFF00E5FF),
                                                         onTap: () {
                                                           showMetricInfoDialog(
                                                             context,
-                                                            title: "İçilmeyen Toplam Sigara",
-                                                            badgeText: "Tüketim Analizi",
+                                                            title: DynamicTranslations.get(ProviderScope.containerOf(context).read(localeProvider).languageCode, 'smoke_free_title'),
+                                                            badgeText: DynamicTranslations.get(ProviderScope.containerOf(context).read(localeProvider).languageCode, 'smoke_free_badge'),
                                                             icon: Icons.smoke_free_rounded,
                                                             accentColor: const Color(0xFF00E5FF),
                                                             description: "Sigarayı bıraktığınız andan itibaren vücudunuza girmesini engellediğiniz toplam dal sigara adedidir.",
@@ -1036,14 +1039,14 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                                                     const SizedBox(width: 6),
                                                     Expanded(
                                                       child: BentoCard(
-                                                        title: "TEMİZ NEFES",
+                                                        title: DynamicTranslations.get(ProviderScope.containerOf(context).read(localeProvider).languageCode, 'clean_breath'),
                                                         value: CurrencyFormatter.formatInteger((metrics.notSmokedCount * 0.5).toInt(), suffix: 'L'),
                                                         accentColor: const Color(0xFF8B5CF6),
                                                         onTap: () {
                                                           showMetricInfoDialog(
                                                             context,
-                                                            title: "Temiz Oksijen Hacmi",
-                                                            badgeText: "Solunum Kapasitesi",
+                                                            title: DynamicTranslations.get(ProviderScope.containerOf(context).read(localeProvider).languageCode, 'clean_breath_title'),
+                                                            badgeText: DynamicTranslations.get(ProviderScope.containerOf(context).read(localeProvider).languageCode, 'clean_breath_badge'),
                                                             icon: Icons.air_rounded,
                                                             accentColor: const Color(0xFF8B5CF6),
                                                             description: "Sigara dumanı yerine ciğerlerinize soluduğunuz saf hava ve oksijen hacmini gösterir.",
@@ -1069,19 +1072,19 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                                                   children: [
                                                     Expanded(
                                                       child: BentoCard(
-                                                        title: "GÜNCEL UNVAN",
-                                                        value: currentRank.title,
+                                                        title: DynamicTranslations.get(ProviderScope.containerOf(context).read(localeProvider).languageCode, 'current_rank'),
+                                                        value: currentRank.getLocalizedTitle(ProviderScope.containerOf(context).read(localeProvider).languageCode),
                                                         accentColor: currentRank.primaryColor,
                                                         onTap: () {
                                                           showMetricInfoDialog(
                                                             context,
-                                                            title: "Oyunlaştırma ve Unvan",
-                                                            badgeText: "Rütbe Sistemi",
+                                                            title: DynamicTranslations.get(ProviderScope.containerOf(context).read(localeProvider).languageCode, 'rank_title'),
+                                                            badgeText: DynamicTranslations.get(ProviderScope.containerOf(context).read(localeProvider).languageCode, 'rank_badge'),
                                                             icon: Icons.workspace_premium_rounded,
                                                             accentColor: currentRank.primaryColor,
                                                             description: "Sigarasız geçirdiğiniz toplam süreye bağlı olarak kazanılan unvan seviyesidir. Süreniz arttıkça rütbeniz yükselir.",
                                                             keyTakeaways: [
-                                                              {"label": "Mevcut Unvan", "value": currentRank.title},
+                                                              {"label": "Mevcut Unvan", "value": currentRank.getLocalizedTitle(ProviderScope.containerOf(context).read(localeProvider).languageCode)},
                                                               {"label": "Disiplin Seviyesi", "value": "Sigarasız kalma iradenizi temsil eden topluluk nişanıdır."},
                                                             ],
                                                           );
@@ -1091,14 +1094,14 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                                                     const SizedBox(width: 6),
                                                     Expanded(
                                                       child: BentoCard(
-                                                        title: "İRADE SERİSİ",
-                                                        value: "${metrics.days} Gün",
+                                                        title: DynamicTranslations.get(ProviderScope.containerOf(context).read(localeProvider).languageCode, 'willpower_streak'),
+                                                        value: "${metrics.days} ${DynamicTranslations.get(ProviderScope.containerOf(context).read(localeProvider).languageCode, 'day')}",
                                                         accentColor: const Color(0xFFF59E0B),
                                                         onTap: () {
                                                           showMetricInfoDialog(
                                                             context,
-                                                            title: "İrade ve Kesintisiz Seri",
-                                                            badgeText: "Disiplin Metriği",
+                                                            title: DynamicTranslations.get(ProviderScope.containerOf(context).read(localeProvider).languageCode, 'streak_title'),
+                                                            badgeText: DynamicTranslations.get(ProviderScope.containerOf(context).read(localeProvider).languageCode, 'streak_badge'),
                                                             icon: Icons.local_fire_department_rounded,
                                                             accentColor: const Color(0xFFF59E0B),
                                                             description: "Sigarayı bıraktığınız andan itibaren kesintisiz olarak sürdürdüğünüz sigarasız gün sayısı serisidir.",
@@ -1119,14 +1122,14 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                                                   children: [
                                                     Expanded(
                                                       child: BentoCard(
-                                                        title: "SAĞLIK ARINMASI",
+                                                        title: DynamicTranslations.get(ProviderScope.containerOf(context).read(localeProvider).languageCode, 'health_recovery'),
                                                         value: "%${(metrics.healthRecoveryProgress * 100).toInt()}",
                                                         accentColor: const Color(0xFFEC4899),
                                                         onTap: () {
                                                           showMetricInfoDialog(
                                                             context,
-                                                            title: "Genel Sağlık Arınması",
-                                                            badgeText: "Tıbbi İyileşme",
+                                                            title: DynamicTranslations.get(ProviderScope.containerOf(context).read(localeProvider).languageCode, 'health_title'),
+                                                            badgeText: DynamicTranslations.get(ProviderScope.containerOf(context).read(localeProvider).languageCode, 'health_badge'),
                                                             icon: Icons.health_and_safety_rounded,
                                                             accentColor: const Color(0xFFEC4899),
                                                             description: "Dünya Sağlık Örgütü standartlarına dayalı olarak kan basıncı, oksijen düzeyi ve kalp/akciğer yenilenme süreçlerinizin ortalama arınma yüzdesidir.",
@@ -1178,7 +1181,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                                                           final String goalValueStr = "%${(dreamPct * 100).toInt()} $goalName".trim();
 
                                                           return BentoCard(
-                                                            title: "HAYAL HEDEFİ",
+                                                            title: DynamicTranslations.get(ProviderScope.containerOf(context).read(localeProvider).languageCode, 'dream_goal'),
                                                             value: goalValueStr,
                                                             accentColor: const Color(0xFF06B6D4),
                                                             onTap: () {
@@ -1433,7 +1436,7 @@ void _showMilestoneDetailSheet(BuildContext context, HealthMilestone milestone, 
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        milestone.title,
+                        milestone.getLocalizedTitle(ProviderScope.containerOf(context).read(localeProvider).languageCode),
                         style: GoogleFonts.plusJakartaSans(
                           fontSize: 18,
                           fontWeight: FontWeight.w800,
@@ -1484,7 +1487,7 @@ void _showMilestoneDetailSheet(BuildContext context, HealthMilestone milestone, 
             ),
             const SizedBox(height: 16),
             Text(
-              milestone.description,
+              milestone.getLocalizedDescription(ProviderScope.containerOf(context).read(localeProvider).languageCode),
               style: GoogleFonts.plusJakartaSans(
                 fontSize: 14,
                 fontWeight: FontWeight.w500,
