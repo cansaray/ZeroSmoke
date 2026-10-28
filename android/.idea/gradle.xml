@@ -55,6 +55,7 @@
             <option value="$PROJECT_DIR$" />
             <option value="$PROJECT_DIR$/app" />
             <option value="$USER_HOME$/development/flutter/packages/flutter_tools/gradle" />
+            <option value="$USER_HOME$/development/flutter/packages/integration_test/android" />
           </set>
         </option>
       </GradleProjectSettings>

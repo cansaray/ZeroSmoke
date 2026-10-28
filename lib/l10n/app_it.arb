@@ -1,6 +1,6 @@
 {
-  "appTitle": "Nefes+",
-  "appBrandName": "Nefes+",
+  "appTitle": "Respiro+",
+  "appBrandName": "Respiro+",
   "appSlogan": "Lascia il fumo alle spalle, scopri i tuoi veri colori.",
   "appSloganSub": "Il viaggio verso la libertà e una boccata d'aria fresca",
   "onboardingTitle": "Un nuovo inizio",
@@ -510,5 +510,37 @@
         "type": "String"
       }
     }
-  }
+  },
+  "dashboardSmokeFreeTime": "TEMPO SENZA FUMO",
+  "dashboardCleanBreath": "RESPIRO PULITO",
+  "dashboardCurrentRank": "RANGO ATTUALE",
+  "dashboardLifeGained": "VITA GUADAGNATA",
+  "dashboardTotalSavings": "RISPARMIO TOTALE",
+  "dashboardNotSmoked": "SIGARETTE NON FUMATE",
+  "dashboardWillpowerStreak": "SERIE DI VOLONTÀ",
+  "dashboardHealthPurification": "DISINTOSSICAZIONE SALUTE",
+  "dashboardEarningPower": "POTERE DI INVESTIMENTO",
+  "dashboardSelectMood": "SELEZIONA UMORE",
+  "waterAdd": "AGGIUNGI ACQUA",
+  "waterSubtract": "RIDUCI ACQUA",
+  "waterAddedMessage": "💧 {amount} ml di acqua aggiunti",
+  "@waterAddedMessage": {
+    "placeholders": {
+      "amount": {
+        "type": "int"
+      }
+    }
+  },
+  "waterSubtractedMessage": "💧 {amount} ml di acqua rimossi",
+  "@waterSubtractedMessage": {
+    "placeholders": {
+      "amount": {
+        "type": "int"
+      }
+    }
+  },
+  "waterDailyTarget": "Obiettivo d'acqua giornaliero",
+  "waterSettings": "IMPOSTAZIONI ACQUA",
+  "waterPeriodicReminder": "Rappel d'acqua periodico",
+  "waterGoalCheckReminder": "Controllo obiettivo a fine giornata"
 }

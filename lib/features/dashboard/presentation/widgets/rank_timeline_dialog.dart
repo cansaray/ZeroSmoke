@@ -2,29 +2,42 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
-
 import 'package:intl/intl.dart';
 
+import '../../../../core/localization/dynamic_translations.dart';
+
 class RankTimelineItem {
-  final String title;
-  final String phaseName;
+  final int level;
+  final String _title;
+  final String _phaseName;
   final int requiredDays;
   final String durationText;
   final IconData icon;
   final Color color;
 
+  String getLocalizedTitle(String langCode) {
+    return DynamicTranslations.get(langCode, 'rank_${level}_t');
+  }
+
+  String getLocalizedPhaseName(String langCode) {
+    return DynamicTranslations.get(langCode, 'rank_${level}_p');
+  }
+
   const RankTimelineItem({
-    required this.title,
-    required this.phaseName,
+    required this.level,
+    required String title,
+    required String phaseName,
     required this.requiredDays,
     required this.durationText,
     required this.icon,
     required this.color,
-  });
+  })  : _title = title,
+        _phaseName = phaseName;
 }
 
 final List<RankTimelineItem> rankTimelineItems = <RankTimelineItem>[
   const RankTimelineItem(
+    level: 1,
     title: "BAŞLANGIÇ",
     phaseName: "İlk Adım",
     requiredDays: 0,
@@ -33,6 +46,7 @@ final List<RankTimelineItem> rankTimelineItems = <RankTimelineItem>[
     color: Color(0xFF38BDF8),
   ),
   const RankTimelineItem(
+    level: 2,
     title: "DİRENİŞ",
     phaseName: "Zorlu Mücadele",
     requiredDays: 1,
@@ -41,6 +55,7 @@ final List<RankTimelineItem> rankTimelineItems = <RankTimelineItem>[
     color: Color(0xFF38BDF8),
   ),
   const RankTimelineItem(
+    level: 3,
     title: "ARINMA",
     phaseName: "Fiziksel Temizlik",
     requiredDays: 3,
@@ -49,6 +64,7 @@ final List<RankTimelineItem> rankTimelineItems = <RankTimelineItem>[
     color: Color(0xFF06B6D4),
   ),
   const RankTimelineItem(
+    level: 4,
     title: "SAVAŞÇI",
     phaseName: "İrade Sınavı",
     requiredDays: 7,
@@ -57,6 +73,7 @@ final List<RankTimelineItem> rankTimelineItems = <RankTimelineItem>[
     color: Color(0xFF14B8A6),
   ),
   const RankTimelineItem(
+    level: 5,
     title: "DİRİLİŞ",
     phaseName: "Hücresel Yenilenme",
     requiredDays: 14,
@@ -65,6 +82,7 @@ final List<RankTimelineItem> rankTimelineItems = <RankTimelineItem>[
     color: Color(0xFF10B981),
   ),
   const RankTimelineItem(
+    level: 6,
     title: "YÜKSELİŞ",
     phaseName: "Zihinsel Berraklık",
     requiredDays: 30,
@@ -73,6 +91,7 @@ final List<RankTimelineItem> rankTimelineItems = <RankTimelineItem>[
     color: Color(0xFF3B82F6),
   ),
   const RankTimelineItem(
+    level: 7,
     title: "EGEMENLİK",
     phaseName: "Bedensel Hâkimiyet",
     requiredDays: 90,
@@ -81,6 +100,7 @@ final List<RankTimelineItem> rankTimelineItems = <RankTimelineItem>[
     color: Color(0xFF6366F1),
   ),
   const RankTimelineItem(
+    level: 8,
     title: "SAF NEFES",
     phaseName: "Derin Ustalık",
     requiredDays: 180,
@@ -89,6 +109,7 @@ final List<RankTimelineItem> rankTimelineItems = <RankTimelineItem>[
     color: Color(0xFFE2E8F0),
   ),
   const RankTimelineItem(
+    level: 9,
     title: "KORUYUCU",
     phaseName: "Kalıcı Disiplin",
     requiredDays: 270,
@@ -97,6 +118,7 @@ final List<RankTimelineItem> rankTimelineItems = <RankTimelineItem>[
     color: Color(0xFFF59E0B),
   ),
   const RankTimelineItem(
+    level: 10,
     title: "ÇELİK İRADE",
     phaseName: "Sarsılmaz Karakter",
     requiredDays: 365,
@@ -105,6 +127,7 @@ final List<RankTimelineItem> rankTimelineItems = <RankTimelineItem>[
     color: Color(0xFFEF4444),
   ),
   const RankTimelineItem(
+    level: 11,
     title: "ÖZGÜR RUH",
     phaseName: "Sonsuz Özgürlük",
     requiredDays: 730,
@@ -170,31 +193,36 @@ void showRankTimelineDialog(BuildContext context, DateTime quitDate, int current
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: <Widget>[
-                            Row(
-                              children: <Widget>[
-                                Container(
-                                  padding: const EdgeInsets.all(6),
-                                  decoration: BoxDecoration(
-                                    color: const Color(0xFF00D4FF).withValues(alpha: 0.15),
-                                    shape: BoxShape.circle,
-                                  ),
-                                  child: const Icon(
-                                    Icons.military_tech_rounded,
-                                    color: Color(0xFF00D4FF),
-                                    size: 18,
-                                  ),
-                                ),
-                                const SizedBox(width: 8),
-                                Text(
-                                  "RÜTBE GEÇMİŞİ",
-                                  style: GoogleFonts.plusJakartaSans(
-                                    color: const Color(0xFF8E9EB5),
-                                    fontWeight: FontWeight.w800,
-                                    fontSize: 12,
-                                    letterSpacing: 1.5,
-                                  ),
-                                ),
-                              ],
+                            Builder(
+                              builder: (context) {
+                                final String langCode = Localizations.localeOf(context).languageCode;
+                                return Row(
+                                  children: <Widget>[
+                                    Container(
+                                      padding: const EdgeInsets.all(6),
+                                      decoration: BoxDecoration(
+                                        color: const Color(0xFF00D4FF).withValues(alpha: 0.15),
+                                        shape: BoxShape.circle,
+                                      ),
+                                      child: const Icon(
+                                        Icons.military_tech_rounded,
+                                        color: Color(0xFF00D4FF),
+                                        size: 18,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Text(
+                                      DynamicTranslations.get(langCode, 'rank_history_title'),
+                                      style: GoogleFonts.plusJakartaSans(
+                                        color: const Color(0xFF8E9EB5),
+                                        fontWeight: FontWeight.w800,
+                                        fontSize: 12,
+                                        letterSpacing: 1.5,
+                                      ),
+                                    ),
+                                  ],
+                                );
+                              },
                             ),
                             IconButton(
                               padding: EdgeInsets.zero,
@@ -215,32 +243,38 @@ void showRankTimelineDialog(BuildContext context, DateTime quitDate, int current
                         child: SingleChildScrollView(
                           physics: const BouncingScrollPhysics(),
                           padding: const EdgeInsets.fromLTRB(20, 6, 20, 24),
-                          child: Column(
-                            children: List<Widget>.generate(rankTimelineItems.length, (int index) {
-                              final RankTimelineItem item = rankTimelineItems[index];
-                              final bool isAchieved = currentDays >= item.requiredDays;
-                              final bool isLast = index == rankTimelineItems.length - 1;
+                          child: Builder(
+                            builder: (context) {
+                              final String langCode = Localizations.localeOf(context).languageCode;
+                              return Column(
+                                children: List<Widget>.generate(rankTimelineItems.length, (int index) {
+                                  final RankTimelineItem item = rankTimelineItems[index];
+                                  final bool isAchieved = currentDays >= item.requiredDays;
+                                  final bool isLast = index == rankTimelineItems.length - 1;
 
-                              // Check if this is the current active rank
-                              bool isCurrentRank = false;
-                              DateTime? earnedDate;
-                              if (isAchieved) {
-                                earnedDate = quitDate.add(Duration(days: item.requiredDays));
-                                if (isLast) {
-                                  isCurrentRank = true;
-                                } else {
-                                  isCurrentRank = currentDays < rankTimelineItems[index + 1].requiredDays;
-                                }
-                              }
+                                  // Check if this is the current active rank
+                                  bool isCurrentRank = false;
+                                  DateTime? earnedDate;
+                                  if (isAchieved) {
+                                    earnedDate = quitDate.add(Duration(days: item.requiredDays));
+                                    if (isLast) {
+                                      isCurrentRank = true;
+                                    } else {
+                                      isCurrentRank = currentDays < rankTimelineItems[index + 1].requiredDays;
+                                    }
+                                  }
 
-                              return _buildTimelineRow(
-                                item: item,
-                                isAchieved: isAchieved,
-                                isCurrentRank: isCurrentRank,
-                                isLast: isLast,
-                                earnedDate: earnedDate,
+                                  return _buildTimelineRow(
+                                    item: item,
+                                    isAchieved: isAchieved,
+                                    isCurrentRank: isCurrentRank,
+                                    isLast: isLast,
+                                    earnedDate: earnedDate,
+                                    langCode: langCode,
+                                  );
+                                }),
                               );
-                            }),
+                            },
                           ),
                         ),
                       ),
@@ -261,6 +295,7 @@ Widget _buildTimelineRow({
   required bool isAchieved,
   required bool isCurrentRank,
   required bool isLast,
+  required String langCode,
   DateTime? earnedDate,
 }) {
   final Color statusColor = isAchieved ? (isCurrentRank ? const Color(0xFF00D4FF) : item.color) : const Color(0xFF334155);
@@ -318,7 +353,7 @@ Widget _buildTimelineRow({
                       Row(
                         children: <Widget>[
                           Text(
-                            item.title,
+                            item.getLocalizedTitle(langCode),
                             style: GoogleFonts.rajdhani(
                               color: textColor,
                               fontWeight: FontWeight.w800,
@@ -339,7 +374,7 @@ Widget _buildTimelineRow({
                                 ),
                               ),
                               child: Text(
-                                "MEVCUT",
+                                "CURRENT",
                                 style: GoogleFonts.plusJakartaSans(
                                   color: const Color(0xFF00D4FF),
                                   fontWeight: FontWeight.w900,
@@ -352,7 +387,7 @@ Widget _buildTimelineRow({
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        "${item.phaseName} • ${item.durationText}",
+                        "${item.getLocalizedPhaseName(langCode)} • ${item.durationText}",
                         style: GoogleFonts.plusJakartaSans(
                           color: subtextColor,
                           fontWeight: FontWeight.w600,

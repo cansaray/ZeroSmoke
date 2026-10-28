@@ -9,10 +9,10 @@ class AppLocalizationsIt extends AppLocalizations {
   AppLocalizationsIt([String locale = 'it']) : super(locale);
 
   @override
-  String get appTitle => 'Nefes+';
+  String get appTitle => 'Respiro+';
 
   @override
-  String get appBrandName => 'Nefes+';
+  String get appBrandName => 'Respiro+';
 
   @override
   String get appSlogan =>
@@ -922,60 +922,60 @@ class AppLocalizationsIt extends AppLocalizations {
   String get goBack => 'Indietro';
 
   @override
-  String get dashboardSmokeFreeTime => 'SMOKE-FREE TIME';
+  String get dashboardSmokeFreeTime => 'TEMPO SENZA FUMO';
 
   @override
-  String get dashboardLifeGained => 'LIFE GAINED';
+  String get dashboardLifeGained => 'VITA GUADAGNATA';
 
   @override
-  String get dashboardNotSmoked => 'CIGARETTES NOT SMOKED';
+  String get dashboardNotSmoked => 'SIGARETTE NON FUMATE';
 
   @override
-  String get dashboardTotalSavings => 'TOTAL SAVINGS';
+  String get dashboardTotalSavings => 'RISPARMIO TOTALE';
 
   @override
-  String get dashboardCleanBreath => 'CLEAN BREATH';
+  String get dashboardCleanBreath => 'RESPIRO PULITO';
 
   @override
-  String get dashboardCurrentRank => 'CURRENT RANK';
+  String get dashboardCurrentRank => 'RANGO ATTUALE';
 
   @override
-  String get dashboardWillpowerStreak => 'WILLPOWER STREAK';
+  String get dashboardWillpowerStreak => 'SERIE DI VOLONTÀ';
 
   @override
-  String get dashboardHealthPurification => 'HEALTH DETOX';
+  String get dashboardHealthPurification => 'DISINTOSSICAZIONE SALUTE';
 
   @override
-  String get dashboardEarningPower => 'INVESTMENT POWER';
+  String get dashboardEarningPower => 'POTERE DI INVESTIMENTO';
 
   @override
-  String get dashboardSelectMood => 'SELECT MOOD';
+  String get dashboardSelectMood => 'SELEZIONA UMORE';
 
   @override
-  String get waterAdd => 'ADD WATER';
+  String get waterAdd => 'AGGIUNGI ACQUA';
 
   @override
-  String get waterSubtract => 'SUBTRACT WATER';
+  String get waterSubtract => 'RIDUCI ACQUA';
 
   @override
-  String get waterSettings => 'WATER SETTINGS';
+  String get waterSettings => 'IMPOSTAZIONI ACQUA';
 
   @override
-  String get waterDailyTarget => 'Daily Water Goal';
+  String get waterDailyTarget => 'Obiettivo d\'acqua giornaliero';
 
   @override
-  String get waterPeriodicReminder => 'Periodic Water Reminder';
+  String get waterPeriodicReminder => 'Rappel d\'acqua periodico';
 
   @override
-  String get waterGoalCheckReminder => 'End-of-Day Goal Check';
+  String get waterGoalCheckReminder => 'Controllo obiettivo a fine giornata';
 
   @override
   String waterAddedMessage(int amount) {
-    return '💧 $amount ml water added';
+    return '💧 $amount ml di acqua aggiunti';
   }
 
   @override
   String waterSubtractedMessage(int amount) {
-    return '💧 $amount ml water subtracted';
+    return '💧 $amount ml di acqua rimossi';
   }
 }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import '../../../../core/services/health_calculation_service.dart';
 
 import '../../../../core/localization/dynamic_translations.dart';
@@ -12,6 +13,16 @@ class HealthMilestone {
   final double? progress;
   final bool? isUnlocked;
 
+  String get title {
+    final String activeLang = Intl.defaultLocale ?? 'tr';
+    return getLocalizedTitle(activeLang);
+  }
+
+  String get description {
+    final String activeLang = Intl.defaultLocale ?? 'tr';
+    return getLocalizedDescription(activeLang);
+  }
+
   String getLocalizedTitle(String langCode) {
     int idx = defaultMilestones.indexOf(this);
     if (idx != -1) return DynamicTranslations.get(langCode, 'milestone_${idx + 1}_t');
@@ -22,6 +33,33 @@ class HealthMilestone {
     int idx = defaultMilestones.indexOf(this);
     if (idx != -1) return DynamicTranslations.get(langCode, 'milestone_${idx + 1}_d');
     return _description;
+  }
+
+  String getLocalizedTimeText(String langCode) {
+    final parts = timeText.trim().split(' ');
+    if (parts.length < 2) return timeText;
+
+    final String numberStr = parts[0];
+    final String originalUnit = parts[1].toLowerCase();
+    final double? numVal = double.tryParse(numberStr);
+
+    String unitKey = 'unit_minute';
+    if (originalUnit.contains('dakika') || originalUnit.contains('min')) {
+      unitKey = (numVal != null && numVal != 1) ? 'unit_minute_plural' : 'unit_minute';
+    } else if (originalUnit.contains('saat') || originalUnit.contains('hour')) {
+      unitKey = (numVal != null && numVal != 1) ? 'unit_hour_plural' : 'unit_hour';
+    } else if (originalUnit.contains('gün') || originalUnit.contains('day')) {
+      unitKey = (numVal != null && numVal != 1) ? 'unit_day_plural' : 'unit_day';
+    } else if (originalUnit.contains('hafta') || originalUnit.contains('week')) {
+      unitKey = (numVal != null && numVal != 1) ? 'unit_week_plural' : 'unit_week';
+    } else if (originalUnit.contains('ay') || originalUnit.contains('month')) {
+      unitKey = (numVal != null && numVal != 1) ? 'unit_month_plural' : 'unit_month';
+    } else if (originalUnit.contains('yıl') || originalUnit.contains('year')) {
+      unitKey = (numVal != null && numVal != 1) ? 'unit_year_plural' : 'unit_year';
+    }
+
+    final String localizedUnit = DynamicTranslations.get(langCode, unitKey);
+    return "$numberStr $localizedUnit";
   }
 
   HealthMilestone({

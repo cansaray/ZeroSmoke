@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 
 import '../../../../core/localization/dynamic_translations.dart';
 
@@ -12,6 +13,16 @@ class Achievement {
   final int requiredDays;
   final AchievementTier tier;
   final bool isCelebrated;
+
+  String get title {
+    final String activeLang = Intl.defaultLocale ?? 'tr';
+    return getLocalizedTitle(activeLang);
+  }
+
+  String get description {
+    final String activeLang = Intl.defaultLocale ?? 'tr';
+    return getLocalizedDescription(activeLang);
+  }
 
   String getLocalizedTitle(String langCode) {
     return DynamicTranslations.get(langCode, 'ach_${id}_t');

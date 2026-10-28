@@ -3,6 +3,7 @@ import 'dart:ui' show PlatformDispatcher;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../l10n/app_localizations.dart';
 import '../database/isar_service.dart';
@@ -75,24 +76,32 @@ class LocaleNotifier extends StateNotifier<Locale> {
     final SharedPreferences prefs = await SharedPreferences.getInstance();
     final String? savedLang = prefs.getString('selected_language_code');
 
+    String targetLang = 'tr';
     if (savedLang != null && savedLang.isNotEmpty && savedLang != 'ar') {
-      state = Locale(savedLang);
-      Intl.defaultLocale = savedLang;
+      targetLang = savedLang;
     } else {
       final IsarService isarService = ref.read(isarServiceProvider);
       final SettingsModel? settings = await isarService.getSettings();
       if (settings != null && settings.languageCode.isNotEmpty && settings.languageCode != 'ar') {
-        state = Locale(settings.languageCode);
-        Intl.defaultLocale = settings.languageCode;
-      } else {
-        state = const Locale('tr');
-        Intl.defaultLocale = 'tr';
+        targetLang = settings.languageCode;
       }
     }
+
+    try {
+      await initializeDateFormatting(targetLang);
+    } catch (_) {}
+
+    state = Locale(targetLang);
+    Intl.defaultLocale = targetLang;
   }
 
   Future<void> setLocale(Locale locale) async {
     if (locale.languageCode == 'ar') return;
+    
+    try {
+      await initializeDateFormatting(locale.languageCode);
+    } catch (_) {}
+
     state = locale;
     Intl.defaultLocale = locale.languageCode;
 

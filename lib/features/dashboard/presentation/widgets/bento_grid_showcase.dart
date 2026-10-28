@@ -119,7 +119,7 @@ class _BentoGridShowcaseState extends ConsumerState<BentoGridShowcase>
             children: <Widget>[
               // Header
               Text(
-                "Geçmiş Bilanço",
+                DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'historical_balance'),
                 style: GoogleFonts.plusJakartaSans(
                   fontSize: 16,
                   fontWeight: FontWeight.w800,
@@ -145,7 +145,7 @@ class _BentoGridShowcaseState extends ConsumerState<BentoGridShowcase>
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: <Widget>[
                           Text(
-                            "NET TÜTÜN KAYBI",
+                            DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'net_tobacco_loss'),
                             style: GoogleFonts.plusJakartaSans(
                               fontSize: 9,
                               fontWeight: FontWeight.w800,
@@ -233,7 +233,7 @@ class _BentoGridShowcaseState extends ConsumerState<BentoGridShowcase>
                               ),
                               const SizedBox(width: 4),
                               Text(
-                                "Fırsat Maliyeti",
+                                DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'opportunity_cost'),
                                 style: GoogleFonts.plusJakartaSans(
                                   fontSize: 10,
                                   fontWeight: FontWeight.w700,
@@ -263,7 +263,7 @@ class _BentoGridShowcaseState extends ConsumerState<BentoGridShowcase>
               ),
               const SizedBox(height: 16),
 
-              // Bottom Banner Button ("Kayıp Kaynak Detayları 🔄")
+              // Bottom Banner Button (DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'lost_resource_details') + ' 🔄')
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.symmetric(vertical: 10),
@@ -285,7 +285,7 @@ class _BentoGridShowcaseState extends ConsumerState<BentoGridShowcase>
                     ),
                     const SizedBox(width: 8),
                     Text(
-                      "Kayıp Kaynak Detayları",
+                      DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'lost_resource_details'),
                       style: GoogleFonts.plusJakartaSans(
                         fontSize: 12,
                         fontWeight: FontWeight.w800,
@@ -329,7 +329,7 @@ class _BentoGridShowcaseState extends ConsumerState<BentoGridShowcase>
             children: <Widget>[
               // Header
               Text(
-                "Bilanço & Fırsat Maliyeti",
+                DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'balance_and_opportunity'),
                 style: GoogleFonts.plusJakartaSans(
                   fontSize: 15,
                   fontWeight: FontWeight.w800,
@@ -413,7 +413,7 @@ class _BentoGridShowcaseState extends ConsumerState<BentoGridShowcase>
                               const SizedBox(width: 4),
                               Expanded(
                                 child: Text(
-                                  "Bileşik Getiri",
+                                  DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'compound_yield'),
                                   style: GoogleFonts.plusJakartaSans(
                                     fontSize: 10,
                                     fontWeight: FontWeight.w700,
@@ -462,7 +462,7 @@ class _BentoGridShowcaseState extends ConsumerState<BentoGridShowcase>
 
               const SizedBox(height: 12),
 
-              // Bottom Flip Banner Button ("Geçmiş Bilanço Görünümü 🔄")
+              // Bottom Flip Banner Button (DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'historical_balance_view') + ' 🔄')
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.symmetric(vertical: 10),
@@ -484,7 +484,7 @@ class _BentoGridShowcaseState extends ConsumerState<BentoGridShowcase>
                     ),
                     const SizedBox(width: 8),
                     Text(
-                      "Geçmiş Bilanço Görünümü",
+                      DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'historical_balance_view'),
                       style: GoogleFonts.plusJakartaSans(
                         fontSize: 12,
                         fontWeight: FontWeight.w800,
@@ -515,13 +515,27 @@ class _RewardOption {
   final String category;
   final double price;
   final IconData icon;
+  final String? titleKey;
+  final String? categoryKey;
 
   const _RewardOption({
     required this.title,
     required this.category,
     required this.price,
     required this.icon,
+    this.titleKey,
+    this.categoryKey,
   });
+
+  String getLocalizedTitle(String langCode) {
+    if (titleKey != null) return DynamicTranslations.get(langCode, titleKey!);
+    return title;
+  }
+
+  String getLocalizedCategory(String langCode) {
+    if (categoryKey != null) return DynamicTranslations.get(langCode, categoryKey!);
+    return category;
+  }
 }
 
 /// Planned Savings 3D Flip Card (Planlanan Tasarruf Timeline & Satın Alma Önerileri)
@@ -564,54 +578,72 @@ class _FutureSavingsForecastCardState
 
   static const List<_RewardOption> _defaultRewards = <_RewardOption>[
     _RewardOption(
+      titleKey: 'preset_coffee_dessert',
+      categoryKey: 'preset_daily_pleasure',
       title: "Kahve & Tatlı",
       category: "Günün Keyfi",
       price: 250,
       icon: Icons.local_cafe_rounded,
     ),
     _RewardOption(
+      titleKey: 'preset_cinema',
+      categoryKey: 'preset_entertainment',
       title: "Sinema Bilet & Mısır",
       category: "Eğlence",
       price: 500,
       icon: Icons.local_activity_rounded,
     ),
     _RewardOption(
+      titleKey: 'preset_headphones',
+      categoryKey: 'preset_entertainment',
       title: "Kablosuz Kulaklık",
       category: "Teknoloji",
       price: 1500,
       icon: Icons.headset_rounded,
     ),
     _RewardOption(
+      titleKey: 'preset_sneakers',
+      categoryKey: 'preset_health_sports',
       title: "Spor Ayakkabı",
       category: "Sağlık & Spor",
       price: 3500,
       icon: Icons.directions_run_rounded,
     ),
     _RewardOption(
+      titleKey: 'preset_smartwatch',
+      categoryKey: 'preset_lifestyle',
       title: "Akıllı Saat",
       category: "Yaşam",
       price: 7500,
       icon: Icons.watch_rounded,
     ),
     _RewardOption(
+      titleKey: 'preset_getaway',
+      categoryKey: 'preset_getaway',
       title: "Hafta Sonu Tatili",
       category: "Kaçamak",
       price: 15000,
       icon: Icons.flight_takeoff_rounded,
     ),
     _RewardOption(
+      titleKey: 'preset_smartphone',
+      categoryKey: 'preset_entertainment',
       title: "Yeni Akıllı Telefon",
       category: "Teknoloji",
       price: 35000,
       icon: Icons.phone_iphone_rounded,
     ),
     _RewardOption(
+      titleKey: 'preset_transport',
+      categoryKey: 'preset_transport',
       title: "Scooter / Motor",
       category: "Ulaşım",
       price: 80000,
       icon: Icons.two_wheeler_rounded,
     ),
     _RewardOption(
+      titleKey: 'preset_car_downpayment',
+      categoryKey: 'preset_big_dream',
       title: "Araç Peşinatı",
       category: "Büyük Hayal",
       price: 200000,
@@ -889,8 +921,8 @@ class _FutureSavingsForecastCardState
                     const SizedBox(height: 10),
                     Text(
                       isCanAfford
-                          ? "Sigarayı bırakarak biriktirdiğiniz para ile '${reward.title}' (${_formatLira(reward.price)}) almayı hak ettiniz!\n\nKendinizi ödüllendirmeniz, dumansız yaşam motivasyonunuzu zirveye taşıyacak!"
-                          : "'${reward.title}' hedefine ulaşmanıza sadece ${_formatLira(needed)} kaldı!\n\nKararlılığınızı sürdürün, çok yakında bu ödülü kazanacaksınız!",
+                          ? "Sigarayı bırakarak biriktirdiğiniz para ile '${reward.getLocalizedTitle(ref.watch(localeProvider).languageCode)}' (${_formatLira(reward.price)}) almayı hak ettiniz!\n\nKendinizi ödüllendirmeniz, dumansız yaşam motivasyonunuzu zirveye taşıyacak!"
+                          : "'${reward.getLocalizedTitle(ref.watch(localeProvider).languageCode)}' hedefine ulaşmanıza sadece ${_formatLira(needed)} kaldı!\n\nKararlılığınızı sürdürün, çok yakında bu ödülü kazanacaksınız!",
                       textAlign: TextAlign.center,
                       style: GoogleFonts.plusJakartaSans(
                         fontSize: 13,
@@ -1193,7 +1225,7 @@ class _FutureSavingsForecastCardState
 
               const SizedBox(height: 16),
 
-              // Bottom Banner Button ("Öneri & Analiz")
+              // Bottom Banner Button (DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'suggestion_analysis'))
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.symmetric(vertical: 10),
@@ -1215,7 +1247,7 @@ class _FutureSavingsForecastCardState
                     ),
                     const SizedBox(width: 8),
                     Text(
-                      "Öneri & Analiz",
+                      DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'suggestion_analysis'),
                       style: GoogleFonts.plusJakartaSans(
                         fontSize: 12,
                         fontWeight: FontWeight.w800,
@@ -1280,7 +1312,7 @@ class _FutureSavingsForecastCardState
             children: <Widget>[
               // Back Clean Header
               Text(
-                "Hakedilen Birikim & Öneriler",
+                DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'earned_savings_suggestions'),
                 style: GoogleFonts.plusJakartaSans(
                   fontSize: 16,
                   fontWeight: FontWeight.w800,
@@ -1324,7 +1356,7 @@ class _FutureSavingsForecastCardState
                           Row(
                             children: <Widget>[
                               Text(
-                                "CANLI BİRİKİM KAZANCI",
+                                DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'live_savings_gain'),
                                 style: GoogleFonts.plusJakartaSans(
                                   fontSize: 8.5,
                                   fontWeight: FontWeight.w800,
@@ -1409,7 +1441,7 @@ class _FutureSavingsForecastCardState
                                   ),
                                   const SizedBox(height: 4),
                                   Text(
-                                    "+ Özel Hedef Ekle",
+                                    DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'add_custom_goal_btn'),
                                     style: GoogleFonts.plusJakartaSans(
                                       fontSize: 10,
                                       fontWeight: FontWeight.w800,
@@ -1467,7 +1499,7 @@ class _FutureSavingsForecastCardState
                                     const SizedBox(width: 4),
                                     Expanded(
                                       child: Text(
-                                        reward.title,
+                                        reward.getLocalizedTitle(ref.watch(localeProvider).languageCode),
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
                                         style: GoogleFonts.plusJakartaSans(
@@ -1503,7 +1535,7 @@ class _FutureSavingsForecastCardState
                                       ),
                                       child: Text(
                                         isCanAfford
-                                            ? "ALABİLİRSİN ✅"
+                                            ? DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'can_buy_badge')
                                             : "%${(progress * 100).toInt()}",
                                         style: GoogleFonts.plusJakartaSans(
                                           fontSize: 8.5,
@@ -1577,7 +1609,7 @@ class _FutureSavingsForecastCardState
                     ),
                     const SizedBox(width: 8),
                     Text(
-                      "Tasarruf Zaman Çizelgesi",
+                      DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'savings_timeline'),
                       style: GoogleFonts.plusJakartaSans(
                         fontSize: 11.5,
                         fontWeight: FontWeight.w800,
@@ -1616,19 +1648,19 @@ class HeavyCostOfPastBadge extends ConsumerWidget {
           onTap: () {
             showMetricInfoDialog(
               context,
-              title: "GELECEĞE DÖNÜŞEN BİRİKİM",
-              badgeText: "Finansal Özgürleşme",
+              title: DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'savings_future_title'),
+              badgeText: DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'financial_liberation'),
               description:
                   "Geçmişte sigaraya aktarılan kaynaklar artık durduruldu. Bundan sonra kazanılan her kuruş doğrudan kişisel hedeflerinize ve geleceğinize yatırılmaktadır.",
               icon: Icons.stars_rounded,
               accentColor: accentColor,
               keyTakeaways: [
                 {
-                  "label": "Geçmiş Harcama",
+                  "label": DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'past_expenditure_label'),
                   "value": analyticsData.formattedHistoricalExpenditure
                 },
                 {
-                  "label": "Yatırım Potansiyeli",
+                  "label": DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'investment_potential_label'),
                   "value": analyticsData.formattedOpportunityCost
                 },
               ],

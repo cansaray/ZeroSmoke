@@ -510,5 +510,37 @@
       }
     }
   },
-  "goBack": "Go Back"
+  "goBack": "Go Back",
+  "dashboardSmokeFreeTime": "وقت بدون تدخين",
+  "dashboardCleanBreath": "تنفس نقي",
+  "dashboardCurrentRank": "الرتبة الحالية",
+  "dashboardLifeGained": "العمر المكتسب",
+  "dashboardTotalSavings": "إجمالي التوفير",
+  "dashboardNotSmoked": "السجائر التي لم تُدخن",
+  "dashboardWillpowerStreak": "سلسلة قوة الإرادة",
+  "dashboardHealthPurification": "تطهير الصحة",
+  "dashboardEarningPower": "القوة الاستثمارية",
+  "dashboardSelectMood": "اختر المزاج",
+  "waterAdd": "إضافة ماء",
+  "waterSubtract": "تقليل الماء",
+  "waterAddedMessage": "💧 تم إضافة {amount} مل من الماء",
+  "@waterAddedMessage": {
+    "placeholders": {
+      "amount": {
+        "type": "int"
+      }
+    }
+  },
+  "waterSubtractedMessage": "💧 تم تقليل {amount} مل من الماء",
+  "@waterSubtractedMessage": {
+    "placeholders": {
+      "amount": {
+        "type": "int"
+      }
+    }
+  },
+  "waterDailyTarget": "هدف الماء اليومي",
+  "waterSettings": "إعدادات الماء",
+  "waterPeriodicReminder": "تذكير دوري بالماء",
+  "waterGoalCheckReminder": "التحقق من الهدف في نهاية اليوم"
 }

@@ -64,16 +64,53 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
   bool _isZenMode = false;
   bool _showQuoteWallArt = false;
 
-  String _formatLifeRegained(double minutes) {
+  String _formatLifeRegained(double minutes, String langCode) {
     if (minutes >= 1440) {
       final double days = minutes / 1440.0;
-      return "+${days.toStringAsFixed(1)} Gün";
+      final String unitKey = (days == 1.0) ? 'unit_day' : 'unit_day_plural';
+      final String unit = DynamicTranslations.get(langCode, unitKey);
+      return "+${days.toStringAsFixed(1)} $unit";
     } else if (minutes >= 60) {
       final double hours = minutes / 60.0;
-      return "+${hours.toStringAsFixed(1)} Saat";
+      final String unitKey = (hours == 1.0) ? 'unit_hour' : 'unit_hour_plural';
+      final String unit = DynamicTranslations.get(langCode, unitKey);
+      return "+${hours.toStringAsFixed(1)} $unit";
     } else {
-      return "+${minutes.toInt()} Dk";
+      final String unitKey = (minutes == 1.0) ? 'unit_minute' : 'unit_minute_plural';
+      final String unit = DynamicTranslations.get(langCode, unitKey);
+      return "+${minutes.toInt()} $unit";
     }
+  }
+
+  String _getLocalizedGoalName(String originalTitle, String langCode) {
+    final Map<String, String> presetKeys = {
+      "Kahve & Çikolata": "preset_coffee_dessert",
+      "Kitap & Dergi": "preset_daily_pleasure",
+      "Sinema Bilet & Mısır": "preset_cinema",
+      "Akşam Yemeği": "preset_entertainment",
+      "Tiyatro & Konser Bileti": "preset_entertainment",
+      "Kablosuz Kulaklık": "preset_headphones",
+      "Masaj & Spa Seansı": "preset_health_sports",
+      "Spor Ayakkabı": "preset_sneakers",
+      "Güneş Gözlüğü": "preset_health_sports",
+      "Akıllı Saat / Bileklik": "preset_smartwatch",
+      "Şık Mont / Ceket": "preset_lifestyle",
+      "Hafta Sonu Doğa Kampı": "preset_getaway",
+      "Oyun Konsolu": "preset_entertainment",
+      "Yeni Akıllı Telefon": "preset_smartphone",
+      "Dizüstü Bilgisayar": "preset_entertainment",
+      "Yurt Dışı Tatili": "preset_getaway",
+      "Elektrikli Scooter / Motor": "preset_transport",
+      "Profesyonel Kamera": "preset_lifestyle",
+      "Araç Peşinatı": "preset_car_downpayment",
+      "Ev Peşinatı / Yatırım": "preset_big_dream",
+    };
+
+    final key = presetKeys[originalTitle];
+    if (key != null) {
+      return DynamicTranslations.get(langCode, key);
+    }
+    return originalTitle;
   }
 
   void _triggerMoodRollEffect() {
@@ -149,17 +186,17 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
 
   String _getGreetingText(WidgetRef ref) {
     final String langCode = ref.read(localeProvider).languageCode;
-    final String userName = ref.watch(currentUserProvider)?.displayName ?? "Kullanıcı";
+    final String userName = ref.watch(currentUserProvider)?.displayName ?? DynamicTranslations.get(langCode, 'user_default_name');
     final now = DateTime.now();
     final int currentHour = now.hour;
     if (currentHour >= 5 && currentHour < 12) {
-      return "Günaydın, $userName";
+      return "${DynamicTranslations.get(langCode, 'greeting_morning')}, $userName";
     } else if (currentHour >= 12 && currentHour < 18) {
-      return "İyi Günler, $userName";
+      return "${DynamicTranslations.get(langCode, 'greeting_afternoon')}, $userName";
     } else if (currentHour >= 18 && currentHour < 23) {
-      return "İyi Akşamlar, $userName";
+      return "${DynamicTranslations.get(langCode, 'greeting_evening')}, $userName";
     } else {
-      return "İyi Geceler, $userName";
+      return "${DynamicTranslations.get(langCode, 'greeting_night')}, $userName";
     }
   }
 
@@ -971,16 +1008,17 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                                                         value: CurrencyFormatter.format(metrics.savedMoney),
                                                         accentColor: const Color(0xFF10B981),
                                                         onTap: () {
+                                                          final lang = ProviderScope.containerOf(context).read(localeProvider).languageCode;
                                                           showMetricInfoDialog(
                                                             context,
-                                                            title: DynamicTranslations.get(ProviderScope.containerOf(context).read(localeProvider).languageCode, 'savings_title'),
-                                                            badgeText: DynamicTranslations.get(ProviderScope.containerOf(context).read(localeProvider).languageCode, 'savings_badge'),
+                                                            title: DynamicTranslations.get(lang, 'savings_title'),
+                                                            badgeText: DynamicTranslations.get(lang, 'savings_badge'),
                                                             icon: Icons.account_balance_wallet_rounded,
                                                             accentColor: const Color(0xFF10B981),
-                                                            description: "Sigarayı bıraktığınız andan itibaren satın almadığınız paketlerden elde ettiğiniz net birikimdir. Saniye bazlı hassasiyetle hesaplanır.",
+                                                            description: DynamicTranslations.get(lang, 'savings_info_desc'),
                                                             keyTakeaways: [
-                                                              {"label": "Hesaplama Yöntemi", "value": "Günlük Tüketim × Paket Fiyatı × Geçen Süre"},
-                                                              {"label": "Finansal Etki", "value": "Cebinizde kalan para doğrudan bütçenize eklenir."},
+                                                              {"label": DynamicTranslations.get(lang, 'savings_info_label1'), "value": DynamicTranslations.get(lang, 'savings_info_val1')},
+                                                              {"label": DynamicTranslations.get(lang, 'savings_info_label2'), "value": DynamicTranslations.get(lang, 'savings_info_val2')},
                                                             ],
                                                           );
                                                         },
@@ -990,19 +1028,20 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                                                     Expanded(
                                                       child: BentoCard(
                                                         title: DynamicTranslations.get(ProviderScope.containerOf(context).read(localeProvider).languageCode, 'life_regained'),
-                                                        value: _formatLifeRegained(metrics.lifeRegainedMinutes),
+                                                        value: _formatLifeRegained(metrics.lifeRegainedMinutes, ref.watch(localeProvider).languageCode),
                                                         accentColor: const Color(0xFFFF2A6D),
                                                         onTap: () {
+                                                          final lang = ProviderScope.containerOf(context).read(localeProvider).languageCode;
                                                           showMetricInfoDialog(
                                                             context,
-                                                            title: DynamicTranslations.get(ProviderScope.containerOf(context).read(localeProvider).languageCode, 'life_title'),
-                                                            badgeText: DynamicTranslations.get(ProviderScope.containerOf(context).read(localeProvider).languageCode, 'life_badge'),
+                                                            title: DynamicTranslations.get(lang, 'life_title'),
+                                                            badgeText: DynamicTranslations.get(lang, 'life_badge'),
                                                             icon: Icons.favorite_rounded,
                                                             accentColor: const Color(0xFFFF2A6D),
-                                                            description: "Dünya Sağlık Örgütü (WHO) klinik verilerine göre içilmeyen her 1 sigara insan ömrünü ortalama 11 dakika uzatır.",
+                                                            description: DynamicTranslations.get(lang, 'life_info_desc'),
                                                             keyTakeaways: [
-                                                              {"label": "Klinik Oran", "value": "1 İçilmeyen Sigara = +11 Dakika Yaşam Süresi"},
-                                                              {"label": "Hücresel Yenilenme", "value": "Kardiyovasküler sistem rahatlayarak biyolojik yaşlanmayı yavaşlatır."},
+                                                              {"label": DynamicTranslations.get(lang, 'life_info_label1'), "value": DynamicTranslations.get(lang, 'life_info_val1')},
+                                                              {"label": DynamicTranslations.get(lang, 'life_info_label2'), "value": DynamicTranslations.get(lang, 'life_info_val2')},
                                                             ],
                                                           );
                                                         },
@@ -1018,19 +1057,20 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                                                     Expanded(
                                                       child: BentoCard(
                                                         title: DynamicTranslations.get(ProviderScope.containerOf(context).read(localeProvider).languageCode, 'smoke_free'),
-                                                        value: CurrencyFormatter.formatInteger(metrics.notSmokedCount, suffix: 'Adet'),
+                                                        value: CurrencyFormatter.formatInteger(metrics.notSmokedCount, suffix: AppLocalizations.of(context)?.pieces ?? 'Adet'),
                                                         accentColor: const Color(0xFF00E5FF),
                                                         onTap: () {
+                                                          final lang = ProviderScope.containerOf(context).read(localeProvider).languageCode;
                                                           showMetricInfoDialog(
                                                             context,
-                                                            title: DynamicTranslations.get(ProviderScope.containerOf(context).read(localeProvider).languageCode, 'smoke_free_title'),
-                                                            badgeText: DynamicTranslations.get(ProviderScope.containerOf(context).read(localeProvider).languageCode, 'smoke_free_badge'),
+                                                            title: DynamicTranslations.get(lang, 'smoke_free_title'),
+                                                            badgeText: DynamicTranslations.get(lang, 'smoke_free_badge'),
                                                             icon: Icons.smoke_free_rounded,
                                                             accentColor: const Color(0xFF00E5FF),
-                                                            description: "Sigarayı bıraktığınız andan itibaren vücudunuza girmesini engellediğiniz toplam dal sigara adedidir.",
+                                                            description: DynamicTranslations.get(lang, 'cigs_info_desc'),
                                                             keyTakeaways: [
-                                                              {"label": "Zehir Engelleme", "value": "7000'den fazla zararlı kimyasal maddeden korundunuz."},
-                                                              {"label": "Akciğer İyileşmesi", "value": "Akciğer sillerinizin doğal temizleme fonksiyonu aktifleşir."},
+                                                              {"label": DynamicTranslations.get(lang, 'cigs_info_label1'), "value": DynamicTranslations.get(lang, 'cigs_info_val1')},
+                                                              {"label": DynamicTranslations.get(lang, 'cigs_info_label2'), "value": DynamicTranslations.get(lang, 'cigs_info_val2')},
                                                             ],
                                                           );
                                                         },
@@ -1043,16 +1083,17 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                                                         value: CurrencyFormatter.formatInteger((metrics.notSmokedCount * 0.5).toInt(), suffix: 'L'),
                                                         accentColor: const Color(0xFF8B5CF6),
                                                         onTap: () {
+                                                          final lang = ProviderScope.containerOf(context).read(localeProvider).languageCode;
                                                           showMetricInfoDialog(
                                                             context,
-                                                            title: DynamicTranslations.get(ProviderScope.containerOf(context).read(localeProvider).languageCode, 'clean_breath_title'),
-                                                            badgeText: DynamicTranslations.get(ProviderScope.containerOf(context).read(localeProvider).languageCode, 'clean_breath_badge'),
+                                                            title: DynamicTranslations.get(lang, 'clean_breath_title'),
+                                                            badgeText: DynamicTranslations.get(lang, 'clean_breath_badge'),
                                                             icon: Icons.air_rounded,
                                                             accentColor: const Color(0xFF8B5CF6),
-                                                            description: "Sigara dumanı yerine ciğerlerinize soluduğunuz saf hava ve oksijen hacmini gösterir.",
+                                                            description: DynamicTranslations.get(lang, 'breath_info_desc'),
                                                             keyTakeaways: [
-                                                              {"label": "Oksijen Düzeyi", "value": "Kandaki oksijen seviyeniz normale dönerek organları besler."},
-                                                              {"label": "Akciğer Kapasitesi", "value": "Vital akciğer kapasiteniz belirgin şekilde artar."},
+                                                              {"label": DynamicTranslations.get(lang, 'breath_info_label1'), "value": DynamicTranslations.get(lang, 'breath_info_val1')},
+                                                              {"label": DynamicTranslations.get(lang, 'breath_info_label2'), "value": DynamicTranslations.get(lang, 'breath_info_val2')},
                                                             ],
                                                           );
                                                         },
@@ -1076,16 +1117,17 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                                                         value: currentRank.getLocalizedTitle(ProviderScope.containerOf(context).read(localeProvider).languageCode),
                                                         accentColor: currentRank.primaryColor,
                                                         onTap: () {
+                                                          final lang = ProviderScope.containerOf(context).read(localeProvider).languageCode;
                                                           showMetricInfoDialog(
                                                             context,
-                                                            title: DynamicTranslations.get(ProviderScope.containerOf(context).read(localeProvider).languageCode, 'rank_title'),
-                                                            badgeText: DynamicTranslations.get(ProviderScope.containerOf(context).read(localeProvider).languageCode, 'rank_badge'),
+                                                            title: DynamicTranslations.get(lang, 'rank_title'),
+                                                            badgeText: DynamicTranslations.get(lang, 'rank_badge'),
                                                             icon: Icons.workspace_premium_rounded,
                                                             accentColor: currentRank.primaryColor,
-                                                            description: "Sigarasız geçirdiğiniz toplam süreye bağlı olarak kazanılan unvan seviyesidir. Süreniz arttıkça rütbeniz yükselir.",
+                                                            description: DynamicTranslations.get(lang, 'rank_info_desc'),
                                                             keyTakeaways: [
-                                                              {"label": "Mevcut Unvan", "value": currentRank.getLocalizedTitle(ProviderScope.containerOf(context).read(localeProvider).languageCode)},
-                                                              {"label": "Disiplin Seviyesi", "value": "Sigarasız kalma iradenizi temsil eden topluluk nişanıdır."},
+                                                              {"label": DynamicTranslations.get(lang, 'rank_info_label1'), "value": currentRank.getLocalizedTitle(lang)},
+                                                              {"label": DynamicTranslations.get(lang, 'rank_info_label1'), "value": DynamicTranslations.get(lang, 'rank_info_val1')},
                                                             ],
                                                           );
                                                         },
@@ -1095,19 +1137,20 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                                                     Expanded(
                                                       child: BentoCard(
                                                         title: DynamicTranslations.get(ProviderScope.containerOf(context).read(localeProvider).languageCode, 'willpower_streak'),
-                                                        value: "${metrics.days} ${DynamicTranslations.get(ProviderScope.containerOf(context).read(localeProvider).languageCode, 'day')}",
+                                                        value: "${metrics.days} ${metrics.days == 1 ? DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'day') : DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'day_plural')}",
                                                         accentColor: const Color(0xFFF59E0B),
                                                         onTap: () {
+                                                          final lang = ProviderScope.containerOf(context).read(localeProvider).languageCode;
                                                           showMetricInfoDialog(
                                                             context,
-                                                            title: DynamicTranslations.get(ProviderScope.containerOf(context).read(localeProvider).languageCode, 'streak_title'),
-                                                            badgeText: DynamicTranslations.get(ProviderScope.containerOf(context).read(localeProvider).languageCode, 'streak_badge'),
+                                                            title: DynamicTranslations.get(lang, 'streak_title'),
+                                                            badgeText: DynamicTranslations.get(lang, 'streak_badge'),
                                                             icon: Icons.local_fire_department_rounded,
                                                             accentColor: const Color(0xFFF59E0B),
-                                                            description: "Sigarayı bıraktığınız andan itibaren kesintisiz olarak sürdürdüğünüz sigarasız gün sayısı serisidir.",
+                                                            description: DynamicTranslations.get(lang, 'streak_info_desc'),
                                                             keyTakeaways: [
-                                                              {"label": "Nörolojik İyileşme", "value": "Her geçen gün beyindeki dopamin reseptörleri dengelenir."},
-                                                              {"label": "Kararlılık", "value": "Sigarasız geçen her gün psikolojik direncinizi artırır."},
+                                                              {"label": DynamicTranslations.get(lang, 'streak_info_label1'), "value": DynamicTranslations.get(lang, 'streak_info_val1')},
+                                                              {"label": DynamicTranslations.get(lang, 'streak_info_label2'), "value": DynamicTranslations.get(lang, 'streak_info_val2')},
                                                             ],
                                                           );
                                                         },
@@ -1123,19 +1166,22 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                                                     Expanded(
                                                       child: BentoCard(
                                                         title: DynamicTranslations.get(ProviderScope.containerOf(context).read(localeProvider).languageCode, 'health_recovery'),
-                                                        value: "%${(metrics.healthRecoveryProgress * 100).toInt()}",
+                                                        value: ref.watch(localeProvider).languageCode == 'tr'
+                                                            ? "%${(metrics.healthRecoveryProgress * 100).toInt()}"
+                                                            : "${(metrics.healthRecoveryProgress * 100).toInt()}%",
                                                         accentColor: const Color(0xFFEC4899),
                                                         onTap: () {
+                                                          final lang = ProviderScope.containerOf(context).read(localeProvider).languageCode;
                                                           showMetricInfoDialog(
                                                             context,
-                                                            title: DynamicTranslations.get(ProviderScope.containerOf(context).read(localeProvider).languageCode, 'health_title'),
-                                                            badgeText: DynamicTranslations.get(ProviderScope.containerOf(context).read(localeProvider).languageCode, 'health_badge'),
+                                                            title: DynamicTranslations.get(lang, 'health_title'),
+                                                            badgeText: DynamicTranslations.get(lang, 'health_badge'),
                                                             icon: Icons.health_and_safety_rounded,
                                                             accentColor: const Color(0xFFEC4899),
-                                                            description: "Dünya Sağlık Örgütü standartlarına dayalı olarak kan basıncı, oksijen düzeyi ve kalp/akciğer yenilenme süreçlerinizin ortalama arınma yüzdesidir.",
+                                                            description: DynamicTranslations.get(lang, 'purif_info_desc'),
                                                             keyTakeaways: [
-                                                              {"label": "Klinik Arınma", "value": "Vücudun toksinlerden temizlenme oranını gösterir."},
-                                                              {"label": "Dinamik İlerleme", "value": "Sigarasız geçen her dakika bu oran yükselmeye devam eder."},
+                                                              {"label": DynamicTranslations.get(lang, 'purif_info_label1'), "value": DynamicTranslations.get(lang, 'purif_info_val1')},
+                                                              {"label": DynamicTranslations.get(lang, 'purif_info_label2'), "value": DynamicTranslations.get(lang, 'purif_info_val2')},
                                                             ],
                                                           );
                                                         },
@@ -1146,6 +1192,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                                                       child: Builder(
                                                         builder: (context) {
                                                           final dashboardState = ref.watch(dashboardNotifierProvider);
+                                                          final String activeLang = ref.watch(localeProvider).languageCode;
                                                           String goalName;
                                                           double goalCost;
 
@@ -1178,10 +1225,14 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                                                           final double dreamPct = (goalCost > 0)
                                                               ? (metrics.savedMoney / goalCost).clamp(0.0, 1.0)
                                                               : 0.0;
-                                                          final String goalValueStr = "%${(dreamPct * 100).toInt()} $goalName".trim();
+                                                          final int dreamPctInt = (dreamPct * 100).toInt();
+                                                          final String localizedGoalName = _getLocalizedGoalName(goalName, activeLang);
+                                                          final String goalValueStr = activeLang == 'tr'
+                                                              ? "%$dreamPctInt $localizedGoalName"
+                                                              : "$dreamPctInt% $localizedGoalName";
 
                                                           return BentoCard(
-                                                            title: DynamicTranslations.get(ProviderScope.containerOf(context).read(localeProvider).languageCode, 'dream_goal'),
+                                                            title: DynamicTranslations.get(activeLang, 'dream_goal'),
                                                             value: goalValueStr,
                                                             accentColor: const Color(0xFF06B6D4),
                                                             onTap: () {

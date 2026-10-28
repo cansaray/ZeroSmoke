@@ -2,6 +2,7 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../../../core/localization/dynamic_translations.dart';
 import '../../../../core/services/notification_service.dart';
 
 class Timeline24Painter extends CustomPainter {
@@ -216,10 +217,11 @@ class _CustomNotificationScheduleSheetState
     setState(() {
       _times[0] = syncedTime;
     });
+    final String langCode = Localizations.localeOf(context).languageCode;
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text("Sabah bildirimi uyanış alarmınızdan 15 dakika sonrasına (07:15) eşitlendi! ⏰"),
-        backgroundColor: Color(0xFF00D4FF),
+      SnackBar(
+        content: Text(DynamicTranslations.get(langCode, 'notification_morning_synced')),
+        backgroundColor: const Color(0xFF00D4FF),
         behavior: SnackBarBehavior.floating,
       ),
     );
@@ -254,11 +256,12 @@ class _CustomNotificationScheduleSheetState
     HapticFeedback.mediumImpact();
     await NotificationService.saveCustomNotificationTimes(_times);
     if (mounted) {
+      final String langCode = Localizations.localeOf(context).languageCode;
       Navigator.pop(context);
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text("Bildirim saatleri güncellendi ve yeniden zamanlandı! 🎉"),
-          backgroundColor: Color(0xFF10B981),
+        SnackBar(
+          content: Text(DynamicTranslations.get(langCode, 'notification_times_updated')),
+          backgroundColor: const Color(0xFF10B981),
           behavior: SnackBarBehavior.floating,
         ),
       );

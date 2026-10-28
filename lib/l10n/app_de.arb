@@ -1,6 +1,6 @@
 {
-  "appTitle": "Nefes+",
-  "appBrandName": "Nefes+",
+  "appTitle": "Atem+",
+  "appBrandName": "Atem+",
   "appSlogan": "LASS DEN RAUCH LOS,",
   "appSloganSub": "ATME FREI.",
   "onboardingTitle": "Ein neuer Anfang",
@@ -510,5 +510,37 @@
         "type": "String"
       }
     }
-  }
+  },
+  "dashboardSmokeFreeTime": "RAUCHFREIE ZEIT",
+  "dashboardCleanBreath": "SAUBERER ATEM",
+  "dashboardCurrentRank": "AKTUELLER RANG",
+  "dashboardLifeGained": "GEWONNENE LEBENSZEIT",
+  "dashboardTotalSavings": "GESAMTERSPARNIS",
+  "dashboardNotSmoked": "NICHT GERAUCHTE ZIGARETTEN",
+  "dashboardWillpowerStreak": "WILLENSKRAFT-SERIE",
+  "dashboardHealthPurification": "GESUNDHEITS-DETOX",
+  "dashboardEarningPower": "INVESTITIONSKRAFT",
+  "dashboardSelectMood": "STIMMUNG WÄHLEN",
+  "waterAdd": "WASSER HINZUFÜGEN",
+  "waterSubtract": "WASSER REDUZIEREN",
+  "waterAddedMessage": "💧 {amount} ml Wasser hinzugefügt",
+  "@waterAddedMessage": {
+    "placeholders": {
+      "amount": {
+        "type": "int"
+      }
+    }
+  },
+  "waterSubtractedMessage": "💧 {amount} ml Wasser reduziert",
+  "@waterSubtractedMessage": {
+    "placeholders": {
+      "amount": {
+        "type": "int"
+      }
+    }
+  },
+  "waterDailyTarget": "Tägliches Wasserziel",
+  "waterSettings": "WASSER-EINSTELLUNGEN",
+  "waterPeriodicReminder": "Periodische Wasser-Erinnerung",
+  "waterGoalCheckReminder": "Zielüberprüfung am Tagesende"
 }

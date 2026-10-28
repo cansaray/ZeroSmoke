@@ -1,51 +1,55 @@
 import 'dart:convert';
 import 'dart:math';
 import 'package:flutter/services.dart';
+import 'package:intl/intl.dart';
+
+import '../../../core/localization/dynamic_translations.dart';
 
 class MotivationService {
-  static List<MotivationItem>? _cachedItems;
+  static final Map<String, List<MotivationItem>> _cachedItemsMap = {};
 
-  static Future<void> initialize() async {
-    if (_cachedItems != null) return;
+  static Future<void> initialize([String? langCode]) async {
+    final String activeLang = langCode ?? Intl.defaultLocale ?? 'tr';
+    if (_cachedItemsMap.containsKey(activeLang)) return;
     try {
-      final String response = await rootBundle.loadString('assets/tactical_quotes.json');
+      final String assetPath = 'assets/tactical_quotes_$activeLang.json';
+      final String response = await rootBundle.loadString(assetPath);
       final List<dynamic> data = json.decode(response);
-      _cachedItems = data.map((json) => MotivationItem.fromJson(json)).toList();
-    } catch (e) {
-      // Fallback items in case of error
-      _cachedItems = <MotivationItem>[
-        MotivationItem(
-          title: "Pratik İpucu",
-          content: "Canın çok sigara istediğinde 1 dakika boyunca derin nefes egzersizi yap.",
-          category: "İpucu",
-        ),
-      ];
+      _cachedItemsMap[activeLang] = data.map((json) => MotivationItem.fromJson(json, activeLang)).toList();
+    } catch (_) {
+      try {
+        final String fallbackResponse = await rootBundle.loadString('assets/tactical_quotes_tr.json');
+        final List<dynamic> data = json.decode(fallbackResponse);
+        _cachedItemsMap[activeLang] = data.map((json) => MotivationItem.fromJson(json, 'tr')).toList();
+      } catch (e) {
+        _cachedItemsMap[activeLang] = <MotivationItem>[
+          MotivationItem(
+            title: DynamicTranslations.get(activeLang, 'motivation_title_fallback'),
+            content: DynamicTranslations.get(activeLang, 'motivation_content_fallback'),
+            category: "tip",
+          ),
+        ];
+      }
     }
   }
 
-  static MotivationItem getDailyMotivation() {
-    if (_cachedItems == null || _cachedItems!.isEmpty) {
+  static MotivationItem getDailyMotivation([String? langCode]) {
+    final String activeLang = langCode ?? Intl.defaultLocale ?? 'tr';
+    final List<MotivationItem>? items = _cachedItemsMap[activeLang];
+    if (items == null || items.isEmpty) {
       return MotivationItem(
-        title: "Günün Sözü",
-        content: "Bugün attığın her temiz adım, gelecekteki özgür nefesinin temelidir.",
+        title: DynamicTranslations.get(activeLang, 'motivation_quote_title'),
+        content: DynamicTranslations.get(activeLang, 'motivation_quote_content'),
         category: "motivasyon",
       );
     }
     final Random random = Random();
-    return _cachedItems![random.nextInt(_cachedItems!.length)];
+    return items[random.nextInt(items.length)];
   }
 
-  static List<MotivationItem> getAllItems() {
-    if (_cachedItems == null || _cachedItems!.isEmpty) {
-      return <MotivationItem>[
-        MotivationItem(
-          title: "Günün Sözü",
-          content: "Bugün attığın her temiz adım, gelecekteki özgür nefesinin temelidir.",
-          category: "motivasyon",
-        ),
-      ];
-    }
-    return _cachedItems!;
+  static List<MotivationItem> getAllItems([String? langCode]) {
+    final String activeLang = langCode ?? Intl.defaultLocale ?? 'tr';
+    return _cachedItemsMap[activeLang] ?? <MotivationItem>[];
   }
 }
 
@@ -60,9 +64,10 @@ class MotivationItem {
     required this.category,
   });
 
-  factory MotivationItem.fromJson(Map<String, dynamic> json) {
+  factory MotivationItem.fromJson(Map<String, dynamic> json, [String? langCode]) {
+    final String activeLang = langCode ?? Intl.defaultLocale ?? 'tr';
     final String category = json['category'] ?? 'Gelişim';
-    final String title = _getTitleForCategory(category);
+    final String title = _getTitleForCategory(category, activeLang);
     
     return MotivationItem(
       title: title,
@@ -71,20 +76,20 @@ class MotivationItem {
     );
   }
 
-  static String _getTitleForCategory(String category) {
+  static String _getTitleForCategory(String category, String langCode) {
     switch (category) {
       case 'motivasyon':
-        return 'Günün Motivasyonu';
+        return DynamicTranslations.get(langCode, 'category_motivation');
       case 'saglik':
-        return 'Sağlık Kazanımı';
+        return DynamicTranslations.get(langCode, 'category_health');
       case 'dogacevre':
-        return 'Ağaçların Dünyası';
+        return DynamicTranslations.get(langCode, 'category_nature');
       case 'kisiselgelisim':
-        return 'Günün Sözü';
+        return DynamicTranslations.get(langCode, 'category_quote_of_day');
       case 'bilgi':
-        return 'Biliyor muydunuz?';
+        return DynamicTranslations.get(langCode, 'category_did_you_know');
       default:
-        return 'Günün Mesajı';
+        return DynamicTranslations.get(langCode, 'category_daily_message');
     }
   }
 }

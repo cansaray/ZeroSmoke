@@ -174,7 +174,7 @@ class _HealthGainsScreenState extends ConsumerState<HealthGainsScreen> with Tick
         elevation: 0,
         centerTitle: true,
         title: Text(
-          "BİYOLOJİK İYİLEŞME",
+          DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'nav_health').toUpperCase(),
           style: GoogleFonts.plusJakartaSans(
             color: Colors.white,
             fontWeight: FontWeight.bold,
@@ -302,13 +302,13 @@ class _HealthGainsScreenState extends ConsumerState<HealthGainsScreen> with Tick
                                           ),
                                           // Segmented Gauge Ring displaying overall percentage!
                                           SizedBox(
-                                            width: 48,
-                                            height: 48,
+                                            width: 56,
+                                            height: 56,
                                             child: Stack(
                                               alignment: Alignment.center,
                                               children: [
                                                 CustomPaint(
-                                                  size: const Size(48, 48),
+                                                  size: const Size(56, 56),
                                                   painter: BioGaugeRingPainter(
                                                     progress: avgProgress,
                                                     activeColor: Colors.cyanAccent,
@@ -316,11 +316,19 @@ class _HealthGainsScreenState extends ConsumerState<HealthGainsScreen> with Tick
                                                   ),
                                                 ),
                                                 Text(
-                                                  "%${(avgProgress * 100).toInt()}",
-                                                  style: GoogleFonts.jetBrainsMono(
-                                                    fontSize: 11,
+                                                  ref.watch(localeProvider).languageCode == 'tr'
+                                                      ? "%${(avgProgress * 100).toInt()}"
+                                                      : "${(avgProgress * 100).toInt()}%",
+                                                  style: GoogleFonts.rajdhani(
+                                                    fontSize: 15,
                                                     fontWeight: FontWeight.w900,
                                                     color: Colors.cyanAccent,
+                                                    shadows: const [
+                                                      Shadow(
+                                                        color: Colors.cyanAccent,
+                                                        blurRadius: 6,
+                                                      ),
+                                                    ],
                                                   ),
                                                 ),
                                               ],
@@ -351,7 +359,7 @@ class _HealthGainsScreenState extends ConsumerState<HealthGainsScreen> with Tick
                                             const SizedBox(width: 6),
                                             Expanded(
                                               child: Text(
-                                                "Sıradaki: ${nextMilestone.getLocalizedTitle(ref.watch(localeProvider).languageCode)} (%${(nextMilestoneProgress * 100).toInt()})",
+                                                "${DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'next_milestone_label')}: ${nextMilestone.getLocalizedTitle(ref.watch(localeProvider).languageCode)} (%${(nextMilestoneProgress * 100).toInt()})",
                                                 maxLines: 1,
                                                 overflow: TextOverflow.ellipsis,
                                                 style: GoogleFonts.plusJakartaSans(
@@ -362,7 +370,7 @@ class _HealthGainsScreenState extends ConsumerState<HealthGainsScreen> with Tick
                                               ),
                                             ),
                                             Text(
-                                              nextMilestone.timeText,
+                                              nextMilestone.getLocalizedTimeText(ref.watch(localeProvider).languageCode),
                                               style: GoogleFonts.plusJakartaSans(
                                                 fontSize: 10,
                                                 fontWeight: FontWeight.w800,

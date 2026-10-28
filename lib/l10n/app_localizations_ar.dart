@@ -912,60 +912,60 @@ class AppLocalizationsAr extends AppLocalizations {
   String get goBack => 'Go Back';
 
   @override
-  String get dashboardSmokeFreeTime => 'SMOKE-FREE TIME';
+  String get dashboardSmokeFreeTime => 'وقت بدون تدخين';
 
   @override
-  String get dashboardLifeGained => 'LIFE GAINED';
+  String get dashboardLifeGained => 'العمر المكتسب';
 
   @override
-  String get dashboardNotSmoked => 'CIGARETTES NOT SMOKED';
+  String get dashboardNotSmoked => 'السجائر التي لم تُدخن';
 
   @override
-  String get dashboardTotalSavings => 'TOTAL SAVINGS';
+  String get dashboardTotalSavings => 'إجمالي التوفير';
 
   @override
-  String get dashboardCleanBreath => 'CLEAN BREATH';
+  String get dashboardCleanBreath => 'تنفس نقي';
 
   @override
-  String get dashboardCurrentRank => 'CURRENT RANK';
+  String get dashboardCurrentRank => 'الرتبة الحالية';
 
   @override
-  String get dashboardWillpowerStreak => 'WILLPOWER STREAK';
+  String get dashboardWillpowerStreak => 'سلسلة قوة الإرادة';
 
   @override
-  String get dashboardHealthPurification => 'HEALTH DETOX';
+  String get dashboardHealthPurification => 'تطهير الصحة';
 
   @override
-  String get dashboardEarningPower => 'INVESTMENT POWER';
+  String get dashboardEarningPower => 'القوة الاستثمارية';
 
   @override
-  String get dashboardSelectMood => 'SELECT MOOD';
+  String get dashboardSelectMood => 'اختر المزاج';
 
   @override
-  String get waterAdd => 'ADD WATER';
+  String get waterAdd => 'إضافة ماء';
 
   @override
-  String get waterSubtract => 'SUBTRACT WATER';
+  String get waterSubtract => 'تقليل الماء';
 
   @override
-  String get waterSettings => 'WATER SETTINGS';
+  String get waterSettings => 'إعدادات الماء';
 
   @override
-  String get waterDailyTarget => 'Daily Water Goal';
+  String get waterDailyTarget => 'هدف الماء اليومي';
 
   @override
-  String get waterPeriodicReminder => 'Periodic Water Reminder';
+  String get waterPeriodicReminder => 'تذكير دوري بالماء';
 
   @override
-  String get waterGoalCheckReminder => 'End-of-Day Goal Check';
+  String get waterGoalCheckReminder => 'التحقق من الهدف في نهاية اليوم';
 
   @override
   String waterAddedMessage(int amount) {
-    return '💧 $amount ml water added';
+    return '💧 تم إضافة $amount مل من الماء';
   }
 
   @override
   String waterSubtractedMessage(int amount) {
-    return '💧 $amount ml water subtracted';
+    return '💧 تم تقليل $amount مل من الماء';
   }
 }

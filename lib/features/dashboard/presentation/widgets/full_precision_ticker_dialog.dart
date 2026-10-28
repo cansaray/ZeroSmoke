@@ -210,135 +210,170 @@ class _FullPrecisionTickerDialogState
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               // Line 1: Macro Time Units (Years, Months, Weeks, Days)
-                              FittedBox(
-                                fit: BoxFit.scaleDown,
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    _buildTimeSegment(value: years, unit: DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'unit_year'), color: const Color(0xFFA855F7)),
-                                    _buildDotSeparator(),
-                                    _buildTimeSegment(value: months, unit: DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'unit_month'), color: const Color(0xFF06B6D4)),
-                                    _buildDotSeparator(),
-                                    _buildTimeSegment(value: weeks, unit: DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'unit_week'), color: const Color(0xFFF59E0B)),
-                                    _buildDotSeparator(),
-                                    _buildTimeSegment(value: days, unit: DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'unit_day'), color: const Color(0xFF10B981)),
-                                  ],
-                                ),
+                              Builder(
+                                builder: (context) {
+                                  final String activeLang = ref.watch(localeProvider).languageCode;
+                                  String u(String baseKey, int val) => DynamicTranslations.get(activeLang, val == 1 ? baseKey : '${baseKey}_plural');
+
+                                  return FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    child: Row(
+                                      mainAxisAlignment: MainAxisAlignment.center,
+                                      children: [
+                                        _buildTimeSegment(value: years, unit: u('unit_year', years), color: const Color(0xFFA855F7)),
+                                        _buildDotSeparator(),
+                                        _buildTimeSegment(value: months, unit: u('unit_month', months), color: const Color(0xFF06B6D4)),
+                                        _buildDotSeparator(),
+                                        _buildTimeSegment(value: weeks, unit: u('unit_week', weeks), color: const Color(0xFFF59E0B)),
+                                        _buildDotSeparator(),
+                                        _buildTimeSegment(value: days, unit: u('unit_day', days), color: const Color(0xFF10B981)),
+                                      ],
+                                    ),
+                                  );
+                                },
                               ),
                               const SizedBox(height: 4),
                               const Divider(color: Colors.white10, height: 1, indent: 16, endIndent: 16),
                               const SizedBox(height: 4),
                               // Line 2: Live Micro Time Units (Hours, Minutes, Seconds)
-                              FittedBox(
-                                fit: BoxFit.scaleDown,
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    _buildTimeSegment(value: hours, unit: DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'unit_hour'), color: const Color(0xFF3B82F6), padZero: true),
-                                    _buildDotSeparator(),
-                                    _buildTimeSegment(value: minutes, unit: DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'unit_minute'), color: const Color(0xFF38BDF8), padZero: true),
-                                    _buildDotSeparator(),
-                                    _buildTimeSegment(value: seconds, unit: DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'unit_second'), color: const Color(0xFF00E676), padZero: true, isLive: true),
-                                  ],
-                                ),
+                              Builder(
+                                builder: (context) {
+                                  final String activeLang = ref.watch(localeProvider).languageCode;
+                                  String u(String baseKey, int val) => DynamicTranslations.get(activeLang, val == 1 ? baseKey : '${baseKey}_plural');
+
+                                  return FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    child: Row(
+                                      mainAxisAlignment: MainAxisAlignment.center,
+                                      children: [
+                                        _buildTimeSegment(value: hours, unit: u('unit_hour', hours), color: const Color(0xFF3B82F6), padZero: true),
+                                        _buildDotSeparator(),
+                                        _buildTimeSegment(value: minutes, unit: u('unit_minute', minutes), color: const Color(0xFF38BDF8), padZero: true),
+                                        _buildDotSeparator(),
+                                        _buildTimeSegment(value: seconds, unit: u('unit_second', seconds), color: const Color(0xFF00E676), padZero: true, isLive: true),
+                                      ],
+                                    ),
+                                  );
+                                },
                               ),
                             ],
                           ),
                         ),
 
                         // Row 1: Years, Months, Weeks
-                        Row(
-                          children: [
-                            Expanded(
-                              child: _GaugeRingCard(
-                                title: DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'unit_year'),
-                                value: years,
-                                maxValue: 15,
-                                unitSuffix: DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'unit_year'),
-                                accentColor: const Color(0xFFA855F7),
-                                ringSize: 68,
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: _GaugeRingCard(
-                                title: DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'unit_month'),
-                                value: months,
-                                maxValue: 12,
-                                unitSuffix: DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'unit_month'),
-                                accentColor: const Color(0xFF06B6D4),
-                                ringSize: 68,
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: _GaugeRingCard(
-                                title: DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'unit_week'),
-                                value: weeks,
-                                maxValue: 4,
-                                unitSuffix: DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'unit_week'),
-                                accentColor: const Color(0xFFF59E0B),
-                                ringSize: 68,
-                              ),
-                            ),
-                          ],
+                        Builder(
+                          builder: (context) {
+                            final String activeLang = ref.watch(localeProvider).languageCode;
+                            String u(String baseKey, int val) => DynamicTranslations.get(activeLang, val == 1 ? baseKey : '${baseKey}_plural');
+
+                            return Row(
+                              children: [
+                                Expanded(
+                                  child: _GaugeRingCard(
+                                    title: u('unit_year', years),
+                                    value: years,
+                                    maxValue: 15,
+                                    unitSuffix: u('unit_year', years),
+                                    accentColor: const Color(0xFFA855F7),
+                                    ringSize: 68,
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: _GaugeRingCard(
+                                    title: u('unit_month', months),
+                                    value: months,
+                                    maxValue: 12,
+                                    unitSuffix: u('unit_month', months),
+                                    accentColor: const Color(0xFF06B6D4),
+                                    ringSize: 68,
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: _GaugeRingCard(
+                                    title: u('unit_week', weeks),
+                                    value: weeks,
+                                    maxValue: 4,
+                                    unitSuffix: u('unit_week', weeks),
+                                    accentColor: const Color(0xFFF59E0B),
+                                    ringSize: 68,
+                                  ),
+                                ),
+                              ],
+                            );
+                          },
                         ),
                         const SizedBox(height: 10),
 
                         // Row 2: Days, Hours
-                        Row(
-                          children: [
-                            Expanded(
-                              child: _GaugeRingCard(
-                                title: DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'unit_day'),
-                                value: days,
-                                maxValue: maxDaysInCurrentMonth,
-                                unitSuffix: DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'unit_day'),
-                                accentColor: const Color(0xFF10B981),
-                                ringSize: 90,
-                              ),
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: _GaugeRingCard(
-                                title: DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'unit_hour'),
-                                value: hours,
-                                maxValue: 24,
-                                unitSuffix: DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'unit_hour'),
-                                accentColor: const Color(0xFF3B82F6),
-                                ringSize: 90,
-                              ),
-                            ),
-                          ],
+                        Builder(
+                          builder: (context) {
+                            final String activeLang = ref.watch(localeProvider).languageCode;
+                            String u(String baseKey, int val) => DynamicTranslations.get(activeLang, val == 1 ? baseKey : '${baseKey}_plural');
+
+                            return Row(
+                              children: [
+                                Expanded(
+                                  child: _GaugeRingCard(
+                                    title: u('unit_day', days),
+                                    value: days,
+                                    maxValue: maxDaysInCurrentMonth,
+                                    unitSuffix: u('unit_day', days),
+                                    accentColor: const Color(0xFF10B981),
+                                    ringSize: 90,
+                                  ),
+                                ),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: _GaugeRingCard(
+                                    title: u('unit_hour', hours),
+                                    value: hours,
+                                    maxValue: 24,
+                                    unitSuffix: u('unit_hour', hours),
+                                    accentColor: const Color(0xFF3B82F6),
+                                    ringSize: 90,
+                                  ),
+                                ),
+                              ],
+                            );
+                          },
                         ),
                         const SizedBox(height: 10),
 
                         // Row 3: Minutes, Seconds
-                        Row(
-                          children: [
-                            Expanded(
-                              child: _GaugeRingCard(
-                                title: DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'unit_minute'),
-                                value: minutes,
-                                maxValue: 60,
-                                unitSuffix: DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'unit_minute'),
-                                accentColor: const Color(0xFF38BDF8),
-                                ringSize: 90,
-                              ),
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: _GaugeRingCard(
-                                title: DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'unit_second'),
-                                value: seconds,
-                                maxValue: 60,
-                                unitSuffix: DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'unit_second'),
-                                accentColor: const Color(0xFF00E676),
-                                isLive: true,
-                                ringSize: 90,
-                              ),
-                            ),
-                          ],
+                        Builder(
+                          builder: (context) {
+                            final String activeLang = ref.watch(localeProvider).languageCode;
+                            String u(String baseKey, int val) => DynamicTranslations.get(activeLang, val == 1 ? baseKey : '${baseKey}_plural');
+
+                            return Row(
+                              children: [
+                                Expanded(
+                                  child: _GaugeRingCard(
+                                    title: u('unit_minute', minutes),
+                                    value: minutes,
+                                    maxValue: 60,
+                                    unitSuffix: u('unit_minute', minutes),
+                                    accentColor: const Color(0xFF38BDF8),
+                                    ringSize: 90,
+                                  ),
+                                ),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: _GaugeRingCard(
+                                    title: u('unit_second', seconds),
+                                    value: seconds,
+                                    maxValue: 60,
+                                    unitSuffix: u('unit_second', seconds),
+                                    accentColor: const Color(0xFF00E676),
+                                    isLive: true,
+                                    ringSize: 90,
+                                  ),
+                                ),
+                              ],
+                            );
+                          },
                         ),
                       ],
                     ),

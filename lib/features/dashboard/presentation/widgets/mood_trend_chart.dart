@@ -70,7 +70,8 @@ class _MoodTrendChartCardState extends ConsumerState<MoodTrendChartCard>
 
   void _showDayDetailModal(BuildContext context, MoodChartBarData item) {
     HapticFeedback.mediumImpact();
-    final String formattedDate = DateFormat('d MMMM yyyy, EEEE', 'tr_TR').format(item.timestamp);
+    final String activeLang = ref.read(localeProvider).languageCode;
+    final String formattedDate = DateFormat('d MMMM yyyy, EEEE', activeLang).format(item.timestamp);
     final Color accentColor = _getBarPrimaryColor(item.heightFactor);
 
     showModalBottomSheet<void>(
@@ -227,9 +228,10 @@ class _MoodTrendChartCardState extends ConsumerState<MoodTrendChartCard>
     const Color barColor = Color(0xFF38BDF8);
 
     final List<MoodEntry> history = ref.watch(moodHistoryProvider);
+    final String activeLang = ref.watch(localeProvider).languageCode;
 
     final List<MoodChartBarData> rawBars = history.map((entry) {
-      final String dayName = DateFormat('E', 'tr_TR').format(entry.timestamp).toUpperCase();
+      final String dayName = DateFormat('E', activeLang).format(entry.timestamp).toUpperCase();
       final double barHeightFactor = (entry.level / 4.0).clamp(0.2, 1.0);
       return MoodChartBarData(
         dayName: dayName,

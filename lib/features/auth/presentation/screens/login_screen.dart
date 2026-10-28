@@ -386,7 +386,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> with SingleTickerProv
                             const SizedBox(height: 24),
                             Center(
                               child: Text(
-                                "Nefes+ • Dumanı Dağıt, Renkleri Yaşa",
+                                "${l10n?.appBrandName ?? 'Nefes+'} • ${l10n?.createdBy ?? 'Dumanı Dağıt, Renkleri Yaşa'}",
                                 style: GoogleFonts.plusJakartaSans(
                                   color: footerTextColor,
                                   fontSize: 11,

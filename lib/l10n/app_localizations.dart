@@ -115,13 +115,13 @@ abstract class AppLocalizations {
   /// No description provided for @appTitle.
   ///
   /// In en, this message translates to:
-  /// **'Nefes+'**
+  /// **'Breath+'**
   String get appTitle;
 
   /// No description provided for @appBrandName.
   ///
   /// In en, this message translates to:
-  /// **'Nefes+'**
+  /// **'Breath+'**
   String get appBrandName;
 
   /// No description provided for @appSlogan.

@@ -1,6 +1,6 @@
 {
-  "appTitle": "Nefes+",
-  "appBrandName": "Nefes+",
+  "appTitle": "Дыхание+",
+  "appBrandName": "Дыхание+",
   "appSlogan": "БРОСЬ ДЫМ,",
   "appSloganSub": "ДЫШИ СВОБОДНО.",
   "onboardingTitle": "Новое начало",
@@ -510,5 +510,37 @@
         "type": "String"
       }
     }
-  }
+  },
+  "dashboardSmokeFreeTime": "БЕЗДЫМНОЕ ВРЕМЯ",
+  "dashboardCleanBreath": "ЧИСТОЕ ДЫХАНИЕ",
+  "dashboardCurrentRank": "ТЕКУЩИЙ РАНГ",
+  "dashboardLifeGained": "ПРИБАВЛЕНИЕ К ЖИЗНИ",
+  "dashboardTotalSavings": "ОБЩАЯ ЭКОНОМИЯ",
+  "dashboardNotSmoked": "НЕ ВЫКУРЕНО СИГАРЕТ",
+  "dashboardWillpowerStreak": "СЕРИЯ СИЛЫ ВОЛИ",
+  "dashboardHealthPurification": "ОЧИЩЕНИЕ ОРГАНИЗМА",
+  "dashboardEarningPower": "ИНВЕСТИЦИОННАЯ СИЛА",
+  "dashboardSelectMood": "ВЫБЕРИТЕ НАСТРОЕНИЕ",
+  "waterAdd": "ДОБАВИТЬ ВОДУ",
+  "waterSubtract": "УМЕНЬШИТЬ ВОДУ",
+  "waterAddedMessage": "💧 Добавлено {amount} мл воды",
+  "@waterAddedMessage": {
+    "placeholders": {
+      "amount": {
+        "type": "int"
+      }
+    }
+  },
+  "waterSubtractedMessage": "💧 Уменьшено {amount} мл воды",
+  "@waterSubtractedMessage": {
+    "placeholders": {
+      "amount": {
+        "type": "int"
+      }
+    }
+  },
+  "waterDailyTarget": "Дневная норма воды",
+  "waterSettings": "НАСТРОЙКИ ВОДЫ",
+  "waterPeriodicReminder": "Периодическое напоминание о воде",
+  "waterGoalCheckReminder": "Проверка цели в конце дня"
 }

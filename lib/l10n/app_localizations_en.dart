@@ -9,10 +9,10 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appTitle => 'Nefes+';
+  String get appTitle => 'Breath+';
 
   @override
-  String get appBrandName => 'Nefes+';
+  String get appBrandName => 'Breath+';
 
   @override
   String get appSlogan => 'LEAVE THE SMOKE,';

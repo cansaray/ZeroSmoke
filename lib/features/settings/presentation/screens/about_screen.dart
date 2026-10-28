@@ -145,7 +145,7 @@ class _AboutScreenState extends ConsumerState<AboutScreen> {
 
                 // App Title
                 Text(
-                  "Nefes+",
+                  l10n.appBrandName,
                   textAlign: TextAlign.center,
                   style: GoogleFonts.plusJakartaSans(
                     fontSize: 26,

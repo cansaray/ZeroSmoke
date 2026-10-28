@@ -156,13 +156,23 @@ class _HealthOrbitMarkerState extends ConsumerState<HealthOrbitMarker>
                                 ),
                               ),
                               const SizedBox(height: 2),
-                              Text(
-                                "Hedef Süre: ${DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'target_duration', params: {'timeText': widget.milestone.timeText})}",
-                                style: GoogleFonts.plusJakartaSans(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w500,
-                                  color: Colors.white60,
-                                ),
+                              Builder(
+                                builder: (context) {
+                                  final String activeLang = ref.watch(localeProvider).languageCode;
+                                  final String formattedTime = widget.milestone.getLocalizedTimeText(activeLang);
+                                  return Text(
+                                    DynamicTranslations.get(
+                                      activeLang,
+                                      'target_duration',
+                                      params: {'timeText': formattedTime},
+                                    ),
+                                    style: GoogleFonts.plusJakartaSans(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w500,
+                                      color: Colors.white60,
+                                    ),
+                                  );
+                                },
                               ),
                             ],
                           ),
@@ -177,13 +187,21 @@ class _HealthOrbitMarkerState extends ConsumerState<HealthOrbitMarker>
                               width: 1,
                             ),
                           ),
-                          child: Text(
-                            isComplete ? "%100 ✓" : "%$pctInt",
-                            style: GoogleFonts.rajdhani(
-                              fontSize: 18,
-                              fontWeight: FontWeight.w900,
-                              color: statusColor,
-                            ),
+                          child: Builder(
+                            builder: (context) {
+                              final String activeLang = ref.watch(localeProvider).languageCode;
+                              final String formattedPct = isComplete
+                                  ? (activeLang == 'tr' ? "%100 ✓" : "100% ✓")
+                                  : (activeLang == 'tr' ? "%$pctInt" : "$pctInt%");
+                              return Text(
+                                formattedPct,
+                                style: GoogleFonts.rajdhani(
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.w900,
+                                  color: statusColor,
+                                ),
+                              );
+                            },
                           ),
                         ),
                       ],
@@ -354,8 +372,16 @@ class HeroTimerCard extends ConsumerWidget {
     required double progressValue,
     required Duration liveDuration,
   }) {
+    final String activeLang = ref.watch(localeProvider).languageCode;
     final List<int> rawValues = [years, months, weeks, days, hours, minutes];
-    final List<String> unitLabels = ['YIL', 'AY', 'HAFTA', 'GÜN', 'SAAT', 'DAKİKA'];
+    final List<String> unitLabels = [
+      DynamicTranslations.get(activeLang, years == 1 ? 'unit_year' : 'unit_year_plural'),
+      DynamicTranslations.get(activeLang, months == 1 ? 'unit_month' : 'unit_month_plural'),
+      DynamicTranslations.get(activeLang, weeks == 1 ? 'unit_week' : 'unit_week_plural'),
+      DynamicTranslations.get(activeLang, days == 1 ? 'unit_day' : 'unit_day_plural'),
+      DynamicTranslations.get(activeLang, hours == 1 ? 'unit_hour' : 'unit_hour_plural'),
+      DynamicTranslations.get(activeLang, minutes == 1 ? 'unit_minute' : 'unit_minute_plural'),
+    ];
 
     int apexIndex = 5;
     for (int i = 0; i < rawValues.length; i++) {
@@ -479,7 +505,7 @@ class HeroTimerCard extends ConsumerWidget {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    DynamicTranslations.get(ref.read(localeProvider).languageCode, 'unit_hour'),
+                    DynamicTranslations.get(activeLang, hours == 1 ? 'unit_hour' : 'unit_hour_plural'),
                     style: GoogleFonts.plusJakartaSans(
                       fontSize: 10.5,
                       fontWeight: FontWeight.w900,
@@ -518,7 +544,7 @@ class HeroTimerCard extends ConsumerWidget {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    DynamicTranslations.get(ref.read(localeProvider).languageCode, 'unit_minute'),
+                    DynamicTranslations.get(activeLang, minutes == 1 ? 'unit_minute' : 'unit_minute_plural'),
                     style: GoogleFonts.plusJakartaSans(
                       fontSize: 10.5,
                       fontWeight: FontWeight.w900,
@@ -607,21 +633,12 @@ class HeroTimerCard extends ConsumerWidget {
     final int apexValue = rawValues[apexIndex];
 
     double unitFontSize;
-    switch (apexUnit.toUpperCase()) {
-      case 'YIL':
-      case 'AY':
-        unitFontSize = 32.0;
-        break;
-      case 'GÜN':
-        unitFontSize = 28.0;
-        break;
-      case 'HAFTA':
-      case 'SAAT':
-        unitFontSize = 24.0;
-        break;
-      default:
-        unitFontSize = 20.0;
-        break;
+    if (apexUnit.length <= 3) {
+      unitFontSize = 28.0;
+    } else if (apexUnit.length <= 5) {
+      unitFontSize = 24.0;
+    } else {
+      unitFontSize = 20.0;
     }
 
     return Transform.translate(

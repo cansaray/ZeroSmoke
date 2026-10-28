@@ -1,6 +1,6 @@
 {
-  "appTitle": "Nefes+",
-  "appBrandName": "Nefes+",
+  "appTitle": "Breath+",
+  "appBrandName": "Breath+",
   "appSlogan": "煙を手放し、あなた本来の色を見つけよう。",
   "appSloganSub": "自由と新しい呼吸への旅",
   "onboardingTitle": "新しい始まり",
@@ -510,5 +510,37 @@
         "type": "String"
       }
     }
-  }
+  },
+  "dashboardSmokeFreeTime": "禁煙時間",
+  "dashboardCleanBreath": "クリーンブレス",
+  "dashboardCurrentRank": "現在のランク",
+  "dashboardLifeGained": "獲得した寿命",
+  "dashboardTotalSavings": "総節約額",
+  "dashboardNotSmoked": "吸わなかったタバコ",
+  "dashboardWillpowerStreak": "意志の連続記録",
+  "dashboardHealthPurification": "ヘルスデトックス",
+  "dashboardEarningPower": "投資力",
+  "dashboardSelectMood": "気分を選択",
+  "waterAdd": "水を追加",
+  "waterSubtract": "水を減らす",
+  "waterAddedMessage": "💧 {amount} mlの水を追加しました",
+  "@waterAddedMessage": {
+    "placeholders": {
+      "amount": {
+        "type": "int"
+      }
+    }
+  },
+  "waterSubtractedMessage": "💧 {amount} mlの水を減らしました",
+  "@waterSubtractedMessage": {
+    "placeholders": {
+      "amount": {
+        "type": "int"
+      }
+    }
+  },
+  "waterDailyTarget": "毎日の水分目標",
+  "waterSettings": "水分設定",
+  "waterPeriodicReminder": "定期的な水分補給リマインダー",
+  "waterGoalCheckReminder": "一日の終わりの目標確認"
 }

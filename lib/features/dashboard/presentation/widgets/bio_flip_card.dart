@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:zero_smoke/core/localization/locale_provider.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../models/health_milestone.dart';
 
@@ -110,7 +109,7 @@ class BioFlipCard extends ConsumerWidget {
                           ),
                           const SizedBox(width: 4),
                           Text(
-                            milestone.timeText.toUpperCase(),
+                            milestone.getLocalizedTimeText(ref.watch(localeProvider).languageCode).toUpperCase(),
                             style: GoogleFonts.plusJakartaSans(
                               color: neonColor,
                               fontSize: 10,
@@ -139,7 +138,7 @@ class BioFlipCard extends ConsumerWidget {
                           ),
                           isInProgress
                               ? Text(
-                                  "%$percentInt",
+                                  ref.watch(localeProvider).languageCode == 'tr' ? "%$percentInt" : "$percentInt%",
                                   style: GoogleFonts.jetBrainsMono(
                                     color: neonColor,
                                     fontSize: 10,

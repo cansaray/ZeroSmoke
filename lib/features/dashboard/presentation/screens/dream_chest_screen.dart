@@ -12,6 +12,7 @@ import '../../../../core/utils/currency_formatter.dart';
 import '../../../../core/widgets/custom_app_bar.dart';
 import '../../../../core/localization/dynamic_translations.dart';
 import '../../../../core/localization/locale_provider.dart';
+import 'package:zero_smoke/l10n/app_localizations.dart';
 import '../../domain/models/dream_chest_goal.dart';
 import '../providers/dashboard_provider.dart';
 import '../providers/stats_provider.dart';
@@ -23,6 +24,37 @@ String formatCurrency(double amount, {String symbol = '₺', int decimals = 2}) 
 
 class DreamChestScreen extends ConsumerStatefulWidget {
   const DreamChestScreen({super.key});
+
+  static String getLocalizedGoalTitle(String originalTitle, String langCode) {
+    final Map<String, String> presetKeys = {
+      "Kahve & Çikolata": "preset_coffee_dessert",
+      "Kitap & Dergi": "preset_daily_pleasure",
+      "Sinema Bilet & Mısır": "preset_cinema",
+      "Akşam Yemeği": "preset_entertainment",
+      "Tiyatro & Konser Bileti": "preset_entertainment",
+      "Kablosuz Kulaklık": "preset_headphones",
+      "Masaj & Spa Seansı": "preset_health_sports",
+      "Spor Ayakkabı": "preset_sneakers",
+      "Güneş Gözlüğü": "preset_health_sports",
+      "Akıllı Saat / Bileklik": "preset_smartwatch",
+      "Şık Mont / Ceket": "preset_lifestyle",
+      "Hafta Sonu Doğa Kampı": "preset_getaway",
+      "Oyun Konsolu": "preset_entertainment",
+      "Yeni Akıllı Telefon": "preset_smartphone",
+      "Dizüstü Bilgisayar": "preset_entertainment",
+      "Yurt Dışı Tatili": "preset_getaway",
+      "Elektrikli Scooter / Motor": "preset_transport",
+      "Profesyonel Kamera": "preset_lifestyle",
+      "Araç Peşinatı": "preset_car_downpayment",
+      "Ev Peşinatı / Yatırım": "preset_big_dream",
+    };
+
+    final key = presetKeys[originalTitle];
+    if (key != null) {
+      return DynamicTranslations.get(langCode, key);
+    }
+    return originalTitle;
+  }
 
   static final List<DreamChestGoal> defaultGoals = [
     DreamChestGoal(title: "Kahve & Çikolata", targetAmount: 150, iconPath: "☕"),
@@ -410,7 +442,11 @@ class _DreamChestScreenState extends ConsumerState<DreamChestScreen> with Single
                     ),
                     const SizedBox(width: 6),
                     Text(
-                      "Günlük ~${formatCurrency(dailyCost, decimals: 0)} birikiyor",
+                      DynamicTranslations.get(
+                        ref.watch(localeProvider).languageCode,
+                        'daily_accumulating',
+                        params: {'amount': formatCurrency(dailyCost, decimals: 0)},
+                      ),
                       style: GoogleFonts.plusJakartaSans(
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
@@ -428,11 +464,12 @@ class _DreamChestScreenState extends ConsumerState<DreamChestScreen> with Single
   }
 
   Widget _buildEmptyState(DayCycleTheme dayCycleTheme, BuildContext context, WidgetRef ref) {
+    final String activeLang = ref.watch(localeProvider).languageCode;
     final List<Map<String, dynamic>> suggestions = <Map<String, dynamic>>[
-      {"title": "Kulaklık", "icon": "🎧", "price": "1500"},
-      {"title": "Ayakkabı", "icon": "👟", "price": "2500"},
-      {"title": "Akşam Yemeği", "icon": "☕", "price": "500"},
-      {"title": "Akıllı Saat", "icon": "⌚", "price": "4000"},
+      {"title": DreamChestScreen.getLocalizedGoalTitle("Kablosuz Kulaklık", activeLang), "icon": "🎧", "price": "1500"},
+      {"title": DreamChestScreen.getLocalizedGoalTitle("Spor Ayakkabı", activeLang), "icon": "👟", "price": "2500"},
+      {"title": DreamChestScreen.getLocalizedGoalTitle("Akşam Yemeği", activeLang), "icon": "☕", "price": "500"},
+      {"title": DreamChestScreen.getLocalizedGoalTitle("Akıllı Saat / Bileklik", activeLang), "icon": "⌚", "price": "4000"},
     ];
 
     return Center(
@@ -459,7 +496,7 @@ class _DreamChestScreenState extends ConsumerState<DreamChestScreen> with Single
             ),
             const SizedBox(height: 20),
             Text(
-              "Kendine Bir Ödül Koy",
+              AppLocalizations.of(context)?.setRewardTitle ?? "Kendine Bir Ödül Koy",
               style: GoogleFonts.plusJakartaSans(
                 color: dayCycleTheme.textPrimary,
                 fontSize: 20,
@@ -470,7 +507,7 @@ class _DreamChestScreenState extends ConsumerState<DreamChestScreen> with Single
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 32),
               child: Text(
-                "Sigaraya vermediğin parayı somut bir kazanca dönüştür, motivasyonunu katla!",
+                AppLocalizations.of(context)?.setRewardDesc ?? "Sigaraya vermediğin parayı somut bir kazanca dönüştür, motivasyonunu katla!",
                 textAlign: TextAlign.center,
                 style: GoogleFonts.plusJakartaSans(
                   color: dayCycleTheme.textSecondary,
@@ -927,70 +964,79 @@ class _GoalCardState extends ConsumerState<_GoalCard> with SingleTickerProviderS
 
         // Goal Title & Percentage Badge + Main Goal Badge
         Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              Text(
-                widget.goal.title ?? "",
-                style: GoogleFonts.plusJakartaSans(
-                  fontWeight: FontWeight.w800,
-                  color: dayCycleTheme.textPrimary,
-                  fontSize: 15,
-                ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-              const SizedBox(height: 4),
-              Row(
+          child: Builder(
+            builder: (context) {
+              final String langCode = ref.watch(localeProvider).languageCode;
+              final int pctInt = (progress * 100).toInt();
+              final String formattedPct = langCode == 'tr' ? "%$pctInt" : "$pctInt%";
+              final String localizedTitle = DreamChestScreen.getLocalizedGoalTitle(widget.goal.title ?? "", langCode);
+
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: <Widget>[
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                    decoration: BoxDecoration(
-                      color: percentColor.withValues(alpha: 0.15),
-                      borderRadius: BorderRadius.circular(8),
+                  Text(
+                    localizedTitle,
+                    style: GoogleFonts.plusJakartaSans(
+                      fontWeight: FontWeight.w800,
+                      color: dayCycleTheme.textPrimary,
+                      fontSize: 15,
                     ),
-                    child: Text(
-                      "%${(progress * 100).toInt()}",
-                      style: GoogleFonts.jetBrainsMono(
-                        fontWeight: FontWeight.w900,
-                        fontSize: 11,
-                        color: percentColor,
-                      ),
-                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
-                  if (isMainGoal) ...[
-                    const SizedBox(width: 6),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF10B981).withValues(alpha: 0.20),
-                        borderRadius: BorderRadius.circular(6),
-                        border: Border.all(
-                          color: const Color(0xFF10B981).withValues(alpha: 0.40),
-                          width: 0.6,
+                  const SizedBox(height: 4),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                        decoration: BoxDecoration(
+                          color: percentColor.withValues(alpha: 0.15),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Text(
+                          formattedPct,
+                          style: GoogleFonts.jetBrainsMono(
+                            fontWeight: FontWeight.w900,
+                            fontSize: 11,
+                            color: percentColor,
+                          ),
                         ),
                       ),
-                      child: Row(
-                        children: [
-                          const Icon(Icons.star_rounded, size: 10, color: Color(0xFF10B981)),
-                          const SizedBox(width: 2),
-                          Text(
-                            "Ana Hedef",
-                            style: GoogleFonts.plusJakartaSans(
-                              fontSize: 9.5,
-                              fontWeight: FontWeight.w800,
-                              color: const Color(0xFF10B981),
+                      if (isMainGoal) ...[
+                        const SizedBox(width: 6),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF10B981).withValues(alpha: 0.20),
+                            borderRadius: BorderRadius.circular(6),
+                            border: Border.all(
+                              color: const Color(0xFF10B981).withValues(alpha: 0.40),
+                              width: 0.6,
                             ),
                           ),
-                        ],
-                      ),
-                    ),
-                  ],
+                          child: Row(
+                            children: [
+                              const Icon(Icons.star_rounded, size: 10, color: Color(0xFF10B981)),
+                              const SizedBox(width: 2),
+                              Text(
+                                DynamicTranslations.get(langCode, 'main_goal_badge'),
+                                style: GoogleFonts.plusJakartaSans(
+                                  fontSize: 9.5,
+                                  fontWeight: FontWeight.w800,
+                                  color: const Color(0xFF10B981),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
                 ],
-              ),
-            ],
+              );
+            },
           ),
         ),
 

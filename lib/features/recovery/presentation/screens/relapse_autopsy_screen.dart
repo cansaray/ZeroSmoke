@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../core/localization/dynamic_translations.dart';
+import '../../../../core/localization/locale_provider.dart';
 import '../../../../core/widgets/custom_app_bar.dart';
 import '../../../dashboard/presentation/providers/stats_provider.dart';
 
@@ -64,10 +66,11 @@ class _RelapseAutopsyScreenState extends ConsumerState<RelapseAutopsyScreen> {
     await ref.read(userStatsNotifierProvider.notifier).reportRelapse();
     
     if (mounted) {
+      final String langCode = ref.read(localeProvider).languageCode;
       Navigator.pop(context);
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text("Seri sıfırlandı ama tecrüben korundu. Tekrar başlıyoruz!"),
+        SnackBar(
+          content: Text(DynamicTranslations.get(langCode, 'relapse_streak_reset_msg')),
           backgroundColor: Colors.orangeAccent,
         ),
       );

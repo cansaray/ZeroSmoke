@@ -1,4 +1,5 @@
 import 'package:intl/intl.dart';
+import '../../../core/localization/dynamic_translations.dart';
 import '../presentation/providers/mood_history_provider.dart';
 
 /// Immutable model representing calculated health and financial metrics
@@ -30,31 +31,37 @@ class AnalyticsData {
     required this.packPrice,
   });
 
-  /// Formats Life Gained to "+X Saat" or "+X Gün" format.
+  /// Formats Life Gained to "+X Saat" or "+X Gün" format dynamically.
   String get formattedLifeGained {
+    final String activeLocale = Intl.defaultLocale ?? 'tr';
     final double hours = lifeGainedMinutes / 60.0;
     if (hours < 24.0) {
-      return "+${hours.toStringAsFixed(1)} Saat";
+      final String unit = DynamicTranslations.get('unit_hour', activeLocale);
+      return "+${hours.toStringAsFixed(1)} $unit";
     } else {
       final double days = hours / 24.0;
-      return "+${days.toStringAsFixed(1)} Gün";
+      final String unit = DynamicTranslations.get('unit_day', activeLocale);
+      return "+${days.toStringAsFixed(1)} $unit";
     }
   }
 
   /// Formats Money Saved with currency symbol on the right.
   String get formattedMoneySaved {
+    final String activeLocale = Intl.defaultLocale ?? 'tr';
     final NumberFormat formatter = NumberFormat.currency(
       symbol: '',
       decimalDigits: 2,
-      locale: 'tr_TR',
+      locale: activeLocale,
     );
     return "${formatter.format(moneySaved).trim()} ₺";
   }
 
   /// Formats Free Time Gained to "+X Saat".
   String get formattedFreeTimeGained {
+    final String activeLocale = Intl.defaultLocale ?? 'tr';
+    final String unit = DynamicTranslations.get('unit_hour', activeLocale);
     final double hours = reclaimedFreeTimeMinutes / 60.0;
-    return "+${hours.toStringAsFixed(1)} Saat";
+    return "+${hours.toStringAsFixed(1)} $unit";
   }
 
   /// Formats Tar Avoided as ~X mg or ~X g.
@@ -67,12 +74,13 @@ class AnalyticsData {
     }
   }
 
-  /// Formats Historical Expenditure with currency symbol on the right in tr_TR format.
+  /// Formats Historical Expenditure with currency symbol on the right.
   String get formattedHistoricalExpenditure {
+    final String activeLocale = Intl.defaultLocale ?? 'tr';
     final NumberFormat formatter = NumberFormat.currency(
       symbol: '',
       decimalDigits: 0,
-      locale: 'tr_TR',
+      locale: activeLocale,
     );
     return "${formatter.format(historicalExpenditure).trim()} ₺";
   }
@@ -88,12 +96,13 @@ class AnalyticsData {
     return historicalExpenditure * compoundMultiplier;
   }
 
-  /// Formats Opportunity Cost with currency symbol on the right in tr_TR format.
+  /// Formats Opportunity Cost with currency symbol on the right.
   String get formattedOpportunityCost {
+    final String activeLocale = Intl.defaultLocale ?? 'tr';
     final NumberFormat formatter = NumberFormat.currency(
       symbol: '',
       decimalDigits: 0,
-      locale: 'tr_TR',
+      locale: activeLocale,
     );
     return "${formatter.format(opportunityCost).trim()} ₺";
   }
@@ -111,10 +120,11 @@ class AnalyticsData {
   String get formattedFutureSavings1Year => _formatAmount(futureSavings1Year);
 
   static String _formatAmount(double amount) {
+    final String activeLocale = Intl.defaultLocale ?? 'tr';
     final NumberFormat formatter = NumberFormat.currency(
       symbol: '',
       decimalDigits: 0,
-      locale: 'tr_TR',
+      locale: activeLocale,
     );
     return "${formatter.format(amount).trim()} ₺";
   }
@@ -193,14 +203,15 @@ class AnalyticsCalculationEngine {
   /// Processes recent mood entries into domain chart data for the mood trend visualizer.
   static List<MoodChartBarData> processRecentMoodHistory(
     List<MoodEntry> history, {
-    String locale = 'tr_TR',
+    String? locale,
   }) {
+    final String activeLocale = locale ?? Intl.defaultLocale ?? 'tr';
     final List<MoodEntry> recent7 = history.length > 7
         ? history.sublist(history.length - 7)
         : history;
 
     return recent7.map((entry) {
-      final String dayName = DateFormat('E', locale).format(entry.timestamp).toUpperCase();
+      final String dayName = DateFormat('E', activeLocale).format(entry.timestamp).toUpperCase();
       final double barHeightFactor = (entry.level / 4.0).clamp(0.2, 1.0);
       return MoodChartBarData(
         dayName: dayName,

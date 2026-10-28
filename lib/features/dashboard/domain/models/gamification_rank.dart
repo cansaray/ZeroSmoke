@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 
 /// Zero Smoke Gamification Rank Tier Model
 /// Sigarasız geçirilen süreye göre kullanıcının rütbesini, seviyesini ve renk paletini belirler.
@@ -11,6 +12,16 @@ class GamificationRank {
   final Color secondaryColor;
   final IconData icon;
   final int level;
+
+  String get title {
+    final String activeLang = Intl.defaultLocale ?? 'tr';
+    return getLocalizedTitle(activeLang);
+  }
+
+  String get phaseName {
+    final String activeLang = Intl.defaultLocale ?? 'tr';
+    return getLocalizedPhaseName(activeLang);
+  }
 
   String getLocalizedTitle(String langCode) {
     return DynamicTranslations.get(langCode, 'rank_${level}_t');

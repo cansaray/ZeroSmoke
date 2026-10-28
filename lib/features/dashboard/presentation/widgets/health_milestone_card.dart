@@ -10,6 +10,7 @@ import 'package:confetti/confetti.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../../../../core/localization/locale_provider.dart';
 import '../../models/health_milestone.dart';
 import '../providers/stats_provider.dart';
 import '../screens/health_gains_screen.dart';
@@ -219,7 +220,7 @@ class _HealthMilestoneCardState extends ConsumerState<HealthMilestoneCard> with 
                 ),
                 const SizedBox(width: 6),
                 Text(
-                  widget.milestone.timeText,
+                  widget.milestone.getLocalizedTimeText(ref.watch(localeProvider).languageCode),
                   style: GoogleFonts.plusJakartaSans(
                     fontSize: 12,
                     fontWeight: FontWeight.w700,

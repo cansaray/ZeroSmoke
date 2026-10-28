@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:zero_smoke/core/localization/locale_provider.dart';
+import 'package:zero_smoke/core/localization/dynamic_translations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -138,8 +139,12 @@ class _ShareStoryWidgetState extends State<ShareStoryWidget> {
 
       if (!mounted) return;
 
-      final String shareText =
-          "${widget.metrics.duration.inDays} gündür sigarasız özgür bir yaşam! 🚀 Nefes+ ile Kendi Rengini Keşfet.";
+      final String langCode = Localizations.localeOf(context).languageCode;
+      final String shareText = DynamicTranslations.get(
+        langCode,
+        'share_story_text',
+        params: {'days': '${widget.metrics.duration.inDays}'},
+      );
 
       await Share.shareXFiles(
         [XFile(imgFile.path)],
@@ -491,7 +496,7 @@ class _ShareStoryWidgetState extends State<ShareStoryWidget> {
                           const Icon(Icons.qr_code_2_rounded, size: 14, color: Colors.white38),
                           const SizedBox(width: 6),
                           Text(
-                            "Nefes+ ile Kendi Rengini Keşfet",
+                            DynamicTranslations.get(Localizations.localeOf(context).languageCode, 'share_story_slogan'),
                             style: GoogleFonts.plusJakartaSans(
                               fontSize: 10,
                               fontWeight: FontWeight.w600,

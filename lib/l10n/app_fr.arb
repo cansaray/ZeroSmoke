@@ -1,6 +1,6 @@
 {
-  "appTitle": "Nefes+",
-  "appBrandName": "Nefes+",
+  "appTitle": "Souffle+",
+  "appBrandName": "Souffle+",
   "appSlogan": "Laissez la fumée derrière vous, révélez vos vraies couleurs.",
   "appSloganSub": "Le voyage vers la liberté et un souffle d'air frais",
   "onboardingTitle": "Un nouveau départ",
@@ -510,5 +510,37 @@
         "type": "String"
       }
     }
-  }
+  },
+  "dashboardSmokeFreeTime": "TEMPS SANS FUMÉE",
+  "dashboardCleanBreath": "SOUFFLE PUR",
+  "dashboardCurrentRank": "RANG ACTUEL",
+  "dashboardLifeGained": "VIE GAGNÉE",
+  "dashboardTotalSavings": "ÉCONOMIES TOTALES",
+  "dashboardNotSmoked": "CIGARETTES NON FUMÉES",
+  "dashboardWillpowerStreak": "SÉRIE DE VOLONTÉ",
+  "dashboardHealthPurification": "DÉTOX SANTÉ",
+  "dashboardEarningPower": "POUVOIR D'INVESTISSEMENT",
+  "dashboardSelectMood": "CHOISIR L'HUMEUR",
+  "waterAdd": "AJOUTER DE L'EAU",
+  "waterSubtract": "RÉDUIRE L'EAU",
+  "waterAddedMessage": "💧 {amount} ml d'eau ajouté",
+  "@waterAddedMessage": {
+    "placeholders": {
+      "amount": {
+        "type": "int"
+      }
+    }
+  },
+  "waterSubtractedMessage": "💧 {amount} ml d'eau retiré",
+  "@waterSubtractedMessage": {
+    "placeholders": {
+      "amount": {
+        "type": "int"
+      }
+    }
+  },
+  "waterDailyTarget": "Objectif d'eau quotidien",
+  "waterSettings": "PARAMÈTRES D'EAU",
+  "waterPeriodicReminder": "Rappel d'eau périodique",
+  "waterGoalCheckReminder": "Vérification de l'objectif en fin de journée"
 }
