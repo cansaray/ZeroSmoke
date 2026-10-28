@@ -185,7 +185,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
   }
 
   String _getGreetingText(WidgetRef ref) {
-    final String langCode = ref.read(localeProvider).languageCode;
+    final String langCode = ref.watch(localeProvider).languageCode;
     final String userName = ref.watch(currentUserProvider)?.displayName ?? DynamicTranslations.get(langCode, 'user_default_name');
     final now = DateTime.now();
     final int currentHour = now.hour;
