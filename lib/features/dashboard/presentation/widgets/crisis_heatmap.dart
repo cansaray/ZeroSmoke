@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/localization/dynamic_translations.dart';
 
 class CrisisHeatmap extends StatelessWidget {
   const CrisisHeatmap({super.key});
@@ -30,15 +31,15 @@ class CrisisHeatmap extends StatelessWidget {
           const SizedBox(height: 16),
           _buildHeatmapGrid(),
           const SizedBox(height: 12),
-          const Row(
+          Row(
             mainAxisAlignment: MainAxisAlignment.end,
             children: <Widget>[
-              Text("${DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'low')} ", style: TextStyle(color: Colors.white38, fontSize: 9)),
-              _LegendBox(color: Colors.white10),
-              _LegendBox(color: Color(0xFFEF4444), opacity: 0.3),
-              _LegendBox(color: Color(0xFFEF4444), opacity: 0.6),
-              _LegendBox(color: Color(0xFFEF4444)),
-              Text(" Yüksek", style: TextStyle(color: Colors.white38, fontSize: 9)),
+              Text("${DynamicTranslations.get(Localizations.localeOf(context).languageCode, 'low')} ", style: const TextStyle(color: Colors.white38, fontSize: 9)),
+              const _LegendBox(color: Colors.white10),
+              const _LegendBox(color: Color(0xFFEF4444), opacity: 0.3),
+              const _LegendBox(color: Color(0xFFEF4444), opacity: 0.6),
+              const _LegendBox(color: Color(0xFFEF4444)),
+              const Text(" Yüksek", style: TextStyle(color: Colors.white38, fontSize: 9)),
             ],
           ),
         ],

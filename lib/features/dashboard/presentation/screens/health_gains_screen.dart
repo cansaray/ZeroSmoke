@@ -7,6 +7,7 @@ import 'package:confetti/confetti.dart';
 import 'package:zero_smoke/core/navigation/navigation_provider.dart';
 import '../../../../core/localization/dynamic_translations.dart';
 import '../../../../core/localization/locale_provider.dart';
+import '../../../../core/theme/smoke_free_color_engine.dart';
 
 import '../providers/stats_provider.dart';
 import '../providers/willpower_score_provider.dart';
@@ -74,12 +75,16 @@ class _HealthGainsScreenState extends ConsumerState<HealthGainsScreen> with Tick
     required bool isLast,
   }) {
     final double clampedProgress = progress.clamp(0.0, 1.0);
-    final bool isCompleted = clampedProgress >= 1.0;
-    final bool isInProgress = clampedProgress > 0.0 && clampedProgress < 1.0;
+    final int percentInt = (clampedProgress * 100).toInt();
+    final bool isCompleted = percentInt >= 100 || clampedProgress >= 1.0;
+    final bool isInProgress = percentInt > 0 && percentInt < 100;
+
+    final Color dynamicTimerColor = SmokeFreeColorEngine.getColorForDuration(
+        ref.watch(quitStatsProvider).value?.duration ?? Duration.zero);
 
     final Color nodeColor = isCompleted
         ? const Color(0xFF00FF87)
-        : (isInProgress ? const Color(0xFF00E5FF) : Colors.white24);
+        : (isInProgress ? dynamicTimerColor : Colors.white24);
 
     return IntrinsicHeight(
       child: Row(
@@ -252,6 +257,8 @@ class _HealthGainsScreenState extends ConsumerState<HealthGainsScreen> with Tick
               final double avgProgress = totalProgress / milestones.length;
               _checkAndPlayConfetti(avgProgress);
 
+              final Color dynamicTimerColor = SmokeFreeColorEngine.getColorForDuration(metrics.duration);
+
               return SafeArea(
                 child: CustomScrollView(
                   controller: _scrollController,
@@ -275,7 +282,7 @@ class _HealthGainsScreenState extends ConsumerState<HealthGainsScreen> with Tick
                                     color: Colors.white.withValues(alpha: 0.05),
                                     borderRadius: BorderRadius.circular(20),
                                     border: Border.all(
-                                      color: Colors.cyanAccent.withValues(alpha: 0.25),
+                                      color: dynamicTimerColor.withValues(alpha: 0.35),
                                       width: 1.0,
                                     ),
                                   ),
@@ -284,9 +291,9 @@ class _HealthGainsScreenState extends ConsumerState<HealthGainsScreen> with Tick
                                     children: <Widget>[
                                       Row(
                                         children: <Widget>[
-                                          const Icon(
+                                          Icon(
                                             Icons.health_and_safety_rounded,
-                                            color: Colors.cyanAccent,
+                                            color: dynamicTimerColor,
                                             size: 24,
                                           ),
                                           const SizedBox(width: 10),
@@ -300,35 +307,36 @@ class _HealthGainsScreenState extends ConsumerState<HealthGainsScreen> with Tick
                                               ),
                                             ),
                                           ),
-                                          // Segmented Gauge Ring displaying overall percentage!
+                                          // Segmented Gauge Ring displaying overall percentage matching milestone cards
                                           SizedBox(
-                                            width: 56,
-                                            height: 56,
+                                            width: 52,
+                                            height: 52,
                                             child: Stack(
                                               alignment: Alignment.center,
                                               children: [
                                                 CustomPaint(
-                                                  size: const Size(56, 56),
+                                                  size: const Size(52, 52),
                                                   painter: BioGaugeRingPainter(
                                                     progress: avgProgress,
-                                                    activeColor: Colors.cyanAccent,
+                                                    activeColor: dynamicTimerColor,
                                                     trackColor: Colors.white,
                                                   ),
                                                 ),
-                                                Text(
-                                                  ref.watch(localeProvider).languageCode == 'tr'
-                                                      ? "%${(avgProgress * 100).toInt()}"
-                                                      : "${(avgProgress * 100).toInt()}%",
-                                                  style: GoogleFonts.rajdhani(
-                                                    fontSize: 15,
-                                                    fontWeight: FontWeight.w900,
-                                                    color: Colors.cyanAccent,
-                                                    shadows: const [
-                                                      Shadow(
-                                                        color: Colors.cyanAccent,
-                                                        blurRadius: 6,
+                                                Padding(
+                                                  padding: const EdgeInsets.all(4.0),
+                                                  child: FittedBox(
+                                                    fit: BoxFit.scaleDown,
+                                                    child: Text(
+                                                      ref.watch(localeProvider).languageCode == 'tr'
+                                                          ? "%${(avgProgress * 100).toInt()}"
+                                                          : "${(avgProgress * 100).toInt()}%",
+                                                      style: GoogleFonts.jetBrainsMono(
+                                                        color: dynamicTimerColor,
+                                                        fontSize: 9.5,
+                                                        fontWeight: FontWeight.w900,
+                                                        letterSpacing: -0.5,
                                                       ),
-                                                    ],
+                                                    ),
                                                   ),
                                                 ),
                                               ],
@@ -344,7 +352,7 @@ class _HealthGainsScreenState extends ConsumerState<HealthGainsScreen> with Tick
                                           value: avgProgress.clamp(0.0, 1.0),
                                           minHeight: 8,
                                           backgroundColor: Colors.white.withValues(alpha: 0.1),
-                                          valueColor: const AlwaysStoppedAnimation<Color>(Colors.cyanAccent),
+                                          valueColor: AlwaysStoppedAnimation<Color>(dynamicTimerColor),
                                         ),
                                       ),
                                       if (nextMilestone != null) ...[
@@ -374,7 +382,7 @@ class _HealthGainsScreenState extends ConsumerState<HealthGainsScreen> with Tick
                                               style: GoogleFonts.plusJakartaSans(
                                                 fontSize: 10,
                                                 fontWeight: FontWeight.w800,
-                                                color: Colors.cyanAccent,
+                                                color: dynamicTimerColor,
                                               ),
                                             ),
                                           ],

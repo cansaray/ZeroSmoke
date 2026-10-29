@@ -9,6 +9,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:zero_smoke/l10n/app_localizations.dart';
+import '../../../../core/utils/currency_formatter.dart';
 
 import '../../../../core/widgets/custom_app_bar.dart';
 import '../../../dashboard/domain/models/user_stats.dart';
@@ -36,13 +37,15 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
   late TextEditingController _yearsSmokedController;
   late TextEditingController _motivationNoteController;
 
-  String _selectedCurrency = '₺';
+  late String _selectedCurrency;
   Set<String> _selectedMotivations = <String>{'Sağlık'};
   Set<String> _selectedCrisisHours = <String>{'Sabah Kahvesi'};
 
   @override
   void initState() {
     super.initState();
+
+    _selectedCurrency = CurrencyFormatter.activeSymbol;
 
     final DashboardState currentState = ref.read(dashboardNotifierProvider);
     _selectedDate = currentState.quitDate;
@@ -303,6 +306,7 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
         final prefs = await SharedPreferences.getInstance();
         await prefs.setString('user_main_motivation', motivationStr);
         await prefs.setString('user_critical_crisis_hour', crisisStr);
+        await CurrencyFormatter.updateSymbol(_selectedCurrency);
 
         // 2. Update DashboardState
         final DashboardState currentState = ref.read(dashboardNotifierProvider);
@@ -410,6 +414,8 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
 
   /// Card 4: Danger Zone (Relapse / Reset Data Section)
   Widget _buildDangerZoneSection() {
+    final String langCode = ref.watch(localeProvider).languageCode;
+    final bool isEn = langCode == 'en';
     const Color dangerRed = Color(0xFFEF4444);
 
     return Container(
@@ -430,7 +436,7 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
               const Icon(Icons.warning_amber_rounded, color: dangerRed, size: 20),
               const SizedBox(width: 8),
               Text(
-                "TEHLİKELİ BÖLGE",
+                isEn ? "DANGER ZONE" : "TEHLİKELİ BÖLGE",
                 style: GoogleFonts.plusJakartaSans(
                   fontSize: 15,
                   fontWeight: FontWeight.bold,
@@ -441,7 +447,9 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
           ),
           const SizedBox(height: 8),
           Text(
-            "Yeniden başlamak veya bir kaçamak sonrası verilerini sıfırlamak istiyorsan bu seçeneği kullanabilirsin.",
+            isEn
+                ? "Use this option if you want to start over or reset your data after a slip-up."
+                : "Yeniden başlamak veya bir kaçamak sonrası verilerini sıfırlamak istiyorsan bu seçeneği kullanabilirsin.",
             style: GoogleFonts.plusJakartaSans(
               fontSize: 12,
               color: const Color(0xFF8E9EB5),
@@ -467,7 +475,7 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
             onPressed: () => _showRelapseConfirmDialog(),
             icon: const Icon(Icons.restart_alt_rounded, size: 18, color: dangerRed),
             label: Text(
-              "Sigara İçtim (Sıfırla)",
+              isEn ? "I Smoked (Reset)" : "Sigara İçtim (Sıfırla)",
               style: GoogleFonts.plusJakartaSans(
                 fontSize: 13,
                 fontWeight: FontWeight.bold,
@@ -483,6 +491,8 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
 
   void _showRelapseConfirmDialog() {
     HapticFeedback.heavyImpact();
+    final String langCode = ref.read(localeProvider).languageCode;
+    final bool isEn = langCode == 'en';
     const Color dangerRed = Color(0xFFEF4444);
     const Color safeGreen = Color(0xFF00E676);
 
@@ -536,7 +546,7 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
 
                       // Title
                       Text(
-                        "Tüm Kazanımları Sıfırla?",
+                        isEn ? "Reset All Progress?" : "Tüm Kazanımları Sıfırla?",
                         textAlign: TextAlign.center,
                         style: GoogleFonts.plusJakartaSans(
                           fontSize: 17,
@@ -549,7 +559,9 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
 
                       // Body
                       Text(
-                        "Bu işlem geri alınamaz. Bugüne kadar kazandığın tüm rütbeler, tasarruflar ve temiz süre makroları sıfırlanacak. Yeni bir sayfa açmak istediğine emin misin?",
+                        isEn
+                            ? "This action cannot be undone. All ranks, savings, and clean time macros earned so far will be reset. Are you sure you want to start fresh?"
+                            : "Bu işlem geri alınamaz. Bugüne kadar kazandığın tüm rütbeler, tasarruflar ve temiz süre makroları sıfırlanacak. Yeni bir sayfa açmak istediğine emin misin?",
                         textAlign: TextAlign.center,
                         style: GoogleFonts.plusJakartaSans(
                           fontSize: 13,
@@ -579,7 +591,7 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
                               ),
                               onPressed: () => Navigator.pop(dialogContext),
                               child: Text(
-                                "İPTAL",
+                                isEn ? "CANCEL" : "İPTAL",
                                 style: GoogleFonts.plusJakartaSans(
                                   fontSize: 13,
                                   fontWeight: FontWeight.bold,
@@ -608,7 +620,7 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
                                 await _executeResetAllProgress();
                               },
                               child: Text(
-                                "EVET, SIFIRLA",
+                                isEn ? "YES, RESET" : "EVET, SIFIRLA",
                                 style: GoogleFonts.plusJakartaSans(
                                   fontSize: 12,
                                   fontWeight: FontWeight.w900,

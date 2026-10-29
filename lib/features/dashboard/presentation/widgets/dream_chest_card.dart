@@ -3,6 +3,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:zero_smoke/features/dashboard/domain/models/user_stats.dart';
+import '../../../../core/localization/dynamic_translations.dart';
+import '../../../../core/localization/locale_provider.dart';
 import '../../../../core/widgets/glass_container.dart';
 import '../../../../core/widgets/procedural_animations.dart';
 import '../providers/stats_provider.dart';
@@ -70,7 +72,7 @@ class _DreamChestCardState extends ConsumerState<DreamChestCard> {
         actions: <Widget>[
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: Text(DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'cancel').toUpperCase(), style: GoogleFonts.jetBrainsMono(color: Colors.white38)),
+            child: Text(DynamicTranslations.get(ref.read(localeProvider).languageCode, 'cancel').toUpperCase(), style: GoogleFonts.jetBrainsMono(color: Colors.white38)),
           ),
           ElevatedButton(
             onPressed: () async {
@@ -93,7 +95,7 @@ class _DreamChestCardState extends ConsumerState<DreamChestCard> {
               foregroundColor: Colors.black,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
             ),
-            child: Text(DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'save').toUpperCase(), style: GoogleFonts.jetBrainsMono(fontWeight: FontWeight.bold)),
+            child: Text(DynamicTranslations.get(ref.read(localeProvider).languageCode, 'save').toUpperCase(), style: GoogleFonts.jetBrainsMono(fontWeight: FontWeight.bold)),
           ),
         ],
       ),

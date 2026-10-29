@@ -11,6 +11,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../../../core/localization/locale_provider.dart';
+import '../../../../core/localization/dynamic_translations.dart';
 import '../../models/health_milestone.dart';
 import '../providers/stats_provider.dart';
 import '../screens/health_gains_screen.dart';
@@ -570,7 +571,7 @@ class _HealthMilestoneCardState extends ConsumerState<HealthMilestoneCard> with 
                                   const Icon(Icons.shield_rounded, color: Colors.cyanAccent, size: 16),
                                   const SizedBox(width: 6),
                                   Text(
-                                    "Nefes+",
+                                    DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'app_name'),
                                     style: GoogleFonts.plusJakartaSans(
                                       color: Colors.white70,
                                       fontSize: 13,
@@ -613,7 +614,7 @@ class _HealthMilestoneCardState extends ConsumerState<HealthMilestoneCard> with 
                               Navigator.pop(context);
                               ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(
-                                  content: Text("${DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'share_error')}: $e"),
+                                  content: Text("${DynamicTranslations.get(ref.read(localeProvider).languageCode, 'share_error')}: $e"),
                                   backgroundColor: Colors.redAccent,
                                 ),
                               );

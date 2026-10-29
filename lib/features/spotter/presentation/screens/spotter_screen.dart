@@ -3,6 +3,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:zero_smoke/core/widgets/glass_container.dart';
+import '../../../../core/localization/dynamic_translations.dart';
+import '../../../../core/localization/locale_provider.dart';
 import '../../data/spotter_service.dart';
 import '../providers/spotter_provider.dart';
 
@@ -24,7 +26,7 @@ class _SpotterScreenState extends ConsumerState<SpotterScreen> {
       final String code = await ref.read(spotterServiceProvider).generateInviteCode("local_user");
       if (mounted) setState(() => _generatedCode = code);
     } catch (e) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("${DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'error_label')}: $e")));
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("${DynamicTranslations.get(ref.read(localeProvider).languageCode, 'error_label')}: $e")));
     } finally {
       setState(() => _isLoading = false);
     }
@@ -36,11 +38,11 @@ class _SpotterScreenState extends ConsumerState<SpotterScreen> {
     try {
       await ref.read(spotterServiceProvider).joinPartner(_codeController.text, "local_user");
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'spotter_connected'))));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(DynamicTranslations.get(ref.read(localeProvider).languageCode, 'spotter_connected'))));
       }
       ref.invalidate(myPartnerIdProvider);
     } catch (e) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("${DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'error_label')}: $e")));
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("${DynamicTranslations.get(ref.read(localeProvider).languageCode, 'error_label')}: $e")));
     } finally {
       setState(() => _isLoading = false);
     }

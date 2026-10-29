@@ -4,16 +4,13 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-import 'package:zero_smoke/l10n/app_localizations.dart';
 import '../../../../core/localization/dynamic_translations.dart';
 import '../../../../core/localization/locale_provider.dart';
 import '../../../auth/providers/auth_provider.dart';
 import '../../../auth/providers/avatar_provider.dart';
-import '../../../../core/security/biometric_auth_service.dart';
 import '../../../../core/theme/day_cycle_theme.dart';
 import '../../../../core/theme/day_cycle_controller.dart';
 import '../../../../core/navigation/navigation_provider.dart';
-import '../../../../core/navigation/app_router.dart';
 import '../../../../core/services/auth_cleanup_service.dart';
 import '../../../settings/presentation/screens/about_screen.dart';
 import '../../../settings/presentation/screens/edit_settings_screen.dart';
@@ -188,7 +185,72 @@ class TopDownMenuSheet extends ConsumerWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: <Widget>[
-                          // 1. HESAP YÖNETİMİ
+                          // 1. SAYFALAR & GEZİNTİ
+                          _buildCategoryHeader(DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'menu_pages')),
+                          _buildGlassGroup(
+                            children: <Widget>[
+                              _buildMenuItem(
+                                context,
+                                ref,
+                                icon: Icons.space_dashboard_rounded,
+                                iconColor: const Color(0xFF00D4FF),
+                                title: DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'nav_dashboard'),
+                                routeKey: 'nav_0',
+                                isFirst: true,
+                                isLast: false,
+                              ),
+                              const Divider(
+                                color: Colors.white10,
+                                height: 1,
+                                indent: 16,
+                                endIndent: 16,
+                              ),
+                              _buildMenuItem(
+                                context,
+                                ref,
+                                icon: Icons.monitor_heart_rounded,
+                                iconColor: const Color(0xFF10B981),
+                                title: DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'nav_health'),
+                                routeKey: 'nav_1',
+                                isFirst: false,
+                                isLast: false,
+                              ),
+                              const Divider(
+                                color: Colors.white10,
+                                height: 1,
+                                indent: 16,
+                                endIndent: 16,
+                              ),
+                              _buildMenuItem(
+                                context,
+                                ref,
+                                icon: Icons.analytics_rounded,
+                                iconColor: const Color(0xFF8B5CF6),
+                                title: DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'nav_analytics'),
+                                routeKey: 'nav_2',
+                                isFirst: false,
+                                isLast: false,
+                              ),
+                              const Divider(
+                                color: Colors.white10,
+                                height: 1,
+                                indent: 16,
+                                endIndent: 16,
+                              ),
+                              _buildMenuItem(
+                                context,
+                                ref,
+                                icon: Icons.workspace_premium_rounded,
+                                iconColor: const Color(0xFFFFB703),
+                                title: DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'nav_achievements'),
+                                routeKey: 'nav_3',
+                                isFirst: false,
+                                isLast: true,
+                              ),
+                            ],
+                          ),
+
+                          // 2. HESAP YÖNETİMİ
                           _buildCategoryHeader(DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'menu_account_management')),
                           _buildGlassGroup(
                             children: <Widget>[
@@ -200,44 +262,12 @@ class TopDownMenuSheet extends ConsumerWidget {
                                 title: DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'menu_edit_info'),
                                 routeKey: 'edit_settings',
                                 isFirst: true,
-                                isLast: false,
-                              ),
-                              const Divider(
-                                color: Colors.white10,
-                                height: 1,
-                                indent: 16,
-                                endIndent: 16,
-                              ),
-                              _buildMenuItem(
-                                context,
-                                ref,
-                                icon: Icons.lock_reset_rounded,
-                                iconColor: const Color(0xFF00D4FF),
-                                title: DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'menu_change_password'),
-                                routeKey: 'change_password',
-                                isFirst: false,
-                                isLast: false,
-                              ),
-                              const Divider(
-                                color: Colors.white10,
-                                height: 1,
-                                indent: 16,
-                                endIndent: 16,
-                              ),
-                              _buildMenuItem(
-                                context,
-                                ref,
-                                icon: Icons.person_remove_rounded,
-                                iconColor: Colors.redAccent,
-                                title: DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'menu_delete_account'),
-                                routeKey: 'delete_account',
-                                isFirst: false,
                                 isLast: true,
                               ),
                             ],
                           ),
 
-                          // 2. UYGULAMA & SİSTEM
+                          // 3. UYGULAMA & SİSTEM
                           _buildCategoryHeader(DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'menu_app_system')),
                           _buildGlassGroup(
                             children: <Widget>[
@@ -249,22 +279,6 @@ class TopDownMenuSheet extends ConsumerWidget {
                                 title: DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'menu_app_settings'),
                                 routeKey: 'settings',
                                 isFirst: true,
-                                isLast: false,
-                              ),
-                              const Divider(
-                                color: Colors.white10,
-                                height: 1,
-                                indent: 16,
-                                endIndent: 16,
-                              ),
-                              _buildMenuItem(
-                                context,
-                                ref,
-                                icon: Icons.nightlight_round_rounded,
-                                iconColor: const Color(0xFFFFB703),
-                                title: DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'menu_aod_mode'),
-                                routeKey: 'aod_mode',
-                                isFirst: false,
                                 isLast: false,
                               ),
                               const Divider(
@@ -429,6 +443,12 @@ class TopDownMenuSheet extends ConsumerWidget {
   }
 
   void _navigateToRoute(BuildContext context, WidgetRef ref, String routeKey) {
+    if (routeKey.startsWith('nav_')) {
+      final int targetIndex = int.tryParse(routeKey.substring(4)) ?? 0;
+      ref.read(navigationIndexProvider.notifier).state = targetIndex;
+      return;
+    }
+
     switch (routeKey) {
       case 'edit_settings':
         Navigator.push(
@@ -436,20 +456,11 @@ class TopDownMenuSheet extends ConsumerWidget {
           MaterialPageRoute<void>(builder: (_) => const EditSettingsScreen()),
         );
         break;
-      case 'change_password':
-        _handlePasswordChange(context, ref);
-        break;
-      case 'delete_account':
-        _handleDeleteAccount(context, ref);
-        break;
       case 'settings':
         Navigator.push(
           context,
           MaterialPageRoute<void>(builder: (_) => const SettingsScreen()),
         );
-        break;
-      case 'aod_mode':
-        Navigator.pushNamed(context, AppRouter.aodScreen);
         break;
       case 'about':
         Navigator.push(
@@ -464,229 +475,6 @@ class TopDownMenuSheet extends ConsumerWidget {
       BuildContext context, WidgetRef ref) async {
     HapticFeedback.mediumImpact();
     await AuthCleanupService.resetLocalData(ref: ref, context: context);
-  }
-
-  Future<void> _handlePasswordChange(BuildContext context, WidgetRef ref) async {
-    final l10n = AppLocalizations.of(context)!;
-    final bool authenticated = await BiometricAuthService.authenticateForSensitiveAction(
-      context: context,
-      reason: l10n.authReasonChangePassword,
-    );
-    if (!authenticated || !context.mounted) return;
-
-    final TextEditingController controller = TextEditingController();
-    final bool? confirmed = await showDialog<bool>(
-      context: context,
-      builder: (BuildContext context) => Dialog(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(20),
-          child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
-            child: Container(
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                color: const Color(0xFF0B0E14).withValues(alpha: 0.90),
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    l10n.changePasswordTitle,
-                    style: GoogleFonts.plusJakartaSans(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.white,
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  TextField(
-                    controller: controller,
-                    obscureText: true,
-                    style: GoogleFonts.plusJakartaSans(
-                      color: Colors.white,
-                      fontSize: 14,
-                    ),
-                    cursorColor: const Color(0xFF00D4FF),
-                    decoration: InputDecoration(
-                      filled: false,
-                      hintText: l10n.newPasswordHint,
-                      hintStyle: GoogleFonts.plusJakartaSans(
-                        color: const Color(0xFF475569),
-                        fontSize: 13,
-                      ),
-                      enabledBorder: const UnderlineInputBorder(
-                        borderSide: BorderSide(color: Colors.white24),
-                      ),
-                      focusedBorder: const UnderlineInputBorder(
-                        borderSide: BorderSide(color: Color(0xFF00D4FF), width: 1.5),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 24),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    children: [
-                      TextButton(
-                        onPressed: () => Navigator.pop(context, false),
-                        child: Text(
-                          l10n.cancel,
-                          style: GoogleFonts.plusJakartaSans(
-                            color: const Color(0xFF8E9EB5),
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      ElevatedButton(
-                        onPressed: () => Navigator.pop(context, true),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF00D4FF).withValues(alpha: 0.15),
-                          elevation: 0,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(10),
-                            side: const BorderSide(color: Color(0xFF00D4FF)),
-                          ),
-                        ),
-                        child: Text(
-                          l10n.update,
-                          style: GoogleFonts.plusJakartaSans(
-                            color: const Color(0xFF00D4FF),
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-
-    if (confirmed == true && controller.text.length >= 6) {
-      try {
-        await ref.read(authServiceProvider).updatePassword(controller.text);
-        if (context.mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(l10n.passwordUpdateSuccess)),
-          );
-        }
-      } catch (e) {
-        if (context.mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text("${l10n.errorPrefix}: $e")),
-          );
-        }
-      }
-    }
-  }
-
-  Future<void> _handleDeleteAccount(BuildContext context, WidgetRef ref) async {
-    final l10n = AppLocalizations.of(context)!;
-    final bool authenticated = await BiometricAuthService.authenticateForSensitiveAction(
-      context: context,
-      reason: l10n.authReasonDeleteAccount,
-    );
-    if (!authenticated || !context.mounted) return;
-
-    final bool? confirmed = await showDialog<bool>(
-      context: context,
-      builder: (BuildContext context) => Dialog(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(20),
-          child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
-            child: Container(
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                color: const Color(0xFF0B0E14).withValues(alpha: 0.90),
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: Colors.redAccent.withValues(alpha: 0.3)),
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    l10n.deleteAccountTitle,
-                    style: GoogleFonts.plusJakartaSans(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.redAccent,
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  Text(
-                    l10n.deleteAccountConfirmation,
-                    style: GoogleFonts.plusJakartaSans(
-                      fontSize: 13,
-                      color: const Color(0xFF8E9EB5),
-                      height: 1.4,
-                    ),
-                  ),
-                  const SizedBox(height: 20),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    children: [
-                      TextButton(
-                        onPressed: () => Navigator.pop(context, false),
-                        child: Text(
-                          l10n.cancel,
-                          style: GoogleFonts.plusJakartaSans(
-                            color: const Color(0xFF8E9EB5),
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      ElevatedButton(
-                        onPressed: () => Navigator.pop(context, true),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.redAccent.withValues(alpha: 0.15),
-                          elevation: 0,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(10),
-                            side: const BorderSide(color: Colors.redAccent),
-                          ),
-                        ),
-                        child: Text(
-                          l10n.deleteAccountConfirmButton,
-                          style: GoogleFonts.plusJakartaSans(
-                            color: Colors.redAccent,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-
-    if (confirmed == true) {
-      try {
-        await AuthCleanupService.resetLocalData(ref: ref, context: context);
-      } catch (e) {
-        if (context.mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text("${l10n.errorPrefix}: $e")),
-          );
-        }
-      }
-    }
   }
 }
 
@@ -833,41 +621,10 @@ class _MenuHeaderProfileWidget extends ConsumerWidget {
           ),
         ),
         const SizedBox(height: 8),
-        // Badges Row (Premium & Rank)
+        // Badges Row (Rank)
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: <Widget>[
-            // Premium Badge
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-              decoration: BoxDecoration(
-                color: const Color(0xFFFFD700).withValues(alpha: 0.15),
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(
-                  color: const Color(0xFFFFD700).withValues(alpha: 0.4),
-                  width: 1,
-                ),
-              ),
-              child: Row(
-                children: <Widget>[
-                  const Icon(
-                    Icons.workspace_premium_rounded,
-                    size: 14,
-                    color: Color(0xFFFFD700),
-                  ),
-                  const SizedBox(width: 4),
-                  Text(
-                    "Premium Üye",
-                    style: GoogleFonts.plusJakartaSans(
-                      fontSize: 11,
-                      fontWeight: FontWeight.bold,
-                      color: const Color(0xFFFFD700),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 12),
             // Rank Badge (Clickable)
             GestureDetector(
               onTap: () {

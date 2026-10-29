@@ -10,6 +10,7 @@ import '../../../../core/theme/day_cycle_theme.dart';
 import '../../../../core/theme/day_cycle_controller.dart';
 import '../../../../core/widgets/shimmer_loading.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../core/localization/dynamic_translations.dart';
 import '../../../../core/navigation/app_router.dart';
 import '../../../../core/services/currency_rate_service.dart';
 import '../../../../core/services/notification_service.dart';
@@ -488,11 +489,11 @@ class _MetricBreakdownSheetState extends State<MetricBreakdownSheet>
         _isRefreshing = false;
       });
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'currency_updated')),
-          backgroundColor: Color(0xFF00E5FF),
+        SnackBar(
+          content: Text(DynamicTranslations.get(Localizations.localeOf(context).languageCode, 'currency_updated')),
+          backgroundColor: const Color(0xFF00E5FF),
           behavior: SnackBarBehavior.floating,
-          duration: Duration(seconds: 2),
+          duration: const Duration(seconds: 2),
         ),
       );
     }

@@ -7,6 +7,8 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:share_plus/share_plus.dart';
 
 import 'package:zero_smoke/features/dashboard/domain/models/gamification_rank.dart';
+import 'package:zero_smoke/features/dashboard/presentation/widgets/bio_flip_card.dart';
+import 'package:zero_smoke/features/dashboard/presentation/widgets/rank_timeline_dialog.dart';
 import 'package:zero_smoke/features/sharing/presentation/widgets/share_story_widget.dart';
 
 import '../../../../core/navigation/navigation_provider.dart';
@@ -27,6 +29,8 @@ class _AchievementsScreenState extends ConsumerState<AchievementsScreen> {
   @override
   Widget build(BuildContext context) {
     final AsyncValue<QuitStats> statsAsync = ref.watch(quitStatsProvider);
+    final String langCode = ref.watch(localeProvider).languageCode;
+    final bool isEn = langCode == 'en';
 
     return Scaffold(
       backgroundColor: const Color(0xFF0F1115),
@@ -37,7 +41,7 @@ class _AchievementsScreenState extends ConsumerState<AchievementsScreen> {
         automaticallyImplyLeading: false,
         titleSpacing: 0,
         title: Text(
-          "MADALYA VİTRİNİ",
+          isEn ? "MEDAL SHOWCASE" : "MADALYA VİTRİNİ",
           style: GoogleFonts.plusJakartaSans(
             fontWeight: FontWeight.w900,
             fontSize: 16,
@@ -83,12 +87,14 @@ class _AchievementsScreenState extends ConsumerState<AchievementsScreen> {
 
           return Column(
             children: [
-              // 1. Header Banner: Champion Rank & Progress Overview
+              // 1. Header Banner: Champion Rank & Progress Overview (Clickable to open Rank Timeline)
               _buildHeaderBanner(
                 unlockedCount: unlockedList.length,
                 totalCount: allAchievements.length,
                 currentDays: stats.days,
+                startDate: stats.startDate,
                 themeColor: dynamicTimerColor,
+                langCode: langCode,
               ),
 
               const SizedBox(height: 14),
@@ -109,10 +115,10 @@ class _AchievementsScreenState extends ConsumerState<AchievementsScreen> {
                       const SizedBox(height: 20),
                     ],
 
-                    // Section: Other Unlocked Medals (Chronological Order: Earliest Left -> Recent Right)
+                    // Section: Other Unlocked Medals
                     if (otherUnlockedList.isNotEmpty) ...[
                       _buildSectionHeader(
-                        title: "DİĞER KAZANILAN ZAFERLER",
+                        title: isEn ? "OTHER UNLOCKED VICTORIES" : "DİĞER KAZANILAN ZAFERLER",
                         icon: Icons.military_tech_rounded,
                         accentColor: const Color(0xFF00E5FF),
                       ),
@@ -127,10 +133,10 @@ class _AchievementsScreenState extends ConsumerState<AchievementsScreen> {
                       const SizedBox(height: 20),
                     ],
 
-                    // Section: Locked Target Medals (In order of required days)
+                    // Section: Locked Target Medals
                     if (lockedList.isNotEmpty) ...[
                       _buildSectionHeader(
-                        title: DynamicTranslations.get(ProviderScope.containerOf(context).read(localeProvider).languageCode, 'pending_victories'),
+                        title: DynamicTranslations.get(langCode, 'pending_victories'),
                         icon: Icons.lock_clock_rounded,
                         accentColor: dynamicTimerColor,
                       ),
@@ -162,13 +168,16 @@ class _AchievementsScreenState extends ConsumerState<AchievementsScreen> {
     );
   }
 
-  /// 1. Header Banner (Rank, Progress % and Stats - Overflow Safe)
+  /// 1. Header Banner (Rank, Progress % and Stats - Clickable for Rank Progression Modal)
   Widget _buildHeaderBanner({
     required int unlockedCount,
     required int totalCount,
     required int currentDays,
+    required DateTime startDate,
     required Color themeColor,
+    required String langCode,
   }) {
+    final bool isEn = langCode == 'en';
     final double progress = (unlockedCount / totalCount).clamp(0.0, 1.0);
     final int percentInt = (progress * 100).toInt();
 
@@ -177,154 +186,204 @@ class _AchievementsScreenState extends ConsumerState<AchievementsScreen> {
     IconData rankIcon;
 
     if (unlockedCount >= 10) {
-      rankTitle = "Efsanevi Şampiyon";
+      rankTitle = isEn ? "Legendary Champion" : "Efsanevi Şampiyon";
       rankIcon = Icons.military_tech_rounded;
     } else if (unlockedCount >= 6) {
-      rankTitle = "Yenilmez Zihin";
+      rankTitle = isEn ? "Invincible Mind" : "Yenilmez Zihin";
       rankIcon = Icons.auto_awesome_rounded;
     } else if (unlockedCount >= 3) {
-      rankTitle = "Çelik İrade";
+      rankTitle = isEn ? "Steel Will" : "Çelik İrade";
       rankIcon = Icons.shield_rounded;
     } else {
-      rankTitle = "Aday Savaşçı";
+      rankTitle = isEn ? "Candidate Fighter" : "Aday Savaşçı";
       rankIcon = Icons.eco_rounded;
     }
 
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16),
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: const Color(0xFF161B22).withOpacity(0.85),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: rankColor.withOpacity(0.35),
-          width: 1.2,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: rankColor.withOpacity(0.15),
-            blurRadius: 20,
-            spreadRadius: 1,
+    final String cleanDaysText = isEn
+        ? ((currentDays == 0 || currentDays == 1) ? "$currentDays DAY CLEAN" : "$currentDays DAYS CLEAN")
+        : "$currentDays. GÜN TEMİZ";
+
+    final String unlockedCountText = isEn
+        ? ((unlockedCount == 0 || unlockedCount == 1) ? "$unlockedCount / $totalCount Badge Unlocked" : "$unlockedCount / $totalCount Badges Unlocked")
+        : "$unlockedCount / $totalCount Rozet Kazanıldı";
+
+    final String percentText = isEn ? "$percentInt%" : "%$percentInt";
+
+    return GestureDetector(
+      onTap: () {
+        HapticFeedback.mediumImpact();
+        showRankTimelineDialog(context, startDate, currentDays);
+      },
+      child: Container(
+        margin: const EdgeInsets.symmetric(horizontal: 16),
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: const Color(0xFF161B22).withOpacity(0.85),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: rankColor.withOpacity(0.35),
+            width: 1.2,
           ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Top Row: Unvan & Days Sub-Badge Underneath
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Expanded(
-                child: Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(8),
-                      decoration: BoxDecoration(
-                        color: rankColor.withOpacity(0.15),
-                        shape: BoxShape.circle,
+          boxShadow: [
+            BoxShadow(
+              color: rankColor.withOpacity(0.15),
+              blurRadius: 20,
+              spreadRadius: 1,
+            ),
+          ],
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Top Row: Rank Title & Clean Days Tag Underneath
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Expanded(
+                  child: Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          color: rankColor.withOpacity(0.15),
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(
+                          rankIcon,
+                          color: rankColor,
+                          size: 22,
+                        ),
                       ),
-                      child: Icon(
-                        rankIcon,
-                        color: rankColor,
-                        size: 22,
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              rankTitle.toUpperCase(),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: GoogleFonts.rajdhani(
+                                fontSize: 17,
+                                fontWeight: FontWeight.w900,
+                                color: rankColor,
+                                letterSpacing: 1.0,
+                              ),
+                            ),
+                            const SizedBox(height: 3),
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                              decoration: BoxDecoration(
+                                color: Colors.white.withOpacity(0.08),
+                                borderRadius: BorderRadius.circular(8),
+                                border: Border.all(
+                                  color: Colors.white.withOpacity(0.15),
+                                  width: 0.6,
+                                ),
+                              ),
+                              child: Text(
+                                cleanDaysText,
+                                style: GoogleFonts.jetBrainsMono(
+                                  fontSize: 9.5,
+                                  fontWeight: FontWeight.w800,
+                                  color: Colors.white.withOpacity(0.90),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            rankTitle.toUpperCase(),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: GoogleFonts.rajdhani(
-                              fontSize: 17,
-                              fontWeight: FontWeight.w900,
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 10),
+                SizedBox(
+                  width: 52,
+                  height: 52,
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      CustomPaint(
+                        size: const Size(52, 52),
+                        painter: BioGaugeRingPainter(
+                          progress: progress,
+                          activeColor: rankColor,
+                          trackColor: Colors.white,
+                        ),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.all(4.0),
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            percentText,
+                            style: GoogleFonts.jetBrainsMono(
                               color: rankColor,
-                              letterSpacing: 1.0,
+                              fontSize: 9.5,
+                              fontWeight: FontWeight.w900,
+                              letterSpacing: -0.5,
                             ),
                           ),
-                          const SizedBox(height: 3),
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                            decoration: BoxDecoration(
-                              color: Colors.white.withOpacity(0.08),
-                              borderRadius: BorderRadius.circular(8),
-                              border: Border.all(
-                                color: Colors.white.withOpacity(0.15),
-                                width: 0.6,
-                              ),
-                            ),
-                            child: Text(
-                              "$currentDays. GÜN TEMİZ",
-                              style: GoogleFonts.jetBrainsMono(
-                                fontSize: 9.5,
-                                fontWeight: FontWeight.w800,
-                                color: Colors.white.withOpacity(0.90),
-                              ),
-                            ),
-                          ),
-                        ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+
+            const SizedBox(height: 12),
+
+            // Progress Row: Counter Text
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  unlockedCountText,
+                  style: GoogleFonts.plusJakartaSans(
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w700,
+                    color: Colors.white70,
+                  ),
+                ),
+                Row(
+                  children: [
+                    Icon(
+                      Icons.touch_app_rounded,
+                      size: 12,
+                      color: rankColor.withOpacity(0.8),
+                    ),
+                    const SizedBox(width: 4),
+                    Text(
+                      isEn ? "Tap to view ranks" : "Rütbeleri gör",
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 10,
+                        fontWeight: FontWeight.w600,
+                        color: rankColor.withOpacity(0.8),
                       ),
                     ),
                   ],
                 ),
-              ),
-              const SizedBox(width: 10),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                decoration: BoxDecoration(
-                  color: rankColor.withOpacity(0.15),
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(
-                    color: rankColor.withOpacity(0.40),
-                    width: 0.8,
-                  ),
-                ),
-                child: Text(
-                  "%$percentInt",
-                  style: GoogleFonts.jetBrainsMono(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w900,
-                    color: rankColor,
-                  ),
-                ),
-              ),
-            ],
-          ),
-
-          const SizedBox(height: 12),
-
-          // Progress Row: Counter Text
-          Text(
-            "$unlockedCount / $totalCount Rozet Kazanıldı",
-            style: GoogleFonts.plusJakartaSans(
-              fontSize: 11.5,
-              fontWeight: FontWeight.w700,
-              color: Colors.white70,
+              ],
             ),
-          ),
 
-          const SizedBox(height: 6),
+            const SizedBox(height: 6),
 
-          // Progress Bar
-          ClipRRect(
-            borderRadius: BorderRadius.circular(8),
-            child: LinearProgressIndicator(
-              value: progress,
-              minHeight: 7,
-              backgroundColor: Colors.white.withOpacity(0.10),
-              valueColor: AlwaysStoppedAnimation<Color>(rankColor),
+            // Progress Bar
+            ClipRRect(
+              borderRadius: BorderRadius.circular(8),
+              child: LinearProgressIndicator(
+                value: progress,
+                minHeight: 7,
+                backgroundColor: Colors.white.withOpacity(0.10),
+                valueColor: AlwaysStoppedAnimation<Color>(rankColor),
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
-
-
 
   /// Section Header Helper
   Widget _buildSectionHeader({
@@ -418,6 +477,16 @@ class _IlluminatedPedestalStage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final String langCode = ProviderScope.containerOf(context).read(localeProvider).languageCode;
+    final bool isEn = langCode == 'en';
+    final int days = achievement.requiredDays;
+
+    final String achievementDaysText = isEn
+        ? ((days == 0 || days == 1) ? "$days Day Smoke-Free Achievement" : "$days Days Smoke-Free Achievement")
+        : "$days Gün Sigarasızlık Başarısı";
+
+    final String bannerTitle = isEn ? "LATEST VICTORY UNLOCKED" : "SON KAZANILAN ZAFER";
+
     return GestureDetector(
       onTap: () {
         HapticFeedback.mediumImpact();
@@ -478,7 +547,7 @@ class _IlluminatedPedestalStage extends StatelessWidget {
                   const Icon(Icons.star_rounded, size: 12, color: Color(0xFFFFD700)),
                   const SizedBox(width: 4),
                   Text(
-                    "SON KAZANILAN ZAFER",
+                    bannerTitle,
                     style: GoogleFonts.plusJakartaSans(
                       fontSize: 10,
                       fontWeight: FontWeight.w900,
@@ -512,7 +581,7 @@ class _IlluminatedPedestalStage extends StatelessWidget {
                   ),
                 ),
 
-                // Main Medal Asset Image (Enlarged size)
+                // Main Medal Asset Image
                 Hero(
                   tag: 'medal_${achievement.id}',
                   child: Image.asset(
@@ -529,7 +598,7 @@ class _IlluminatedPedestalStage extends StatelessWidget {
 
             // Title & Days
             Text(
-              achievement.getLocalizedTitle(ProviderScope.containerOf(context).read(localeProvider).languageCode).toUpperCase(),
+              achievement.getLocalizedTitle(langCode).toUpperCase(),
               style: GoogleFonts.rajdhani(
                 fontSize: 18,
                 fontWeight: FontWeight.w900,
@@ -539,7 +608,7 @@ class _IlluminatedPedestalStage extends StatelessWidget {
             ),
             const SizedBox(height: 2),
             Text(
-              "${achievement.requiredDays} Gün Sigarasızlık Başarısı",
+              achievementDaysText,
               style: GoogleFonts.plusJakartaSans(
                 fontSize: 11,
                 fontWeight: FontWeight.w700,
@@ -582,8 +651,16 @@ class _TrophyCard extends StatelessWidget {
 
   void _showMysteryModal(BuildContext context) {
     HapticFeedback.mediumImpact();
+    final String langCode = ProviderScope.containerOf(context).read(localeProvider).languageCode;
+    final bool isEn = langCode == 'en';
     final int daysLeft = (achievement.requiredDays - currentDays).clamp(1, 99999);
     final Color tierColor = _getTierColor();
+
+    final String daysLeftText = isEn
+        ? ((daysLeft == 0 || daysLeft == 1) ? "$daysLeft Day Remaining" : "$daysLeft Days Remaining")
+        : "Açılmasına $daysLeft Gün Kaldı";
+
+    final String buttonText = isEn ? "GOT IT" : "ANLADIM";
 
     showDialog(
       context: context,
@@ -604,7 +681,7 @@ class _TrophyCard extends StatelessWidget {
                 Icon(Icons.lock_clock_rounded, size: 56, color: tierColor),
                 const SizedBox(height: 16),
                 Text(
-                  achievement.getLocalizedTitle(ProviderScope.containerOf(context).read(localeProvider).languageCode).toUpperCase(),
+                  achievement.getLocalizedTitle(langCode).toUpperCase(),
                   textAlign: TextAlign.center,
                   style: GoogleFonts.rajdhani(
                     color: tierColor,
@@ -625,7 +702,7 @@ class _TrophyCard extends StatelessWidget {
                     ),
                   ),
                   child: Text(
-                    "Açılmasına $daysLeft Gün Kaldı",
+                    daysLeftText,
                     style: GoogleFonts.jetBrainsMono(
                       color: themeColor,
                       fontWeight: FontWeight.w800,
@@ -635,7 +712,7 @@ class _TrophyCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 16),
                 Text(
-                  achievement.getLocalizedDescription(ProviderScope.containerOf(context).read(localeProvider).languageCode),
+                  achievement.getLocalizedDescription(langCode),
                   textAlign: TextAlign.center,
                   style: GoogleFonts.plusJakartaSans(
                     color: Colors.white70,
@@ -655,7 +732,7 @@ class _TrophyCard extends StatelessWidget {
                     minimumSize: const Size(double.infinity, 44),
                   ),
                   child: Text(
-                    "ANLADIM",
+                    buttonText,
                     style: GoogleFonts.plusJakartaSans(
                       fontWeight: FontWeight.w800,
                       letterSpacing: 0.8,
@@ -672,7 +749,14 @@ class _TrophyCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final String langCode = ProviderScope.containerOf(context).read(localeProvider).languageCode;
+    final bool isEn = langCode == 'en';
     final Color tierColor = _getTierColor();
+    final int days = achievement.requiredDays;
+
+    final String lockChipText = isEn
+        ? ((days == 0 || days == 1) ? "$days Day" : "$days Days")
+        : "$days Gün";
 
     return GestureDetector(
       onTap: () {
@@ -756,7 +840,7 @@ class _TrophyCard extends StatelessWidget {
                               size: 10, color: themeColor),
                           const SizedBox(width: 3),
                           Text(
-                            "${achievement.requiredDays} Gün",
+                            lockChipText,
                             style: GoogleFonts.jetBrainsMono(
                               fontSize: 8.5,
                               fontWeight: FontWeight.w700,
@@ -768,7 +852,7 @@ class _TrophyCard extends StatelessWidget {
                     ),
             ),
 
-            // Center Medal Image Asset (Larger & Prominent)
+            // Center Medal Image Asset
             Hero(
               tag: 'medal_${achievement.id}',
               child: isUnlocked
@@ -798,24 +882,26 @@ class _TrophyCard extends StatelessWidget {
             Column(
               children: [
                 Text(
-                  achievement.getLocalizedTitle(ProviderScope.containerOf(context).read(localeProvider).languageCode),
-                  textAlign: TextAlign.center,
+                  achievement.getLocalizedTitle(langCode),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: GoogleFonts.rajdhani(
-                    fontSize: 14.5,
+                  style: GoogleFonts.plusJakartaSans(
+                    fontSize: 12.5,
                     fontWeight: FontWeight.w800,
-                    color: isUnlocked ? Colors.white : Colors.white54,
-                    letterSpacing: 0.5,
+                    color: isUnlocked ? Colors.white : Colors.white60,
                   ),
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  isUnlocked ? "${achievement.requiredDays} Gün Başarısı" : DynamicTranslations.get(Localizations.localeOf(context).languageCode, 'locked_badge'),
+                  isUnlocked
+                      ? (isEn ? "Unlocked" : "Kazanıldı")
+                      : (isEn ? "Locked Badge" : "Kilitli Rozet"),
                   style: GoogleFonts.plusJakartaSans(
                     fontSize: 10,
                     fontWeight: FontWeight.w600,
-                    color: isUnlocked ? tierColor : Colors.white38,
+                    color: isUnlocked
+                        ? const Color(0xFF10B981)
+                        : Colors.white.withOpacity(0.35),
                   ),
                 ),
               ],
@@ -1235,8 +1321,6 @@ class _InteractiveMedal3DViewState extends ConsumerState<InteractiveMedal3DView>
     );
   }
 
-
-
   Widget _infoRow(String label, String value) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -1247,3 +1331,4 @@ class _InteractiveMedal3DViewState extends ConsumerState<InteractiveMedal3DView>
     );
   }
 }
+

@@ -3,7 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:zero_smoke/core/localization/locale_provider.dart';
+import 'package:zero_smoke/core/theme/smoke_free_color_engine.dart';
 
+import '../providers/stats_provider.dart';
 import '../../models/health_milestone.dart';
 
 /// Single-Sided Compact Biological Recovery Phase Card
@@ -28,16 +30,22 @@ class BioFlipCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final double clampedProgress = progress.clamp(0.0, 1.0);
-    final bool isCompleted = clampedProgress >= 1.0;
-    final bool isInProgress = clampedProgress > 0.0 && clampedProgress < 1.0;
     final int percentInt = (clampedProgress * 100).toInt();
+    final bool isCompleted = percentInt >= 100 || clampedProgress >= 1.0;
+    final bool isInProgress = percentInt > 0 && percentInt < 100;
 
-    // Neon Border and Glow Styling
+    final Color dynamicTimerColor = SmokeFreeColorEngine.getColorForDuration(
+        ref.watch(quitStatsProvider).value?.duration ?? Duration.zero);
+
+    // Neon Border, Glow, and Gauge Color Styling:
+    // 1. Completed (100%): Emerald Green
+    // 2. 0% Progress: Passive Gray
+    // 3. In Progress (0% < progress < 100%): Dynamic Main Screen Timer Color
     final Color neonColor = isCompleted
-        ? const Color(0xFF00FF87) // Neon Green for completed
+        ? const Color(0xFF00FF87)
         : (isInProgress
-            ? const Color(0xFF00E5FF) // Cyan for active
-            : Colors.white.withValues(alpha: 0.18));
+            ? dynamicTimerColor
+            : Colors.white.withValues(alpha: 0.22));
 
     final List<BoxShadow> glowShadows = (isCompleted || isInProgress)
         ? <BoxShadow>[
@@ -121,15 +129,15 @@ class BioFlipCard extends ConsumerWidget {
                       ),
                     ),
 
-                    // Top-Right Segmented Gauge matching "Zaman Analizi" design!
+                    // Top-Right Segmented Gauge with Optimal Scaled Percentage Ring
                     SizedBox(
-                      width: 48,
-                      height: 48,
+                      width: 52,
+                      height: 52,
                       child: Stack(
                         alignment: Alignment.center,
                         children: [
                           CustomPaint(
-                            size: const Size(48, 48),
+                            size: const Size(52, 52),
                             painter: BioGaugeRingPainter(
                               progress: clampedProgress,
                               activeColor: neonColor,
@@ -137,12 +145,19 @@ class BioFlipCard extends ConsumerWidget {
                             ),
                           ),
                           isInProgress
-                              ? Text(
-                                  ref.watch(localeProvider).languageCode == 'tr' ? "%$percentInt" : "$percentInt%",
-                                  style: GoogleFonts.jetBrainsMono(
-                                    color: neonColor,
-                                    fontSize: 10,
-                                    fontWeight: FontWeight.w900,
+                              ? Padding(
+                                  padding: const EdgeInsets.all(4.0),
+                                  child: FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    child: Text(
+                                      ref.watch(localeProvider).languageCode == 'tr' ? "%$percentInt" : "$percentInt%",
+                                      style: GoogleFonts.jetBrainsMono(
+                                        color: neonColor,
+                                        fontSize: 9.5,
+                                        fontWeight: FontWeight.w900,
+                                        letterSpacing: -0.5,
+                                      ),
+                                    ),
                                   ),
                                 )
                               : Icon(
@@ -214,7 +229,7 @@ class BioGaugeRingPainter extends CustomPainter {
     final sweepAngle = 2 * math.pi * clampedProgress;
 
     // 1. Inner Circle Background & Glow
-    final double innerRadius = radius * 0.45;
+    final double innerRadius = radius * 0.50;
 
     final innerBgPaint = Paint()
       ..color = Colors.black.withValues(alpha: 0.60)
@@ -235,8 +250,8 @@ class BioGaugeRingPainter extends CustomPainter {
     canvas.drawCircle(center, innerRadius, innerBorderPaint);
 
     // 2. Middle Segmented Progress Ring (24 Total Segments)
-    final double midRadiusBase = radius * 0.68;
-    final double midStrokeWidth = radius * 0.20;
+    final double midRadiusBase = radius * 0.70;
+    final double midStrokeWidth = radius * 0.16;
     const int totalSegments = 24;
     const double gapAngle = math.pi / 180 * 3.0; // 3 degrees gap
     final double segmentAngle = (2 * math.pi / totalSegments) - gapAngle;

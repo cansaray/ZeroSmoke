@@ -44,18 +44,19 @@ class HealthMilestone {
     final double? numVal = double.tryParse(numberStr);
 
     String unitKey = 'unit_minute';
+    final bool isSingular = (numVal != null) && (numVal == 0 || numVal == 1);
     if (originalUnit.contains('dakika') || originalUnit.contains('min')) {
-      unitKey = (numVal != null && numVal != 1) ? 'unit_minute_plural' : 'unit_minute';
+      unitKey = !isSingular ? 'unit_minute_plural' : 'unit_minute';
     } else if (originalUnit.contains('saat') || originalUnit.contains('hour')) {
-      unitKey = (numVal != null && numVal != 1) ? 'unit_hour_plural' : 'unit_hour';
+      unitKey = !isSingular ? 'unit_hour_plural' : 'unit_hour';
     } else if (originalUnit.contains('gün') || originalUnit.contains('day')) {
-      unitKey = (numVal != null && numVal != 1) ? 'unit_day_plural' : 'unit_day';
+      unitKey = !isSingular ? 'unit_day_plural' : 'unit_day';
     } else if (originalUnit.contains('hafta') || originalUnit.contains('week')) {
-      unitKey = (numVal != null && numVal != 1) ? 'unit_week_plural' : 'unit_week';
+      unitKey = !isSingular ? 'unit_week_plural' : 'unit_week';
     } else if (originalUnit.contains('ay') || originalUnit.contains('month')) {
-      unitKey = (numVal != null && numVal != 1) ? 'unit_month_plural' : 'unit_month';
+      unitKey = !isSingular ? 'unit_month_plural' : 'unit_month';
     } else if (originalUnit.contains('yıl') || originalUnit.contains('year')) {
-      unitKey = (numVal != null && numVal != 1) ? 'unit_year_plural' : 'unit_year';
+      unitKey = !isSingular ? 'unit_year_plural' : 'unit_year';
     }
 
     final String localizedUnit = DynamicTranslations.get(langCode, unitKey);

@@ -67,16 +67,19 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
   String _formatLifeRegained(double minutes, String langCode) {
     if (minutes >= 1440) {
       final double days = minutes / 1440.0;
-      final String unitKey = (days == 1.0) ? 'unit_day' : 'unit_day_plural';
+      final bool isSingular = (days.toInt() == 0 || days.toInt() == 1 || days == 1.0);
+      final String unitKey = isSingular ? 'unit_day' : 'unit_day_plural';
       final String unit = DynamicTranslations.get(langCode, unitKey);
       return "+${days.toStringAsFixed(1)} $unit";
     } else if (minutes >= 60) {
       final double hours = minutes / 60.0;
-      final String unitKey = (hours == 1.0) ? 'unit_hour' : 'unit_hour_plural';
+      final bool isSingular = (hours.toInt() == 0 || hours.toInt() == 1 || hours == 1.0);
+      final String unitKey = isSingular ? 'unit_hour' : 'unit_hour_plural';
       final String unit = DynamicTranslations.get(langCode, unitKey);
       return "+${hours.toStringAsFixed(1)} $unit";
     } else {
-      final String unitKey = (minutes == 1.0) ? 'unit_minute' : 'unit_minute_plural';
+      final bool isSingular = (minutes.toInt() == 0 || minutes.toInt() == 1 || minutes == 1.0);
+      final String unitKey = isSingular ? 'unit_minute' : 'unit_minute_plural';
       final String unit = DynamicTranslations.get(langCode, unitKey);
       return "+${minutes.toInt()} $unit";
     }
@@ -1059,7 +1062,12 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                                                     Expanded(
                                                       child: BentoCard(
                                                         title: DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'smoke_free'),
-                                                        value: CurrencyFormatter.formatInteger(metrics.notSmokedCount, suffix: AppLocalizations.of(context)?.pieces ?? 'Adet'),
+                                                        value: CurrencyFormatter.formatInteger(
+                                                          metrics.notSmokedCount,
+                                                          suffix: ref.watch(localeProvider).languageCode == 'en'
+                                                              ? ((metrics.notSmokedCount == 0 || metrics.notSmokedCount == 1) ? 'Piece' : 'Pieces')
+                                                              : 'Adet',
+                                                        ),
                                                         accentColor: const Color(0xFF00E5FF),
                                                         onTap: () {
                                                           final lang = ref.watch(localeProvider).languageCode;
@@ -1139,7 +1147,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                                                     Expanded(
                                                       child: BentoCard(
                                                         title: DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'willpower_streak'),
-                                                        value: "${metrics.days} ${metrics.days == 1 ? DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'day') : DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'day_plural')}",
+                                                        value: "${metrics.days} ${(metrics.days == 0 || metrics.days == 1) ? DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'day') : DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'day_plural')}",
                                                         accentColor: const Color(0xFFF59E0B),
                                                         onTap: () {
                                                           final lang = ref.watch(localeProvider).languageCode;

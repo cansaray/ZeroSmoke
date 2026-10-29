@@ -20,6 +20,7 @@ import 'package:zero_smoke/core/localization/locale_provider.dart';
 import 'package:zero_smoke/core/navigation/app_router.dart';
 import 'package:zero_smoke/core/theme/theme_provider.dart';
 
+import 'package:zero_smoke/core/utils/currency_formatter.dart';
 import 'package:zero_smoke/core/services/preferences_service.dart';
 import 'package:zero_smoke/core/services/remote_config_service.dart';
 import 'package:zero_smoke/core/services/memory_cleanup_guard.dart';
@@ -153,6 +154,7 @@ Future<void> _initializeDeferredServices(ProviderContainer container) async {
       MobileAds.instance.initialize(),
       Workmanager().initialize(callbackDispatcher),
       CurrencyRateService.precacheOnAppLaunch(),
+      CurrencyFormatter.initSymbol(),
       _precacheFonts(),
     ]);
   } catch (e) {

@@ -6,6 +6,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:zero_smoke/core/theme/day_cycle_controller.dart';
 import 'package:zero_smoke/core/theme/day_cycle_theme.dart';
 import 'package:zero_smoke/features/dashboard/domain/motivation_service.dart';
+import 'package:zero_smoke/core/localization/dynamic_translations.dart';
 
 /// Dashboard Greeting Header ("İyi Günler, [Kadir]") - Static & Time-based
 class DashboardGreetingHeader extends ConsumerWidget {
@@ -217,9 +218,9 @@ class _SmartFocusBannerState extends ConsumerState<SmartFocusBanner> {
             HapticFeedback.mediumImpact();
             Clipboard.setData(ClipboardData(text: bodyText));
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text(DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'quote_copied')),
-                duration: Duration(seconds: 2),
+              SnackBar(
+                content: Text(DynamicTranslations.get(Localizations.localeOf(context).languageCode, 'quote_copied')),
+                duration: const Duration(seconds: 2),
                 behavior: SnackBarBehavior.floating,
               ),
             );

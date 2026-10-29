@@ -31,6 +31,7 @@ class CurrencyRates {
       'SAR': 0.108,
       'AED': 0.106,
       'GOLD': 0.00033,
+      'BTC': 0.00000045,
     },
     lastFetched: DateTime.fromMillisecondsSinceEpoch(0),
   );

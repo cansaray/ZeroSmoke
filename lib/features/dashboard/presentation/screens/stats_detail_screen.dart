@@ -48,6 +48,8 @@ class _StatsDetailScreenState extends ConsumerState<StatsDetailScreen> with Tick
     final QuitStats? metrics = ref.read(quitStatsProvider).value;
     final WillpowerScoreData willpowerData = ref.read(willpowerScoreProvider);
     final List<MoodEntry> moodHistory = ref.read(moodHistoryProvider);
+    final String activeLang = ref.read(localeProvider).languageCode;
+    final bool isEn = activeLang == 'en';
 
     if (metrics == null) return;
 
@@ -92,7 +94,7 @@ class _StatsDetailScreenState extends ConsumerState<StatsDetailScreen> with Tick
                         ),
                         const SizedBox(width: 12),
                         Text(
-                          "PDF RAPOR ÖN İZLEME",
+                          isEn ? "PDF REPORT PREVIEW" : "PDF RAPOR ÖN İZLEME",
                           style: GoogleFonts.plusJakartaSans(
                             fontSize: 15,
                             fontWeight: FontWeight.w900,
@@ -115,12 +117,13 @@ class _StatsDetailScreenState extends ConsumerState<StatsDetailScreen> with Tick
                         stats: metrics,
                         willpowerData: willpowerData,
                         moodEntries: moodHistory,
+                        langCode: activeLang,
                       ),
                       allowPrinting: true,
                       allowSharing: true,
                       canChangeOrientation: false,
                       canChangePageFormat: false,
-                      pdfFileName: 'Nefes+_Saglik_ve_Mod_Raporu.pdf',
+                      pdfFileName: isEn ? 'Breath+_Health_and_Mood_Report.pdf' : 'Nefes+_Saglik_ve_Mod_Raporu.pdf',
                       loadingWidget: const Center(
                         child: CircularProgressIndicator(color: Color(0xFF38BDF8)),
                       ),

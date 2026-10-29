@@ -191,7 +191,7 @@ class _BentoGridShowcaseState extends ConsumerState<BentoGridShowcase>
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: <Widget>[
                           Text(
-                            "Harcanan Tutar",
+                            DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'spent_amount'),
                             style: GoogleFonts.plusJakartaSans(
                               fontSize: 10,
                               fontWeight: FontWeight.w600,
@@ -307,6 +307,7 @@ class _BentoGridShowcaseState extends ConsumerState<BentoGridShowcase>
     const Color warningColor = Color(0xFFF59E0B);
     final double historicalLoss = widget.analyticsData.historicalExpenditure;
     final double opportunityCost = widget.analyticsData.opportunityCost;
+    final String lang = ref.watch(localeProvider).languageCode;
 
     return ClipRRect(
       borderRadius: BorderRadius.circular(24),
@@ -329,7 +330,7 @@ class _BentoGridShowcaseState extends ConsumerState<BentoGridShowcase>
             children: <Widget>[
               // Header
               Text(
-                DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'balance_and_opportunity'),
+                DynamicTranslations.get(lang, 'balance_and_opportunity'),
                 style: GoogleFonts.plusJakartaSans(
                   fontSize: 15,
                   fontWeight: FontWeight.w800,
@@ -365,7 +366,9 @@ class _BentoGridShowcaseState extends ConsumerState<BentoGridShowcase>
                               const SizedBox(width: 4),
                               Expanded(
                                 child: Text(
-                                  "Araç Peşinatı",
+                                  DynamicTranslations.get(lang, 'preset_car_downpayment'),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
                                   style: GoogleFonts.plusJakartaSans(
                                     fontSize: 10,
                                     fontWeight: FontWeight.w700,
@@ -376,12 +379,16 @@ class _BentoGridShowcaseState extends ConsumerState<BentoGridShowcase>
                             ],
                           ),
                           const SizedBox(height: 4),
-                          Text(
-                            _formatLira(historicalLoss),
-                            style: GoogleFonts.plusJakartaSans(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w900,
-                              color: Colors.white,
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerLeft,
+                            child: Text(
+                              _formatLira(historicalLoss),
+                              style: GoogleFonts.plusJakartaSans(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w900,
+                                color: Colors.white,
+                              ),
                             ),
                           ),
                         ],
@@ -413,7 +420,9 @@ class _BentoGridShowcaseState extends ConsumerState<BentoGridShowcase>
                               const SizedBox(width: 4),
                               Expanded(
                                 child: Text(
-                                  DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'compound_yield'),
+                                  DynamicTranslations.get(lang, 'compound_yield'),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
                                   style: GoogleFonts.plusJakartaSans(
                                     fontSize: 10,
                                     fontWeight: FontWeight.w700,
@@ -424,12 +433,16 @@ class _BentoGridShowcaseState extends ConsumerState<BentoGridShowcase>
                             ],
                           ),
                           const SizedBox(height: 4),
-                          Text(
-                            _formatLira(opportunityCost),
-                            style: GoogleFonts.plusJakartaSans(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w900,
-                              color: warningColor,
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerLeft,
+                            child: Text(
+                              _formatLira(opportunityCost),
+                              style: GoogleFonts.plusJakartaSans(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w900,
+                                color: warningColor,
+                              ),
                             ),
                           ),
                         ],
@@ -450,7 +463,7 @@ class _BentoGridShowcaseState extends ConsumerState<BentoGridShowcase>
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Text(
-                  "💡 Tütüne verilen düz paranın yanı sıra, bu tutarın Altın/Borsa gibi birikim araçlarında %12 yıllık reel getiri ile değerlendirilmiş olması durumundaki Fırsat Maliyeti hesaplanmıştır.",
+                  DynamicTranslations.get(lang, 'opportunity_cost_info'),
                   style: GoogleFonts.plusJakartaSans(
                     fontSize: 9.5,
                     height: 1.35,
@@ -462,7 +475,7 @@ class _BentoGridShowcaseState extends ConsumerState<BentoGridShowcase>
 
               const SizedBox(height: 12),
 
-              // Bottom Flip Banner Button (DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'historical_balance_view') + ' 🔄')
+              // Bottom Flip Banner Button
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.symmetric(vertical: 10),
@@ -484,7 +497,7 @@ class _BentoGridShowcaseState extends ConsumerState<BentoGridShowcase>
                     ),
                     const SizedBox(width: 8),
                     Text(
-                      DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'historical_balance_view'),
+                      DynamicTranslations.get(lang, 'historical_balance_view'),
                       style: GoogleFonts.plusJakartaSans(
                         fontSize: 12,
                         fontWeight: FontWeight.w800,
@@ -508,6 +521,34 @@ class _SavingsMilestone {
   final double days;
 
   const _SavingsMilestone(this.number, this.unitKey, this.days);
+
+  String getLocalizedUnit(String langCode) {
+    final int count = int.tryParse(number) ?? 1;
+    if (langCode == 'en') {
+      switch (unitKey) {
+        case 'week':
+          return (count == 0 || count == 1) ? 'Week' : 'Weeks';
+        case 'month':
+          return (count == 0 || count == 1) ? 'Month' : 'Months';
+        case 'year':
+          return (count == 0 || count == 1) ? 'Year' : 'Years';
+        case 'day':
+          return (count == 0 || count == 1) ? 'Day' : 'Days';
+      }
+    }
+    switch (unitKey) {
+      case 'week':
+        return 'Hafta';
+      case 'month':
+        return 'Ay';
+      case 'year':
+        return 'Yıl';
+      case 'day':
+        return 'Gün';
+      default:
+        return DynamicTranslations.get(langCode, unitKey);
+    }
+  }
 }
 
 class _RewardOption {
@@ -1035,7 +1076,7 @@ class _FutureSavingsForecastCardState
             children: <Widget>[
               // Header Row: Full Length Title
               Text(
-                "Planlanan Tasarruf",
+                DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'planned_savings'),
                 style: GoogleFonts.plusJakartaSans(
                   fontSize: 16,
                   fontWeight: FontWeight.w800,
@@ -1093,29 +1134,16 @@ class _FutureSavingsForecastCardState
                                         ),
                                       ),
                                       Center(
-                                        child: Column(
-                                          mainAxisAlignment:
-                                              MainAxisAlignment.center,
-                                          children: <Widget>[
-                                            if (isCompleted) ...<Widget>[
-                                              const Icon(
-                                                Icons.check_rounded,
-                                                size: 13,
-                                                color: Color(0xFF10B981),
-                                              ),
-                                            ],
-                                            Text(
-                                              milestone.number,
-                                              textAlign: TextAlign.center,
-                                              style: GoogleFonts.rajdhani(
-                                                fontSize: isCompleted ? 14.0 : 16.0,
-                                                fontWeight: FontWeight.w900,
-                                                color: isCompleted
-                                                    ? const Color(0xFF10B981)
-                                                    : const Color(0xFF38BDF8),
-                                              ),
-                                            ),
-                                          ],
+                                        child: Text(
+                                          milestone.number,
+                                          textAlign: TextAlign.center,
+                                          style: GoogleFonts.rajdhani(
+                                            fontSize: 16.0,
+                                            fontWeight: FontWeight.w900,
+                                            color: isCompleted
+                                                ? const Color(0xFF10B981)
+                                                : const Color(0xFF38BDF8),
+                                          ),
                                         ),
                                       ),
                                     ],
@@ -1125,7 +1153,7 @@ class _FutureSavingsForecastCardState
                                 const SizedBox(height: 6),
                                 
                                 Text(
-                                  DynamicTranslations.get(ref.read(localeProvider).languageCode, milestone.unitKey),
+                                  milestone.getLocalizedUnit(ref.watch(localeProvider).languageCode),
                                   style: GoogleFonts.plusJakartaSans(
                                     fontSize: 10,
                                     fontWeight: FontWeight.w800,
@@ -1399,7 +1427,7 @@ class _FutureSavingsForecastCardState
               Stack(
                 children: <Widget>[
                   SizedBox(
-                    height: 66,
+                    height: 76,
                     child: ListView.separated(
                       scrollDirection: Axis.horizontal,
                       physics: const BouncingScrollPhysics(),

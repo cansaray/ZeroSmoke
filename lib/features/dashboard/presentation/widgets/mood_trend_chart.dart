@@ -153,7 +153,9 @@ class _MoodTrendChartCardState extends ConsumerState<MoodTrendChartCard>
                             ),
                           ),
                           child: Text(
-                            "%${(item.heightFactor * 100).toInt()} Denge",
+                            activeLang == 'en'
+                                ? "${(item.heightFactor * 100).toInt()}% Balance"
+                                : "%${(item.heightFactor * 100).toInt()} Denge",
                             style: GoogleFonts.rajdhani(
                               fontSize: 15,
                               fontWeight: FontWeight.w900,
@@ -178,7 +180,9 @@ class _MoodTrendChartCardState extends ConsumerState<MoodTrendChartCard>
                           const SizedBox(width: 10),
                           Expanded(
                             child: Text(
-                              "Bu güne ait kaydedilen duygu-durumu seviyeniz %${(item.heightFactor * 100).toInt()} oranında yüksek zihinsel ve iradesel denge gösterdi.",
+                              activeLang == 'en'
+                                  ? "Your recorded mood level for this day showed ${(item.heightFactor * 100).toInt()}% mental and willpower balance."
+                                  : "Bu güne ait kaydedilen duygu-durumu seviyeniz %${(item.heightFactor * 100).toInt()} oranında yüksek zihinsel ve iradesel denge gösterdi.",
                               style: GoogleFonts.plusJakartaSans(
                                 fontSize: 12,
                                 color: Colors.white70,
@@ -205,7 +209,7 @@ class _MoodTrendChartCardState extends ConsumerState<MoodTrendChartCard>
                         ),
                         onPressed: () => Navigator.pop(sheetContext),
                         child: Text(
-                          "Tamam",
+                          activeLang == 'en' ? "Got It" : "Tamam",
                           style: GoogleFonts.plusJakartaSans(
                             fontWeight: FontWeight.w800,
                             fontSize: 14,
@@ -301,6 +305,9 @@ class _MoodTrendChartCardState extends ConsumerState<MoodTrendChartCard>
     Color barColor,
     List<MoodChartBarData> chartBars,
   ) {
+    final String lang = ref.watch(localeProvider).languageCode;
+    final String unitDay = lang == 'en' ? 'Days' : 'Gün';
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
@@ -310,7 +317,7 @@ class _MoodTrendChartCardState extends ConsumerState<MoodTrendChartCard>
           children: <Widget>[
             Expanded(
               child: Text(
-                DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'mood_history'),
+                DynamicTranslations.get(lang, 'mood_history'),
                 maxLines: 1,
                 softWrap: false,
                 overflow: TextOverflow.ellipsis,
@@ -324,7 +331,7 @@ class _MoodTrendChartCardState extends ConsumerState<MoodTrendChartCard>
             ),
             const SizedBox(width: 8),
 
-            // Timeframe Filter Switcher Dropdown (7, 14, 30, 60, 90 Gün)
+            // Timeframe Filter Switcher Dropdown (7, 14, 30, 60, 90 Days)
             GestureDetector(
               onTap: () {}, // Prevent tap propagation to card flip
               child: PopupMenuButton<int>(
@@ -352,7 +359,7 @@ class _MoodTrendChartCardState extends ConsumerState<MoodTrendChartCard>
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
-                        "$_selectedTimeframeDays Gün",
+                        "$_selectedTimeframeDays $unitDay",
                         style: GoogleFonts.plusJakartaSans(
                           fontSize: 11,
                           fontWeight: FontWeight.w800,
@@ -369,11 +376,11 @@ class _MoodTrendChartCardState extends ConsumerState<MoodTrendChartCard>
                   ),
                 ),
                 itemBuilder: (BuildContext context) => <PopupMenuEntry<int>>[
-                  _buildPopupMenuItem(7, "7 Gün"),
-                  _buildPopupMenuItem(14, "14 Gün"),
-                  _buildPopupMenuItem(30, "30 Gün"),
-                  _buildPopupMenuItem(60, "60 Gün"),
-                  _buildPopupMenuItem(90, "90 Gün"),
+                  _buildPopupMenuItem(7, "7 $unitDay"),
+                  _buildPopupMenuItem(14, "14 $unitDay"),
+                  _buildPopupMenuItem(30, "30 $unitDay"),
+                  _buildPopupMenuItem(60, "60 $unitDay"),
+                  _buildPopupMenuItem(90, "90 $unitDay"),
                 ],
               ),
             ),
@@ -388,7 +395,7 @@ class _MoodTrendChartCardState extends ConsumerState<MoodTrendChartCard>
                 padding: const EdgeInsets.symmetric(vertical: 24),
                 child: Center(
                   child: Text(
-                    "Henüz kaydedilmiş mood geçmişiniz bulunmuyor.",
+                    lang == 'en' ? 'No saved mood history found yet.' : 'Henüz kaydedilmiş mood geçmişiniz bulunmuyor.',
                     textAlign: TextAlign.center,
                     style: GoogleFonts.plusJakartaSans(
                       fontSize: 11,
@@ -434,7 +441,7 @@ class _MoodTrendChartCardState extends ConsumerState<MoodTrendChartCard>
               Icon(Icons.flip_camera_android_rounded, size: 14, color: barColor),
               const SizedBox(width: 8),
               Text(
-                "Özet Analiz & Detaylar",
+                DynamicTranslations.get(lang, 'summary_analysis'),
                 style: GoogleFonts.plusJakartaSans(
                   fontSize: 11,
                   fontWeight: FontWeight.w700,
@@ -519,6 +526,9 @@ class _MoodTrendChartCardState extends ConsumerState<MoodTrendChartCard>
   }
 
   Widget _buildBackFace(BuildContext context, Color barColor) {
+    final String lang = ref.watch(localeProvider).languageCode;
+    final bool isEn = lang == 'en';
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
@@ -528,7 +538,7 @@ class _MoodTrendChartCardState extends ConsumerState<MoodTrendChartCard>
           children: [
             Expanded(
               child: Text(
-                "İRADESEL MOOD - ÖZET ANALİZ",
+                isEn ? "WILLPOWER ANALYSIS - SUMMARY" : "İRADESEL MOOD - ÖZET ANALİZ",
                 maxLines: 1,
                 softWrap: false,
                 overflow: TextOverflow.ellipsis,
@@ -548,9 +558,9 @@ class _MoodTrendChartCardState extends ConsumerState<MoodTrendChartCard>
         // Prominent Ultra-Compact Detail Cards on Back Side
         _buildDetailMetricCard(
           icon: Icons.psychology_rounded,
-          title: "Baskın Duygu",
-          value: "Dengeli (%68)",
-          description: "%68 oranında yüksek iradesel denge gösteriyor.",
+          title: isEn ? "Dominant Mood" : "Baskın Duygu",
+          value: isEn ? "Balanced (68%)" : "Dengeli (%68)",
+          description: isEn ? "Shows 68% high willpower balance." : "%68 oranında yüksek iradesel denge gösteriyor.",
           fillProgress: 0.68,
           accentColor: const Color(0xFF10B981),
         ),
@@ -559,9 +569,9 @@ class _MoodTrendChartCardState extends ConsumerState<MoodTrendChartCard>
 
         _buildDetailMetricCard(
           icon: Icons.auto_graph_rounded,
-          title: "İyileşme Oranı",
-          value: "%84 Stabil",
-          description: "Yoksunluk tetikleyicilerinde %84 stabilizasyon sağlandı.",
+          title: isEn ? "Recovery Rate" : "İyileşme Oranı",
+          value: isEn ? "84% Stable" : "%84 Stabil",
+          description: isEn ? "84% stabilization achieved against withdrawal triggers." : "Yoksunluk tetikleyicilerinde %84 stabilizasyon sağlandı.",
           fillProgress: 0.84,
           accentColor: const Color(0xFF00E5FF),
         ),
@@ -570,9 +580,9 @@ class _MoodTrendChartCardState extends ConsumerState<MoodTrendChartCard>
 
         _buildDetailMetricCard(
           icon: Icons.star_rounded,
-          title: "Kararlı Gün",
-          value: "Pazar",
-          description: "Duygu durumunun en stabil olduğu gün.",
+          title: isEn ? "Most Stable Day" : "Kararlı Gün",
+          value: isEn ? "Sunday" : "Pazar",
+          description: isEn ? "The day with the most consistent mood level." : "Duygu durumunun en stabil olduğu gün.",
           fillProgress: 1.0,
           accentColor: const Color(0xFFF59E0B),
         ),
@@ -594,7 +604,7 @@ class _MoodTrendChartCardState extends ConsumerState<MoodTrendChartCard>
               Icon(Icons.flip_camera_android_rounded, size: 14, color: barColor),
               const SizedBox(width: 8),
               Text(
-                "Grafik Görünümü",
+                isEn ? "Chart View" : "Grafik Görünümü",
                 style: GoogleFonts.plusJakartaSans(
                   fontSize: 10.5,
                   fontWeight: FontWeight.w700,
@@ -630,21 +640,28 @@ class _MoodTrendChartCardState extends ConsumerState<MoodTrendChartCard>
             children: [
               Icon(icon, size: 14, color: accentColor),
               const SizedBox(width: 6),
-              Text(
-                title,
-                style: GoogleFonts.plusJakartaSans(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
-                  color: Colors.white70,
+              Expanded(
+                child: Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: GoogleFonts.plusJakartaSans(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    color: Colors.white70,
+                  ),
                 ),
               ),
-              const Spacer(),
-              Text(
-                value,
-                style: GoogleFonts.plusJakartaSans(
-                  fontSize: 11.5,
-                  fontWeight: FontWeight.w900,
-                  color: accentColor,
+              const SizedBox(width: 4),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  value,
+                  style: GoogleFonts.plusJakartaSans(
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w900,
+                    color: accentColor,
+                  ),
                 ),
               ),
             ],
@@ -652,11 +669,12 @@ class _MoodTrendChartCardState extends ConsumerState<MoodTrendChartCard>
           const SizedBox(height: 4),
           Text(
             description,
-            maxLines: 1,
+            maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: GoogleFonts.plusJakartaSans(
               fontSize: 9.5,
               fontWeight: FontWeight.w500,
+              height: 1.3,
               color: Colors.white.withOpacity(0.75),
             ),
           ),
@@ -665,9 +683,9 @@ class _MoodTrendChartCardState extends ConsumerState<MoodTrendChartCard>
             borderRadius: BorderRadius.circular(3),
             child: LinearProgressIndicator(
               value: fillProgress,
-              minHeight: 3,
-              backgroundColor: Colors.white.withOpacity(0.1),
+              backgroundColor: Colors.white10,
               valueColor: AlwaysStoppedAnimation<Color>(accentColor),
+              minHeight: 3,
             ),
           ),
         ],

@@ -9,7 +9,7 @@ final StateNotifierProvider<FontNotifier, String> fontProvider = StateNotifierPr
 
 class FontNotifier extends StateNotifier<String> {
   final Ref ref;
-  FontNotifier(this.ref) : super('Poppins') {
+  FontNotifier(this.ref) : super('Plus Jakarta Sans') {
     _loadFont();
   }
 
@@ -17,11 +17,10 @@ class FontNotifier extends StateNotifier<String> {
     final IsarService isarService = ref.read(isarServiceProvider);
     final SettingsModel? settings = await isarService.getSettings();
     if (settings != null && settings.fontFamily.isNotEmpty) {
-      // Geçerli font listesinde mi kontrol et, değilse varsayılana dön
       if (availableFonts.contains(settings.fontFamily)) {
         state = settings.fontFamily;
       } else {
-        state = 'Poppins';
+        state = 'Plus Jakarta Sans';
       }
     }
   }
@@ -38,11 +37,14 @@ class FontNotifier extends StateNotifier<String> {
 }
 
 final List<String> availableFonts = <String>[
-  'Poppins',
-  'Roboto',
-  'Open Sans',
-  'Lato',
+  'Plus Jakarta Sans',
+  'JetBrains Mono',
+  'Outfit',
   'Montserrat',
-  'Ubuntu',
+  'Poppins',
+  'Inter',
+  'Space Grotesk',
+  'Lexend',
   'Raleway',
+  'Lora',
 ];

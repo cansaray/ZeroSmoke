@@ -22,6 +22,7 @@ class PdfReportData {
   final int willpowerScore;
   final String resilienceTier;
   final List<Map<String, dynamic>> moodHistoryRaw;
+  final String langCode;
 
   const PdfReportData({
     required this.userName,
@@ -35,6 +36,7 @@ class PdfReportData {
     required this.willpowerScore,
     required this.resilienceTier,
     required this.moodHistoryRaw,
+    this.langCode = 'tr',
   });
 }
 
@@ -44,6 +46,7 @@ class PdfReportService {
     required QuitStats stats,
     required WillpowerScoreData willpowerData,
     required List<MoodEntry> moodEntries,
+    String? langCode,
     String userName = "Nefes+ Kullanıcısı",
   }) async {
     final List<Map<String, dynamic>> rawMoods = moodEntries.map((e) => e.toJson()).toList();
@@ -60,6 +63,7 @@ class PdfReportService {
       willpowerScore: willpowerData.willpowerScore,
       resilienceTier: willpowerData.resilienceTier,
       moodHistoryRaw: rawMoods,
+      langCode: langCode ?? 'tr',
     );
 
     return await compute(_buildPdfDocumentIsolate, reportData);
@@ -70,27 +74,36 @@ class PdfReportService {
     required QuitStats stats,
     required WillpowerScoreData willpowerData,
     required List<MoodEntry> moodEntries,
+    String? langCode,
     String userName = "Nefes+ Kullanıcısı",
   }) async {
+    final String activeLang = langCode ?? 'tr';
     final Uint8List pdfBytes = await generatePdfBytes(
       stats: stats,
       willpowerData: willpowerData,
       moodEntries: moodEntries,
+      langCode: activeLang,
       userName: userName,
     );
+
+    final String fileName = activeLang == 'en'
+        ? 'Breath+_Health_and_Mood_Report.pdf'
+        : 'Nefes+_Saglik_ve_Mod_Raporu.pdf';
 
     // Trigger printing / export sheet
     await Printing.sharePdf(
       bytes: pdfBytes,
-      filename: 'Nefes+_Saglik_ve_Mod_Raporu.pdf',
+      filename: fileName,
     );
   }
 
-  /// Isolate compilation function compiling vector PDF layout with 5% opacity brand watermark
+  /// Isolate compilation function compiling vector PDF layout
   static Future<Uint8List> _buildPdfDocumentIsolate(PdfReportData data) async {
     final pdf = pw.Document();
     final fontBold = await PdfGoogleFonts.plusJakartaSansBold();
     final fontRegular = await PdfGoogleFonts.plusJakartaSansRegular();
+
+    final bool isEn = data.langCode == 'en';
 
     // Last 7 days filtering
     final List<Map<String, dynamic>> recentMoods = data.moodHistoryRaw.length > 7
@@ -102,7 +115,7 @@ class PdfReportService {
         pageTheme: pw.PageTheme(
           pageFormat: PdfPageFormat.a4,
           margin: const pw.EdgeInsets.all(32),
-          buildBackground: (pw.Context context) => _buildVectorWatermark(fontBold),
+          buildBackground: (pw.Context context) => _buildVectorWatermark(fontBold, isEn),
         ),
         build: (pw.Context context) {
           return pw.Column(
@@ -116,7 +129,7 @@ class PdfReportService {
                     crossAxisAlignment: pw.CrossAxisAlignment.start,
                     children: [
                       pw.Text(
-                        "NEFES+",
+                        isEn ? "BREATH+" : "NEFES+",
                         style: pw.TextStyle(
                           font: fontBold,
                           fontSize: 24,
@@ -124,7 +137,9 @@ class PdfReportService {
                         ),
                       ),
                       pw.Text(
-                        "Resmi Sağlık, Finans & İrade Analiz Raporu",
+                        isEn
+                            ? "Official Health, Finance & Willpower Analytics Report"
+                            : "Resmi Sağlık, Finans & İrade Analiz Raporu",
                         style: pw.TextStyle(
                           font: fontRegular,
                           fontSize: 10,
@@ -149,24 +164,44 @@ class PdfReportService {
 
               // Summary Metric Cards
               pw.Text(
-                "GENEL BAŞARI & FİNANSAL ÖZET",
+                isEn ? "OVERALL PROGRESS & FINANCIAL SUMMARY" : "GENEL BAŞARI & FİNANSAL ÖZET",
                 style: pw.TextStyle(font: fontBold, fontSize: 12, color: PdfColors.teal900),
               ),
               pw.SizedBox(height: 8),
               pw.Row(
                 mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
                 children: [
-                  _buildPdfStatTile("Temiz Gün", "${data.cleanDays} Gün", fontBold, fontRegular),
-                  _buildPdfStatTile("Tasarruf", CurrencyFormatter.format(data.savedMoney), fontBold, fontRegular),
-                  _buildPdfStatTile("İçilmeyen", CurrencyFormatter.formatInteger(data.avoidedCigarettes, suffix: 'Adet'), fontBold, fontRegular),
-                  _buildPdfStatTile("İrade Skoru", "${data.willpowerScore}", fontBold, fontRegular),
+                  _buildPdfStatTile(
+                    isEn ? "Clean Days" : "Temiz Gün",
+                    "${data.cleanDays} ${isEn ? 'Days' : 'Gün'}",
+                    fontBold,
+                    fontRegular,
+                  ),
+                  _buildPdfStatTile(
+                    isEn ? "Savings" : "Tasarruf",
+                    CurrencyFormatter.format(data.savedMoney),
+                    fontBold,
+                    fontRegular,
+                  ),
+                  _buildPdfStatTile(
+                    isEn ? "Avoided Cigs" : "İçilmeyen",
+                    CurrencyFormatter.formatInteger(data.avoidedCigarettes, suffix: isEn ? 'Cigs' : 'Adet'),
+                    fontBold,
+                    fontRegular,
+                  ),
+                  _buildPdfStatTile(
+                    isEn ? "Willpower Score" : "İrade Skoru",
+                    "${data.willpowerScore}",
+                    fontBold,
+                    fontRegular,
+                  ),
                 ],
               ),
               pw.SizedBox(height: 20),
 
               // Chronic Exposure Analysis
               pw.Text(
-                "KLİNİK MARUZİYET VE DİRENÇ ANALİZİ",
+                isEn ? "CLINICAL EXPOSURE & RESILIENCE ANALYSIS" : "KLİNİK MARUZİYET VE DİRENÇ ANALİZİ",
                 style: pw.TextStyle(font: fontBold, fontSize: 12, color: PdfColors.teal900),
               ),
               pw.SizedBox(height: 8),
@@ -179,15 +214,40 @@ class PdfReportService {
                 ),
                 child: pw.Column(
                   children: [
-                    _buildPdfRow("Paket-Yıl Yükü:", "${data.packYears.toStringAsFixed(1)} P-Y", fontBold, fontRegular),
+                    _buildPdfRow(
+                      isEn ? "Pack-Year Load:" : "Paket-Yıl Yükü:",
+                      "${data.packYears.toStringAsFixed(1)} P-Y",
+                      fontBold,
+                      fontRegular,
+                    ),
                     pw.SizedBox(height: 4),
-                    _buildPdfRow("Risk Derecesi:", data.exposureCategory, fontBold, fontRegular),
+                    _buildPdfRow(
+                      isEn ? "Risk Level:" : "Risk Derecesi:",
+                      _getLocalizedRiskLevel(data.exposureCategory, isEn),
+                      fontBold,
+                      fontRegular,
+                    ),
                     pw.SizedBox(height: 4),
-                    _buildPdfRow("Klinik İyileşme Faktörü:", "%${(data.recoveryFactor * 100).toInt()}", fontBold, fontRegular),
+                    _buildPdfRow(
+                      isEn ? "Clinical Recovery Factor:" : "Klinik İyileşme Faktörü:",
+                      "%${(data.recoveryFactor * 100).toInt()}",
+                      fontBold,
+                      fontRegular,
+                    ),
                     pw.SizedBox(height: 4),
-                    _buildPdfRow("Püskürtülen Kriz Sayısı:", "${data.totalCrisesResisted} Kriz", fontBold, fontRegular),
+                    _buildPdfRow(
+                      isEn ? "Resisted Cravings:" : "Püskürtülen Kriz Sayısı:",
+                      "${data.totalCrisesResisted} ${isEn ? 'Crises' : 'Kriz'}",
+                      fontBold,
+                      fontRegular,
+                    ),
                     pw.SizedBox(height: 4),
-                    _buildPdfRow("Dayanıklılık Seviyesi:", data.resilienceTier, fontBold, fontRegular),
+                    _buildPdfRow(
+                      isEn ? "Resilience Level:" : "Dayanıklılık Seviyesi:",
+                      _getLocalizedResilienceTier(data.resilienceTier, isEn),
+                      fontBold,
+                      fontRegular,
+                    ),
                   ],
                 ),
               ),
@@ -195,7 +255,7 @@ class PdfReportService {
 
               // 7-Day Mood Analytics Grid & Vector Chart
               pw.Text(
-                "SON 7 GÜNLÜK MOD VE İRADE TRENDİ",
+                isEn ? "LAST 7-DAY MOOD & WILLPOWER TREND" : "SON 7 GÜNLÜK MOD VE İRADE TRENDİ",
                 style: pw.TextStyle(font: fontBold, fontSize: 12, color: PdfColors.teal900),
               ),
               pw.SizedBox(height: 8),
@@ -214,7 +274,8 @@ class PdfReportService {
                   crossAxisAlignment: pw.CrossAxisAlignment.end,
                   children: recentMoods.map((m) {
                     final int level = (m['level'] as int?) ?? 3;
-                    final String label = (m['label'] as String?) ?? 'Kararlı';
+                    final String rawLabel = (m['label'] as String?) ?? 'Kararlı';
+                    final String label = _getLocalizedMoodLabel(rawLabel, isEn);
                     final double barHeight = (level / 4.0) * 50.0;
                     final PdfColor barColor = level == 4
                         ? PdfColors.teal500
@@ -250,11 +311,12 @@ class PdfReportService {
               // Data Table
               pw.TableHelper.fromTextArray(
                 context: context,
-                headers: <String>['Tarih', 'Mod Durumu', 'Seviye'],
+                headers: isEn ? <String>['Date', 'Mood Status', 'Score'] : <String>['Tarih', 'Mod Durumu', 'Seviye'],
                 data: recentMoods.map((m) {
                   final DateTime dt = DateTime.tryParse(m['timestamp'] as String? ?? '') ?? DateTime.now();
                   final String dateStr = DateFormat('dd.MM.yyyy').format(dt);
-                  final String label = (m['label'] as String?) ?? 'Belirtilmedi';
+                  final String rawLabel = (m['label'] as String?) ?? 'Not Specified';
+                  final String label = _getLocalizedMoodLabel(rawLabel, isEn);
                   final int level = (m['level'] as int?) ?? 0;
                   return <String>[dateStr, label, '$level / 4'];
                 }).toList(),
@@ -271,7 +333,9 @@ class PdfReportService {
               pw.SizedBox(height: 4),
               pw.Center(
                 child: pw.Text(
-                  "Bu rapor Nefes+ dijital performans & disiplin platformu tarafından otomatik oluşturulmuştur.",
+                  isEn
+                      ? "This report was generated automatically by the Breath+ digital performance & discipline platform."
+                      : "Bu rapor Nefes+ dijital performans & disiplin platformu tarafından otomatik oluşturulmuştur.",
                   style: pw.TextStyle(font: fontRegular, fontSize: 8, color: PdfColors.grey600),
                 ),
               ),
@@ -284,20 +348,50 @@ class PdfReportService {
     return pdf.save();
   }
 
-  /// Builds a lightweight full-page vector watermark rendered at strict 5% opacity (opacity: 0.05).
-  /// Rendered in background layer underneath document tables and text layers for perfect legibility.
-  static pw.Widget _buildVectorWatermark(pw.Font fontBold) {
+  static String _getLocalizedRiskLevel(String raw, bool isEn) {
+    if (!isEn) return raw;
+    if (raw.contains('Yüksek')) return 'High Exposure';
+    if (raw.contains('Orta')) return 'Moderate Exposure';
+    if (raw.contains('Düşük')) return 'Low Exposure';
+    return raw;
+  }
+
+  static String _getLocalizedResilienceTier(String raw, bool isEn) {
+    if (!isEn) return raw;
+    if (raw.contains('Başlangıç')) return 'Beginner Tier';
+    if (raw.contains('Orta')) return 'Intermediate Tier';
+    if (raw.contains('İleri') || raw.contains('Çelik')) return 'Steel Will Tier';
+    return raw;
+  }
+
+  static String _getLocalizedMoodLabel(String raw, bool isEn) {
+    if (!isEn) return raw;
+    switch (raw.toLowerCase()) {
+      case 'güçlü':
+        return 'Strong';
+      case 'kararlı':
+        return 'Stable';
+      case 'zorlu':
+        return 'Challenging';
+      case 'hassas':
+        return 'Vulnerable';
+      default:
+        return raw;
+    }
+  }
+
+  /// Builds a lightweight full-page vector watermark rendered at strict 5% opacity
+  static pw.Widget _buildVectorWatermark(pw.Font fontBold, bool isEn) {
     return pw.FullPage(
       ignoreMargins: true,
       child: pw.Center(
         child: pw.Opacity(
-          opacity: 0.05, // Strict 5% opacity
+          opacity: 0.05,
           child: pw.Transform.rotateBox(
-            angle: -0.25, // Subtle 15-degree diagonal angle
+            angle: -0.25,
             child: pw.Column(
               mainAxisAlignment: pw.MainAxisAlignment.center,
               children: [
-                // Vector emblem logo ring
                 pw.Container(
                   width: 220,
                   height: 220,
@@ -318,7 +412,7 @@ class PdfReportService {
                 ),
                 pw.SizedBox(height: 18),
                 pw.Text(
-                  "NEFES+",
+                  isEn ? "BREATH+" : "NEFES+",
                   style: pw.TextStyle(
                     font: fontBold,
                     fontSize: 44,

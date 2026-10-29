@@ -366,7 +366,7 @@ class _ShareStoryWidgetState extends State<ShareStoryWidget> {
                               ),
                               const SizedBox(width: 8),
                               Text(
-                                "Nefes+",
+                                DynamicTranslations.get(ProviderScope.containerOf(context).read(localeProvider).languageCode, 'app_name'),
                                 style: GoogleFonts.rajdhani(
                                   fontSize: 18,
                                   fontWeight: FontWeight.w900,

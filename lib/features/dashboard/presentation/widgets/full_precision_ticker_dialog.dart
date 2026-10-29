@@ -213,7 +213,7 @@ class _FullPrecisionTickerDialogState
                               Builder(
                                 builder: (context) {
                                   final String activeLang = ref.watch(localeProvider).languageCode;
-                                  String u(String baseKey, int val) => DynamicTranslations.get(activeLang, val == 1 ? baseKey : '${baseKey}_plural');
+                                  String u(String baseKey, int val) => DynamicTranslations.get(activeLang, (val == 0 || val == 1) ? baseKey : '${baseKey}_plural');
 
                                   return FittedBox(
                                     fit: BoxFit.scaleDown,
@@ -239,7 +239,7 @@ class _FullPrecisionTickerDialogState
                               Builder(
                                 builder: (context) {
                                   final String activeLang = ref.watch(localeProvider).languageCode;
-                                  String u(String baseKey, int val) => DynamicTranslations.get(activeLang, val == 1 ? baseKey : '${baseKey}_plural');
+                                  String u(String baseKey, int val) => DynamicTranslations.get(activeLang, (val == 0 || val == 1) ? baseKey : '${baseKey}_plural');
 
                                   return FittedBox(
                                     fit: BoxFit.scaleDown,
@@ -264,7 +264,7 @@ class _FullPrecisionTickerDialogState
                         Builder(
                           builder: (context) {
                             final String activeLang = ref.watch(localeProvider).languageCode;
-                            String u(String baseKey, int val) => DynamicTranslations.get(activeLang, val == 1 ? baseKey : '${baseKey}_plural');
+                            String u(String baseKey, int val) => DynamicTranslations.get(activeLang, (val == 0 || val == 1) ? baseKey : '${baseKey}_plural');
 
                             return Row(
                               children: [
@@ -310,7 +310,7 @@ class _FullPrecisionTickerDialogState
                         Builder(
                           builder: (context) {
                             final String activeLang = ref.watch(localeProvider).languageCode;
-                            String u(String baseKey, int val) => DynamicTranslations.get(activeLang, val == 1 ? baseKey : '${baseKey}_plural');
+                            String u(String baseKey, int val) => DynamicTranslations.get(activeLang, (val == 0 || val == 1) ? baseKey : '${baseKey}_plural');
 
                             return Row(
                               children: [
@@ -345,7 +345,7 @@ class _FullPrecisionTickerDialogState
                         Builder(
                           builder: (context) {
                             final String activeLang = ref.watch(localeProvider).languageCode;
-                            String u(String baseKey, int val) => DynamicTranslations.get(activeLang, val == 1 ? baseKey : '${baseKey}_plural');
+                            String u(String baseKey, int val) => DynamicTranslations.get(activeLang, (val == 0 || val == 1) ? baseKey : '${baseKey}_plural');
 
                             return Row(
                               children: [

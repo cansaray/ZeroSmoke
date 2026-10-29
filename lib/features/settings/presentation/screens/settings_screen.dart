@@ -39,12 +39,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   static const List<LanguageOption> supportedLanguages = <LanguageOption>[
     LanguageOption(code: 'tr', flag: '🇹🇷', name: 'Türkçe', label: 'Türkçe (TR)'),
     LanguageOption(code: 'en', flag: '🇬🇧', name: 'English', label: 'English (EN)'),
-    LanguageOption(code: 'de', flag: '🇩🇪', name: 'Deutsch', label: 'Deutsch (DE)'),
-    LanguageOption(code: 'fr', flag: '🇫🇷', name: 'Français', label: 'Français (FR)'),
-    LanguageOption(code: 'es', flag: '🇪🇸', name: 'Español', label: 'Español (ES)'),
-    LanguageOption(code: 'it', flag: '🇮🇹', name: 'Italiano', label: 'Italiano (IT)'),
-    LanguageOption(code: 'ru', flag: '🇷🇺', name: 'Русский', label: 'Русский (RU)'),
-    LanguageOption(code: 'ja', flag: '🇯🇵', name: '日本語', label: '日本語 (JA)'),
   ];
 
   static const List<String> availableFonts = <String>[
@@ -52,6 +46,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     'JetBrains Mono',
     'Outfit',
     'Montserrat',
+    'Poppins',
+    'Inter',
+    'Space Grotesk',
+    'Lexend',
+    'Raleway',
+    'Lora',
   ];
 
   final Set<String> _expandedCategoryIds = <String>{};
@@ -77,106 +77,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     );
   }
 
-  void _showLanguageSelectionModal(
-    BuildContext context,
-    WidgetRef ref,
-    String currentCode,
-  ) {
-    HapticFeedback.mediumImpact();
-    final AppLocalizations l10n = AppLocalizations.of(context)!;
 
-    showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: Colors.transparent,
-      isScrollControlled: true,
-      builder: (BuildContext ctx) {
-        return ClipRRect(
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
-          child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
-            child: Container(
-              padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
-              decoration: BoxDecoration(
-                color: const Color(0xFF0B0E14).withValues(alpha: 0.80),
-                borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
-                border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Center(
-                    child: Container(
-                      width: 36,
-                      height: 4,
-                      decoration: BoxDecoration(
-                        color: Colors.white30,
-                        borderRadius: BorderRadius.circular(2),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  Text(
-                    l10n.languageAndRegionSelection,
-                    style: GoogleFonts.plusJakartaSans(
-                      fontSize: 15,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.white,
-                      letterSpacing: 1.2,
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  ...supportedLanguages.map((LanguageOption lang) {
-                    final bool isSelected = lang.code == currentCode;
-                    return Padding(
-                      padding: const EdgeInsets.only(bottom: 8),
-                      child: Container(
-                        decoration: BoxDecoration(
-                          color: isSelected
-                              ? const Color(0xFF00D4FF).withValues(alpha: 0.10)
-                              : Colors.transparent,
-                          borderRadius: BorderRadius.circular(14),
-                          border: Border.all(
-                            color: isSelected ? const Color(0xFF00D4FF) : const Color(0xFF334155),
-                            width: isSelected ? 1.2 : 1.0,
-                          ),
-                        ),
-                        child: ListTile(
-                          dense: true,
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
-                          leading: Text(
-                            lang.flag,
-                            style: const TextStyle(fontSize: 22),
-                          ),
-                          title: Text(
-                            lang.label,
-                            style: GoogleFonts.plusJakartaSans(
-                              fontSize: 13,
-                              fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                              color: isSelected ? const Color(0xFF00D4FF) : const Color(0xFF8E9EB5),
-                            ),
-                          ),
-                          trailing: isSelected
-                              ? const Icon(Icons.check_circle_rounded, color: Color(0xFF00D4FF), size: 20)
-                              : null,
-                          onTap: () {
-                            HapticFeedback.mediumImpact();
-                            ref.read(localeProvider.notifier).setLocale(Locale(lang.code));
-                            Navigator.pop(ctx);
-                          },
-                        ),
-                      ),
-                    );
-                  }),
-                ],
-              ),
-            ),
-          ),
-        );
-      },
-    );
-  }
 
   void _showFontSelectionModal(
     BuildContext context,
@@ -196,9 +97,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           child: BackdropFilter(
             filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
             child: Container(
-              padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
+              constraints: BoxConstraints(
+                maxHeight: MediaQuery.of(ctx).size.height * 0.75,
+              ),
+              padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
               decoration: BoxDecoration(
-                color: const Color(0xFF0B0E14).withValues(alpha: 0.80),
+                color: const Color(0xFF0B0E14).withValues(alpha: 0.92),
                 borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
                 border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
               ),
@@ -217,56 +121,102 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     ),
                   ),
                   const SizedBox(height: 16),
-                  Text(
-                    l10n.typographyFontTitle,
-                    style: GoogleFonts.plusJakartaSans(
-                      fontSize: 15,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.white,
-                      letterSpacing: 1.2,
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  ...availableFonts.map((String font) {
-                    final bool isSelected = font == currentFont;
-                    return Padding(
-                      padding: const EdgeInsets.only(bottom: 8),
-                      child: Container(
-                        decoration: BoxDecoration(
-                          color: isSelected
-                              ? const Color(0xFF00D4FF).withValues(alpha: 0.10)
-                              : Colors.transparent,
-                          borderRadius: BorderRadius.circular(14),
-                          border: Border.all(
-                            color: isSelected ? const Color(0xFF00D4FF) : const Color(0xFF334155),
-                            width: isSelected ? 1.2 : 1.0,
-                          ),
-                        ),
-                        child: ListTile(
-                          dense: true,
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
-                          title: Text(
-                            font,
-                            style: GoogleFonts.getFont(
-                              font,
-                              fontSize: 14,
-                              fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                              color: isSelected ? const Color(0xFF00D4FF) : const Color(0xFF8E9EB5),
-                            ),
-                          ),
-                          trailing: isSelected
-                              ? const Icon(Icons.check_circle_rounded, color: Color(0xFF00D4FF), size: 20)
-                              : null,
-                          onTap: () {
-                            HapticFeedback.mediumImpact();
-                            ref.read(fontProvider.notifier).setFont(font);
-                            Navigator.pop(ctx);
-                          },
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        l10n.typographyFontTitle,
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 15,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.white,
+                          letterSpacing: 1.2,
                         ),
                       ),
-                    );
-                  }),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF00D4FF).withValues(alpha: 0.15),
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(color: const Color(0xFF00D4FF).withValues(alpha: 0.3)),
+                        ),
+                        child: Text(
+                          "${availableFonts.length} Fonts",
+                          style: GoogleFonts.jetBrainsMono(
+                            fontSize: 10.5,
+                            fontWeight: FontWeight.bold,
+                            color: const Color(0xFF00D4FF),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  Flexible(
+                    child: ListView.builder(
+                      shrinkWrap: true,
+                      physics: const BouncingScrollPhysics(),
+                      itemCount: availableFonts.length,
+                      itemBuilder: (context, index) {
+                        final String font = availableFonts[index];
+                        final bool isSelected = font == currentFont;
+
+                        TextStyle fontStyle;
+                        try {
+                          fontStyle = GoogleFonts.getFont(font);
+                        } catch (_) {
+                          fontStyle = const TextStyle();
+                        }
+
+                        return Padding(
+                          padding: const EdgeInsets.only(bottom: 8),
+                          child: Container(
+                            decoration: BoxDecoration(
+                              color: isSelected
+                                  ? const Color(0xFF00D4FF).withValues(alpha: 0.12)
+                                  : Colors.white.withValues(alpha: 0.02),
+                              borderRadius: BorderRadius.circular(14),
+                              border: Border.all(
+                                color: isSelected ? const Color(0xFF00D4FF) : Colors.white.withValues(alpha: 0.08),
+                                width: isSelected ? 1.2 : 1.0,
+                              ),
+                            ),
+                            child: ListTile(
+                              dense: true,
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                              contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                              title: Text(
+                                font,
+                                style: fontStyle.copyWith(
+                                  fontSize: 14,
+                                  fontWeight: isSelected ? FontWeight.bold : FontWeight.w600,
+                                  color: isSelected ? const Color(0xFF00D4FF) : Colors.white,
+                                ),
+                              ),
+                              subtitle: Padding(
+                                padding: const EdgeInsets.only(top: 2),
+                                child: Text(
+                                  "Nefes+ • ABC - 123 • Sample",
+                                  style: fontStyle.copyWith(
+                                    fontSize: 11,
+                                    color: isSelected ? const Color(0xFF00D4FF).withValues(alpha: 0.8) : const Color(0xFF8E9EB5),
+                                  ),
+                                ),
+                              ),
+                              trailing: isSelected
+                                  ? const Icon(Icons.check_circle_rounded, color: Color(0xFF00D4FF), size: 20)
+                                  : null,
+                              onTap: () {
+                                HapticFeedback.mediumImpact();
+                                ref.read(fontProvider.notifier).setFont(font);
+                                Navigator.pop(ctx);
+                              },
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -590,63 +540,53 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     ),
 
                     // Group 3: Language and Region
-                    InkWell(
-                      onTap: () => _showLanguageSelectionModal(
-                        context,
-                        ref,
-                        currentLocale.languageCode,
-                      ),
-                      borderRadius: const BorderRadius.only(
-                        bottomLeft: Radius.circular(16),
-                        bottomRight: Radius.circular(16),
-                      ),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                        child: Row(
-                          children: <Widget>[
-                            const Icon(
-                              Icons.language_rounded,
-                              size: 20,
-                              color: Color(0xFF00D4FF),
-                            ),
-                            const SizedBox(width: 14),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                      child: Row(
+                        children: <Widget>[
+                          const Icon(
+                            Icons.language_rounded,
+                            size: 20,
+                            color: Color(0xFF00D4FF),
+                          ),
+                          const SizedBox(width: 14),
 
-                            // Title and Active Selected Language
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                mainAxisSize: MainAxisSize.min,
-                                children: <Widget>[
-                                  Text(
-                                    l10n.languageAndRegion,
-                                    style: GoogleFonts.plusJakartaSans(
-                                      fontWeight: FontWeight.w800,
-                                      fontSize: 13,
-                                      color: Colors.white,
-                                      letterSpacing: 0.5,
-                                    ),
+                          // Title and Subtitle
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisSize: MainAxisSize.min,
+                              children: <Widget>[
+                                Text(
+                                  l10n.languageAndRegion,
+                                  style: GoogleFonts.plusJakartaSans(
+                                    fontWeight: FontWeight.w800,
+                                    fontSize: 13,
+                                    color: Colors.white,
+                                    letterSpacing: 0.5,
                                   ),
-                                  const SizedBox(height: 2),
-                                  Text(
-                                    "${currentLang.flag} ${currentLang.name}",
-                                    style: GoogleFonts.plusJakartaSans(
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.w500,
-                                      color: const Color(0xFF8E9EB5),
-                                    ),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  "${currentLang.flag} ${currentLang.name}",
+                                  style: GoogleFonts.plusJakartaSans(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w500,
+                                    color: const Color(0xFF8E9EB5),
                                   ),
-                                ],
-                              ),
+                                ),
+                              ],
                             ),
+                          ),
 
-                            // Trailing Right Arrow Icon
-                            const Icon(
-                              Icons.chevron_right_rounded,
-                              color: Color(0xFF8E9EB5),
-                              size: 20,
-                            ),
-                          ],
-                        ),
+                          // Interactive Sliding Language Switch
+                          LanguageSlidingSwitch(
+                            currentCode: currentLocale.languageCode,
+                            onChanged: (String newCode) {
+                              ref.read(localeProvider.notifier).setLanguageCode(newCode);
+                            },
+                          ),
+                        ],
                       ),
                     ),
                   ],
@@ -744,6 +684,140 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           ),
         ),
       ],
+    );
+  }
+}
+
+class LanguageSlidingSwitch extends StatelessWidget {
+  final String currentCode;
+  final ValueChanged<String> onChanged;
+
+  const LanguageSlidingSwitch({
+    super.key,
+    required this.currentCode,
+    required this.onChanged,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final bool isTr = currentCode == 'tr';
+
+    return GestureDetector(
+      onHorizontalDragEnd: (DragEndDetails details) {
+        if (details.primaryVelocity != null) {
+          if (details.primaryVelocity! < 0 && !isTr) {
+            HapticFeedback.mediumImpact();
+            onChanged('tr');
+          } else if (details.primaryVelocity! > 0 && isTr) {
+            HapticFeedback.mediumImpact();
+            onChanged('en');
+          }
+        }
+      },
+      child: Container(
+        width: 126,
+        height: 36,
+        padding: const EdgeInsets.all(3),
+        decoration: BoxDecoration(
+          color: const Color(0xFF0F131C),
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(
+            color: Colors.white.withValues(alpha: 0.12),
+            width: 1.0,
+          ),
+        ),
+        child: Stack(
+          children: [
+            // Sliding Background Pill
+            AnimatedAlign(
+              duration: const Duration(milliseconds: 250),
+              curve: Curves.easeInOutCubic,
+              alignment: isTr ? Alignment.centerLeft : Alignment.centerRight,
+              child: Container(
+                width: 58,
+                height: 30,
+                decoration: BoxDecoration(
+                  color: const Color(0xFF00D4FF).withValues(alpha: 0.22),
+                  borderRadius: BorderRadius.circular(15),
+                  border: Border.all(
+                    color: const Color(0xFF00D4FF),
+                    width: 1.2,
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: const Color(0xFF00D4FF).withValues(alpha: 0.30),
+                      blurRadius: 8,
+                      spreadRadius: 1,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+
+            // Segment Labels
+            Row(
+              children: [
+                Expanded(
+                  child: GestureDetector(
+                    onTap: () {
+                      if (!isTr) {
+                        HapticFeedback.mediumImpact();
+                        onChanged('tr');
+                      }
+                    },
+                    behavior: HitTestBehavior.opaque,
+                    child: Center(
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const Text('🇹🇷', style: TextStyle(fontSize: 12)),
+                          const SizedBox(width: 3),
+                          Text(
+                            'TR',
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 11,
+                              fontWeight: isTr ? FontWeight.w900 : FontWeight.w600,
+                              color: isTr ? const Color(0xFF00D4FF) : Colors.white60,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                Expanded(
+                  child: GestureDetector(
+                    onTap: () {
+                      if (isTr) {
+                        HapticFeedback.mediumImpact();
+                        onChanged('en');
+                      }
+                    },
+                    behavior: HitTestBehavior.opaque,
+                    child: Center(
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const Text('🇬🇧', style: TextStyle(fontSize: 12)),
+                          const SizedBox(width: 3),
+                          Text(
+                            'EN',
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 11,
+                              fontWeight: !isTr ? FontWeight.w900 : FontWeight.w600,
+                              color: !isTr ? const Color(0xFF00D4FF) : Colors.white60,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

@@ -3,8 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
-import 'package:zero_smoke/core/localization/locale_provider.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/localization/dynamic_translations.dart';
 
@@ -23,6 +21,36 @@ class RankTimelineItem {
 
   String getLocalizedPhaseName(String langCode) {
     return DynamicTranslations.get(langCode, 'rank_${level}_p');
+  }
+
+  String getLocalizedDurationText(String langCode) {
+    final bool isEn = langCode == 'en';
+    switch (level) {
+      case 1:
+        return isEn ? "0 - 24 Hours" : "0 - 24 Saat";
+      case 2:
+        return isEn ? "1 - 3 Days" : "1 - 3 Gün";
+      case 3:
+        return isEn ? "3 - 7 Days" : "3 - 7 Gün";
+      case 4:
+        return isEn ? "7 - 14 Days" : "7 - 14 Gün";
+      case 5:
+        return isEn ? "14 - 30 Days" : "14 - 30 Gün";
+      case 6:
+        return isEn ? "30 - 90 Days" : "30 - 90 Gün";
+      case 7:
+        return isEn ? "90 - 180 Days" : "90 - 180 Gün";
+      case 8:
+        return isEn ? "180 - 270 Days" : "180 - 270 Gün";
+      case 9:
+        return isEn ? "270 - 365 Days" : "270 - 365 Gün";
+      case 10:
+        return isEn ? "1 - 2 Years" : "1 - 2 Yıl";
+      case 11:
+        return isEn ? "2+ Years" : "2+ Yıl";
+      default:
+        return durationText;
+    }
   }
 
   const RankTimelineItem({
@@ -300,6 +328,7 @@ Widget _buildTimelineRow({
   required String langCode,
   DateTime? earnedDate,
 }) {
+  final bool isEn = langCode == 'en';
   final Color statusColor = isAchieved ? (isCurrentRank ? const Color(0xFF00D4FF) : item.color) : const Color(0xFF334155);
   final Color textColor = isAchieved ? Colors.white : const Color(0xFF334155);
   final Color subtextColor = isAchieved ? const Color(0xFF8E9EB5) : const Color(0xFF334155);
@@ -376,7 +405,7 @@ Widget _buildTimelineRow({
                                 ),
                               ),
                               child: Text(
-                                "CURRENT",
+                                isEn ? "CURRENT" : "MEVCUT",
                                 style: GoogleFonts.plusJakartaSans(
                                   color: const Color(0xFF00D4FF),
                                   fontWeight: FontWeight.w900,
@@ -389,7 +418,7 @@ Widget _buildTimelineRow({
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        "${item.getLocalizedPhaseName(langCode)} • ${item.durationText}",
+                        "${item.getLocalizedPhaseName(langCode)} • ${item.getLocalizedDurationText(langCode)}",
                         style: GoogleFonts.plusJakartaSans(
                           color: subtextColor,
                           fontWeight: FontWeight.w600,
@@ -399,7 +428,9 @@ Widget _buildTimelineRow({
                       if (earnedDate != null) ...[
                         const SizedBox(height: 4),
                         Text(
-                          "Kazanıldı: ${DateFormat('dd.MM.yyyy • HH:mm').format(earnedDate)}",
+                          isEn
+                              ? "Unlocked: ${DateFormat('dd.MM.yyyy • HH:mm').format(earnedDate)}"
+                              : "Kazanıldı: ${DateFormat('dd.MM.yyyy • HH:mm').format(earnedDate)}",
                           style: GoogleFonts.plusJakartaSans(
                             color: const Color(0xFF00E676),
                             fontStyle: FontStyle.italic,

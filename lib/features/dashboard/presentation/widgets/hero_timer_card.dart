@@ -375,12 +375,12 @@ class HeroTimerCard extends ConsumerWidget {
     final String activeLang = ref.watch(localeProvider).languageCode;
     final List<int> rawValues = [years, months, weeks, days, hours, minutes];
     final List<String> unitLabels = [
-      DynamicTranslations.get(activeLang, years == 1 ? 'unit_year' : 'unit_year_plural'),
-      DynamicTranslations.get(activeLang, months == 1 ? 'unit_month' : 'unit_month_plural'),
-      DynamicTranslations.get(activeLang, weeks == 1 ? 'unit_week' : 'unit_week_plural'),
-      DynamicTranslations.get(activeLang, days == 1 ? 'unit_day' : 'unit_day_plural'),
-      DynamicTranslations.get(activeLang, hours == 1 ? 'unit_hour' : 'unit_hour_plural'),
-      DynamicTranslations.get(activeLang, minutes == 1 ? 'unit_minute' : 'unit_minute_plural'),
+      DynamicTranslations.get(activeLang, (years == 0 || years == 1) ? 'unit_year' : 'unit_year_plural'),
+      DynamicTranslations.get(activeLang, (months == 0 || months == 1) ? 'unit_month' : 'unit_month_plural'),
+      DynamicTranslations.get(activeLang, (weeks == 0 || weeks == 1) ? 'unit_week' : 'unit_week_plural'),
+      DynamicTranslations.get(activeLang, (days == 0 || days == 1) ? 'unit_day' : 'unit_day_plural'),
+      DynamicTranslations.get(activeLang, (hours == 0 || hours == 1) ? 'unit_hour' : 'unit_hour_plural'),
+      DynamicTranslations.get(activeLang, (minutes == 0 || minutes == 1) ? 'unit_minute' : 'unit_minute_plural'),
     ];
 
     int apexIndex = 5;
@@ -505,7 +505,7 @@ class HeroTimerCard extends ConsumerWidget {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    DynamicTranslations.get(activeLang, hours == 1 ? 'unit_hour' : 'unit_hour_plural'),
+                    DynamicTranslations.get(activeLang, (hours == 0 || hours == 1) ? 'unit_hour' : 'unit_hour_plural'),
                     style: GoogleFonts.plusJakartaSans(
                       fontSize: 10.5,
                       fontWeight: FontWeight.w900,
@@ -544,7 +544,7 @@ class HeroTimerCard extends ConsumerWidget {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    DynamicTranslations.get(activeLang, minutes == 1 ? 'unit_minute' : 'unit_minute_plural'),
+                    DynamicTranslations.get(activeLang, (minutes == 0 || minutes == 1) ? 'unit_minute' : 'unit_minute_plural'),
                     style: GoogleFonts.plusJakartaSans(
                       fontSize: 10.5,
                       fontWeight: FontWeight.w900,

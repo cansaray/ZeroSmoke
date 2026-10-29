@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../core/services/pdf_report_service.dart';
+import '../../../../core/services/currency_rate_service.dart';
 import '../../../../core/localization/dynamic_translations.dart';
 import '../../../../core/localization/locale_provider.dart';
 import 'package:printing/printing.dart';
@@ -38,6 +39,8 @@ class _AnalyticsDashboardState extends ConsumerState<AnalyticsDashboard> {
     final QuitStats? metrics = ref.read(quitStatsProvider).value;
     final WillpowerScoreData willpowerData = ref.read(willpowerScoreProvider);
     final List<MoodEntry> moodHistory = ref.read(moodHistoryProvider);
+    final String activeLang = ref.read(localeProvider).languageCode;
+    final bool isEn = activeLang == 'en';
 
     if (metrics == null) return;
 
@@ -82,7 +85,7 @@ class _AnalyticsDashboardState extends ConsumerState<AnalyticsDashboard> {
                         ),
                         const SizedBox(width: 12),
                         Text(
-                          "PDF RAPOR ÖN İZLEME",
+                          isEn ? "PDF REPORT PREVIEW" : "PDF RAPOR ÖN İZLEME",
                           style: GoogleFonts.plusJakartaSans(
                             fontSize: 15,
                             fontWeight: FontWeight.w900,
@@ -105,12 +108,13 @@ class _AnalyticsDashboardState extends ConsumerState<AnalyticsDashboard> {
                         stats: metrics,
                         willpowerData: willpowerData,
                         moodEntries: moodHistory,
+                        langCode: activeLang,
                       ),
                       allowPrinting: true,
                       allowSharing: true,
                       canChangeOrientation: false,
                       canChangePageFormat: false,
-                      pdfFileName: 'Nefes+_Saglik_ve_Mod_Raporu.pdf',
+                      pdfFileName: isEn ? 'Breath+_Health_and_Mood_Report.pdf' : 'Nefes+_Saglik_ve_Mod_Raporu.pdf',
                       loadingWidget: const Center(
                         child: CircularProgressIndicator(color: Color(0xFF38BDF8)),
                       ),
@@ -310,8 +314,8 @@ class _AnalyticsDashboardState extends ConsumerState<AnalyticsDashboard> {
   }
 }
 
-/// Dönüştürülen Canlı Varlıklar 3D Flip Card (Dolar, Altın, Akaryakıt, Kahve)
-class AssetConversionCard extends StatelessWidget {
+/// Dönüştürülen Canlı Varlıklar 3D Flip Card (Dolar, Euro, Altın, Akaryakıt, Kahve, Bitcoin)
+class AssetConversionCard extends ConsumerWidget {
   final AnalyticsData analyticsData;
 
   const AssetConversionCard({
@@ -319,110 +323,348 @@ class AssetConversionCard extends StatelessWidget {
     required this.analyticsData,
   });
 
-  Widget _buildSubCard(Map<String, dynamic> item) {
+  void _showAssetDetailModal(
+    BuildContext context,
+    WidgetRef ref,
+    Map<String, dynamic> item,
+  ) {
+    final String lang = ref.read(localeProvider).languageCode;
     final Color itemColor = item["color"] as Color;
-    final double progress = item["progress"] as double;
+    final String id = item["id"] as String;
+    final String title = item["title"] as String;
+    final String value = item["value"] as String;
+    final String category = item["category"] as String;
+    final IconData icon = item["icon"] as IconData;
 
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(16),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
-        child: Container(
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.03),
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(
-              color: itemColor.withValues(alpha: 0.4),
-              width: 1.0,
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: itemColor.withValues(alpha: 0.1),
-                blurRadius: 10,
-                spreadRadius: 1,
-              ),
-            ],
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            mainAxisSize: MainAxisSize.min, // Sıkışık yerleşmesi için min size
-            children: <Widget>[
-              Row(
-                children: <Widget>[
-                  Icon(
-                    item["icon"] as IconData,
-                    size: 14,
-                    color: itemColor,
-                  ),
-                  const SizedBox(width: 4),
-                  Text(
-                    item["title"] as String,
-                    style: GoogleFonts.plusJakartaSans(
-                      fontSize: 9.5,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 0.5,
-                      color: itemColor,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  item["value"] as String,
-                  style: GoogleFonts.plusJakartaSans(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w900,
-                    color: Colors.white,
-                    letterSpacing: -0.3,
+    String descriptionText = '';
+    if (lang == 'en') {
+      switch (id) {
+        case 'usd':
+          descriptionText =
+              "Your total smoke-free savings converted to US Dollars at live market exchange rates. Holding savings in foreign currency preserves your purchasing power against local inflation.";
+          break;
+        case 'eur':
+          descriptionText =
+              "Your total smoke-free savings converted to Euros at live exchange rates. Holding reserves in the European currency strengthens your international purchasing power and financial security.";
+          break;
+        case 'gold':
+          descriptionText =
+              "The total grams of Gold you could purchase with your net smoke-free savings. Gold is a timeless safe-haven asset for building long-term wealth.";
+          break;
+        case 'fuel':
+          descriptionText =
+              "With your total savings, you could fill an average 50-liter vehicle fuel tank multiple times, directly covering your transportation and travel expenses.";
+          break;
+        case 'coffee':
+          descriptionText =
+              "Money saved from cigarettes is equivalent to multiple cups of specialty coffee or enjoyable social moments with friends and family.";
+          break;
+        case 'btc':
+          descriptionText =
+              "Your smoke-free savings converted to Bitcoin, representing your financial footprint in the future of decentralized digital assets.";
+          break;
+      }
+    } else {
+      switch (id) {
+        case 'usd':
+          descriptionText =
+              "Sigarayı bırakarak biriktirdiğiniz tasarruf tutarının güncel piyasa kurları üzerinden ABD Doları karşılığıdır. Paranızı döviz cinsinden tuttuğunuzda satın alma gücünüz enflasyona karşı korunur.";
+          break;
+        case 'eur':
+          descriptionText =
+              "Sigarayı bırakarak biriktirdiğiniz tutarın Euro cinsinden karşılığıdır. Avrupa ortak para birimi cinsinden değerlenen birikimleriniz uluslararası alım gücünüzü ve finansal güvencenizi artırır.";
+          break;
+        case 'gold':
+          descriptionText =
+              "Sigarayı bıraktığınız andan itibaren cebinizde kalan net para ile satın alabileceğiniz toplam Gram Altın miktarıdır. Altın, tarih boyunca güvenli liman kabul edilen zamansız bir birikim aracıdır.";
+          break;
+        case 'fuel':
+          descriptionText =
+              "Biriktirdiğiniz bütçe ile ortalama 50 litrelik bir aracın deposunu defalarca fulleyebilirsiniz. Ulaşım ve seyahat masraflarınızı doğrudan karşılayan somut bir alım gücüdür.";
+          break;
+        case 'coffee':
+          descriptionText =
+              "Tütüne harcanmaktan kurtarılan para ile yüzlerce fincan kaliteli kahve içebilir veya sevdiklerinizle sosyalleşme keyfi yaşayabilirsiniz.";
+          break;
+        case 'btc':
+          descriptionText =
+              "Geleceğin dijital finans dünyasında sigarayı bırakarak elde ettiğiniz birikimlerin lider kripto varlık Bitcoin cinsinden güncel değeridir.";
+          break;
+      }
+    }
+
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: Colors.transparent,
+      builder: (BuildContext sheetContext) {
+        return ClipRRect(
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+            child: Container(
+              padding: const EdgeInsets.all(24),
+              decoration: BoxDecoration(
+                color: const Color(0xFF0F1115).withOpacity(0.96),
+                borderRadius:
+                    const BorderRadius.vertical(top: Radius.circular(28)),
+                border: Border(
+                  top: BorderSide(
+                    color: itemColor.withOpacity(0.5),
+                    width: 1.5,
                   ),
                 ),
               ),
-              const SizedBox(height: 8),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    item["category"] as String,
-                    style: GoogleFonts.plusJakartaSans(
-                      fontSize: 9,
-                      fontWeight: FontWeight.w500,
-                      color: Colors.white60,
+              child: SafeArea(
+                top: false,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Center(
+                      child: Container(
+                        width: 36,
+                        height: 4,
+                        margin: const EdgeInsets.only(bottom: 20),
+                        decoration: BoxDecoration(
+                          color: Colors.white24,
+                          borderRadius: BorderRadius.circular(2),
+                        ),
+                      ),
                     ),
-                  ),
-                ],
-              ),
-              // Mini Target Progress Bar
-              Container(
-                height: 4,
-                width: double.infinity,
-                margin: const EdgeInsets.only(top: 4),
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(2),
-                ),
-                child: FractionallySizedBox(
-                  alignment: Alignment.centerLeft,
-                  widthFactor: progress.clamp(0.0, 1.0),
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: itemColor,
-                      borderRadius: BorderRadius.circular(2),
-                      boxShadow: [
-                        BoxShadow(
-                          color: itemColor.withValues(alpha: 0.5),
-                          blurRadius: 4,
+                    Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(10),
+                          decoration: BoxDecoration(
+                            color: itemColor.withOpacity(0.15),
+                            shape: BoxShape.circle,
+                          ),
+                          child: Icon(icon, color: itemColor, size: 24),
+                        ),
+                        const SizedBox(width: 14),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                title,
+                                style: GoogleFonts.plusJakartaSans(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w900,
+                                  color: Colors.white,
+                                ),
+                              ),
+                              Text(
+                                category,
+                                style: GoogleFonts.plusJakartaSans(
+                                  fontSize: 11,
+                                  color: itemColor,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ],
                     ),
-                  ),
+                    const SizedBox(height: 20),
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withOpacity(0.04),
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(
+                            color: Colors.white.withOpacity(0.08)),
+                      ),
+                      child: Row(
+                        children: [
+                          Text(
+                            lang == 'en' ? "Current Value:" : "Güncel Değer:",
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 12,
+                              color: Colors.white60,
+                            ),
+                          ),
+                          const Spacer(),
+                          Text(
+                            value,
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 20,
+                              fontWeight: FontWeight.w900,
+                              color: itemColor,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    Text(
+                      descriptionText,
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 13,
+                        color: Colors.white70,
+                        height: 1.5,
+                      ),
+                    ),
+                    const SizedBox(height: 24),
+                    SizedBox(
+                      width: double.infinity,
+                      child: ElevatedButton(
+                        onPressed: () => Navigator.pop(sheetContext),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: itemColor,
+                          foregroundColor: Colors.black,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                          padding: const EdgeInsets.symmetric(vertical: 14),
+                        ),
+                        child: Text(
+                          lang == 'en' ? "Got It" : "Anladım",
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 13,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
-            ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildSubCard(
+    BuildContext context,
+    WidgetRef ref,
+    Map<String, dynamic> item,
+  ) {
+    final Color itemColor = item["color"] as Color;
+    final double progress = item["progress"] as double;
+
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: () {
+          HapticFeedback.mediumImpact();
+          _showAssetDetailModal(context, ref, item);
+        },
+        borderRadius: BorderRadius.circular(16),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(16),
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
+            child: Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.03),
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(
+                  color: itemColor.withValues(alpha: 0.4),
+                  width: 1.0,
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: itemColor.withValues(alpha: 0.1),
+                    blurRadius: 10,
+                    spreadRadius: 1,
+                  ),
+                ],
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  Row(
+                    children: <Widget>[
+                      Icon(
+                        item["icon"] as IconData,
+                        size: 14,
+                        color: itemColor,
+                      ),
+                      const SizedBox(width: 4),
+                      Expanded(
+                        child: Text(
+                          item["title"] as String,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 9.5,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: 0.5,
+                            color: itemColor,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      item["value"] as String,
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w900,
+                        color: Colors.white,
+                        letterSpacing: -0.3,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Expanded(
+                        child: Text(
+                          item["category"] as String,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 9,
+                            fontWeight: FontWeight.w500,
+                            color: Colors.white60,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  // Mini Target Progress Bar
+                  Container(
+                    height: 4,
+                    width: double.infinity,
+                    margin: const EdgeInsets.only(top: 4),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.1),
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                    child: FractionallySizedBox(
+                      alignment: Alignment.centerLeft,
+                      widthFactor: progress.clamp(0.0, 1.0),
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color: itemColor,
+                          borderRadius: BorderRadius.circular(2),
+                          boxShadow: [
+                            BoxShadow(
+                              color: itemColor.withValues(alpha: 0.5),
+                              blurRadius: 4,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
         ),
       ),
@@ -430,52 +672,85 @@ class AssetConversionCard extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final String lang = ref.watch(localeProvider).languageCode;
     const Color accentColor = Color(0xFF38BDF8);
     const Color successColor = Color(0xFF10B981);
+    const Color euroColor = Color(0xFF3B82F6);
     const Color goldColor = Color(0xFFEAB308);
     const Color fuelColor = Color(0xFFF43F5E);
     const Color coffeeColor = Color(0xFFF97316);
+    const Color btcColor = Color(0xFFF59E0B);
 
     final double moneySaved = analyticsData.moneySaved;
-    // Güncel kurlar (Tahmini ortalamalar)
-    final double usdSaved = moneySaved / 33.0; 
-    final double goldGrams = moneySaved / 2500.0; 
+    // Güncel kurlar (CurrencyRateService üzerinden canlı döviz kurları)
+    final double usdSaved = CurrencyRateService.convertFromTry(moneySaved, 'USD'); 
+    final double eurSaved = CurrencyRateService.convertFromTry(moneySaved, 'EUR'); 
+    final double goldGrams = CurrencyRateService.convertFromTry(moneySaved, 'GOLD'); 
+    final double btcAmount = CurrencyRateService.convertFromTry(moneySaved, 'BTC');
     final double fuelTanks = moneySaved / 1800.0;
     final double coffeeCups = moneySaved / 120.0;
 
     final List<Map<String, dynamic>> items = <Map<String, dynamic>>[
       <String, dynamic>{
-        "title": "DOLAR",
-        "value": "${usdSaved.toStringAsFixed(2)} \$",
+        "id": "usd",
+        "title": DynamicTranslations.get(lang, 'asset_usd_title'),
+        "value": "\$${usdSaved.toStringAsFixed(2)}",
         "progress": usdSaved == 0 ? 0.0 : (usdSaved < 1.0 ? usdSaved : usdSaved % 1.0),
-        "category": "Döviz Varlığı",
+        "category": DynamicTranslations.get(lang, 'asset_usd_cat'),
         "color": successColor,
         "icon": Icons.attach_money_rounded,
+        "rawAmount": usdSaved,
       },
       <String, dynamic>{
-        "title": "ALTIN",
-        "value": "${goldGrams.toStringAsFixed(3)} gr",
+        "id": "eur",
+        "title": DynamicTranslations.get(lang, 'asset_eur_title'),
+        "value": "€${eurSaved.toStringAsFixed(2)}",
+        "progress": eurSaved == 0 ? 0.0 : (eurSaved < 1.0 ? eurSaved : eurSaved % 1.0),
+        "category": DynamicTranslations.get(lang, 'asset_eur_cat'),
+        "color": euroColor,
+        "icon": Icons.euro_rounded,
+        "rawAmount": eurSaved,
+      },
+      <String, dynamic>{
+        "id": "gold",
+        "title": DynamicTranslations.get(lang, 'asset_gold_title'),
+        "value": "${goldGrams.toStringAsFixed(2)} ${lang == 'tr' ? 'gr' : 'g'}",
         "progress": goldGrams == 0 ? 0.0 : (goldGrams < 1.0 ? goldGrams : goldGrams % 1.0),
-        "category": "Gram Altın",
+        "category": DynamicTranslations.get(lang, 'asset_gold_cat'),
         "color": goldColor,
         "icon": Icons.stars_rounded,
+        "rawAmount": goldGrams,
       },
       <String, dynamic>{
-        "title": "ALIM GÜCÜ",
-        "value": "~${fuelTanks.toStringAsFixed(2)} Depo",
+        "id": "fuel",
+        "title": DynamicTranslations.get(lang, 'asset_fuel_title'),
+        "value": "~${fuelTanks.toStringAsFixed(1)} ${lang == 'tr' ? 'Depo' : 'Tanks'}",
         "progress": fuelTanks == 0 ? 0.0 : (fuelTanks < 1.0 ? fuelTanks : fuelTanks % 1.0),
-        "category": "Akaryakıt",
+        "category": DynamicTranslations.get(lang, 'asset_fuel_cat'),
         "color": fuelColor,
         "icon": Icons.local_gas_station_rounded,
+        "rawAmount": fuelTanks,
       },
       <String, dynamic>{
-        "title": "GÜNLÜK KEYİF",
-        "value": "~${coffeeCups.toStringAsFixed(1)} Fincan",
+        "id": "coffee",
+        "title": DynamicTranslations.get(lang, 'asset_coffee_title'),
+        "value": "~${coffeeCups.toStringAsFixed(0)} ${lang == 'tr' ? 'Fincan' : 'Cups'}",
         "progress": coffeeCups == 0 ? 0.0 : (coffeeCups < 1.0 ? coffeeCups : coffeeCups % 1.0),
-        "category": "Kahve & Yaşam",
+        "category": DynamicTranslations.get(lang, 'asset_coffee_cat'),
         "color": coffeeColor,
         "icon": Icons.local_cafe_rounded,
+        "rawAmount": coffeeCups,
+      },
+      <String, dynamic>{
+        "id": "btc",
+        "title": DynamicTranslations.get(lang, 'asset_btc_title'),
+        "value": "${btcAmount.toStringAsFixed(5)} BTC",
+        "progress": btcAmount == 0 ? 0.0 : (btcAmount < 1.0 ? btcAmount : btcAmount % 1.0),
+        "category": DynamicTranslations.get(lang, 'asset_btc_cat'),
+        "color": btcColor,
+        "icon": Icons.currency_bitcoin_rounded,
+        "rawAmount": btcAmount,
       },
     ];
 
@@ -522,7 +797,7 @@ class AssetConversionCard extends StatelessWidget {
                             fit: BoxFit.scaleDown,
                             alignment: Alignment.centerLeft,
                             child: Text(
-                              "Kazanılan Kaynaklar",
+                              DynamicTranslations.get(lang, 'reclaimed_resources'),
                               style: GoogleFonts.plusJakartaSans(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w800,
@@ -539,20 +814,28 @@ class AssetConversionCard extends StatelessWidget {
               ),
               const SizedBox(height: 16),
 
-              // 2x2 Grid of Asset Cards
+              // 3x2 Grid of Asset Cards
               Row(
                 children: [
-                  Expanded(child: _buildSubCard(items[0])),
+                  Expanded(child: _buildSubCard(context, ref, items[0])),
                   const SizedBox(width: 12),
-                  Expanded(child: _buildSubCard(items[1])),
+                  Expanded(child: _buildSubCard(context, ref, items[1])),
                 ],
               ),
               const SizedBox(height: 12),
               Row(
                 children: [
-                  Expanded(child: _buildSubCard(items[2])),
+                  Expanded(child: _buildSubCard(context, ref, items[2])),
                   const SizedBox(width: 12),
-                  Expanded(child: _buildSubCard(items[3])),
+                  Expanded(child: _buildSubCard(context, ref, items[3])),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  Expanded(child: _buildSubCard(context, ref, items[4])),
+                  const SizedBox(width: 12),
+                  Expanded(child: _buildSubCard(context, ref, items[5])),
                 ],
               ),
             ],

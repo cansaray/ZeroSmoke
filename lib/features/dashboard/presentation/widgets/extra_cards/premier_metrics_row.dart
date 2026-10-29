@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../../../core/navigation/app_router.dart';
+import '../../../../../core/localization/locale_provider.dart';
 import '../../../../../core/theme/day_cycle_theme.dart';
 import '../../../../../core/theme/day_cycle_controller.dart';
 import '../../../../../core/utils/currency_formatter.dart';
@@ -15,6 +16,8 @@ class PremierMetricsRow extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final AsyncValue<QuitStats> statsAsync = ref.watch(quitStatsProvider);
+    final String langCode = ref.watch(localeProvider).languageCode;
+    final bool isEn = langCode == 'en';
     final dayCycleTheme = DayCycleTheme.of(context) ?? ref.watch(dayCycleThemeProvider) ?? DayCycleTheme.night;
     final bool isLight = dayCycleTheme.isLightPhase;
     final Color labelColor = isLight ? const Color(0xFF0F766E) : dayCycleTheme.accentColor;
@@ -66,7 +69,7 @@ class PremierMetricsRow extends ConsumerWidget {
                                       fit: BoxFit.scaleDown,
                                       alignment: Alignment.centerLeft,
                                       child: Text(
-                                        "KAZANILAN TASARRUF",
+                                        isEn ? "TOTAL SAVINGS" : "KAZANILAN TASARRUF",
                                         maxLines: 1,
                                         softWrap: false,
                                         style: GoogleFonts.plusJakartaSans(
@@ -141,7 +144,7 @@ class PremierMetricsRow extends ConsumerWidget {
                                       fit: BoxFit.scaleDown,
                                       alignment: Alignment.centerLeft,
                                       child: Text(
-                                        "İÇİLMEYEN SİGARA",
+                                        isEn ? "SMOKE FREE" : "İÇİLMEYEN SİGARA",
                                         maxLines: 1,
                                         softWrap: false,
                                         style: GoogleFonts.plusJakartaSans(
@@ -162,7 +165,12 @@ class PremierMetricsRow extends ConsumerWidget {
                                         child: Material(
                                           color: Colors.transparent,
                                           child: Text(
-                                            CurrencyFormatter.formatInteger(cigarettesNotSmoked, suffix: 'Adet'),
+                                            CurrencyFormatter.formatInteger(
+                                              cigarettesNotSmoked,
+                                              suffix: isEn
+                                                  ? ((cigarettesNotSmoked == 0 || cigarettesNotSmoked == 1) ? 'Piece' : 'Pieces')
+                                                  : 'Adet',
+                                            ),
                                             style: GoogleFonts.jetBrainsMono(
                                               color: textColor,
                                               fontSize: 14,

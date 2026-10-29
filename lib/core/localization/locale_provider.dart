@@ -29,12 +29,6 @@ class AppLanguage {
 const List<AppLanguage> supportedAppLanguages = <AppLanguage>[
   AppLanguage(code: 'tr', name: 'Turkish', nativeName: 'Türkçe', flag: '🇹🇷'),
   AppLanguage(code: 'en', name: 'English', nativeName: 'English', flag: '🇬🇧'),
-  AppLanguage(code: 'de', name: 'German', nativeName: 'Deutsch', flag: '🇩🇪'),
-  AppLanguage(code: 'fr', name: 'French', nativeName: 'Français', flag: '🇫🇷'),
-  AppLanguage(code: 'es', name: 'Spanish', nativeName: 'Español', flag: '🇪🇸'),
-  AppLanguage(code: 'it', name: 'Italian', nativeName: 'Italiano', flag: '🇮🇹'),
-  AppLanguage(code: 'ru', name: 'Russian', nativeName: 'Русский', flag: '🇷🇺'),
-  AppLanguage(code: 'ja', name: 'Japanese', nativeName: '日本語', flag: '🇯🇵'),
 ];
 
 final StateNotifierProvider<LocaleNotifier, Locale> localeProvider =
@@ -64,7 +58,7 @@ class LocaleNotifier extends StateNotifier<Locale> {
   static Locale _getInitialLocale() {
     final Locale systemLocale = PlatformDispatcher.instance.locale;
     final List<String> supportedCodes =
-        AppLocalizations.supportedLocales.map((Locale l) => l.languageCode).toList();
+        supportedAppLanguages.map((AppLanguage l) => l.code).toList();
 
     if (supportedCodes.contains(systemLocale.languageCode)) {
       return Locale(systemLocale.languageCode);
@@ -77,12 +71,12 @@ class LocaleNotifier extends StateNotifier<Locale> {
     final String? savedLang = prefs.getString('selected_language_code');
 
     String targetLang = 'tr';
-    if (savedLang != null && savedLang.isNotEmpty && savedLang != 'ar') {
+    if (savedLang != null && supportedAppLanguages.any((l) => l.code == savedLang)) {
       targetLang = savedLang;
     } else {
       final IsarService isarService = ref.read(isarServiceProvider);
       final SettingsModel? settings = await isarService.getSettings();
-      if (settings != null && settings.languageCode.isNotEmpty && settings.languageCode != 'ar') {
+      if (settings != null && supportedAppLanguages.any((l) => l.code == settings.languageCode)) {
         targetLang = settings.languageCode;
       }
     }
@@ -96,7 +90,7 @@ class LocaleNotifier extends StateNotifier<Locale> {
   }
 
   Future<void> setLocale(Locale locale) async {
-    if (locale.languageCode == 'ar') return;
+    if (!supportedAppLanguages.any((l) => l.code == locale.languageCode)) return;
     
     try {
       await initializeDateFormatting(locale.languageCode);
