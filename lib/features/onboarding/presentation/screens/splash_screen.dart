@@ -5,6 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:zero_smoke/features/dashboard/domain/models/user_stats.dart';
 import 'package:zero_smoke/l10n/app_localizations.dart';
+import '../../../../core/localization/dynamic_translations.dart';
+import '../../../../core/localization/locale_provider.dart';
 import '../../../../core/database/isar_service.dart';
 import '../../../../core/services/preferences_service.dart';
 import '../../../../core/theme/day_cycle_controller.dart';
@@ -154,9 +156,10 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with TickerProvider
         : theme.accentColor;
 
     final AppLocalizations? l10n = AppLocalizations.of(context);
+    final String langCode = ref.watch(localeProvider).languageCode;
     final String sloganMain = (l10n?.appSlogan ?? "DUMANI BIRAK").replaceAll(',', '').replaceAll('.', '');
     final String sloganSub = (l10n?.appSloganSub ?? "ÖZGÜRCE NEFES AL").replaceAll(',', '').replaceAll('.', '');
-    final String brandName = l10n?.appBrandName ?? "Nefes+";
+    final String brandName = DynamicTranslations.get(langCode, 'app_name');
 
     return Scaffold(
       body: Stack(

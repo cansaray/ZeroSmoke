@@ -10,6 +10,9 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="8c8712cb-0d9a-46aa-8787-eef149584f99" name="Changes" comment="">
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../fix_auth_cleanup.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../update_strings_script.py" beforeDir="false" />
       <change beforePath="$USER_HOME$/development/flutter/pubspec.lock" beforeDir="false" afterPath="$USER_HOME$/development/flutter/pubspec.lock" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />

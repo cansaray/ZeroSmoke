@@ -9,10 +9,10 @@ class AppLocalizationsJa extends AppLocalizations {
   AppLocalizationsJa([String locale = 'ja']) : super(locale);
 
   @override
-  String get appTitle => 'Breath+';
+  String get appTitle => '呼吸+';
 
   @override
-  String get appBrandName => 'Breath+';
+  String get appBrandName => '呼吸+';
 
   @override
   String get appSlogan => '煙を手放し、あなた本来の色を見つけよう。';
