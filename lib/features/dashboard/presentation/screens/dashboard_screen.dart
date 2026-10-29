@@ -119,19 +119,39 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
   void _triggerMoodRollEffect() {
     // Sadece "Nefes+" uygulama ismi gösterilirken VE mood "Güçlü" (level == 4) ise çalışır.
     // Karşılama mesajı ve kullanıcı ismi varken ASLA gerçekleşmez.
-    if (!_showAppName) return;
+    if (!_showAppName) {
+      if (_moodRollController.isAnimating) {
+        _moodRollController.stop();
+      }
+      _moodRollController.reset();
+      return;
+    }
     final mood = ref.read(selectedMoodProvider);
-    if (mood?.level != 4) return;
+    if (mood?.level != 4) {
+      if (_moodRollController.isAnimating) {
+        _moodRollController.stop();
+      }
+      _moodRollController.reset();
+      return;
+    }
 
     _moodRollController.forward(from: 0.0).then((_) {
-      if (mounted) {
+      if (mounted && _showAppName && ref.read(selectedMoodProvider)?.level == 4) {
         Future.delayed(const Duration(milliseconds: 600), () {
-          if (mounted && _showAppName) {
+          if (mounted && _showAppName && ref.read(selectedMoodProvider)?.level == 4) {
             _moodRollController.reverse();
           } else if (mounted) {
+            if (_moodRollController.isAnimating) {
+              _moodRollController.stop();
+            }
             _moodRollController.reset();
           }
         });
+      } else if (mounted) {
+        if (_moodRollController.isAnimating) {
+          _moodRollController.stop();
+        }
+        _moodRollController.reset();
       }
     });
   }
@@ -159,6 +179,11 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
         });
         if (_showAppName) {
           _triggerMoodRollEffect();
+        } else {
+          if (_moodRollController.isAnimating) {
+            _moodRollController.stop();
+          }
+          _moodRollController.reset();
         }
       }
     });
@@ -832,12 +857,20 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                             return AnimatedBuilder(
                               animation: _moodRollController,
                               builder: (context, child) {
-                                final double p = Curves.easeInOutCubic.transform(_moodRollController.value);
+                                final bool canRoll = _showAppName && (mood?.level == 4);
+                                if (!canRoll && (_moodRollController.isAnimating || _moodRollController.value > 0)) {
+                                  _moodRollController.stop();
+                                  _moodRollController.reset();
+                                }
+
+                                final bool isRollingNow = canRoll && (_moodRollController.isAnimating || _moodRollController.value > 0);
+                                final double p = isRollingNow
+                                    ? Curves.easeInOutCubic.transform(_moodRollController.value)
+                                    : 0.0;
                                 final double screenWidth = MediaQuery.of(context).size.width;
                                 final double targetX = math.max(30.0, (screenWidth / 2) - 98.0); // N harfine değmeden hemen önünde durup geri döner
                                 final double translateX = p * targetX;
                                 final double rotationAngle = p * (4 * math.pi);
-                                final bool isRollingNow = _moodRollController.isAnimating || _moodRollController.value > 0;
 
                                 return Transform.translate(
                                   offset: Offset(translateX, 0),

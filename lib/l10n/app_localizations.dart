@@ -113,7 +113,7 @@ abstract class AppLocalizations {
   /// No description provided for @appSlogan.
   ///
   /// In en, this message translates to:
-  /// **'LEAVE THE SMOKE,'**
+  /// **'GIVE UP THE SMOKE,'**
   String get appSlogan;
 
   /// No description provided for @appSloganSub.

@@ -12,7 +12,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../../../core/database/isar_service.dart';
 import '../../../../core/theme/day_cycle_theme.dart';
 import '../../../../core/theme/day_cycle_controller.dart';
+import '../../../../core/utils/currency_formatter.dart';
 import '../../../dashboard/domain/models/user_stats.dart';
+import '../../../dashboard/presentation/providers/stats_provider.dart';
 import '../../../dashboard/presentation/screens/main_navigation_screen.dart';
 import 'package:zero_smoke/l10n/app_localizations.dart';
 import '../../../../core/localization/locale_provider.dart';
@@ -48,6 +50,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
   int _currentStep = 0;
   final int _totalSteps = 6;
   bool _isLoading = false;
+  String _selectedCurrency = '₺';
 
   final List<String> _motivationOptions = <String>[
     'Sağlık',
@@ -67,6 +70,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
   void initState() {
     super.initState();
     _selectedDate = DateTime.now();
+    _selectedCurrency = CurrencyFormatter.activeSymbol;
 
     _appearanceController = AnimationController(
       vsync: this,
@@ -139,6 +143,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
     
     try {
       final String fullName = _nameController.text.trim();
+      final DateTime quitDate = _selectedDate ?? DateTime.now();
       
       final SharedPreferences prefs = await SharedPreferences.getInstance();
       if (fullName.isNotEmpty) {
@@ -146,11 +151,15 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
       }
       await prefs.setString('user_main_motivation', _selectedMotivation);
       await prefs.setString('user_critical_crisis_hour', _selectedCrisisHour);
+      await prefs.setString('user_quit_date', quitDate.toIso8601String());
+
+      // Persist active currency symbol selected in onboarding
+      await CurrencyFormatter.updateSymbol(_selectedCurrency);
 
       final UserStats stats = UserStats()
         ..userPath = _selectedUserPath
         ..userAge = int.tryParse(_ageController.text.trim()) ?? 25
-        ..quitDate = _selectedDate ?? DateTime.now()
+        ..quitDate = quitDate
         ..dailyConsumption = int.tryParse(_countController.text) ?? 20
         ..cigarettesInPacket = int.tryParse(_packSizeController.text) ?? 20
         ..packetCost = double.tryParse(_priceController.text) ?? 60.0
@@ -160,7 +169,10 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
         ..dreamChestName = ""
         ..dreamChestCost = 0.0;
 
-      await ref.read(isarServiceProvider).saveUserStats(stats);
+      // Save user stats via UserStatsNotifier & immediately refresh providers so stats compute live
+      await ref.read(userStatsNotifierProvider.notifier).updateStats(stats);
+      ref.invalidate(userStatsNotifierProvider);
+      ref.invalidate(quitStatsProvider);
       
       if (mounted) {
         unawaited(Navigator.of(context).pushReplacement(
@@ -172,7 +184,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(AppLocalizations.of(context)?.errorSavingData(e.toString()) ?? "Veri kaydetme hatası: $e"), 
-            backgroundColor: Colors.red
+            backgroundColor: Colors.red,
           ),
         );
       }
@@ -485,19 +497,71 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
     );
   }
 
-  // STEP 4: Financial Balance Sheet / Pack Price
+  // STEP 4: Financial Balance Sheet / Pack Price & Currency
   Widget _buildStep4Financial(DayCycleTheme theme) {
     final l10n = AppLocalizations.of(context)!;
+    final List<String> currencies = <String>['₺', '\$', '€', '£'];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         _buildSectionTitle(l10n.onboardingStep4Title, theme),
         const SizedBox(height: 16),
+
+        // Currency Selector Segmented Control
+        Text(
+          l10n.currencyLabel,
+          style: GoogleFonts.plusJakartaSans(
+            fontSize: 12,
+            fontWeight: FontWeight.w600,
+            color: theme.textSecondary,
+          ),
+        ),
+        const SizedBox(height: 8),
+        Container(
+          height: 44,
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.03),
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: theme.glassBorderColor),
+          ),
+          child: Row(
+            children: currencies.map((String symbol) {
+              final bool isSelected = _selectedCurrency == symbol;
+              return Expanded(
+                child: GestureDetector(
+                  onTap: () {
+                    HapticFeedback.lightImpact();
+                    setState(() => _selectedCurrency = symbol);
+                  },
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 200),
+                    margin: const EdgeInsets.all(3),
+                    decoration: BoxDecoration(
+                      color: isSelected ? theme.accentColor : Colors.transparent,
+                      borderRadius: BorderRadius.circular(9),
+                    ),
+                    alignment: Alignment.center,
+                    child: Text(
+                      symbol,
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 15,
+                        fontWeight: FontWeight.bold,
+                        color: isSelected ? Colors.black : theme.textPrimary,
+                      ),
+                    ),
+                  ),
+                ),
+              );
+            }).toList(),
+          ),
+        ),
+        const SizedBox(height: 16),
+
         _buildGlassTextField(
           controller: _priceController,
-          label: l10n.packPriceLabel2,
-          hint: "60.0",
+          label: "${l10n.packPriceLabel2} ($_selectedCurrency)",
+          hint: "130.0",
           icon: Icons.payments_rounded,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           theme: theme,

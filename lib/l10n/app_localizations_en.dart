@@ -15,7 +15,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appBrandName => 'Breath+';
 
   @override
-  String get appSlogan => 'LEAVE THE SMOKE,';
+  String get appSlogan => 'GIVE UP THE SMOKE,';
 
   @override
   String get appSloganSub => 'BREATHE FREELY.';

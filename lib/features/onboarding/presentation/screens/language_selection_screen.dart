@@ -56,11 +56,11 @@ class _LanguageSelectionScreenState extends ConsumerState<LanguageSelectionScree
   Future<void> _saveAndProceed() async {
     HapticFeedback.mediumImpact();
 
-    final Locale newLocale = Locale(_selectedLanguageCode);
-    await ref.read(localeProvider.notifier).setLocale(newLocale);
-
     final PreferencesService prefs = ref.read(preferencesServiceProvider);
     await prefs.setLanguageSelected();
+
+    final Locale newLocale = Locale(_selectedLanguageCode);
+    await ref.read(localeProvider.notifier).setLocale(newLocale);
 
     if (!mounted) return;
 

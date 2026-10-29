@@ -202,7 +202,6 @@ class _ZeroSmokeAppState extends ConsumerState<ZeroSmokeApp> with WidgetsBinding
     ref.watch(milestoneObserverProvider);
 
     return MaterialApp(
-      key: ValueKey(locale.languageCode),
       title: 'Nefes+',
       debugShowCheckedModeBanner: false,
       locale: locale,

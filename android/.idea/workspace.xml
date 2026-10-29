@@ -11,8 +11,18 @@
   <component name="ChangeListManager">
     <list default="true" id="8c8712cb-0d9a-46aa-8787-eef149584f99" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../fix_auth_cleanup.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../update_strings_script.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/build.gradle.kts" beforeDir="false" afterPath="$PROJECT_DIR$/app/build.gradle.kts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/src/main/AndroidManifest.xml" beforeDir="false" afterPath="$PROJECT_DIR$/app/src/main/AndroidManifest.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../coverage/lcov.info" beforeDir="false" afterPath="$PROJECT_DIR$/../coverage/lcov.info" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../ios/Runner/Info.plist" beforeDir="false" afterPath="$PROJECT_DIR$/../ios/Runner/Info.plist" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../lib/features/dashboard/presentation/screens/dashboard_screen.dart" beforeDir="false" afterPath="$PROJECT_DIR$/../lib/features/dashboard/presentation/screens/dashboard_screen.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../lib/features/onboarding/presentation/screens/language_selection_screen.dart" beforeDir="false" afterPath="$PROJECT_DIR$/../lib/features/onboarding/presentation/screens/language_selection_screen.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../lib/features/onboarding/presentation/screens/onboarding_screen.dart" beforeDir="false" afterPath="$PROJECT_DIR$/../lib/features/onboarding/presentation/screens/onboarding_screen.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../lib/features/settings/presentation/screens/settings_screen.dart" beforeDir="false" afterPath="$PROJECT_DIR$/../lib/features/settings/presentation/screens/settings_screen.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../lib/l10n/app_en.arb" beforeDir="false" afterPath="$PROJECT_DIR$/../lib/l10n/app_en.arb" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../lib/l10n/app_localizations.dart" beforeDir="false" afterPath="$PROJECT_DIR$/../lib/l10n/app_localizations.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../lib/l10n/app_localizations_en.dart" beforeDir="false" afterPath="$PROJECT_DIR$/../lib/l10n/app_localizations_en.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../lib/main.dart" beforeDir="false" afterPath="$PROJECT_DIR$/../lib/main.dart" afterDir="false" />
       <change beforePath="$USER_HOME$/development/flutter/pubspec.lock" beforeDir="false" afterPath="$USER_HOME$/development/flutter/pubspec.lock" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
@@ -197,12 +207,12 @@
       <map>
         <entry key="com.zerosmoke.app">
           <value>
-            <CheckInfo lastCheckTimestamp="1792833978092" />
+            <CheckInfo lastCheckTimestamp="1793282148795" />
           </value>
         </entry>
         <entry key="com.zerosmoke.app.test">
           <value>
-            <CheckInfo lastCheckTimestamp="1792833978089" />
+            <CheckInfo lastCheckTimestamp="1793282148797" />
           </value>
         </entry>
       </map>

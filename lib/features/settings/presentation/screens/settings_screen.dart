@@ -77,6 +77,62 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     );
   }
 
+  void _showPrivacyPolicyDialog(BuildContext context, String langCode) {
+    HapticFeedback.mediumImpact();
+    final bool isEn = langCode == 'en';
+
+    showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: const Color(0xFF0B0E14),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+          side: BorderSide(color: const Color(0xFF00D4FF).withValues(alpha: 0.3)),
+        ),
+        title: Row(
+          children: [
+            const Icon(Icons.shield_outlined, color: Color(0xFF00D4FF), size: 24),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                isEn ? "Privacy & Security" : "Gizlilik ve Güvenlik",
+                style: GoogleFonts.plusJakartaSans(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 16,
+                  color: Colors.white,
+                ),
+              ),
+            ),
+          ],
+        ),
+        content: SingleChildScrollView(
+          child: Text(
+            isEn
+                ? "Nefes+ operates 100% offline and locally on your device. No personal data, account information, or quit stats are transmitted to external servers or shared with third parties. All your information remains strictly private on your device."
+                : "Nefes+ %100 çevrimdışı ve yerel olarak cihazınızda çalışır. Hiçbir kişisel veri, hesap bilgisi veya sigara bırakma istatistiği harici sunuculara aktarılmaz veya üçüncü taraflarla paylaşılmaz. Tüm verileriniz yalnızca cihazınızda gizlilikle saklanır.",
+            style: GoogleFonts.plusJakartaSans(
+              fontSize: 12.5,
+              color: const Color(0xFF8E9EB5),
+              height: 1.45,
+            ),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text(
+              isEn ? "CLOSE" : "KAPAT",
+              style: GoogleFonts.plusJakartaSans(
+                fontWeight: FontWeight.bold,
+                color: const Color(0xFF00D4FF),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
 
 
   void _showFontSelectionModal(
@@ -85,142 +141,20 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     String currentFont,
   ) {
     HapticFeedback.mediumImpact();
-    final AppLocalizations l10n = AppLocalizations.of(context)!;
+    final String langCode = ref.read(localeProvider).languageCode;
+    final bool isEn = langCode == 'en';
 
     showModalBottomSheet<void>(
       context: context,
       backgroundColor: Colors.transparent,
       isScrollControlled: true,
       builder: (BuildContext ctx) {
-        return ClipRRect(
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
-          child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
-            child: Container(
-              constraints: BoxConstraints(
-                maxHeight: MediaQuery.of(ctx).size.height * 0.75,
-              ),
-              padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
-              decoration: BoxDecoration(
-                color: const Color(0xFF0B0E14).withValues(alpha: 0.92),
-                borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
-                border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Center(
-                    child: Container(
-                      width: 36,
-                      height: 4,
-                      decoration: BoxDecoration(
-                        color: Colors.white30,
-                        borderRadius: BorderRadius.circular(2),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        l10n.typographyFontTitle,
-                        style: GoogleFonts.plusJakartaSans(
-                          fontSize: 15,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.white,
-                          letterSpacing: 1.2,
-                        ),
-                      ),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFF00D4FF).withValues(alpha: 0.15),
-                          borderRadius: BorderRadius.circular(10),
-                          border: Border.all(color: const Color(0xFF00D4FF).withValues(alpha: 0.3)),
-                        ),
-                        child: Text(
-                          "${availableFonts.length} Fonts",
-                          style: GoogleFonts.jetBrainsMono(
-                            fontSize: 10.5,
-                            fontWeight: FontWeight.bold,
-                            color: const Color(0xFF00D4FF),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-                  Flexible(
-                    child: ListView.builder(
-                      shrinkWrap: true,
-                      physics: const BouncingScrollPhysics(),
-                      itemCount: availableFonts.length,
-                      itemBuilder: (context, index) {
-                        final String font = availableFonts[index];
-                        final bool isSelected = font == currentFont;
-
-                        TextStyle fontStyle;
-                        try {
-                          fontStyle = GoogleFonts.getFont(font);
-                        } catch (_) {
-                          fontStyle = const TextStyle();
-                        }
-
-                        return Padding(
-                          padding: const EdgeInsets.only(bottom: 8),
-                          child: Container(
-                            decoration: BoxDecoration(
-                              color: isSelected
-                                  ? const Color(0xFF00D4FF).withValues(alpha: 0.12)
-                                  : Colors.white.withValues(alpha: 0.02),
-                              borderRadius: BorderRadius.circular(14),
-                              border: Border.all(
-                                color: isSelected ? const Color(0xFF00D4FF) : Colors.white.withValues(alpha: 0.08),
-                                width: isSelected ? 1.2 : 1.0,
-                              ),
-                            ),
-                            child: ListTile(
-                              dense: true,
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                              contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-                              title: Text(
-                                font,
-                                style: fontStyle.copyWith(
-                                  fontSize: 14,
-                                  fontWeight: isSelected ? FontWeight.bold : FontWeight.w600,
-                                  color: isSelected ? const Color(0xFF00D4FF) : Colors.white,
-                                ),
-                              ),
-                              subtitle: Padding(
-                                padding: const EdgeInsets.only(top: 2),
-                                child: Text(
-                                  "Nefes+ • ABC - 123 • Sample",
-                                  style: fontStyle.copyWith(
-                                    fontSize: 11,
-                                    color: isSelected ? const Color(0xFF00D4FF).withValues(alpha: 0.8) : const Color(0xFF8E9EB5),
-                                  ),
-                                ),
-                              ),
-                              trailing: isSelected
-                                  ? const Icon(Icons.check_circle_rounded, color: Color(0xFF00D4FF), size: 20)
-                                  : null,
-                              onTap: () {
-                                HapticFeedback.mediumImpact();
-                                ref.read(fontProvider.notifier).setFont(font);
-                                Navigator.pop(ctx);
-                              },
-                            ),
-                          ),
-                        );
-                      },
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
+        return _FontSelectionSheetContent(
+          currentFont: currentFont,
+          isEn: isEn,
+          onFontSelected: (String font) {
+            ref.read(fontProvider.notifier).setFont(font);
+          },
         );
       },
     );
@@ -589,6 +523,60 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         ],
                       ),
                     ),
+
+                    Divider(
+                      color: Colors.white.withValues(alpha: 0.05),
+                      height: 1,
+                    ),
+
+                    // Group 4: Privacy Policy & Data Security
+                    InkWell(
+                      onTap: () => _showPrivacyPolicyDialog(context, currentLocale.languageCode),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                        child: Row(
+                          children: <Widget>[
+                            const Icon(
+                              Icons.privacy_tip_outlined,
+                              size: 20,
+                              color: Color(0xFF00D4FF),
+                            ),
+                            const SizedBox(width: 14),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                mainAxisSize: MainAxisSize.min,
+                                children: <Widget>[
+                                  Text(
+                                    currentLocale.languageCode == 'en' ? "Privacy Policy & Offline Security" : "Gizlilik Politikası & Veri Güvenliği",
+                                    style: GoogleFonts.plusJakartaSans(
+                                      fontWeight: FontWeight.w800,
+                                      fontSize: 13,
+                                      color: Colors.white,
+                                      letterSpacing: 0.5,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    currentLocale.languageCode == 'en' ? "100% Offline & Private • Zero Data Collection" : "%100 Çevrimdışı • Cihaz İçi Gizli Veri",
+                                    style: GoogleFonts.plusJakartaSans(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w500,
+                                      color: const Color(0xFF8E9EB5),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const Icon(
+                              Icons.verified_user_outlined,
+                              color: Color(0xFF00D4FF),
+                              size: 20,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -684,6 +672,349 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           ),
         ),
       ],
+    );
+  }
+}
+
+class _FontSelectionSheetContent extends StatefulWidget {
+  final String currentFont;
+  final bool isEn;
+  final ValueChanged<String> onFontSelected;
+
+  const _FontSelectionSheetContent({
+    required this.currentFont,
+    required this.isEn,
+    required this.onFontSelected,
+  });
+
+  @override
+  State<_FontSelectionSheetContent> createState() => _FontSelectionSheetContentState();
+}
+
+class _FontSelectionSheetContentState extends State<_FontSelectionSheetContent> {
+  late String _selectedFont;
+
+  @override
+  void initState() {
+    super.initState();
+    _selectedFont = widget.currentFont;
+  }
+
+  TextStyle _getPreviewStyle({
+    double? fontSize,
+    FontWeight? fontWeight,
+    Color? color,
+    double? letterSpacing,
+    double? height,
+  }) {
+    try {
+      return GoogleFonts.getFont(
+        _selectedFont,
+        fontSize: fontSize,
+        fontWeight: fontWeight,
+        color: color,
+        letterSpacing: letterSpacing,
+        height: height,
+      );
+    } catch (_) {
+      return GoogleFonts.plusJakartaSans(
+        fontSize: fontSize,
+        fontWeight: fontWeight,
+        color: color,
+        letterSpacing: letterSpacing,
+        height: height,
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final bool isEn = widget.isEn;
+
+    return ClipRRect(
+      borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+        child: Container(
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.of(context).size.height * 0.82,
+          ),
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+          decoration: BoxDecoration(
+            color: const Color(0xFF0B0E14).withValues(alpha: 0.92),
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              // Top Drag Handle
+              Center(
+                child: Container(
+                  width: 36,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: Colors.white30,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 14),
+
+              // Title Row
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Expanded(
+                    child: Row(
+                      children: [
+                        const Icon(Icons.font_download_rounded, color: Color(0xFF00D4FF), size: 20),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            isEn ? "TYPOGRAPHY FONT" : "YAZI TİPİ SEÇİMİ",
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 14,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.white,
+                              letterSpacing: 0.8,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF00D4FF).withValues(alpha: 0.15),
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(color: const Color(0xFF00D4FF).withValues(alpha: 0.35)),
+                    ),
+                    child: Text(
+                      isEn ? "10 Fonts" : "10 Yazı Tipi",
+                      style: GoogleFonts.jetBrainsMono(
+                        fontSize: 10,
+                        fontWeight: FontWeight.bold,
+                        color: const Color(0xFF00D4FF),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 14),
+
+              // SUGGESTION #1: LIVE TYPOGRAPHY PREVIEW CARD
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [
+                      const Color(0xFF00D4FF).withValues(alpha: 0.14),
+                      const Color(0xFF0F172A).withValues(alpha: 0.85),
+                    ],
+                  ),
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(
+                    color: const Color(0xFF00D4FF).withValues(alpha: 0.45),
+                    width: 1.2,
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: const Color(0xFF00D4FF).withValues(alpha: 0.18),
+                      blurRadius: 16,
+                      spreadRadius: 1,
+                    ),
+                  ],
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Row(
+                          children: [
+                            const Icon(Icons.remove_red_eye_rounded, size: 14, color: Color(0xFF00D4FF)),
+                            const SizedBox(width: 6),
+                            Text(
+                              isEn ? "LIVE PREVIEW" : "CANLI ÖNİZLEME",
+                              style: GoogleFonts.jetBrainsMono(
+                                fontSize: 9.5,
+                                fontWeight: FontWeight.w800,
+                                color: const Color(0xFF00D4FF),
+                                letterSpacing: 1.0,
+                              ),
+                            ),
+                          ],
+                        ),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.12),
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                          child: Text(
+                            _selectedFont,
+                            style: _getPreviewStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    // Sample Heading
+                    Text(
+                      isEn ? "EFSANEVİ ŞAMPİYON" : "EFSANEVİ ŞAMPİYON",
+                      style: _getPreviewStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w900,
+                        color: const Color(0xFFFFD700),
+                        letterSpacing: 1.0,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    // Sample Subtitle
+                    Text(
+                      isEn ? "12 Days Clean • 100% Victory Progress" : "12. Gün Temiz • %100 Zafer İlerlemesi",
+                      style: _getPreviewStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: Colors.white70,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    // Sample Quote
+                    Text(
+                      isEn
+                          ? "\"Every smoke-free day is a newly earned victory.\""
+                          : "\"Her sigarasız gün, kazanılmış yeni bir zaferdir.\"",
+                      style: _getPreviewStyle(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w500,
+                        color: Colors.white.withValues(alpha: 0.88),
+                        height: 1.35,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+
+              const SizedBox(height: 14),
+
+              // Font List Header
+              Text(
+                isEn ? "SELECT FONT (TAP TO PREVIEW & APPLY):" : "YAZI TİPİ SEÇİNİZ (DOKUNUN & UYGULAYIN):",
+                style: GoogleFonts.jetBrainsMono(
+                  fontSize: 10,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.white54,
+                  letterSpacing: 0.8,
+                ),
+              ),
+              const SizedBox(height: 8),
+
+              // Scrollable Font List
+              Flexible(
+                child: ListView.builder(
+                  shrinkWrap: true,
+                  physics: const BouncingScrollPhysics(),
+                  itemCount: _SettingsScreenState.availableFonts.length,
+                  itemBuilder: (context, index) {
+                    final String font = _SettingsScreenState.availableFonts[index];
+                    final bool isSelected = font == _selectedFont;
+
+                    TextStyle fontStyle;
+                    try {
+                      fontStyle = GoogleFonts.getFont(font);
+                    } catch (_) {
+                      fontStyle = const TextStyle();
+                    }
+
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: GestureDetector(
+                        onTap: () {
+                          // SUGGESTION #3: Tactile Haptic Feedback
+                          HapticFeedback.mediumImpact();
+                          setState(() {
+                            _selectedFont = font;
+                          });
+                          widget.onFontSelected(font);
+                        },
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 200),
+                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                          decoration: BoxDecoration(
+                            color: isSelected
+                                ? const Color(0xFF00D4FF).withValues(alpha: 0.15)
+                                : Colors.white.withValues(alpha: 0.03),
+                            borderRadius: BorderRadius.circular(14),
+                            border: Border.all(
+                              color: isSelected ? const Color(0xFF00D4FF) : Colors.white.withValues(alpha: 0.08),
+                              width: isSelected ? 1.5 : 1.0,
+                            ),
+                            boxShadow: isSelected
+                                ? [
+                                    BoxShadow(
+                                      color: const Color(0xFF00D4FF).withValues(alpha: 0.18),
+                                      blurRadius: 10,
+                                      spreadRadius: 1,
+                                    ),
+                                  ]
+                                : [],
+                          ),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      font,
+                                      style: fontStyle.copyWith(
+                                        fontSize: 14,
+                                        fontWeight: isSelected ? FontWeight.bold : FontWeight.w600,
+                                        color: isSelected ? const Color(0xFF00D4FF) : Colors.white,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      "Nefes+ • 123 • ABC",
+                                      style: fontStyle.copyWith(
+                                        fontSize: 11,
+                                        color: isSelected ? const Color(0xFF00D4FF).withValues(alpha: 0.8) : const Color(0xFF8E9EB5),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              if (isSelected)
+                                const Icon(Icons.check_circle_rounded, color: Color(0xFF00D4FF), size: 22)
+                              else
+                                Icon(Icons.radio_button_unchecked_rounded, color: Colors.white.withValues(alpha: 0.20), size: 20),
+                            ],
+                          ),
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
