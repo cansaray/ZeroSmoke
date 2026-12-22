@@ -452,46 +452,6 @@ class HeroTimerCard extends ConsumerWidget {
               ),
             ),
           ),
-          // Top-Center Evolution & Rank Pill (visual progression beyond color change)
-          Align(
-            alignment: Alignment.topCenter,
-            child: Padding(
-              padding: const EdgeInsets.only(top: 2),
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3.5),
-                decoration: BoxDecoration(
-                  color: primaryColor.withValues(alpha: 0.14),
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(
-                    color: primaryColor.withValues(alpha: 0.42),
-                    width: 1,
-                  ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: primaryColor.withValues(alpha: 0.18),
-                      blurRadius: 10,
-                    ),
-                  ],
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(currentRank.icon, size: 12, color: primaryColor),
-                    const SizedBox(width: 5),
-                    Text(
-                      currentRank.getLocalizedTitle(activeLang).toUpperCase(),
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 9.5,
-                        fontWeight: FontWeight.w800,
-                        color: Colors.white.withValues(alpha: 0.92),
-                        letterSpacing: 0.9,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
           Align(
             alignment: Alignment.center,
             child: Column(

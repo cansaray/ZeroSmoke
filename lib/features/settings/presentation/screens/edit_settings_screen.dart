@@ -9,6 +9,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:zero_smoke/l10n/app_localizations.dart';
+import '../../../../core/services/notification_service.dart';
 import '../../../../core/utils/currency_formatter.dart';
 
 import '../../../../core/widgets/custom_app_bar.dart';
@@ -308,6 +309,12 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
         await prefs.setString('user_main_motivation', motivationStr);
         await prefs.setString('user_critical_crisis_hour', crisisStr);
         await CurrencyFormatter.updateSymbol(_selectedCurrency);
+        unawaited(
+          NotificationService.scheduleCrisisHourNotifications(
+            _selectedCrisisHours.toList(),
+            isTurkish: ref.read(localeProvider).languageCode == 'tr',
+          ),
+        );
 
         // 2. Update DashboardState
         final DashboardState currentState = ref.read(dashboardNotifierProvider);

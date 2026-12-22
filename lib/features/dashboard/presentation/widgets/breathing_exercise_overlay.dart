@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../../../../core/localization/dynamic_translations.dart';
 import '../../../../core/localization/locale_provider.dart';
 import '../../../../core/theme/smoke_free_color_engine.dart';
@@ -80,6 +81,7 @@ class _BreathingExerciseOverlayState extends ConsumerState<BreathingExerciseOver
   late AnimationController _holdVibrateController;
   Timer? _hapticTimer;
   BreathingPhase? _currentPhase;
+  List<String> _userMotivations = <String>[];
 
   @override
   void initState() {
@@ -93,6 +95,22 @@ class _BreathingExerciseOverlayState extends ConsumerState<BreathingExerciseOver
       vsync: this,
       duration: const Duration(milliseconds: 1200),
     );
+
+    unawaited(_loadUserMotivations());
+  }
+
+  Future<void> _loadUserMotivations() async {
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    final String? saved = prefs.getString('user_main_motivation');
+    if (saved != null && saved.trim().isNotEmpty && mounted) {
+      setState(() {
+        _userMotivations = saved
+            .split(',')
+            .map((String e) => e.trim())
+            .where((String e) => e.isNotEmpty)
+            .toList();
+      });
+    }
   }
 
   @override
@@ -182,35 +200,39 @@ class _BreathingExerciseOverlayState extends ConsumerState<BreathingExerciseOver
       body: SafeArea(
         child: Stack(
           children: <Widget>[
-            // Ambient Calming Cyan Glow (Top Right)
+            // Ambient Calming Glow (Top Right) isolated in RepaintBoundary
             Positioned(
               top: -60,
               right: -60,
-              child: ImageFiltered(
-                imageFilter: ImageFilter.blur(sigmaX: 120, sigmaY: 120),
-                child: Container(
-                  width: 240,
-                  height: 240,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: dynamicTimerColor.withValues(alpha: 0.18),
+              child: RepaintBoundary(
+                child: ImageFiltered(
+                  imageFilter: ImageFilter.blur(sigmaX: 70, sigmaY: 70),
+                  child: Container(
+                    width: 240,
+                    height: 240,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: dynamicTimerColor.withValues(alpha: 0.18),
+                    ),
                   ),
                 ),
               ),
             ),
 
-            // Ambient Calming Emerald Glow (Bottom Left)
+            // Ambient Calming Glow (Bottom Left) isolated in RepaintBoundary
             Positioned(
               bottom: -60,
               left: -60,
-              child: ImageFiltered(
-                imageFilter: ImageFilter.blur(sigmaX: 120, sigmaY: 120),
-                child: Container(
-                  width: 240,
-                  height: 240,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: dynamicTimerColor.withValues(alpha: 0.15),
+              child: RepaintBoundary(
+                child: ImageFiltered(
+                  imageFilter: ImageFilter.blur(sigmaX: 70, sigmaY: 70),
+                  child: Container(
+                    width: 240,
+                    height: 240,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: dynamicTimerColor.withValues(alpha: 0.15),
+                    ),
                   ),
                 ),
               ),
@@ -383,7 +405,72 @@ class _BreathingExerciseOverlayState extends ConsumerState<BreathingExerciseOver
                       }),
                     ),
 
-                    const SizedBox(height: 48),
+                    const SizedBox(height: 28),
+
+                    // Personal Motivation Reminder Card (from Onboarding / Settings)
+                    if (_userMotivations.isNotEmpty) ...<Widget>[
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                        decoration: BoxDecoration(
+                          color: phaseColor.withValues(alpha: 0.10),
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(
+                            color: phaseColor.withValues(alpha: 0.32),
+                          ),
+                        ),
+                        child: Column(
+                          children: <Widget>[
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: <Widget>[
+                                Icon(Icons.local_fire_department_rounded, size: 15, color: phaseColor),
+                                const SizedBox(width: 6),
+                                Text(
+                                  langCode == 'tr'
+                                      ? 'UNUTMA, BUNUN İÇİN BAŞLADIN'
+                                      : 'REMEMBER WHY YOU STARTED',
+                                  style: GoogleFonts.plusJakartaSans(
+                                    fontSize: 10.5,
+                                    fontWeight: FontWeight.w800,
+                                    color: phaseColor,
+                                    letterSpacing: 1.1,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 10),
+                            Wrap(
+                              spacing: 8,
+                              runSpacing: 8,
+                              alignment: WrapAlignment.center,
+                              children: _userMotivations.map((String reason) {
+                                return Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
+                                  decoration: BoxDecoration(
+                                    color: Colors.white.withValues(alpha: 0.08),
+                                    borderRadius: BorderRadius.circular(14),
+                                    border: Border.all(
+                                      color: Colors.white.withValues(alpha: 0.16),
+                                    ),
+                                  ),
+                                  child: Text(
+                                    reason,
+                                    style: GoogleFonts.plusJakartaSans(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w700,
+                                      color: Colors.white,
+                                    ),
+                                  ),
+                                );
+                              }).toList(),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 28),
+                    ] else
+                      const SizedBox(height: 20),
 
                     // Glassmorphism Pill "Egzersizi Bitir" Button
                     GestureDetector(

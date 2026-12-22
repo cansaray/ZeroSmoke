@@ -11,6 +11,7 @@ import 'package:zero_smoke/core/localization/dynamic_translations.dart';
 import 'package:zero_smoke/core/localization/locale_provider.dart';
 import 'package:zero_smoke/l10n/app_localizations.dart';
 
+import '../../../../core/services/notification_service.dart';
 import '../../../../core/theme/day_cycle_controller.dart';
 import '../../../../core/theme/day_cycle_theme.dart';
 import '../../../../core/theme/smoke_free_color_engine.dart';
@@ -173,6 +174,14 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
       await prefs.setString('user_main_motivation', motivationStr);
       await prefs.setString('user_critical_crisis_hour', crisisStr);
       await prefs.setString('user_quit_date', quitDate.toIso8601String());
+
+      final bool isTr = ref.read(localeProvider).languageCode == 'tr';
+      unawaited(
+        NotificationService.scheduleCrisisHourNotifications(
+          _selectedCrisisHours.toList(),
+          isTurkish: isTr,
+        ),
+      );
 
       await CurrencyFormatter.updateSymbol(_selectedCurrency);
 

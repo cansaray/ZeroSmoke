@@ -304,4 +304,139 @@ class NotificationService {
     );
   }
 
+  static const String _crisisChannelId = 'crisis_shield_channel_v1';
+  static const String _crisisChannelName = 'Kriz Kalkanı Bildirimleri';
+  static const String _crisisChannelDesc =
+      'Seçtiğiniz kritik kriz saatlerinden 15 dakika önce destek ve motivasyon hatırlatması gönderir.';
+  static const List<int> _crisisNotificationIds = <int>[201, 202, 203, 204, 205, 206, 207, 208];
+
+  static ({TimeOfDay time, String trBody, String enBody})? _crisisScheduleFor(String key) {
+    final String normalized = key.trim().toLowerCase();
+    if (normalized.contains('kahve') || normalized.contains('coffee')) {
+      return (
+        time: const TimeOfDay(hour: 8, minute: 15),
+        trBody: 'Kahve saatin yaklaşıyor! İlk yudumda sigara yerine derin bir nefes al, güne zaferle başla.',
+        enBody: 'Coffee time is near! Take a deep breath instead of a puff and start the day victorious.',
+      );
+    }
+    if (normalized.contains('çay') || normalized.contains('mola') || normalized.contains('tea') || normalized.contains('break')) {
+      return (
+        time: const TimeOfDay(hour: 10, minute: 45),
+        trBody: 'Mola vakti yaklaşıyor! Su iç, kısa bir nefes al ve bu molayı dumansız kapat.',
+        enBody: 'Break time ahead! Grab some water, take a calm breath, and stay smoke-free.',
+      );
+    }
+    if (normalized.contains('yemek') || normalized.contains('meal')) {
+      return (
+        time: const TimeOfDay(hour: 12, minute: 45),
+        trBody: 'Yemek sonrası isteği sadece 3 dakika sürer. İradenle bu dalgayı kolayca aşabilirsin!',
+        enBody: 'Post-meal cravings last only 3 minutes. Ride the wave—you have got this!',
+      );
+    }
+    if (normalized.contains('stres') || normalized.contains('work') || normalized.contains('stress')) {
+      return (
+        time: const TimeOfDay(hour: 14, minute: 45),
+        trBody: 'Stres geçici, özgürlüğün kalıcı! 1 dakikalık nefes egzersiziyle zihnini sıfırla.',
+        enBody: 'Stress is temporary, freedom is permanent! Reset your mind with 1 minute of breathing.',
+      );
+    }
+    if (normalized.contains('sıkıntı') || normalized.contains('bored')) {
+      return (
+        time: const TimeOfDay(hour: 16, minute: 15),
+        trBody: 'Can sıkıntısı en büyük tuzaktır. Kısa bir yürüyüş yap veya Nefes+ ilerlemene göz at!',
+        enBody: 'Boredom is a classic trigger. Take a quick walk or check your smoke-free progress!',
+      );
+    }
+    if (normalized.contains('trafik') || normalized.contains('sürüş') || normalized.contains('driv')) {
+      return (
+        time: const TimeOfDay(hour: 17, minute: 45),
+        trBody: 'Yolda kriz gelirse sevdiğin bir şarkı aç ve derin nefes al. Direksiyon da irade de sende!',
+        enBody: 'If a craving hits while driving, play your favorite song and breathe deep. You are in control!',
+      );
+    }
+    if (normalized.contains('sosyal') || normalized.contains('social')) {
+      return (
+        time: const TimeOfDay(hour: 19, minute: 45),
+        trBody: 'Sosyal ortamlarda "Hayır, bıraktım" demek özgüvenini katlar. Sen artık özgürsün!',
+        enBody: 'Saying "No, I quit" in social moments builds massive confidence. Stay proud!',
+      );
+    }
+    if (normalized.contains('gece') || normalized.contains('night')) {
+      return (
+        time: const TimeOfDay(hour: 22, minute: 0),
+        trBody: 'Günü dumansız kapatmak üzeresin! Gece isteğini nefesle yen, sabaha daha güçlü uyan.',
+        enBody: 'You are about to finish another smoke-free day! Breathe through tonight and wake up stronger.',
+      );
+    }
+    return null;
+  }
+
+  /// Cancels all scheduled proactive crisis-hour notifications
+  static Future<void> cancelCrisisHourNotifications() async {
+    for (final int id in _crisisNotificationIds) {
+      await _notificationsPlugin.cancel(id);
+    }
+  }
+
+  /// Schedules daily proactive notifications ~15 minutes ahead of user's chosen crisis triggers
+  static Future<void> scheduleCrisisHourNotifications(
+    List<String> selectedCrisisHours, {
+    bool isTurkish = true,
+  }) async {
+    await cancelCrisisHourNotifications();
+    if (selectedCrisisHours.isEmpty) return;
+
+    const AndroidNotificationDetails androidDetails = AndroidNotificationDetails(
+      _crisisChannelId,
+      _crisisChannelName,
+      channelDescription: _crisisChannelDesc,
+      importance: Importance.high,
+      priority: Priority.high,
+      icon: '@mipmap/ic_launcher',
+    );
+    const NotificationDetails platformDetails = NotificationDetails(android: androidDetails);
+
+    final AndroidFlutterLocalNotificationsPlugin? androidImplementation =
+        _notificationsPlugin.resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin>();
+
+    bool canScheduleExact = false;
+    if (androidImplementation != null) {
+      try {
+        canScheduleExact = await androidImplementation.canScheduleExactNotifications() ?? false;
+      } catch (_) {
+        canScheduleExact = false;
+      }
+    }
+
+    final AndroidScheduleMode scheduleMode = canScheduleExact
+        ? AndroidScheduleMode.exactAllowWhileIdle
+        : AndroidScheduleMode.inexactAllowWhileIdle;
+
+    final String title = isTurkish ? 'Nefes+ • Kriz Kalkanı' : 'Nefes+ • Craving Shield';
+
+    int slotIndex = 0;
+    for (final String crisisKey in selectedCrisisHours) {
+      if (slotIndex >= _crisisNotificationIds.length) break;
+      final ({TimeOfDay time, String trBody, String enBody})? config = _crisisScheduleFor(crisisKey);
+      if (config == null) continue;
+
+      final int notificationId = _crisisNotificationIds[slotIndex++];
+      try {
+        await _notificationsPlugin.zonedSchedule(
+          notificationId,
+          title,
+          isTurkish ? config.trBody : config.enBody,
+          _nextInstanceOfTime(config.time.hour, config.time.minute),
+          platformDetails,
+          androidScheduleMode: scheduleMode,
+          uiLocalNotificationDateInterpretation:
+              UILocalNotificationDateInterpretation.absoluteTime,
+          matchDateTimeComponents: DateTimeComponents.time,
+        );
+      } catch (e) {
+        debugPrint('Error scheduling crisis notification $notificationId: $e');
+      }
+    }
+  }
 }

@@ -86,11 +86,8 @@ Future<void> _precacheFonts() async {
   try {
     await GoogleFonts.pendingFonts(<TextStyle>[
       GoogleFonts.plusJakartaSans(),
+      GoogleFonts.rajdhani(),
       GoogleFonts.jetBrainsMono(),
-      GoogleFonts.cinzel(),
-      GoogleFonts.playfairDisplay(),
-      GoogleFonts.outfit(),
-      GoogleFonts.syne(),
     ]).timeout(const Duration(seconds: 2));
   } catch (e) {
     debugPrint('Font precaching completed non-blocking: $e');

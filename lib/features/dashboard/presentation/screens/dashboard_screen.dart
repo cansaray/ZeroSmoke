@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'dart:async';
+import 'dart:io';
 import 'dart:ui' as ui;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:zero_smoke/core/navigation/app_router.dart';
-import 'package:zero_smoke/core/navigation/navigation_provider.dart';
 import 'package:zero_smoke/core/services/home_widget_service.dart';
 import 'package:zero_smoke/core/localization/dynamic_translations.dart';
 import 'package:zero_smoke/core/localization/locale_provider.dart';
@@ -23,11 +23,13 @@ import 'package:zero_smoke/features/dashboard/presentation/providers/milestone_p
 import 'package:zero_smoke/features/dashboard/presentation/providers/mood_provider.dart';
 import 'package:zero_smoke/features/dashboard/presentation/providers/stats_provider.dart';
 import '../../../auth/providers/auth_provider.dart';
+import '../../../auth/providers/avatar_provider.dart';
 import 'package:zero_smoke/features/dashboard/models/health_milestone.dart';
 import '../widgets/zen_mode/zen_view_widget.dart';
 import '../providers/hero_timer_style_provider.dart';
-import '../widgets/glass_sphere_sos_button.dart';
+import '../widgets/dashboard_bottom_bar.dart';
 import '../widgets/medal_ceremony_overlay.dart';
+import '../widgets/next_milestone_strip.dart';
 import 'main_navigation_screen.dart';
 import 'dream_chest_screen.dart';
 import 'package:zero_smoke/features/dashboard/domain/models/gamification_rank.dart';
@@ -349,162 +351,6 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
     }
   }
 
-  String _formatRemainingDuration(Duration remaining, bool isTr) {
-    if (remaining <= Duration.zero) return isTr ? 'Tamamlandı' : 'Completed';
-    if (remaining.inDays >= 365) {
-      final int years = remaining.inDays ~/ 365;
-      return isTr ? '$years yıl kaldı' : '${years}y left';
-    }
-    if (remaining.inDays >= 30) {
-      final int months = remaining.inDays ~/ 30;
-      return isTr ? '$months ay kaldı' : '${months}mo left';
-    }
-    if (remaining.inDays >= 1) {
-      return isTr ? '${remaining.inDays} gün kaldı' : '${remaining.inDays}d left';
-    }
-    if (remaining.inHours >= 1) {
-      final int h = remaining.inHours;
-      final int m = remaining.inMinutes % 60;
-      return isTr ? '${h}s ${m}dk kaldı' : '${h}h ${m}m left';
-    }
-    if (remaining.inMinutes >= 1) {
-      return isTr ? '${remaining.inMinutes} dk kaldı' : '${remaining.inMinutes}m left';
-    }
-    return isTr ? '${remaining.inSeconds} sn kaldı' : '${remaining.inSeconds}s left';
-  }
-
-  Widget _buildNextMilestoneStrip(QuitStats metrics, Color accent, String langCode) {
-    final bool isTr = langCode == 'tr';
-    HealthMilestone? nextMilestone;
-    double progress = 1.0;
-
-    for (final HealthMilestone m in milestones) {
-      final double p = m.getProgress(metrics.duration);
-      if (p < 1.0) {
-        nextMilestone = m;
-        progress = p;
-        break;
-      }
-    }
-
-    if (nextMilestone == null) {
-      return Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-        decoration: BoxDecoration(
-          color: const Color(0xFF10B981).withValues(alpha: 0.12),
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: const Color(0xFF10B981).withValues(alpha: 0.35)),
-        ),
-        child: Row(
-          children: [
-            const Icon(Icons.verified_rounded, size: 16, color: Color(0xFF10B981)),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text(
-                isTr ? 'Tüm sağlık hedefleri tamamlandı!' : 'All health milestones achieved!',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: GoogleFonts.plusJakartaSans(
-                  fontSize: 11.5,
-                  fontWeight: FontWeight.w700,
-                  color: Colors.white,
-                ),
-              ),
-            ),
-          ],
-        ),
-      );
-    }
-
-    final HealthMilestone target = nextMilestone;
-    final int pctInt = (progress * 100).clamp(0, 99).toInt();
-    final Duration remaining = target.duration - metrics.duration;
-    final String remainingText = _formatRemainingDuration(remaining, isTr);
-
-    return GestureDetector(
-      onTap: () {
-        HapticFeedback.lightImpact();
-        _showMilestoneDetailSheet(context, target, pctInt);
-      },
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-        decoration: BoxDecoration(
-          color: const Color(0xFF131B26).withValues(alpha: 0.84),
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: accent.withValues(alpha: 0.30)),
-        ),
-        child: Row(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(5),
-              decoration: BoxDecoration(
-                color: accent.withValues(alpha: 0.16),
-                borderRadius: BorderRadius.circular(9),
-              ),
-              child: Icon(target.icon, size: 14, color: accent),
-            ),
-            const SizedBox(width: 9),
-            Expanded(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          target.getLocalizedTitle(langCode),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: GoogleFonts.plusJakartaSans(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w700,
-                            color: Colors.white.withValues(alpha: 0.92),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 6),
-                      Text(
-                        remainingText,
-                        style: GoogleFonts.plusJakartaSans(
-                          fontSize: 10,
-                          fontWeight: FontWeight.w700,
-                          color: accent,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 4),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(4),
-                    child: LinearProgressIndicator(
-                      value: progress.clamp(0.03, 1.0),
-                      minHeight: 3.5,
-                      backgroundColor: Colors.white.withValues(alpha: 0.10),
-                      valueColor: AlwaysStoppedAnimation<Color>(accent),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 8),
-            Text(
-              isTr ? '%$pctInt' : '$pctInt%',
-              style: GoogleFonts.rajdhani(
-                fontSize: 13.5,
-                fontWeight: FontWeight.w800,
-                color: accent,
-                fontFeatures: const <ui.FontFeature>[
-                  ui.FontFeature.tabularFigures(),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
   /// Opens the Hero Timer Style Selection Bottom Sheet using a Bento Grid Layout
   void _showTimerStyleMenu(BuildContext context, WidgetRef ref) {
     HapticFeedback.mediumImpact();
@@ -723,82 +569,6 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
     );
   }
 
-  /// Bottom Navigation Item with Interactive Glowing Selection Pill & Label
-  Widget _buildBottomNavItem({
-    required int index,
-    required IconData icon,
-    required IconData activeIcon,
-    required String label,
-    required Color activeColor,
-    required bool isSelected,
-    required VoidCallback onTap,
-  }) {
-    return Expanded(
-      child: GestureDetector(
-        onTap: onTap,
-        behavior: HitTestBehavior.opaque,
-        child: AnimatedScale(
-          scale: isSelected ? 1.03 : 1.0,
-          duration: const Duration(milliseconds: 200),
-          curve: Curves.easeOutCubic,
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 250),
-            curve: Curves.easeOutCubic,
-            margin: const EdgeInsets.symmetric(horizontal: 2),
-            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
-            decoration: BoxDecoration(
-              color: isSelected
-                  ? activeColor.withValues(alpha: 0.16)
-                  : Colors.transparent,
-              borderRadius: BorderRadius.circular(18),
-              border: Border.all(
-                color: isSelected
-                    ? activeColor.withValues(alpha: 0.42)
-                    : Colors.transparent,
-                width: 1,
-              ),
-              boxShadow: isSelected
-                  ? <BoxShadow>[
-                      BoxShadow(
-                        color: activeColor.withValues(alpha: 0.24),
-                        blurRadius: 12,
-                        spreadRadius: 1,
-                      ),
-                    ]
-                  : <BoxShadow>[],
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: <Widget>[
-                Icon(
-                  isSelected ? activeIcon : icon,
-                  color: isSelected ? activeColor : Colors.white.withValues(alpha: 0.72),
-                  size: 20,
-                ),
-                const SizedBox(height: 2),
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(
-                    label,
-                    maxLines: 1,
-                    softWrap: false,
-                    overflow: TextOverflow.ellipsis,
-                    style: GoogleFonts.plusJakartaSans(
-                      fontSize: 9.5,
-                      fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
-                      color: isSelected ? activeColor : Colors.white.withValues(alpha: 0.62),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
   // Shared Dot Indicator
   Widget _buildDotIndicators() {
     return Row(
@@ -952,41 +722,101 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                   // 1. Top Header Bar (Symmetric 40-Center-40 Alignment)
                   Row(
                     children: [
-                      // Left: Mood Trigger anchored cleanly in a 40x40 slot
+                      // Left: User Avatar + Mood Status Dot (replaces ambiguous lightning icon)
                       Consumer(
                         builder: (context, ref, _) {
                           final mood = ref.watch(selectedMoodProvider);
-                          return GestureDetector(
-                            onTap: () {
-                              HapticFeedback.lightImpact();
-                              showGlassmorphicMoodBottomSheet(
-                                context: context,
-                                ref: ref,
-                                onMoodLogged: _markDailyMoodLogged,
-                              );
-                            },
-                            behavior: HitTestBehavior.opaque,
-                            child: Container(
-                              width: 40,
-                              height: 40,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: mood.color.withValues(alpha: 0.16),
-                                border: Border.all(
-                                  color: mood.color.withValues(alpha: 0.55),
-                                  width: 1.4,
+                          final String? avatarPath = ref.watch(userAvatarProvider);
+                          final String displayName =
+                              (ref.watch(currentUserProvider)?.displayName ?? '').trim();
+                          final String initial = displayName.isNotEmpty
+                              ? displayName.substring(0, 1).toUpperCase()
+                              : 'N';
+                          final bool hasAvatarFile =
+                              avatarPath != null && File(avatarPath).existsSync();
+
+                          return Tooltip(
+                            message: ref.watch(localeProvider).languageCode == 'tr'
+                                ? 'Bugünkü Ruh Halin'
+                                : 'Daily Mood Check-in',
+                            child: GestureDetector(
+                              onTap: () {
+                                HapticFeedback.lightImpact();
+                                showGlassmorphicMoodBottomSheet(
+                                  context: context,
+                                  ref: ref,
+                                  onMoodLogged: _markDailyMoodLogged,
+                                );
+                              },
+                              behavior: HitTestBehavior.opaque,
+                              child: SizedBox(
+                                width: 40,
+                                height: 40,
+                                child: Stack(
+                                  clipBehavior: Clip.none,
+                                  children: <Widget>[
+                                    Container(
+                                      width: 40,
+                                      height: 40,
+                                      decoration: BoxDecoration(
+                                        shape: BoxShape.circle,
+                                        gradient: LinearGradient(
+                                          begin: Alignment.topLeft,
+                                          end: Alignment.bottomRight,
+                                          colors: <Color>[
+                                            dynamicTimerColor.withValues(alpha: 0.32),
+                                            const Color(0xFF131B26),
+                                          ],
+                                        ),
+                                        border: Border.all(
+                                          color: Colors.white.withValues(alpha: 0.22),
+                                          width: 1.2,
+                                        ),
+                                      ),
+                                      child: ClipOval(
+                                        child: hasAvatarFile
+                                            ? Image.file(
+                                                File(avatarPath),
+                                                fit: BoxFit.cover,
+                                                width: 40,
+                                                height: 40,
+                                              )
+                                            : Center(
+                                                child: Text(
+                                                  initial,
+                                                  style: GoogleFonts.plusJakartaSans(
+                                                    fontSize: 16,
+                                                    fontWeight: FontWeight.w800,
+                                                    color: Colors.white,
+                                                  ),
+                                                ),
+                                              ),
+                                      ),
+                                    ),
+                                    Positioned(
+                                      right: -1,
+                                      bottom: -1,
+                                      child: Container(
+                                        width: 13,
+                                        height: 13,
+                                        decoration: BoxDecoration(
+                                          shape: BoxShape.circle,
+                                          color: mood.color,
+                                          border: Border.all(
+                                            color: const Color(0xFF0B0E14),
+                                            width: 2,
+                                          ),
+                                          boxShadow: <BoxShadow>[
+                                            BoxShadow(
+                                              color: mood.color.withValues(alpha: 0.6),
+                                              blurRadius: 6,
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  ],
                                 ),
-                                boxShadow: <BoxShadow>[
-                                  BoxShadow(
-                                    color: mood.color.withValues(alpha: 0.25),
-                                    blurRadius: 10,
-                                  ),
-                                ],
-                              ),
-                              child: Icon(
-                                mood.icon,
-                                color: mood.color,
-                                size: 20,
                               ),
                             ),
                           );
@@ -1112,10 +942,12 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                               const SizedBox(height: 6),
 
                               // Next Health Milestone Live Progress Strip
-                              _buildNextMilestoneStrip(
-                                metrics,
-                                dynamicTimerColor,
-                                ref.watch(localeProvider).languageCode,
+                              NextMilestoneStrip(
+                                duration: metrics.duration,
+                                accentColor: dynamicTimerColor,
+                                langCode: ref.watch(localeProvider).languageCode,
+                                onTapMilestone: (HealthMilestone m, int pct) =>
+                                    _showMilestoneDetailSheet(context, m, pct),
                               ),
 
                               const SizedBox(height: 6),
@@ -1467,116 +1299,12 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
             ),
           ),
 
-          // Integrated Bottom Navigation Bar with GPU-friendly RepaintBoundary & TickerMode
+          // Modular Floating Bottom Navigation Bar
           Positioned(
             bottom: 12,
             left: 16,
             right: 16,
-            child: RepaintBoundary(
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(32),
-                child: BackdropFilter(
-                  filter: ui.ImageFilter.blur(sigmaX: 12, sigmaY: 12),
-                  child: Container(
-                    height: 64,
-                    padding: const EdgeInsets.symmetric(horizontal: 8),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF131B26).withValues(alpha: 0.88),
-                      border: Border.all(
-                        color: Colors.white.withValues(alpha: 0.12),
-                      ),
-                      borderRadius: BorderRadius.circular(32),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.4),
-                          blurRadius: 18,
-                          offset: const Offset(0, 6),
-                        ),
-                      ],
-                    ),
-                    child: Consumer(
-                      builder: (context, ref, child) {
-                        final int navIndex = ref.watch(navigationIndexProvider);
-                        final bool isTr = ref.watch(localeProvider).languageCode == 'tr';
-
-                        return Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                          children: <Widget>[
-                            // 1. Dashboard (Home)
-                            _buildBottomNavItem(
-                              index: 0,
-                              icon: Icons.space_dashboard_outlined,
-                              activeIcon: Icons.space_dashboard_rounded,
-                              label: isTr ? 'Ana Sayfa' : 'Home',
-                              activeColor: dynamicTimerColor,
-                              isSelected: navIndex == 0,
-                              onTap: () {
-                                HapticFeedback.lightImpact();
-                                ref.read(navigationIndexProvider.notifier).state = 0;
-                              },
-                            ),
-
-                            // 2. Health Gains (Heart)
-                            _buildBottomNavItem(
-                              index: 1,
-                              icon: Icons.favorite_outline_rounded,
-                              activeIcon: Icons.favorite_rounded,
-                              label: isTr ? 'Sağlık' : 'Health',
-                              activeColor: dynamicTimerColor,
-                              isSelected: navIndex == 1,
-                              onTap: () {
-                                HapticFeedback.lightImpact();
-                                ref.read(navigationIndexProvider.notifier).state = 1;
-                              },
-                            ),
-
-                            // 3. Center Glowing SOS FAB (pauses off-screen when on other tabs)
-                            SizedBox(
-                              width: 60,
-                              height: 60,
-                              child: TickerMode(
-                                enabled: navIndex == 0,
-                                child: const FittedBox(
-                                  child: GlassSphereSOSButton(),
-                                ),
-                              ),
-                            ),
-
-                          // 4. Analytics & Stats
-                          _buildBottomNavItem(
-                            index: 2,
-                            icon: Icons.bar_chart_outlined,
-                            activeIcon: Icons.bar_chart_rounded,
-                            label: isTr ? 'Analiz' : 'Stats',
-                            activeColor: dynamicTimerColor,
-                            isSelected: navIndex == 2,
-                            onTap: () {
-                              HapticFeedback.lightImpact();
-                              ref.read(navigationIndexProvider.notifier).state = 2;
-                            },
-                          ),
-
-                          // 5. Achievements & Medals
-                          _buildBottomNavItem(
-                            index: 3,
-                            icon: Icons.emoji_events_outlined,
-                            activeIcon: Icons.emoji_events_rounded,
-                            label: isTr ? 'Ödüller' : 'Awards',
-                            activeColor: dynamicTimerColor,
-                            isSelected: navIndex == 3,
-                            onTap: () {
-                              HapticFeedback.lightImpact();
-                              ref.read(navigationIndexProvider.notifier).state = 3;
-                            },
-                          ),
-                        ],
-                      );
-                    },
-                  ),
-                ),
-              ),
-            ),
-            ),
+            child: DashboardBottomBar(activeColor: dynamicTimerColor),
           ),
         ],
       ),
