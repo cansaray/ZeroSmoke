@@ -5,7 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../constants.dart';
 import '../auth/presentation/providers/user_provider.dart';
 
-final Provider<MonetizationService> monetizationServiceProvider = Provider<MonetizationService>((ProviderRef<MonetizationService> ref) => MonetizationService(ref));
+final Provider<MonetizationService> monetizationServiceProvider = Provider<MonetizationService>((Ref ref) => MonetizationService(ref));
 
 class MonetizationService {
   final Ref ref;
@@ -13,7 +13,7 @@ class MonetizationService {
   MonetizationService(this.ref);
 
   Future<void> init() async {
-    await Purchases.setLogLevel(LogLevel.debug);
+    await Purchases.setLogLevel(kDebugMode ? LogLevel.debug : LogLevel.error);
 
     PurchasesConfiguration? configuration;
     if (Platform.isAndroid) {

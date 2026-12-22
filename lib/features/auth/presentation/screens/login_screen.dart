@@ -5,8 +5,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:google_sign_in/google_sign_in.dart';
-import 'package:zero_smoke/features/auth/services/auth_service.dart';
-import 'package:zero_smoke/features/auth/providers/auth_provider.dart';
+import 'package:zero_smoke/core/auth/data/auth_service.dart';
+import 'package:zero_smoke/core/localization/dynamic_translations.dart';
+import 'package:zero_smoke/core/localization/locale_provider.dart';
 import 'package:zero_smoke/core/theme/day_cycle_controller.dart';
 import '../../../../core/services/preferences_service.dart';
 import 'package:zero_smoke/l10n/app_localizations.dart';
@@ -29,7 +30,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> with SingleTickerProv
   String? _errorMessage;
 
   bool _rememberEmail = false;
-  bool _rememberPassword = false;
   bool _obscurePassword = true;
 
   @override
@@ -46,22 +46,15 @@ class _LoginScreenState extends ConsumerState<LoginScreen> with SingleTickerProv
 
   Future<void> _loadPreferences() async {
     final PreferencesService prefs = ref.read(preferencesServiceProvider);
+    unawaited(prefs.purgeLegacySavedPassword());
     _rememberEmail = prefs.rememberEmail;
-    _rememberPassword = prefs.rememberPassword;
-    
+
     final String? email = _rememberEmail ? await prefs.savedEmail : "";
-    final String? password = _rememberPassword ? await prefs.savedPassword : "";
-    
+
     if (mounted) {
       setState(() {
         _emailController.text = email ?? "";
-        _passwordController.text = password ?? "";
       });
-    }
-
-    if (_isLogin && _rememberEmail && _rememberPassword && 
-        _emailController.text.isNotEmpty && _passwordController.text.isNotEmpty) {
-      if (mounted) unawaited(_submit(skipValidation: true));
     }
   }
 
@@ -99,7 +92,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> with SingleTickerProv
       }
 
       if (_rememberEmail) await prefs.saveEmail(email);
-      if (_rememberPassword) await prefs.savePassword(password);
       
     } catch (e) {
       setState(() {
@@ -214,12 +206,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> with SingleTickerProv
                               textColor: subtitleColor,
                               activeColor: accentColor,
                               onChanged: (bool? val) {
+                                final bool remember = val ?? false;
                                 setState(() {
-                                  _rememberEmail = val!;
-                                  _rememberPassword = val;
+                                  _rememberEmail = remember;
                                 });
-                                ref.read(preferencesServiceProvider).setRememberEmail(val!);
-                                ref.read(preferencesServiceProvider).setRememberPassword(val);
+                                ref.read(preferencesServiceProvider).setRememberEmail(remember);
                               },
                             ),
 
@@ -343,7 +334,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> with SingleTickerProv
                                     });
                                     scaffoldMessenger.showSnackBar(
                                       SnackBar(
-                                        content: Text("${DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'login_failed')}: $e"),
+                                        content: Text("${DynamicTranslations.get(ref.read(localeProvider).languageCode, 'login_failed')}: $e"),
                                         backgroundColor: Colors.redAccent,
                                         behavior: SnackBarBehavior.floating,
                                       ),
@@ -386,7 +377,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> with SingleTickerProv
                             const SizedBox(height: 24),
                             Center(
                               child: Text(
-                                "${l10n?.appBrandName ?? 'Nefes+'} • ${l10n?.createdBy ?? 'Dumanı Dağıt, Renkleri Yaşa'}",
+                                "${l10n.appBrandName} • ${l10n.createdBy}",
                                 style: GoogleFonts.plusJakartaSans(
                                   color: footerTextColor,
                                   fontSize: 11,

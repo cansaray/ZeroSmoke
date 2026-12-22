@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../services/auth_service.dart';
+export 'package:zero_smoke/core/auth/data/auth_service.dart'
+    show AuthService, authServiceProvider, authStateProvider;
 
 /// Offline Local User Class for 100% Offline-First Architecture
 class LocalUser {
@@ -14,10 +15,6 @@ class LocalUser {
   });
 }
 
-final Provider<LocalUser?> currentUserProvider = Provider<LocalUser?>((ref) {
+final Provider<LocalUser?> currentUserProvider = Provider<LocalUser?>((Ref ref) {
   return const LocalUser();
-});
-
-final authServiceProvider = Provider<AuthService>((ref) {
-  return AuthService();
 });

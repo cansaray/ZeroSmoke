@@ -472,7 +472,7 @@ class HeroTimerCard extends ConsumerWidget {
                 const SizedBox(width: 4),
                 Expanded(
                   flex: 9,
-                  child: _buildMassive3DSecondsCounter(seconds, primaryColor),
+                  child: _buildMassive3DSecondsCounter(seconds, primaryColor, activeLang),
                 ),
               ],
             ),
@@ -655,12 +655,18 @@ class HeroTimerCard extends ConsumerWidget {
               '$apexValue',
               textAlign: TextAlign.center,
               style: GoogleFonts.rajdhani(
-                fontSize: 84,
+                fontSize: 92,
                 fontWeight: FontWeight.w900,
                 color: Colors.white,
-                letterSpacing: -1.0,
+                letterSpacing: -1.5,
                 fontFeatures: const <FontFeature>[
                   FontFeature.tabularFigures(),
+                ],
+                shadows: <Shadow>[
+                  Shadow(
+                    color: primaryColor.withValues(alpha: 0.45),
+                    blurRadius: 18,
+                  ),
                 ],
               ),
             ),
@@ -672,7 +678,7 @@ class HeroTimerCard extends ConsumerWidget {
                 style: GoogleFonts.plusJakartaSans(
                   fontSize: unitFontSize,
                   fontWeight: FontWeight.w900,
-                  color: Colors.white.withValues(alpha: 0.35),
+                  color: Colors.white.withValues(alpha: 0.65),
                   letterSpacing: 2.0,
                 ),
               ),
@@ -683,20 +689,40 @@ class HeroTimerCard extends ConsumerWidget {
     );
   }
 
-  Widget _buildMassive3DSecondsCounter(int seconds, Color primaryColor) {
+  Widget _buildMassive3DSecondsCounter(int seconds, Color primaryColor, String activeLang) {
+    final String secLabel = activeLang == 'tr' ? 'SANİYE' : 'SEC';
     return Center(
       child: FittedBox(
-        fit: BoxFit.contain,
+        fit: BoxFit.scaleDown,
         child: Transform.translate(
-          offset: const Offset(10, 0),
-          child: Text(
-            seconds.toString().padLeft(2, '0'),
-            style: GoogleFonts.rajdhani(
-              fontSize: 108,
-              fontWeight: FontWeight.w900,
-              color: Colors.white,
-              letterSpacing: -3,
-            ),
+          offset: const Offset(6, 0),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              Text(
+                seconds.toString().padLeft(2, '0'),
+                style: GoogleFonts.rajdhani(
+                  fontSize: 64,
+                  fontWeight: FontWeight.w800,
+                  color: Colors.white.withValues(alpha: 0.88),
+                  letterSpacing: -1.5,
+                  height: 0.95,
+                  fontFeatures: const <FontFeature>[
+                    FontFeature.tabularFigures(),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                secLabel,
+                style: GoogleFonts.plusJakartaSans(
+                  fontSize: 9.5,
+                  fontWeight: FontWeight.w800,
+                  color: primaryColor.withValues(alpha: 0.85),
+                  letterSpacing: 1.8,
+                ),
+              ),
+            ],
           ),
         ),
       ),

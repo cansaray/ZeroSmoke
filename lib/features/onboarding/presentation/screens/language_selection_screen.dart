@@ -8,6 +8,7 @@ import '../../../../core/localization/locale_provider.dart';
 import '../../../../core/services/preferences_service.dart';
 import '../../../../core/theme/day_cycle_controller.dart';
 import '../../../../core/theme/day_cycle_theme.dart';
+import '../../../../core/theme/smoke_free_color_engine.dart';
 import 'onboarding_screen.dart';
 
 class LanguageSelectionScreen extends ConsumerStatefulWidget {
@@ -102,6 +103,10 @@ class _LanguageSelectionScreenState extends ConsumerState<LanguageSelectionScree
     final DayCycleTheme theme = DayCycleTheme.of(context) ??
         ref.watch(dayCycleThemeProvider) ??
         DayCycleTheme.ofTime(dateTime: DateTime.now());
+    final Color accentColor = SmokeFreeColorEngine.getColorFromQuitDate(
+      ref.read(preferencesServiceProvider).savedQuitDate,
+    );
+    final Color onAccentColor = SmokeFreeColorEngine.contrastOn(accentColor);
 
     return Scaffold(
       body: Container(
@@ -183,7 +188,7 @@ class _LanguageSelectionScreenState extends ConsumerState<LanguageSelectionScree
                       final AppLanguage lang = supportedAppLanguages[index];
                       final bool isSelected = lang.code == _selectedLanguageCode;
 
-                      return _buildLanguageCard(lang, isSelected, theme);
+                      return _buildLanguageCard(lang, isSelected, theme, accentColor, onAccentColor);
                     },
                   ),
                 ),
@@ -199,7 +204,7 @@ class _LanguageSelectionScreenState extends ConsumerState<LanguageSelectionScree
                     borderRadius: BorderRadius.circular(20),
                     boxShadow: <BoxShadow>[
                       BoxShadow(
-                        color: theme.accentColor.withValues(alpha: 0.35),
+                        color: accentColor.withValues(alpha: 0.35),
                         blurRadius: 18,
                         offset: const Offset(0, 6),
                       ),
@@ -208,8 +213,8 @@ class _LanguageSelectionScreenState extends ConsumerState<LanguageSelectionScree
                   child: ElevatedButton(
                     onPressed: _saveAndProceed,
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: theme.accentColor,
-                      foregroundColor: theme.isLightPhase ? Colors.white : Colors.black87,
+                      backgroundColor: accentColor,
+                      foregroundColor: onAccentColor,
                       elevation: 0,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(20),
@@ -239,6 +244,8 @@ class _LanguageSelectionScreenState extends ConsumerState<LanguageSelectionScree
     AppLanguage lang,
     bool isSelected,
     DayCycleTheme theme,
+    Color accentColor,
+    Color onAccentColor,
   ) {
     return ClipRRect(
       borderRadius: BorderRadius.circular(20),
@@ -249,17 +256,17 @@ class _LanguageSelectionScreenState extends ConsumerState<LanguageSelectionScree
           curve: Curves.easeInOut,
           decoration: BoxDecoration(
             color: isSelected
-                ? theme.accentColor.withValues(alpha: theme.isLightPhase ? 0.22 : 0.28)
+                ? accentColor.withValues(alpha: theme.isLightPhase ? 0.22 : 0.24)
                 : theme.glassCardColor,
             borderRadius: BorderRadius.circular(20),
             border: Border.all(
-              color: isSelected ? theme.accentColor : theme.glassBorderColor,
+              color: isSelected ? accentColor : theme.glassBorderColor,
               width: isSelected ? 2.5 : 1.0,
             ),
             boxShadow: isSelected
                 ? <BoxShadow>[
                     BoxShadow(
-                      color: theme.accentColor.withValues(alpha: 0.35),
+                      color: accentColor.withValues(alpha: 0.32),
                       blurRadius: 16,
                       spreadRadius: 1,
                     ),
@@ -294,9 +301,9 @@ class _LanguageSelectionScreenState extends ConsumerState<LanguageSelectionScree
                         height: 22,
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          color: isSelected ? theme.accentColor : Colors.transparent,
+                          color: isSelected ? accentColor : Colors.transparent,
                           border: Border.all(
-                            color: isSelected ? theme.accentColor : theme.textSecondary.withValues(alpha: 0.4),
+                            color: isSelected ? accentColor : theme.textSecondary.withValues(alpha: 0.4),
                             width: 1.5,
                           ),
                         ),
@@ -304,7 +311,7 @@ class _LanguageSelectionScreenState extends ConsumerState<LanguageSelectionScree
                             ? Icon(
                                 Icons.check_rounded,
                                 size: 14,
-                                color: theme.isLightPhase ? Colors.white : Colors.black,
+                                color: onAccentColor,
                               )
                             : null,
                       ),

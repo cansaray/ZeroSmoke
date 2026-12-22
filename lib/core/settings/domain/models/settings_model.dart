@@ -1,4 +1,4 @@
-import 'package:isar/isar.dart';
+import 'package:isar_community/isar.dart';
 
 part 'settings_model.g.dart';
 
@@ -39,7 +39,7 @@ class SettingsModel {
       languageCode: map['languageCode'] ?? 'en',
       fontFamily: map['fontFamily'] ?? 'Poppins',
       themeId: map['themeId'] ?? 'default',
-      isDynamicTheme: map['isDynamicTheme'] ?? true,
+      isDynamicTheme: map['isDynamicTheme'] ?? false,
       lastModified: map['lastModified'] != null ? DateTime.parse(map['lastModified']) : null,
       lastAdWatch: map['lastAdWatch'] != null ? DateTime.parse(map['lastAdWatch']) : null,
     );

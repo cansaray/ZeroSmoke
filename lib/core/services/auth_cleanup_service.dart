@@ -2,10 +2,11 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:zero_smoke/core/localization/dynamic_translations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/database/isar_service.dart';
+import '../../features/dashboard/presentation/providers/dashboard_provider.dart';
 import 'currency_rate_service.dart';
 import 'notification_service.dart';
+import 'preferences_service.dart';
 
 /// Centralized service handling coordinated local data resets and resource cleanup.
 class AuthCleanupService {
@@ -40,13 +41,14 @@ class AuthCleanupService {
         _safeExecute(() => CurrencyRateService.clearRatesAndCache(), 'Currency cache eviction'),
         _safeExecute(() => cancelSensorSubscriptions(), 'Sensor subscriptions cancel'),
         _safeExecute(() async {
-          final prefs = await SharedPreferences.getInstance();
-          await prefs.clear();
+          final PreferencesService prefs = ref.read(preferencesServiceProvider);
+          await prefs.clearAll();
 
-          final isar = await IsarService().db;
+          final isar = await ref.read(isarServiceProvider).db;
           await isar.writeTxn(() async {
             await isar.clear();
           });
+          ref.invalidate(dashboardNotifierProvider);
         }, 'Local Database & Preferences Wipe'),
       ]);
 

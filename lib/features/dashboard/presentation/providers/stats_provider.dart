@@ -1,8 +1,8 @@
 import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import '../../../../core/database/isar_service.dart';
 import '../../domain/models/user_stats.dart';
+import '../../domain/repositories/dashboard_repository.dart';
 import '../../models/health_milestone.dart';
 
 part 'stats_provider.g.dart';
@@ -13,8 +13,8 @@ class UserStatsNotifier extends _$UserStatsNotifier {
   FutureOr<UserStats?> build() async {
     try {
       debugPrint("UserStatsNotifier: Building...");
-      final IsarService isar = ref.watch(isarServiceProvider);
-      final UserStats? stats = await isar.getUserStats();
+      final DashboardRepository repo = ref.watch(dashboardRepositoryProvider);
+      final UserStats? stats = await repo.getUserStats();
       debugPrint("UserStatsNotifier: Stats loaded: ${stats != null}");
       return stats;
     } catch (e, stack) {
@@ -25,17 +25,17 @@ class UserStatsNotifier extends _$UserStatsNotifier {
   }
 
   Future<void> updateStats(UserStats stats) async {
-    final IsarService isar = ref.read(isarServiceProvider);
-    await isar.saveUserStats(stats);
-    
+    final DashboardRepository repo = ref.read(dashboardRepositoryProvider);
+    await repo.saveUserStats(stats);
+
     // Immediately update state locally for zero lag (< 10ms)
-    state = AsyncData(stats);
+    state = AsyncData<UserStats?>(stats);
     ref.invalidate(quitStatsProvider);
   }
 
   Future<void> setActiveDreamChestGoal(String name, double cost) async {
-    final IsarService isar = ref.read(isarServiceProvider);
-    final UserStats stats = await isar.getUserStats() ?? UserStats();
+    final DashboardRepository repo = ref.read(dashboardRepositoryProvider);
+    final UserStats stats = await repo.getUserStats() ?? UserStats();
     stats.dreamChestName = name;
     stats.dreamChestCost = cost;
     await updateStats(stats);
@@ -44,22 +44,28 @@ class UserStatsNotifier extends _$UserStatsNotifier {
   Future<void> reportRelapse() async {
     if (state.value == null) return;
     final UserStats stats = state.value!;
-    
+
     // Calculate current streak duration to add to total volume
     final Duration currentStreakDuration = DateTime.now().difference(stats.quitDate);
-    final int additionalSeconds = currentStreakDuration.inSeconds;
+    final int additionalSeconds = currentStreakDuration.inSeconds.clamp(0, 1 << 31);
 
     final UserStats updatedStats = UserStats()
       ..id = stats.id
+      ..uid = stats.uid
       ..quitDate = DateTime.now() // Reset streak
       ..dailyConsumption = stats.dailyConsumption
       ..packetCost = stats.packetCost
       ..cigarettesInPacket = stats.cigarettesInPacket
+      ..yearsSmoked = stats.yearsSmoked
+      ..mainMotivation = stats.mainMotivation
+      ..criticalCrisisHour = stats.criticalCrisisHour
       ..dreamChestName = stats.dreamChestName
       ..dreamChestCost = stats.dreamChestCost
       ..longestStreakDays = stats.longestStreakDays
       ..highestSavingsPR = stats.highestSavingsPR
-      ..totalVolumeSeconds = stats.totalVolumeSeconds + additionalSeconds;
+      ..totalVolumeSeconds = stats.totalVolumeSeconds + additionalSeconds
+      ..userPath = stats.userPath
+      ..userAge = stats.userAge;
 
     await updateStats(updatedStats);
   }

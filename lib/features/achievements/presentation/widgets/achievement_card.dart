@@ -1,6 +1,7 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../../../../core/localization/dynamic_translations.dart';
 import '../../domain/models/achievement_model.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../dashboard/presentation/widgets/particle_painter.dart';
@@ -106,7 +107,7 @@ class _AchievementCardState extends State<AchievementCard> with TickerProviderSt
             decoration: BoxDecoration(
               color: const Color(0xFF1A1A1A),
               borderRadius: BorderRadius.circular(32),
-              border: Border.all(color: _getTierColor(widget.achievement.tier).withOpacity(0.3)),
+              border: Border.all(color: _getTierColor(widget.achievement.tier).withValues(alpha: 0.3)),
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -137,7 +138,10 @@ class _AchievementCardState extends State<AchievementCard> with TickerProviderSt
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                     minimumSize: const Size(double.infinity, 50),
                   ),
-                  child: Text(DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'btn_continue').toUpperCase(), style: TextStyle(fontWeight: FontWeight.bold)),
+                  child: Text(
+                    DynamicTranslations.get(Localizations.localeOf(context).languageCode, 'btn_continue').toUpperCase(),
+                    style: const TextStyle(fontWeight: FontWeight.bold),
+                  ),
                 ),
               ],
             ),
@@ -172,13 +176,13 @@ class _AchievementCardState extends State<AchievementCard> with TickerProviderSt
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
                     color: widget.isUnlocked 
-                        ? tierColor.withOpacity(0.15) 
-                        : Colors.white.withOpacity(0.08),
+                        ? tierColor.withValues(alpha: 0.15) 
+                        : Colors.white.withValues(alpha: 0.08),
                     borderRadius: BorderRadius.circular(28),
                     border: Border.all(
                       color: widget.isUnlocked 
-                          ? tierColor.withOpacity(0.35) 
-                          : Colors.white.withOpacity(0.20),
+                          ? tierColor.withValues(alpha: 0.35) 
+                          : Colors.white.withValues(alpha: 0.20),
                       width: 0.5,
                     ),
                   ),
@@ -213,7 +217,7 @@ class _AchievementCardState extends State<AchievementCard> with TickerProviderSt
                                 overflow: TextOverflow.ellipsis,
                                 style: theme.textTheme.bodySmall?.copyWith(
                                   fontSize: 9.5,
-                                  color: Colors.white.withOpacity(0.85),
+                                  color: Colors.white.withValues(alpha: 0.85),
                                 ),
                               ),
                             ],

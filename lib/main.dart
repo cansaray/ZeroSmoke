@@ -13,7 +13,6 @@ import 'package:intl/intl.dart';
 import 'package:workmanager/workmanager.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:wakelock_plus/wakelock_plus.dart';
 
 import 'package:zero_smoke/l10n/app_localizations.dart';
 import 'package:zero_smoke/core/localization/locale_provider.dart';
@@ -28,6 +27,11 @@ import 'package:zero_smoke/core/services/currency_rate_service.dart';
 import 'package:zero_smoke/core/theme/day_cycle_theme.dart';
 import 'package:zero_smoke/core/theme/day_cycle_controller.dart';
 
+import 'package:zero_smoke/core/database/isar_service.dart';
+import 'package:zero_smoke/features/dashboard/data/repositories/isar_crisis_log_repository.dart';
+import 'package:zero_smoke/features/dashboard/data/repositories/isar_dashboard_repository.dart';
+import 'package:zero_smoke/features/dashboard/domain/repositories/crisis_log_repository.dart';
+import 'package:zero_smoke/features/dashboard/domain/repositories/dashboard_repository.dart';
 import 'package:zero_smoke/features/dashboard/presentation/providers/milestone_provider.dart';
 import 'package:zero_smoke/features/onboarding/presentation/screens/splash_screen.dart';
 
@@ -69,7 +73,13 @@ class AppObserver extends ProviderObserver {
     Object error,
     StackTrace stackTrace,
     ProviderContainer container,
-  ) {}
+  ) {
+    if (kDebugMode) {
+      debugPrint('Provider ${provider.name ?? provider.runtimeType} failed: $error');
+    } else {
+      unawaited(FirebaseCrashlytics.instance.recordError(error, stackTrace));
+    }
+  }
 }
 
 Future<void> _precacheFonts() async {
@@ -113,6 +123,12 @@ void main() async {
     observers: <ProviderObserver>[AppObserver()],
     overrides: <Override>[
       preferencesServiceProvider.overrideWithValue(PreferencesService(prefs, secureStorage)),
+      dashboardRepositoryProvider.overrideWith(
+        (Ref ref) => IsarDashboardRepository(ref.watch(isarServiceProvider)),
+      ),
+      crisisLogRepositoryProvider.overrideWith(
+        (Ref ref) => IsarCrisisLogRepository(ref.watch(isarServiceProvider)),
+      ),
     ],
   );
 
@@ -162,40 +178,11 @@ Future<void> _initializeDeferredServices(ProviderContainer container) async {
   }
 }
 
-class ZeroSmokeApp extends ConsumerStatefulWidget {
+class ZeroSmokeApp extends ConsumerWidget {
   const ZeroSmokeApp({super.key});
 
   @override
-  ConsumerState<ZeroSmokeApp> createState() => _ZeroSmokeAppState();
-}
-
-class _ZeroSmokeAppState extends ConsumerState<ZeroSmokeApp> with WidgetsBindingObserver {
-  
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addObserver(this);
-    WakelockPlus.enable();
-  }
-
-  @override
-  void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) {
-      WakelockPlus.enable();
-    } else if (state == AppLifecycleState.paused || state == AppLifecycleState.inactive) {
-      WakelockPlus.disable();
-    }
-  }
-
-  @override
-  void dispose() {
-    WidgetsBinding.instance.removeObserver(this);
-    WakelockPlus.disable();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final Locale locale = ref.watch(localeProvider);
     final ThemeData themeData = ref.watch(themeDataProvider);
     
@@ -223,7 +210,9 @@ class _ZeroSmokeAppState extends ConsumerState<ZeroSmokeApp> with WidgetsBinding
               ],
             ),
           ),
-          child: child ?? const SizedBox.shrink(),
+          child: RepaintBoundary(
+            child: child ?? const SizedBox.shrink(),
+          ),
         );
       },
       onGenerateRoute: AppRouter.onGenerateRoute,

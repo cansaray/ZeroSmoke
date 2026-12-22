@@ -98,4 +98,33 @@ class SmokeFreeColorEngine {
     }
     return getColorForDuration(duration);
   }
+
+  /// Returns a WCAG-accessible foreground text/icon color for any stage accent color.
+  static Color contrastOn(Color background) {
+    return ThemeData.estimateBrightnessForColor(background) == Brightness.light
+        ? const Color(0xFF0A1428)
+        : Colors.white;
+  }
+
+  /// Returns a localized stage label matching the dynamic color level for a duration.
+  static String getStageLabel(Duration duration, {bool isTurkish = true}) {
+    final int minutes = duration.inMinutes;
+    final int hours = duration.inHours;
+    final int days = duration.inDays;
+
+    if (minutes < 20) return isTurkish ? 'İlk Kıvılcım' : 'First Spark';
+    if (hours < 1) return isTurkish ? 'Detoks Başlangıcı' : 'Detox Start';
+    if (hours < 3) return isTurkish ? 'İlk Denge' : 'First Balance';
+    if (hours < 8) return isTurkish ? 'Oksijen Yükselişi' : 'Oxygen Rise';
+    if (hours < 24) return isTurkish ? 'İlk 24 Saat' : 'First 24 Hours';
+    if (days < 2) return isTurkish ? 'Zümrüt Adım' : 'Emerald Step';
+    if (days < 3) return isTurkish ? 'Temiz Nefes' : 'Clean Breath';
+    if (days < 7) return isTurkish ? 'İlk Hafta' : 'First Week';
+    if (days < 14) return isTurkish ? 'Güçlü Ritim' : 'Strong Rhythm';
+    if (days < 30) return isTurkish ? 'Çelik İrade' : 'Steel Will';
+    if (days < 90) return isTurkish ? 'Özgür Yaşam' : 'Free Life';
+    if (days < 180) return isTurkish ? 'Usta Seviye' : 'Master Level';
+    if (days < 365) return isTurkish ? 'Efsanevi Yol' : 'Legendary Path';
+    return isTurkish ? 'Şampiyon' : 'Champion';
+  }
 }

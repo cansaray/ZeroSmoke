@@ -151,9 +151,10 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with TickerProvider
         DayCycleTheme.ofTime(dateTime: DateTime.now());
 
     final QuitStats? stats = ref.watch(quitStatsProvider).value;
+    final DateTime? savedQuitDate = ref.read(preferencesServiceProvider).savedQuitDate;
     final Color accentColor = stats != null
         ? SmokeFreeColorEngine.getColorForDuration(stats.duration)
-        : theme.accentColor;
+        : SmokeFreeColorEngine.getColorFromQuitDate(savedQuitDate);
 
     final AppLocalizations? l10n = AppLocalizations.of(context);
     final String langCode = ref.watch(localeProvider).languageCode;

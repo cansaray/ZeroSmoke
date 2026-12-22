@@ -26,3 +26,14 @@ android/.gradle/
 .aider*
 # Widget Preview related
 .widget_preview/
+
+# Crash dumps, logs, coverage & local artifacts
+**/hs_err_pid*.log
+**/replay_pid*.log
+analysis.log
+analysis.txt
+coverage/
+.artifacts/
+android/key.properties
+*.jks
+*.keystore

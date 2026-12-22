@@ -1,7 +1,7 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import '../../../../core/database/isar_service.dart';
 import '../../../../core/services/health_service.dart';
 import '../../domain/models/urge_log.dart';
+import '../../domain/repositories/crisis_log_repository.dart';
 import 'forecasting_provider.dart';
 
 part 'crisis_log_provider.g.dart';
@@ -10,8 +10,8 @@ part 'crisis_log_provider.g.dart';
 class CrisisLogNotifier extends _$CrisisLogNotifier {
   @override
   FutureOr<List<UrgeLog>> build() async {
-    final isar = ref.watch(isarServiceProvider);
-    return await isar.getUrgeLogs();
+    final CrisisLogRepository repo = ref.watch(crisisLogRepositoryProvider);
+    return repo.getUrgeLogs();
   }
 
   Future<void> logUrge({
@@ -20,23 +20,23 @@ class CrisisLogNotifier extends _$CrisisLogNotifier {
     String? notes,
     String? sleepQuality,
   }) async {
-    final isar = ref.read(isarServiceProvider);
-    final health = ref.read(healthServiceProvider);
-    
-    // Bio-Feedback Sync
-    final bioMetrics = await health.getCrisisBioMetrics();
-    
-    // AI Forecasting Risk Score
-    final riskScore = await ref.read(riskForecastingNotifierProvider.notifier).getCurrentRiskScore();
-    
-    // AI Sentiment Analysis (Mock)
-    final sentiment = _analyzeSentiment(notes);
-    
-    // Mock Environmental Data
-    final weather = _getMockWeather();
-    final location = _getMockLocation();
+    final CrisisLogRepository repo = ref.read(crisisLogRepositoryProvider);
+    final HealthService health = ref.read(healthServiceProvider);
 
-    final log = UrgeLog()
+    // Bio-Feedback Sync
+    final Map<String, dynamic> bioMetrics = await health.getCrisisBioMetrics();
+
+    // AI Forecasting Risk Score
+    final double riskScore = await ref.read(riskForecastingNotifierProvider.notifier).getCurrentRiskScore();
+
+    // Sentiment Analysis
+    final String sentiment = analyzeSentiment(notes);
+
+    // Environmental context
+    final String weather = _getMockWeather();
+    final String location = _getMockLocation();
+
+    final UrgeLog log = UrgeLog()
       ..timestamp = DateTime.now()
       ..intensity = intensity
       ..trigger = trigger
@@ -49,16 +49,16 @@ class CrisisLogNotifier extends _$CrisisLogNotifier {
       ..heartRate = bioMetrics['heartRate']
       ..riskScore = riskScore;
 
-    await isar.logUrge(log);
-    
+    await repo.logUrge(log);
+
     // Refresh state
-    state = AsyncData(await isar.getUrgeLogs());
+    state = AsyncData<List<UrgeLog>>(await repo.getUrgeLogs());
   }
 
-  String _analyzeSentiment(String? text) {
+  static String analyzeSentiment(String? text) {
     if (text == null || text.isEmpty) return "Neutral";
-    final lowercase = text.toLowerCase();
-    
+    final String lowercase = text.toLowerCase();
+
     if (lowercase.contains("stres") || lowercase.contains("kızgın") || lowercase.contains("öfke")) {
       return "Öfkeli";
     }
@@ -68,7 +68,7 @@ class CrisisLogNotifier extends _$CrisisLogNotifier {
     if (lowercase.contains("mutlu") || lowercase.contains("heyecan")) {
       return "Pozitif";
     }
-    
+
     return "Neutral";
   }
 

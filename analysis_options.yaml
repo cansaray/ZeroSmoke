@@ -10,8 +10,6 @@
 include: package:flutter_lints/flutter.yaml
 
 analyzer:
-  plugins:
-    - custom_lint
   exclude:
     - "**/*.g.dart"
     - "**/*.freezed.dart"
@@ -20,29 +18,9 @@ analyzer:
     - ios/**
     - macos/**
   errors:
-    deprecated_member_use: ignore
-    analysis_options_deprecated_plugins: ignore
     # Pipeline-based severity optimization
     always_specify_types: ignore
-    prefer_final_locals: ignore
-    unawaited_futures: ignore
-
-architecture_linter:
-  layers:
-    - name: Presentation
-      path: "lib/features/.*/presentation"
-    - name: Domain
-      path: "lib/features/.*/domain"
-    - name: Data
-      path: "lib/features/.*/data"
-    - name: Infrastructure
-      path: "lib/core/database"
-  
-  rules:
-    - from: Presentation
-      cannot_import: [Data, Infrastructure]
-    - from: Domain
-      cannot_import: [Presentation, Data, Infrastructure]
+    unawaited_futures: warning
 
 linter:
   rules:

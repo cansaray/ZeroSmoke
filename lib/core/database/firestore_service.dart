@@ -4,45 +4,63 @@ import '../../features/dashboard/domain/models/user_stats.dart';
 import '../settings/domain/models/settings_model.dart';
 import '../auth/domain/models/user_model.dart';
 
-final Provider<FirestoreService> firestoreServiceProvider = Provider<FirestoreService>((ProviderRef<FirestoreService> ref) => FirestoreService());
+final Provider<FirestoreService> firestoreServiceProvider =
+    Provider<FirestoreService>((Ref ref) => FirestoreService());
 
 class FirestoreService {
   final FirebaseFirestore _db = FirebaseFirestore.instance;
 
-  // Generic upload method
   Future<void> uploadData(String uid, String collection, Map<String, dynamic> data) async {
-    await _db.collection('users').doc(uid).collection(collection).doc('data').set(data);
+    await _db.collection('users').doc(uid).collection(collection).doc('data').set(<String, dynamic>{
+      ...data,
+      'serverUpdatedAt': FieldValue.serverTimestamp(),
+    });
   }
 
-  // Specific methods for models
   Future<void> saveSettingsModel(String uid, SettingsModel settings) async {
-    await _db.collection('users').doc(uid).collection('settings').doc('current').set(settings.toMap());
+    await _db.collection('users').doc(uid).collection('settings').doc('current').set(<String, dynamic>{
+      ...settings.toMap(),
+      'serverUpdatedAt': FieldValue.serverTimestamp(),
+    });
   }
 
   Future<void> saveUserStats(String uid, UserStats stats) async {
-    await _db.collection('users').doc(uid).collection('stats').doc('current').set(stats.toMap());
+    await _db.collection('users').doc(uid).collection('stats').doc('current').set(<String, dynamic>{
+      ...stats.toMap(),
+      'serverUpdatedAt': FieldValue.serverTimestamp(),
+    });
   }
 
   Future<void> saveUserModel(String uid, UserModel user) async {
-    await _db.collection('users').doc(uid).set(user.toMap(), SetOptions(merge: true));
+    await _db.collection('users').doc(uid).set(
+      <String, dynamic>{
+        ...user.toMap(),
+        'serverUpdatedAt': FieldValue.serverTimestamp(),
+      },
+      SetOptions(merge: true),
+    );
   }
 
-  // Fetching methods
   Future<SettingsModel?> getSettingsModel(String uid) async {
-    final DocumentSnapshot<Map<String, dynamic>> doc = await _db.collection('users').doc(uid).collection('settings').doc('current').get();
-    if (doc.exists) return SettingsModel.fromMap(doc.data()!);
+    final DocumentSnapshot<Map<String, dynamic>> doc =
+        await _db.collection('users').doc(uid).collection('settings').doc('current').get();
+    final Map<String, dynamic>? data = doc.data();
+    if (doc.exists && data != null) return SettingsModel.fromMap(data);
     return null;
   }
 
   Future<UserStats?> getUserStats(String uid) async {
-    final DocumentSnapshot<Map<String, dynamic>> doc = await _db.collection('users').doc(uid).collection('stats').doc('current').get();
-    if (doc.exists) return UserStats.fromMap(doc.data()!);
+    final DocumentSnapshot<Map<String, dynamic>> doc =
+        await _db.collection('users').doc(uid).collection('stats').doc('current').get();
+    final Map<String, dynamic>? data = doc.data();
+    if (doc.exists && data != null) return UserStats.fromMap(data);
     return null;
   }
 
   Future<UserModel?> getUserModel(String uid) async {
     final DocumentSnapshot<Map<String, dynamic>> doc = await _db.collection('users').doc(uid).get();
-    if (doc.exists) return UserModel.fromMap(doc.data()!);
+    final Map<String, dynamic>? data = doc.data();
+    if (doc.exists && data != null) return UserModel.fromMap(data);
     return null;
   }
 }

@@ -11,7 +11,7 @@ echo "🚀 Running optimized pre-commit checks..."
 echo -n "🎨 Formatting changed files... "
 CHANGED_FILES=$(git diff --cached --name-only | grep "\.dart$")
 if [ -n "$CHANGED_FILES" ]; then
-  flutter format $CHANGED_FILES > /dev/null 2>&1
+  dart format $CHANGED_FILES > /dev/null 2>&1
   git add $CHANGED_FILES
   echo -e "${GREEN}Done${NC}"
 else

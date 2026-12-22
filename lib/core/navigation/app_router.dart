@@ -36,7 +36,6 @@ abstract class AppRouter {
   static const String mainNavigation = '/main';
   static const String savingsDetail = '/savings_detail';
   static const String avoidedDetail = '/avoided_detail';
-  static const String dayCycleDemo = '/day_cycle_demo';
   static const String analyticsDashboard = '/analytics_dashboard';
   static const String languageSelection = '/language_selection';
   static const String aodScreen = '/aod_screen';
@@ -91,19 +90,6 @@ abstract class AppRouter {
             );
           },
         );
-      case dayCycleDemo:
-        return CupertinoPageRoute<dynamic>(
-          builder: (_) => const Scaffold(
-            backgroundColor: Color(0xFF0F1115),
-            body: Center(
-              child: Text(
-                "Premium Dark Theme Aktif",
-                style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
-              ),
-            ),
-          ),
-          settings: settings,
-        );
       case analyticsDashboard:
         return CupertinoPageRoute<dynamic>(
           builder: (_) => const AnalyticsDashboard(),
@@ -131,7 +117,7 @@ abstract class AppRouter {
         backgroundColor: const Color(0xFF0D0F12),
         appBar: AppBar(
           backgroundColor: Colors.transparent,
-          title: Text('Page Not Found'),
+          title: const Text('Page Not Found'),
         ),
         body: const Center(
           child: Text(

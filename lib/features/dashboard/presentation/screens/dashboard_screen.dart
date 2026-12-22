@@ -313,6 +313,13 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
 
       final String? lastLoggedDate = prefs.getString(_prefDailyMoodKey);
 
+      // Avoid interrupting the user's very first impression right after onboarding;
+      // record today silently and prompt starting from the next day (or on manual tap).
+      if (lastLoggedDate == null) {
+        await prefs.setString(_prefDailyMoodKey, todayStr);
+        return;
+      }
+
       if (lastLoggedDate != todayStr && mounted) {
         await prefs.setString(_prefDailyMoodKey, todayStr);
 
@@ -642,11 +649,13 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
     );
   }
 
-  /// Bottom Navigation Item with Interactive Glowing Selection Pill
+  /// Bottom Navigation Item with Interactive Glowing Selection Pill & Label
   Widget _buildBottomNavItem({
     required int index,
     required IconData icon,
     required IconData activeIcon,
+    required String label,
+    required Color activeColor,
     required bool isSelected,
     required VoidCallback onTap,
   }) {
@@ -654,38 +663,53 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: AnimatedScale(
-        scale: isSelected ? 1.08 : 1.0,
+        scale: isSelected ? 1.05 : 1.0,
         duration: const Duration(milliseconds: 200),
         curve: Curves.easeOutCubic,
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 250),
           curve: Curves.easeOutCubic,
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
           decoration: BoxDecoration(
             color: isSelected
-                ? const Color(0xFF00E5FF).withValues(alpha: 0.18)
+                ? activeColor.withValues(alpha: 0.16)
                 : Colors.transparent,
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
               color: isSelected
-                  ? const Color(0xFF00E5FF).withValues(alpha: 0.40)
+                  ? activeColor.withValues(alpha: 0.42)
                   : Colors.transparent,
               width: 1,
             ),
             boxShadow: isSelected
-                ? [
+                ? <BoxShadow>[
                     BoxShadow(
-                      color: const Color(0xFF00E5FF).withValues(alpha: 0.25),
+                      color: activeColor.withValues(alpha: 0.24),
                       blurRadius: 12,
                       spreadRadius: 1,
                     ),
                   ]
-                : [],
+                : <BoxShadow>[],
           ),
-          child: Icon(
-            isSelected ? activeIcon : icon,
-            color: isSelected ? const Color(0xFF00E5FF) : Colors.white54,
-            size: 22,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: <Widget>[
+              Icon(
+                isSelected ? activeIcon : icon,
+                color: isSelected ? activeColor : Colors.white.withValues(alpha: 0.72),
+                size: 21,
+              ),
+              const SizedBox(height: 2),
+              Text(
+                label,
+                style: GoogleFonts.plusJakartaSans(
+                  fontSize: 9.5,
+                  fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
+                  color: isSelected ? activeColor : Colors.white.withValues(alpha: 0.62),
+                ),
+              ),
+            ],
           ),
         ),
       ),
@@ -851,13 +875,11 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                         child: Consumer(
                           builder: (context, ref, _) {
                             final mood = ref.watch(selectedMoodProvider);
-                            final liveMetrics = ref.watch(quitStatsProvider).value;
-                            final int currentSeconds = (liveMetrics?.duration.inSeconds ?? 0) % 60;
 
                             return AnimatedBuilder(
                               animation: _moodRollController,
                               builder: (context, child) {
-                                final bool canRoll = _showAppName && (mood?.level == 4);
+                                final bool canRoll = _showAppName && (mood.level == 4);
                                 if (!canRoll && (_moodRollController.isAnimating || _moodRollController.value > 0)) {
                                   _moodRollController.stop();
                                   _moodRollController.reset();
@@ -886,12 +908,28 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                                         );
                                       },
                                       behavior: HitTestBehavior.opaque,
-                                      child: AnimatedMoodEmoji(
-                                        emoji: mood?.emoji ?? "😐",
-                                        level: mood?.level ?? 2,
-                                        size: 32,
-                                        seconds: currentSeconds,
-                                        isRolling: isRollingNow,
+                                      child: Container(
+                                        width: 38,
+                                        height: 38,
+                                        decoration: BoxDecoration(
+                                          shape: BoxShape.circle,
+                                          color: mood.color.withValues(alpha: 0.16),
+                                          border: Border.all(
+                                            color: mood.color.withValues(alpha: 0.55),
+                                            width: 1.4,
+                                          ),
+                                          boxShadow: <BoxShadow>[
+                                            BoxShadow(
+                                              color: mood.color.withValues(alpha: 0.25),
+                                              blurRadius: 10,
+                                            ),
+                                          ],
+                                        ),
+                                        child: Icon(
+                                          mood.icon,
+                                          color: mood.color,
+                                          size: 20,
+                                        ),
                                       ),
                                     ),
                                   ),
@@ -1370,16 +1408,19 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                   ),
                   child: Consumer(
                     builder: (context, ref, child) {
-                      final navIndex = ref.watch(navigationIndexProvider);
+                      final int navIndex = ref.watch(navigationIndexProvider);
+                      final bool isTr = ref.watch(localeProvider).languageCode == 'tr';
 
                       return Row(
                         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                        children: [
+                        children: <Widget>[
                           // 1. Dashboard (Home)
                           _buildBottomNavItem(
                             index: 0,
                             icon: Icons.space_dashboard_outlined,
                             activeIcon: Icons.space_dashboard_rounded,
+                            label: isTr ? 'Ana Sayfa' : 'Home',
+                            activeColor: dynamicTimerColor,
                             isSelected: navIndex == 0,
                             onTap: () {
                               HapticFeedback.lightImpact();
@@ -1392,6 +1433,8 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                             index: 1,
                             icon: Icons.favorite_outline_rounded,
                             activeIcon: Icons.favorite_rounded,
+                            label: isTr ? 'Sağlık' : 'Health',
+                            activeColor: dynamicTimerColor,
                             isSelected: navIndex == 1,
                             onTap: () {
                               HapticFeedback.lightImpact();
@@ -1407,6 +1450,8 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                             index: 2,
                             icon: Icons.bar_chart_outlined,
                             activeIcon: Icons.bar_chart_rounded,
+                            label: isTr ? 'Analiz' : 'Stats',
+                            activeColor: dynamicTimerColor,
                             isSelected: navIndex == 2,
                             onTap: () {
                               HapticFeedback.lightImpact();
@@ -1414,11 +1459,13 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                             },
                           ),
 
-                          // 5. Dream Chest & Goals
+                          // 5. Achievements & Medals
                           _buildBottomNavItem(
                             index: 3,
                             icon: Icons.emoji_events_outlined,
                             activeIcon: Icons.emoji_events_rounded,
+                            label: isTr ? 'Ödüller' : 'Awards',
+                            activeColor: dynamicTimerColor,
                             isSelected: navIndex == 3,
                             onTap: () {
                               HapticFeedback.lightImpact();

@@ -1,10 +1,9 @@
-import 'package:isar/isar.dart';
+import 'dart:async';
+
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../domain/models/dream_chest_goal.dart';
 import '../../domain/models/user_stats.dart';
-import '../../domain/models/urge_log.dart';
-import '../../domain/models/relapse_log.dart';
-import '../../../../core/database/isar_service.dart';
+import '../../domain/repositories/dashboard_repository.dart';
 
 part 'dashboard_provider.g.dart';
 
@@ -17,7 +16,7 @@ class DashboardState {
   final int yearsSmoked;
   final String personalGoal;
   final List<DreamChestGoal> savingsGoals;
-  
+
   DashboardState({
     required this.quitDate,
     this.dailyCigaretteCount = 20,
@@ -54,18 +53,22 @@ class DashboardState {
 
 @riverpod
 class DashboardNotifier extends _$DashboardNotifier {
+  DashboardRepository get _repository => ref.read(dashboardRepositoryProvider);
+  bool _isDisposed = false;
+
   @override
   DashboardState build() {
-    _loadData();
+    _isDisposed = false;
+    ref.onDispose(() => _isDisposed = true);
+    unawaited(_loadData());
     return DashboardState(quitDate: DateTime.now());
   }
 
   Future<void> _loadData() async {
-    final IsarService isar = ref.read(isarServiceProvider);
-    final Isar db = await isar.db;
-    final List<DreamChestGoal> goals = await db.dreamChestGoals.where().findAll();
-    
-    final UserStats? stats = await isar.getUserStats();
+    final List<DreamChestGoal> goals = await _repository.getSavingsGoals();
+    final UserStats? stats = await _repository.getUserStats();
+    if (_isDisposed) return;
+
     if (stats != null) {
       state = state.copyWith(
         quitDate: stats.quitDate,
@@ -83,19 +86,18 @@ class DashboardNotifier extends _$DashboardNotifier {
 
   void updateState(DashboardState newState) {
     state = newState;
-    _saveToIsar(newState);
+    unawaited(_saveToRepository(newState));
   }
 
-  Future<void> _saveToIsar(DashboardState s) async {
-    final IsarService isar = ref.read(isarServiceProvider);
-    final UserStats stats = await isar.getUserStats() ?? UserStats();
+  Future<void> _saveToRepository(DashboardState s) async {
+    final UserStats stats = await _repository.getUserStats() ?? UserStats();
     stats.quitDate = s.quitDate;
     stats.dailyConsumption = s.dailyCigaretteCount;
     stats.cigarettesInPacket = s.cigarettesPerPack;
     stats.packetCost = s.packPrice;
     stats.yearsSmoked = s.yearsSmoked;
     stats.dreamChestName = s.personalGoal;
-    await isar.saveUserStats(stats);
+    await _repository.saveUserStats(stats);
   }
 
   Future<void> addSavingsGoal(String title, double amount, String icon) async {
@@ -105,66 +107,28 @@ class DashboardNotifier extends _$DashboardNotifier {
       iconPath: icon,
       createdAt: DateTime.now(),
     );
-    
-    final IsarService isar = ref.read(isarServiceProvider);
-    final Isar db = await isar.db;
-    await db.writeTxn(() => db.dreamChestGoals.put(goal));
+
+    await _repository.addSavingsGoal(goal);
     await _loadData();
   }
 
   Future<void> updateSavingsGoalPrice(String title, double newAmount, {String? iconPath, int? id}) async {
-    final IsarService isar = ref.read(isarServiceProvider);
-    final Isar db = await isar.db;
-
-    if (id != null && id > 0) {
-      final DreamChestGoal? existing = await db.dreamChestGoals.get(id);
-      if (existing != null) {
-        existing.targetAmount = newAmount;
-        await db.writeTxn(() => db.dreamChestGoals.put(existing));
-      } else {
-        final DreamChestGoal newGoal = DreamChestGoal(
-          title: title,
-          targetAmount: newAmount,
-          iconPath: iconPath ?? "🎁",
-          createdAt: DateTime.now(),
-        )..id = id;
-        await db.writeTxn(() => db.dreamChestGoals.put(newGoal));
-      }
-    } else {
-      final List<DreamChestGoal> goals = await db.dreamChestGoals.where().findAll();
-      final DreamChestGoal? match = goals.where((g) => g.title == title).firstOrNull;
-      if (match != null) {
-        match.targetAmount = newAmount;
-        await db.writeTxn(() => db.dreamChestGoals.put(match));
-      } else {
-        final DreamChestGoal newGoal = DreamChestGoal(
-          title: title,
-          targetAmount: newAmount,
-          iconPath: iconPath ?? "🎁",
-          createdAt: DateTime.now(),
-        );
-        await db.writeTxn(() => db.dreamChestGoals.put(newGoal));
-      }
-    }
+    await _repository.upsertSavingsGoalPrice(
+      title: title,
+      newAmount: newAmount,
+      iconPath: iconPath,
+      id: id,
+    );
     await _loadData();
   }
 
   Future<void> deleteSavingsGoal(int id) async {
-    final IsarService isar = ref.read(isarServiceProvider);
-    final Isar db = await isar.db;
-    await db.writeTxn(() => db.dreamChestGoals.delete(id));
+    await _repository.deleteSavingsGoal(id);
     await _loadData();
   }
 
   Future<void> resetData() async {
-    final IsarService isar = ref.read(isarServiceProvider);
-    final Isar db = await isar.db;
-    await db.writeTxn(() async {
-      await db.dreamChestGoals.clear();
-      await db.userStats.clear();
-      await db.urgeLogs.clear();
-      await db.relapseLogs.clear();
-    });
+    await _repository.resetAllDashboardData();
     state = DashboardState(quitDate: DateTime.now());
   }
 }

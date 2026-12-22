@@ -1,11 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:zero_smoke/core/localization/locale_provider.dart';
 import 'package:zero_smoke/features/onboarding/presentation/screens/onboarding_screen.dart';
 import 'package:zero_smoke/features/auth/providers/auth_provider.dart';
 import 'package:zero_smoke/l10n/app_localizations.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:zero_smoke/features/dashboard/presentation/providers/dashboard_provider.dart';
+
+class _FixedLocaleNotifier extends LocaleNotifier {
+  _FixedLocaleNotifier(super.ref, Locale initialLocale) {
+    state = initialLocale;
+  }
+}
 
 // Side-effect'leri (Firebase, DB vb.) önlemek için Mock Notifier
 class MockDashboardNotifier extends DashboardNotifier {
@@ -30,6 +37,7 @@ void main() {
           // Notifier'ı override ederek test ortamında güvenli çalışmasını sağlıyoruz
           dashboardNotifierProvider.overrideWith(() => MockDashboardNotifier()),
           currentUserProvider.overrideWithValue(null),
+          localeProvider.overrideWith((Ref ref) => _FixedLocaleNotifier(ref, const Locale('tr'))),
         ],
         child: const MaterialApp(
           localizationsDelegates: <LocalizationsDelegate<dynamic>>[
