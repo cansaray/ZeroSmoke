@@ -228,54 +228,91 @@ class _HealthOrbitMarkerState extends ConsumerState<HealthOrbitMarker>
 
   @override
   Widget build(BuildContext context) {
-    final liveMetrics = ref.watch(quitStatsProvider).value;
-    final Duration duration = liveMetrics?.duration ?? Duration.zero;
+    final Duration duration = ref.watch(
+      quitStatsProvider.select((asyncVal) => asyncVal.value?.duration ?? Duration.zero),
+    );
     final double pct = widget.milestone.getProgress(duration);
+    final int pctInt = (pct * 100).clamp(0, 100).toInt();
     final bool isComplete = pct >= 1.0;
+    final String activeLang = ref.watch(localeProvider).languageCode;
 
     final Color statusColor = isComplete ? const Color(0xFF10B981) : widget.primaryColor;
+    final String microLabel = isComplete
+        ? '✓'
+        : (activeLang == 'tr' ? '%$pctInt' : '$pctInt%');
 
     return GestureDetector(
       onTap: () {
         HapticFeedback.lightImpact();
         _showMilestoneDetails(context, pct);
       },
-      child: Container(
-        width: 52,
-        height: 52,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          boxShadow: [
-            BoxShadow(
-              color: statusColor.withValues(alpha: 0.25),
-              blurRadius: 10,
-              spreadRadius: 1,
-            ),
-          ],
-        ),
-        child: Stack(
-          alignment: Alignment.center,
-          children: [
-            // Slowly rotating outer gauge ring
-            RotationTransition(
-              turns: _rotationController,
-              child: CustomPaint(
-                size: const Size(52, 52),
-                painter: OrbitGaugePainter(
-                  progress: isComplete ? 1.0 : pct,
-                  accentColor: statusColor,
-                  trackColor: Colors.white,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 50,
+            height: 50,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              boxShadow: [
+                BoxShadow(
+                  color: statusColor.withValues(alpha: 0.25),
+                  blurRadius: 10,
+                  spreadRadius: 1,
                 ),
+              ],
+            ),
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                // Slowly rotating outer gauge ring isolated in RepaintBoundary
+                RepaintBoundary(
+                  child: RotationTransition(
+                    turns: _rotationController,
+                    child: CustomPaint(
+                      size: const Size(50, 50),
+                      painter: OrbitGaugePainter(
+                        progress: isComplete ? 1.0 : pct,
+                        accentColor: statusColor,
+                        trackColor: Colors.white,
+                      ),
+                    ),
+                  ),
+                ),
+                // Stationary center icon
+                Icon(
+                  isComplete ? Icons.check_rounded : widget.icon,
+                  size: 16,
+                  color: statusColor,
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 2),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+            decoration: BoxDecoration(
+              color: statusColor.withValues(alpha: 0.16),
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(
+                color: statusColor.withValues(alpha: 0.35),
+                width: 0.7,
               ),
             ),
-            // Stationary center icon
-            Icon(
-              isComplete ? Icons.check_rounded : widget.icon,
-              size: 16,
-              color: statusColor,
+            child: Text(
+              microLabel,
+              style: GoogleFonts.rajdhani(
+                fontSize: 10,
+                fontWeight: FontWeight.w800,
+                color: statusColor,
+                height: 1.1,
+                fontFeatures: const <FontFeature>[
+                  FontFeature.tabularFigures(),
+                ],
+              ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -415,36 +452,91 @@ class HeroTimerCard extends ConsumerWidget {
               ),
             ),
           ),
+          // Top-Center Evolution & Rank Pill (visual progression beyond color change)
+          Align(
+            alignment: Alignment.topCenter,
+            child: Padding(
+              padding: const EdgeInsets.only(top: 2),
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3.5),
+                decoration: BoxDecoration(
+                  color: primaryColor.withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(
+                    color: primaryColor.withValues(alpha: 0.42),
+                    width: 1,
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: primaryColor.withValues(alpha: 0.18),
+                      blurRadius: 10,
+                    ),
+                  ],
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(currentRank.icon, size: 12, color: primaryColor),
+                    const SizedBox(width: 5),
+                    Text(
+                      currentRank.getLocalizedTitle(activeLang).toUpperCase(),
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 9.5,
+                        fontWeight: FontWeight.w800,
+                        color: Colors.white.withValues(alpha: 0.92),
+                        letterSpacing: 0.9,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
           Align(
             alignment: Alignment.center,
-            child: Stack(
-              alignment: Alignment.center,
-              clipBehavior: Clip.none,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
               children: [
-                Transform.translate(
-                  offset: const Offset(-22, 0),
-                  child: Icon(
-                    Icons.touch_app_rounded,
-                    color: primaryColor,
-                    size: 20,
-                    shadows: [
-                      Shadow(
-                        color: Colors.black.withValues(alpha: 0.60),
-                        blurRadius: 4,
-                        offset: const Offset(0, 1),
+                Stack(
+                  alignment: Alignment.center,
+                  clipBehavior: Clip.none,
+                  children: [
+                    Transform.translate(
+                      offset: const Offset(-22, 0),
+                      child: Icon(
+                        Icons.touch_app_rounded,
+                        color: primaryColor,
+                        size: 19,
+                        shadows: [
+                          Shadow(
+                            color: Colors.black.withValues(alpha: 0.60),
+                            blurRadius: 4,
+                            offset: const Offset(0, 1),
+                          ),
+                          Shadow(
+                            color: primaryColor.withValues(alpha: 0.70),
+                            blurRadius: 8,
+                          ),
+                        ],
                       ),
-                      Shadow(
-                        color: primaryColor.withValues(alpha: 0.70),
-                        blurRadius: 8,
+                    ),
+                    Transform.translate(
+                      offset: const Offset(6, 0),
+                      child: BreathingNefesIcon(
+                        primaryColor: primaryColor,
+                        seconds: seconds,
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
-                Transform.translate(
-                  offset: const Offset(6, 0), // Çok az sağ tarafa doğru konumlandırıldı
-                  child: BreathingNefesIcon(
-                    primaryColor: primaryColor,
-                    seconds: seconds,
+                const SizedBox(height: 2),
+                Text(
+                  activeLang == 'tr' ? 'DETAY' : 'DETAILS',
+                  style: GoogleFonts.plusJakartaSans(
+                    fontSize: 8.5,
+                    fontWeight: FontWeight.w800,
+                    color: primaryColor.withValues(alpha: 0.75),
+                    letterSpacing: 1.4,
                   ),
                 ),
               ],

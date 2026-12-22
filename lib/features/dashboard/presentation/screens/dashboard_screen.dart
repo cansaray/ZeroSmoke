@@ -1,15 +1,12 @@
 import 'package:flutter/material.dart';
 import 'dart:async';
-import 'dart:math' as math;
 import 'dart:ui' as ui;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:sensors_plus/sensors_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:zero_smoke/core/navigation/app_router.dart';
 import 'package:zero_smoke/core/navigation/navigation_provider.dart';
-import 'package:zero_smoke/core/services/auth_cleanup_service.dart';
 import 'package:zero_smoke/core/services/home_widget_service.dart';
 import 'package:zero_smoke/core/localization/dynamic_translations.dart';
 import 'package:zero_smoke/core/localization/locale_provider.dart';
@@ -27,9 +24,7 @@ import 'package:zero_smoke/features/dashboard/presentation/providers/mood_provid
 import 'package:zero_smoke/features/dashboard/presentation/providers/stats_provider.dart';
 import '../../../auth/providers/auth_provider.dart';
 import 'package:zero_smoke/features/dashboard/models/health_milestone.dart';
-import 'package:zero_smoke/features/sharing/presentation/widgets/share_story_widget.dart';
 import '../widgets/zen_mode/zen_view_widget.dart';
-import 'package:zero_smoke/core/services/audio_service.dart';
 import '../providers/hero_timer_style_provider.dart';
 import '../widgets/glass_sphere_sos_button.dart';
 import '../widgets/medal_ceremony_overlay.dart';
@@ -38,7 +33,6 @@ import 'dream_chest_screen.dart';
 import 'package:zero_smoke/features/dashboard/domain/models/gamification_rank.dart';
 import '../widgets/bento_card.dart';
 import '../widgets/metric_info_dialog.dart';
-import '../widgets/animated_mood_emoji.dart';
 import '../widgets/mood_selection_bottom_sheet.dart';
 import '../widgets/hero_timer_card.dart';
 import '../widgets/motivational_quote_wall_art_widget.dart';
@@ -65,18 +59,21 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
   bool _showQuoteWallArt = false;
 
   String _formatLifeRegained(double minutes, String langCode) {
+    final bool useComma = langCode == 'tr';
     if (minutes >= 1440) {
       final double days = minutes / 1440.0;
       final bool isSingular = (days.toInt() == 0 || days.toInt() == 1 || days == 1.0);
       final String unitKey = isSingular ? 'unit_day' : 'unit_day_plural';
       final String unit = DynamicTranslations.get(langCode, unitKey);
-      return "+${days.toStringAsFixed(1)} $unit";
+      final String formatted = useComma ? days.toStringAsFixed(1).replaceAll('.', ',') : days.toStringAsFixed(1);
+      return "+$formatted $unit";
     } else if (minutes >= 60) {
       final double hours = minutes / 60.0;
       final bool isSingular = (hours.toInt() == 0 || hours.toInt() == 1 || hours == 1.0);
       final String unitKey = isSingular ? 'unit_hour' : 'unit_hour_plural';
       final String unit = DynamicTranslations.get(langCode, unitKey);
-      return "+${hours.toStringAsFixed(1)} $unit";
+      final String formatted = useComma ? hours.toStringAsFixed(1).replaceAll('.', ',') : hours.toStringAsFixed(1);
+      return "+$formatted $unit";
     } else {
       final bool isSingular = (minutes.toInt() == 0 || minutes.toInt() == 1 || minutes == 1.0);
       final String unitKey = isSingular ? 'unit_minute' : 'unit_minute_plural';
@@ -117,43 +114,13 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
   }
 
   void _triggerMoodRollEffect() {
-    // Sadece "Nefes+" uygulama ismi gösterilirken VE mood "Güçlü" (level == 4) ise çalışır.
-    // Karşılama mesajı ve kullanıcı ismi varken ASLA gerçekleşmez.
+    // Kept as a no-op pulse trigger so the top-left mood button stays cleanly aligned.
     if (!_showAppName) {
       if (_moodRollController.isAnimating) {
         _moodRollController.stop();
       }
       _moodRollController.reset();
-      return;
     }
-    final mood = ref.read(selectedMoodProvider);
-    if (mood?.level != 4) {
-      if (_moodRollController.isAnimating) {
-        _moodRollController.stop();
-      }
-      _moodRollController.reset();
-      return;
-    }
-
-    _moodRollController.forward(from: 0.0).then((_) {
-      if (mounted && _showAppName && ref.read(selectedMoodProvider)?.level == 4) {
-        Future.delayed(const Duration(milliseconds: 600), () {
-          if (mounted && _showAppName && ref.read(selectedMoodProvider)?.level == 4) {
-            _moodRollController.reverse();
-          } else if (mounted) {
-            if (_moodRollController.isAnimating) {
-              _moodRollController.stop();
-            }
-            _moodRollController.reset();
-          }
-        });
-      } else if (mounted) {
-        if (_moodRollController.isAnimating) {
-          _moodRollController.stop();
-        }
-        _moodRollController.reset();
-      }
-    });
   }
 
   @override
@@ -382,55 +349,162 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
     }
   }
 
-  /// Returns theme color for current Hero Timer page (0: Cyan, 1: Emerald, 2: Amber, 3: Gold)
-  Color _getPageThemeColor(int index, Color fallback) {
-    switch (index) {
-      case 0:
-        return const Color(0xFF00E5FF); // Neon Cyan
-      case 1:
-        return const Color(0xFF10B981); // Emerald Green
-      case 2:
-        return const Color(0xFFFF9100); // Amber / Orange
-      case 3:
-        return const Color(0xFFFFD700); // Gold / Yellow
-      default:
-        return fallback;
+  String _formatRemainingDuration(Duration remaining, bool isTr) {
+    if (remaining <= Duration.zero) return isTr ? 'Tamamlandı' : 'Completed';
+    if (remaining.inDays >= 365) {
+      final int years = remaining.inDays ~/ 365;
+      return isTr ? '$years yıl kaldı' : '${years}y left';
     }
+    if (remaining.inDays >= 30) {
+      final int months = remaining.inDays ~/ 30;
+      return isTr ? '$months ay kaldı' : '${months}mo left';
+    }
+    if (remaining.inDays >= 1) {
+      return isTr ? '${remaining.inDays} gün kaldı' : '${remaining.inDays}d left';
+    }
+    if (remaining.inHours >= 1) {
+      final int h = remaining.inHours;
+      final int m = remaining.inMinutes % 60;
+      return isTr ? '${h}s ${m}dk kaldı' : '${h}h ${m}m left';
+    }
+    if (remaining.inMinutes >= 1) {
+      return isTr ? '${remaining.inMinutes} dk kaldı' : '${remaining.inMinutes}m left';
+    }
+    return isTr ? '${remaining.inSeconds} sn kaldı' : '${remaining.inSeconds}s left';
   }
 
-  /// Returns page title for Hero Timer
-  String _getPageTitle(int index) {
-    switch (index) {
-      case 0:
-        return "DUMANSIZ ZAMAN";
-      case 1:
-        return "KAZANILAN ÖMÜR";
-      case 2:
-        return "İÇİLMEYEN SİGARA";
-      case 3:
-        return "TOPLAM TASARRUF";
-      default:
-        return "DUMANSIZ ZAMAN";
+  Widget _buildNextMilestoneStrip(QuitStats metrics, Color accent, String langCode) {
+    final bool isTr = langCode == 'tr';
+    HealthMilestone? nextMilestone;
+    double progress = 1.0;
+
+    for (final HealthMilestone m in milestones) {
+      final double p = m.getProgress(metrics.duration);
+      if (p < 1.0) {
+        nextMilestone = m;
+        progress = p;
+        break;
+      }
     }
+
+    if (nextMilestone == null) {
+      return Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+        decoration: BoxDecoration(
+          color: const Color(0xFF10B981).withValues(alpha: 0.12),
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: const Color(0xFF10B981).withValues(alpha: 0.35)),
+        ),
+        child: Row(
+          children: [
+            const Icon(Icons.verified_rounded, size: 16, color: Color(0xFF10B981)),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                isTr ? 'Tüm sağlık hedefleri tamamlandı!' : 'All health milestones achieved!',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: GoogleFonts.plusJakartaSans(
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w700,
+                  color: Colors.white,
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    final HealthMilestone target = nextMilestone;
+    final int pctInt = (progress * 100).clamp(0, 99).toInt();
+    final Duration remaining = target.duration - metrics.duration;
+    final String remainingText = _formatRemainingDuration(remaining, isTr);
+
+    return GestureDetector(
+      onTap: () {
+        HapticFeedback.lightImpact();
+        _showMilestoneDetailSheet(context, target, pctInt);
+      },
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+        decoration: BoxDecoration(
+          color: const Color(0xFF131B26).withValues(alpha: 0.84),
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: accent.withValues(alpha: 0.30)),
+        ),
+        child: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(5),
+              decoration: BoxDecoration(
+                color: accent.withValues(alpha: 0.16),
+                borderRadius: BorderRadius.circular(9),
+              ),
+              child: Icon(target.icon, size: 14, color: accent),
+            ),
+            const SizedBox(width: 9),
+            Expanded(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          target.getLocalizedTitle(langCode),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                            color: Colors.white.withValues(alpha: 0.92),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      Text(
+                        remainingText,
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 10,
+                          fontWeight: FontWeight.w700,
+                          color: accent,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 4),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(4),
+                    child: LinearProgressIndicator(
+                      value: progress.clamp(0.03, 1.0),
+                      minHeight: 3.5,
+                      backgroundColor: Colors.white.withValues(alpha: 0.10),
+                      valueColor: AlwaysStoppedAnimation<Color>(accent),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            Text(
+              isTr ? '%$pctInt' : '$pctInt%',
+              style: GoogleFonts.rajdhani(
+                fontSize: 13.5,
+                fontWeight: FontWeight.w800,
+                color: accent,
+                fontFeatures: const <ui.FontFeature>[
+                  ui.FontFeature.tabularFigures(),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
-  /// Returns page icon for Hero Timer
-  IconData _getPageIcon(int index) {
-    switch (index) {
-      case 0:
-        return Icons.timer_rounded;
-      case 1:
-        return Icons.favorite_rounded;
-      case 2:
-        return Icons.smoke_free_rounded;
-      case 3:
-        return Icons.account_balance_wallet_rounded;
-      default:
-        return Icons.timer_rounded;
-    }
-  }
-
-  /// Opens the Hero Timer Style Selection Bottom Sheet
   /// Opens the Hero Timer Style Selection Bottom Sheet using a Bento Grid Layout
   void _showTimerStyleMenu(BuildContext context, WidgetRef ref) {
     HapticFeedback.mediumImpact();
@@ -659,57 +733,66 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
     required bool isSelected,
     required VoidCallback onTap,
   }) {
-    return GestureDetector(
-      onTap: onTap,
-      behavior: HitTestBehavior.opaque,
-      child: AnimatedScale(
-        scale: isSelected ? 1.05 : 1.0,
-        duration: const Duration(milliseconds: 200),
-        curve: Curves.easeOutCubic,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 250),
+    return Expanded(
+      child: GestureDetector(
+        onTap: onTap,
+        behavior: HitTestBehavior.opaque,
+        child: AnimatedScale(
+          scale: isSelected ? 1.03 : 1.0,
+          duration: const Duration(milliseconds: 200),
           curve: Curves.easeOutCubic,
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-          decoration: BoxDecoration(
-            color: isSelected
-                ? activeColor.withValues(alpha: 0.16)
-                : Colors.transparent,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 250),
+            curve: Curves.easeOutCubic,
+            margin: const EdgeInsets.symmetric(horizontal: 2),
+            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
+            decoration: BoxDecoration(
               color: isSelected
-                  ? activeColor.withValues(alpha: 0.42)
+                  ? activeColor.withValues(alpha: 0.16)
                   : Colors.transparent,
-              width: 1,
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(
+                color: isSelected
+                    ? activeColor.withValues(alpha: 0.42)
+                    : Colors.transparent,
+                width: 1,
+              ),
+              boxShadow: isSelected
+                  ? <BoxShadow>[
+                      BoxShadow(
+                        color: activeColor.withValues(alpha: 0.24),
+                        blurRadius: 12,
+                        spreadRadius: 1,
+                      ),
+                    ]
+                  : <BoxShadow>[],
             ),
-            boxShadow: isSelected
-                ? <BoxShadow>[
-                    BoxShadow(
-                      color: activeColor.withValues(alpha: 0.24),
-                      blurRadius: 12,
-                      spreadRadius: 1,
-                    ),
-                  ]
-                : <BoxShadow>[],
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: <Widget>[
-              Icon(
-                isSelected ? activeIcon : icon,
-                color: isSelected ? activeColor : Colors.white.withValues(alpha: 0.72),
-                size: 21,
-              ),
-              const SizedBox(height: 2),
-              Text(
-                label,
-                style: GoogleFonts.plusJakartaSans(
-                  fontSize: 9.5,
-                  fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
-                  color: isSelected ? activeColor : Colors.white.withValues(alpha: 0.62),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: <Widget>[
+                Icon(
+                  isSelected ? activeIcon : icon,
+                  color: isSelected ? activeColor : Colors.white.withValues(alpha: 0.72),
+                  size: 20,
                 ),
-              ),
-            ],
+                const SizedBox(height: 2),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    softWrap: false,
+                    overflow: TextOverflow.ellipsis,
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 9.5,
+                      fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
+                      color: isSelected ? activeColor : Colors.white.withValues(alpha: 0.62),
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -866,78 +949,48 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               child: Column(
                 children: [
-                  // 1. Top Header Bar (Greeting & Menu)
+                  // 1. Top Header Bar (Symmetric 40-Center-40 Alignment)
                   Row(
                     children: [
-                      // Left: Mood Emoji Trigger with Rolling Animation
-                      Padding(
-                        padding: const EdgeInsets.only(left: 4.0),
-                        child: Consumer(
-                          builder: (context, ref, _) {
-                            final mood = ref.watch(selectedMoodProvider);
-
-                            return AnimatedBuilder(
-                              animation: _moodRollController,
-                              builder: (context, child) {
-                                final bool canRoll = _showAppName && (mood.level == 4);
-                                if (!canRoll && (_moodRollController.isAnimating || _moodRollController.value > 0)) {
-                                  _moodRollController.stop();
-                                  _moodRollController.reset();
-                                }
-
-                                final bool isRollingNow = canRoll && (_moodRollController.isAnimating || _moodRollController.value > 0);
-                                final double p = isRollingNow
-                                    ? Curves.easeInOutCubic.transform(_moodRollController.value)
-                                    : 0.0;
-                                final double screenWidth = MediaQuery.of(context).size.width;
-                                final double targetX = math.max(30.0, (screenWidth / 2) - 98.0); // N harfine değmeden hemen önünde durup geri döner
-                                final double translateX = p * targetX;
-                                final double rotationAngle = p * (4 * math.pi);
-
-                                return Transform.translate(
-                                  offset: Offset(translateX, 0),
-                                  child: Transform.rotate(
-                                    angle: rotationAngle,
-                                    child: GestureDetector(
-                                      onTap: () {
-                                        HapticFeedback.lightImpact();
-                                        showGlassmorphicMoodBottomSheet(
-                                          context: context,
-                                          ref: ref,
-                                          onMoodLogged: _markDailyMoodLogged,
-                                        );
-                                      },
-                                      behavior: HitTestBehavior.opaque,
-                                      child: Container(
-                                        width: 38,
-                                        height: 38,
-                                        decoration: BoxDecoration(
-                                          shape: BoxShape.circle,
-                                          color: mood.color.withValues(alpha: 0.16),
-                                          border: Border.all(
-                                            color: mood.color.withValues(alpha: 0.55),
-                                            width: 1.4,
-                                          ),
-                                          boxShadow: <BoxShadow>[
-                                            BoxShadow(
-                                              color: mood.color.withValues(alpha: 0.25),
-                                              blurRadius: 10,
-                                            ),
-                                          ],
-                                        ),
-                                        child: Icon(
-                                          mood.icon,
-                                          color: mood.color,
-                                          size: 20,
-                                        ),
-                                      ),
-                                    ),
+                      // Left: Mood Trigger anchored cleanly in a 40x40 slot
+                      Consumer(
+                        builder: (context, ref, _) {
+                          final mood = ref.watch(selectedMoodProvider);
+                          return GestureDetector(
+                            onTap: () {
+                              HapticFeedback.lightImpact();
+                              showGlassmorphicMoodBottomSheet(
+                                context: context,
+                                ref: ref,
+                                onMoodLogged: _markDailyMoodLogged,
+                              );
+                            },
+                            behavior: HitTestBehavior.opaque,
+                            child: Container(
+                              width: 40,
+                              height: 40,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: mood.color.withValues(alpha: 0.16),
+                                border: Border.all(
+                                  color: mood.color.withValues(alpha: 0.55),
+                                  width: 1.4,
+                                ),
+                                boxShadow: <BoxShadow>[
+                                  BoxShadow(
+                                    color: mood.color.withValues(alpha: 0.25),
+                                    blurRadius: 10,
                                   ),
-                                );
-                              },
-                            );
-                          },
-                        ),
+                                ],
+                              ),
+                              child: Icon(
+                                mood.icon,
+                                color: mood.color,
+                                size: 20,
+                              ),
+                            ),
+                          );
+                        },
                       ),
 
                       // Center: Animated Greeting / App Name
@@ -1058,6 +1111,15 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
 
                               const SizedBox(height: 6),
 
+                              // Next Health Milestone Live Progress Strip
+                              _buildNextMilestoneStrip(
+                                metrics,
+                                dynamicTimerColor,
+                                ref.watch(localeProvider).languageCode,
+                              ),
+
+                              const SizedBox(height: 6),
+
                               // 3. Middle Section: Bento Cards Carousel (Yatay Kaydırılabilir Bento Kartları)
                               Expanded(
                                 flex: 4,
@@ -1073,117 +1135,143 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                                         },
                                         children: [
                                           // Sayfa 1: Temel Finans & Sağlık Metrikleri
-                                          Column(
-                                            children: [
-                                              Expanded(
-                                                child: Row(
-                                                  children: [
-                                                    Expanded(
-                                                      child: BentoCard(
-                                                        title: DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'total_savings'),
-                                                        value: CurrencyFormatter.format(metrics.savedMoney),
-                                                        accentColor: const Color(0xFF10B981),
-                                                        onTap: () {
-                                                          final lang = ref.watch(localeProvider).languageCode;
-                                                          showMetricInfoDialog(
-                                                            context,
-                                                            title: DynamicTranslations.get(lang, 'savings_title'),
-                                                            badgeText: DynamicTranslations.get(lang, 'savings_badge'),
-                                                            icon: Icons.account_balance_wallet_rounded,
+                                          Builder(
+                                            builder: (context) {
+                                              final String lang = ref.watch(localeProvider).languageCode;
+                                              final bool isTr = lang == 'tr';
+                                              final int packsSaved = metrics.notSmokedCount ~/ 20;
+                                              final String savingsSub = metrics.savedMoney < 1
+                                                  ? (isTr ? 'Canlı birikiyor' : 'Growing live')
+                                                  : (packsSaved > 0
+                                                      ? (isTr ? '$packsSaved paket tasarruf' : '$packsSaved packs saved')
+                                                      : (isTr ? 'İlk paket yolunda' : 'Toward 1st pack'));
+                                              final String lifeSub = metrics.lifeRegainedMinutes < 1
+                                                  ? (isTr ? 'İyileşme başladı' : 'Recovery active')
+                                                  : (isTr ? 'Sağlıklı ömür' : 'Healthy time');
+                                              final String cigsSub = metrics.notSmokedCount == 0
+                                                  ? (isTr ? 'İlk sigara yolda' : 'First stick ahead')
+                                                  : (isTr ? 'Dumansız zafer' : 'Smoke-free wins');
+                                              final String breathSub = (metrics.notSmokedCount * 0.5).toInt() == 0
+                                                  ? (isTr ? 'Temiz oksijen' : 'Fresh oxygen')
+                                                  : (isTr ? 'Arınmış hava' : 'Clean air');
+
+                                              return Column(
+                                                children: [
+                                                  Expanded(
+                                                    child: Row(
+                                                      children: [
+                                                        Expanded(
+                                                          child: BentoCard(
+                                                            title: DynamicTranslations.get(lang, 'total_savings'),
+                                                            value: CurrencyFormatter.format(metrics.savedMoney),
+                                                            icon: Icons.savings_rounded,
+                                                            subtitle: savingsSub,
                                                             accentColor: const Color(0xFF10B981),
-                                                            description: DynamicTranslations.get(lang, 'savings_info_desc'),
-                                                            keyTakeaways: [
-                                                              {"label": DynamicTranslations.get(lang, 'savings_info_label1'), "value": DynamicTranslations.get(lang, 'savings_info_val1')},
-                                                              {"label": DynamicTranslations.get(lang, 'savings_info_label2'), "value": DynamicTranslations.get(lang, 'savings_info_val2')},
-                                                            ],
-                                                          );
-                                                        },
-                                                      ),
-                                                    ),
-                                                    const SizedBox(width: 6),
-                                                    Expanded(
-                                                      child: BentoCard(
-                                                        title: DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'life_regained'),
-                                                        value: _formatLifeRegained(metrics.lifeRegainedMinutes, ref.watch(localeProvider).languageCode),
-                                                        accentColor: const Color(0xFFFF2A6D),
-                                                        onTap: () {
-                                                          final lang = ref.watch(localeProvider).languageCode;
-                                                          showMetricInfoDialog(
-                                                            context,
-                                                            title: DynamicTranslations.get(lang, 'life_title'),
-                                                            badgeText: DynamicTranslations.get(lang, 'life_badge'),
-                                                            icon: Icons.favorite_rounded,
-                                                            accentColor: const Color(0xFFFF2A6D),
-                                                            description: DynamicTranslations.get(lang, 'life_info_desc'),
-                                                            keyTakeaways: [
-                                                              {"label": DynamicTranslations.get(lang, 'life_info_label1'), "value": DynamicTranslations.get(lang, 'life_info_val1')},
-                                                              {"label": DynamicTranslations.get(lang, 'life_info_label2'), "value": DynamicTranslations.get(lang, 'life_info_val2')},
-                                                            ],
-                                                          );
-                                                        },
-                                                      ),
-                                                    ),
-                                                  ],
-                                                ),
-                                              ),
-                                              const SizedBox(height: 6),
-                                              Expanded(
-                                                child: Row(
-                                                  children: [
-                                                    Expanded(
-                                                      child: BentoCard(
-                                                        title: DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'smoke_free'),
-                                                        value: CurrencyFormatter.formatInteger(
-                                                          metrics.notSmokedCount,
-                                                          suffix: ref.watch(localeProvider).languageCode == 'en'
-                                                              ? ((metrics.notSmokedCount == 0 || metrics.notSmokedCount == 1) ? 'Piece' : 'Pieces')
-                                                              : 'Adet',
+                                                            onTap: () {
+                                                              showMetricInfoDialog(
+                                                                context,
+                                                                title: DynamicTranslations.get(lang, 'savings_title'),
+                                                                badgeText: DynamicTranslations.get(lang, 'savings_badge'),
+                                                                icon: Icons.account_balance_wallet_rounded,
+                                                                accentColor: const Color(0xFF10B981),
+                                                                description: DynamicTranslations.get(lang, 'savings_info_desc'),
+                                                                keyTakeaways: [
+                                                                  {"label": DynamicTranslations.get(lang, 'savings_info_label1'), "value": DynamicTranslations.get(lang, 'savings_info_val1')},
+                                                                  {"label": DynamicTranslations.get(lang, 'savings_info_label2'), "value": DynamicTranslations.get(lang, 'savings_info_val2')},
+                                                                ],
+                                                              );
+                                                            },
+                                                          ),
                                                         ),
-                                                        accentColor: const Color(0xFF00E5FF),
-                                                        onTap: () {
-                                                          final lang = ref.watch(localeProvider).languageCode;
-                                                          showMetricInfoDialog(
-                                                            context,
-                                                            title: DynamicTranslations.get(lang, 'smoke_free_title'),
-                                                            badgeText: DynamicTranslations.get(lang, 'smoke_free_badge'),
+                                                        const SizedBox(width: 6),
+                                                        Expanded(
+                                                          child: BentoCard(
+                                                            title: DynamicTranslations.get(lang, 'life_regained'),
+                                                            value: _formatLifeRegained(metrics.lifeRegainedMinutes, lang),
+                                                            icon: Icons.favorite_rounded,
+                                                            subtitle: lifeSub,
+                                                            accentColor: const Color(0xFFFF2A6D),
+                                                            onTap: () {
+                                                              showMetricInfoDialog(
+                                                                context,
+                                                                title: DynamicTranslations.get(lang, 'life_title'),
+                                                                badgeText: DynamicTranslations.get(lang, 'life_badge'),
+                                                                icon: Icons.favorite_rounded,
+                                                                accentColor: const Color(0xFFFF2A6D),
+                                                                description: DynamicTranslations.get(lang, 'life_info_desc'),
+                                                                keyTakeaways: [
+                                                                  {"label": DynamicTranslations.get(lang, 'life_info_label1'), "value": DynamicTranslations.get(lang, 'life_info_val1')},
+                                                                  {"label": DynamicTranslations.get(lang, 'life_info_label2'), "value": DynamicTranslations.get(lang, 'life_info_val2')},
+                                                                ],
+                                                              );
+                                                            },
+                                                          ),
+                                                        ),
+                                                      ],
+                                                    ),
+                                                  ),
+                                                  const SizedBox(height: 6),
+                                                  Expanded(
+                                                    child: Row(
+                                                      children: [
+                                                        Expanded(
+                                                          child: BentoCard(
+                                                            title: DynamicTranslations.get(lang, 'smoke_free'),
+                                                            value: CurrencyFormatter.formatInteger(
+                                                              metrics.notSmokedCount,
+                                                              suffix: lang == 'en'
+                                                                  ? ((metrics.notSmokedCount == 0 || metrics.notSmokedCount == 1) ? 'Piece' : 'Pieces')
+                                                                  : 'Adet',
+                                                            ),
                                                             icon: Icons.smoke_free_rounded,
+                                                            subtitle: cigsSub,
                                                             accentColor: const Color(0xFF00E5FF),
-                                                            description: DynamicTranslations.get(lang, 'cigs_info_desc'),
-                                                            keyTakeaways: [
-                                                              {"label": DynamicTranslations.get(lang, 'cigs_info_label1'), "value": DynamicTranslations.get(lang, 'cigs_info_val1')},
-                                                              {"label": DynamicTranslations.get(lang, 'cigs_info_label2'), "value": DynamicTranslations.get(lang, 'cigs_info_val2')},
-                                                            ],
-                                                          );
-                                                        },
-                                                      ),
-                                                    ),
-                                                    const SizedBox(width: 6),
-                                                    Expanded(
-                                                      child: BentoCard(
-                                                        title: DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'clean_breath'),
-                                                        value: CurrencyFormatter.formatInteger((metrics.notSmokedCount * 0.5).toInt(), suffix: 'L'),
-                                                        accentColor: const Color(0xFF8B5CF6),
-                                                        onTap: () {
-                                                          final lang = ref.watch(localeProvider).languageCode;
-                                                          showMetricInfoDialog(
-                                                            context,
-                                                            title: DynamicTranslations.get(lang, 'clean_breath_title'),
-                                                            badgeText: DynamicTranslations.get(lang, 'clean_breath_badge'),
+                                                            onTap: () {
+                                                              showMetricInfoDialog(
+                                                                context,
+                                                                title: DynamicTranslations.get(lang, 'smoke_free_title'),
+                                                                badgeText: DynamicTranslations.get(lang, 'smoke_free_badge'),
+                                                                icon: Icons.smoke_free_rounded,
+                                                                accentColor: const Color(0xFF00E5FF),
+                                                                description: DynamicTranslations.get(lang, 'cigs_info_desc'),
+                                                                keyTakeaways: [
+                                                                  {"label": DynamicTranslations.get(lang, 'cigs_info_label1'), "value": DynamicTranslations.get(lang, 'cigs_info_val1')},
+                                                                  {"label": DynamicTranslations.get(lang, 'cigs_info_label2'), "value": DynamicTranslations.get(lang, 'cigs_info_val2')},
+                                                                ],
+                                                              );
+                                                            },
+                                                          ),
+                                                        ),
+                                                        const SizedBox(width: 6),
+                                                        Expanded(
+                                                          child: BentoCard(
+                                                            title: DynamicTranslations.get(lang, 'clean_breath'),
+                                                            value: CurrencyFormatter.formatInteger((metrics.notSmokedCount * 0.5).toInt(), suffix: 'L'),
                                                             icon: Icons.air_rounded,
+                                                            subtitle: breathSub,
                                                             accentColor: const Color(0xFF8B5CF6),
-                                                            description: DynamicTranslations.get(lang, 'breath_info_desc'),
-                                                            keyTakeaways: [
-                                                              {"label": DynamicTranslations.get(lang, 'breath_info_label1'), "value": DynamicTranslations.get(lang, 'breath_info_val1')},
-                                                              {"label": DynamicTranslations.get(lang, 'breath_info_label2'), "value": DynamicTranslations.get(lang, 'breath_info_val2')},
-                                                            ],
-                                                          );
-                                                        },
-                                                      ),
+                                                            onTap: () {
+                                                              showMetricInfoDialog(
+                                                                context,
+                                                                title: DynamicTranslations.get(lang, 'clean_breath_title'),
+                                                                badgeText: DynamicTranslations.get(lang, 'clean_breath_badge'),
+                                                                icon: Icons.air_rounded,
+                                                                accentColor: const Color(0xFF8B5CF6),
+                                                                description: DynamicTranslations.get(lang, 'breath_info_desc'),
+                                                                keyTakeaways: [
+                                                                  {"label": DynamicTranslations.get(lang, 'breath_info_label1'), "value": DynamicTranslations.get(lang, 'breath_info_val1')},
+                                                                  {"label": DynamicTranslations.get(lang, 'breath_info_label2'), "value": DynamicTranslations.get(lang, 'breath_info_val2')},
+                                                                ],
+                                                              );
+                                                            },
+                                                          ),
+                                                        ),
+                                                      ],
                                                     ),
-                                                  ],
-                                                ),
-                                              ),
-                                            ],
+                                                  ),
+                                                ],
+                                              );
+                                            },
                                           ),
 
                                           // Sayfa 2: İrade, Unvan & Hedef İlerlemesi
@@ -1379,71 +1467,80 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
             ),
           ),
 
-          // Integrated Bottom Navigation Bar with Interactive Selection & Center Glowing SOS FAB
+          // Integrated Bottom Navigation Bar with GPU-friendly RepaintBoundary & TickerMode
           Positioned(
             bottom: 12,
             left: 16,
             right: 16,
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(32),
-              child: BackdropFilter(
-                filter: ui.ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-                child: Container(
-                  height: 64,
-                  padding: const EdgeInsets.symmetric(horizontal: 8),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF131B26).withValues(alpha: 0.85),
-                    border: Border.all(
-                      color: Colors.white.withValues(alpha: 0.12),
-                      width: 1,
-                    ),
-                    borderRadius: BorderRadius.circular(32),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.4),
-                        blurRadius: 20,
-                        offset: const Offset(0, 8),
+            child: RepaintBoundary(
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(32),
+                child: BackdropFilter(
+                  filter: ui.ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+                  child: Container(
+                    height: 64,
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF131B26).withValues(alpha: 0.88),
+                      border: Border.all(
+                        color: Colors.white.withValues(alpha: 0.12),
                       ),
-                    ],
-                  ),
-                  child: Consumer(
-                    builder: (context, ref, child) {
-                      final int navIndex = ref.watch(navigationIndexProvider);
-                      final bool isTr = ref.watch(localeProvider).languageCode == 'tr';
+                      borderRadius: BorderRadius.circular(32),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.4),
+                          blurRadius: 18,
+                          offset: const Offset(0, 6),
+                        ),
+                      ],
+                    ),
+                    child: Consumer(
+                      builder: (context, ref, child) {
+                        final int navIndex = ref.watch(navigationIndexProvider);
+                        final bool isTr = ref.watch(localeProvider).languageCode == 'tr';
 
-                      return Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                        children: <Widget>[
-                          // 1. Dashboard (Home)
-                          _buildBottomNavItem(
-                            index: 0,
-                            icon: Icons.space_dashboard_outlined,
-                            activeIcon: Icons.space_dashboard_rounded,
-                            label: isTr ? 'Ana Sayfa' : 'Home',
-                            activeColor: dynamicTimerColor,
-                            isSelected: navIndex == 0,
-                            onTap: () {
-                              HapticFeedback.lightImpact();
-                              ref.read(navigationIndexProvider.notifier).state = 0;
-                            },
-                          ),
+                        return Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                          children: <Widget>[
+                            // 1. Dashboard (Home)
+                            _buildBottomNavItem(
+                              index: 0,
+                              icon: Icons.space_dashboard_outlined,
+                              activeIcon: Icons.space_dashboard_rounded,
+                              label: isTr ? 'Ana Sayfa' : 'Home',
+                              activeColor: dynamicTimerColor,
+                              isSelected: navIndex == 0,
+                              onTap: () {
+                                HapticFeedback.lightImpact();
+                                ref.read(navigationIndexProvider.notifier).state = 0;
+                              },
+                            ),
 
-                          // 2. Health Gains (Heart)
-                          _buildBottomNavItem(
-                            index: 1,
-                            icon: Icons.favorite_outline_rounded,
-                            activeIcon: Icons.favorite_rounded,
-                            label: isTr ? 'Sağlık' : 'Health',
-                            activeColor: dynamicTimerColor,
-                            isSelected: navIndex == 1,
-                            onTap: () {
-                              HapticFeedback.lightImpact();
-                              ref.read(navigationIndexProvider.notifier).state = 1;
-                            },
-                          ),
+                            // 2. Health Gains (Heart)
+                            _buildBottomNavItem(
+                              index: 1,
+                              icon: Icons.favorite_outline_rounded,
+                              activeIcon: Icons.favorite_rounded,
+                              label: isTr ? 'Sağlık' : 'Health',
+                              activeColor: dynamicTimerColor,
+                              isSelected: navIndex == 1,
+                              onTap: () {
+                                HapticFeedback.lightImpact();
+                                ref.read(navigationIndexProvider.notifier).state = 1;
+                              },
+                            ),
 
-                          // 3. Center Glowing SOS FAB
-                          const GlassSphereSOSButton(),
+                            // 3. Center Glowing SOS FAB (pauses off-screen when on other tabs)
+                            SizedBox(
+                              width: 60,
+                              height: 60,
+                              child: TickerMode(
+                                enabled: navIndex == 0,
+                                child: const FittedBox(
+                                  child: GlassSphereSOSButton(),
+                                ),
+                              ),
+                            ),
 
                           // 4. Analytics & Stats
                           _buildBottomNavItem(
@@ -1479,57 +1576,12 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                 ),
               ),
             ),
+            ),
           ),
         ],
       ),
     );
   }
-
-
-}
-
-void _showShareStorySheet(BuildContext context, QuitStats metrics, GamificationRank rank) {
-  showModalBottomSheet<void>(
-    context: context,
-    backgroundColor: const Color(0xFF131B26),
-    isScrollControlled: true,
-    useSafeArea: true,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-    ),
-    builder: (context) {
-      return Padding(
-        padding: const EdgeInsets.all(20.0),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 40,
-              height: 4,
-              decoration: BoxDecoration(
-                color: Colors.white24,
-                borderRadius: BorderRadius.circular(2),
-              ),
-            ),
-            const SizedBox(height: 16),
-            Text(
-              "Başarı Paylaşım Kartı",
-              style: GoogleFonts.plusJakartaSans(
-                fontSize: 18,
-                fontWeight: FontWeight.w800,
-                color: Colors.white,
-              ),
-            ),
-            const SizedBox(height: 16),
-            ShareStoryWidget(
-              metrics: metrics,
-              rank: rank,
-            ),
-          ],
-        ),
-      );
-    },
-  );
 }
 
 void _showMilestoneDetailSheet(BuildContext context, HealthMilestone milestone, int pctInt) {

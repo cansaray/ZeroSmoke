@@ -41,8 +41,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
   final TextEditingController _ageController = TextEditingController(text: '25');
 
   final String _selectedUserPath = 'active_fighter';
-  String _selectedMotivation = 'Sağlık';
-  String _selectedCrisisHour = 'Sabah Kahvesi';
+  final Set<String> _selectedMotivations = <String>{'Sağlık'};
+  final Set<String> _selectedCrisisHours = <String>{'Sabah Kahvesi'};
 
   int _currentStep = 0;
   final int _totalSteps = 6;
@@ -54,6 +54,10 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
     'Tasarruf',
     'Aile & Sevdiklerim',
     'Spor / Performans',
+    'Bağımlılıktan Özgürlük',
+    'Cilt & Genç Görünüm',
+    'Temiz Nefes & Koku',
+    'Özgüven & İrade',
   ];
 
   final List<String> _crisisHourOptions = <String>[
@@ -61,6 +65,10 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
     'Yemek Sonrası',
     'İş Stresi',
     'Gece Yalnızlığı',
+    'Sosyal Ortam',
+    'Trafik & Sürüş',
+    'Can Sıkıntısı',
+    'Çay & Mola Anları',
   ];
 
   @override
@@ -159,8 +167,11 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
       if (fullName.isNotEmpty) {
         await prefs.setString('user_full_name', fullName);
       }
-      await prefs.setString('user_main_motivation', _selectedMotivation);
-      await prefs.setString('user_critical_crisis_hour', _selectedCrisisHour);
+      final String motivationStr = _selectedMotivations.join(', ');
+      final String crisisStr = _selectedCrisisHours.join(', ');
+
+      await prefs.setString('user_main_motivation', motivationStr);
+      await prefs.setString('user_critical_crisis_hour', crisisStr);
       await prefs.setString('user_quit_date', quitDate.toIso8601String());
 
       await CurrencyFormatter.updateSymbol(_selectedCurrency);
@@ -173,8 +184,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
         ..cigarettesInPacket = int.tryParse(_packSizeController.text.trim()) ?? 20
         ..packetCost = double.tryParse(_priceController.text.trim().replaceAll(',', '.')) ?? 130.0
         ..yearsSmoked = int.tryParse(_yearsController.text.trim()) ?? 5
-        ..mainMotivation = _selectedMotivation
-        ..criticalCrisisHour = _selectedCrisisHour
+        ..mainMotivation = motivationStr
+        ..criticalCrisisHour = crisisStr
         ..dreamChestName = ''
         ..dreamChestCost = 0.0;
 
@@ -317,48 +328,198 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
     );
   }
 
+  IconData _getStepQuoteIcon(int step) {
+    switch (step) {
+      case 0:
+        return Icons.rocket_launch_rounded;
+      case 1:
+        return Icons.auto_awesome_rounded;
+      case 2:
+        return Icons.favorite_rounded;
+      case 3:
+        return Icons.savings_rounded;
+      case 4:
+        return Icons.local_fire_department_rounded;
+      case 5:
+        return Icons.bolt_rounded;
+      default:
+        return Icons.auto_awesome_rounded;
+    }
+  }
+
   Widget _buildQuotePanel(DayCycleTheme theme, Color accent) {
     final String langCode = ref.watch(localeProvider).languageCode;
     final int stepNumber = _currentStep + 1;
 
+    final String badge = OnboardingTranslations.get(langCode, 'q${stepNumber}_badge');
     final String normal1 = OnboardingTranslations.get(langCode, 'q${stepNumber}_n1');
     final String highlight = OnboardingTranslations.get(langCode, 'q${stepNumber}_h');
     final String normal2 = OnboardingTranslations.get(langCode, 'q${stepNumber}_n2');
+    final Color brightAccent = Color.lerp(accent, Colors.white, 0.25) ?? accent;
 
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(20),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-        child: Container(
-          width: double.infinity,
-          padding: const EdgeInsets.all(18),
-          decoration: BoxDecoration(
-            color: accent.withValues(alpha: 0.08),
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(
-              color: accent.withValues(alpha: 0.22),
+    return AnimatedSwitcher(
+      duration: const Duration(milliseconds: 350),
+      transitionBuilder: (Widget child, Animation<double> animation) {
+        return FadeTransition(
+          opacity: animation,
+          child: ScaleTransition(
+            scale: Tween<double>(begin: 0.97, end: 1.0).animate(
+              CurvedAnimation(parent: animation, curve: Curves.easeOutCubic),
             ),
+            child: child,
           ),
-          child: RichText(
-            text: TextSpan(
-              style: GoogleFonts.plusJakartaSans(
-                fontSize: 15.5,
-                fontWeight: FontWeight.w600,
-                color: theme.textPrimary,
-                height: 1.45,
-              ),
-              children: <InlineSpan>[
-                TextSpan(text: normal1),
-                TextSpan(
-                  text: highlight,
-                  style: GoogleFonts.plusJakartaSans(
-                    fontWeight: FontWeight.w900,
-                    color: accent,
-                    letterSpacing: 0.4,
-                  ),
+        );
+      },
+      child: Container(
+        key: ValueKey<int>(_currentStep),
+        width: double.infinity,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(22),
+          boxShadow: <BoxShadow>[
+            BoxShadow(
+              color: accent.withValues(alpha: 0.24),
+              blurRadius: 24,
+              offset: const Offset(0, 8),
+            ),
+          ],
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(22),
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
+            child: Container(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: <Color>[
+                    accent.withValues(alpha: 0.26),
+                    accent.withValues(alpha: 0.11),
+                    Colors.black.withValues(alpha: 0.22),
+                  ],
                 ),
-                TextSpan(text: normal2),
-              ],
+                borderRadius: BorderRadius.circular(22),
+                border: Border.all(
+                  color: accent.withValues(alpha: 0.58),
+                  width: 1.4,
+                ),
+              ),
+              child: Stack(
+                children: <Widget>[
+                  Positioned(
+                    right: -6,
+                    top: -12,
+                    child: Icon(
+                      Icons.format_quote_rounded,
+                      size: 82,
+                      color: accent.withValues(alpha: 0.12),
+                    ),
+                  ),
+                  IntrinsicHeight(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: <Widget>[
+                        Container(
+                          width: 4.5,
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              begin: Alignment.topCenter,
+                              end: Alignment.bottomCenter,
+                              colors: <Color>[
+                                brightAccent,
+                                accent,
+                                accent.withValues(alpha: 0.4),
+                              ],
+                            ),
+                            boxShadow: <BoxShadow>[
+                              BoxShadow(
+                                color: accent.withValues(alpha: 0.7),
+                                blurRadius: 10,
+                              ),
+                            ],
+                          ),
+                        ),
+                        Expanded(
+                          child: Padding(
+                            padding: const EdgeInsets.fromLTRB(16, 15, 18, 17),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: <Widget>[
+                                if (badge.isNotEmpty) ...<Widget>[
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                                    decoration: BoxDecoration(
+                                      color: accent.withValues(alpha: 0.22),
+                                      borderRadius: BorderRadius.circular(20),
+                                      border: Border.all(
+                                        color: accent.withValues(alpha: 0.55),
+                                      ),
+                                    ),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: <Widget>[
+                                        Icon(
+                                          _getStepQuoteIcon(_currentStep),
+                                          size: 13.5,
+                                          color: brightAccent,
+                                        ),
+                                        const SizedBox(width: 6),
+                                        Flexible(
+                                          child: Text(
+                                            badge,
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: GoogleFonts.plusJakartaSans(
+                                              fontSize: 10.5,
+                                              fontWeight: FontWeight.w900,
+                                              color: brightAccent,
+                                              letterSpacing: 1.1,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  const SizedBox(height: 11),
+                                ],
+                                RichText(
+                                  text: TextSpan(
+                                    style: GoogleFonts.plusJakartaSans(
+                                      fontSize: 16.5,
+                                      fontWeight: FontWeight.w700,
+                                      color: theme.textPrimary,
+                                      height: 1.42,
+                                    ),
+                                    children: <InlineSpan>[
+                                      TextSpan(text: normal1),
+                                      TextSpan(
+                                        text: highlight,
+                                        style: GoogleFonts.plusJakartaSans(
+                                          fontSize: 17.5,
+                                          fontWeight: FontWeight.w900,
+                                          color: brightAccent,
+                                          letterSpacing: 0.45,
+                                          shadows: <Shadow>[
+                                            Shadow(
+                                              color: accent.withValues(alpha: 0.55),
+                                              blurRadius: 12,
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                      TextSpan(text: normal2),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -734,6 +895,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
 
   String _getMotivationLabel(BuildContext context, String item) {
     final AppLocalizations l10n = AppLocalizations.of(context)!;
+    final String langCode = ref.read(localeProvider).languageCode;
     switch (item) {
       case 'Sağlık':
         return l10n.motivationOptionHealth;
@@ -743,6 +905,14 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
         return l10n.motivationOptionFamily;
       case 'Spor / Performans':
         return l10n.motivationOptionPerformance;
+      case 'Bağımlılıktan Özgürlük':
+        return OnboardingTranslations.get(langCode, 'mot_freedom');
+      case 'Cilt & Genç Görünüm':
+        return OnboardingTranslations.get(langCode, 'mot_skin');
+      case 'Temiz Nefes & Koku':
+        return OnboardingTranslations.get(langCode, 'mot_fresh');
+      case 'Özgüven & İrade':
+        return OnboardingTranslations.get(langCode, 'mot_confidence');
       default:
         return item;
     }
@@ -758,9 +928,124 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
         return Icons.family_restroom_rounded;
       case 'Spor / Performans':
         return Icons.fitness_center_rounded;
+      case 'Bağımlılıktan Özgürlük':
+        return Icons.lock_open_rounded;
+      case 'Cilt & Genç Görünüm':
+        return Icons.face_retouching_natural_rounded;
+      case 'Temiz Nefes & Koku':
+        return Icons.spa_rounded;
+      case 'Özgüven & İrade':
+        return Icons.psychology_rounded;
       default:
         return Icons.auto_awesome_rounded;
     }
+  }
+
+  Widget _buildMultiSelectHeader({
+    required String title,
+    required String description,
+    required int selectedCount,
+    required DayCycleTheme theme,
+    required Color accent,
+  }) {
+    final String langCode = ref.watch(localeProvider).languageCode;
+    final String multiHint = OnboardingTranslations.get(langCode, 'multi_select_hint');
+    final String selectedSuffix = OnboardingTranslations.get(langCode, 'selected_suffix');
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        _buildSectionTitle(title, theme),
+        const SizedBox(height: 6),
+        Text(
+          description,
+          style: GoogleFonts.plusJakartaSans(fontSize: 13.5, color: theme.textSecondary, height: 1.4),
+        ),
+        const SizedBox(height: 10),
+        Wrap(
+          spacing: 8,
+          runSpacing: 6,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: <Widget>[
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              decoration: BoxDecoration(
+                color: accent.withValues(alpha: 0.14),
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: accent.withValues(alpha: 0.4)),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  Icon(Icons.checklist_rounded, size: 14, color: accent),
+                  const SizedBox(width: 5),
+                  Text(
+                    '$multiHint • $selectedCount $selectedSuffix',
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w700,
+                      color: accent,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _buildResponsiveOptionGrid({
+    required List<String> options,
+    required Set<String> selectedSet,
+    required String Function(String) labelBuilder,
+    required IconData Function(String) iconBuilder,
+    required DayCycleTheme theme,
+    required Color accent,
+    required ValueChanged<String> onToggle,
+  }) {
+    final List<Widget> rows = <Widget>[];
+    for (int i = 0; i < options.length; i += 2) {
+      final String first = options[i];
+      final String? second = i + 1 < options.length ? options[i + 1] : null;
+      rows.add(
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              Expanded(
+                child: _buildSelectableCard(
+                  title: labelBuilder(first),
+                  icon: iconBuilder(first),
+                  isSelected: selectedSet.contains(first),
+                  theme: theme,
+                  accent: accent,
+                  onTap: () => onToggle(first),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: second != null
+                    ? _buildSelectableCard(
+                        title: labelBuilder(second),
+                        icon: iconBuilder(second),
+                        isSelected: selectedSet.contains(second),
+                        theme: theme,
+                        accent: accent,
+                        onTap: () => onToggle(second),
+                      )
+                    : const SizedBox.shrink(),
+              ),
+            ],
+          ),
+        ),
+      );
+      if (i + 2 < options.length) {
+        rows.add(const SizedBox(height: 12));
+      }
+    }
+    return Column(children: rows);
   }
 
   Widget _buildStep5Motivation(DayCycleTheme theme, Color accent) {
@@ -768,34 +1053,33 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        _buildSectionTitle(l10n.onboardingStep5Title, theme),
-        const SizedBox(height: 8),
-        Text(
-          l10n.onboardingStep5Desc,
-          style: GoogleFonts.plusJakartaSans(fontSize: 13.5, color: theme.textSecondary),
+        _buildMultiSelectHeader(
+          title: l10n.onboardingStep5Title,
+          description: l10n.onboardingStep5Desc,
+          selectedCount: _selectedMotivations.length,
+          theme: theme,
+          accent: accent,
         ),
-        const SizedBox(height: 18),
-        GridView.count(
-          crossAxisCount: 2,
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          crossAxisSpacing: 12,
-          mainAxisSpacing: 12,
-          childAspectRatio: 1.35,
-          children: _motivationOptions.map((String item) {
-            final bool isSelected = _selectedMotivation == item;
-            return _buildSelectableCard(
-              title: _getMotivationLabel(context, item),
-              icon: _getMotivationIcon(item),
-              isSelected: isSelected,
-              theme: theme,
-              accent: accent,
-              onTap: () {
-                HapticFeedback.selectionClick();
-                setState(() => _selectedMotivation = item);
-              },
-            );
-          }).toList(),
+        const SizedBox(height: 16),
+        _buildResponsiveOptionGrid(
+          options: _motivationOptions,
+          selectedSet: _selectedMotivations,
+          labelBuilder: (String item) => _getMotivationLabel(context, item),
+          iconBuilder: _getMotivationIcon,
+          theme: theme,
+          accent: accent,
+          onToggle: (String item) {
+            HapticFeedback.selectionClick();
+            setState(() {
+              if (_selectedMotivations.contains(item)) {
+                if (_selectedMotivations.length > 1) {
+                  _selectedMotivations.remove(item);
+                }
+              } else {
+                _selectedMotivations.add(item);
+              }
+            });
+          },
         ),
       ],
     );
@@ -803,6 +1087,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
 
   String _getCrisisHourLabel(BuildContext context, String item) {
     final AppLocalizations l10n = AppLocalizations.of(context)!;
+    final String langCode = ref.read(localeProvider).languageCode;
     switch (item) {
       case 'Sabah Kahvesi':
         return l10n.crisisOptionMorningCoffee;
@@ -812,6 +1097,14 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
         return l10n.crisisOptionWorkStress;
       case 'Gece Yalnızlığı':
         return l10n.crisisOptionNight;
+      case 'Sosyal Ortam':
+        return OnboardingTranslations.get(langCode, 'crisis_social');
+      case 'Trafik & Sürüş':
+        return OnboardingTranslations.get(langCode, 'crisis_driving');
+      case 'Can Sıkıntısı':
+        return OnboardingTranslations.get(langCode, 'crisis_boredom');
+      case 'Çay & Mola Anları':
+        return OnboardingTranslations.get(langCode, 'crisis_tea_break');
       default:
         return item;
     }
@@ -827,6 +1120,14 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
         return Icons.work_outline_rounded;
       case 'Gece Yalnızlığı':
         return Icons.nights_stay_rounded;
+      case 'Sosyal Ortam':
+        return Icons.groups_rounded;
+      case 'Trafik & Sürüş':
+        return Icons.directions_car_rounded;
+      case 'Can Sıkıntısı':
+        return Icons.hourglass_empty_rounded;
+      case 'Çay & Mola Anları':
+        return Icons.local_cafe_rounded;
       default:
         return Icons.schedule_rounded;
     }
@@ -837,34 +1138,33 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        _buildSectionTitle(l10n.onboardingStep6Title, theme),
-        const SizedBox(height: 8),
-        Text(
-          l10n.onboardingStep6Desc,
-          style: GoogleFonts.plusJakartaSans(fontSize: 13.5, color: theme.textSecondary),
+        _buildMultiSelectHeader(
+          title: l10n.onboardingStep6Title,
+          description: l10n.onboardingStep6Desc,
+          selectedCount: _selectedCrisisHours.length,
+          theme: theme,
+          accent: accent,
         ),
-        const SizedBox(height: 18),
-        GridView.count(
-          crossAxisCount: 2,
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          crossAxisSpacing: 12,
-          mainAxisSpacing: 12,
-          childAspectRatio: 1.35,
-          children: _crisisHourOptions.map((String item) {
-            final bool isSelected = _selectedCrisisHour == item;
-            return _buildSelectableCard(
-              title: _getCrisisHourLabel(context, item),
-              icon: _getCrisisHourIcon(item),
-              isSelected: isSelected,
-              theme: theme,
-              accent: accent,
-              onTap: () {
-                HapticFeedback.selectionClick();
-                setState(() => _selectedCrisisHour = item);
-              },
-            );
-          }).toList(),
+        const SizedBox(height: 16),
+        _buildResponsiveOptionGrid(
+          options: _crisisHourOptions,
+          selectedSet: _selectedCrisisHours,
+          labelBuilder: (String item) => _getCrisisHourLabel(context, item),
+          iconBuilder: _getCrisisHourIcon,
+          theme: theme,
+          accent: accent,
+          onToggle: (String item) {
+            HapticFeedback.selectionClick();
+            setState(() {
+              if (_selectedCrisisHours.contains(item)) {
+                if (_selectedCrisisHours.length > 1) {
+                  _selectedCrisisHours.remove(item);
+                }
+              } else {
+                _selectedCrisisHours.add(item);
+              }
+            });
+          },
         ),
       ],
     );
@@ -883,7 +1183,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
       onTap: onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 220),
-        padding: const EdgeInsets.all(14),
+        constraints: const BoxConstraints(minHeight: 102),
+        padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 13),
         decoration: BoxDecoration(
           color: isSelected ? accent.withValues(alpha: 0.16) : Colors.white.withValues(alpha: 0.04),
           borderRadius: BorderRadius.circular(18),
@@ -918,26 +1219,28 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
                 ),
                 AnimatedContainer(
                   duration: const Duration(milliseconds: 200),
-                  width: 20,
-                  height: 20,
+                  width: 21,
+                  height: 21,
                   decoration: BoxDecoration(
-                    shape: BoxShape.circle,
+                    borderRadius: BorderRadius.circular(7),
                     color: isSelected ? accent : Colors.transparent,
                     border: Border.all(
                       color: isSelected ? accent : theme.textSecondary.withValues(alpha: 0.35),
                       width: 1.5,
                     ),
                   ),
-                  child: isSelected ? Icon(Icons.check_rounded, size: 13, color: onAccent) : null,
+                  child: isSelected ? Icon(Icons.check_rounded, size: 14, color: onAccent) : null,
                 ),
               ],
             ),
+            const SizedBox(height: 12),
             Text(
               title,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: GoogleFonts.plusJakartaSans(
                 fontSize: 13.5,
+                height: 1.25,
                 fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
                 color: isSelected ? theme.textPrimary : theme.textPrimary.withValues(alpha: 0.85),
               ),

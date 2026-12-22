@@ -15,6 +15,7 @@ import '../../../../core/widgets/custom_app_bar.dart';
 import '../../../dashboard/domain/models/user_stats.dart';
 import '../../../dashboard/presentation/providers/dashboard_provider.dart';
 import '../../../dashboard/presentation/providers/stats_provider.dart';
+import '../../../onboarding/presentation/screens/onboarding_translations.dart';
 
 class EditSettingsScreen extends ConsumerStatefulWidget {
   const EditSettingsScreen({super.key});
@@ -878,11 +879,16 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
 
   /// 3. Card 3 - Psychology & Notification Strategy (Tactical HUD Glass Panel)
   Widget _buildCard3PsychologyAndMotivation(AppLocalizations l10n) {
+    final String langCode = ref.watch(localeProvider).languageCode;
     final List<String> crisisHourOptions = <String>[
       l10n.crisisOptionMorningCoffee,
       l10n.crisisOptionAfterMeal,
       l10n.crisisOptionWorkStress,
       l10n.crisisOptionNight,
+      OnboardingTranslations.get(langCode, 'crisis_social'),
+      OnboardingTranslations.get(langCode, 'crisis_driving'),
+      OnboardingTranslations.get(langCode, 'crisis_boredom'),
+      OnboardingTranslations.get(langCode, 'crisis_tea_break'),
     ];
 
     final List<String> motivationOptions = <String>[
@@ -890,6 +896,10 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
       l10n.motivationOptionSavings,
       l10n.motivationOptionFamily,
       l10n.motivationOptionPerformance,
+      OnboardingTranslations.get(langCode, 'mot_freedom'),
+      OnboardingTranslations.get(langCode, 'mot_skin'),
+      OnboardingTranslations.get(langCode, 'mot_fresh'),
+      OnboardingTranslations.get(langCode, 'mot_confidence'),
     ];
 
     return Container(
