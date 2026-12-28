@@ -1,16 +1,21 @@
 import 'package:flutter/material.dart';
 import 'dart:async';
 import 'dart:io';
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:zero_smoke/core/navigation/app_router.dart';
+import 'package:zero_smoke/core/services/audio_service.dart';
 import 'package:zero_smoke/core/services/home_widget_service.dart';
+import 'package:zero_smoke/core/services/new_year_2027_service.dart';
+import 'package:zero_smoke/core/services/notification_service.dart';
 import 'package:zero_smoke/core/localization/dynamic_translations.dart';
 import 'package:zero_smoke/core/localization/locale_provider.dart';
 import 'package:zero_smoke/core/services/preferences_service.dart';
+import 'package:zero_smoke/core/theme/new_year_theme_provider.dart';
 import 'package:zero_smoke/core/ui/animations/breathing_circle.dart';
 import 'package:zero_smoke/core/utils/currency_formatter.dart';
 import 'package:zero_smoke/l10n/app_localizations.dart';
@@ -29,6 +34,7 @@ import '../widgets/zen_mode/zen_view_widget.dart';
 import '../providers/hero_timer_style_provider.dart';
 import '../widgets/dashboard_bottom_bar.dart';
 import '../widgets/medal_ceremony_overlay.dart';
+import '../widgets/new_year_midnight_celebration.dart';
 import '../widgets/next_milestone_strip.dart';
 import 'main_navigation_screen.dart';
 import 'dream_chest_screen.dart';
@@ -55,10 +61,16 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
   int _currentBentoPage = 0;
   int _tapIndex = 0; // 0: Dumansız Zaman, 1: Kazanılan Ömür, 2: İçilmeyen Sigara, 3: Toplam Tasarruf
   Timer? _greetingTimer;
-  bool _showAppName = false;
+  int _headerTitleIndex = 0;
 
   bool _isZenMode = false;
   bool _showQuoteWallArt = false;
+
+  Timer? _midnightWatchTimer;
+  int? _finalTenSeconds; // 10..1 during final 10 seconds before 2027 (or preview)
+  bool _showMidnightCelebration = false;
+  bool _midnightAlreadyCelebrated = false;
+  bool _isMidnightPreviewRun = false;
 
   String _formatLifeRegained(double minutes, String langCode) {
     final bool useComma = langCode == 'tr';
@@ -117,7 +129,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
 
   void _triggerMoodRollEffect() {
     // Kept as a no-op pulse trigger so the top-left mood button stays cleanly aligned.
-    if (!_showAppName) {
+    if (_headerTitleIndex % 2 == 0) {
       if (_moodRollController.isAnimating) {
         _moodRollController.stop();
       }
@@ -144,9 +156,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
     _greetingTimer = Timer.periodic(const Duration(seconds: 20), (_) {
       if (mounted) {
         setState(() {
-          _showAppName = !_showAppName;
+          _headerTitleIndex = (_headerTitleIndex + 1) % 4;
         });
-        if (_showAppName) {
+        if (_headerTitleIndex % 2 == 1) {
           _triggerMoodRollEffect();
         } else {
           if (_moodRollController.isAnimating) {
@@ -159,6 +171,12 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       ref.read(isFocusModeProvider.notifier).startListening();
+      Future<void>.delayed(const Duration(milliseconds: 1200), () {
+        if (mounted) {
+          unawaited(NotificationService.requestPermissionIfNeeded());
+        }
+      });
+      unawaited(_initMidnightCelebrationWatcher());
     });
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -248,8 +266,67 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
     }
   }
 
+  Future<void> _initMidnightCelebrationWatcher() async {
+    _midnightAlreadyCelebrated = await NewYear2027Service.hasCelebratedMidnight2027();
+    if (!mounted) return;
+
+    _midnightWatchTimer?.cancel();
+    _midnightWatchTimer = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (!mounted) return;
+      if (_isMidnightPreviewRun || _showMidnightCelebration || _midnightAlreadyCelebrated) return;
+
+      final DateTime now = DateTime.now();
+      final DateTime target = DateTime(2027, 1, 1);
+      final int secsLeft = target.difference(now).inSeconds;
+
+      if (secsLeft <= 10 && secsLeft >= 1) {
+        HapticFeedback.lightImpact();
+        unawaited(ref.read(audioServiceProvider).playTransitionChime());
+        setState(() => _finalTenSeconds = secsLeft);
+      } else if (secsLeft <= 0 && secsLeft >= -15) {
+        _midnightAlreadyCelebrated = true;
+        unawaited(NewYear2027Service.markMidnight2027Celebrated());
+        setState(() {
+          _finalTenSeconds = null;
+          _showMidnightCelebration = true;
+        });
+      } else if (_finalTenSeconds != null) {
+        setState(() => _finalTenSeconds = null);
+      }
+    });
+  }
+
+  void _startMidnightPreviewSequence() {
+    if (_isMidnightPreviewRun || _showMidnightCelebration) return;
+    _isMidnightPreviewRun = true;
+    int sec = 10;
+    setState(() => _finalTenSeconds = sec);
+    HapticFeedback.lightImpact();
+    unawaited(ref.read(audioServiceProvider).playTransitionChime());
+
+    Timer.periodic(const Duration(seconds: 1), (Timer t) {
+      if (!mounted) {
+        t.cancel();
+        return;
+      }
+      sec--;
+      if (sec >= 1) {
+        HapticFeedback.lightImpact();
+        unawaited(ref.read(audioServiceProvider).playTransitionChime());
+        setState(() => _finalTenSeconds = sec);
+      } else {
+        t.cancel();
+        setState(() {
+          _finalTenSeconds = null;
+          _showMidnightCelebration = true;
+        });
+      }
+    });
+  }
+
   @override
   void dispose() {
+    _midnightWatchTimer?.cancel();
     _greetingTimer?.cancel();
     routeObserver.unsubscribe(this);
     WidgetsBinding.instance.removeObserver(this);
@@ -666,6 +743,17 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
     final GamificationRank currentRank =
         GamificationRank.fromDuration(metrics.duration);
 
+    // Watch reactive New Year theme preference so Settings toggle updates Dashboard immediately
+    ref.watch(newYearThemeModeProvider);
+
+    // Listen for Developer Preview trigger of the 10-second countdown & midnight celebration
+    ref.listen<bool>(previewMidnight2027Provider, (bool? prev, bool next) {
+      if (next && !(prev ?? false)) {
+        ref.read(previewMidnight2027Provider.notifier).state = false;
+        _startMidnightPreviewSequence();
+      }
+    });
+
     final Color dynamicTimerColor =
         SmokeFreeColorEngine.getColorForDuration(metrics.duration);
 
@@ -713,6 +801,14 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
             ),
           ),
 
+          // Gentle Winter Snowfall Overlay during New Year Window (Dec 31 – Jan 2)
+          if (NewYear2027Service.isNewYearWindow())
+            const Positioned.fill(
+              child: IgnorePointer(
+                child: _NewYearSnowfallOverlay(),
+              ),
+            ),
+
           // Main Single-Screen Non-Scrollable Viewport
           SafeArea(
             child: Padding(
@@ -749,10 +845,19 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                                 );
                               },
                               behavior: HitTestBehavior.opaque,
-                              child: SizedBox(
-                                width: 40,
-                                height: 40,
-                                child: Stack(
+                              child: Semantics(
+                                button: true,
+                                label: ref.watch(localeProvider).languageCode == 'tr'
+                                    ? 'Bugünkü Ruh Halin'
+                                    : 'Daily Mood Check-in',
+                                child: SizedBox(
+                                  width: 48,
+                                  height: 48,
+                                  child: Center(
+                                    child: SizedBox(
+                                      width: 40,
+                                      height: 40,
+                                      child: Stack(
                                   clipBehavior: Clip.none,
                                   children: <Widget>[
                                     Container(
@@ -819,11 +924,14 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                                 ),
                               ),
                             ),
-                          );
-                        },
+                          ),
+                        ),
                       ),
+                    );
+                  },
+                ),
 
-                      // Center: Animated Greeting / App Name
+                      // Center: Animated Greeting / App Name (+ New Year's Day 2027 festive rotation)
                       Expanded(
                         child: GestureDetector(
                           onTap: () {
@@ -834,55 +942,124 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                           },
                           behavior: HitTestBehavior.opaque,
                           child: Center(
-                            child: AnimatedSwitcher(
-                              duration: const Duration(milliseconds: 1500),
-                              switchInCurve: Curves.easeInOutCubic,
-                              switchOutCurve: Curves.easeInOutCubic,
-                              child: Text(
-                                _showAppName
-                                    ? DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'app_name')
-                                    : _getGreetingText(ref),
-                                key: ValueKey<bool>(_showAppName),
-                                style: GoogleFonts.plusJakartaSans(
-                                  color: Colors.white,
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
+                            child: Builder(
+                              builder: (BuildContext context) {
+                                final String langCode = ref.watch(localeProvider).languageCode;
+                                final bool isNewYearDay = NewYear2027Service.isNewYearDay2027();
+                                final int slot = isNewYearDay
+                                    ? (_headerTitleIndex % 4)
+                                    : (_headerTitleIndex % 2);
+                                final String titleText;
+                                final bool isFestiveSlot = isNewYearDay && (slot == 2 || slot == 3);
+                                switch (slot) {
+                                  case 1:
+                                    titleText = DynamicTranslations.get(langCode, 'app_name');
+                                    break;
+                                  case 2:
+                                    titleText = 'Hoşgeldin 2027 ✨';
+                                    break;
+                                  case 3:
+                                    titleText = 'Mutlu Yıllar 🎉';
+                                    break;
+                                  default:
+                                    titleText = _getGreetingText(ref);
+                                }
+                                return AnimatedSwitcher(
+                                  duration: const Duration(milliseconds: 1500),
+                                  switchInCurve: Curves.easeInOutCubic,
+                                  switchOutCurve: Curves.easeInOutCubic,
+                                  child: Text(
+                                    titleText,
+                                    key: ValueKey<String>(titleText),
+                                    style: GoogleFonts.plusJakartaSans(
+                                      color: isFestiveSlot
+                                          ? const Color(0xFFFFE59E)
+                                          : Colors.white,
+                                      fontSize: 18,
+                                      fontWeight: isFestiveSlot
+                                          ? FontWeight.w800
+                                          : FontWeight.w700,
+                                      shadows: isFestiveSlot
+                                          ? <Shadow>[
+                                              Shadow(
+                                                color: NewYear2027Service.champagneGold
+                                                    .withValues(alpha: 0.45),
+                                                blurRadius: 12,
+                                              ),
+                                            ]
+                                          : null,
+                                    ),
+                                  ),
+                                );
+                              },
                             ),
                           ),
                         ),
                       ),
 
-                      // Right: Hamburger Menu
-                      Container(
-                        width: 40,
-                        height: 40,
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.06),
-                          shape: BoxShape.circle,
-                          border: Border.all(
-                            color: Colors.white.withValues(alpha: 0.12),
-                            width: 1,
-                          ),
-                        ),
-                        child: IconButton(
-                          padding: EdgeInsets.zero,
-                          icon: const Icon(
-                            Icons.segment_rounded,
-                            color: Colors.white,
-                            size: 22,
-                          ),
-                          onPressed: () {
-                            HapticFeedback.lightImpact();
-                            showTopDownNavigationMenu(context, ref);
+                      // Right: Hamburger Menu (48x48 accessible touch target)
+                      Semantics(
+                        button: true,
+                        label: ref.watch(localeProvider).languageCode == 'tr' ? 'Menü' : 'Menu',
+                        child: Builder(
+                          builder: (BuildContext context) {
+                            final bool isNewYear = NewYear2027Service.isNewYearWindow();
+                            return SizedBox(
+                              width: 48,
+                              height: 48,
+                              child: Center(
+                                child: Container(
+                                  width: 40,
+                                  height: 40,
+                                  decoration: BoxDecoration(
+                                    color: isNewYear
+                                        ? NewYear2027Service.champagneGold.withValues(alpha: 0.10)
+                                        : Colors.white.withValues(alpha: 0.06),
+                                    shape: BoxShape.circle,
+                                    border: Border.all(
+                                      color: isNewYear
+                                          ? NewYear2027Service.champagneGold.withValues(alpha: 0.45)
+                                          : Colors.white.withValues(alpha: 0.12),
+                                    ),
+                                    boxShadow: isNewYear
+                                        ? <BoxShadow>[
+                                            BoxShadow(
+                                              color: NewYear2027Service.champagneGold.withValues(alpha: 0.16),
+                                              blurRadius: 10,
+                                            ),
+                                          ]
+                                        : null,
+                                  ),
+                                  child: IconButton(
+                                    padding: EdgeInsets.zero,
+                                    icon: Icon(
+                                      Icons.segment_rounded,
+                                      color: isNewYear
+                                          ? NewYear2027Service.champagneGold
+                                          : Colors.white,
+                                      size: 22,
+                                    ),
+                                    onPressed: () {
+                                      HapticFeedback.lightImpact();
+                                      showTopDownNavigationMenu(context, ref);
+                                    },
+                                  ),
+                                ),
+                              ),
+                            );
                           },
                         ),
                       ),
                     ],
                   ),
 
-                  const SizedBox(height: 10),
+                  // Slim Live 2027 New Year Countdown Pill (Dec 31 – Jan 2 window)
+                  if (NewYear2027Service.isNewYearWindow()) ...<Widget>[
+                    const SizedBox(height: 2),
+                    const _NewYear2027CountdownPill(),
+                  ],
+
+                  const SizedBox(height: 6),
 
                   // 2. Main Single-Screen Viewport Content
                   Expanded(
@@ -918,25 +1095,27 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                               )
                             : Column(
                                 children: [
-                                  // 2. Top Section: Büyütülmüş Devasa Kronometre VEYA Motivasyon Duvarı
+                                  // 2. Top Section: Final 10-Second 2027 Countdown OR Hero Timer OR Quote Wall
                                   Expanded(
                                     flex: 6,
-                                    child: _showQuoteWallArt
-                                        ? MotivationalQuoteWallArtWidget(
-                                            accentColor: dynamicTimerColor,
-                                            onClose: () {
-                                              setState(() {
-                                                _showQuoteWallArt = false;
-                                              });
-                                            },
-                                          )
-                                        : HeroTimerCard(
-                                            metrics: metrics,
-                                            currentRank: currentRank,
-                                            progressValue: progressValue,
-                                            onLongPress: () =>
-                                                _showTimerStyleMenu(context, ref),
-                                          ),
+                                    child: _finalTenSeconds != null
+                                        ? DialTenSecondCountdown(secondsLeft: _finalTenSeconds!)
+                                        : (_showQuoteWallArt
+                                            ? MotivationalQuoteWallArtWidget(
+                                                accentColor: dynamicTimerColor,
+                                                onClose: () {
+                                                  setState(() {
+                                                    _showQuoteWallArt = false;
+                                                  });
+                                                },
+                                              )
+                                            : HeroTimerCard(
+                                                metrics: metrics,
+                                                currentRank: currentRank,
+                                                progressValue: progressValue,
+                                                onLongPress: () =>
+                                                    _showTimerStyleMenu(context, ref),
+                                              )),
                                   ),
 
                               const SizedBox(height: 6),
@@ -987,6 +1166,20 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                                                   ? (isTr ? 'Temiz oksijen' : 'Fresh oxygen')
                                                   : (isTr ? 'Arınmış hava' : 'Clean air');
 
+                                              final bool isNewYear = NewYear2027Service.isNewYearWindow();
+                                              final Color savingsAccent = isNewYear
+                                                  ? NewYear2027Service.champagneGold
+                                                  : const Color(0xFF10B981);
+                                              final Color lifeAccent = isNewYear
+                                                  ? const Color(0xFFF59E0B)
+                                                  : const Color(0xFFFF2A6D);
+                                              final Color cigsAccent = isNewYear
+                                                  ? const Color(0xFFBAE6FD)
+                                                  : const Color(0xFF00E5FF);
+                                              final Color breathAccent = isNewYear
+                                                  ? const Color(0xFF34D399)
+                                                  : const Color(0xFF8B5CF6);
+
                                               return Column(
                                                 children: [
                                                   Expanded(
@@ -998,14 +1191,14 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                                                             value: CurrencyFormatter.format(metrics.savedMoney),
                                                             icon: Icons.savings_rounded,
                                                             subtitle: savingsSub,
-                                                            accentColor: const Color(0xFF10B981),
+                                                            accentColor: savingsAccent,
                                                             onTap: () {
                                                               showMetricInfoDialog(
                                                                 context,
                                                                 title: DynamicTranslations.get(lang, 'savings_title'),
                                                                 badgeText: DynamicTranslations.get(lang, 'savings_badge'),
                                                                 icon: Icons.account_balance_wallet_rounded,
-                                                                accentColor: const Color(0xFF10B981),
+                                                                accentColor: savingsAccent,
                                                                 description: DynamicTranslations.get(lang, 'savings_info_desc'),
                                                                 keyTakeaways: [
                                                                   {"label": DynamicTranslations.get(lang, 'savings_info_label1'), "value": DynamicTranslations.get(lang, 'savings_info_val1')},
@@ -1022,14 +1215,14 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                                                             value: _formatLifeRegained(metrics.lifeRegainedMinutes, lang),
                                                             icon: Icons.favorite_rounded,
                                                             subtitle: lifeSub,
-                                                            accentColor: const Color(0xFFFF2A6D),
+                                                            accentColor: lifeAccent,
                                                             onTap: () {
                                                               showMetricInfoDialog(
                                                                 context,
                                                                 title: DynamicTranslations.get(lang, 'life_title'),
                                                                 badgeText: DynamicTranslations.get(lang, 'life_badge'),
                                                                 icon: Icons.favorite_rounded,
-                                                                accentColor: const Color(0xFFFF2A6D),
+                                                                accentColor: lifeAccent,
                                                                 description: DynamicTranslations.get(lang, 'life_info_desc'),
                                                                 keyTakeaways: [
                                                                   {"label": DynamicTranslations.get(lang, 'life_info_label1'), "value": DynamicTranslations.get(lang, 'life_info_val1')},
@@ -1057,14 +1250,14 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                                                             ),
                                                             icon: Icons.smoke_free_rounded,
                                                             subtitle: cigsSub,
-                                                            accentColor: const Color(0xFF00E5FF),
+                                                            accentColor: cigsAccent,
                                                             onTap: () {
                                                               showMetricInfoDialog(
                                                                 context,
                                                                 title: DynamicTranslations.get(lang, 'smoke_free_title'),
                                                                 badgeText: DynamicTranslations.get(lang, 'smoke_free_badge'),
                                                                 icon: Icons.smoke_free_rounded,
-                                                                accentColor: const Color(0xFF00E5FF),
+                                                                accentColor: cigsAccent,
                                                                 description: DynamicTranslations.get(lang, 'cigs_info_desc'),
                                                                 keyTakeaways: [
                                                                   {"label": DynamicTranslations.get(lang, 'cigs_info_label1'), "value": DynamicTranslations.get(lang, 'cigs_info_val1')},
@@ -1081,14 +1274,14 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                                                             value: CurrencyFormatter.formatInteger((metrics.notSmokedCount * 0.5).toInt(), suffix: 'L'),
                                                             icon: Icons.air_rounded,
                                                             subtitle: breathSub,
-                                                            accentColor: const Color(0xFF8B5CF6),
+                                                            accentColor: breathAccent,
                                                             onTap: () {
                                                               showMetricInfoDialog(
                                                                 context,
                                                                 title: DynamicTranslations.get(lang, 'clean_breath_title'),
                                                                 badgeText: DynamicTranslations.get(lang, 'clean_breath_badge'),
                                                                 icon: Icons.air_rounded,
-                                                                accentColor: const Color(0xFF8B5CF6),
+                                                                accentColor: breathAccent,
                                                                 description: DynamicTranslations.get(lang, 'breath_info_desc'),
                                                                 keyTakeaways: [
                                                                   {"label": DynamicTranslations.get(lang, 'breath_info_label1'), "value": DynamicTranslations.get(lang, 'breath_info_val1')},
@@ -1271,13 +1464,13 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                                           height: 5,
                                           decoration: BoxDecoration(
                                             color: isActive
-                                                ? currentRank.primaryColor
+                                                ? dynamicTimerColor
                                                 : Colors.white.withValues(alpha: 0.20),
                                             borderRadius: BorderRadius.circular(3),
                                             boxShadow: isActive
                                                 ? [
                                                     BoxShadow(
-                                                      color: currentRank.primaryColor.withValues(alpha: 0.5),
+                                                      color: dynamicTimerColor.withValues(alpha: 0.5),
                                                       blurRadius: 6,
                                                     ),
                                                   ]
@@ -1306,6 +1499,19 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
             right: 16,
             child: DashboardBottomBar(activeColor: dynamicTimerColor),
           ),
+
+          // Full-Screen One-Time-Only Midnight 2027 Word-by-Word Celebration
+          if (_showMidnightCelebration)
+            NewYearMidnightCelebrationOverlay(
+              onFinished: () {
+                if (mounted) {
+                  setState(() {
+                    _showMidnightCelebration = false;
+                    _isMidnightPreviewRun = false;
+                  });
+                }
+              },
+            ),
         ],
       ),
     );
@@ -1422,6 +1628,250 @@ void _showMilestoneDetailSheet(BuildContext context, HealthMilestone milestone, 
       );
     },
   );
+}
+
+class _NewYear2027CountdownPill extends StatefulWidget {
+  const _NewYear2027CountdownPill();
+
+  @override
+  State<_NewYear2027CountdownPill> createState() => _NewYear2027CountdownPillState();
+}
+
+class _NewYear2027CountdownPillState extends State<_NewYear2027CountdownPill> {
+  Timer? _timer;
+  DateTime _now = DateTime.now();
+
+  @override
+  void initState() {
+    super.initState();
+    _timer = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (mounted) {
+        setState(() => _now = DateTime.now());
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final DateTime target2027 = DateTime(2027, 1, 1);
+    final Duration remaining = target2027.difference(_now);
+
+    if (remaining.isNegative || remaining == Duration.zero) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 2),
+        child: Text(
+          '❄ HOŞ GELDİN 2027 • DUMANSIZ YIL ❄',
+          textAlign: TextAlign.center,
+          style: GoogleFonts.cinzel(
+            fontSize: 12.5,
+            fontWeight: FontWeight.w800,
+            color: NewYear2027Service.champagneGold,
+            letterSpacing: 1.4,
+            shadows: <Shadow>[
+              Shadow(
+                color: NewYear2027Service.champagneGold.withValues(alpha: 0.65),
+                blurRadius: 12,
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    final int d = remaining.inDays;
+    final int h = remaining.inHours % 24;
+    final int m = remaining.inMinutes % 60;
+    final int s = remaining.inSeconds % 60;
+    final String timeStr = d >= 1
+        ? '${d}g ${h.toString().padLeft(2, '0')}s ${m.toString().padLeft(2, '0')}dk ${s.toString().padLeft(2, '0')}sn'
+        : '${h.toString().padLeft(2, '0')}:${m.toString().padLeft(2, '0')}:${s.toString().padLeft(2, '0')}';
+
+    // Frameless, wallpaper-embedded luxury editorial typography
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 1),
+      child: RichText(
+        textAlign: TextAlign.center,
+        text: TextSpan(
+          children: <InlineSpan>[
+            TextSpan(
+              text: '❄ 2027\'YE  ',
+              style: GoogleFonts.cinzel(
+                fontSize: 11.5,
+                fontWeight: FontWeight.w800,
+                color: const Color(0xFFEAF6FF).withValues(alpha: 0.86),
+                letterSpacing: 1.5,
+                shadows: <Shadow>[
+                  Shadow(
+                    color: NewYear2027Service.champagneGold.withValues(alpha: 0.45),
+                    blurRadius: 10,
+                  ),
+                ],
+              ),
+            ),
+            TextSpan(
+              text: timeStr,
+              style: GoogleFonts.rajdhani(
+                fontSize: 15.5,
+                fontWeight: FontWeight.w800,
+                color: NewYear2027Service.champagneGold,
+                letterSpacing: 0.8,
+                fontFeatures: const <ui.FontFeature>[
+                  ui.FontFeature.tabularFigures(),
+                ],
+                shadows: <Shadow>[
+                  Shadow(
+                    color: NewYear2027Service.champagneGold.withValues(alpha: 0.60),
+                    blurRadius: 14,
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Snowflake {
+  final double x;
+  final double y;
+  final double radius;
+  final double speed;
+  final double sway;
+  final double opacity;
+  final double rotationOffset;
+  final bool isCrystal;
+
+  _Snowflake(math.Random rnd)
+      : x = rnd.nextDouble(),
+        y = rnd.nextDouble(),
+        radius = 2.6 + rnd.nextDouble() * 4.4,
+        speed = 0.18 + rnd.nextDouble() * 0.42,
+        sway = 0.012 + rnd.nextDouble() * 0.022,
+        opacity = 0.20 + rnd.nextDouble() * 0.34,
+        rotationOffset = rnd.nextDouble() * math.pi,
+        isCrystal = rnd.nextDouble() < 0.72;
+}
+
+class _NewYearSnowfallOverlay extends StatefulWidget {
+  const _NewYearSnowfallOverlay();
+
+  @override
+  State<_NewYearSnowfallOverlay> createState() => _NewYearSnowfallOverlayState();
+}
+
+class _NewYearSnowfallOverlayState extends State<_NewYearSnowfallOverlay>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+  final List<_Snowflake> _flakes = <_Snowflake>[];
+
+  @override
+  void initState() {
+    super.initState();
+    final math.Random rnd = math.Random(2027);
+    for (int i = 0; i < 26; i++) {
+      _flakes.add(_Snowflake(rnd));
+    }
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 26),
+    )..repeat();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return RepaintBoundary(
+      child: AnimatedBuilder(
+        animation: _controller,
+        builder: (BuildContext context, _) {
+          return CustomPaint(
+            painter: _SnowfallPainter(
+              flakes: _flakes,
+              progress: _controller.value,
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _SnowfallPainter extends CustomPainter {
+  final List<_Snowflake> flakes;
+  final double progress;
+
+  _SnowfallPainter({required this.flakes, required this.progress});
+
+  void _drawCrystalSnowflake(
+    Canvas canvas,
+    Offset center,
+    double r,
+    double rotation,
+    Paint paint,
+  ) {
+    for (int arm = 0; arm < 6; arm++) {
+      final double angle = rotation + (arm * math.pi / 3);
+      final double cosA = math.cos(angle);
+      final double sinA = math.sin(angle);
+      final Offset tip = Offset(center.dx + r * cosA, center.dy + r * sinA);
+      canvas.drawLine(center, tip, paint);
+
+      // Delicate crystalline side branches at 65% along each arm
+      if (r >= 4.0) {
+        final Offset mid = Offset(center.dx + r * 0.62 * cosA, center.dy + r * 0.62 * sinA);
+        final double branchLen = r * 0.34;
+        for (final double offset in const <double>[-0.55, 0.55]) {
+          final double bAngle = angle + offset;
+          final Offset bTip = Offset(
+            mid.dx + branchLen * math.cos(bAngle),
+            mid.dy + branchLen * math.sin(bAngle),
+          );
+          canvas.drawLine(mid, bTip, paint);
+        }
+      }
+    }
+  }
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final Paint strokePaint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.05
+      ..strokeCap = StrokeCap.round;
+    final Paint dotPaint = Paint()..style = PaintingStyle.fill;
+
+    for (final _Snowflake f in flakes) {
+      final double dy = (f.y + progress * f.speed) % 1.0;
+      final double dx = (f.x + math.sin((progress * 2 * math.pi) + f.y * 7) * f.sway) % 1.0;
+      final Offset pos = Offset(dx * size.width, dy * size.height);
+
+      if (f.isCrystal) {
+        strokePaint.color = const Color(0xFFEAF6FF).withValues(alpha: f.opacity);
+        final double rot = f.rotationOffset + (progress * 2 * math.pi * 0.5);
+        _drawCrystalSnowflake(canvas, pos, f.radius, rot, strokePaint);
+      } else {
+        dotPaint.color = NewYear2027Service.champagneGold.withValues(alpha: f.opacity * 0.85);
+        canvas.drawCircle(pos, f.radius * 0.38, dotPaint);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _SnowfallPainter oldDelegate) =>
+      oldDelegate.progress != progress;
 }
 
 

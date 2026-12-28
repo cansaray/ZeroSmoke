@@ -32,10 +32,8 @@
 	<string>Profil resminizi doğrudan çekip ayarlayabilmeniz için kamera erişimi gereklidir.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Galerinizden dilediğiniz profil resmini seçebilmeniz için fotoğraf kütüphanesi erişimi gereklidir.</string>
-
-	<!-- Google AdMob App ID Placeholder -->
-	<key>GADApplicationIdentifier</key>
-	<string>ca-app-pub-3940256099942544~3347511713</string>
+	<key>NSFaceIDUsageDescription</key>
+	<string>Kişisel sağlık ve sigara bırakma verilerinizi Face ID ile koruyabilmeniz için kimlik doğrulama izni gereklidir.</string>
 
 	<key>UIApplicationSceneManifest</key>
 	<dict>
@@ -64,6 +62,8 @@
 	<string>LaunchScreen</string>
 	<key>UIMainStoryboardFile</key>
 	<string>Main</string>
+	<key>UIRequiresFullScreen</key>
+	<true/>
 	<key>UISupportedInterfaceOrientations</key>
 	<array>
 		<string>UIInterfaceOrientationPortrait</string>

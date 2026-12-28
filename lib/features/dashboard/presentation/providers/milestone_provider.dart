@@ -22,17 +22,21 @@ final milestoneObserverProvider = Provider<void>((ref) {
         final nextProgress = milestone.getProgress(nextStats.duration);
         
         if (nextProgress >= 1.0 && prevProgress < 1.0) {
-          final milestoneKey = milestone.getLocalizedTitle(ref.read(localeProvider).languageCode);
-          if (!sentMilestones.contains(milestoneKey)) {
-            final isEnabled = ref.read(notificationProvider).milestonesEnabled;
+          final String langCode = ref.read(localeProvider).languageCode;
+          final bool isTr = langCode == 'tr';
+          final String milestoneTitle = milestone.getLocalizedTitle(langCode);
+          if (!sentMilestones.contains(milestoneTitle)) {
+            final bool isEnabled = ref.read(notificationProvider).milestonesEnabled;
             if (isEnabled) {
               await NotificationService.showNotification(
                 id: milestone.hashCode,
-                title: "Tebrikler! 🎉",
-                body: "${milestone.getLocalizedTitle(ref.read(localeProvider).languageCode)} iyileşmesi tamamlandı. Sağlıklı bir yaşama bir adım daha yaklaştın!",
+                title: isTr ? 'Tebrikler! 🎉' : 'Congratulations! 🎉',
+                body: isTr
+                    ? '$milestoneTitle iyileşmesi tamamlandı. Sağlıklı bir yaşama bir adım daha yaklaştın!'
+                    : '$milestoneTitle recovery completed. You are one step closer to a healthier life!',
               );
             }
-            sentMilestones.add(milestoneKey);
+            sentMilestones.add(milestoneTitle);
             await prefs.setStringList('sent_milestone_notifications_v1', sentMilestones);
           }
           ref.read(milestonePulseProvider.notifier).state = true;

@@ -7,9 +7,18 @@
 -keep class io.flutter.embedding.** { *; }
 -keep class io.flutter.provider.** { *; }
 
+# Keep source file and line numbers for readable Crashlytics stack traces
+-keepattributes SourceFile,LineNumberTable
+-renamesourcefileattribute SourceFile
+
 # Isar Rules
 -keep class io.isar.** { *; }
 -dontwarn io.isar.**
+
+# Flutter Deferred Components (optional Play Core classes not used)
+-dontwarn com.google.android.play.core.splitcompat.**
+-dontwarn com.google.android.play.core.splitinstall.**
+-dontwarn com.google.android.play.core.tasks.**
 
 # WorkManager / Desugaring Rules
 -keep class androidx.work.** { *; }

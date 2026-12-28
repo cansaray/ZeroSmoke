@@ -1,8 +1,8 @@
 import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/material.dart';
-import 'package:palette_generator/palette_generator.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../utils/app_logger.dart';
 
 /// Immutable model representing extracted wallpaper colors, including complementary accents.
 @immutable
@@ -21,10 +21,10 @@ class WallpaperPaletteData {
 
   Map<String, dynamic> toJson() {
     return <String, dynamic>{
-      'dominantColor': dominantColor.value,
-      'accentColor': accentColor.value,
-      'complementaryAccentColor': complementaryAccentColor.value,
-      'pastelGlassTint': pastelGlassTint.value,
+      'dominantColor': dominantColor.toARGB32(),
+      'accentColor': accentColor.toARGB32(),
+      'complementaryAccentColor': complementaryAccentColor.toARGB32(),
+      'pastelGlassTint': pastelGlassTint.toARGB32(),
     };
   }
 
@@ -44,20 +44,19 @@ class WallpaperPaletteData {
     pastelGlassTint: Color(0xFFE2F1F8),
   );
 
-  /// Asynchronously extracts dominant, accent, and complementary hue `(hue + 180) % 360`
+  /// Asynchronously extracts dominant, accent, and complementary hue using Material 3
+  /// built-in ColorScheme.fromImageProvider (no external discontinued package needed).
   static Future<WallpaperPaletteData> extractFromImage(ImageProvider imageProvider) async {
     try {
-      final PaletteGenerator generator = await PaletteGenerator.fromImageProvider(
-        imageProvider,
+      final ColorScheme scheme = await ColorScheme.fromImageProvider(
+        provider: imageProvider,
+        brightness: Brightness.dark,
       ).timeout(const Duration(seconds: 2));
 
-      final Color dominant = generator.dominantColor?.color ?? const Color(0xFF0D1B2A);
-      final Color accent = generator.vibrantColor?.color ??
-          generator.lightVibrantColor?.color ??
-          const Color(0xFF00E5FF);
+      final Color dominant = scheme.surfaceContainerHighest;
+      final Color accent = scheme.primary;
 
-      // Complementary Accent Calculation: (hslColor.hue + 180) % 360
-      final HSLColor hslDominant = HSLColor.fromColor(dominant);
+      final HSLColor hslDominant = HSLColor.fromColor(accent);
       final double complementaryHue = (hslDominant.hue + 180.0) % 360.0;
       final Color complementaryAccent = hslDominant
           .withHue(complementaryHue)
@@ -73,7 +72,7 @@ class WallpaperPaletteData {
         complementaryAccentColor: complementaryAccent,
         pastelGlassTint: pastelTint,
       );
-    } catch (e) {
+    } catch (_) {
       return WallpaperPaletteData.defaultFallback;
     }
   }
@@ -89,12 +88,10 @@ class PaletteExtractionService {
     required String imageKey,
     required ImageProvider imageProvider,
   }) async {
-    // 1. Check thread-safe in-memory cache
     if (_inMemoryCache.containsKey(imageKey)) {
       return _inMemoryCache[imageKey]!;
     }
 
-    // 2. Check persistent SharedPreferences cache
     try {
       final SharedPreferences prefs = await SharedPreferences.getInstance();
       final String? cachedJson = prefs.getString('$_kPaletteCachePrefix$imageKey');
@@ -105,15 +102,13 @@ class PaletteExtractionService {
         return data;
       }
     } catch (e) {
-      debugPrint('Persistent palette cache read error: $e');
+      AppLogger.warning('Persistent palette cache read error: $e', tag: 'Palette');
     }
 
-    // 3. Dispatch palette extraction
     try {
       final WallpaperPaletteData extracted = await WallpaperPaletteData.extractFromImage(imageProvider);
       _inMemoryCache[imageKey] = extracted;
 
-      // Save to SharedPreferences asynchronously
       unawaited(() async {
         try {
           final SharedPreferences prefs = await SharedPreferences.getInstance();
@@ -122,8 +117,8 @@ class PaletteExtractionService {
       }());
 
       return extracted;
-    } catch (e) {
-      debugPrint('Palette extraction error: $e');
+    } catch (e, stack) {
+      AppLogger.error('Palette extraction error', error: e, stackTrace: stack, tag: 'Palette');
       return WallpaperPaletteData.defaultFallback;
     }
   }

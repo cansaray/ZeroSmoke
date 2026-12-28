@@ -129,4 +129,11 @@ class IsarService {
     });
   }
 
+  /// Clears all collections in Isar (used during Account Deletion).
+  Future<void> clearAllData() async {
+    final Isar isar = await db;
+    await isar.writeTxn(() async {
+      await isar.clear();
+    });
+  }
 }

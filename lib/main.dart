@@ -7,7 +7,6 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:intl/intl.dart';
 import 'package:workmanager/workmanager.dart';
@@ -19,6 +18,7 @@ import 'package:zero_smoke/core/localization/locale_provider.dart';
 import 'package:zero_smoke/core/navigation/app_router.dart';
 import 'package:zero_smoke/core/theme/theme_provider.dart';
 
+import 'package:zero_smoke/core/utils/app_logger.dart';
 import 'package:zero_smoke/core/utils/currency_formatter.dart';
 import 'package:zero_smoke/core/services/preferences_service.dart';
 import 'package:zero_smoke/core/services/remote_config_service.dart';
@@ -35,6 +35,7 @@ import 'package:zero_smoke/features/dashboard/domain/repositories/dashboard_repo
 import 'package:zero_smoke/features/dashboard/presentation/providers/milestone_provider.dart';
 import 'package:zero_smoke/features/onboarding/presentation/screens/splash_screen.dart';
 
+import 'package:zero_smoke/core/services/new_year_2027_service.dart';
 import 'package:zero_smoke/core/services/notification_service.dart';
 import 'package:zero_smoke/core/services/home_widget_service.dart';
 import 'package:zero_smoke/features/dashboard/domain/motivation_service.dart';
@@ -47,8 +48,8 @@ void callbackDispatcher() {
       final ProviderContainer container = ProviderContainer();
       await container.read(remoteConfigServiceProvider).initialize();
       return true;
-    } catch (e) {
-      debugPrint("Background task error: $e");
+    } catch (e, stack) {
+      AppLogger.error('Background task error', error: e, stackTrace: stack, tag: 'WorkManager');
       return false;
     }
   });
@@ -74,11 +75,12 @@ class AppObserver extends ProviderObserver {
     StackTrace stackTrace,
     ProviderContainer container,
   ) {
-    if (kDebugMode) {
-      debugPrint('Provider ${provider.name ?? provider.runtimeType} failed: $error');
-    } else {
-      unawaited(FirebaseCrashlytics.instance.recordError(error, stackTrace));
-    }
+    AppLogger.error(
+      'Provider ${provider.name ?? provider.runtimeType} failed',
+      error: error,
+      stackTrace: stackTrace,
+      tag: 'Riverpod',
+    );
   }
 }
 
@@ -90,88 +92,98 @@ Future<void> _precacheFonts() async {
       GoogleFonts.jetBrainsMono(),
     ]).timeout(const Duration(seconds: 2));
   } catch (e) {
-    debugPrint('Font precaching completed non-blocking: $e');
+    AppLogger.warning('Font precaching completed non-blocking: $e', tag: 'Startup');
   }
 }
 
-void main() async {
-  WidgetsFlutterBinding.ensureInitialized();
-  
-  // Lock app orientation strictly to Portrait mode (Portrait Up & Portrait Down)
-  await SystemChrome.setPreferredOrientations(<DeviceOrientation>[
-    DeviceOrientation.portraitUp,
-    DeviceOrientation.portraitDown,
-  ]);
+void main() {
+  runZonedGuarded<void>(
+    () async {
+      WidgetsFlutterBinding.ensureInitialized();
 
-  // Automated Memory Cleanup Guard & Image Cache Boundaries (50 MB Max)
-  MemoryCleanupGuard.instance.initialize();
-  HomeWidgetService.initialize();
+      // Lock app orientation strictly to Portrait mode (Portrait Up & Portrait Down)
+      await SystemChrome.setPreferredOrientations(<DeviceOrientation>[
+        DeviceOrientation.portraitUp,
+        DeviceOrientation.portraitDown,
+      ]);
 
-  // Parallel Execution of Core Critical Startup Services
-  final List<dynamic> initResults = await Future.wait<dynamic>(<Future<dynamic>>[
-    Firebase.initializeApp(),
-    SharedPreferences.getInstance(),
-  ]);
+      // Automated Memory Cleanup Guard & Image Cache Boundaries (50 MB Max)
+      MemoryCleanupGuard.instance.initialize();
+      HomeWidgetService.initialize();
 
-  final SharedPreferences prefs = initResults[1] as SharedPreferences;
-  const FlutterSecureStorage secureStorage = FlutterSecureStorage();
+      // Parallel Execution of Core Critical Startup Services
+      final List<dynamic> initResults = await Future.wait<dynamic>(<Future<dynamic>>[
+        Firebase.initializeApp(),
+        SharedPreferences.getInstance(),
+      ]);
 
-  final ProviderContainer container = ProviderContainer(
-    observers: <ProviderObserver>[AppObserver()],
-    overrides: <Override>[
-      preferencesServiceProvider.overrideWithValue(PreferencesService(prefs, secureStorage)),
-      dashboardRepositoryProvider.overrideWith(
-        (Ref ref) => IsarDashboardRepository(ref.watch(isarServiceProvider)),
-      ),
-      crisisLogRepositoryProvider.overrideWith(
-        (Ref ref) => IsarCrisisLogRepository(ref.watch(isarServiceProvider)),
-      ),
-    ],
+      final SharedPreferences prefs = initResults[1] as SharedPreferences;
+      const FlutterSecureStorage secureStorage = FlutterSecureStorage();
+
+      final ProviderContainer container = ProviderContainer(
+        observers: <ProviderObserver>[AppObserver()],
+        overrides: <Override>[
+          preferencesServiceProvider.overrideWithValue(PreferencesService(prefs, secureStorage)),
+          dashboardRepositoryProvider.overrideWith(
+            (Ref ref) => IsarDashboardRepository(ref.watch(isarServiceProvider)),
+          ),
+          crisisLogRepositoryProvider.overrideWith(
+            (Ref ref) => IsarCrisisLogRepository(ref.watch(isarServiceProvider)),
+          ),
+        ],
+      );
+
+      // Crashlytics Global Handlers
+      FlutterError.onError = (FlutterErrorDetails errorDetails) {
+        if (kDebugMode) {
+          FlutterError.presentError(errorDetails);
+        }
+        FirebaseCrashlytics.instance.recordFlutterFatalError(errorDetails);
+      };
+      PlatformDispatcher.instance.onError = (Object error, StackTrace stack) {
+        FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
+        return true;
+      };
+
+      FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
+
+      // Lazy Date Formatting Initialization for Current System Locale
+      final String activeLocale = Intl.getCurrentLocale();
+      unawaited(initializeDateFormatting(activeLocale));
+
+      // Immediate Frame Render
+      runApp(
+        UncontrolledProviderScope(
+          container: container,
+          child: const ZeroSmokeApp(),
+        ),
+      );
+
+      // Post-First-Frame Deferred Initialization of Non-Critical Background Services
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        unawaited(_initializeDeferredServices(container));
+      });
+    },
+    (Object error, StackTrace stack) {
+      AppLogger.error('Uncaught zoned error', error: error, stackTrace: stack, fatal: true, tag: 'Main');
+    },
   );
-
-  // Crashlytics Global Handlers
-  FlutterError.onError = (FlutterErrorDetails errorDetails) {
-    FirebaseCrashlytics.instance.recordFlutterFatalError(errorDetails);
-  };
-  PlatformDispatcher.instance.onError = (Object error, StackTrace stack) {
-    FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
-    return true;
-  };
-
-  FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
-
-  // Lazy Date Formatting Initialization for Current System Locale
-  final String activeLocale = Intl.getCurrentLocale();
-  unawaited(initializeDateFormatting(activeLocale));
-
-  // Immediate Frame Render
-  runApp(
-    UncontrolledProviderScope(
-      container: container,
-      child: const ZeroSmokeApp(),
-    ),
-  );
-
-  // Post-First-Frame Deferred Initialization of Non-Critical Background Services
-  WidgetsBinding.instance.addPostFrameCallback((_) {
-    unawaited(_initializeDeferredServices(container));
-  });
 }
 
 Future<void> _initializeDeferredServices(ProviderContainer container) async {
   try {
     await Future.wait<dynamic>(<Future<dynamic>>[
+      NewYear2027Service.initThemeMode(),
       container.read(remoteConfigServiceProvider).initialize(),
-      NotificationService.initialize(),
+      NotificationService.initialize().then((_) => NotificationService.scheduleNewYear2027CountdownNotification()),
       MotivationService.initialize(),
-      MobileAds.instance.initialize(),
       Workmanager().initialize(callbackDispatcher),
       CurrencyRateService.precacheOnAppLaunch(),
       CurrencyFormatter.initSymbol(),
       _precacheFonts(),
     ]);
-  } catch (e) {
-    debugPrint('Deferred service initialization non-blocking error: $e');
+  } catch (e, stack) {
+    AppLogger.error('Deferred service initialization error', error: e, stackTrace: stack, tag: 'Startup');
   }
 }
 

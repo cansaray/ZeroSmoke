@@ -1,15 +1,24 @@
 import 'dart:ui';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:zero_smoke/constants.dart';
 import 'package:zero_smoke/l10n/app_localizations.dart';
+import '../../../../core/auth/data/auth_service.dart';
+import '../../../../core/database/isar_service.dart';
 import '../../../../core/localization/locale_provider.dart';
+import '../../../../core/services/new_year_2027_service.dart';
 import '../../../../core/theme/font_provider.dart';
+import '../../../../core/theme/new_year_theme_provider.dart';
 import '../../../../core/widgets/custom_app_bar.dart';
 import '../../../../core/services/home_widget_service.dart';
 import '../../../../core/services/preferences_service.dart';
 import '../../../dashboard/presentation/providers/stats_provider.dart';
+import '../../../onboarding/presentation/screens/new_year_2027_intro_screen.dart';
+import '../../../onboarding/presentation/screens/splash_screen.dart';
 import '../providers/notification_provider.dart';
 import '../providers/sensory_settings_provider.dart';
 import '../widgets/custom_notification_schedule_sheet.dart';
@@ -267,7 +276,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       icon: Icons.notifications_none_rounded,
                       trailing: Switch.adaptive(
                         value: notificationSettings.isEnabled,
-                        activeColor: const Color(0xFF00D4FF),
+                        activeThumbColor: const Color(0xFF00D4FF),
                         activeTrackColor: const Color(0xFF00D4FF).withValues(alpha: 0.35),
                         onChanged: (bool value) {
                           ref.read(notificationProvider.notifier).toggleNotifications(value);
@@ -299,7 +308,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           ),
                           trailing: Switch.adaptive(
                             value: notificationSettings.isEnabled,
-                            activeColor: const Color(0xFF00D4FF),
+                            activeThumbColor: const Color(0xFF00D4FF),
                             activeTrackColor: const Color(0xFF00D4FF).withValues(alpha: 0.35),
                             onChanged: (bool value) {
                               ref.read(notificationProvider.notifier).toggleNotifications(value);
@@ -378,7 +387,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           ),
                           trailing: Switch.adaptive(
                             value: sensorySettings.hapticsEnabled,
-                            activeColor: const Color(0xFF00D4FF),
+                            activeThumbColor: const Color(0xFF00D4FF),
                             activeTrackColor: const Color(0xFF00D4FF).withValues(alpha: 0.35),
                             onChanged: (bool value) {
                               ref.read(sensorySettingsProvider.notifier).toggleHaptics(value);
@@ -412,7 +421,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           ),
                           trailing: Switch.adaptive(
                             value: sensorySettings.uiSoundsEnabled,
-                            activeColor: const Color(0xFF00D4FF),
+                            activeThumbColor: const Color(0xFF00D4FF),
                             activeTrackColor: const Color(0xFF00D4FF).withValues(alpha: 0.35),
                             onChanged: (bool value) {
                               ref.read(sensorySettingsProvider.notifier).toggleUiSounds(value);
@@ -446,7 +455,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           ),
                           trailing: Switch.adaptive(
                             value: sensorySettings.liveWidgetsEnabled,
-                            activeColor: const Color(0xFF00D4FF),
+                            activeThumbColor: const Color(0xFF00D4FF),
                             activeTrackColor: const Color(0xFF00D4FF).withValues(alpha: 0.35),
                             onChanged: (bool value) async {
                               await ref.read(sensorySettingsProvider.notifier).toggleLiveWidgets(value);
@@ -473,54 +482,160 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       height: 1,
                     ),
 
-                    // Group 3: Language and Region
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                      child: Row(
-                        children: <Widget>[
-                          const Icon(
-                            Icons.language_rounded,
-                            size: 20,
-                            color: Color(0xFF00D4FF),
-                          ),
-                          const SizedBox(width: 14),
-
-                          // Title and Subtitle
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              mainAxisSize: MainAxisSize.min,
-                              children: <Widget>[
-                                Text(
-                                  l10n.languageAndRegion,
-                                  style: GoogleFonts.plusJakartaSans(
-                                    fontWeight: FontWeight.w800,
-                                    fontSize: 13,
-                                    color: Colors.white,
-                                    letterSpacing: 0.5,
-                                  ),
-                                ),
-                                const SizedBox(height: 2),
-                                Text(
-                                  "${currentLang.flag} ${currentLang.name}",
-                                  style: GoogleFonts.plusJakartaSans(
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w500,
-                                    color: const Color(0xFF8E9EB5),
-                                  ),
-                                ),
-                              ],
+                    if (!GiftEditionConfig.isGiftEdition) ...<Widget>[
+                      // Group 3: Language and Region
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                        child: Row(
+                          children: <Widget>[
+                            const Icon(
+                              Icons.language_rounded,
+                              size: 20,
+                              color: Color(0xFF00D4FF),
                             ),
-                          ),
+                            const SizedBox(width: 14),
 
-                          // Interactive Sliding Language Switch
-                          LanguageSlidingSwitch(
-                            currentCode: currentLocale.languageCode,
-                            onChanged: (String newCode) {
-                              ref.read(localeProvider.notifier).setLanguageCode(newCode);
-                            },
-                          ),
-                        ],
+                            // Title and Subtitle
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                mainAxisSize: MainAxisSize.min,
+                                children: <Widget>[
+                                  Text(
+                                    l10n.languageAndRegion,
+                                    style: GoogleFonts.plusJakartaSans(
+                                      fontWeight: FontWeight.w800,
+                                      fontSize: 13,
+                                      color: Colors.white,
+                                      letterSpacing: 0.5,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    "${currentLang.flag} ${currentLang.name}",
+                                    style: GoogleFonts.plusJakartaSans(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w500,
+                                      color: const Color(0xFF8E9EB5),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+
+                            // Interactive Sliding Language Switch
+                            LanguageSlidingSwitch(
+                              currentCode: currentLocale.languageCode,
+                              onChanged: (String newCode) {
+                                ref.read(localeProvider.notifier).setLanguageCode(newCode);
+                              },
+                            ),
+                          ],
+                        ),
+                      ),
+
+                      Divider(
+                        color: Colors.white.withValues(alpha: 0.05),
+                        height: 1,
+                      ),
+                    ],
+
+                    // New Year Midnight Gold Theme Selector (Auto / Midnight Gold / Classic)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                      child: Builder(
+                        builder: (BuildContext context) {
+                          final String nyMode = ref.watch(newYearThemeModeProvider);
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: <Widget>[
+                              Row(
+                                children: <Widget>[
+                                  const Icon(
+                                    Icons.ac_unit_rounded,
+                                    size: 20,
+                                    color: NewYear2027Service.champagneGold,
+                                  ),
+                                  const SizedBox(width: 14),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: <Widget>[
+                                        Text(
+                                          'Tema Modu (Yılbaşı / Otomatik)',
+                                          style: GoogleFonts.plusJakartaSans(
+                                            fontWeight: FontWeight.w800,
+                                            fontSize: 13,
+                                            color: Colors.white,
+                                            letterSpacing: 0.4,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 2),
+                                        Text(
+                                          nyMode == 'midnight_gold'
+                                              ? 'Yılbaşı Altın & Kar teması kalıcı olarak aktif'
+                                              : (nyMode == 'classic'
+                                                  ? 'Klasik dinamik süre renkleri aktif'
+                                                  : '31 Ara 08:00 – 2 Oca 00:00 Yılbaşı, sonra dinamik tema'),
+                                          style: GoogleFonts.plusJakartaSans(
+                                            fontSize: 11,
+                                            fontWeight: FontWeight.w500,
+                                            color: const Color(0xFF8E9EB5),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 12),
+                              Row(
+                                children: <({String id, String label})>[
+                                  (id: 'auto', label: 'Otomatik'),
+                                  (id: 'midnight_gold', label: '✨ Yılbaşı'),
+                                  (id: 'classic', label: 'Klasik'),
+                                ].map((({String id, String label}) opt) {
+                                  final bool selected = nyMode == opt.id;
+                                  return Expanded(
+                                    child: GestureDetector(
+                                      onTap: () {
+                                        HapticFeedback.selectionClick();
+                                        ref.read(newYearThemeModeProvider.notifier).setMode(opt.id);
+                                      },
+                                      child: AnimatedContainer(
+                                        duration: const Duration(milliseconds: 200),
+                                        margin: EdgeInsets.only(right: opt.id == 'classic' ? 0 : 6),
+                                        padding: const EdgeInsets.symmetric(vertical: 8),
+                                        decoration: BoxDecoration(
+                                          color: selected
+                                              ? NewYear2027Service.champagneGold.withValues(alpha: 0.20)
+                                              : Colors.white.withValues(alpha: 0.04),
+                                          borderRadius: BorderRadius.circular(11),
+                                          border: Border.all(
+                                            color: selected
+                                                ? NewYear2027Service.champagneGold
+                                                : Colors.white.withValues(alpha: 0.12),
+                                          ),
+                                        ),
+                                        alignment: Alignment.center,
+                                        child: Text(
+                                          opt.label,
+                                          style: GoogleFonts.plusJakartaSans(
+                                            fontSize: 11.5,
+                                            fontWeight: FontWeight.w800,
+                                            color: selected
+                                                ? NewYear2027Service.champagneGold
+                                                : Colors.white70,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  );
+                                }).toList(),
+                              ),
+                            ],
+                          );
+                        },
                       ),
                     ),
 
@@ -577,6 +692,191 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         ),
                       ),
                     ),
+
+                    if (NewYear2027Service.isNewYearWindow() || GiftEditionConfig.isGiftEdition) ...<Widget>[
+                      Divider(
+                        color: Colors.white.withValues(alpha: 0.06),
+                        height: 1,
+                        indent: 16,
+                        endIndent: 16,
+                      ),
+                      InkWell(
+                        onTap: () {
+                          HapticFeedback.lightImpact();
+                          Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => NewYear2027IntroScreen(
+                                onComplete: (BuildContext introContext) =>
+                                    Navigator.of(introContext).pop(),
+                              ),
+                            ),
+                          );
+                        },
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                          child: Row(
+                            children: <Widget>[
+                              const Icon(
+                                Icons.auto_awesome_rounded,
+                                size: 20,
+                                color: NewYear2027Service.champagneGold,
+                              ),
+                              const SizedBox(width: 14),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: <Widget>[
+                                    Text(
+                                      currentLocale.languageCode == 'tr'
+                                          ? '2027 Yeni Yıl Hediyesi & 2028 Simülasyonu'
+                                          : '2027 New Year Gift & 2028 Projection',
+                                      style: GoogleFonts.plusJakartaSans(
+                                        fontWeight: FontWeight.w800,
+                                        fontSize: 13,
+                                        color: NewYear2027Service.champagneGold,
+                                        letterSpacing: 0.4,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      currentLocale.languageCode == 'tr'
+                                          ? '1 yılda kazanacaklarını tekrar incele'
+                                          : 'Replay your 2028 gains simulator',
+                                      style: GoogleFonts.plusJakartaSans(
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w500,
+                                        color: const Color(0xFF8E9EB5),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const Icon(
+                                Icons.chevron_right_rounded,
+                                color: NewYear2027Service.champagneGold,
+                                size: 20,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      Divider(
+                        color: Colors.white.withValues(alpha: 0.06),
+                        height: 1,
+                        indent: 16,
+                        endIndent: 16,
+                      ),
+                      InkWell(
+                        onTap: () => _showGiftFeedbackDialog(context, currentLocale.languageCode == 'tr'),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                          child: Row(
+                            children: <Widget>[
+                              const Icon(
+                                Icons.chat_bubble_outline_rounded,
+                                size: 20,
+                                color: Color(0xFF10B981),
+                              ),
+                              const SizedBox(width: 14),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: <Widget>[
+                                    Text(
+                                      currentLocale.languageCode == 'tr'
+                                          ? '${GiftEditionConfig.senderName}\'e Geri Bildirim Gönder'
+                                          : 'Send Feedback to ${GiftEditionConfig.senderName}',
+                                      style: GoogleFonts.plusJakartaSans(
+                                        fontWeight: FontWeight.w800,
+                                        fontSize: 13,
+                                        color: Colors.white,
+                                        letterSpacing: 0.4,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      currentLocale.languageCode == 'tr'
+                                          ? 'Öneri ve fikirlerin ticari sürüme yön versin'
+                                          : 'Help shape the upcoming commercial release',
+                                      style: GoogleFonts.plusJakartaSans(
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w500,
+                                        color: const Color(0xFF8E9EB5),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const Icon(
+                                Icons.send_rounded,
+                                color: Color(0xFF10B981),
+                                size: 18,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+
+                    if (FirebaseAuth.instance.currentUser != null) ...<Widget>[
+                      Divider(
+                        color: Colors.white.withValues(alpha: 0.06),
+                        height: 1,
+                        indent: 16,
+                        endIndent: 16,
+                      ),
+                      InkWell(
+                        onTap: () => _showDeleteAccountDialog(context, l10n, currentLocale.languageCode == 'tr'),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                          child: Row(
+                            children: <Widget>[
+                              const Icon(
+                                Icons.delete_forever_rounded,
+                                size: 20,
+                                color: Color(0xFFEF4444),
+                              ),
+                              const SizedBox(width: 14),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: <Widget>[
+                                    Text(
+                                      l10n.deleteAccount,
+                                      style: GoogleFonts.plusJakartaSans(
+                                        fontWeight: FontWeight.w800,
+                                        fontSize: 13,
+                                        color: const Color(0xFFEF4444),
+                                        letterSpacing: 0.5,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      currentLocale.languageCode == 'tr'
+                                          ? 'Hesabını ve tüm verilerini kalıcı olarak sil'
+                                          : 'Permanently delete your account and all data',
+                                      style: GoogleFonts.plusJakartaSans(
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w500,
+                                        color: const Color(0xFF8E9EB5),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const Icon(
+                                Icons.chevron_right_rounded,
+                                color: Color(0xFFEF4444),
+                                size: 20,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ),
@@ -585,6 +885,173 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         ),
       ),
     );
+  }
+
+  Future<void> _showDeleteAccountDialog(
+    BuildContext context,
+    AppLocalizations l10n,
+    bool isTr,
+  ) async {
+    final bool? confirmed = await showDialog<bool>(
+      context: context,
+      builder: (BuildContext dialogContext) {
+        return AlertDialog(
+          backgroundColor: const Color(0xFF131B26),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+            side: BorderSide(color: const Color(0xFFEF4444).withValues(alpha: 0.45)),
+          ),
+          title: Text(
+            l10n.deleteAccountTitle,
+            style: GoogleFonts.plusJakartaSans(
+              color: Colors.white,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          content: Text(
+            l10n.deleteAccountConfirmation,
+            style: GoogleFonts.plusJakartaSans(
+              color: Colors.white70,
+              fontSize: 13.5,
+              height: 1.45,
+            ),
+          ),
+          actions: <Widget>[
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: Text(
+                isTr ? 'Vazgeç' : 'Cancel',
+                style: GoogleFonts.plusJakartaSans(color: Colors.white70),
+              ),
+            ),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFFEF4444),
+                foregroundColor: Colors.white,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              ),
+              onPressed: () => Navigator.of(dialogContext).pop(true),
+              child: Text(
+                l10n.deleteAccountConfirmButton,
+                style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w800),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (confirmed != true || !context.mounted) return;
+
+    try {
+      await ref.read(authServiceProvider).deleteAccount(
+            isarService: ref.read(isarServiceProvider),
+            preferencesService: ref.read(preferencesServiceProvider),
+          );
+      if (!context.mounted) return;
+      Navigator.of(context).pushAndRemoveUntil(
+        MaterialPageRoute<void>(builder: (_) => const SplashScreen()),
+        (_) => false,
+      );
+    } on FirebaseAuthException catch (e) {
+      if (!context.mounted) return;
+      final String msg = e.code == 'requires-recent-login'
+          ? (isTr
+              ? 'Güvenlik için lütfen çıkış yapıp tekrar giriş yaptıktan sonra hesabınızı silin.'
+              : 'For security, please sign out and sign in again before deleting your account.')
+          : (e.message ?? (isTr ? 'Hesap silinemedi.' : 'Could not delete account.'));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(msg), backgroundColor: Colors.redAccent),
+      );
+    } catch (e) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(isTr ? 'Hesap silme hatası: $e' : 'Account deletion error: $e'),
+          backgroundColor: Colors.redAccent,
+        ),
+      );
+    }
+  }
+
+  Future<void> _showGiftFeedbackDialog(BuildContext context, bool isTr) async {
+    final TextEditingController controller = TextEditingController();
+    final String? message = await showDialog<String>(
+      context: context,
+      builder: (BuildContext dialogContext) {
+        return AlertDialog(
+          backgroundColor: const Color(0xFF131B26),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+            side: BorderSide(color: const Color(0xFF10B981).withValues(alpha: 0.45)),
+          ),
+          title: Text(
+            isTr
+                ? '${GiftEditionConfig.senderName}\'e Geri Bildirim 💬'
+                : 'Feedback for ${GiftEditionConfig.senderName} 💬',
+            style: GoogleFonts.plusJakartaSans(color: Colors.white, fontWeight: FontWeight.w800),
+          ),
+          content: TextField(
+            controller: controller,
+            maxLines: 4,
+            style: GoogleFonts.plusJakartaSans(color: Colors.white, fontSize: 13.5),
+            decoration: InputDecoration(
+              hintText: isTr
+                  ? 'Neleri beğendin? Neleri geliştirelim?'
+                  : 'What did you love? What should we improve?',
+              hintStyle: GoogleFonts.plusJakartaSans(color: Colors.white38),
+              filled: true,
+              fillColor: Colors.white.withValues(alpha: 0.05),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(14),
+                borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.14)),
+              ),
+            ),
+          ),
+          actions: <Widget>[
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(),
+              child: Text(isTr ? 'Vazgeç' : 'Cancel', style: GoogleFonts.plusJakartaSans(color: Colors.white70)),
+            ),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFF10B981),
+                foregroundColor: Colors.black,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              ),
+              onPressed: () => Navigator.of(dialogContext).pop(controller.text.trim()),
+              child: Text(isTr ? 'Gönder' : 'Send', style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w800)),
+            ),
+          ],
+        );
+      },
+    );
+    controller.dispose();
+
+    if (message == null || message.isEmpty || !context.mounted) return;
+
+    try {
+      await FirebaseFirestore.instance.collection('gift_feedback').add(<String, dynamic>{
+        'message': message,
+        'platform': 'mobile_gift_apk',
+        'createdAt': FieldValue.serverTimestamp(),
+      });
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(isTr ? 'Teşekkürler! Geri bildirimin iletildi 💚' : 'Thanks! Your feedback was sent 💚'),
+          backgroundColor: const Color(0xFF10B981),
+        ),
+      );
+    } catch (_) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(isTr ? 'Bağlantı yok, lütfen tekrar deneyin.' : 'Offline — please try again.'),
+          backgroundColor: Colors.orangeAccent,
+        ),
+      );
+    }
   }
 
   Widget _buildAccordionRow({

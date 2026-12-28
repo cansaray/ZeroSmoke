@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#070B14" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Nefes+" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="🎁 Sana Özel 2027 Yeni Yıl Hediyesi: Nefes+" />
+  <meta property="og:description" content="2027'de alacağın bu kararla 2028'e daha zengin ve daha sağlıklı girmeye hazır mısın? Hediyeni açmak için dokun ✨" />
+  <meta property="og:image" content="/og-card-2027.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="manifest" href="/manifest.json" />
+  <title>Nefes+ • 2027 Yeni Yıl Hediyesi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800;900&family=Rajdhani:wght@700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #070B14;
+      --card: rgba(19, 27, 38, 0.86);
+      --gold: #F5C563;
+      --gold-dark: #D99B26;
+      --emerald: #10B981;
+      --cyan: #00E5FF;
+      --violet: #8B5CF6;
+      --crimson: #EF4444;
+      --text: #FFFFFF;
+      --muted: #94A3B8;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; min-height: 100%;
+      background: radial-gradient(circle at 50% 0%, #171D30 0%, #0D1322 45%, #070B14 100%);
+      color: var(--text);
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow-x: hidden;
+    }
+    canvas#stars {
+      position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0;
+    }
+    .app {
+      position: relative; z-index: 1; max-width: 440px; margin: 0 auto;
+      padding: calc(16px + env(safe-area-inset-top)) 18px calc(28px + env(safe-area-inset-bottom));
+      min-height: 100dvh; display: flex; flex-direction: column;
+    }
+    .hidden { display: none !important; }
+    .gold-pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px;
+      border-radius: 999px; background: rgba(245,197,99,0.14);
+      border: 1px solid rgba(245,197,99,0.45); color: var(--gold);
+      font-size: 11px; font-weight: 800; letter-spacing: 1.1px;
+    }
+    .crest {
+      width: 146px; height: 146px; margin: 22px auto; border-radius: 50%;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      background: radial-gradient(circle, rgba(245,197,99,0.26), rgba(217,155,38,0.06) 70%);
+      border: 1.6px solid rgba(245,197,99,0.65);
+      box-shadow: 0 0 38px rgba(245,197,99,0.32);
+      animation: pulse 2.6s ease-in-out infinite;
+    }
+    @keyframes pulse { 0%,100%{transform:scale(1);box-shadow:0 0 30px rgba(245,197,99,0.28)} 50%{transform:scale(1.04);box-shadow:0 0 46px rgba(245,197,99,0.48)} }
+    .crest-year { font-family: 'Rajdhani', sans-serif; font-size: 46px; font-weight: 800; line-height: 1; letter-spacing: 2px; }
+    h1 { font-size: 25px; font-weight: 900; text-align: center; line-height: 1.24; margin: 14px 0 10px; }
+    .sub { font-size: 14px; color: rgba(255,255,255,0.74); text-align: center; line-height: 1.55; margin: 0 0 22px; }
+    .btn-gold {
+      width: 100%; height: 54px; border: 0; border-radius: 18px; cursor: pointer;
+      background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+      color: #0A0D14; font-family: inherit; font-size: 15.5px; font-weight: 900;
+      box-shadow: 0 8px 22px rgba(245,197,99,0.32); transition: transform .15s;
+    }
+    .btn-gold:active { transform: scale(0.98); }
+    .top-progress { display: flex; align-items: center; gap: 6px; margin-bottom: 12px; }
+    .bar { flex: 1; height: 3.5px; border-radius: 3px; background: rgba(255,255,255,0.16); transition: background .3s; }
+    .bar.active { background: var(--gold); }
+    .skip-btn { background: none; border: 0; color: rgba(255,255,255,0.68); font-weight: 700; font-size: 13px; cursor: pointer; padding: 6px 8px; }
+    .seg-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 12px; }
+    .seg-btn {
+      padding: 9px 4px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(255,255,255,0.05); color: rgba(255,255,255,0.75);
+      font-family: inherit; font-size: 12px; font-weight: 800; cursor: pointer;
+    }
+    .seg-btn.active { background: rgba(245,197,99,0.22); border-color: var(--gold); color: var(--gold); }
+    .path-toggle {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 4px;
+      border-radius: 16px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
+      margin-bottom: 14px;
+    }
+    .path-btn {
+      padding: 10px; border-radius: 12px; border: 1px solid transparent; background: transparent;
+      color: rgba(255,255,255,0.62); font-family: inherit; font-size: 13px; font-weight: 800; cursor: pointer;
+    }
+    .path-btn.win { background: rgba(16,185,129,0.22); border-color: var(--emerald); color: var(--emerald); }
+    .path-btn.lose { background: rgba(239,68,68,0.22); border-color: var(--crimson); color: var(--crimson); }
+    .hero-money {
+      padding: 18px; border-radius: 20px; text-align: center; margin-bottom: 12px;
+      border: 1.3px solid rgba(16,185,129,0.55);
+      background: linear-gradient(135deg, rgba(16,185,129,0.2), rgba(0,0,0,0.35));
+    }
+    .hero-money.lose {
+      border-color: rgba(239,68,68,0.55);
+      background: linear-gradient(135deg, rgba(239,68,68,0.2), rgba(0,0,0,0.35));
+    }
+    .money-val { font-family: 'Rajdhani', sans-serif; font-size: 40px; font-weight: 800; color: var(--gold); line-height: 1.05; margin: 6px 0; }
+    .hero-money.lose .money-val { color: var(--crimson); }
+    .impact-tile {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 11px 14px; border-radius: 15px; margin-bottom: 8px;
+      background: rgba(255,255,255,0.045); border: 1px solid rgba(255,255,255,0.1);
+    }
+    .impact-val { font-family: 'Rajdhani', sans-serif; font-size: 19px; font-weight: 800; white-space: nowrap; }
+    /* Dashboard */
+    .dash-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .avatar {
+      width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      font-weight: 800; background: linear-gradient(135deg, rgba(245,197,99,0.35), #131B26);
+      border: 1.2px solid rgba(245,197,99,0.5);
+    }
+    .dial {
+      width: 248px; height: 248px; margin: 6px auto 14px; border-radius: 50%;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      background: radial-gradient(circle, rgba(16,185,129,0.14), rgba(19,27,38,0.92) 72%);
+      border: 2px solid rgba(16,185,129,0.55);
+      box-shadow: 0 0 36px rgba(16,185,129,0.22);
+      position: relative;
+    }
+    .dial-main { font-family: 'Rajdhani', sans-serif; font-size: 46px; font-weight: 800; line-height: 1; }
+    .dial-sub { font-family: 'Rajdhani', sans-serif; font-size: 20px; font-weight: 700; color: var(--gold); margin-top: 4px; font-variant-numeric: tabular-nums; }
+    .milestone-strip {
+      padding: 10px 12px; border-radius: 14px; background: var(--card);
+      border: 1px solid rgba(245,197,99,0.3); margin-bottom: 12px;
+    }
+    .progress-track { height: 4px; border-radius: 4px; background: rgba(255,255,255,0.1); overflow: hidden; margin-top: 6px; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, var(--emerald), var(--gold)); width: 5%; transition: width .5s; }
+    .bento { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+    .bento-card {
+      padding: 12px; border-radius: 16px; background: var(--card);
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+    .bento-title { font-size: 10px; font-weight: 800; color: var(--muted); letter-spacing: 0.7px; }
+    .bento-val { font-family: 'Rajdhani', sans-serif; font-size: 24px; font-weight: 800; margin-top: 4px; font-variant-numeric: tabular-nums; }
+    .sos-btn {
+      width: 100%; height: 52px; border-radius: 18px; border: 1.4px solid rgba(239,68,68,0.65);
+      background: linear-gradient(135deg, rgba(239,68,68,0.85), rgba(185,28,28,0.85));
+      color: #fff; font-family: inherit; font-size: 15px; font-weight: 900; letter-spacing: 0.8px;
+      cursor: pointer; box-shadow: 0 8px 24px rgba(239,68,68,0.3); margin-bottom: 10px;
+    }
+    .install-box {
+      padding: 12px 14px; border-radius: 16px; background: rgba(245,197,99,0.1);
+      border: 1px solid rgba(245,197,99,0.35); font-size: 12px; line-height: 1.45; margin-top: 6px;
+    }
+    .apk-link {
+      display: block; text-align: center; text-decoration: none; margin-top: 8px;
+      padding: 11px; border-radius: 14px; background: rgba(16,185,129,0.2);
+      border: 1px solid var(--emerald); color: var(--emerald); font-weight: 800; font-size: 13px;
+    }
+    /* SOS Modal */
+    .modal {
+      position: fixed; inset: 0; z-index: 20; background: rgba(7,11,20,0.95);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; text-align: center;
+    }
+    .breath-circle {
+      width: 190px; height: 190px; border-radius: 50%; margin: 28px 0;
+      display: flex; align-items: center; justify-content: center;
+      border: 2px solid var(--emerald); background: radial-gradient(circle, rgba(16,185,129,0.28), transparent 70%);
+      font-family: 'Rajdhani', sans-serif; font-size: 52px; font-weight: 800;
+      transition: transform 4s ease-in-out;
+    }
+    .input {
+      width: 100%; padding: 12px 14px; border-radius: 14px; margin-bottom: 10px;
+      background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.15);
+      color: #fff; font-family: inherit; font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="stars"></canvas>
+  <div class="app">
+    <!-- NEW YEAR 2027 INTRO -->
+    <section id="introSection">
+      <div class="top-progress">
+        <div class="bar active" id="bar0"></div>
+        <div class="bar" id="bar1"></div>
+        <div class="bar" id="bar2"></div>
+        <button class="skip-btn" onclick="enterDashboard()">Geç</button>
+      </div>
+
+      <!-- ACT 1 -->
+      <div id="act0">
+        <div class="crest">
+          <div style="font-size:26px">✨</div>
+          <div class="crest-year">2027</div>
+        </div>
+        <div style="text-align:center"><span class="gold-pill">🎁 YENİ YIL ÖZEL HEDİYESİ</span></div>
+        <h1>2026'nın dumanını<br/>geride bırakmaya hazır mısın?</h1>
+        <p class="sub">Yeni bir yıl, tertemiz bir sayfa. Sadece 10 saniyede 2028'e kadar sigarayı bırakırsan neler kazanacağını ve devam edersen neler kaybedeceğini gör.</p>
+        <button class="btn-gold" onclick="setAct(1)">2028 Simülasyonunu Gör →</button>
+      </div>
+
+      <!-- ACT 2: TWO PATHS -->
+      <div id="act1" class="hidden">
+        <div style="text-align:center;color:var(--gold);font-size:11px;font-weight:900;letter-spacing:1.4px">2027 → 2028 İKİ YOL</div>
+        <h1 style="font-size:20px;margin:6px 0 12px">1 Paket = 130 ₺ ile 1 Yıllık Fark</h1>
+        <div class="seg-row">
+          <button class="seg-btn" data-packs="0.5" onclick="selectPacks(0.5)">½ Paket</button>
+          <button class="seg-btn active" data-packs="1" onclick="selectPacks(1)">1 Paket</button>
+          <button class="seg-btn" data-packs="1.5" onclick="selectPacks(1.5)">1,5 Paket</button>
+          <button class="seg-btn" data-packs="2" onclick="selectPacks(2)">2 Paket</button>
+        </div>
+        <div class="path-toggle">
+          <button id="btnQuit" class="path-btn win" onclick="setPath(false)">✨ Bırakırsan</button>
+          <button id="btnCont" class="path-btn" onclick="setPath(true)">🌫️ Devam Edersen</button>
+        </div>
+        <div id="heroMoney" class="hero-money">
+          <div id="moneyLabel" style="font-size:10.5px;font-weight:800;color:rgba(255,255,255,0.75);letter-spacing:1px">2028'E KADAR CEBİNDE KALACAK TASARRUF</div>
+          <div id="moneyVal" class="money-val">+47.450 ₺</div>
+          <div id="moneyReward" style="font-size:12px;font-weight:700;color:#fff">🎁 1 haftalık yurt dışı tatili veya yeni telefon</div>
+        </div>
+        <div class="impact-tile">
+          <div><div id="cigsTitle" style="font-size:12.5px;font-weight:700">İçilmeyecek Sigara</div><div id="cigsSub" style="font-size:11px;color:var(--muted)">146 g katrandan kurtuluş</div></div>
+          <div id="cigsVal" class="impact-val" style="color:var(--emerald)">7.300 Adet</div>
+        </div>
+        <div class="impact-tile">
+          <div><div id="lifeTitle" style="font-size:12.5px;font-weight:700">Kazanılan Sağlıklı Ömür</div><div id="lifeSub" style="font-size:11px;color:var(--muted)">1 yılda kalp krizi riski %50 azalır</div></div>
+          <div id="lifeVal" class="impact-val" style="color:var(--emerald)">+55,8 Gün</div>
+        </div>
+        <div class="impact-tile">
+          <div><div id="airTitle" style="font-size:12.5px;font-weight:700">Temiz Oksijen Kazancı</div><div id="airSub" style="font-size:11px;color:var(--muted)">Daha derin nefes, daha yüksek enerji</div></div>
+          <div id="airVal" class="impact-val" style="color:var(--emerald)">3.650 L</div>
+        </div>
+        <button class="btn-gold" style="margin-top:12px" onclick="setAct(2)">Ben Kazanmayı Seçiyorum ✨ →</button>
+      </div>
+
+      <!-- ACT 3: GIFT LETTER -->
+      <div id="act2" class="hidden">
+        <div style="text-align:center;font-size:48px;margin:14px 0 6px">🎁</div>
+        <h1>Sana Özel<br/>Yeni Yıl Hediyesi</h1>
+        <div style="padding:18px;border-radius:20px;background:rgba(245,197,99,0.12);border:1px solid rgba(245,197,99,0.42);text-align:center;font-size:14px;line-height:1.55;margin-bottom:16px">
+          <div>2027'de aldığın bu kararla 2028'e <b>daha zengin, daha enerjik ve daha sağlıklı</b> girmeye hazırsın!</div>
+        </div>
+        <input id="nameInput" class="input" placeholder="Adın (Örn: Ahmet)" />
+        <button class="btn-gold" onclick="startJourney()">2027'ye Dumansız Başla ✨</button>
+      </div>
+    </section>
+
+    <!-- LIVE DASHBOARD (PWA) -->
+    <section id="dashSection" class="hidden">
+      <div class="dash-header">
+        <div class="avatar" id="avatarInitial">N</div>
+        <div style="text-align:center">
+          <div id="greeting" style="font-weight:800;font-size:17px">Hoş Geldin</div>
+          <div style="font-size:11px;color:var(--gold);font-weight:700">🏆 2027 Öncüsü • Nefes+</div>
+        </div>
+        <button class="skip-btn" onclick="replayIntro()" title="2027 Simülasyonu">✨</button>
+      </div>
+
+      <div class="dial">
+        <div style="font-size:11px;font-weight:800;color:var(--emerald);letter-spacing:1.4px">DUMANSIZ SÜRE</div>
+        <div class="dial-main" id="dialDays">0 GÜN</div>
+        <div class="dial-sub" id="dialClock">00:00:00</div>
+      </div>
+
+      <div class="milestone-strip">
+        <div style="display:flex;justify-content:space-between;font-size:11.5px;font-weight:700">
+          <span id="msTitle">Nabız ve Tansiyon Dengesi</span>
+          <span id="msRemain" style="color:var(--gold)">20 dk kaldı</span>
+        </div>
+        <div class="progress-track"><div id="msFill" class="progress-fill"></div></div>
+      </div>
+
+      <div class="bento">
+        <div class="bento-card" style="border-color:rgba(16,185,129,0.35)">
+          <div class="bento-title">TOPLAM TASARRUF</div>
+          <div class="bento-val" id="mMoney" style="color:var(--emerald)">0,00 ₺</div>
+        </div>
+        <div class="bento-card" style="border-color:rgba(239,68,68,0.35)">
+          <div class="bento-title">ÖMÜR KAZANCI</div>
+          <div class="bento-val" id="mLife">+0 dk</div>
+        </div>
+        <div class="bento-card" style="border-color:rgba(0,229,255,0.35)">
+          <div class="bento-title">DUMANSIZ SİGARA</div>
+          <div class="bento-val" id="mCigs">0 Adet</div>
+        </div>
+        <div class="bento-card" style="border-color:rgba(139,92,246,0.35)">
+          <div class="bento-title">TEMİZ NEFES</div>
+          <div class="bento-val" id="mAir">0 L</div>
+        </div>
+      </div>
+
+      <button class="sos-btn" onclick="openSOS()">🆘 KRİZ ANI — NEFES EGZERSİZİ</button>
+
+      <div id="installGuide" class="install-box"></div>
+    </section>
+  </div>
+
+  <!-- SOS BREATHING MODAL -->
+  <div id="sosModal" class="modal hidden">
+    <div style="color:var(--gold);font-size:12px;font-weight:800;letter-spacing:1.4px">KRİZ SADECE 3 DAKİKA SÜRER</div>
+    <h1 id="breathPhase" style="margin-top:8px">NEFES AL</h1>
+    <div id="breathCircle" class="breath-circle">4</div>
+    <p class="sub" style="max-width:300px">2027 senin özgürlük yılın. Derin bir nefes al, bu istek birazdan tamamen geçecek.</p>
+    <button class="btn-gold" style="max-width:260px" onclick="closeSOS()">Egzersizi Bitir ✓</button>
+  </div>
+
+  <script>
+    // Starfield
+    const c = document.getElementById('stars'), ctx = c.getContext('2d');
+    const sparks = Array.from({length: 38}, () => ({x: Math.random(), y: Math.random(), r: 1 + Math.random()*2.2, s: 0.0004 + Math.random()*0.001, a: 0.25 + Math.random()*0.65}));
+    function resize(){ c.width = innerWidth; c.height = innerHeight; }
+    addEventListener('resize', resize); resize();
+    (function anim(){
+      ctx.clearRect(0,0,c.width,c.height);
+      for(const p of sparks){
+        p.y = (p.y + p.s) % 1;
+        ctx.fillStyle = `rgba(245,197,99,${p.a})`;
+        ctx.beginPath(); ctx.arc(p.x*c.width, p.y*c.height, p.r, 0, Math.PI*2); ctx.fill();
+      }
+      requestAnimationFrame(anim);
+    })();
+
+    let packs = Number(localStorage.getItem('ny_packs') || 1);
+    let contPath = false;
+    const price = 130;
+
+    function fmt(n){ return Math.round(n).toLocaleString('tr-TR'); }
+    function updateSim(){
+      const money = packs * price * 365;
+      const cigs = Math.round(packs * 20 * 365);
+      const tar = Math.round(cigs * 0.02);
+      const days = ((cigs * 11) / 1440).toFixed(1).replace('.', ',');
+      const air = Math.round(cigs * 0.5);
+      const hm = document.getElementById('heroMoney');
+      hm.classList.toggle('lose', contPath);
+      document.getElementById('btnQuit').className = 'path-btn' + (!contPath ? ' win' : '');
+      document.getElementById('btnCont').className = 'path-btn' + (contPath ? ' lose' : '');
+      document.getElementById('moneyLabel').textContent = contPath ? "2028'E KADAR DUMAN OLUP UÇACAK PARA" : "2028'E KADAR CEBİNDE KALACAK TASARRUF";
+      document.getElementById('moneyVal').textContent = (contPath ? '-' : '+') + fmt(money) + ' ₺';
+      document.getElementById('moneyReward').textContent = contPath ? 'Karşılığı: Sadece kül ve duman' : (money >= 65000 ? '🎁 Yurt dışı tatili veya amiral gemisi telefon' : '🎁 1 haftalık yurt dışı tatili veya yeni telefon');
+      const col = contPath ? 'var(--crimson)' : 'var(--emerald)';
+      document.getElementById('cigsTitle').textContent = contPath ? 'Ciğerlerine Gidecek Sigara' : 'İçilmeyecek Sigara';
+      document.getElementById('cigsSub').textContent = contPath ? `≈ ${tar} g katran yükü` : `${tar} g katrandan kurtuluş`;
+      document.getElementById('cigsVal').textContent = fmt(cigs) + ' Adet'; document.getElementById('cigsVal').style.color = col;
+      document.getElementById('lifeTitle').textContent = contPath ? 'Yaşam Süresinden Kayıp' : 'Kazanılan Sağlıklı Ömür';
+      document.getElementById('lifeVal').textContent = (contPath ? '-' : '+') + days + ' Gün'; document.getElementById('lifeVal').style.color = col;
+      document.getElementById('airTitle').textContent = contPath ? 'Dumanla Kirlenen Nefes' : 'Temiz Oksijen Kazancı';
+      document.getElementById('airVal').textContent = fmt(air) + ' L'; document.getElementById('airVal').style.color = col;
+      document.getElementById('giftSummary').innerHTML = `2028'e <b>+${fmt(money)} ₺</b> daha zengin ve <b>+${days} gün</b> daha sağlıklı girmeye hazırsın!`;
+    }
+    function selectPacks(p){
+      packs = p;
+      document.querySelectorAll('.seg-btn').forEach(b => b.classList.toggle('active', Number(b.dataset.packs) === p));
+      updateSim();
+    }
+    function setPath(isCont){ contPath = isCont; updateSim(); }
+    function setAct(i){
+      [0,1,2].forEach(idx => {
+        document.getElementById('act'+idx).classList.toggle('hidden', idx !== i);
+        document.getElementById('bar'+idx).classList.toggle('active', idx <= i);
+      });
+    }
+    function startJourney(){
+      const name = document.getElementById('nameInput').value.trim() || 'Dostum';
+      localStorage.setItem('ny_name', name);
+      localStorage.setItem('ny_packs', String(packs));
+      if (!localStorage.getItem('ny_quit')) localStorage.setItem('ny_quit', String(Date.now()));
+      localStorage.setItem('ny_seen', '1');
+      enterDashboard();
+    }
+    function replayIntro(){
+      document.getElementById('dashSection').classList.add('hidden');
+      document.getElementById('introSection').classList.remove('hidden');
+      setAct(0);
+    }
+    function enterDashboard(){
+      if (!localStorage.getItem('ny_quit')) localStorage.setItem('ny_quit', String(Date.now()));
+      localStorage.setItem('ny_seen', '1');
+      document.getElementById('introSection').classList.add('hidden');
+      document.getElementById('dashSection').classList.remove('hidden');
+      const name = localStorage.getItem('ny_name') || 'Dostum';
+      document.getElementById('greeting').textContent = `Harikasın, ${name}`;
+      document.getElementById('avatarInitial').textContent = name[0].toUpperCase();
+      setupInstallGuide();
+      tick();
+    }
+    function setupInstallGuide(){
+      const ua = navigator.userAgent;
+      const isIOS = /iPhone|iPad|iPod/i.test(ua);
+      const isAndroid = /Android/i.test(ua);
+      const box = document.getElementById('installGuide');
+      const apkUrl = 'https://github.com/cansaray/ZeroSmoke/releases/latest/download/NefesPlus-2027-Hediye.apk';
+      const apkNote = '<div style="margin-top:8px;font-size:11px;color:rgba(255,255,255,0.58);line-height:1.4">ℹ️ Play Store dışı özel hediye sürümü olduğu için Android\'in <b>"Yine de indir / Yine de yükle"</b> onayı tamamen normaldir.</div>';
+      if (isIOS) {
+        box.innerHTML = '<b>📱 iPhone Ana Ekrana Ekle:</b> Safari\'de alttaki <b>Paylaş (⬆️)</b> simgesine dokun → <b>"Ana Ekrana Ekle"</b> seç. Uygulama tam ekran olarak telefonuna yerleşir!';
+      } else if (isAndroid) {
+        box.innerHTML = '<b>🤖 Android Tam Sürüm (Hediye APK):</b> Tüm widget, bildirim ve offline özelliklerle native uygulamayı indirebilirsin.<a class="apk-link" href="' + apkUrl + '">⬇️ Android Hediye APK İndir</a>' + apkNote;
+      } else {
+        box.innerHTML = '<b>✨ Nefes+ 2027 Hediye Sürümü:</b> Telefonundan açarak Ana Ekrana ekleyebilir veya Android APK indirebilirsin.<a class="apk-link" href="' + apkUrl + '">⬇️ Android Hediye APK İndir</a>' + apkNote;
+      }
+    }
+
+    const milestones = [
+      {sec: 20*60, title: 'Nabız ve Tansiyon Dengesi'},
+      {sec: 8*3600, title: 'Kandaki Oksijen Normale Döner'},
+      {sec: 24*3600, title: 'Karbonmonoksit Tamamen Atılır'},
+      {sec: 48*3600, title: 'Tat ve Koku Duyusu Keskinleşir'},
+      {sec: 72*3600, title: 'Nefes Almak Belirgin Şekilde Kolaylaşır'},
+      {sec: 30*86400, title: 'Akciğer Fonksiyonları Güçlenir'},
+      {sec: 365*86400, title: 'Kalp Krizi Riski %50 Azalır'}
+    ];
+    function tick(){
+      const quitMs = Number(localStorage.getItem('ny_quit') || Date.now());
+      const sec = Math.max(0, Math.floor((Date.now() - quitMs) / 1000));
+      const d = Math.floor(sec / 86400), h = Math.floor((sec % 86400) / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
+      document.getElementById('dialDays').textContent = `${d} GÜN`;
+      document.getElementById('dialClock').textContent = `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+      const p = Number(localStorage.getItem('ny_packs') || 1);
+      const money = (sec / 86400) * p * price;
+      const cigs = Math.floor((sec / 86400) * p * 20);
+      const lifeMin = Math.floor(cigs * 11);
+      document.getElementById('mMoney').textContent = money.toLocaleString('tr-TR', {minimumFractionDigits:2, maximumFractionDigits:2}) + ' ₺';
+      document.getElementById('mCigs').textContent = fmt(cigs) + ' Adet';
+      document.getElementById('mAir').textContent = fmt(cigs * 0.5) + ' L';
+      document.getElementById('mLife').textContent = lifeMin >= 1440 ? `+${(lifeMin/1440).toFixed(1).replace('.',',')} Gün` : `+${lifeMin} dk`;
+      const next = milestones.find(ms => sec < ms.sec) || milestones[milestones.length - 1];
+      const pct = Math.min(100, Math.max(2, Math.floor((sec / next.sec) * 100)));
+      document.getElementById('msTitle').textContent = next.title;
+      const rem = Math.max(0, next.sec - sec);
+      document.getElementById('msRemain').textContent = rem >= 86400 ? `${Math.ceil(rem/86400)} gün kaldı` : (rem >= 3600 ? `${Math.ceil(rem/3600)} saat kaldı` : `${Math.max(1, Math.ceil(rem/60))} dk kaldı`);
+      document.getElementById('msFill').style.width = pct + '%';
+    }
+    setInterval(() => { if (!document.getElementById('dashSection').classList.contains('hidden')) tick(); }, 1000);
+
+    // SOS 4-4-4 Breathing
+    let sosTimer = null, phaseIdx = 0, count = 4;
+    const phases = [{t:'NEFES AL', s:1.18}, {t:'TUT', s:1.18}, {t:'YAVAŞÇA VER', s:0.86}];
+    function openSOS(){
+      document.getElementById('sosModal').classList.remove('hidden');
+      phaseIdx = 0; count = 4; renderBreath();
+      sosTimer = setInterval(() => {
+        count--;
+        if (count <= 0) { phaseIdx = (phaseIdx + 1) % 3; count = 4; }
+        renderBreath();
+      }, 1000);
+    }
+    function renderBreath(){
+      const p = phases[phaseIdx];
+      document.getElementById('breathPhase').textContent = p.t;
+      const el = document.getElementById('breathCircle');
+      el.textContent = count; el.style.transform = `scale(${p.s})`;
+    }
+    function closeSOS(){
+      clearInterval(sosTimer);
+      document.getElementById('sosModal').classList.add('hidden');
+    }
+
+    if ('serviceWorker' in navigator) { navigator.serviceWorker.register('/sw.js').catch(()=>{}); }
+    updateSim();
+    if (localStorage.getItem('ny_seen') === '1') enterDashboard();
+  </script>
+</body>
+</html>

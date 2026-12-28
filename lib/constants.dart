@@ -9,25 +9,23 @@ class AppAssets {
   }
 }
 
-class MonetizationConstants {
-  /// Override in release builds via:
-  /// `--dart-define=ADMOB_REWARDED_AD_UNIT_ID=ca-app-pub-xxx/yyy`
-  static const String rewardedAdUnitId = String.fromEnvironment(
-    'ADMOB_REWARDED_AD_UNIT_ID',
-    defaultValue: 'ca-app-pub-3940256099942544/5224354917',
+/// Configuration for the New Year 2027 Gift Edition (friends & family release).
+class GiftEditionConfig {
+  /// Disables ads & paywalls and unlocks all features as a New Year gift.
+  /// Pass `--dart-define=GIFT_EDITION=false` for commercial Play/App Store releases.
+  static const bool isGiftEdition = bool.fromEnvironment(
+    'GIFT_EDITION',
+    defaultValue: true,
   );
 
-  /// Override in release builds via:
-  /// `--dart-define=REVENUECAT_APPLE_KEY=appl_xxx`
-  /// `--dart-define=REVENUECAT_GOOGLE_KEY=goog_xxx`
-  static const String revenueCatAppleKey = String.fromEnvironment(
-    'REVENUECAT_APPLE_KEY',
-    defaultValue: 'appl_placeholder',
-  );
-  static const String revenueCatGoogleKey = String.fromEnvironment(
-    'REVENUECAT_GOOGLE_KEY',
-    defaultValue: 'goog_placeholder',
+  /// When true, forces the Dec 31 08:00 – Jan 2 00:00 New Year 2027 theme & intro
+  /// immediately for preview/testing. Defaults to false so real calendar gating
+  /// activates automatically on Dec 31 at 08:00.
+  static const bool forceNewYearPreview = bool.fromEnvironment(
+    'NEW_YEAR_PREVIEW',
+    defaultValue: false,
   );
 
-  static const String premiumEntitlementId = 'premium';
+  static const String senderName = 'Kadir';
+  static const double defaultPackPriceTry = 130.0;
 }

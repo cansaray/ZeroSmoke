@@ -11,6 +11,7 @@ import 'package:zero_smoke/core/localization/dynamic_translations.dart';
 import 'package:zero_smoke/core/localization/locale_provider.dart';
 import 'package:zero_smoke/l10n/app_localizations.dart';
 
+import '../../../../core/services/new_year_2027_service.dart';
 import '../../../../core/services/notification_service.dart';
 import '../../../../core/theme/day_cycle_controller.dart';
 import '../../../../core/theme/day_cycle_theme.dart';
@@ -82,6 +83,17 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
       vsync: this,
       duration: const Duration(milliseconds: 1200),
     )..forward();
+
+    unawaited(_loadPreferredDailyCigs());
+  }
+
+  Future<void> _loadPreferredDailyCigs() async {
+    final int? preferredCigs = await NewYear2027Service.getPreferredDailyCigs();
+    if (preferredCigs != null && preferredCigs > 0 && mounted) {
+      setState(() {
+        _countController.text = preferredCigs.toString();
+      });
+    }
   }
 
   @override
@@ -641,6 +653,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
     final String stageName = SmokeFreeColorEngine.getStageLabel(elapsed, isTurkish: isTr);
 
     final List<({String label, DateTime date})> datePresets = <({String label, DateTime date})>[
+      if (NewYear2027Service.isNewYearWindow())
+        (label: '✨ 2027 (1 Ocak)', date: DateTime(2027, 1, 1)),
       (label: isTr ? 'Şu an' : 'Now', date: DateTime.now()),
       (label: isTr ? 'Dün' : 'Yesterday', date: DateTime.now().subtract(const Duration(days: 1))),
       (label: isTr ? '1 Hafta' : '1 Week', date: DateTime.now().subtract(const Duration(days: 7))),
@@ -1033,7 +1047,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
                   onTap: () => onToggle(first),
                 ),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: 9),
               Expanded(
                 child: second != null
                     ? _buildSelectableCard(
@@ -1051,7 +1065,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
         ),
       );
       if (i + 2 < options.length) {
-        rows.add(const SizedBox(height: 12));
+        rows.add(const SizedBox(height: 8));
       }
     }
     return Column(children: rows);
@@ -1191,68 +1205,64 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
     return GestureDetector(
       onTap: onTap,
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 220),
-        constraints: const BoxConstraints(minHeight: 102),
-        padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 13),
+        duration: const Duration(milliseconds: 200),
+        constraints: const BoxConstraints(minHeight: 54),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
         decoration: BoxDecoration(
           color: isSelected ? accent.withValues(alpha: 0.16) : Colors.white.withValues(alpha: 0.04),
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(14),
           border: Border.all(
             color: isSelected ? accent : theme.glassBorderColor,
-            width: isSelected ? 1.8 : 0.8,
+            width: isSelected ? 1.6 : 0.8,
           ),
           boxShadow: isSelected
               ? <BoxShadow>[
                   BoxShadow(
-                    color: accent.withValues(alpha: 0.22),
-                    blurRadius: 14,
-                    offset: const Offset(0, 4),
+                    color: accent.withValues(alpha: 0.20),
+                    blurRadius: 10,
+                    offset: const Offset(0, 3),
                   ),
                 ]
               : null,
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        child: Row(
           children: <Widget>[
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: <Widget>[
-                Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: isSelected ? accent.withValues(alpha: 0.22) : Colors.white.withValues(alpha: 0.07),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Icon(icon, size: 20, color: isSelected ? accent : theme.textSecondary),
-                ),
-                AnimatedContainer(
-                  duration: const Duration(milliseconds: 200),
-                  width: 21,
-                  height: 21,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(7),
-                    color: isSelected ? accent : Colors.transparent,
-                    border: Border.all(
-                      color: isSelected ? accent : theme.textSecondary.withValues(alpha: 0.35),
-                      width: 1.5,
-                    ),
-                  ),
-                  child: isSelected ? Icon(Icons.check_rounded, size: 14, color: onAccent) : null,
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            Text(
-              title,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: GoogleFonts.plusJakartaSans(
-                fontSize: 13.5,
-                height: 1.25,
-                fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
-                color: isSelected ? theme.textPrimary : theme.textPrimary.withValues(alpha: 0.85),
+            Container(
+              padding: const EdgeInsets.all(6.5),
+              decoration: BoxDecoration(
+                color: isSelected ? accent.withValues(alpha: 0.22) : Colors.white.withValues(alpha: 0.07),
+                borderRadius: BorderRadius.circular(10),
               ),
+              child: Icon(icon, size: 17, color: isSelected ? accent : theme.textSecondary),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                title,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: GoogleFonts.plusJakartaSans(
+                  fontSize: 12,
+                  height: 1.2,
+                  fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
+                  color: isSelected ? theme.textPrimary : theme.textPrimary.withValues(alpha: 0.88),
+                ),
+              ),
+            ),
+            const SizedBox(width: 5),
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 180),
+              width: 18,
+              height: 18,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(6),
+                color: isSelected ? accent : Colors.transparent,
+                border: Border.all(
+                  color: isSelected ? accent : theme.textSecondary.withValues(alpha: 0.35),
+                  width: 1.4,
+                ),
+              ),
+              child: isSelected ? Icon(Icons.check_rounded, size: 12.5, color: onAccent) : null,
             ),
           ],
         ),

@@ -6,6 +6,9 @@ import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../core/localization/dynamic_translations.dart';
 import '../../../../core/localization/locale_provider.dart';
+import '../../../../core/services/new_year_2027_service.dart';
+import '../../../../core/theme/new_year_theme_provider.dart';
+import '../../../../core/widgets/santa_hat_badge.dart';
 import '../../../auth/providers/auth_provider.dart';
 import '../../../auth/providers/avatar_provider.dart';
 import '../../../../core/theme/day_cycle_theme.dart';
@@ -13,6 +16,7 @@ import '../../../../core/theme/day_cycle_controller.dart';
 import '../../../../core/navigation/navigation_provider.dart';
 import '../../../../core/services/auth_cleanup_service.dart';
 import '../../../settings/presentation/screens/about_screen.dart';
+import '../../../settings/presentation/screens/app_guide_screen.dart';
 import '../../../settings/presentation/screens/edit_settings_screen.dart';
 import '../../../settings/presentation/screens/settings_screen.dart';
 import '../providers/breathing_provider.dart';
@@ -131,22 +135,40 @@ class TopDownMenuSheet extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return ClipRRect(
-      borderRadius: const BorderRadius.vertical(
-        top: Radius.circular(28),
-      ),
+    ref.watch(newYearThemeModeProvider);
+    final bool isNewYear = NewYear2027Service.isNewYearWindow();
+    final Color menuAccent = isNewYear ? NewYear2027Service.champagneGold : const Color(0xFF00D4FF);
+
+    return Padding(
+      padding: EdgeInsets.only(top: MediaQuery.paddingOf(context).top + 16),
+      child: ClipRRect(
+        borderRadius: const BorderRadius.vertical(
+          top: Radius.circular(28),
+        ),
       child: BackdropFilter(
         filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
         child: Container(
           decoration: BoxDecoration(
-            color: const Color(0xFF0B0E14).withValues(alpha: 0.75),
+            gradient: isNewYear
+                ? LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: <Color>[
+                      const Color(0xFF141929).withValues(alpha: 0.92),
+                      const Color(0xFF080C16).withValues(alpha: 0.96),
+                    ],
+                  )
+                : null,
+            color: isNewYear ? null : const Color(0xFF0B0E14).withValues(alpha: 0.75),
             borderRadius: const BorderRadius.vertical(
               top: Radius.circular(28),
             ),
             border: Border(
               top: BorderSide(
-                color: Colors.white.withValues(alpha: 0.12),
-                width: 1,
+                color: isNewYear
+                    ? NewYear2027Service.champagneGold.withValues(alpha: 0.48)
+                    : Colors.white.withValues(alpha: 0.12),
+                width: isNewYear ? 1.3 : 1,
               ),
             ),
           ),
@@ -161,21 +183,28 @@ class TopDownMenuSheet extends ConsumerWidget {
                   // Drag Handle
                   Center(
                     child: Container(
-                      width: 36,
+                      width: 38,
                       height: 4,
                       decoration: BoxDecoration(
-                        color: Colors.white24,
+                        color: isNewYear
+                            ? NewYear2027Service.champagneGold.withValues(alpha: 0.65)
+                            : Colors.white24,
                         borderRadius: BorderRadius.circular(2),
                       ),
                     ),
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 12),
 
                   // Header Profile Area
                   const _MenuHeaderProfileWidget(),
-                  const SizedBox(height: 16),
-                  
-                  const Divider(color: Colors.white10, height: 1),
+                  const SizedBox(height: 12),
+
+                  Divider(
+                    color: isNewYear
+                        ? NewYear2027Service.champagneGold.withValues(alpha: 0.16)
+                        : Colors.white10,
+                    height: 1,
+                  ),
                   const SizedBox(height: 8),
 
                   // Scrollable Content
@@ -193,7 +222,7 @@ class TopDownMenuSheet extends ConsumerWidget {
                                 context,
                                 ref,
                                 icon: Icons.space_dashboard_rounded,
-                                iconColor: const Color(0xFF00D4FF),
+                                iconColor: menuAccent,
                                 title: DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'nav_dashboard'),
                                 routeKey: 'nav_0',
                                 isFirst: true,
@@ -290,6 +319,24 @@ class TopDownMenuSheet extends ConsumerWidget {
                               _buildMenuItem(
                                 context,
                                 ref,
+                                icon: Icons.auto_stories_rounded,
+                                iconColor: const Color(0xFF10B981),
+                                title: ref.watch(localeProvider).languageCode == 'tr'
+                                    ? 'Uygulama Rehberi & İpuçları'
+                                    : 'App Guide & Pro Tips',
+                                routeKey: 'app_guide',
+                                isFirst: false,
+                                isLast: false,
+                              ),
+                              const Divider(
+                                color: Colors.white10,
+                                height: 1,
+                                indent: 16,
+                                endIndent: 16,
+                              ),
+                              _buildMenuItem(
+                                context,
+                                ref,
                                 icon: Icons.info_outline_rounded,
                                 iconColor: const Color(0xFF8E9EB5),
                                 title: DynamicTranslations.get(ref.watch(localeProvider).languageCode, 'menu_about'),
@@ -311,18 +358,22 @@ class TopDownMenuSheet extends ConsumerWidget {
           ),
         ),
       ),
+    ),
     );
   }
 
   Widget _buildCategoryHeader(String title) {
+    final bool isNewYear = NewYear2027Service.isNewYearWindow();
     return Padding(
       padding: const EdgeInsets.only(left: 4, top: 16, bottom: 8),
       child: Text(
         title.toUpperCase(),
         style: GoogleFonts.plusJakartaSans(
           fontSize: 11,
-          fontWeight: FontWeight.w700,
-          color: const Color(0xFF8E9EB5),
+          fontWeight: FontWeight.w800,
+          color: isNewYear
+              ? NewYear2027Service.champagneGold.withValues(alpha: 0.85)
+              : const Color(0xFF8E9EB5),
           letterSpacing: 1.5,
         ),
       ),
@@ -330,10 +381,17 @@ class TopDownMenuSheet extends ConsumerWidget {
   }
 
   Widget _buildGlassGroup({required List<Widget> children}) {
+    final bool isNewYear = NewYear2027Service.isNewYearWindow();
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.03),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+        color: isNewYear
+            ? NewYear2027Service.champagneGold.withValues(alpha: 0.045)
+            : Colors.white.withValues(alpha: 0.03),
+        border: Border.all(
+          color: isNewYear
+              ? NewYear2027Service.champagneGold.withValues(alpha: 0.24)
+              : Colors.white.withValues(alpha: 0.08),
+        ),
         borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
@@ -462,6 +520,12 @@ class TopDownMenuSheet extends ConsumerWidget {
           MaterialPageRoute<void>(builder: (_) => const SettingsScreen()),
         );
         break;
+      case 'app_guide':
+        Navigator.push(
+          context,
+          MaterialPageRoute<void>(builder: (_) => const AppGuideScreen()),
+        );
+        break;
       case 'about':
         Navigator.push(
           context,
@@ -553,120 +617,175 @@ class _MenuHeaderProfileWidget extends ConsumerWidget {
     final GamificationRank rank = GamificationRank.fromDuration(
         stats?.duration ?? Duration.zero);
 
-    return Column(
-      children: <Widget>[
-        // Avatar
-        GestureDetector(
-          onTap: () => _showAvatarPickerModal(context, ref),
-          child: Stack(
-            alignment: Alignment.bottomRight,
-            children: <Widget>[
-              Container(
-                width: 72,
-                height: 72,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                    color: const Color(0xFF00D4FF).withValues(alpha: 0.5),
-                    width: 2,
-                  ),
-                  boxShadow: <BoxShadow>[
-                    BoxShadow(
-                      color: const Color(0xFF00D4FF).withValues(alpha: 0.2),
-                      blurRadius: 12,
-                      spreadRadius: 2,
+    final bool isNewYear = NewYear2027Service.isNewYearWindow();
+    final Color profileAccent =
+        isNewYear ? NewYear2027Service.champagneGold : const Color(0xFF00D4FF);
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: isNewYear
+              ? <Color>[
+                  NewYear2027Service.champagneGold.withValues(alpha: 0.14),
+                  Colors.white.withValues(alpha: 0.04),
+                ]
+              : <Color>[
+                  Colors.white.withValues(alpha: 0.07),
+                  Colors.white.withValues(alpha: 0.03),
+                ],
+        ),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: isNewYear
+              ? NewYear2027Service.champagneGold.withValues(alpha: 0.32)
+              : Colors.white.withValues(alpha: 0.10),
+        ),
+      ),
+      child: Row(
+        children: <Widget>[
+          // Compact Avatar with Edit Badge + Festive Santa Hat
+          GestureDetector(
+            onTap: () => _showAvatarPickerModal(context, ref),
+            child: Stack(
+              clipBehavior: Clip.none,
+              alignment: Alignment.bottomRight,
+              children: <Widget>[
+                Container(
+                  width: 56,
+                  height: 56,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: profileAccent.withValues(alpha: 0.72),
+                      width: 2,
                     ),
-                  ],
-                ),
-                child: ClipOval(
-                  child: avatarPath != null && File(avatarPath).existsSync()
-                      ? Image.file(
-                          File(avatarPath),
-                          fit: BoxFit.cover,
-                        )
-                      : Image.asset(
-                          'assets/images/app_icon.jpg',
-                          fit: BoxFit.cover,
-                          errorBuilder: (_, __, ___) => const Icon(
-                            Icons.person,
-                            size: 40,
-                            color: Colors.white54,
+                    boxShadow: <BoxShadow>[
+                      BoxShadow(
+                        color: profileAccent.withValues(alpha: 0.25),
+                        blurRadius: 14,
+                        spreadRadius: 1,
+                      ),
+                    ],
+                  ),
+                  child: ClipOval(
+                    child: avatarPath != null && File(avatarPath).existsSync()
+                        ? Image.file(
+                            File(avatarPath),
+                            fit: BoxFit.cover,
+                          )
+                        : Image.asset(
+                            'assets/images/app_icon.jpg',
+                            fit: BoxFit.cover,
+                            errorBuilder: (_, __, ___) => const Icon(
+                              Icons.person,
+                              size: 32,
+                              color: Colors.white54,
+                            ),
                           ),
-                        ),
-                ),
-              ),
-              Container(
-                padding: const EdgeInsets.all(4),
-                decoration: const BoxDecoration(
-                  color: Color(0xFF0B0E14),
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(
-                  Icons.edit,
-                  size: 14,
-                  color: Color(0xFF00D4FF),
-                ),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 12),
-        // Name
-        Text(
-          userName,
-          style: GoogleFonts.plusJakartaSans(
-            fontSize: 20,
-            fontWeight: FontWeight.bold,
-            color: Colors.white,
-          ),
-        ),
-        const SizedBox(height: 8),
-        // Badges Row (Rank)
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: <Widget>[
-            // Rank Badge (Clickable)
-            GestureDetector(
-              onTap: () {
-                HapticFeedback.mediumImpact();
-                Navigator.pop(context); // Close the menu sheet
-                if (stats != null) {
-                  showRankTimelineDialog(context, stats.startDate, stats.duration.inDays);
-                }
-              },
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                decoration: BoxDecoration(
-                  color: rank.primaryColor.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(
-                    color: rank.primaryColor.withValues(alpha: 0.4),
-                    width: 1,
                   ),
                 ),
-                child: Row(
-                  children: <Widget>[
-                    Icon(
-                      rank.icon,
-                      size: 14,
-                      color: rank.primaryColor,
+                if (isNewYear)
+                  const Positioned(
+                    top: -11,
+                    right: -6,
+                    child: SantaHatBadge(size: 26, rotationRadians: 0.30),
+                  ),
+                Container(
+                  padding: const EdgeInsets.all(4),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF0B0E14),
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: profileAccent.withValues(alpha: 0.45),
+                      width: 1,
                     ),
-                    const SizedBox(width: 4),
-                    Text(
-                      rank.getLocalizedTitle(ref.watch(localeProvider).languageCode),
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 11,
-                        fontWeight: FontWeight.bold,
-                        color: rank.primaryColor,
+                  ),
+                  child: Icon(
+                    Icons.edit,
+                    size: 11,
+                    color: profileAccent,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 14),
+
+          // Name & Rank Pill
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                Text(
+                  userName,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: GoogleFonts.plusJakartaSans(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w800,
+                    color: Colors.white,
+                    letterSpacing: -0.2,
+                  ),
+                ),
+                const SizedBox(height: 5),
+                GestureDetector(
+                  onTap: () {
+                    HapticFeedback.mediumImpact();
+                    Navigator.pop(context); // Close the menu sheet
+                    if (stats != null) {
+                      showRankTimelineDialog(context, stats.startDate, stats.duration.inDays);
+                    }
+                  },
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: (isNewYear ? profileAccent : rank.primaryColor).withValues(alpha: 0.16),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                        color: (isNewYear ? profileAccent : rank.primaryColor).withValues(alpha: 0.45),
+                        width: 1,
                       ),
                     ),
-                  ],
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        Icon(
+                          rank.icon,
+                          size: 13,
+                          color: isNewYear ? profileAccent : rank.primaryColor,
+                        ),
+                        const SizedBox(width: 5),
+                        Flexible(
+                          child: Text(
+                            rank.getLocalizedTitle(ref.watch(localeProvider).languageCode),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w800,
+                              color: isNewYear ? profileAccent : rank.primaryColor,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 2),
+                        Icon(
+                          Icons.chevron_right_rounded,
+                          size: 14,
+                          color: (isNewYear ? profileAccent : rank.primaryColor).withValues(alpha: 0.8),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
-              ),
+              ],
             ),
-          ],
-        ),
-      ],
+          ),
+        ],
+      ),
     );
   }
 }

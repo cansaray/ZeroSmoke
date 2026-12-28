@@ -1,0 +1,22 @@
+{
+  "name": "Nefes+ • 2027 Yeni Yıl Hediyesi",
+  "short_name": "Nefes+",
+  "description": "Sigarayı bırak, 2027'ye temiz nefesle başla.",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#070B14",
+  "theme_color": "#070B14",
+  "icons": [
+    {
+      "src": "/icon.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

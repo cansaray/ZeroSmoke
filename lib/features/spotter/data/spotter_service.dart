@@ -2,7 +2,7 @@ import 'dart:math';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-final Provider<SpotterService> spotterServiceProvider = Provider((ProviderRef<Object?> ref) => SpotterService());
+final Provider<SpotterService> spotterServiceProvider = Provider<SpotterService>((Ref ref) => SpotterService());
 
 class SpotterService {
   final FirebaseFirestore _db = FirebaseFirestore.instance;

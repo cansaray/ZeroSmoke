@@ -12,7 +12,9 @@ import 'package:zero_smoke/features/dashboard/presentation/painters/dashboard_pa
 import 'package:zero_smoke/features/dashboard/presentation/providers/stats_provider.dart';
 import 'package:zero_smoke/features/dashboard/presentation/widgets/dashboard_hero_widgets.dart';
 import 'package:zero_smoke/features/dashboard/presentation/widgets/full_precision_ticker_dialog.dart';
+import 'package:zero_smoke/core/services/new_year_2027_service.dart';
 import 'package:zero_smoke/core/theme/smoke_free_color_engine.dart';
+import 'package:zero_smoke/core/widgets/santa_hat_badge.dart';
 
 List<HealthMilestone> _getDynamicOrbitMilestones(Duration duration) {
   final all = HealthMilestone.defaultMilestones;
@@ -40,7 +42,8 @@ List<HealthMilestone> _getDynamicOrbitMilestones(Duration duration) {
 }
 
 /// Health Orbit Marker Widget for displaying active milestones around the timer
-class HealthOrbitMarker extends ConsumerStatefulWidget {
+/// Uses a stationary 12-o'clock clockwise progressive ring (zero idle animation overhead).
+class HealthOrbitMarker extends ConsumerWidget {
   final IconData icon;
   final HealthMilestone milestone;
   final Color primaryColor;
@@ -52,34 +55,10 @@ class HealthOrbitMarker extends ConsumerStatefulWidget {
     required this.primaryColor,
   });
 
-  @override
-  ConsumerState<HealthOrbitMarker> createState() => _HealthOrbitMarkerState();
-}
-
-class _HealthOrbitMarkerState extends ConsumerState<HealthOrbitMarker>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _rotationController;
-
-  @override
-  void initState() {
-    super.initState();
-    // Very slow, smooth rotation animation (1 full turn every 25 seconds)
-    _rotationController = AnimationController(
-      vsync: this,
-      duration: const Duration(seconds: 25),
-    )..repeat();
-  }
-
-  @override
-  void dispose() {
-    _rotationController.dispose();
-    super.dispose();
-  }
-
-  void _showMilestoneDetails(BuildContext context, double pct) {
+  void _showMilestoneDetails(BuildContext context, WidgetRef ref, double pct) {
     final int pctInt = (pct * 100).toInt().clamp(0, 100);
     final bool isComplete = pct >= 1.0;
-    final Color statusColor = isComplete ? const Color(0xFF10B981) : widget.primaryColor;
+    final Color statusColor = isComplete ? const Color(0xFF10B981) : primaryColor;
 
     showModalBottomSheet<void>(
       context: context,
@@ -135,7 +114,7 @@ class _HealthOrbitMarkerState extends ConsumerState<HealthOrbitMarker>
                                 ),
                               ),
                               Icon(
-                                isComplete ? Icons.check_rounded : widget.icon,
+                                isComplete ? Icons.check_rounded : icon,
                                 size: 20,
                                 color: statusColor,
                               ),
@@ -148,7 +127,7 @@ class _HealthOrbitMarkerState extends ConsumerState<HealthOrbitMarker>
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                widget.milestone.getLocalizedTitle(ref.watch(localeProvider).languageCode),
+                                milestone.getLocalizedTitle(ref.watch(localeProvider).languageCode),
                                 style: GoogleFonts.plusJakartaSans(
                                   fontSize: 16,
                                   fontWeight: FontWeight.w800,
@@ -159,7 +138,7 @@ class _HealthOrbitMarkerState extends ConsumerState<HealthOrbitMarker>
                               Builder(
                                 builder: (context) {
                                   final String activeLang = ref.watch(localeProvider).languageCode;
-                                  final String formattedTime = widget.milestone.getLocalizedTimeText(activeLang);
+                                  final String formattedTime = milestone.getLocalizedTimeText(activeLang);
                                   return Text(
                                     DynamicTranslations.get(
                                       activeLang,
@@ -208,7 +187,7 @@ class _HealthOrbitMarkerState extends ConsumerState<HealthOrbitMarker>
                     ),
                     const SizedBox(height: 18),
                     Text(
-                      widget.milestone.getLocalizedDescription(ref.watch(localeProvider).languageCode),
+                      milestone.getLocalizedDescription(ref.watch(localeProvider).languageCode),
                       style: GoogleFonts.plusJakartaSans(
                         fontSize: 13,
                         fontWeight: FontWeight.w500,
@@ -227,16 +206,17 @@ class _HealthOrbitMarkerState extends ConsumerState<HealthOrbitMarker>
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final Duration duration = ref.watch(
       quitStatsProvider.select((asyncVal) => asyncVal.value?.duration ?? Duration.zero),
     );
-    final double pct = widget.milestone.getProgress(duration);
+    final double pct = milestone.getProgress(duration);
     final int pctInt = (pct * 100).clamp(0, 100).toInt();
     final bool isComplete = pct >= 1.0;
+    final bool isIdle = pctInt == 0 && !isComplete;
     final String activeLang = ref.watch(localeProvider).languageCode;
 
-    final Color statusColor = isComplete ? const Color(0xFF10B981) : widget.primaryColor;
+    final Color statusColor = isComplete ? const Color(0xFF10B981) : primaryColor;
     final String microLabel = isComplete
         ? '✓'
         : (activeLang == 'tr' ? '%$pctInt' : '$pctInt%');
@@ -244,31 +224,31 @@ class _HealthOrbitMarkerState extends ConsumerState<HealthOrbitMarker>
     return GestureDetector(
       onTap: () {
         HapticFeedback.lightImpact();
-        _showMilestoneDetails(context, pct);
+        _showMilestoneDetails(context, ref, pct);
       },
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: 50,
-            height: 50,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              boxShadow: [
-                BoxShadow(
-                  color: statusColor.withValues(alpha: 0.25),
-                  blurRadius: 10,
-                  spreadRadius: 1,
-                ),
-              ],
-            ),
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                // Slowly rotating outer gauge ring isolated in RepaintBoundary
-                RepaintBoundary(
-                  child: RotationTransition(
-                    turns: _rotationController,
+      child: Opacity(
+        opacity: isIdle ? 0.68 : 1.0,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 50,
+              height: 50,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                boxShadow: [
+                  BoxShadow(
+                    color: statusColor.withValues(alpha: isIdle ? 0.10 : 0.26),
+                    blurRadius: isIdle ? 6 : 12,
+                    spreadRadius: isIdle ? 0 : 1,
+                  ),
+                ],
+              ),
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  // Stationary 12-o'clock clockwise progressive ring
+                  RepaintBoundary(
                     child: CustomPaint(
                       size: const Size(50, 50),
                       painter: OrbitGaugePainter(
@@ -278,41 +258,40 @@ class _HealthOrbitMarkerState extends ConsumerState<HealthOrbitMarker>
                       ),
                     ),
                   ),
-                ),
-                // Stationary center icon
-                Icon(
-                  isComplete ? Icons.check_rounded : widget.icon,
-                  size: 16,
-                  color: statusColor,
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 2),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
-            decoration: BoxDecoration(
-              color: statusColor.withValues(alpha: 0.16),
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(
-                color: statusColor.withValues(alpha: 0.35),
-                width: 0.7,
-              ),
-            ),
-            child: Text(
-              microLabel,
-              style: GoogleFonts.rajdhani(
-                fontSize: 10,
-                fontWeight: FontWeight.w800,
-                color: statusColor,
-                height: 1.1,
-                fontFeatures: const <FontFeature>[
-                  FontFeature.tabularFigures(),
+                  Icon(
+                    isComplete ? Icons.check_rounded : icon,
+                    size: 16,
+                    color: statusColor,
+                  ),
                 ],
               ),
             ),
-          ),
-        ],
+            const SizedBox(height: 2),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+              decoration: BoxDecoration(
+                color: statusColor.withValues(alpha: 0.16),
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(
+                  color: statusColor.withValues(alpha: 0.35),
+                  width: 0.7,
+                ),
+              ),
+              child: Text(
+                microLabel,
+                style: GoogleFonts.rajdhani(
+                  fontSize: 10,
+                  fontWeight: FontWeight.w800,
+                  color: statusColor,
+                  height: 1.1,
+                  fontFeatures: const <FontFeature>[
+                    FontFeature.tabularFigures(),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -454,52 +433,91 @@ class HeroTimerCard extends ConsumerWidget {
           ),
           Align(
             alignment: Alignment.center,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Stack(
-                  alignment: Alignment.center,
-                  clipBehavior: Clip.none,
-                  children: [
-                    Transform.translate(
-                      offset: const Offset(-22, 0),
-                      child: Icon(
-                        Icons.touch_app_rounded,
-                        color: primaryColor,
-                        size: 19,
-                        shadows: [
-                          Shadow(
-                            color: Colors.black.withValues(alpha: 0.60),
-                            blurRadius: 4,
-                            offset: const Offset(0, 1),
-                          ),
-                          Shadow(
-                            color: primaryColor.withValues(alpha: 0.70),
-                            blurRadius: 8,
+            child: Builder(
+              builder: (BuildContext context) {
+                final bool isNewYear = NewYear2027Service.isNewYearWindow();
+                final Widget centerEmblem = isNewYear
+                    ? ShaderMask(
+                        blendMode: BlendMode.srcIn,
+                        shaderCallback: (Rect bounds) => const LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          stops: <double>[0.0, 0.35, 1.0],
+                          colors: <Color>[
+                            Color(0xFFFFFFFF),
+                            Color(0xFFEAF6FF),
+                            Color(0xFFF5C563),
+                          ],
+                        ).createShader(bounds),
+                        child: BreathingNefesIcon(
+                          primaryColor: Colors.white,
+                          seconds: seconds,
+                        ),
+                      )
+                    : BreathingNefesIcon(
+                        primaryColor: primaryColor,
+                        seconds: seconds,
+                      );
+
+                return Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    Container(
+                      width: 52,
+                      height: 52,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        gradient: RadialGradient(
+                          colors: <Color>[
+                            (isNewYear ? NewYear2027Service.champagneGold : primaryColor)
+                                .withValues(alpha: 0.16),
+                            Colors.white.withValues(alpha: 0.03),
+                          ],
+                        ),
+                        border: Border.all(
+                          color: (isNewYear ? NewYear2027Service.champagneGold : primaryColor)
+                              .withValues(alpha: isNewYear ? 0.38 : 0.28),
+                          width: 1.0,
+                        ),
+                        boxShadow: <BoxShadow>[
+                          BoxShadow(
+                            color: (isNewYear ? NewYear2027Service.champagneGold : primaryColor)
+                                .withValues(alpha: 0.18),
+                            blurRadius: 14,
                           ),
                         ],
                       ),
+                      child: Center(child: centerEmblem),
                     ),
-                    Transform.translate(
-                      offset: const Offset(6, 0),
-                      child: BreathingNefesIcon(
-                        primaryColor: primaryColor,
-                        seconds: seconds,
-                      ),
+                    const SizedBox(height: 5),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        Text(
+                          activeLang == 'tr' ? 'DETAY' : 'DETAILS',
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 8.5,
+                            fontWeight: FontWeight.w800,
+                            color: (isNewYear
+                                    ? const Color(0xFFFFE59E)
+                                    : primaryColor)
+                                .withValues(alpha: 0.80),
+                            letterSpacing: 1.5,
+                          ),
+                        ),
+                        Icon(
+                          Icons.chevron_right_rounded,
+                          size: 11,
+                          color: (isNewYear
+                                  ? const Color(0xFFFFE59E)
+                                  : primaryColor)
+                              .withValues(alpha: 0.72),
+                        ),
+                      ],
                     ),
                   ],
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  activeLang == 'tr' ? 'DETAY' : 'DETAILS',
-                  style: GoogleFonts.plusJakartaSans(
-                    fontSize: 8.5,
-                    fontWeight: FontWeight.w800,
-                    color: primaryColor.withValues(alpha: 0.75),
-                    letterSpacing: 1.4,
-                  ),
-                ),
-              ],
+                );
+              },
             ),
           ),
 
@@ -693,49 +711,100 @@ class HeroTimerCard extends ConsumerWidget {
       unitFontSize = 20.0;
     }
 
+    final bool isNewYear = NewYear2027Service.isNewYearWindow();
+
+    final Text apexDigitText = Text(
+      '$apexValue',
+      textAlign: TextAlign.center,
+      style: GoogleFonts.rajdhani(
+        fontSize: 92,
+        fontWeight: FontWeight.w900,
+        color: Colors.white,
+        letterSpacing: -1.5,
+        height: 0.95,
+        fontFeatures: const <FontFeature>[
+          FontFeature.tabularFigures(),
+        ],
+        shadows: <Shadow>[
+          Shadow(
+            color: isNewYear
+                ? const Color(0xFFEAF6FF).withValues(alpha: 0.55)
+                : primaryColor.withValues(alpha: 0.45),
+            blurRadius: isNewYear ? 14 : 18,
+            offset: isNewYear ? const Offset(0, -1.5) : Offset.zero,
+          ),
+          if (isNewYear)
+            Shadow(
+              color: NewYear2027Service.champagneGold.withValues(alpha: 0.50),
+              blurRadius: 22,
+              offset: const Offset(0, 3),
+            ),
+        ],
+      ),
+    );
+
+    final Widget styledApexDigit = isNewYear
+        ? Stack(
+            clipBehavior: Clip.none,
+            children: <Widget>[
+              // Frosted snow-cap top fading into warm Champagne Gold
+              ShaderMask(
+                blendMode: BlendMode.srcIn,
+                shaderCallback: (Rect bounds) => const LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  stops: <double>[0.0, 0.30, 0.58, 1.0],
+                  colors: <Color>[
+                    Color(0xFFFFFFFF),
+                    Color(0xFFEAF6FF),
+                    Color(0xFFFFE59E),
+                    Color(0xFFF5C563),
+                  ],
+                ).createShader(bounds),
+                child: apexDigitText,
+              ),
+              // Festive Santa hat perched on top-right of the primary counter digit
+              const Positioned(
+                top: -16,
+                right: -12,
+                child: SantaHatBadge(size: 38, rotationRadians: 0.28),
+              ),
+            ],
+          )
+        : apexDigitText;
+
     return Transform.translate(
       offset: const Offset(-10, 0),
       child: FittedBox(
         fit: BoxFit.scaleDown,
         alignment: Alignment.center,
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            Text(
-              '$apexValue',
-              textAlign: TextAlign.center,
-              style: GoogleFonts.rajdhani(
-                fontSize: 92,
-                fontWeight: FontWeight.w900,
-                color: Colors.white,
-                letterSpacing: -1.5,
-                fontFeatures: const <FontFeature>[
-                  FontFeature.tabularFigures(),
-                ],
-                shadows: <Shadow>[
-                  Shadow(
-                    color: primaryColor.withValues(alpha: 0.45),
-                    blurRadius: 18,
+        child: Padding(
+          padding: isNewYear
+              ? const EdgeInsets.only(top: 16, right: 12)
+              : EdgeInsets.zero,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              styledApexDigit,
+              const SizedBox(width: 4),
+              RotatedBox(
+                quarterTurns: 3,
+                child: Text(
+                  apexUnit.toUpperCase(),
+                  style: GoogleFonts.plusJakartaSans(
+                    fontSize: unitFontSize,
+                    fontWeight: FontWeight.w900,
+                    color: isNewYear
+                        ? const Color(0xFFFFE59E).withValues(alpha: 0.78)
+                        : Colors.white.withValues(alpha: 0.65),
+                    letterSpacing: 2.0,
                   ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 4),
-            RotatedBox(
-              quarterTurns: 3,
-              child: Text(
-                apexUnit.toUpperCase(),
-                style: GoogleFonts.plusJakartaSans(
-                  fontSize: unitFontSize,
-                  fontWeight: FontWeight.w900,
-                  color: Colors.white.withValues(alpha: 0.65),
-                  letterSpacing: 2.0,
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -743,6 +812,30 @@ class HeroTimerCard extends ConsumerWidget {
 
   Widget _buildMassive3DSecondsCounter(int seconds, Color primaryColor, String activeLang) {
     final String secLabel = activeLang == 'tr' ? 'SANİYE' : 'SEC';
+    final bool isNewYear = NewYear2027Service.isNewYearWindow();
+
+    final Text secText = Text(
+      seconds.toString().padLeft(2, '0'),
+      style: GoogleFonts.rajdhani(
+        fontSize: 64,
+        fontWeight: FontWeight.w800,
+        color: Colors.white.withValues(alpha: 0.90),
+        letterSpacing: -1.5,
+        height: 0.95,
+        fontFeatures: const <FontFeature>[
+          FontFeature.tabularFigures(),
+        ],
+        shadows: isNewYear
+            ? <Shadow>[
+                Shadow(
+                  color: const Color(0xFFEAF6FF).withValues(alpha: 0.45),
+                  blurRadius: 10,
+                ),
+              ]
+            : null,
+      ),
+    );
+
     return Center(
       child: FittedBox(
         fit: BoxFit.scaleDown,
@@ -751,19 +844,23 @@ class HeroTimerCard extends ConsumerWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              Text(
-                seconds.toString().padLeft(2, '0'),
-                style: GoogleFonts.rajdhani(
-                  fontSize: 64,
-                  fontWeight: FontWeight.w800,
-                  color: Colors.white.withValues(alpha: 0.88),
-                  letterSpacing: -1.5,
-                  height: 0.95,
-                  fontFeatures: const <FontFeature>[
-                    FontFeature.tabularFigures(),
-                  ],
-                ),
-              ),
+              if (isNewYear)
+                ShaderMask(
+                  blendMode: BlendMode.srcIn,
+                  shaderCallback: (Rect bounds) => const LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    stops: <double>[0.0, 0.35, 1.0],
+                    colors: <Color>[
+                      Color(0xFFFFFFFF),
+                      Color(0xFFEAF6FF),
+                      Color(0xFFF5C563),
+                    ],
+                  ).createShader(bounds),
+                  child: secText,
+                )
+              else
+                secText,
               const SizedBox(height: 2),
               Text(
                 secLabel,
@@ -915,53 +1012,55 @@ class OrbitGaugePainter extends CustomPainter {
       ..strokeWidth = 1.5;
     canvas.drawCircle(center, innerRadius, innerBorderPaint);
 
-    // 2. Middle Segmented Progress Ring
-    final double midRadiusBase = radius * 0.68;
-    final double midStrokeWidth = radius * 0.20;
-    const int totalSegments = 24;
-    const double gapAngle = math.pi / 180 * 3.0;
-    final double segmentAngle = (2 * math.pi / totalSegments) - gapAngle;
+    // 2. Crisp Clockwise Progressive Ring (12 o'clock start, Apple Watch style)
+    final double ringRadius = radius * 0.78;
+    final double ringStroke = radius * 0.15;
+    final Rect ringRect = Rect.fromCircle(center: center, radius: ringRadius);
 
-    final Paint midTrackPaint = Paint()
-      ..color = trackColor.withValues(alpha: 0.12)
+    final Paint trackPaint = Paint()
+      ..color = trackColor.withValues(alpha: 0.14)
       ..style = PaintingStyle.stroke
-      ..strokeWidth = midStrokeWidth;
+      ..strokeWidth = ringStroke
+      ..strokeCap = StrokeCap.round;
+    canvas.drawCircle(center, ringRadius, trackPaint);
 
-    final Paint midProgressPaint = Paint()
-      ..color = accentColor
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = midStrokeWidth;
+    if (clampedProgress > 0.005) {
+      final double visibleSweep = math.max(sweepAngle, 0.14);
+      final Paint glowArcPaint = Paint()
+        ..color = accentColor.withValues(alpha: 0.42)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = ringStroke + 2.2
+        ..strokeCap = StrokeCap.round
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4.0);
+      canvas.drawArc(ringRect, startAngle, visibleSweep, false, glowArcPaint);
 
-    for (int i = 0; i < totalSegments; i++) {
-      final double currentStartAngle = startAngle + (i * (segmentAngle + gapAngle));
-      if (clampedProgress > 0 && currentStartAngle < startAngle + sweepAngle - (segmentAngle / 2)) {
-        canvas.drawArc(
-          Rect.fromCircle(center: center, radius: midRadiusBase),
-          currentStartAngle,
-          segmentAngle,
-          false,
-          midProgressPaint,
+      final Paint progressArcPaint = Paint()
+        ..color = accentColor
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = ringStroke
+        ..strokeCap = StrokeCap.round;
+      canvas.drawArc(ringRect, startAngle, visibleSweep, false, progressArcPaint);
+
+      // Leading tip bright dot when actively filling (< 100%)
+      if (clampedProgress < 0.995) {
+        final double tipAngle = startAngle + visibleSweep;
+        final Offset tipOffset = Offset(
+          center.dx + ringRadius * math.cos(tipAngle),
+          center.dy + ringRadius * math.sin(tipAngle),
         );
-      } else {
-        canvas.drawArc(
-          Rect.fromCircle(center: center, radius: midRadiusBase),
-          currentStartAngle,
-          segmentAngle,
-          false,
-          midTrackPaint,
-        );
+        canvas.drawCircle(tipOffset, ringStroke * 0.45, Paint()..color = Colors.white);
       }
     }
 
-    // 3. Outer Dashed Ring / Ticks
-    final double outerDashRadius = radius * 0.92;
-    final double outerDashLength = radius * 0.08;
-    const int totalOuterDashes = 36;
+    // 3. Subtle Outer Tick Rim
+    final double outerDashRadius = radius * 0.94;
+    final double outerDashLength = radius * 0.05;
+    const int totalOuterDashes = 24;
 
     final Paint outerDashTrackPaint = Paint()
-      ..color = trackColor.withValues(alpha: 0.2)
+      ..color = trackColor.withValues(alpha: 0.14)
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.0;
+      ..strokeWidth = 0.9;
 
     final Paint outerDashProgressPaint = Paint()
       ..color = accentColor
@@ -985,33 +1084,6 @@ class OrbitGaugePainter extends CustomPainter {
       } else {
         canvas.drawLine(Offset(startX, startY), Offset(endX, endY), outerDashTrackPaint);
       }
-    }
-
-    // 4. Glowing tip needle
-    if (clampedProgress > 0) {
-      final endAngle = startAngle + sweepAngle;
-      final needleLength = radius * 0.25;
-      final innerNeedlePos = Offset(
-        center.dx + (midRadiusBase - needleLength / 2) * math.cos(endAngle),
-        center.dy + (midRadiusBase - needleLength / 2) * math.sin(endAngle),
-      );
-      final outerNeedlePos = Offset(
-        center.dx + (midRadiusBase + needleLength / 2) * math.cos(endAngle),
-        center.dy + (midRadiusBase + needleLength / 2) * math.sin(endAngle),
-      );
-
-      final needleGlowPaint = Paint()
-        ..color = Colors.white
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 3.0
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3.0);
-      canvas.drawLine(innerNeedlePos, outerNeedlePos, needleGlowPaint);
-
-      final needlePaint = Paint()
-        ..color = Colors.white
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.5;
-      canvas.drawLine(innerNeedlePos, outerNeedlePos, needlePaint);
     }
   }
 

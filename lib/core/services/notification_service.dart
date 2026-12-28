@@ -41,8 +41,11 @@ class NotificationService {
       onDidReceiveNotificationResponse: _onNotificationResponse,
       onDidReceiveBackgroundNotificationResponse: _onBackgroundNotificationResponse,
     );
+  }
 
-    // Request Android 13+ Notification Permissions
+  /// Requests Android 13+ notification permission politely when the user reaches the dashboard,
+  /// so it never interrupts the splash, New Year 2027 intro, or onboarding flow.
+  static Future<void> requestPermissionIfNeeded() async {
     final AndroidFlutterLocalNotificationsPlugin? androidImplementation =
         _notificationsPlugin.resolvePlatformSpecificImplementation<
             AndroidFlutterLocalNotificationsPlugin>();
@@ -437,6 +440,54 @@ class NotificationService {
       } catch (e) {
         debugPrint('Error scheduling crisis notification $notificationId: $e');
       }
+    }
+  }
+
+  /// Schedules a one-shot New Year's Eve notification at Dec 31, 2026 23:59:00
+  /// inviting the user into the app for the live 10-second 2027 countdown & celebration.
+  static Future<void> scheduleNewYear2027CountdownNotification() async {
+    const int notificationId = 2027;
+    final tz.TZDateTime now = tz.TZDateTime.now(tz.local);
+    final tz.TZDateTime targetTime = tz.TZDateTime(tz.local, 2026, 12, 31, 23, 59);
+    if (!targetTime.isAfter(now)) return;
+
+    const AndroidNotificationDetails androidDetails = AndroidNotificationDetails(
+      'new_year_2027_channel_v1',
+      '2027 Yeni Yıl Geri Sayımı',
+      channelDescription: '2027 yılına 1 dakika kala kutlama geri sayımı hatırlatması gönderir.',
+      importance: Importance.max,
+      priority: Priority.high,
+      icon: '@mipmap/ic_launcher',
+    );
+    const NotificationDetails platformDetails = NotificationDetails(android: androidDetails);
+
+    final AndroidFlutterLocalNotificationsPlugin? androidImplementation =
+        _notificationsPlugin.resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin>();
+    bool canScheduleExact = false;
+    if (androidImplementation != null) {
+      try {
+        canScheduleExact = await androidImplementation.canScheduleExactNotifications() ?? false;
+      } catch (_) {
+        canScheduleExact = false;
+      }
+    }
+
+    try {
+      await _notificationsPlugin.zonedSchedule(
+        notificationId,
+        '✨ 2027\'ye Son 1 Dakika!',
+        'Uygulamayı aç! Son 10 saniyeyi birlikte geri sayıp 2027\'ye dumansız girelim 🎉',
+        targetTime,
+        platformDetails,
+        androidScheduleMode: canScheduleExact
+            ? AndroidScheduleMode.exactAllowWhileIdle
+            : AndroidScheduleMode.inexactAllowWhileIdle,
+        uiLocalNotificationDateInterpretation:
+            UILocalNotificationDateInterpretation.absoluteTime,
+      );
+    } catch (e) {
+      debugPrint('Error scheduling New Year 2027 countdown notification: $e');
     }
   }
 }

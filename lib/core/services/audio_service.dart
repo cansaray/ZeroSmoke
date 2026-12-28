@@ -2,7 +2,7 @@ import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'sensory_manager.dart';
 
-final Provider<AudioService> audioServiceProvider = Provider<AudioService>((ProviderRef<AudioService> ref) {
+final Provider<AudioService> audioServiceProvider = Provider<AudioService>((Ref ref) {
   final AudioService service = AudioService();
   ref.onDispose(() => service.dispose());
   return service;
@@ -35,18 +35,40 @@ class AudioService {
       if (_successPlayer.state == PlayerState.playing) {
         await _successPlayer.stop();
       }
-      await _successPlayer.play(AssetSource('audio/success.mp3'), volume: 0.8);
+      await _successPlayer.play(AssetSource('audio/levelup.wav'), volume: 0.75);
     } catch (_) {}
   }
 
-  /// Plays a satisfying water drop / click sound effect for hydration logging.
+  /// Plays a soft crystal chime on motivating card transitions.
+  Future<void> playTransitionChime() async {
+    if (!SensoryManager.instance.isUiSoundsEnabled) return;
+    try {
+      if (_successPlayer.state == PlayerState.playing) {
+        await _successPlayer.stop();
+      }
+      await _successPlayer.play(AssetSource('audio/chime_soft.wav'), volume: 0.65);
+    } catch (_) {}
+  }
+
+  /// Plays a warm New Year fanfare + applause sound during confetti celebration.
+  Future<void> playCelebrationApplause() async {
+    if (!SensoryManager.instance.isUiSoundsEnabled) return;
+    try {
+      if (_successPlayer.state == PlayerState.playing) {
+        await _successPlayer.stop();
+      }
+      await _successPlayer.play(AssetSource('audio/celebration_applause.wav'), volume: 0.9);
+    } catch (_) {}
+  }
+
+  /// Plays a satisfying click sound effect.
   Future<void> playWaterDropSound() async {
     if (!SensoryManager.instance.isUiSoundsEnabled) return;
     try {
       if (_successPlayer.state == PlayerState.playing) {
         await _successPlayer.stop();
       }
-      await _successPlayer.play(AssetSource('audio/click.wav'), volume: 0.8); // Su damlası yerine click efekti
+      await _successPlayer.play(AssetSource('audio/click.wav'), volume: 0.8);
     } catch (_) {}
   }
 

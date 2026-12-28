@@ -64,23 +64,23 @@ class _GlassSphereSOSButtonState extends ConsumerState<GlassSphereSOSButton>
           return Transform.scale(
             scale: currentScale,
             child: Container(
-              width: 72,
-              height: 72,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                boxShadow: <BoxShadow>[
-                  BoxShadow(
-                    color: kCoralRed.withValues(alpha: glowOpacity),
-                    blurRadius: 20 + (glowOpacity * 10),
-                    spreadRadius: 2,
+                  width: 72,
+                  height: 72,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    boxShadow: <BoxShadow>[
+                      BoxShadow(
+                        color: kCoralRed.withValues(alpha: glowOpacity),
+                        blurRadius: 20 + (glowOpacity * 10),
+                        spreadRadius: 2,
+                      ),
+                      BoxShadow(
+                        color: kDeepCoral.withValues(alpha: 0.35),
+                        blurRadius: 12,
+                      ),
+                    ],
                   ),
-                  BoxShadow(
-                    color: kDeepCoral.withValues(alpha: 0.35),
-                    blurRadius: 12,
-                  ),
-                ],
-              ),
-              child: ClipOval(
+                  child: ClipOval(
                 child: Stack(
                   alignment: Alignment.center,
                   children: <Widget>[

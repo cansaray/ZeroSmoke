@@ -3,11 +3,13 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:zero_smoke/constants.dart';
 import 'package:zero_smoke/features/dashboard/domain/models/user_stats.dart';
 import 'package:zero_smoke/l10n/app_localizations.dart';
 import '../../../../core/localization/dynamic_translations.dart';
 import '../../../../core/localization/locale_provider.dart';
 import '../../../../core/database/isar_service.dart';
+import '../../../../core/services/new_year_2027_service.dart';
 import '../../../../core/services/preferences_service.dart';
 import '../../../../core/theme/day_cycle_controller.dart';
 import '../../../../core/theme/day_cycle_theme.dart';
@@ -15,6 +17,7 @@ import '../../../../core/theme/smoke_free_color_engine.dart';
 import '../../../dashboard/presentation/providers/stats_provider.dart';
 import '../../../dashboard/presentation/screens/main_navigation_screen.dart';
 import 'language_selection_screen.dart';
+import 'new_year_2027_intro_screen.dart';
 import 'onboarding_screen.dart';
 
 class SplashScreen extends ConsumerStatefulWidget {
@@ -91,7 +94,16 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with TickerProvider
       final prefs = ref.read(preferencesServiceProvider);
       final isarService = ref.read(isarServiceProvider);
 
-      final bool isLanguageSelected = prefs.isLanguageSelected;
+      bool isLanguageSelected = prefs.isLanguageSelected;
+      if (GiftEditionConfig.isGiftEdition) {
+        // Gift Edition is Turkish-only: force 'tr' and skip language selection screen
+        await ref.read(localeProvider.notifier).setLanguageCode('tr');
+        if (!isLanguageSelected) {
+          await prefs.setLanguageSelected();
+          isLanguageSelected = true;
+        }
+      }
+
       UserStats? stats;
       bool isFirstLaunch = false;
 
@@ -104,16 +116,36 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with TickerProvider
 
       if (!mounted) return;
 
+      late final Widget destination;
       if (!isLanguageSelected) {
-        _navigateToScreen(const LanguageSelectionScreen());
+        destination = const LanguageSelectionScreen();
       } else if (stats == null) {
-        _navigateToScreen(const OnboardingScreen());
+        destination = const OnboardingScreen();
       } else {
         if (isFirstLaunch) {
           await prefs.setFirstLaunchComplete();
         }
-        if (!mounted) return;
-        _navigateToScreen(const MainNavigationScreen());
+        destination = const MainNavigationScreen();
+      }
+
+      if (!mounted) return;
+
+      final bool showNewYearIntro =
+          NewYear2027Service.isNewYearWindow() && !(await NewYear2027Service.hasSeenIntro());
+      if (!mounted) return;
+
+      if (showNewYearIntro) {
+        _navigateToScreen(
+          NewYear2027IntroScreen(
+            onComplete: (BuildContext introContext) {
+              Navigator.of(introContext).pushReplacement(
+                MaterialPageRoute<void>(builder: (_) => destination),
+              );
+            },
+          ),
+        );
+      } else {
+        _navigateToScreen(destination);
       }
     } catch (e) {
       debugPrint("Splash Init Error: $e");

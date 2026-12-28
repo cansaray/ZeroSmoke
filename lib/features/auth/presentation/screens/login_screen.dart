@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -6,6 +7,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:zero_smoke/core/auth/data/auth_service.dart';
+import 'package:zero_smoke/core/utils/app_logger.dart';
 import 'package:zero_smoke/core/localization/dynamic_translations.dart';
 import 'package:zero_smoke/core/localization/locale_provider.dart';
 import 'package:zero_smoke/core/theme/day_cycle_controller.dart';
@@ -326,8 +328,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> with SingleTickerProv
                                     // DO NOT use Navigator.push or pushReplacement.
                                     // Just let the try block finish. AuthWrapper will automatically detect the state change and route the user!
                                   } catch (e, stackTrace) {
-                                    debugPrint('GOOGLE AUTH ERROR: $e');
-                                    debugPrint(stackTrace.toString());
+                                    AppLogger.error('Google auth error', error: e, stackTrace: stackTrace, tag: 'Login');
                                     if (!mounted) return;
                                     setState(() {
                                       _errorMessage = "Giriş başarısız: $e";
@@ -348,6 +349,50 @@ class _LoginScreenState extends ConsumerState<LoginScreen> with SingleTickerProv
                                   }
                                 },
                               ),
+                              if (Platform.isIOS || Platform.isMacOS) ...<Widget>[
+                                const SizedBox(height: 12),
+                                _buildSocialButton(
+                                  icon: Icons.apple_rounded,
+                                  label: ref.read(localeProvider).languageCode == 'tr'
+                                      ? 'Apple ile Devam Et'
+                                      : 'Continue with Apple',
+                                  textColor: textColor,
+                                  glassFill: glassFill,
+                                  glassBorderColor: glassBorderColor,
+                                  onTap: () async {
+                                    if (_isLoading) return;
+                                    final ScaffoldMessengerState scaffoldMessenger = ScaffoldMessenger.of(context);
+                                    setState(() {
+                                      _isLoading = true;
+                                      _errorMessage = null;
+                                    });
+                                    try {
+                                      await ref.read(authServiceProvider).signInWithApple();
+                                    } catch (e, stackTrace) {
+                                      AppLogger.error('Apple auth error', error: e, stackTrace: stackTrace, tag: 'Login');
+                                      if (!mounted) return;
+                                      setState(() {
+                                        _errorMessage = "Giriş başarısız: $e";
+                                      });
+                                      scaffoldMessenger.showSnackBar(
+                                        SnackBar(
+                                          content: Text(
+                                            "${DynamicTranslations.get(ref.read(localeProvider).languageCode, 'login_failed')}: $e",
+                                          ),
+                                          backgroundColor: Colors.redAccent,
+                                          behavior: SnackBarBehavior.floating,
+                                        ),
+                                      );
+                                    } finally {
+                                      if (mounted) {
+                                        setState(() {
+                                          _isLoading = false;
+                                        });
+                                      }
+                                    }
+                                  },
+                                ),
+                              ],
                             ],
 
                             const SizedBox(height: 20),

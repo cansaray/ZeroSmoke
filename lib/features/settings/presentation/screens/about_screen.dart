@@ -7,6 +7,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:zero_smoke/l10n/app_localizations.dart';
 
 import '../../../../core/widgets/custom_app_bar.dart';
+import 'developer_gift_sender_screen.dart';
 
 class AboutScreen extends ConsumerStatefulWidget {
   const AboutScreen({super.key});
@@ -17,11 +18,35 @@ class AboutScreen extends ConsumerStatefulWidget {
 
 class _AboutScreenState extends ConsumerState<AboutScreen> {
   PackageInfo? _packageInfo;
+  int _devTapCount = 0;
+  DateTime? _lastDevTapTime;
 
   @override
   void initState() {
     super.initState();
     _initPackageInfo();
+  }
+
+  void _handleDeveloperTap() {
+    final DateTime now = DateTime.now();
+    if (_lastDevTapTime == null || now.difference(_lastDevTapTime!).inSeconds > 3) {
+      _devTapCount = 1;
+    } else {
+      _devTapCount++;
+    }
+    _lastDevTapTime = now;
+
+    if (_devTapCount >= 5) {
+      _devTapCount = 0;
+      HapticFeedback.heavyImpact();
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => const DeveloperGiftSenderScreen(),
+        ),
+      );
+    } else {
+      HapticFeedback.selectionClick();
+    }
   }
 
   Future<void> _initPackageInfo() async {
@@ -113,69 +138,78 @@ class _AboutScreenState extends ConsumerState<AboutScreen> {
               children: <Widget>[
                 const Spacer(),
 
-                // 1. App Logo with Glowing Cyan Radiant Effect
-                Container(
-                  width: 72,
-                  height: 72,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: Colors.transparent,
-                    border: Border.all(
-                      color: const Color(0xFF00D4FF).withValues(alpha: 0.40),
-                      width: 1.2,
-                    ),
-                    boxShadow: <BoxShadow>[
-                      BoxShadow(
-                        color: const Color(0xFF00D4FF).withValues(alpha: 0.25),
-                        blurRadius: 28,
-                        spreadRadius: 2,
+                // 1. App Logo, Title & Version (Tap 5 times to unlock Developer Gift Mode)
+                GestureDetector(
+                  onTap: _handleDeveloperTap,
+                  behavior: HitTestBehavior.opaque,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      Container(
+                        width: 72,
+                        height: 72,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: Colors.transparent,
+                          border: Border.all(
+                            color: const Color(0xFF00D4FF).withValues(alpha: 0.40),
+                            width: 1.2,
+                          ),
+                          boxShadow: <BoxShadow>[
+                            BoxShadow(
+                              color: const Color(0xFF00D4FF).withValues(alpha: 0.25),
+                              blurRadius: 28,
+                              spreadRadius: 2,
+                            ),
+                          ],
+                        ),
+                        child: const Center(
+                          child: Icon(
+                            Icons.air_rounded,
+                            size: 38,
+                            color: Color(0xFF00D4FF),
+                          ),
+                        ),
+                      ),
+
+                      const SizedBox(height: 14),
+
+                      // App Title
+                      Text(
+                        l10n.appBrandName,
+                        textAlign: TextAlign.center,
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 26,
+                          fontWeight: FontWeight.w900,
+                          color: Colors.white,
+                          letterSpacing: 0.8,
+                        ),
+                      ),
+
+                      const SizedBox(height: 8),
+
+                      // Tactical Version Badge
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+                        decoration: BoxDecoration(
+                          color: Colors.transparent,
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: const Color(0xFF334155),
+                          ),
+                        ),
+                        child: Text(
+                          versionText,
+                          textAlign: TextAlign.center,
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: const Color(0xFF8E9EB5),
+                            letterSpacing: 0.4,
+                          ),
+                        ),
                       ),
                     ],
-                  ),
-                  child: const Center(
-                    child: Icon(
-                      Icons.air_rounded,
-                      size: 38,
-                      color: Color(0xFF00D4FF),
-                    ),
-                  ),
-                ),
-
-                const SizedBox(height: 14),
-
-                // App Title
-                Text(
-                  l10n.appBrandName,
-                  textAlign: TextAlign.center,
-                  style: GoogleFonts.plusJakartaSans(
-                    fontSize: 26,
-                    fontWeight: FontWeight.w900,
-                    color: Colors.white,
-                    letterSpacing: 0.8,
-                  ),
-                ),
-
-                const SizedBox(height: 8),
-
-                // Tactical Version Badge
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
-                  decoration: BoxDecoration(
-                    color: Colors.transparent,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(
-                      color: const Color(0xFF334155),
-                    ),
-                  ),
-                  child: Text(
-                    versionText,
-                    textAlign: TextAlign.center,
-                    style: GoogleFonts.plusJakartaSans(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                      color: const Color(0xFF8E9EB5),
-                      letterSpacing: 0.4,
-                    ),
                   ),
                 ),
 

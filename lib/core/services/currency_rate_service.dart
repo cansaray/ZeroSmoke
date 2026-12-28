@@ -62,10 +62,14 @@ class CurrencyRateService {
     final double eurDelta = (newRates.eurRate - oldRates.eurRate) / oldRates.eurRate;
 
     if (usdDelta >= 0.02 || eurDelta >= 0.02) {
+      final SharedPreferences prefs = await SharedPreferences.getInstance();
+      final bool isTr = (prefs.getString('app_locale') ?? 'tr') == 'tr';
       await NotificationService.showNotification(
         id: 8888,
-        title: "Tasarrufunuz Değer Kazandı! 📈",
-        body: "Döviz kurlarındaki hareketle birlikte birikiminiz değer kazandı.",
+        title: isTr ? 'Tasarrufunuz Değer Kazandı! 📈' : 'Your Savings Grew in Value! 📈',
+        body: isTr
+            ? 'Döviz kurlarındaki hareketle birlikte birikiminiz değer kazandı.'
+            : 'With recent exchange rate movements, your savings increased in value.',
       );
     }
   }

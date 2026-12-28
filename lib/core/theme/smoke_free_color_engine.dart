@@ -1,11 +1,17 @@
 import 'package:flutter/material.dart';
+import '../services/new_year_2027_service.dart';
 
 /// Helper engine to compute the dynamic theme/timer color based on smoke-free duration.
 class SmokeFreeColorEngine {
   SmokeFreeColorEngine._();
 
   /// Calculates the dynamic timer color based on the smoke-free duration.
+  /// During the New Year 2027 window (Dec 31 – Jan 2), returns Midnight Gold
+  /// across Splash, Onboarding, Dashboard, and Bottom Bar for a cohesive festive theme.
   static Color getColorForDuration(Duration duration) {
+    if (NewYear2027Service.isNewYearWindow()) {
+      return NewYear2027Service.champagneGold;
+    }
     final int minutes = duration.inMinutes;
     final int hours = duration.inHours;
     final int days = duration.inDays;
@@ -89,6 +95,9 @@ class SmokeFreeColorEngine {
 
   /// Calculates the dynamic timer color based on a quit DateTime.
   static Color getColorFromQuitDate(DateTime? quitDate) {
+    if (NewYear2027Service.isNewYearWindow()) {
+      return NewYear2027Service.champagneGold;
+    }
     if (quitDate == null) {
       return const Color(0xFFEF4444); // Default early stage
     }

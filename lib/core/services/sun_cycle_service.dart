@@ -1,7 +1,5 @@
-import 'package:flutter/foundation.dart';
-import 'package:geolocator/geolocator.dart';
+import 'dart:math' as math;
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:solar_calculator/solar_calculator.dart';
 
 class SunTimes {
   final DateTime sunrise;
@@ -10,179 +8,81 @@ class SunTimes {
   const SunTimes({required this.sunrise, required this.sunset});
 }
 
+/// Privacy-first solar cycle service.
+/// Estimates realistic seasonal sunrise & sunset times purely from the device's
+/// local date without requesting GPS / location permissions.
 class SunCycleService {
   static const String _keyEnabled = 'sun_cycle_enabled';
   static const String _keySunrise = 'sun_cycle_sunrise';
   static const String _keySunset = 'sun_cycle_sunset';
   static const String _keyLastCalcDate = 'sun_cycle_last_calc_date';
-  static const String _keyLat = 'sun_cycle_latitude';
-  static const String _keyLng = 'sun_cycle_longitude';
 
-  /// True if user enabled real-time sky feature
   static Future<bool> isRealTimeSkyEnabled() async {
-    final prefs = await SharedPreferences.getInstance();
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
     return prefs.getBool(_keyEnabled) ?? false;
   }
 
-  /// Enable or disable real-time sky feature
   static Future<void> setRealTimeSkyEnabled(bool enabled) async {
-    final prefs = await SharedPreferences.getInstance();
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
     await prefs.setBool(_keyEnabled, enabled);
   }
 
-  /// Format date as YYYY-MM-DD for cache invalidation
   static String _toDateKey(DateTime date) {
     return "${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}";
   }
 
-  /// Returns today's calculated sunrise & sunset times if available.
-  /// Handles cache validation (once a day) and fallbacks.
+  /// Pure seasonal curve estimation for mid-latitude sunrise/sunset (no GPS needed).
+  static SunTimes estimateSunTimesForDate(DateTime date) {
+    final int dayOfYear = date.difference(DateTime(date.year, 1, 1)).inDays + 1;
+    // Peaks near June 21 (day 172), troughs near Dec 21 (day 355)
+    final double seasonalFactor = math.cos(2 * math.pi * (dayOfYear - 172) / 365.0);
+
+    // Sunrise shifts between ~05:40 (summer) and ~07:45 (winter)
+    final int sunriseMinutes = (402 - (seasonalFactor * 62)).round();
+    // Sunset shifts between ~20:20 (summer) and ~17:15 (winter)
+    final int sunsetMinutes = (1127 + (seasonalFactor * 92)).round();
+
+    return SunTimes(
+      sunrise: DateTime(date.year, date.month, date.day, sunriseMinutes ~/ 60, sunriseMinutes % 60),
+      sunset: DateTime(date.year, date.month, date.day, sunsetMinutes ~/ 60, sunsetMinutes % 60),
+    );
+  }
+
   static Future<SunTimes?> getTodaySunTimes({bool forceRefresh = false}) async {
-    final prefs = await SharedPreferences.getInstance();
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
     final bool isEnabled = prefs.getBool(_keyEnabled) ?? false;
 
     if (!isEnabled && !forceRefresh) {
       return null;
     }
 
-    final todayKey = _toDateKey(DateTime.now());
-    final cachedDate = prefs.getString(_keyLastCalcDate);
+    final DateTime now = DateTime.now();
+    final String todayKey = _toDateKey(now);
+    final String? cachedDate = prefs.getString(_keyLastCalcDate);
 
-    // 1. Check if cache is valid for today
     if (!forceRefresh && cachedDate == todayKey) {
-      final sunriseStr = prefs.getString(_keySunrise);
-      final sunsetStr = prefs.getString(_keySunset);
-
+      final String? sunriseStr = prefs.getString(_keySunrise);
+      final String? sunsetStr = prefs.getString(_keySunset);
       if (sunriseStr != null && sunsetStr != null) {
-        try {
-          final sunrise = DateTime.parse(sunriseStr);
-          final sunset = DateTime.parse(sunsetStr);
-          return SunTimes(sunrise: sunrise, sunset: sunset);
-        } catch (e) {
-          debugPrint('SunCycleService: Error parsing cached sun times: $e');
+        final DateTime? sr = DateTime.tryParse(sunriseStr);
+        final DateTime? ss = DateTime.tryParse(sunsetStr);
+        if (sr != null && ss != null) {
+          return SunTimes(sunrise: sr, sunset: ss);
         }
       }
     }
 
-    // 2. Fetch position & calculate new times for today
-    try {
-      final position = await _getCurrentCoordinates();
-      if (position == null) {
-        // Fallback to stored lat/lng if position failed
-        final savedLat = prefs.getDouble(_keyLat);
-        final savedLng = prefs.getDouble(_keyLng);
-        if (savedLat != null && savedLng != null) {
-          return await _calculateAndSaveSunTimes(savedLat, savedLng, todayKey, prefs);
-        }
-        return null;
-      }
-
-      return await _calculateAndSaveSunTimes(
-        position.latitude,
-        position.longitude,
-        todayKey,
-        prefs,
-      );
-    } catch (e) {
-      debugPrint('SunCycleService: Failed to get location or calculate sun times: $e');
-      return null;
-    }
-  }
-
-  /// Calculates sunrise and sunset for given coordinates and caches them in SharedPreferences.
-  static Future<SunTimes> _calculateAndSaveSunTimes(
-    double latitude,
-    double longitude,
-    String todayKey,
-    SharedPreferences prefs,
-  ) async {
-    final now = DateTime.now();
-    final instant = Instant(
-      year: now.year,
-      month: now.month,
-      day: now.day,
-      timeZoneOffset: now.timeZoneOffset.inHours.toDouble(),
-    );
-
-    final calculator = SolarCalculator(instant, latitude, longitude);
-
-    final Instant srInstant = calculator.sunriseTime;
-    final Instant ssInstant = calculator.sunsetTime;
-
-    final DateTime sunrise = DateTime(
-      srInstant.year,
-      srInstant.month,
-      srInstant.day,
-      srInstant.hour,
-      srInstant.minute,
-    );
-    final DateTime sunset = DateTime(
-      ssInstant.year,
-      ssInstant.month,
-      ssInstant.day,
-      ssInstant.hour,
-      ssInstant.minute,
-    );
-
-    // Save to SharedPreferences
+    final SunTimes estimated = estimateSunTimesForDate(now);
     await prefs.setString(_keyLastCalcDate, todayKey);
-    await prefs.setDouble(_keyLat, latitude);
-    await prefs.setDouble(_keyLng, longitude);
-    await prefs.setString(_keySunrise, sunrise.toIso8601String());
-    await prefs.setString(_keySunset, sunset.toIso8601String());
-
-    return SunTimes(sunrise: sunrise, sunset: sunset);
+    await prefs.setString(_keySunrise, estimated.sunrise.toIso8601String());
+    await prefs.setString(_keySunset, estimated.sunset.toIso8601String());
+    return estimated;
   }
 
-  /// Requests location permissions and returns current position if granted.
-  static Future<Position?> _getCurrentCoordinates() async {
-    bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
-    if (!serviceEnabled) {
-      debugPrint('SunCycleService: Location services are disabled.');
-      return null;
-    }
-
-    LocationPermission permission = await Geolocator.checkPermission();
-    if (permission == LocationPermission.denied) {
-      permission = await Geolocator.requestPermission();
-      if (permission == LocationPermission.denied) {
-        debugPrint('SunCycleService: Location permissions are denied.');
-        return null;
-      }
-    }
-
-    if (permission == LocationPermission.deniedForever) {
-      debugPrint('SunCycleService: Location permissions are permanently denied.');
-      return null;
-    }
-
-    try {
-      // Try to get last known position first for instant result
-      final lastKnown = await Geolocator.getLastKnownPosition();
-      if (lastKnown != null) {
-        return lastKnown;
-      }
-
-      return await Geolocator.getCurrentPosition(
-        locationSettings: const LocationSettings(
-          accuracy: LocationAccuracy.low,
-          timeLimit: Duration(seconds: 10),
-        ),
-      );
-    } catch (e) {
-      debugPrint('SunCycleService: Error retrieving position: $e');
-      return null;
-    }
-  }
-
-  /// Helper to prompt location permission directly from Settings toggle
+  /// Enables real-time sky sync immediately without requiring location permissions.
   static Future<bool> requestLocationPermissionAndSync() async {
-    final position = await _getCurrentCoordinates();
-    if (position != null) {
-      await setRealTimeSkyEnabled(true);
-      await getTodaySunTimes(forceRefresh: true);
-      return true;
-    }
-    return false;
+    await setRealTimeSkyEnabled(true);
+    await getTodaySunTimes(forceRefresh: true);
+    return true;
   }
 }
