@@ -10,6 +10,13 @@
       "**/.*",
       "**/node_modules/**"
     ],
+    "redirects": [
+      {
+        "source": "/apk",
+        "destination": "https://github.com/cansaray/ZeroSmoke/releases/latest/download/NefesPlus-2027-Hediye.apk",
+        "type": 302
+      }
+    ],
     "headers": [
       {
         "source": "**/*.apk",

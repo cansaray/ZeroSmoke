@@ -199,6 +199,14 @@
         <h1>2026'nın dumanını<br/>geride bırakmaya hazır mısın?</h1>
         <p class="sub">Yeni bir yıl, tertemiz bir sayfa. Sadece 10 saniyede 2028'e kadar sigarayı bırakırsan neler kazanacağını ve devam edersen neler kaybedeceğini gör.</p>
         <button class="btn-gold" onclick="setAct(1)">2028 Simülasyonunu Gör →</button>
+        <div id="welcomeApkBox" class="hidden" style="margin-top:12px;text-align:center">
+          <a href="/apk" style="display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:48px;border-radius:16px;border:1.2px solid rgba(245,197,99,0.55);background:rgba(245,197,99,0.10);color:#FFE59E;text-decoration:none;font-size:13.5px;font-weight:800">
+            🤖 Android Tam Sürüm (APK) İndir
+          </a>
+          <div style="margin-top:6px;font-size:11px;color:rgba(255,255,255,0.52)">
+            İstersen yukarıdan Web App olarak devam et veya APK kur
+          </div>
+        </div>
       </div>
 
       <!-- ACT 2: TWO PATHS -->
@@ -391,7 +399,7 @@
       const isIOS = /iPhone|iPad|iPod/i.test(ua);
       const isAndroid = /Android/i.test(ua);
       const box = document.getElementById('installGuide');
-      const apkUrl = 'https://github.com/cansaray/ZeroSmoke/releases/latest/download/NefesPlus-2027-Hediye.apk';
+      const apkUrl = '/apk';
       const apkNote = '<div style="margin-top:8px;font-size:11px;color:rgba(255,255,255,0.58);line-height:1.4">ℹ️ Play Store dışı özel hediye sürümü olduğu için Android\'in <b>"Yine de indir / Yine de yükle"</b> onayı tamamen normaldir.</div>';
       if (isIOS) {
         box.innerHTML = '<b>📱 iPhone Ana Ekrana Ekle:</b> Safari\'de alttaki <b>Paylaş (⬆️)</b> simgesine dokun → <b>"Ana Ekrana Ekle"</b> seç. Uygulama tam ekran olarak telefonuna yerleşir!';
@@ -458,6 +466,9 @@
     }
 
     if ('serviceWorker' in navigator) { navigator.serviceWorker.register('/sw.js').catch(()=>{}); }
+    if (!/iPhone|iPad|iPod/i.test(navigator.userAgent)) {
+      document.getElementById('welcomeApkBox').classList.remove('hidden');
+    }
     updateSim();
     if (localStorage.getItem('ny_seen') === '1') enterDashboard();
   </script>
