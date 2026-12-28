@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'package:zero_smoke/features/auth/providers/auth_provider.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -94,7 +95,7 @@ class _InteractiveGreetingBannerState extends ConsumerState<InteractiveGreetingB
         }
 
         final dayCycleTheme = DayCycleTheme.of(context) ?? ref.watch(dayCycleThemeProvider) ?? DayCycleTheme.night;
-        const String userName = "Kadir";
+        final String userName = ref.watch(currentUserProvider)?.displayName ?? '';
 
         final now = DateTime.now();
         final int currentHour = now.hour;

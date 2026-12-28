@@ -7,6 +7,7 @@ import 'package:zero_smoke/core/theme/day_cycle_controller.dart';
 import 'package:zero_smoke/core/theme/day_cycle_theme.dart';
 import 'package:zero_smoke/features/dashboard/domain/motivation_service.dart';
 import 'package:zero_smoke/core/localization/dynamic_translations.dart';
+import 'package:zero_smoke/features/auth/providers/auth_provider.dart';
 
 /// Dashboard Greeting Header ("İyi Günler, [Kadir]") - Static & Time-based
 class DashboardGreetingHeader extends ConsumerWidget {
@@ -14,7 +15,7 @@ class DashboardGreetingHeader extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    const String userName = "Kadir";
+    final String userName = ref.watch(currentUserProvider)?.displayName ?? 'Kullanıcı';
 
     final now = DateTime.now();
     final int currentHour = now.hour;

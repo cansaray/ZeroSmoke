@@ -18,6 +18,7 @@ import '../../../../core/theme/day_cycle_theme.dart';
 import '../../../../core/theme/smoke_free_color_engine.dart';
 import '../../../../core/utils/currency_formatter.dart';
 import '../../../dashboard/domain/models/user_stats.dart';
+import '../../../auth/providers/auth_provider.dart';
 import '../../../dashboard/presentation/providers/stats_provider.dart';
 import '../../../dashboard/presentation/screens/main_navigation_screen.dart';
 import 'onboarding_translations.dart';
@@ -179,6 +180,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Ticker
       final SharedPreferences prefs = await SharedPreferences.getInstance();
       if (fullName.isNotEmpty) {
         await prefs.setString('user_full_name', fullName);
+        await ref.read(userDisplayNameProvider.notifier).setDisplayName(fullName);
       }
       final String motivationStr = _selectedMotivations.join(', ');
       final String crisisStr = _selectedCrisisHours.join(', ');

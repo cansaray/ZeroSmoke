@@ -13,6 +13,7 @@ import '../../../../core/services/notification_service.dart';
 import '../../../../core/utils/currency_formatter.dart';
 
 import '../../../../core/widgets/custom_app_bar.dart';
+import '../../../auth/providers/auth_provider.dart';
 import '../../../dashboard/domain/models/user_stats.dart';
 import '../../../dashboard/presentation/providers/dashboard_provider.dart';
 import '../../../dashboard/presentation/providers/stats_provider.dart';
@@ -32,6 +33,7 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
   bool _isSavedSuccess = false;
 
   late DateTime _selectedDate;
+  late TextEditingController _nameController;
   late TextEditingController _dailyCountController;
   late TextEditingController _packSizeController;
   late TextEditingController _packPriceController;
@@ -50,7 +52,11 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
     _selectedCurrency = CurrencyFormatter.activeSymbol;
 
     final DashboardState currentState = ref.read(dashboardNotifierProvider);
+    final String currentName = ref.read(userDisplayNameProvider);
     _selectedDate = currentState.quitDate;
+    _nameController = TextEditingController(
+      text: currentName == 'Kullanıcı' ? '' : currentName,
+    );
     _dailyCountController = TextEditingController(text: currentState.dailyCigaretteCount.toString());
     _packSizeController = TextEditingController(text: currentState.cigarettesPerPack.toString());
     _packPriceController = TextEditingController(text: currentState.packPrice.toString());
@@ -63,11 +69,15 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
 
   Future<void> _loadSavedPreferences() async {
     final prefs = await SharedPreferences.getInstance();
+    final savedName = prefs.getString('user_full_name')?.trim();
     final savedMotivation = prefs.getString('user_main_motivation');
     final savedCrisis = prefs.getString('user_critical_crisis_hour');
 
     if (mounted) {
       setState(() {
+        if (savedName != null && savedName.isNotEmpty) {
+          _nameController.text = savedName;
+        }
         if (savedMotivation != null && savedMotivation.isNotEmpty) {
           _selectedMotivations = savedMotivation.split(', ').toSet();
         }
@@ -81,6 +91,7 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
   @override
   void dispose() {
     _debounceTimer?.cancel();
+    _nameController.dispose();
     _dailyCountController.dispose();
     _packSizeController.dispose();
     _packPriceController.dispose();
@@ -304,7 +315,11 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
         final String motivationStr = _selectedMotivations.join(', ');
         final String crisisStr = _selectedCrisisHours.join(', ');
 
-        // 1. Save to SharedPreferences
+        // 1. Save to SharedPreferences & update reactive display name
+        final String updatedName = _nameController.text.trim();
+        if (updatedName.isNotEmpty) {
+          await ref.read(userDisplayNameProvider.notifier).setDisplayName(updatedName);
+        }
         final prefs = await SharedPreferences.getInstance();
         await prefs.setString('user_main_motivation', motivationStr);
         await prefs.setString('user_critical_crisis_hour', crisisStr);
@@ -397,6 +412,10 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
             key: _formKey,
             child: Column(
               children: <Widget>[
+                // Card 0: Profile Display Name
+                _buildCard0ProfileName(),
+                const SizedBox(height: 16),
+
                 // Card 1: Habit & History
                 _buildCard1HabitAndHistory(l10n),
                 const SizedBox(height: 16),
@@ -699,6 +718,88 @@ class _EditSettingsScreenState extends ConsumerState<EditSettingsScreen> {
     } catch (e) {
       debugPrint("Error resetting progress: $e");
     }
+  }
+
+  /// 0. Card 0 - Profile Display Name (Tactical HUD Glass Panel)
+  Widget _buildCard0ProfileName() {
+    final bool isEn = ref.watch(localeProvider).languageCode == 'en';
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.02),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.05)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Row(
+            children: <Widget>[
+              const Icon(Icons.person_outline_rounded, color: Color(0xFF00D4FF), size: 20),
+              const SizedBox(width: 8),
+              Text(
+                isEn ? 'Profile' : 'Profil Bilgisi',
+                style: GoogleFonts.plusJakartaSans(
+                  fontSize: 15,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.white,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          Text(
+            isEn ? 'Your Name' : 'Adınız / Hitap İsminiz',
+            style: GoogleFonts.plusJakartaSans(
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+              color: const Color(0xFF8E9EB5),
+            ),
+          ),
+          const SizedBox(height: 6),
+          TextFormField(
+            controller: _nameController,
+            textCapitalization: TextCapitalization.words,
+            maxLength: 32,
+            style: GoogleFonts.plusJakartaSans(
+              color: Colors.white,
+              fontSize: 15,
+              fontWeight: FontWeight.w600,
+            ),
+            validator: (String? value) {
+              if (value == null || value.trim().isEmpty) {
+                return isEn ? 'Please enter your name' : 'Lütfen adınızı girin';
+              }
+              return null;
+            },
+            decoration: InputDecoration(
+              counterText: '',
+              hintText: isEn ? 'e.g. Alex' : 'Örn: Elif',
+              hintStyle: GoogleFonts.plusJakartaSans(
+                color: Colors.white30,
+                fontSize: 14,
+              ),
+              prefixIcon: const Icon(Icons.badge_outlined, color: Color(0xFF8E9EB5), size: 20),
+              filled: true,
+              fillColor: Colors.white.withValues(alpha: 0.03),
+              contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.08)),
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.08)),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: const BorderSide(color: Color(0xFF00D4FF), width: 1.3),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   /// 1. Card 1 - Habit & History (Tactical HUD Glass Panel)

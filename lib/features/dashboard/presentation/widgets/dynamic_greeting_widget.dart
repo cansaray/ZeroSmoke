@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:zero_smoke/l10n/app_localizations.dart';
 import 'package:zero_smoke/core/theme/day_cycle_theme.dart';
 import 'package:zero_smoke/core/theme/day_cycle_controller.dart';
+import 'package:zero_smoke/features/auth/providers/auth_provider.dart';
 
 class DynamicGreetingWidget extends ConsumerWidget {
   const DynamicGreetingWidget({super.key});
@@ -13,7 +14,7 @@ class DynamicGreetingWidget extends ConsumerWidget {
     final l10n = AppLocalizations.of(context)!;
     final dayCycleTheme = DayCycleTheme.of(context) ?? ref.watch(dayCycleThemeProvider) ?? DayCycleTheme.night;
     
-    const String userName = "Kadir";
+    final String userName = ref.watch(currentUserProvider)?.displayName ?? 'Kullanıcı';
     final now = DateTime.now();
     final int currentHour = now.hour;
 

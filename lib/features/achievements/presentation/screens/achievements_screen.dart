@@ -970,7 +970,7 @@ class InteractiveMedal3DView extends ConsumerStatefulWidget {
     required this.achievement,
     required this.assetPath,
     required this.startDate,
-    this.username = "Kadir",
+    this.username = "Kullanıcı",
   });
 
   @override

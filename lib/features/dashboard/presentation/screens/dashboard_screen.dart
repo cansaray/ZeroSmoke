@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:zero_smoke/core/navigation/app_router.dart';
+import 'package:zero_smoke/core/services/app_update_service.dart';
 import 'package:zero_smoke/core/services/audio_service.dart';
 import 'package:zero_smoke/core/services/home_widget_service.dart';
 import 'package:zero_smoke/core/services/new_year_2027_service.dart';
@@ -174,6 +175,11 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
       Future<void>.delayed(const Duration(milliseconds: 1200), () {
         if (mounted) {
           unawaited(NotificationService.requestPermissionIfNeeded());
+        }
+      });
+      Future<void>.delayed(const Duration(seconds: 3), () {
+        if (mounted) {
+          unawaited(AppUpdateService.checkAndPromptIfAvailable(context));
         }
       });
       unawaited(_initMidnightCelebrationWatcher());

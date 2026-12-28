@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:zero_smoke/core/services/app_update_service.dart';
 import 'package:zero_smoke/l10n/app_localizations.dart';
 
 import '../../../../core/widgets/custom_app_bar.dart';
@@ -210,6 +211,29 @@ class _AboutScreenState extends ConsumerState<AboutScreen> {
                         ),
                       ),
                     ],
+                  ),
+                ),
+
+                const SizedBox(height: 12),
+
+                // Manual GitHub Release Update Check Button
+                TextButton.icon(
+                  onPressed: () {
+                    HapticFeedback.lightImpact();
+                    AppUpdateService.checkAndPromptIfAvailable(context, manual: true);
+                  },
+                  icon: const Icon(
+                    Icons.system_update_rounded,
+                    size: 16,
+                    color: Color(0xFF00D4FF),
+                  ),
+                  label: Text(
+                    'Güncellemeleri Kontrol Et',
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w700,
+                      color: const Color(0xFF00D4FF),
+                    ),
                   ),
                 ),
 

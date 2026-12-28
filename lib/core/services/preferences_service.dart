@@ -18,6 +18,7 @@ class PreferencesService {
   static const String _uiSoundsEnabledKey = 'ui_sounds_enabled';
   static const String _liveWidgetsEnabledKey = 'live_widgets_enabled';
   static const String _userQuitDateKey = 'user_quit_date';
+  static const String userFullNameKey = 'user_full_name';
 
   bool get isFirstLaunch => _prefs.getBool(_isFirstLaunchKey) ?? true;
   bool get isLanguageSelected => _prefs.getBool(_isLanguageSelectedKey) ?? false;
@@ -31,6 +32,19 @@ class PreferencesService {
     final String? raw = _prefs.getString(_userQuitDateKey);
     if (raw == null || raw.isEmpty) return null;
     return DateTime.tryParse(raw);
+  }
+
+  /// Synchronously returns the saved user display name from onboarding/settings.
+  String? get savedUserFullName {
+    final String? raw = _prefs.getString(userFullNameKey)?.trim();
+    if (raw == null || raw.isEmpty) return null;
+    return raw;
+  }
+
+  Future<void> setUserFullName(String name) async {
+    final String cleaned = name.trim();
+    if (cleaned.isEmpty) return;
+    await _prefs.setString(userFullNameKey, cleaned);
   }
 
   // Secure storage for sensitive data (email only; passwords are never stored locally)
