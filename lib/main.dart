@@ -124,6 +124,7 @@ void main() {
         }
       }
       final SharedPreferences prefs = await SharedPreferences.getInstance();
+      await NewYear2027Service.initThemeMode();
       const FlutterSecureStorage secureStorage = FlutterSecureStorage();
 
       final ProviderContainer container = ProviderContainer(
@@ -186,7 +187,6 @@ void main() {
 Future<void> _initializeDeferredServices(ProviderContainer container) async {
   try {
     final List<Future<dynamic>> tasks = <Future<dynamic>>[
-      NewYear2027Service.initThemeMode(),
       MotivationService.initialize(),
       CurrencyRateService.precacheOnAppLaunch(),
       CurrencyFormatter.initSymbol(),
