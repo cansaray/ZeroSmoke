@@ -7,470 +7,1641 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Nefes+" />
+  <link rel="apple-touch-icon" href="/icon.png" />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="🎁 Sana Özel 2027 Yeni Yıl Hediyesi: Nefes+" />
-  <meta property="og:description" content="2027'de alacağın bu kararla 2028'e daha zengin ve daha sağlıklı girmeye hazır mısın? Hediyeni açmak için dokun ✨" />
-  <meta property="og:image" content="/og-card-2027.png" />
+  <meta property="og:description" content="2027'de alacağın bu kararla 2028'e daha zengin ve daha sağlıklı girmeye hazır mısın? %100 ücretsiz ve reklamsız ✨" />
+  <meta property="og:image" content="https://nefesplus.web.app/og-card-2027.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="manifest" href="/manifest.json" />
-  <title>Nefes+ • 2027 Yeni Yıl Hediyesi</title>
+  <title>Nefes+ • Dumansız Yaşam</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800;900&family=Rajdhani:wght@700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=JetBrains+Mono:wght@600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800;900&family=Rajdhani:wght@700;800&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #070B14;
-      --card: rgba(19, 27, 38, 0.86);
+      --bg-top: #070B14;
+      --bg-mid: #0D1424;
+      --bg-bot: #070B14;
       --gold: #F5C563;
+      --gold-soft: #FFE59E;
       --gold-dark: #D99B26;
+      --accent: #F5C563;
       --emerald: #10B981;
-      --cyan: #00E5FF;
+      --cyan: #00D4FF;
       --violet: #8B5CF6;
       --crimson: #EF4444;
       --text: #FFFFFF;
-      --muted: #94A3B8;
+      --muted: #8E9EB5;
+      --glass: rgba(19, 27, 38, 0.72);
+      --border: rgba(245, 197, 99, 0.24);
+    }
+    body.classic-theme {
+      --accent: #00D4FF;
+      --border: rgba(255, 255, 255, 0.10);
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
       margin: 0; padding: 0; min-height: 100%;
-      background: radial-gradient(circle at 50% 0%, #171D30 0%, #0D1322 45%, #070B14 100%);
+      background: radial-gradient(circle at 50% 0%, #161F33 0%, var(--bg-mid) 46%, var(--bg-bot) 100%);
       color: var(--text);
       font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
       overflow-x: hidden;
+      overscroll-behavior-y: none;
     }
-    canvas#stars {
-      position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0;
+    canvas#snowCanvas {
+      position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1;
     }
-    .app {
-      position: relative; z-index: 1; max-width: 440px; margin: 0 auto;
-      padding: calc(16px + env(safe-area-inset-top)) 18px calc(28px + env(safe-area-inset-bottom));
+    canvas#confettiCanvas {
+      position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 120;
+    }
+    .app-shell {
+      position: relative; z-index: 2; max-width: 440px; margin: 0 auto;
       min-height: 100dvh; display: flex; flex-direction: column;
+      padding: calc(10px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));
     }
     .hidden { display: none !important; }
+
+    /* Shared Buttons & Inputs */
+    .btn-gold {
+      width: 100%; height: 52px; border: 0; border-radius: 16px; cursor: pointer;
+      background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+      color: #090D16; font-family: inherit; font-size: 15px; font-weight: 900;
+      box-shadow: 0 8px 22px rgba(245, 197, 99, 0.30); transition: transform .15s, opacity .15s;
+      display: flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none;
+    }
+    .btn-gold:active { transform: scale(0.98); }
+    .btn-outline {
+      width: 100%; height: 50px; border-radius: 16px; cursor: pointer;
+      border: 1.2px solid rgba(245, 197, 99, 0.48);
+      background: rgba(245, 197, 99, 0.08);
+      color: var(--gold-soft); font-family: inherit; font-size: 14px; font-weight: 800;
+      display: flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none;
+      transition: transform .15s;
+    }
+    .btn-outline:active { transform: scale(0.98); }
     .gold-pill {
       display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px;
       border-radius: 999px; background: rgba(245,197,99,0.14);
       border: 1px solid rgba(245,197,99,0.45); color: var(--gold);
-      font-size: 11px; font-weight: 800; letter-spacing: 1.1px;
+      font-size: 11px; font-weight: 800; letter-spacing: 1px;
     }
-    .crest {
-      width: 146px; height: 146px; margin: 22px auto; border-radius: 50%;
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      background: radial-gradient(circle, rgba(245,197,99,0.26), rgba(217,155,38,0.06) 70%);
-      border: 1.6px solid rgba(245,197,99,0.65);
-      box-shadow: 0 0 38px rgba(245,197,99,0.32);
-      animation: pulse 2.6s ease-in-out infinite;
+    .input-field {
+      width: 100%; padding: 13px 14px; border-radius: 14px;
+      border: 1px solid rgba(255,255,255,0.14); background: rgba(255,255,255,0.05);
+      color: #fff; font-family: inherit; font-size: 14.5px; font-weight: 700; outline: none;
     }
-    @keyframes pulse { 0%,100%{transform:scale(1);box-shadow:0 0 30px rgba(245,197,99,0.28)} 50%{transform:scale(1.04);box-shadow:0 0 46px rgba(245,197,99,0.48)} }
-    .crest-year { font-family: 'Rajdhani', sans-serif; font-size: 46px; font-weight: 800; line-height: 1; letter-spacing: 2px; }
-    h1 { font-size: 25px; font-weight: 900; text-align: center; line-height: 1.24; margin: 14px 0 10px; }
-    .sub { font-size: 14px; color: rgba(255,255,255,0.74); text-align: center; line-height: 1.55; margin: 0 0 22px; }
-    .btn-gold {
-      width: 100%; height: 54px; border: 0; border-radius: 18px; cursor: pointer;
-      background: linear-gradient(135deg, var(--gold), var(--gold-dark));
-      color: #0A0D14; font-family: inherit; font-size: 15.5px; font-weight: 900;
-      box-shadow: 0 8px 22px rgba(245,197,99,0.32); transition: transform .15s;
+    .input-field:focus { border-color: var(--gold); background: rgba(245,197,99,0.06); }
+    .field-label {
+      display: block; font-size: 11.5px; font-weight: 700; color: var(--muted);
+      margin-bottom: 6px; letter-spacing: 0.3px;
     }
-    .btn-gold:active { transform: scale(0.98); }
+
+    /* 1. GATEWAY SCREEN (Browser only, Android/Desktop) */
+    .gateway-wrap {
+      flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 12px 2px;
+    }
+    .gateway-logo {
+      width: 96px; height: 96px; border-radius: 26px; margin: 0 auto 18px;
+      overflow: hidden; border: 1.5px solid rgba(245,197,99,0.55);
+      box-shadow: 0 0 34px rgba(245,197,99,0.28);
+    }
+    .gateway-logo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .choice-card {
+      padding: 16px; border-radius: 20px; margin-bottom: 12px;
+      background: rgba(19, 27, 38, 0.80); border: 1.2px solid rgba(255,255,255,0.10);
+    }
+    .choice-card.featured {
+      border-color: rgba(245,197,99,0.55);
+      background: linear-gradient(145deg, rgba(245,197,99,0.14), rgba(14,20,34,0.90));
+      box-shadow: 0 10px 28px rgba(245,197,99,0.12);
+    }
+
+    /* 2. INTRO / 2027 SIMULATION */
+    .intro-wrap { flex: 1; display: flex; flex-direction: column; }
     .top-progress { display: flex; align-items: center; gap: 6px; margin-bottom: 12px; }
-    .bar { flex: 1; height: 3.5px; border-radius: 3px; background: rgba(255,255,255,0.16); transition: background .3s; }
+    .bar { flex: 1; height: 3.5px; border-radius: 3px; background: rgba(255,255,255,0.15); transition: background .3s; }
     .bar.active { background: var(--gold); }
-    .skip-btn { background: none; border: 0; color: rgba(255,255,255,0.68); font-weight: 700; font-size: 13px; cursor: pointer; padding: 6px 8px; }
-    .seg-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 12px; }
+    .skip-btn { background: none; border: 0; color: rgba(255,255,255,0.68); font-weight: 700; font-size: 13px; cursor: pointer; padding: 6px; font-family: inherit; }
+    .crest {
+      width: 136px; height: 136px; margin: 18px auto; border-radius: 50%;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      background: radial-gradient(circle, rgba(245,197,99,0.24), rgba(217,155,38,0.05) 70%);
+      border: 1.6px solid rgba(245,197,99,0.65); box-shadow: 0 0 36px rgba(245,197,99,0.28);
+      animation: crestPulse 2.8s ease-in-out infinite;
+    }
+    @keyframes crestPulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.04)} }
+    .crest-year { font-family: 'Rajdhani', sans-serif; font-size: 46px; font-weight: 800; line-height: 1; letter-spacing: 2px; }
+    .act-pane { flex: 1; display: flex; flex-direction: column; }
+    .act-body { flex: 1; overflow-y: auto; padding-bottom: 12px; }
+    .act-footer { padding-top: 8px; }
+    .intro-h1 { font-size: 24px; font-weight: 900; text-align: center; line-height: 1.24; margin: 12px 0 8px; }
+    .intro-sub { font-size: 13.5px; color: rgba(255,255,255,0.74); text-align: center; line-height: 1.5; margin: 0 0 16px; }
+    .seg-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px; }
     .seg-btn {
-      padding: 9px 4px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.12);
-      background: rgba(255,255,255,0.05); color: rgba(255,255,255,0.75);
+      padding: 8px 4px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(255,255,255,0.05); color: rgba(255,255,255,0.78);
       font-family: inherit; font-size: 12px; font-weight: 800; cursor: pointer;
     }
     .seg-btn.active { background: rgba(245,197,99,0.22); border-color: var(--gold); color: var(--gold); }
     .path-toggle {
       display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 4px;
-      border-radius: 16px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
-      margin-bottom: 14px;
+      border-radius: 14px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.10);
+      margin-bottom: 10px;
     }
     .path-btn {
-      padding: 10px; border-radius: 12px; border: 1px solid transparent; background: transparent;
-      color: rgba(255,255,255,0.62); font-family: inherit; font-size: 13px; font-weight: 800; cursor: pointer;
+      padding: 9px; border-radius: 10px; border: 1px solid transparent; background: transparent;
+      color: rgba(255,255,255,0.65); font-family: inherit; font-size: 13px; font-weight: 800; cursor: pointer;
     }
     .path-btn.win { background: rgba(16,185,129,0.22); border-color: var(--emerald); color: var(--emerald); }
     .path-btn.lose { background: rgba(239,68,68,0.22); border-color: var(--crimson); color: var(--crimson); }
     .hero-money {
-      padding: 18px; border-radius: 20px; text-align: center; margin-bottom: 12px;
-      border: 1.3px solid rgba(16,185,129,0.55);
-      background: linear-gradient(135deg, rgba(16,185,129,0.2), rgba(0,0,0,0.35));
+      padding: 14px; border-radius: 18px; text-align: center; margin-bottom: 10px;
+      border: 1.2px solid rgba(16,185,129,0.52);
+      background: linear-gradient(135deg, rgba(16,185,129,0.18), rgba(0,0,0,0.34));
     }
     .hero-money.lose {
-      border-color: rgba(239,68,68,0.55);
-      background: linear-gradient(135deg, rgba(239,68,68,0.2), rgba(0,0,0,0.35));
+      border-color: rgba(239,68,68,0.52);
+      background: linear-gradient(135deg, rgba(239,68,68,0.18), rgba(0,0,0,0.34));
     }
-    .money-val { font-family: 'Rajdhani', sans-serif; font-size: 40px; font-weight: 800; color: var(--gold); line-height: 1.05; margin: 6px 0; }
+    .money-val { font-family: 'Rajdhani', sans-serif; font-size: 38px; font-weight: 800; color: var(--gold); line-height: 1.04; margin: 4px 0; }
     .hero-money.lose .money-val { color: var(--crimson); }
     .impact-tile {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      padding: 11px 14px; border-radius: 15px; margin-bottom: 8px;
-      background: rgba(255,255,255,0.045); border: 1px solid rgba(255,255,255,0.1);
+      padding: 10px 13px; border-radius: 14px; margin-bottom: 8px;
+      background: rgba(255,255,255,0.045); border: 1px solid rgba(255,255,255,0.09);
     }
     .impact-val { font-family: 'Rajdhani', sans-serif; font-size: 19px; font-weight: 800; white-space: nowrap; }
-    /* Dashboard */
-    .dash-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
-    .avatar {
-      width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
-      font-weight: 800; background: linear-gradient(135deg, rgba(245,197,99,0.35), #131B26);
-      border: 1.2px solid rgba(245,197,99,0.5);
+    .bio-card {
+      padding: 12px 14px; border-radius: 16px; margin-bottom: 8px;
+      background: rgba(255,255,255,0.045); border: 1px solid rgba(255,255,255,0.09);
     }
-    .dial {
-      width: 248px; height: 248px; margin: 6px auto 14px; border-radius: 50%;
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      background: radial-gradient(circle, rgba(16,185,129,0.14), rgba(19,27,38,0.92) 72%);
-      border: 2px solid rgba(16,185,129,0.55);
-      box-shadow: 0 0 36px rgba(16,185,129,0.22);
-      position: relative;
+
+    /* 3. ONBOARDING PERSONALIZATION SCREEN */
+    .chip-wrap { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 6px; }
+    .chip {
+      padding: 8px 12px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      border: 1px solid rgba(255,255,255,0.14); background: rgba(255,255,255,0.05);
+      color: rgba(255,255,255,0.80); cursor: pointer; font-family: inherit;
     }
-    .dial-main { font-family: 'Rajdhani', sans-serif; font-size: 46px; font-weight: 800; line-height: 1; }
-    .dial-sub { font-family: 'Rajdhani', sans-serif; font-size: 20px; font-weight: 700; color: var(--gold); margin-top: 4px; font-variant-numeric: tabular-nums; }
-    .milestone-strip {
-      padding: 10px 12px; border-radius: 14px; background: var(--card);
-      border: 1px solid rgba(245,197,99,0.3); margin-bottom: 12px;
+    .chip.active {
+      background: rgba(245,197,99,0.20); border-color: var(--gold); color: var(--gold-soft);
     }
-    .progress-track { height: 4px; border-radius: 4px; background: rgba(255,255,255,0.1); overflow: hidden; margin-top: 6px; }
-    .progress-fill { height: 100%; background: linear-gradient(90deg, var(--emerald), var(--gold)); width: 5%; transition: width .5s; }
-    .bento { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
-    .bento-card {
-      padding: 12px; border-radius: 16px; background: var(--card);
-      border: 1px solid rgba(255,255,255,0.12);
+    .preset-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 8px; }
+    .preset-btn {
+      padding: 8px 4px; border-radius: 11px; font-size: 11.5px; font-weight: 800;
+      border: 1px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.05);
+      color: rgba(255,255,255,0.82); cursor: pointer; font-family: inherit;
     }
-    .bento-title { font-size: 10px; font-weight: 800; color: var(--muted); letter-spacing: 0.7px; }
-    .bento-val { font-family: 'Rajdhani', sans-serif; font-size: 24px; font-weight: 800; margin-top: 4px; font-variant-numeric: tabular-nums; }
-    .sos-btn {
-      width: 100%; height: 52px; border-radius: 18px; border: 1.4px solid rgba(239,68,68,0.65);
-      background: linear-gradient(135deg, rgba(239,68,68,0.85), rgba(185,28,28,0.85));
-      color: #fff; font-family: inherit; font-size: 15px; font-weight: 900; letter-spacing: 0.8px;
-      cursor: pointer; box-shadow: 0 8px 24px rgba(239,68,68,0.3); margin-bottom: 10px;
+    .preset-btn.active { border-color: var(--gold); background: rgba(245,197,99,0.18); color: var(--gold-soft); }
+
+    /* 4. FLAGSHIP FLUTTER-MATCHED DASHBOARD */
+    .dash-wrap {
+      flex: 1; display: flex; flex-direction: column;
+      padding-bottom: calc(82px + env(safe-area-inset-bottom));
     }
-    .install-box {
-      padding: 12px 14px; border-radius: 16px; background: rgba(245,197,99,0.1);
-      border: 1px solid rgba(245,197,99,0.35); font-size: 12px; line-height: 1.45; margin-top: 6px;
+    .top-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      height: 46px; margin-bottom: 2px;
     }
-    .apk-link {
-      display: block; text-align: center; text-decoration: none; margin-top: 8px;
-      padding: 11px; border-radius: 14px; background: rgba(16,185,129,0.2);
-      border: 1px solid var(--emerald); color: var(--emerald); font-weight: 800; font-size: 13px;
+    .avatar-btn {
+      position: relative; width: 40px; height: 40px; border-radius: 50%;
+      background: radial-gradient(circle at 30% 25%, rgba(245,197,99,0.30), rgba(19,27,38,0.92));
+      border: 1.5px solid rgba(245,197,99,0.55); color: #fff;
+      font-size: 16px; font-weight: 800; display: flex; align-items: center; justify-content: center;
+      cursor: pointer; box-shadow: 0 0 14px rgba(245,197,99,0.20);
     }
-    /* SOS Modal */
-    .modal {
-      position: fixed; inset: 0; z-index: 20; background: rgba(7,11,20,0.95);
-      display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; text-align: center;
+    body.classic-theme .avatar-btn {
+      background: radial-gradient(circle at 30% 25%, rgba(0,212,255,0.26), rgba(19,27,38,0.92));
+      border-color: rgba(0,212,255,0.48); box-shadow: 0 0 12px rgba(0,212,255,0.18);
     }
-    .breath-circle {
-      width: 190px; height: 190px; border-radius: 50%; margin: 28px 0;
+    .mood-dot {
+      position: absolute; right: -1px; bottom: -1px; width: 12px; height: 12px;
+      border-radius: 50%; background: var(--gold); border: 2px solid #070B14;
+      box-shadow: 0 0 6px rgba(245,197,99,0.75);
+    }
+    body.classic-theme .mood-dot { background: var(--emerald); box-shadow: 0 0 6px rgba(16,185,129,0.75); }
+    .top-title {
+      flex: 1; text-align: center; font-size: 17.5px; font-weight: 800; color: #fff;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 8px;
+      transition: opacity .35s;
+    }
+    .top-title.festive {
+      color: var(--gold-soft); text-shadow: 0 0 12px rgba(245,197,99,0.45);
+    }
+    .menu-btn {
+      width: 40px; height: 40px; border-radius: 50%; cursor: pointer;
+      background: rgba(245,197,99,0.10); border: 1px solid rgba(245,197,99,0.45);
+      color: var(--gold); display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 0 10px rgba(245,197,99,0.16);
+    }
+    body.classic-theme .menu-btn {
+      background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.14);
+      color: #fff; box-shadow: none;
+    }
+
+    /* Embedded 2027 Countdown Strip (no pill border!) */
+    .ny-countdown-row {
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      margin: 2px 0 4px; font-size: 13px;
+    }
+    .ny-cd-label {
+      font-family: 'Cinzel', serif; font-weight: 700; letter-spacing: 2px;
+      font-size: 11.5px; color: rgba(255,244,214,0.88);
+    }
+    .ny-cd-time {
+      font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 13px;
+      color: var(--gold); text-shadow: 0 0 12px rgba(245,197,99,0.42);
+    }
+
+    /* Hero Circular Dial Stage (Flutter HeroTimerCard Replica) */
+    .hero-stage {
+      position: relative; width: 100%; max-width: 348px; height: 282px;
+      margin: 2px auto 8px; display: flex; align-items: center; justify-content: center;
+    }
+    .orbit-svg {
+      position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none;
+    }
+    .corner-orb {
+      position: absolute; width: 58px; display: flex; flex-direction: column;
+      align-items: center; cursor: pointer; z-index: 4;
+    }
+    .corner-orb.tl { top: 8px; left: 6px; }
+    .corner-orb.tr { top: 8px; right: 6px; }
+    .corner-orb.bl { bottom: 6px; left: 6px; }
+    .corner-orb.br { bottom: 6px; right: 6px; }
+    .orb-ring {
+      position: relative; width: 46px; height: 46px; display: flex;
+      align-items: center; justify-content: center;
+    }
+    .orb-ring svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+    .orb-icon {
+      width: 28px; height: 28px; border-radius: 50%;
+      background: rgba(16, 22, 34, 0.90); border: 1px solid rgba(245,197,99,0.35);
+      display: flex; align-items: center; justify-content: center; font-size: 13px;
+      color: var(--gold);
+    }
+    body.classic-theme .orb-icon { border-color: rgba(0,212,255,0.35); color: var(--cyan); }
+    .orb-pct {
+      margin-top: 3px; padding: 1px 7px; border-radius: 999px;
+      background: rgba(19,27,38,0.85); border: 1px solid rgba(245,197,99,0.35);
+      font-family: 'Rajdhani', sans-serif; font-size: 11px; font-weight: 800; color: var(--gold-soft);
+    }
+    body.classic-theme .orb-pct { border-color: rgba(0,212,255,0.35); color: #B8F2FF; }
+
+    /* Dial Inner Content (Left Apex | Center Glass Medallion | Right Seconds) */
+    .dial-inner {
+      position: relative; z-index: 3; width: 222px; height: 222px;
+      display: flex; align-items: center; justify-content: center; gap: 4px;
+      cursor: pointer;
+    }
+    .dial-left {
+      display: flex; align-items: center; justify-content: flex-end; flex: 1;
+    }
+    .apex-wrap {
+      position: relative; display: inline-flex; align-items: center;
+    }
+    .apex-num {
+      font-family: 'Rajdhani', sans-serif; font-size: 68px; font-weight: 800;
+      line-height: 0.9; letter-spacing: -2px;
+      background: linear-gradient(180deg, #FFFFFF 0%, #EAF6FF 30%, #FFE59E 60%, #F5C563 100%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+      filter: drop-shadow(0 2px 14px rgba(245,197,99,0.42));
+    }
+    body.classic-theme .apex-num {
+      background: none; color: #FFFFFF;
+      filter: drop-shadow(0 0 14px rgba(0,212,255,0.38));
+    }
+    .santa-hat-svg {
+      position: absolute; top: -18px; right: -10px; width: 36px; height: 30px;
+      transform: rotate(16deg); pointer-events: none;
+      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.55));
+    }
+    body.classic-theme .santa-hat-svg { display: none; }
+    .apex-unit {
+      writing-mode: vertical-rl; transform: rotate(180deg);
+      font-size: 11px; font-weight: 900; letter-spacing: 1.8px;
+      color: rgba(255,229,158,0.82); margin-left: 2px;
+    }
+    body.classic-theme .apex-unit { color: rgba(255,255,255,0.68); }
+
+    .dial-center-medallion {
+      display: flex; flex-direction: column; align-items: center; margin: 0 4px;
+    }
+    .medallion-circle {
+      width: 46px; height: 46px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(245,197,99,0.18), rgba(255,255,255,0.03));
+      border: 1px solid rgba(245,197,99,0.42);
+      box-shadow: 0 0 14px rgba(245,197,99,0.20);
       display: flex; align-items: center; justify-content: center;
-      border: 2px solid var(--emerald); background: radial-gradient(circle, rgba(16,185,129,0.28), transparent 70%);
-      font-family: 'Rajdhani', sans-serif; font-size: 52px; font-weight: 800;
-      transition: transform 4s ease-in-out;
+      animation: breatheMedallion 3.6s ease-in-out infinite;
     }
-    .input {
-      width: 100%; padding: 12px 14px; border-radius: 14px; margin-bottom: 10px;
-      background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.15);
-      color: #fff; font-family: inherit; font-size: 14px;
+    body.classic-theme .medallion-circle {
+      background: radial-gradient(circle, rgba(0,212,255,0.16), rgba(255,255,255,0.03));
+      border-color: rgba(0,212,255,0.38); box-shadow: 0 0 14px rgba(0,212,255,0.18);
     }
+    @keyframes breatheMedallion { 0%,100%{transform:scale(1)} 50%{transform:scale(1.06)} }
+    .medallion-label {
+      margin-top: 4px; font-size: 8px; font-weight: 800; letter-spacing: 1.4px;
+      color: rgba(255,229,158,0.82);
+    }
+    body.classic-theme .medallion-label { color: rgba(0,212,255,0.82); }
+
+    .dial-right {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      min-width: 58px;
+    }
+    .sec-num {
+      font-family: 'Rajdhani', sans-serif; font-size: 46px; font-weight: 800; line-height: 0.92;
+      background: linear-gradient(180deg, #FFFFFF 0%, #EAF6FF 35%, #F5C563 100%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+      font-variant-numeric: tabular-nums;
+    }
+    body.classic-theme .sec-num { background: none; color: rgba(255,255,255,0.90); }
+    .sec-label {
+      font-size: 8.5px; font-weight: 800; letter-spacing: 1.5px;
+      color: var(--gold); margin-top: 2px;
+    }
+    body.classic-theme .sec-label { color: var(--cyan); }
+
+    /* Final 10-Second Dial Countdown */
+    .dial-ten-sec {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+    }
+    .dial-ten-num {
+      font-family: 'Rajdhani', sans-serif; font-size: 96px; font-weight: 800; line-height: 0.9;
+      color: var(--gold-soft); text-shadow: 0 0 28px rgba(245,197,99,0.75);
+    }
+
+    /* Next Milestone Strip */
+    .milestone-strip {
+      padding: 10px 13px; border-radius: 16px; margin-bottom: 10px;
+      background: rgba(19, 27, 38, 0.74); border: 1px solid var(--border);
+      display: flex; align-items: center; gap: 10px; cursor: pointer;
+    }
+    .ms-icon-box {
+      width: 32px; height: 32px; border-radius: 10px; flex-shrink: 0;
+      background: rgba(245,197,99,0.12); border: 1px solid rgba(245,197,99,0.32);
+      display: flex; align-items: center; justify-content: center; font-size: 14px;
+    }
+    body.classic-theme .ms-icon-box { background: rgba(0,212,255,0.12); border-color: rgba(0,212,255,0.32); }
+    .ms-body { flex: 1; min-width: 0; }
+    .ms-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .ms-title { font-size: 13px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ms-meta { font-size: 11.5px; font-weight: 700; color: var(--gold-soft); white-space: nowrap; }
+    body.classic-theme .ms-meta { color: var(--cyan); }
+    .progress-track { height: 4px; border-radius: 4px; background: rgba(255,255,255,0.10); overflow: hidden; margin-top: 6px; }
+    .progress-fill { height: 100%; border-radius: 4px; background: linear-gradient(90deg, var(--gold-dark), var(--gold-soft)); transition: width .4s; }
+    body.classic-theme .progress-fill { background: linear-gradient(90deg, #00A8E8, #10B981); }
+
+    /* 2x2 Bento Stat Grid */
+    .bento-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .bento-card {
+      padding: 13px 13px 12px; border-radius: 18px;
+      background: rgba(16, 23, 36, 0.80);
+      border: 1px solid rgba(245,197,99,0.22);
+      display: flex; flex-direction: column; justify-content: space-between; min-height: 100px;
+    }
+    body.classic-theme .bento-card { border-color: rgba(255,255,255,0.09); }
+    .bento-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .bento-title { font-size: 10px; font-weight: 800; color: var(--muted); letter-spacing: 0.7px; }
+    .bento-val { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 21px; font-weight: 900; text-align: center; margin: 8px 0 4px; }
+    .bento-sub { font-size: 11px; font-weight: 700; text-align: center; color: var(--gold-soft); opacity: 0.86; }
+
+    /* Secondary Tabs (Sağlık / Analiz / Ödüller) */
+    .tab-header { font-size: 20px; font-weight: 900; margin: 4px 0 12px; }
+    .health-item {
+      padding: 13px 14px; border-radius: 16px; margin-bottom: 10px;
+      background: rgba(16, 23, 36, 0.82); border: 1px solid var(--border);
+    }
+    .medal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .medal-card {
+      padding: 14px 10px; border-radius: 18px; text-align: center;
+      background: rgba(16, 23, 36, 0.82); border: 1px solid rgba(255,255,255,0.10);
+    }
+    .medal-card.unlocked {
+      border-color: rgba(245,197,99,0.55);
+      background: linear-gradient(155deg, rgba(245,197,99,0.16), rgba(16,23,36,0.92));
+    }
+
+    /* Floating Glassmorphism Bottom Navigation Bar */
+    .bottom-bar-shell {
+      position: fixed; left: 50%; transform: translateX(-50%);
+      bottom: calc(10px + env(safe-area-inset-bottom));
+      width: calc(100% - 28px); max-width: 412px; z-index: 40;
+    }
+    .bottom-bar {
+      height: 64px; border-radius: 32px; padding: 0 8px;
+      background: linear-gradient(135deg, rgba(24,29,46,0.92), rgba(12,17,30,0.95));
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      border: 1.2px solid rgba(245,197,99,0.45);
+      box-shadow: 0 8px 26px rgba(0,0,0,0.48), 0 0 18px rgba(245,197,99,0.14);
+      display: grid; grid-template-columns: 1fr 1fr 64px 1fr 1fr; align-items: center;
+    }
+    body.classic-theme .bottom-bar {
+      background: rgba(19, 27, 38, 0.90); border-color: rgba(255,255,255,0.12);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+    }
+    .nav-btn {
+      background: none; border: 0; color: rgba(255,255,255,0.55); cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 3px; height: 48px; border-radius: 22px; font-family: inherit;
+      transition: all .2s;
+    }
+    .nav-btn span { font-size: 10px; font-weight: 800; }
+    .nav-btn.active {
+      color: var(--gold); background: rgba(245,197,99,0.16);
+      border: 1px solid rgba(245,197,99,0.35);
+    }
+    body.classic-theme .nav-btn.active {
+      color: var(--cyan); background: rgba(0,212,255,0.14); border-color: rgba(0,212,255,0.32);
+    }
+    .sos-sphere {
+      width: 54px; height: 54px; margin: 0 auto; border-radius: 50%; border: 1.5px solid rgba(255,255,255,0.35);
+      background: radial-gradient(circle at 30% 25%, #FF5C5C, #DC2626 60%, #7F1D1D);
+      color: #fff; font-family: inherit; font-size: 13px; font-weight: 900; letter-spacing: 0.6px;
+      cursor: pointer; box-shadow: 0 0 20px rgba(239,68,68,0.55);
+      animation: sosPulse 2.4s ease-in-out infinite;
+    }
+    @keyframes sosPulse { 0%,100%{transform:scale(0.97)} 50%{transform:scale(1.04)} }
+
+    /* Modals & Sheets */
+    .overlay {
+      position: fixed; inset: 0; z-index: 90; background: rgba(4, 7, 14, 0.86);
+      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      display: flex; align-items: flex-end; justify-content: center;
+    }
+    .overlay.center { align-items: center; padding: 20px; }
+    .sheet {
+      width: 100%; max-width: 440px; max-height: 86dvh; overflow-y: auto;
+      background: linear-gradient(180deg, #151B2C, #0A0E18);
+      border-top: 1.3px solid rgba(245,197,99,0.45);
+      border-radius: 26px 26px 0 0; padding: 14px 18px calc(22px + env(safe-area-inset-bottom));
+    }
+    .dialog-card {
+      width: 100%; max-width: 370px; padding: 22px 18px; border-radius: 24px;
+      background: #101624; border: 1.3px solid rgba(245,197,99,0.45);
+      box-shadow: 0 18px 46px rgba(0,0,0,0.65); text-align: center;
+    }
+    .drag-bar { width: 38px; height: 4px; border-radius: 2px; background: rgba(245,197,99,0.55); margin: 0 auto 14px; }
+    .menu-group {
+      border-radius: 16px; overflow: hidden; margin-bottom: 12px;
+      background: rgba(245,197,99,0.04); border: 1px solid rgba(245,197,99,0.22);
+    }
+    .menu-row {
+      width: 100%; padding: 13px 14px; background: none; border: 0; border-bottom: 1px solid rgba(255,255,255,0.07);
+      color: #fff; font-family: inherit; font-size: 13.5px; font-weight: 700;
+      display: flex; align-items: center; justify-content: space-between; cursor: pointer; text-align: left;
+    }
+    .menu-row:last-child { border-bottom: 0; }
+    .theme-seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 10px 12px; }
+    .theme-opt {
+      padding: 8px 4px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(255,255,255,0.04); color: rgba(255,255,255,0.75);
+      font-family: inherit; font-size: 11.5px; font-weight: 800; cursor: pointer;
+    }
+    .theme-opt.active { border-color: var(--gold); background: rgba(245,197,99,0.20); color: var(--gold-soft); }
+
+    /* SOS Breathing */
+    .breath-circle {
+      width: 148px; height: 148px; border-radius: 50%; margin: 20px auto;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Rajdhani', sans-serif; font-size: 56px; font-weight: 800;
+      background: radial-gradient(circle, rgba(245,197,99,0.34), rgba(16,185,129,0.12));
+      border: 2px solid var(--gold); transition: transform 1s ease;
+    }
+
+    /* Midnight 2027 Full-Screen Celebration */
+    .midnight-overlay {
+      position: fixed; inset: 0; z-index: 115;
+      background: radial-gradient(circle at 50% 45%, #1E243B 0%, #090D18 68%, #04060D 100%);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 28px; text-align: center;
+    }
+    .midnight-word {
+      font-family: 'Plus Jakarta Sans', sans-serif; font-size: 46px; font-weight: 900;
+      letter-spacing: 2px; color: var(--gold-soft);
+      text-shadow: 0 0 34px rgba(245,197,99,0.72);
+      animation: wordPop .65s cubic-bezier(.16,1,.3,1);
+    }
+    @keyframes wordPop { from{opacity:0;transform:scale(0.75)} to{opacity:1;transform:scale(1)} }
+
+    /* Precision Timer Grid */
+    .prec-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 14px 0 18px; }
+    .prec-box {
+      padding: 10px 6px; border-radius: 14px; background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(245,197,99,0.22);
+    }
+    .prec-num { font-family: 'Rajdhani', sans-serif; font-size: 28px; font-weight: 800; color: var(--gold-soft); line-height: 1; }
+    .prec-lbl { font-size: 9.5px; font-weight: 800; color: var(--muted); letter-spacing: 1px; margin-top: 3px; }
   </style>
 </head>
 <body>
-  <canvas id="stars"></canvas>
-  <div class="app">
-    <!-- NEW YEAR 2027 INTRO -->
-    <section id="introSection">
+  <canvas id="snowCanvas"></canvas>
+  <canvas id="confettiCanvas"></canvas>
+
+  <div class="app-shell">
+    <!-- ==================== 1. GATEWAY (ANDROID/DESKTOP BROWSER ONLY) ==================== -->
+    <section id="gatewaySection" class="gateway-wrap hidden">
+      <div class="gateway-logo"><img src="/icon.png" alt="Nefes+" /></div>
+      <div style="text-align:center"><span class="gold-pill">🎁 2027 YENİ YIL HEDİYESİ</span></div>
+      <h1 class="intro-h1" style="margin-top:12px">Nefes+'a Hoş Geldin!</h1>
+      <p class="intro-sub">Tamamen ücretsiz, reklamsız ve üyeliksiz dumansız yaşam yol arkadaşın. Nasıl devam etmek istersin?</p>
+
+      <div class="choice-card featured">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+          <div style="font-size:14.5px;font-weight:900;color:var(--gold-soft)">🤖 Android Tam Sürüm (APK)</div>
+          <span style="font-size:10px;font-weight:900;padding:3px 8px;border-radius:999px;background:rgba(16,185,129,0.22);color:var(--emerald)">ÖNERİLEN</span>
+        </div>
+        <div style="font-size:12px;color:rgba(255,255,255,0.72);line-height:1.45;margin-bottom:12px">
+          Ana ekran widget'ı, 23:59 yılbaşı bildirimi, ses efektleri ve tam çevrimdışı native deneyim.
+        </div>
+        <a class="btn-gold" href="/apk">⬇️ Android Uygulamasını İndir (46 MB)</a>
+        <div style="margin-top:7px;font-size:10.5px;color:rgba(255,255,255,0.52);text-align:center">
+          ℹ️ Play Store dışı özel hediye sürümü olduğu için "Yine de yükle" onayı normaldir.
+        </div>
+      </div>
+
+      <div class="choice-card">
+        <div style="font-size:14.5px;font-weight:800;margin-bottom:6px">🌐 Web Uygulaması (Kurulumsuz)</div>
+        <div style="font-size:12px;color:rgba(255,255,255,0.68);line-height:1.45;margin-bottom:12px">
+          Hiçbir dosya indirmeden hemen tarayıcıda başla, istersen ana ekranına uygulama olarak ekle.
+        </div>
+        <button class="btn-outline" onclick="startWebAppFromGateway()">Web Uygulaması ile Başla →</button>
+      </div>
+    </section>
+
+    <!-- ==================== 2. 2027 INTRO & SIMULATION (NO NAME INPUT HERE!) ==================== -->
+    <section id="introSection" class="intro-wrap hidden">
       <div class="top-progress">
         <div class="bar active" id="bar0"></div>
         <div class="bar" id="bar1"></div>
         <div class="bar" id="bar2"></div>
-        <button class="skip-btn" onclick="enterDashboard()">Geç</button>
+        <div class="bar" id="bar3"></div>
+        <div class="bar" id="bar4"></div>
+        <button class="skip-btn" onclick="openOnboarding()">Geç</button>
       </div>
 
-      <!-- ACT 1 -->
-      <div id="act0">
-        <div class="crest">
-          <div style="font-size:26px">✨</div>
-          <div class="crest-year">2027</div>
+      <!-- ACT 0: WELCOME -->
+      <div id="act0" class="act-pane">
+        <div class="act-body" style="display:flex;flex-direction:column;justify-content:center">
+          <div class="crest">
+            <div style="font-size:24px">✨</div>
+            <div class="crest-year">2027</div>
+          </div>
+          <div style="text-align:center"><span class="gold-pill">🎁 YENİ YIL ÖZEL HEDİYESİ</span></div>
+          <h1 class="intro-h1">2026'nın dumanını<br/>geride bırakmaya hazır mısın?</h1>
+          <p class="intro-sub">Yeni bir yıl, tertemiz bir sayfa. Sadece 10 saniyede 2028'e kadar sigarayı bırakırsan neler kazanacağını ve devam edersen neler kaybedeceğini gör.</p>
         </div>
-        <div style="text-align:center"><span class="gold-pill">🎁 YENİ YIL ÖZEL HEDİYESİ</span></div>
-        <h1>2026'nın dumanını<br/>geride bırakmaya hazır mısın?</h1>
-        <p class="sub">Yeni bir yıl, tertemiz bir sayfa. Sadece 10 saniyede 2028'e kadar sigarayı bırakırsan neler kazanacağını ve devam edersen neler kaybedeceğini gör.</p>
-        <button class="btn-gold" onclick="setAct(1)">2028 Simülasyonunu Gör →</button>
-        <div id="welcomeApkBox" class="hidden" style="margin-top:12px;text-align:center">
-          <a href="/apk" style="display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:48px;border-radius:16px;border:1.2px solid rgba(245,197,99,0.55);background:rgba(245,197,99,0.10);color:#FFE59E;text-decoration:none;font-size:13.5px;font-weight:800">
-            🤖 Android Tam Sürüm (APK) İndir
-          </a>
-          <div style="margin-top:6px;font-size:11px;color:rgba(255,255,255,0.52)">
-            İstersen yukarıdan Web App olarak devam et veya APK kur
+        <div class="act-footer">
+          <button class="btn-gold" onclick="setAct(1)">2028 Simülasyonunu Gör →</button>
+        </div>
+      </div>
+
+      <!-- ACT 1: 2027 -> 2028 TWO PATHS -->
+      <div id="act1" class="act-pane hidden">
+        <div class="act-body">
+          <div style="text-align:center;color:var(--gold);font-size:11px;font-weight:900;letter-spacing:1.4px">2027 → 2028 İKİ YOL</div>
+          <h1 class="intro-h1" style="font-size:20px;margin:4px 0 10px">1 Paket = 130 ₺ ile 1 Yıllık Fark</h1>
+          <div class="seg-row">
+            <button class="seg-btn" data-packs="0.5" onclick="selectPacks(0.5)">½ Paket</button>
+            <button class="seg-btn active" data-packs="1" onclick="selectPacks(1)">1 Paket</button>
+            <button class="seg-btn" data-packs="1.5" onclick="selectPacks(1.5)">1,5 Paket</button>
+            <button class="seg-btn" data-packs="2" onclick="selectPacks(2)">2 Paket</button>
+          </div>
+          <div class="path-toggle">
+            <button id="btnQuit" class="path-btn win" onclick="setPath(false)">✨ Bırakırsan</button>
+            <button id="btnCont" class="path-btn" onclick="setPath(true)">🌫️ Devam Edersen</button>
+          </div>
+          <div id="heroMoney" class="hero-money">
+            <div id="moneyLabel" style="font-size:10px;font-weight:800;color:rgba(255,255,255,0.75);letter-spacing:1px">2028'E KADAR CEBİNDE KALACAK TASARRUF</div>
+            <div id="moneyVal" class="money-val">+47.450 ₺</div>
+            <div id="moneyReward" style="font-size:12px;font-weight:700;color:#fff">🎁 1 haftalık yurt dışı tatili veya yeni telefon</div>
+          </div>
+          <div class="impact-tile">
+            <div><div id="cigsTitle" style="font-size:12.5px;font-weight:800">İçilmeyecek Sigara</div><div id="cigsSub" style="font-size:11px;color:var(--muted)">146 g katrandan kurtuluş</div></div>
+            <div id="cigsVal" class="impact-val" style="color:var(--emerald)">7.300 Adet</div>
+          </div>
+          <div class="impact-tile">
+            <div><div id="lifeTitle" style="font-size:12.5px;font-weight:800">Kazanılan Sağlıklı Ömür</div><div style="font-size:11px;color:var(--muted)">1 yılda kalp krizi riski %50 azalır</div></div>
+            <div id="lifeVal" class="impact-val" style="color:var(--emerald)">+55,8 Gün</div>
+          </div>
+          <div class="impact-tile">
+            <div><div id="airTitle" style="font-size:12.5px;font-weight:800">Temiz Oksijen Kazancı</div><div style="font-size:11px;color:var(--muted)">Ciğerlerinin yenilenme gücü</div></div>
+            <div id="airVal" class="impact-val" style="color:var(--emerald)">3.650 L</div>
+          </div>
+        </div>
+        <div class="act-footer">
+          <button class="btn-gold" onclick="setAct(2)">Vücudundaki Mucizeyi Gör →</button>
+        </div>
+      </div>
+
+      <!-- ACT 2: BIOLOGICAL MIRACLE -->
+      <div id="act2" class="act-pane hidden">
+        <div class="act-body">
+          <div style="text-align:center;color:var(--gold);font-size:11px;font-weight:900;letter-spacing:1.4px">BİYOLOJİK MUCİZE</div>
+          <h1 class="intro-h1" style="font-size:21px;margin:4px 0 12px">Bıraktığın An Başlayan Değişim</h1>
+          <div class="bio-card">
+            <div style="font-size:10.5px;font-weight:900;color:var(--cyan);letter-spacing:1px">20 DAKİKA</div>
+            <div style="font-size:14px;font-weight:800;margin:2px 0">Kalp Atışın & Tansiyonun Normale Döner</div>
+            <div style="font-size:12px;color:var(--muted)">Bıraktığın ilk 20 dakikada vücudun kendini onarmaya başlar.</div>
+          </div>
+          <div class="bio-card">
+            <div style="font-size:10.5px;font-weight:900;color:var(--emerald);letter-spacing:1px">24 SAAT</div>
+            <div style="font-size:14px;font-weight:800;margin:2px 0">Karbonmonoksit Tamamen Atılır</div>
+            <div style="font-size:12px;color:var(--muted)">Kanındaki oksijen seviyesi normale yükselir, enerjin artar.</div>
+          </div>
+          <div class="bio-card">
+            <div style="font-size:10.5px;font-weight:900;color:var(--gold);letter-spacing:1px">48 SAAT</div>
+            <div style="font-size:14px;font-weight:800;margin:2px 0">Tat ve Koku Duyun Yeniden Canlanır</div>
+            <div style="font-size:12px;color:var(--muted)">Yemeklerin gerçek tadını, sabah havasının kokusunu yeniden hissedersin.</div>
+          </div>
+          <div class="bio-card">
+            <div style="font-size:10.5px;font-weight:900;color:var(--violet);letter-spacing:1px">72 SAAT</div>
+            <div style="font-size:14px;font-weight:800;margin:2px 0">Nefes Almak Belirgin Şekilde Kolaylaşır</div>
+            <div style="font-size:12px;color:var(--muted)">Bronşların gevşer, fiziksel nikotin bağımlılığı zirveyi aşar.</div>
+          </div>
+        </div>
+        <div class="act-footer">
+          <button class="btn-gold" onclick="setAct(3)">3 Büyük Yanılgıyı Gör →</button>
+        </div>
+      </div>
+
+      <!-- ACT 3: 3 MYTHS -->
+      <div id="act3" class="act-pane hidden">
+        <div class="act-body">
+          <div style="text-align:center;color:var(--gold);font-size:11px;font-weight:900;letter-spacing:1.4px">GERÇEKLERLE YÜZLEŞ</div>
+          <h1 class="intro-h1" style="font-size:21px;margin:4px 0 12px">Sigarayla İlgili 3 Büyük Yanılgı</h1>
+          <div class="bio-card" style="border-color:rgba(245,197,99,0.28)">
+            <div style="font-size:13.5px;font-weight:800;color:var(--gold-soft)">❌ "Stresimi azaltıyor"</div>
+            <div style="font-size:12px;color:rgba(255,255,255,0.78);margin-top:4px;line-height:1.45">Sigara stresi azaltmaz; sadece bir önceki sigaranın yarattığı nikotin yoksunluğunu 20 dakikalığına susturur.</div>
+          </div>
+          <div class="bio-card" style="border-color:rgba(245,197,99,0.28)">
+            <div style="font-size:13.5px;font-weight:800;color:var(--gold-soft)">❌ "Kriz anı hiç geçmeyecek"</div>
+            <div style="font-size:12px;color:rgba(255,255,255,0.78);margin-top:4px;line-height:1.45">Bilimsel gerçek: Bir nikotin krizi dalgası ortalama sadece <b>3 dakika</b> sürer. SOS nefes egzersiziyle o dalgayı kolayca aşarsın.</div>
+          </div>
+          <div class="bio-card" style="border-color:rgba(245,197,99,0.28)">
+            <div style="font-size:13.5px;font-weight:800;color:var(--gold-soft)">❌ "Artık benim için çok geç"</div>
+            <div style="font-size:12px;color:rgba(255,255,255,0.78);margin-top:4px;line-height:1.45">Kaç yıl içmiş olursan ol, bıraktığın ilk 1 yılda kalp krizi riskin %50 düşer. En doğru zaman tam da şimdi!</div>
+          </div>
+        </div>
+        <div class="act-footer">
+          <button class="btn-gold" onclick="setAct(4)">Hediyeni Aç 🎁</button>
+        </div>
+      </div>
+
+      <!-- ACT 4: PURE GIFT CARD (NO NAME INPUT HERE!) -->
+      <div id="act4" class="act-pane hidden">
+        <div class="act-body" style="display:flex;flex-direction:column;justify-content:center">
+          <div style="text-align:center;font-size:52px;margin-bottom:8px">🎁</div>
+          <h1 class="intro-h1">Sana Özel<br/>Yeni Yıl Hediyesi</h1>
+          <div style="padding:20px;border-radius:20px;background:rgba(245,197,99,0.12);border:1.2px solid rgba(245,197,99,0.45);text-align:center;font-size:14.5px;line-height:1.6;margin:12px 0 18px">
+            2027'de aldığın bu kararla 2028'e <b>daha zengin, daha enerjik ve daha sağlıklı</b> girmeye hazırsın! ✨
+          </div>
+          <p class="intro-sub" style="margin-bottom:0">
+            Şimdi birkaç saniyede sana özel dumansız yolculuk profilini oluşturalım.
+          </p>
+        </div>
+        <div class="act-footer">
+          <button class="btn-gold" onclick="openOnboarding()">2027'ye Dumansız Başla ✨</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. PERSONALIZATION / ONBOARDING FORM ==================== -->
+    <section id="onboardingSection" class="intro-wrap hidden">
+      <div class="act-body">
+        <div style="text-align:center;margin:6px 0 4px"><span class="gold-pill">🌿 KİŞİSEL PROFİLİN</span></div>
+        <h1 class="intro-h1" style="font-size:22px;margin:8px 0 4px">Yolculuğunu Kişiselleştir</h1>
+        <p class="intro-sub" style="margin-bottom:14px">Verilerin sadece kendi telefonunda saklanır, hiçbir sunucuya gönderilmez.</p>
+
+        <div style="margin-bottom:12px">
+          <label class="field-label" for="obName">Adın / Hitap İsmin</label>
+          <input id="obName" class="input-field" placeholder="Örn: Elif" maxlength="30" />
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px">
+          <div>
+            <label class="field-label" for="obDaily">Günde Kaç Sigara?</label>
+            <input id="obDaily" type="number" min="1" max="100" value="20" class="input-field" />
+          </div>
+          <div>
+            <label class="field-label" for="obPrice">Paket Fiyatı (₺)</label>
+            <input id="obPrice" type="number" min="1" max="2000" value="130" class="input-field" />
+          </div>
+        </div>
+
+        <div style="margin-bottom:12px">
+          <label class="field-label">Bırakma Zamanın</label>
+          <div class="preset-row">
+            <button type="button" class="preset-btn active" id="preNow" onclick="setQuitPreset('now')">Şimdi</button>
+            <button type="button" class="preset-btn" id="preMorning" onclick="setQuitPreset('morning')">Bugün Sabah</button>
+            <button type="button" class="preset-btn" id="pre2027" onclick="setQuitPreset('ny2027')">✨ 2027 Başı</button>
+          </div>
+          <input id="obQuitDate" type="datetime-local" class="input-field" />
+        </div>
+
+        <div style="margin-bottom:14px">
+          <label class="field-label">En Büyük Motivasyonun (Çoklu Seçim)</label>
+          <div class="chip-wrap" id="obMotChips">
+            <button type="button" class="chip active" onclick="toggleChip(this)">❤️ Sağlığım</button>
+            <button type="button" class="chip" onclick="toggleChip(this)">👨‍👩‍👧 Sevdiklerim</button>
+            <button type="button" class="chip" onclick="toggleChip(this)">💰 Maddi Özgürlük</button>
+            <button type="button" class="chip" onclick="toggleChip(this)">🕊️ Özgür İrade</button>
+            <button type="button" class="chip" onclick="toggleChip(this)">🌬️ Temiz Nefes</button>
+          </div>
+        </div>
+      </div>
+      <div class="act-footer">
+        <button class="btn-gold" onclick="completeOnboarding()">Yolculuğumu Başlat 🚀</button>
+      </div>
+    </section>
+
+    <!-- ==================== 4. FLAGSHIP FLUTTER-MATCHED DASHBOARD ==================== -->
+    <section id="dashSection" class="dash-wrap hidden">
+      <!-- Top Header -->
+      <div class="top-bar">
+        <button class="avatar-btn" onclick="openMenu()" title="Profil & Menü">
+          <span id="avatarInitial">K</span>
+          <span class="mood-dot"></span>
+        </button>
+        <div id="topTitle" class="top-title" onclick="cycleHeaderTitle()">Nefes+</div>
+        <button class="menu-btn" onclick="openMenu()" aria-label="Menü">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+            <line x1="4" y1="7" x2="20" y2="7"/><line x1="8" y1="12" x2="20" y2="12"/><line x1="12" y1="17" x2="20" y2="17"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Embedded 2027 Countdown (No Oval Border!) -->
+      <div id="nyCountdownRow" class="ny-countdown-row hidden">
+        <span style="font-size:13px">❄️</span>
+        <span class="ny-cd-label">2027'YE</span>
+        <span id="nyCountdownVal" class="ny-cd-time">0g 00s 00dk 00sn</span>
+      </div>
+
+      <!-- TAB 0: HOME DASHBOARD -->
+      <div id="tab0">
+        <!-- Hero Dial + 4 Corner Satellite Health Orbits -->
+        <div class="hero-stage">
+          <!-- Dotted Orbit + Progress Ring SVG -->
+          <svg class="orbit-svg" viewBox="0 0 348 282" aria-hidden="true">
+            <defs>
+              <linearGradient id="goldArcGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#FFE59E"/>
+                <stop offset="100%" stop-color="#D99B26"/>
+              </linearGradient>
+              <linearGradient id="classicArcGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#00E5FF"/>
+                <stop offset="100%" stop-color="#10B981"/>
+              </linearGradient>
+            </defs>
+            <!-- Outer Dotted Ring -->
+            <circle cx="174" cy="141" r="116" fill="none" stroke="rgba(245,197,99,0.28)" stroke-width="2.6" stroke-dasharray="2 10" stroke-linecap="round"/>
+            <!-- Base Track Ring -->
+            <circle cx="174" cy="141" r="102" fill="rgba(10,16,28,0.68)" stroke="rgba(255,255,255,0.08)" stroke-width="5"/>
+            <!-- Clockwise Progress Ring -->
+            <circle id="heroProgressArc" cx="174" cy="141" r="102" fill="none" stroke="url(#goldArcGrad)" stroke-width="5.5" stroke-linecap="round"
+                    stroke-dasharray="640.88" stroke-dashoffset="320" transform="rotate(-90 174 141)"/>
+            <!-- Top 12 o'clock Tick -->
+            <line x1="174" y1="33" x2="174" y2="45" stroke="#FFE59E" stroke-width="2.6" stroke-linecap="round"/>
+          </svg>
+
+          <!-- 4 Corner Health Orbits -->
+          <div class="corner-orb tl" onclick="openMilestoneInfo(0)">
+            <div class="orb-ring">
+              <svg viewBox="0 0 46 46"><circle cx="23" cy="23" r="20" fill="none" stroke="rgba(255,255,255,0.10)" stroke-width="3"/><circle id="orbArc0" cx="23" cy="23" r="20" fill="none" stroke="#F5C563" stroke-width="3" stroke-linecap="round" stroke-dasharray="125.66" stroke-dashoffset="125.66"/></svg>
+              <div class="orb-icon">⏱️</div>
+            </div>
+            <div class="orb-pct" id="orbPct0">%0</div>
+          </div>
+
+          <div class="corner-orb tr" onclick="openMilestoneInfo(1)">
+            <div class="orb-ring">
+              <svg viewBox="0 0 46 46"><circle cx="23" cy="23" r="20" fill="none" stroke="rgba(255,255,255,0.10)" stroke-width="3"/><circle id="orbArc1" cx="23" cy="23" r="20" fill="none" stroke="#F5C563" stroke-width="3" stroke-linecap="round" stroke-dasharray="125.66" stroke-dashoffset="125.66"/></svg>
+              <div class="orb-icon">📈</div>
+            </div>
+            <div class="orb-pct" id="orbPct1">%0</div>
+          </div>
+
+          <div class="corner-orb bl" onclick="openMilestoneInfo(2)">
+            <div class="orb-ring">
+              <svg viewBox="0 0 46 46"><circle cx="23" cy="23" r="20" fill="none" stroke="rgba(255,255,255,0.10)" stroke-width="3"/><circle id="orbArc2" cx="23" cy="23" r="20" fill="none" stroke="#F5C563" stroke-width="3" stroke-linecap="round" stroke-dasharray="125.66" stroke-dashoffset="125.66"/></svg>
+              <div class="orb-icon">🌬️</div>
+            </div>
+            <div class="orb-pct" id="orbPct2">%0</div>
+          </div>
+
+          <div class="corner-orb br" onclick="openMilestoneInfo(3)">
+            <div class="orb-ring">
+              <svg viewBox="0 0 46 46"><circle cx="23" cy="23" r="20" fill="none" stroke="rgba(255,255,255,0.10)" stroke-width="3"/><circle id="orbArc3" cx="23" cy="23" r="20" fill="none" stroke="#F5C563" stroke-width="3" stroke-linecap="round" stroke-dasharray="125.66" stroke-dashoffset="125.66"/></svg>
+              <div class="orb-icon">❤️</div>
+            </div>
+            <div class="orb-pct" id="orbPct3">%0</div>
+          </div>
+
+          <!-- Center Dial Display (Normal vs Final 10 Seconds) -->
+          <div id="dialNormalView" class="dial-inner" onclick="openPrecisionModal()">
+            <div class="dial-left">
+              <div class="apex-wrap">
+                <span id="apexNum" class="apex-num">0</span>
+                <!-- Festive Santa Hat SVG -->
+                <svg class="santa-hat-svg" viewBox="0 0 48 40" aria-hidden="true">
+                  <path d="M7 29 Q17 2 37 9 Q43 13 41 20 Q35 14 30 18 Q34 24 37 29 Z" fill="#D92638"/>
+                  <path d="M12 22 Q20 7 35 11" fill="none" stroke="rgba(255,255,255,0.35)" stroke-width="2" stroke-linecap="round"/>
+                  <rect x="3" y="26" width="37" height="10" rx="5" fill="#F8FAFC"/>
+                  <circle cx="42" cy="20" r="5.5" fill="#FFFFFF"/>
+                </svg>
+              </div>
+              <span id="apexUnit" class="apex-unit">DAKİKA</span>
+            </div>
+
+            <div class="dial-center-medallion">
+              <div class="medallion-circle">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="url(#goldArcGrad)" stroke-width="2.2" stroke-linecap="round">
+                  <path d="M3 8h11a2.5 2.5 0 1 0-2.5-2.5"/>
+                  <path d="M3 12h15a2.5 2.5 0 1 1-2.5 2.5"/>
+                  <path d="M3 16h8a2.5 2.5 0 1 1-2.5 2.5"/>
+                </svg>
+              </div>
+              <div class="medallion-label">DETAY ›</div>
+            </div>
+
+            <div class="dial-right">
+              <div id="secNum" class="sec-num">00</div>
+              <div class="sec-label">SANİYE</div>
+            </div>
+          </div>
+
+          <div id="dialTenSecView" class="dial-ten-sec hidden">
+            <div style="font-size:10px;font-weight:900;letter-spacing:2px;color:var(--gold)">2027'YE SON</div>
+            <div id="dialTenNum" class="dial-ten-num">10</div>
+          </div>
+        </div>
+
+        <!-- Next Milestone Strip -->
+        <div class="milestone-strip" onclick="switchTab(1)">
+          <div class="ms-icon-box">⏱️</div>
+          <div class="ms-body">
+            <div class="ms-top">
+              <span id="msTitle" class="ms-title">Nabız & Tansiyon Dengesi</span>
+              <span id="msMeta" class="ms-meta">20 dk kaldı • %0</span>
+            </div>
+            <div class="progress-track"><div id="msFill" class="progress-fill" style="width:2%"></div></div>
+          </div>
+        </div>
+
+        <!-- 2x2 Bento Stat Grid -->
+        <div class="bento-grid">
+          <div class="bento-card">
+            <div class="bento-head"><span class="bento-title">TOPLAM TASARRUF</span><span>💰</span></div>
+            <div id="mMoney" class="bento-val">0,00 ₺</div>
+            <div id="mMoneySub" class="bento-sub">İlk paket yolunda</div>
+          </div>
+          <div class="bento-card">
+            <div class="bento-head"><span class="bento-title">ÖMÜR KAZANCI</span><span>❤️</span></div>
+            <div id="mLife" class="bento-val">+0 DAKİKA</div>
+            <div class="bento-sub">Sağlıklı ömür</div>
+          </div>
+          <div class="bento-card">
+            <div class="bento-head"><span class="bento-title">DUMANSIZ SİGARA</span><span>🚭</span></div>
+            <div id="mCigs" class="bento-val">0 Adet</div>
+            <div id="mCigsSub" class="bento-sub">İlk sigara yolda</div>
+          </div>
+          <div class="bento-card">
+            <div class="bento-head"><span class="bento-title">TEMİZ NEFES</span><span>🌬️</span></div>
+            <div id="mAir" class="bento-val">0 L</div>
+            <div class="bento-sub" style="color:var(--emerald)">Temiz oksijen</div>
           </div>
         </div>
       </div>
 
-      <!-- ACT 2: TWO PATHS -->
-      <div id="act1" class="hidden">
-        <div style="text-align:center;color:var(--gold);font-size:11px;font-weight:900;letter-spacing:1.4px">2027 → 2028 İKİ YOL</div>
-        <h1 style="font-size:20px;margin:6px 0 12px">1 Paket = 130 ₺ ile 1 Yıllık Fark</h1>
-        <div class="seg-row">
-          <button class="seg-btn" data-packs="0.5" onclick="selectPacks(0.5)">½ Paket</button>
-          <button class="seg-btn active" data-packs="1" onclick="selectPacks(1)">1 Paket</button>
-          <button class="seg-btn" data-packs="1.5" onclick="selectPacks(1.5)">1,5 Paket</button>
-          <button class="seg-btn" data-packs="2" onclick="selectPacks(2)">2 Paket</button>
-        </div>
-        <div class="path-toggle">
-          <button id="btnQuit" class="path-btn win" onclick="setPath(false)">✨ Bırakırsan</button>
-          <button id="btnCont" class="path-btn" onclick="setPath(true)">🌫️ Devam Edersen</button>
-        </div>
-        <div id="heroMoney" class="hero-money">
-          <div id="moneyLabel" style="font-size:10.5px;font-weight:800;color:rgba(255,255,255,0.75);letter-spacing:1px">2028'E KADAR CEBİNDE KALACAK TASARRUF</div>
-          <div id="moneyVal" class="money-val">+47.450 ₺</div>
-          <div id="moneyReward" style="font-size:12px;font-weight:700;color:#fff">🎁 1 haftalık yurt dışı tatili veya yeni telefon</div>
-        </div>
-        <div class="impact-tile">
-          <div><div id="cigsTitle" style="font-size:12.5px;font-weight:700">İçilmeyecek Sigara</div><div id="cigsSub" style="font-size:11px;color:var(--muted)">146 g katrandan kurtuluş</div></div>
-          <div id="cigsVal" class="impact-val" style="color:var(--emerald)">7.300 Adet</div>
-        </div>
-        <div class="impact-tile">
-          <div><div id="lifeTitle" style="font-size:12.5px;font-weight:700">Kazanılan Sağlıklı Ömür</div><div id="lifeSub" style="font-size:11px;color:var(--muted)">1 yılda kalp krizi riski %50 azalır</div></div>
-          <div id="lifeVal" class="impact-val" style="color:var(--emerald)">+55,8 Gün</div>
-        </div>
-        <div class="impact-tile">
-          <div><div id="airTitle" style="font-size:12.5px;font-weight:700">Temiz Oksijen Kazancı</div><div id="airSub" style="font-size:11px;color:var(--muted)">Daha derin nefes, daha yüksek enerji</div></div>
-          <div id="airVal" class="impact-val" style="color:var(--emerald)">3.650 L</div>
-        </div>
-        <button class="btn-gold" style="margin-top:12px" onclick="setAct(2)">Ben Kazanmayı Seçiyorum ✨ →</button>
+      <!-- TAB 1: HEALTH RECOVERY TIMELINE -->
+      <div id="tab1" class="hidden">
+        <div class="tab-header">Biyolojik İyileşme</div>
+        <div id="healthList"></div>
       </div>
 
-      <!-- ACT 3: GIFT LETTER -->
-      <div id="act2" class="hidden">
-        <div style="text-align:center;font-size:48px;margin:14px 0 6px">🎁</div>
-        <h1>Sana Özel<br/>Yeni Yıl Hediyesi</h1>
-        <div style="padding:18px;border-radius:20px;background:rgba(245,197,99,0.12);border:1px solid rgba(245,197,99,0.42);text-align:center;font-size:14px;line-height:1.55;margin-bottom:16px">
-          <div>2027'de aldığın bu kararla 2028'e <b>daha zengin, daha enerjik ve daha sağlıklı</b> girmeye hazırsın!</div>
-        </div>
-        <input id="nameInput" class="input" placeholder="Adın (Örn: Ahmet)" />
-        <button class="btn-gold" onclick="startJourney()">2027'ye Dumansız Başla ✨</button>
+      <!-- TAB 2: ANALYTICS & PROJECTIONS -->
+      <div id="tab2" class="hidden">
+        <div class="tab-header">Finansal & Sağlık Analizi</div>
+        <div id="analyticsList"></div>
+      </div>
+
+      <!-- TAB 3: ACHIEVEMENTS & MEDALS -->
+      <div id="tab3" class="hidden">
+        <div class="tab-header">Madalya Vitrini</div>
+        <div id="rankBanner" class="bio-card" style="text-align:center;border-color:rgba(245,197,99,0.45);margin-bottom:12px"></div>
+        <div id="medalGrid" class="medal-grid"></div>
       </div>
     </section>
+  </div>
 
-    <!-- LIVE DASHBOARD (PWA) -->
-    <section id="dashSection" class="hidden">
-      <div class="dash-header">
-        <div class="avatar" id="avatarInitial">N</div>
-        <div style="text-align:center">
-          <div id="greeting" style="font-weight:800;font-size:17px">Hoş Geldin</div>
-          <div style="font-size:11px;color:var(--gold);font-weight:700">🏆 2027 Öncüsü • Nefes+</div>
-        </div>
-        <button class="skip-btn" onclick="replayIntro()" title="2027 Simülasyonu">✨</button>
-      </div>
+  <!-- FLOATING GLASSMORPHISM BOTTOM BAR (VISIBLE ON DASHBOARD ONLY) -->
+  <div id="bottomBarShell" class="bottom-bar-shell hidden">
+    <nav class="bottom-bar">
+      <button class="nav-btn active" id="nav0" onclick="switchTab(0)">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/></svg>
+        <span>Ana Sayfa</span>
+      </button>
+      <button class="nav-btn" id="nav1" onclick="switchTab(1)">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78L12 21.23l8.84-8.84a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        <span>Sağlık</span>
+      </button>
+      <button class="sos-sphere" onclick="openSOS()">SOS</button>
+      <button class="nav-btn" id="nav2" onclick="switchTab(2)">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="12" width="3.5" height="8" rx="1.5"/><rect x="10.2" y="5" width="3.5" height="15" rx="1.5"/><rect x="16.5" y="9" width="3.5" height="11" rx="1.5"/></svg>
+        <span>Analiz</span>
+      </button>
+      <button class="nav-btn" id="nav3" onclick="switchTab(3)">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/></svg>
+        <span>Ödüller</span>
+      </button>
+    </nav>
+  </div>
 
-      <div class="dial">
-        <div style="font-size:11px;font-weight:800;color:var(--emerald);letter-spacing:1.4px">DUMANSIZ SÜRE</div>
-        <div class="dial-main" id="dialDays">0 GÜN</div>
-        <div class="dial-sub" id="dialClock">00:00:00</div>
-      </div>
-
-      <div class="milestone-strip">
-        <div style="display:flex;justify-content:space-between;font-size:11.5px;font-weight:700">
-          <span id="msTitle">Nabız ve Tansiyon Dengesi</span>
-          <span id="msRemain" style="color:var(--gold)">20 dk kaldı</span>
-        </div>
-        <div class="progress-track"><div id="msFill" class="progress-fill"></div></div>
-      </div>
-
-      <div class="bento">
-        <div class="bento-card" style="border-color:rgba(16,185,129,0.35)">
-          <div class="bento-title">TOPLAM TASARRUF</div>
-          <div class="bento-val" id="mMoney" style="color:var(--emerald)">0,00 ₺</div>
-        </div>
-        <div class="bento-card" style="border-color:rgba(239,68,68,0.35)">
-          <div class="bento-title">ÖMÜR KAZANCI</div>
-          <div class="bento-val" id="mLife">+0 dk</div>
-        </div>
-        <div class="bento-card" style="border-color:rgba(0,229,255,0.35)">
-          <div class="bento-title">DUMANSIZ SİGARA</div>
-          <div class="bento-val" id="mCigs">0 Adet</div>
-        </div>
-        <div class="bento-card" style="border-color:rgba(139,92,246,0.35)">
-          <div class="bento-title">TEMİZ NEFES</div>
-          <div class="bento-val" id="mAir">0 L</div>
+  <!-- SLIDE-UP MENU & SETTINGS SHEET -->
+  <div id="menuOverlay" class="overlay hidden" onclick="if(event.target===this)closeMenu()">
+    <div class="sheet">
+      <div class="drag-bar"></div>
+      <div style="display:flex;align-items:center;gap:12px;padding:12px;border-radius:18px;background:rgba(245,197,99,0.10);border:1px solid rgba(245,197,99,0.32);margin-bottom:14px">
+        <div class="avatar-btn" style="width:52px;height:52px;font-size:20px;flex-shrink:0"><span id="menuInitial">K</span></div>
+        <div style="min-width:0;flex:1">
+          <div id="menuUserName" style="font-size:17px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Kullanıcı</div>
+          <div id="menuRankText" style="font-size:11.5px;font-weight:800;color:var(--gold);margin-top:3px">⚡ BAŞLANGIÇ</div>
         </div>
       </div>
 
-      <button class="sos-btn" onclick="openSOS()">🆘 KRİZ ANI — NEFES EGZERSİZİ</button>
+      <div style="font-size:10.5px;font-weight:800;color:var(--gold);letter-spacing:1.4px;margin:0 0 6px 4px">GÖRÜNÜM & TEMA</div>
+      <div class="menu-group">
+        <div class="theme-seg">
+          <button id="tmAuto" class="theme-opt active" onclick="setThemeMode('auto')">Otomatik</button>
+          <button id="tmGold" class="theme-opt" onclick="setThemeMode('midnight_gold')">✨ Yılbaşı</button>
+          <button id="tmClassic" class="theme-opt" onclick="setThemeMode('classic')">Klasik</button>
+        </div>
+      </div>
 
-      <div id="installGuide" class="install-box"></div>
-    </section>
+      <div style="font-size:10.5px;font-weight:800;color:var(--gold);letter-spacing:1.4px;margin:0 0 6px 4px">HESAP & UYGULAMA</div>
+      <div class="menu-group">
+        <button class="menu-row" onclick="openEditProfile()"><span>✏️ Bilgilerimi Düzenle</span><span>›</span></button>
+        <button class="menu-row" onclick="replayIntro()"><span>✨ 2027 Simülasyonunu Tekrar İzle</span><span>›</span></button>
+        <button id="pwaInstallRow" class="menu-row hidden" onclick="triggerPwaInstall()"><span>📲 Ana Ekrana Uygulama Olarak Ekle</span><span>›</span></button>
+        <a id="menuApkRow" class="menu-row hidden" href="/apk" style="text-decoration:none;color:var(--gold-soft)"><span>🤖 Android Tam Sürüm (APK) İndir</span><span>›</span></a>
+      </div>
+
+      <div id="iosInstallHint" class="hidden" style="padding:12px 14px;border-radius:14px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.10);font-size:12px;color:rgba(255,255,255,0.82);line-height:1.45;margin-bottom:10px">
+        <b>📱 iPhone Ana Ekrana Ekle:</b> Safari'de alttaki <b>Paylaş (⬆️)</b> simgesine dokun → <b>"Ana Ekrana Ekle"</b> seç.
+      </div>
+      <button class="btn-outline" onclick="closeMenu()">Kapat</button>
+    </div>
+  </div>
+
+  <!-- EDIT PROFILE MODAL -->
+  <div id="editOverlay" class="overlay center hidden" onclick="if(event.target===this)closeEditProfile()">
+    <div class="dialog-card" style="text-align:left">
+      <div style="font-size:17px;font-weight:900;margin-bottom:14px;text-align:center">Bilgilerimi Düzenle</div>
+      <div style="margin-bottom:10px">
+        <label class="field-label" for="edName">Adın / Hitap İsmin</label>
+        <input id="edName" class="input-field" maxlength="30" />
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">
+        <div>
+          <label class="field-label" for="edDaily">Günlük Sigara</label>
+          <input id="edDaily" type="number" min="1" max="100" class="input-field" />
+        </div>
+        <div>
+          <label class="field-label" for="edPrice">Paket Fiyatı (₺)</label>
+          <input id="edPrice" type="number" min="1" max="2000" class="input-field" />
+        </div>
+      </div>
+      <div style="margin-bottom:16px">
+        <label class="field-label" for="edQuitDate">Bırakma Tarihi & Saati</label>
+        <input id="edQuitDate" type="datetime-local" class="input-field" />
+      </div>
+      <button class="btn-gold" onclick="saveEditProfile()">Kaydet ✓</button>
+      <button class="skip-btn" style="width:100%;margin-top:6px" onclick="closeEditProfile()">İptal</button>
+    </div>
+  </div>
+
+  <!-- PRECISION TIMER MODAL -->
+  <div id="precOverlay" class="overlay center hidden" onclick="if(event.target===this)closePrecisionModal()">
+    <div class="dialog-card">
+      <div style="font-size:11px;font-weight:900;letter-spacing:1.4px;color:var(--gold)">HASSAS DUMANSIZ SAYAÇ</div>
+      <div class="prec-grid">
+        <div class="prec-box"><div id="pY" class="prec-num">0</div><div class="prec-lbl">YIL</div></div>
+        <div class="prec-box"><div id="pMo" class="prec-num">0</div><div class="prec-lbl">AY</div></div>
+        <div class="prec-box"><div id="pD" class="prec-num">0</div><div class="prec-lbl">GÜN</div></div>
+        <div class="prec-box"><div id="pH" class="prec-num">00</div><div class="prec-lbl">SAAT</div></div>
+        <div class="prec-box"><div id="pMi" class="prec-num">00</div><div class="prec-lbl">DAKİKA</div></div>
+        <div class="prec-box"><div id="pS" class="prec-num">00</div><div class="prec-lbl">SANİYE</div></div>
+      </div>
+      <button class="btn-gold" onclick="closePrecisionModal()">Harika Gidiyorum ✨</button>
+    </div>
   </div>
 
   <!-- SOS BREATHING MODAL -->
-  <div id="sosModal" class="modal hidden">
-    <div style="color:var(--gold);font-size:12px;font-weight:800;letter-spacing:1.4px">KRİZ SADECE 3 DAKİKA SÜRER</div>
-    <h1 id="breathPhase" style="margin-top:8px">NEFES AL</h1>
-    <div id="breathCircle" class="breath-circle">4</div>
-    <p class="sub" style="max-width:300px">2027 senin özgürlük yılın. Derin bir nefes al, bu istek birazdan tamamen geçecek.</p>
-    <button class="btn-gold" style="max-width:260px" onclick="closeSOS()">Egzersizi Bitir ✓</button>
+  <div id="sosOverlay" class="overlay center hidden">
+    <div class="dialog-card">
+      <div style="color:var(--gold);font-size:11px;font-weight:900;letter-spacing:1.4px">KRİZ SADECE 3 DAKİKA SÜRER</div>
+      <h2 id="breathPhase" style="margin:8px 0 0;font-size:24px;font-weight:900">NEFES AL</h2>
+      <div id="breathCircle" class="breath-circle">4</div>
+      <p style="font-size:13px;color:rgba(255,255,255,0.74);line-height:1.5;margin:0 0 18px">
+        Derin bir nefes al, bu istek birazdan tamamen geçecek. Kontrol tamamen sende!
+      </p>
+      <button class="btn-gold" onclick="closeSOS()">Egzersizi Bitir ✓</button>
+    </div>
+  </div>
+
+  <!-- ONE-TIME MIDNIGHT 2027 CELEBRATION OVERLAY -->
+  <div id="midnightOverlay" class="midnight-overlay hidden">
+    <div id="midnightWord" class="midnight-word">HOŞ GELDİN</div>
   </div>
 
   <script>
-    // Starfield
-    const c = document.getElementById('stars'), ctx = c.getContext('2d');
-    const sparks = Array.from({length: 38}, () => ({x: Math.random(), y: Math.random(), r: 1 + Math.random()*2.2, s: 0.0004 + Math.random()*0.001, a: 0.25 + Math.random()*0.65}));
-    function resize(){ c.width = innerWidth; c.height = innerHeight; }
-    addEventListener('resize', resize); resize();
-    (function anim(){
-      ctx.clearRect(0,0,c.width,c.height);
-      for(const p of sparks){
-        p.y = (p.y + p.s) % 1;
-        ctx.fillStyle = `rgba(245,197,99,${p.a})`;
-        ctx.beginPath(); ctx.arc(p.x*c.width, p.y*c.height, p.r, 0, Math.PI*2); ctx.fill();
+    const ua = navigator.userAgent || '';
+    const isIOS = /iPhone|iPad|iPod/i.test(ua);
+    const isAndroid = /Android/i.test(ua);
+    const isStandalone = window.matchMedia('(display-mode: standalone)').matches
+      || window.navigator.standalone === true
+      || new URLSearchParams(location.search).get('source') === 'pwa';
+
+    // Safe localStorage wrapper
+    function sGet(k, def = null) { try { const v = localStorage.getItem(k); return v === null ? def : v; } catch { return def; } }
+    function sSet(k, v) { try { localStorage.setItem(k, String(v)); } catch {} }
+
+    // Calendar Windows (Exact match with Android APK: Dec 31 08:00 – Jan 2 00:00)
+    function isInCalendarWindow(d = new Date()) {
+      const start = new Date(2026, 11, 31, 8, 0, 0);
+      const end = new Date(2027, 0, 2, 0, 0, 0);
+      return d >= start && d < end;
+    }
+    function isNewYearDay2027(d = new Date()) {
+      const start = new Date(2027, 0, 1, 0, 0, 0);
+      const end = new Date(2027, 0, 2, 0, 0, 0);
+      return d >= start && d < end;
+    }
+    function isNewYearActive() {
+      const mode = sGet('ny_theme_mode', 'auto');
+      if (mode === 'midnight_gold') return true;
+      if (mode === 'classic') return false;
+      return isInCalendarWindow();
+    }
+
+    function applyTheme() {
+      const ny = isNewYearActive();
+      document.body.classList.toggle('classic-theme', !ny);
+      const arc = document.getElementById('heroProgressArc');
+      if (arc) arc.setAttribute('stroke', ny ? 'url(#goldArcGrad)' : 'url(#classicArcGrad)');
+      for (let i = 0; i < 4; i++) {
+        const oa = document.getElementById('orbArc' + i);
+        if (oa) oa.setAttribute('stroke', ny ? '#F5C563' : '#00D4FF');
       }
-      requestAnimationFrame(anim);
+      const mode = sGet('ny_theme_mode', 'auto');
+      document.getElementById('tmAuto').classList.toggle('active', mode === 'auto');
+      document.getElementById('tmGold').classList.toggle('active', mode === 'midnight_gold');
+      document.getElementById('tmClassic').classList.toggle('active', mode === 'classic');
+    }
+    function setThemeMode(m) { sSet('ny_theme_mode', m); applyTheme(); updateDashboard(); }
+
+    // Realistic 6-branch Snowfall Canvas
+    const snowC = document.getElementById('snowCanvas');
+    const snowCtx = snowC.getContext('2d');
+    const flakes = Array.from({ length: 28 }, () => ({
+      x: Math.random(), y: Math.random(),
+      r: 2.5 + Math.random() * 4.5,
+      vy: 0.00028 + Math.random() * 0.00055,
+      vx: (Math.random() - 0.5) * 0.0002,
+      rot: Math.random() * Math.PI * 2,
+      vr: (Math.random() - 0.5) * 0.012,
+      a: 0.22 + Math.random() * 0.48,
+      crystal: Math.random() > 0.45
+    }));
+    function resizeCanvas() {
+      snowC.width = innerWidth; snowC.height = innerHeight;
+      confC.width = innerWidth; confC.height = innerHeight;
+    }
+    const confC = document.getElementById('confettiCanvas');
+    const confCtx = confC.getContext('2d');
+    addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function drawCrystal(ctx, x, y, r, rot, a) {
+      ctx.save(); ctx.translate(x, y); ctx.rotate(rot);
+      ctx.strokeStyle = `rgba(234,244,255,${a})`; ctx.lineWidth = 1;
+      for (let i = 0; i < 6; i++) {
+        ctx.rotate(Math.PI / 3);
+        ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -r); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0, -r * 0.55); ctx.lineTo(r * 0.28, -r * 0.78); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0, -r * 0.55); ctx.lineTo(-r * 0.28, -r * 0.78); ctx.stroke();
+      }
+      ctx.restore();
+    }
+    (function snowLoop() {
+      snowCtx.clearRect(0, 0, snowC.width, snowC.height);
+      const ny = isNewYearActive() || !document.getElementById('introSection').classList.contains('hidden') || !document.getElementById('gatewaySection').classList.contains('hidden');
+      if (ny) {
+        for (const f of flakes) {
+          f.y = (f.y + f.vy) % 1;
+          f.x = (f.x + f.vx + Math.sin(f.y * 8) * 0.00018 + 1) % 1;
+          f.rot += f.vr;
+          const px = f.x * snowC.width, py = f.y * snowC.height;
+          if (f.crystal) drawCrystal(snowCtx, px, py, f.r, f.rot, f.a);
+          else {
+            snowCtx.fillStyle = `rgba(245,197,99,${f.a * 0.7})`;
+            snowCtx.beginPath(); snowCtx.arc(px, py, f.r * 0.42, 0, Math.PI * 2); snowCtx.fill();
+          }
+        }
+      }
+      requestAnimationFrame(snowLoop);
     })();
 
-    let packs = Number(localStorage.getItem('ny_packs') || 1);
-    let contPath = false;
-    const price = 130;
-
-    function fmt(n){ return Math.round(n).toLocaleString('tr-TR'); }
-    function updateSim(){
-      const money = packs * price * 365;
-      const cigs = Math.round(packs * 20 * 365);
+    // Simulation State
+    let simPacks = 1, contPath = false;
+    const simPrice = 130;
+    function fmtNum(n) { return Math.round(n).toLocaleString('tr-TR'); }
+    function updateSim() {
+      const money = simPacks * simPrice * 365;
+      const cigs = Math.round(simPacks * 20 * 365);
       const tar = Math.round(cigs * 0.02);
       const days = ((cigs * 11) / 1440).toFixed(1).replace('.', ',');
       const air = Math.round(cigs * 0.5);
-      const hm = document.getElementById('heroMoney');
-      hm.classList.toggle('lose', contPath);
+      document.getElementById('heroMoney').classList.toggle('lose', contPath);
       document.getElementById('btnQuit').className = 'path-btn' + (!contPath ? ' win' : '');
       document.getElementById('btnCont').className = 'path-btn' + (contPath ? ' lose' : '');
       document.getElementById('moneyLabel').textContent = contPath ? "2028'E KADAR DUMAN OLUP UÇACAK PARA" : "2028'E KADAR CEBİNDE KALACAK TASARRUF";
-      document.getElementById('moneyVal').textContent = (contPath ? '-' : '+') + fmt(money) + ' ₺';
-      document.getElementById('moneyReward').textContent = contPath ? 'Karşılığı: Sadece kül ve duman' : (money >= 65000 ? '🎁 Yurt dışı tatili veya amiral gemisi telefon' : '🎁 1 haftalık yurt dışı tatili veya yeni telefon');
+      document.getElementById('moneyVal').textContent = (contPath ? '-' : '+') + fmtNum(money) + ' ₺';
+      document.getElementById('moneyReward').textContent = contPath
+        ? 'Karşılığı: Sadece kül ve duman'
+        : (money >= 65000 ? '🎁 Yurt dışı tatili veya amiral gemisi telefon' : '🎁 1 haftalık yurt dışı tatili veya yeni telefon');
       const col = contPath ? 'var(--crimson)' : 'var(--emerald)';
       document.getElementById('cigsTitle').textContent = contPath ? 'Ciğerlerine Gidecek Sigara' : 'İçilmeyecek Sigara';
       document.getElementById('cigsSub').textContent = contPath ? `≈ ${tar} g katran yükü` : `${tar} g katrandan kurtuluş`;
-      document.getElementById('cigsVal').textContent = fmt(cigs) + ' Adet'; document.getElementById('cigsVal').style.color = col;
+      document.getElementById('cigsVal').textContent = fmtNum(cigs) + ' Adet'; document.getElementById('cigsVal').style.color = col;
       document.getElementById('lifeTitle').textContent = contPath ? 'Yaşam Süresinden Kayıp' : 'Kazanılan Sağlıklı Ömür';
       document.getElementById('lifeVal').textContent = (contPath ? '-' : '+') + days + ' Gün'; document.getElementById('lifeVal').style.color = col;
       document.getElementById('airTitle').textContent = contPath ? 'Dumanla Kirlenen Nefes' : 'Temiz Oksijen Kazancı';
-      document.getElementById('airVal').textContent = fmt(air) + ' L'; document.getElementById('airVal').style.color = col;
-      document.getElementById('giftSummary').innerHTML = `2028'e <b>+${fmt(money)} ₺</b> daha zengin ve <b>+${days} gün</b> daha sağlıklı girmeye hazırsın!`;
+      document.getElementById('airVal').textContent = fmtNum(air) + ' L'; document.getElementById('airVal').style.color = col;
     }
-    function selectPacks(p){
-      packs = p;
-      document.querySelectorAll('.seg-btn').forEach(b => b.classList.toggle('active', Number(b.dataset.packs) === p));
+    function selectPacks(p) {
+      simPacks = p;
+      document.querySelectorAll('.seg-btn').forEach((b) => b.classList.toggle('active', Number(b.dataset.packs) === p));
       updateSim();
     }
-    function setPath(isCont){ contPath = isCont; updateSim(); }
-    function setAct(i){
-      [0,1,2].forEach(idx => {
-        document.getElementById('act'+idx).classList.toggle('hidden', idx !== i);
-        document.getElementById('bar'+idx).classList.toggle('active', idx <= i);
+    function setPath(c) { contPath = c; updateSim(); }
+
+    // Section Navigation
+    function showOnly(id) {
+      ['gatewaySection', 'introSection', 'onboardingSection', 'dashSection'].forEach((s) => {
+        document.getElementById(s).classList.toggle('hidden', s !== id);
       });
+      document.getElementById('bottomBarShell').classList.toggle('hidden', id !== 'dashSection');
     }
-    function startJourney(){
-      const name = document.getElementById('nameInput').value.trim() || 'Dostum';
-      localStorage.setItem('ny_name', name);
-      localStorage.setItem('ny_packs', String(packs));
-      if (!localStorage.getItem('ny_quit')) localStorage.setItem('ny_quit', String(Date.now()));
-      localStorage.setItem('ny_seen', '1');
-      enterDashboard();
+    function setAct(i) {
+      for (let idx = 0; idx < 5; idx++) {
+        document.getElementById('act' + idx).classList.toggle('hidden', idx !== i);
+        document.getElementById('bar' + idx).classList.toggle('active', idx <= i);
+      }
     }
-    function replayIntro(){
-      document.getElementById('dashSection').classList.add('hidden');
-      document.getElementById('introSection').classList.remove('hidden');
+    function startWebAppFromGateway() {
+      showOnly('introSection');
       setAct(0);
     }
-    function enterDashboard(){
-      if (!localStorage.getItem('ny_quit')) localStorage.setItem('ny_quit', String(Date.now()));
-      localStorage.setItem('ny_seen', '1');
-      document.getElementById('introSection').classList.add('hidden');
-      document.getElementById('dashSection').classList.remove('hidden');
-      const name = localStorage.getItem('ny_name') || 'Dostum';
-      document.getElementById('greeting').textContent = `Harikasın, ${name}`;
-      document.getElementById('avatarInitial').textContent = name[0].toUpperCase();
-      setupInstallGuide();
-      tick();
+    function toLocalDatetimeValue(d) {
+      const pad = (n) => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
     }
-    function setupInstallGuide(){
-      const ua = navigator.userAgent;
-      const isIOS = /iPhone|iPad|iPod/i.test(ua);
-      const isAndroid = /Android/i.test(ua);
-      const box = document.getElementById('installGuide');
-      const apkUrl = '/apk';
-      const apkNote = '<div style="margin-top:8px;font-size:11px;color:rgba(255,255,255,0.58);line-height:1.4">ℹ️ Play Store dışı özel hediye sürümü olduğu için Android\'in <b>"Yine de indir / Yine de yükle"</b> onayı tamamen normaldir.</div>';
-      if (isIOS) {
-        box.innerHTML = '<b>📱 iPhone Ana Ekrana Ekle:</b> Safari\'de alttaki <b>Paylaş (⬆️)</b> simgesine dokun → <b>"Ana Ekrana Ekle"</b> seç. Uygulama tam ekran olarak telefonuna yerleşir!';
-      } else if (isAndroid) {
-        box.innerHTML = '<b>🤖 Android Tam Sürüm (Hediye APK):</b> Tüm widget, bildirim ve offline özelliklerle native uygulamayı indirebilirsin.<a class="apk-link" href="' + apkUrl + '">⬇️ Android Hediye APK İndir</a>' + apkNote;
+    function setQuitPreset(kind) {
+      ['preNow', 'preMorning', 'pre2027'].forEach((id) => document.getElementById(id).classList.remove('active'));
+      const d = new Date();
+      if (kind === 'morning') {
+        d.setHours(8, 0, 0, 0);
+        document.getElementById('preMorning').classList.add('active');
+      } else if (kind === 'ny2027') {
+        d.setFullYear(2027, 0, 1); d.setHours(0, 0, 0, 0);
+        document.getElementById('pre2027').classList.add('active');
       } else {
-        box.innerHTML = '<b>✨ Nefes+ 2027 Hediye Sürümü:</b> Telefonundan açarak Ana Ekrana ekleyebilir veya Android APK indirebilirsin.<a class="apk-link" href="' + apkUrl + '">⬇️ Android Hediye APK İndir</a>' + apkNote;
+        document.getElementById('preNow').classList.add('active');
+      }
+      document.getElementById('obQuitDate').value = toLocalDatetimeValue(d);
+    }
+    function toggleChip(el) { el.classList.toggle('active'); }
+
+    function openOnboarding() {
+      document.getElementById('obDaily').value = String(Math.round(simPacks * 20));
+      document.getElementById('obPrice').value = String(simPrice);
+      const savedName = sGet('ny_name', '');
+      if (savedName) document.getElementById('obName').value = savedName;
+      setQuitPreset('now');
+      showOnly('onboardingSection');
+    }
+
+    function completeOnboarding() {
+      const nameInput = document.getElementById('obName');
+      const name = nameInput.value.trim();
+      if (!name) {
+        nameInput.focus();
+        nameInput.style.borderColor = '#EF4444';
+        return;
+      }
+      const daily = Math.max(1, Number(document.getElementById('obDaily').value) || 20);
+      const price = Math.max(1, Number(document.getElementById('obPrice').value) || 130);
+      const rawDt = document.getElementById('obQuitDate').value;
+      const quitMs = rawDt ? new Date(rawDt).getTime() : Date.now();
+      sSet('ny_name', name);
+      sSet('ny_daily', daily);
+      sSet('ny_price', price);
+      sSet('ny_quit', isNaN(quitMs) ? Date.now() : quitMs);
+      sSet('ny_onboarded', '1');
+      sSet('ny_seen', '1');
+      enterDashboard();
+    }
+
+    // Health Milestones & Ranks
+    const milestones = [
+      { sec: 20 * 60, title: 'Kan Dolaşımı & Nabız', desc: 'Kalp atış hızın ve kan basıncın normale dönmeye başlar.' },
+      { sec: 8 * 3600, title: 'Kanda Oksijen Dengesi', desc: 'Kandaki karbonmonoksit yarılanır, oksijen artar.' },
+      { sec: 24 * 3600, title: 'Karbonmonoksit Temizliği', desc: 'Karbonmonoksit vücuttan tamamen atılır, akciğerler temizlenir.' },
+      { sec: 48 * 3600, title: 'Tat ve Koku Canlanması', desc: 'Sinir uçları yenilenir, tat ve koku alma keskinleşir.' },
+      { sec: 72 * 3600, title: 'Ferah Nefes & Bronşlar', desc: 'Bronşlar gevşer, nefes almak belirgin şekilde kolaylaşır.' },
+      { sec: 14 * 86400, title: 'Güçlenen Dolaşım', desc: 'Kan dolaşımı hızlanır, yürümek ve spor yapmak kolaylaşır.' },
+      { sec: 30 * 86400, title: 'Akciğer Yenilenmesi', desc: 'Akciğer kapasitesi artar, öksürük ve nefes darlığı azalır.' },
+      { sec: 365 * 86400, title: 'Kalp Krizi Riski %50 Düşer', desc: 'Koroner kalp hastalığı riski içen birine göre yarıya iner.' }
+    ];
+    const medals = [
+      { sec: 3600, icon: '🌱', title: 'İlk 1 Saat' },
+      { sec: 86400, icon: '🛡️', title: '24 Saat Zaferi' },
+      { sec: 3 * 86400, icon: '🌬️', title: '72 Saat Arınma' },
+      { sec: 7 * 86400, icon: '🔥', title: '1 Hafta Şampiyonu' },
+      { sec: 30 * 86400, icon: '🏆', title: '30 Gün Efsanesi' },
+      { sec: 365 * 86400, icon: '👑', title: '1 Yıl Özgürlük' }
+    ];
+    function getRank(days) {
+      if (days >= 365) return '👑 ÖZGÜRLÜK EFSANESİ';
+      if (days >= 90) return '💎 ÇELİK İRADE';
+      if (days >= 30) return '🏆 KARARLI SAVAŞÇI';
+      if (days >= 7) return '🔥 YÜKSELEN NEFES';
+      if (days >= 1) return '🌿 İLK ZAFER';
+      return '⚡ BAŞLANGIÇ';
+    }
+
+    // Header Title Rotation
+    let headerIdx = 0;
+    function getGreeting(name) {
+      const h = new Date().getHours();
+      if (h >= 5 && h < 12) return `Günaydın, ${name}`;
+      if (h >= 12 && h < 18) return `İyi Günler, ${name}`;
+      if (h >= 18 && h < 23) return `İyi Akşamlar, ${name}`;
+      return `İyi Geceler, ${name}`;
+    }
+    function renderHeaderTitle() {
+      const name = sGet('ny_name', 'Kullanıcı');
+      const el = document.getElementById('topTitle');
+      const isNyDay = isNewYearDay2027();
+      const slot = isNyDay ? (headerIdx % 4) : (headerIdx % 2);
+      let txt = getGreeting(name);
+      let festive = false;
+      if (slot === 1) txt = 'Nefes+';
+      else if (slot === 2) { txt = 'Hoşgeldin 2027 ✨'; festive = true; }
+      else if (slot === 3) { txt = 'Mutlu Yıllar 🎉'; festive = true; }
+      el.textContent = txt;
+      el.classList.toggle('festive', festive);
+    }
+    function cycleHeaderTitle() { headerIdx = (headerIdx + 1) % 4; renderHeaderTitle(); }
+
+    let dashInterval = null, headerInterval = null, activeTab = 0;
+    function switchTab(idx) {
+      activeTab = idx;
+      for (let i = 0; i < 4; i++) {
+        document.getElementById('tab' + i).classList.toggle('hidden', i !== idx);
+        document.getElementById('nav' + i).classList.toggle('active', i === idx);
+      }
+      updateDashboard();
+    }
+
+    function formatRemain(sec) {
+      if (sec <= 0) return 'Tamamlandı ✓';
+      const d = Math.floor(sec / 86400);
+      const h = Math.floor((sec % 86400) / 3600);
+      const m = Math.floor((sec % 3600) / 60);
+      if (d > 0) return `${d} gün ${h} sa kaldı`;
+      if (h > 0) return `${h} sa ${m} dk kaldı`;
+      return `${Math.max(1, m)} dk kaldı`;
+    }
+
+    let currentOrbitMilestones = milestones.slice(0, 4);
+    function openMilestoneInfo(i) {
+      const m = currentOrbitMilestones[i];
+      if (!m) return;
+      switchTab(1);
+    }
+
+    let midnightTriggered = false;
+    function checkMidnight2027(now) {
+      const target = new Date(2027, 0, 1, 0, 0, 0).getTime();
+      const diffSec = Math.ceil((target - now.getTime()) / 1000);
+      const row = document.getElementById('nyCountdownRow');
+      const showCd = isNewYearActive() && diffSec > 0;
+      row.classList.toggle('hidden', !showCd);
+      if (showCd) {
+        const d = Math.floor(diffSec / 86400);
+        const h = Math.floor((diffSec % 86400) / 3600);
+        const m = Math.floor((diffSec % 3600) / 60);
+        const s = diffSec % 60;
+        document.getElementById('nyCountdownVal').textContent =
+          `${d}g ${String(h).padStart(2, '0')}s ${String(m).padStart(2, '0')}dk ${String(s).padStart(2, '0')}sn`;
+      }
+      const inTen = diffSec >= 1 && diffSec <= 10;
+      document.getElementById('dialNormalView').classList.toggle('hidden', inTen);
+      document.getElementById('dialTenSecView').classList.toggle('hidden', !inTen);
+      if (inTen) document.getElementById('dialTenNum').textContent = String(diffSec);
+
+      if (diffSec <= 0 && diffSec >= -30 && !midnightTriggered && sGet('ny_midnight_done', '0') !== '1') {
+        midnightTriggered = true;
+        sSet('ny_midnight_done', '1');
+        launchMidnightCelebration();
       }
     }
 
-    const milestones = [
-      {sec: 20*60, title: 'Nabız ve Tansiyon Dengesi'},
-      {sec: 8*3600, title: 'Kandaki Oksijen Normale Döner'},
-      {sec: 24*3600, title: 'Karbonmonoksit Tamamen Atılır'},
-      {sec: 48*3600, title: 'Tat ve Koku Duyusu Keskinleşir'},
-      {sec: 72*3600, title: 'Nefes Almak Belirgin Şekilde Kolaylaşır'},
-      {sec: 30*86400, title: 'Akciğer Fonksiyonları Güçlenir'},
-      {sec: 365*86400, title: 'Kalp Krizi Riski %50 Azalır'}
-    ];
-    function tick(){
-      const quitMs = Number(localStorage.getItem('ny_quit') || Date.now());
-      const sec = Math.max(0, Math.floor((Date.now() - quitMs) / 1000));
-      const d = Math.floor(sec / 86400), h = Math.floor((sec % 86400) / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
-      document.getElementById('dialDays').textContent = `${d} GÜN`;
-      document.getElementById('dialClock').textContent = `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
-      const p = Number(localStorage.getItem('ny_packs') || 1);
-      const money = (sec / 86400) * p * price;
-      const cigs = Math.floor((sec / 86400) * p * 20);
-      const lifeMin = Math.floor(cigs * 11);
-      document.getElementById('mMoney').textContent = money.toLocaleString('tr-TR', {minimumFractionDigits:2, maximumFractionDigits:2}) + ' ₺';
-      document.getElementById('mCigs').textContent = fmt(cigs) + ' Adet';
-      document.getElementById('mAir').textContent = fmt(cigs * 0.5) + ' L';
-      document.getElementById('mLife').textContent = lifeMin >= 1440 ? `+${(lifeMin/1440).toFixed(1).replace('.',',')} Gün` : `+${lifeMin} dk`;
-      const next = milestones.find(ms => sec < ms.sec) || milestones[milestones.length - 1];
-      const pct = Math.min(100, Math.max(2, Math.floor((sec / next.sec) * 100)));
-      document.getElementById('msTitle').textContent = next.title;
-      const rem = Math.max(0, next.sec - sec);
-      document.getElementById('msRemain').textContent = rem >= 86400 ? `${Math.ceil(rem/86400)} gün kaldı` : (rem >= 3600 ? `${Math.ceil(rem/3600)} saat kaldı` : `${Math.max(1, Math.ceil(rem/60))} dk kaldı`);
-      document.getElementById('msFill').style.width = pct + '%';
+    function launchMidnightCelebration() {
+      const ov = document.getElementById('midnightOverlay');
+      const wordEl = document.getElementById('midnightWord');
+      ov.classList.remove('hidden');
+      const words = ['HOŞ GELDİN', '2027', 'MUTLU', 'SAĞLIKLI', 'DUMANSIZ', 'YILLAR ✨'];
+      let i = 0;
+      // Launch gold & emerald confetti
+      const bits = Array.from({ length: 95 }, () => ({
+        x: Math.random() * confC.width, y: -20 - Math.random() * 200,
+        vx: (Math.random() - 0.5) * 4, vy: 2.8 + Math.random() * 3.8,
+        c: ['#F5C563', '#FFE59E', '#10B981', '#FFFFFF', '#00D4FF'][Math.floor(Math.random() * 5)],
+        s: 5 + Math.random() * 6, r: Math.random() * 6
+      }));
+      let confRunning = true;
+      (function confLoop() {
+        if (!confRunning) { confCtx.clearRect(0, 0, confC.width, confC.height); return; }
+        confCtx.clearRect(0, 0, confC.width, confC.height);
+        for (const b of bits) {
+          b.x += b.vx; b.y += b.vy; b.r += 0.1;
+          confCtx.save(); confCtx.translate(b.x, b.y); confCtx.rotate(b.r);
+          confCtx.fillStyle = b.c; confCtx.fillRect(-b.s / 2, -b.s / 2, b.s, b.s * 0.6);
+          confCtx.restore();
+        }
+        requestAnimationFrame(confLoop);
+      })();
+      function nextWord() {
+        if (i >= words.length) {
+          confRunning = false;
+          ov.classList.add('hidden');
+          return;
+        }
+        wordEl.textContent = words[i++];
+        wordEl.style.animation = 'none'; void wordEl.offsetWidth; wordEl.style.animation = 'wordPop .65s cubic-bezier(.16,1,.3,1)';
+        setTimeout(nextWord, 1250);
+      }
+      nextWord();
     }
-    setInterval(() => { if (!document.getElementById('dashSection').classList.contains('hidden')) tick(); }, 1000);
+
+    function updateDashboard() {
+      const now = new Date();
+      checkMidnight2027(now);
+
+      const quitMs = Number(sGet('ny_quit', Date.now()));
+      const daily = Number(sGet('ny_daily', 20));
+      const price = Number(sGet('ny_price', 130));
+      const name = sGet('ny_name', 'Kullanıcı');
+
+      const totalSec = Math.max(0, Math.floor((now.getTime() - quitMs) / 1000));
+      const years = Math.floor(totalSec / (365 * 86400));
+      const months = Math.floor((totalSec % (365 * 86400)) / (30 * 86400));
+      const days = Math.floor(totalSec / 86400);
+      const remDays = Math.floor((totalSec % (30 * 86400)) / 86400);
+      const hours = Math.floor((totalSec % 86400) / 3600);
+      const mins = Math.floor((totalSec % 3600) / 60);
+      const secs = totalSec % 60;
+
+      // Avatar & Menu profile sync
+      const initial = (name.trim()[0] || 'N').toUpperCase();
+      document.getElementById('avatarInitial').textContent = initial;
+      document.getElementById('menuInitial').textContent = initial;
+      document.getElementById('menuUserName').textContent = name;
+      document.getElementById('menuRankText').textContent = getRank(days);
+
+      // Apex primary value + unit (matches HeroTimerCard)
+      let apexVal = mins, apexUnit = 'DAKİKA';
+      if (years > 0) { apexVal = years; apexUnit = 'YIL'; }
+      else if (months > 0) { apexVal = months; apexUnit = 'AY'; }
+      else if (days > 0) { apexVal = days; apexUnit = 'GÜN'; }
+      else if (hours > 0) { apexVal = hours; apexUnit = 'SAAT'; }
+      document.getElementById('apexNum').textContent = String(apexVal);
+      document.getElementById('apexUnit').textContent = apexUnit;
+      document.getElementById('secNum').textContent = String(secs).padStart(2, '0');
+
+      // Hero Ring Clockwise Progress (60s sweep)
+      const circ = 640.88;
+      const pctSec = secs / 60;
+      document.getElementById('heroProgressArc').setAttribute('stroke-dashoffset', String(circ * (1 - Math.max(0.02, pctSec))));
+
+      // Precision modal live sync
+      if (!document.getElementById('precOverlay').classList.contains('hidden')) {
+        document.getElementById('pY').textContent = years;
+        document.getElementById('pMo').textContent = months;
+        document.getElementById('pD').textContent = remDays;
+        document.getElementById('pH').textContent = String(hours).padStart(2, '0');
+        document.getElementById('pMi').textContent = String(mins).padStart(2, '0');
+        document.getElementById('pS').textContent = String(secs).padStart(2, '0');
+      }
+
+      // 4 Dynamic Corner Orbits + Next Milestone Strip
+      const uncompleted = milestones.filter((m) => totalSec < m.sec);
+      currentOrbitMilestones = uncompleted.length >= 4 ? uncompleted.slice(0, 4) : milestones.slice(-4);
+      currentOrbitMilestones.forEach((m, idx) => {
+        const p = Math.min(1, totalSec / m.sec);
+        const arc = document.getElementById('orbArc' + idx);
+        if (arc) arc.setAttribute('stroke-dashoffset', String(125.66 * (1 - Math.max(0.02, p))));
+        document.getElementById('orbPct' + idx).textContent = '%' + Math.floor(p * 100);
+      });
+
+      const nextMs = uncompleted[0] || milestones[milestones.length - 1];
+      const nextP = Math.min(1, totalSec / nextMs.sec);
+      document.getElementById('msTitle').textContent = nextMs.title;
+      document.getElementById('msMeta').textContent = `${formatRemain(nextMs.sec - totalSec)} • %${Math.floor(nextP * 100)}`;
+      document.getElementById('msFill').style.width = Math.max(3, Math.round(nextP * 100)) + '%';
+
+      // Bento Stats
+      const money = (totalSec / 86400) * (daily / 20) * price;
+      const cigs = Math.floor((totalSec / 86400) * daily);
+      const lifeMin = Math.floor((totalSec / 86400) * daily * 11);
+      const airL = Math.floor(cigs * 0.5);
+
+      document.getElementById('mMoney').textContent = money.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ₺';
+      document.getElementById('mMoneySub').textContent = money >= price ? `${Math.floor(money / price)} paket cepte!` : 'İlk paket yolunda';
+      if (lifeMin >= 1440) {
+        document.getElementById('mLife').textContent = '+' + (lifeMin / 1440).toFixed(1).replace('.', ',') + ' GÜN';
+      } else if (lifeMin >= 60) {
+        document.getElementById('mLife').textContent = '+' + Math.floor(lifeMin / 60) + ' SAAT';
+      } else {
+        document.getElementById('mLife').textContent = '+' + lifeMin + ' DAKİKA';
+      }
+      document.getElementById('mCigs').textContent = cigs.toLocaleString('tr-TR') + ' Adet';
+      document.getElementById('mCigsSub').textContent = cigs > 0 ? `${Math.round(cigs * 0.02)} g katrandan kurtuldun` : 'İlk sigara yolda';
+      document.getElementById('mAir').textContent = airL.toLocaleString('tr-TR') + ' L';
+
+      // Render secondary tabs only when active
+      if (activeTab === 1) {
+        document.getElementById('healthList').innerHTML = milestones.map((m) => {
+          const p = Math.min(100, Math.floor((totalSec / m.sec) * 100));
+          return `<div class="health-item">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+              <div style="font-size:13.5px;font-weight:800">${p >= 100 ? '✅ ' : '⏳ '}${m.title}</div>
+              <div style="font-size:12px;font-weight:800;color:var(--gold)">%${p}</div>
+            </div>
+            <div style="font-size:11.5px;color:var(--muted);margin-top:4px">${m.desc}</div>
+            <div class="progress-track"><div class="progress-fill" style="width:${Math.max(2, p)}%"></div></div>
+          </div>`;
+        }).join('');
+      } else if (activeTab === 2) {
+        const dailyCost = (daily / 20) * price;
+        const rows = [
+          { lbl: '1 Haftalık Tasarruf', d: 7 },
+          { lbl: '1 Aylık Tasarruf', d: 30 },
+          { lbl: '1 Yıllık Tasarruf (2028)', d: 365 },
+          { lbl: '5 Yıllık Tasarruf', d: 365 * 5 }
+        ];
+        document.getElementById('analyticsList').innerHTML = rows.map((r) => `
+          <div class="health-item" style="display:flex;justify-content:space-between;align-items:center">
+            <div>
+              <div style="font-size:13.5px;font-weight:800">${r.lbl}</div>
+              <div style="font-size:11.5px;color:var(--muted)">${fmtNum(daily * r.d)} sigara içilmeyecek</div>
+            </div>
+            <div style="font-family:'Rajdhani',sans-serif;font-size:22px;font-weight:800;color:var(--gold)">+${fmtNum(dailyCost * r.d)} ₺</div>
+          </div>
+        `).join('');
+      } else if (activeTab === 3) {
+        document.getElementById('rankBanner').innerHTML = `<div style="font-size:11px;color:var(--muted);font-weight:700">MEVCUT RÜTBEN</div><div style="font-size:18px;font-weight:900;color:var(--gold-soft);margin-top:4px">${getRank(days)}</div>`;
+        document.getElementById('medalGrid').innerHTML = medals.map((m) => {
+          const ok = totalSec >= m.sec;
+          return `<div class="medal-card ${ok ? 'unlocked' : ''}" style="opacity:${ok ? 1 : 0.45}">
+            <div style="font-size:32px;margin-bottom:6px">${m.icon}</div>
+            <div style="font-size:12.5px;font-weight:800">${m.title}</div>
+            <div style="font-size:10.5px;color:${ok ? 'var(--emerald)' : 'var(--muted)'};margin-top:3px;font-weight:700">${ok ? 'Kazanıldı ✓' : 'Kilitli'}</div>
+          </div>`;
+        }).join('');
+      }
+    }
+
+    function enterDashboard() {
+      if (!sGet('ny_quit')) sSet('ny_quit', Date.now());
+      applyTheme();
+      showOnly('dashSection');
+      renderHeaderTitle();
+      updateDashboard();
+      if (!dashInterval) dashInterval = setInterval(updateDashboard, 1000);
+      if (!headerInterval) headerInterval = setInterval(cycleHeaderTitle, 12000);
+    }
+
+    // Menu, Edit Profile & Modals
+    let deferredInstallPrompt = null;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      document.getElementById('pwaInstallRow').classList.remove('hidden');
+    });
+    function triggerPwaInstall() {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        deferredInstallPrompt.userChoice.finally(() => {
+          deferredInstallPrompt = null;
+          document.getElementById('pwaInstallRow').classList.add('hidden');
+        });
+      }
+    }
+
+    function openMenu() {
+      applyTheme();
+      document.getElementById('menuApkRow').classList.toggle('hidden', isIOS);
+      document.getElementById('iosInstallHint').classList.toggle('hidden', !isIOS || isStandalone);
+      document.getElementById('menuOverlay').classList.remove('hidden');
+    }
+    function closeMenu() { document.getElementById('menuOverlay').classList.add('hidden'); }
+
+    function openEditProfile() {
+      closeMenu();
+      document.getElementById('edName').value = sGet('ny_name', '');
+      document.getElementById('edDaily').value = sGet('ny_daily', '20');
+      document.getElementById('edPrice').value = sGet('ny_price', '130');
+      document.getElementById('edQuitDate').value = toLocalDatetimeValue(new Date(Number(sGet('ny_quit', Date.now()))));
+      document.getElementById('editOverlay').classList.remove('hidden');
+    }
+    function closeEditProfile() { document.getElementById('editOverlay').classList.add('hidden'); }
+    function saveEditProfile() {
+      const n = document.getElementById('edName').value.trim();
+      if (n) sSet('ny_name', n);
+      sSet('ny_daily', Math.max(1, Number(document.getElementById('edDaily').value) || 20));
+      sSet('ny_price', Math.max(1, Number(document.getElementById('edPrice').value) || 130));
+      const raw = document.getElementById('edQuitDate').value;
+      if (raw) {
+        const ms = new Date(raw).getTime();
+        if (!isNaN(ms)) sSet('ny_quit', ms);
+      }
+      closeEditProfile();
+      renderHeaderTitle();
+      updateDashboard();
+    }
+
+    function replayIntro() {
+      closeMenu();
+      showOnly('introSection');
+      setAct(0);
+    }
+
+    function openPrecisionModal() {
+      document.getElementById('precOverlay').classList.remove('hidden');
+      updateDashboard();
+    }
+    function closePrecisionModal() { document.getElementById('precOverlay').classList.add('hidden'); }
 
     // SOS 4-4-4 Breathing
-    let sosTimer = null, phaseIdx = 0, count = 4;
-    const phases = [{t:'NEFES AL', s:1.18}, {t:'TUT', s:1.18}, {t:'YAVAŞÇA VER', s:0.86}];
-    function openSOS(){
-      document.getElementById('sosModal').classList.remove('hidden');
-      phaseIdx = 0; count = 4; renderBreath();
+    let sosTimer = null, phaseIdx = 0, breathCount = 4;
+    const breathPhases = [{ t: 'NEFES AL', s: 1.16 }, { t: 'TUT', s: 1.16 }, { t: 'YAVAŞÇA VER', s: 0.86 }];
+    function openSOS() {
+      document.getElementById('sosOverlay').classList.remove('hidden');
+      phaseIdx = 0; breathCount = 4; renderBreath();
+      clearInterval(sosTimer);
       sosTimer = setInterval(() => {
-        count--;
-        if (count <= 0) { phaseIdx = (phaseIdx + 1) % 3; count = 4; }
+        breathCount--;
+        if (breathCount <= 0) { phaseIdx = (phaseIdx + 1) % 3; breathCount = 4; }
         renderBreath();
       }, 1000);
     }
-    function renderBreath(){
-      const p = phases[phaseIdx];
+    function renderBreath() {
+      const p = breathPhases[phaseIdx];
       document.getElementById('breathPhase').textContent = p.t;
       const el = document.getElementById('breathCircle');
-      el.textContent = count; el.style.transform = `scale(${p.s})`;
+      el.textContent = breathCount;
+      el.style.transform = `scale(${p.s})`;
     }
-    function closeSOS(){
-      clearInterval(sosTimer);
-      document.getElementById('sosModal').classList.add('hidden');
-    }
+    function closeSOS() { clearInterval(sosTimer); document.getElementById('sosOverlay').classList.add('hidden'); }
 
-    if ('serviceWorker' in navigator) { navigator.serviceWorker.register('/sw.js').catch(()=>{}); }
-    if (!/iPhone|iPad|iPod/i.test(navigator.userAgent)) {
-      document.getElementById('welcomeApkBox').classList.remove('hidden');
+    // ==================== BOOT ROUTER ====================
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/sw.js').catch(() => {});
     }
     updateSim();
-    if (localStorage.getItem('ny_seen') === '1') enterDashboard();
+    applyTheme();
+
+    const isOnboarded = sGet('ny_onboarded') === '1' || sGet('ny_seen') === '1';
+    if (isOnboarded) {
+      // Returning user OR installed PWA after onboarding -> go STRAIGHT to Dashboard!
+      enterDashboard();
+    } else if (isStandalone || isIOS) {
+      // Installed Home Screen PWA or iPhone Safari -> never show APK gateway, start 2027 simulation!
+      showOnly('introSection');
+      setAct(0);
+    } else {
+      // First visit on Android/Desktop browser -> clean APK vs Web App choice gateway!
+      showOnly('gatewaySection');
+    }
   </script>
 </body>
 </html>
