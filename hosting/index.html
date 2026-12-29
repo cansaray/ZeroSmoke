@@ -553,23 +553,26 @@
       <div class="choice-card featured">
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
           <div style="font-size:14.5px;font-weight:900;color:var(--gold-soft)">🤖 Android Tam Sürüm (APK)</div>
-          <span style="font-size:10px;font-weight:900;padding:3px 8px;border-radius:999px;background:rgba(16,185,129,0.22);color:var(--emerald)">ÖNERİLEN</span>
+          <span style="font-size:10px;font-weight:900;padding:3px 8px;border-radius:999px;background:rgba(16,185,129,0.22);color:var(--emerald)">ANDROID</span>
         </div>
         <div style="font-size:12px;color:rgba(255,255,255,0.72);line-height:1.45;margin-bottom:12px">
           Ana ekran widget'ı, 23:59 yılbaşı bildirimi, ses efektleri ve tam çevrimdışı native deneyim.
         </div>
-        <a class="btn-gold" href="/apk">⬇️ Android Uygulamasını İndir (46 MB)</a>
+        <a class="btn-gold" href="/apk" onclick="return handleApkClick(event)">⬇️ Android Uygulamasını İndir (46 MB)</a>
         <div style="margin-top:7px;font-size:10.5px;color:rgba(255,255,255,0.52);text-align:center">
           ℹ️ Play Store dışı özel hediye sürümü olduğu için "Yine de yükle" onayı normaldir.
         </div>
       </div>
 
-      <div class="choice-card">
-        <div style="font-size:14.5px;font-weight:800;margin-bottom:6px">🌐 Web Uygulaması (Kurulumsuz)</div>
-        <div style="font-size:12px;color:rgba(255,255,255,0.68);line-height:1.45;margin-bottom:12px">
-          Hiçbir dosya indirmeden hemen tarayıcıda başla, istersen ana ekranına uygulama olarak ekle.
+      <div class="choice-card" id="webChoiceCard">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
+          <div style="font-size:14.5px;font-weight:800">🍎 iPhone & Web Uygulaması</div>
+          <span style="font-size:10px;font-weight:900;padding:3px 8px;border-radius:999px;background:rgba(245,197,99,0.18);color:var(--gold-soft)">iPHONE / WEB</span>
         </div>
-        <button class="btn-outline" onclick="startWebAppFromGateway()">Web Uygulaması ile Başla →</button>
+        <div style="font-size:12px;color:rgba(255,255,255,0.68);line-height:1.45;margin-bottom:12px">
+          iPhone kullanıcıları ve indirme yapmadan hemen başlamak isteyenler için. Safari'den <b>Paylaş ⬆️ → Ana Ekrana Ekle</b> ile tam ekran uygulama olur.
+        </div>
+        <button class="btn-outline" onclick="startWebAppFromGateway()">iPhone / Web Uygulaması ile Başla →</button>
       </div>
     </section>
 
@@ -1054,6 +1057,22 @@
     </div>
   </div>
 
+  <!-- iOS APK INFO MODAL (Redirects iPhone users to Web App) -->
+  <div id="iosApkOverlay" class="overlay center hidden" onclick="if(event.target===this)closeIosApkModal()">
+    <div class="dialog-card">
+      <div style="font-size:44px;margin-bottom:8px">🍎</div>
+      <div style="font-size:18px;font-weight:900;color:var(--gold-soft);margin-bottom:8px">iPhone İçin Web Uygulaması Hazır!</div>
+      <p style="font-size:13px;color:rgba(255,255,255,0.78);line-height:1.55;margin:0 0 14px">
+        APK kurulum dosyaları yalnızca Android telefonlarda çalışır. iPhone için özel hazırlanan tam ekran <b>Nefes+ Web Uygulamasını</b> hemen başlatabilirsin!
+      </p>
+      <div style="padding:11px 12px;border-radius:14px;background:rgba(245,197,99,0.10);border:1px solid rgba(245,197,99,0.32);font-size:12px;color:rgba(255,255,255,0.86);line-height:1.45;margin-bottom:16px">
+        📲 Safari'de alttaki <b>Paylaş (⬆️)</b> simgesine dokun → <b>"Ana Ekrana Ekle"</b> seçerek uygulama ikonunu telefonuna ekleyebilirsin.
+      </div>
+      <button class="btn-gold" onclick="closeIosApkModal(); startWebAppFromGateway();">✨ iPhone Web Uygulamasına Geç →</button>
+      <button class="skip-btn" style="width:100%;margin-top:6px" onclick="closeIosApkModal()">Kapat</button>
+    </div>
+  </div>
+
   <!-- ONE-TIME MIDNIGHT 2027 CELEBRATION OVERLAY -->
   <div id="midnightOverlay" class="midnight-overlay hidden">
     <div id="midnightWord" class="midnight-word">HOŞ GELDİN</div>
@@ -1207,6 +1226,17 @@
     function startWebAppFromGateway() {
       showOnly('introSection');
       setAct(0);
+    }
+    function handleApkClick(e) {
+      if (isIOS) {
+        if (e) e.preventDefault();
+        document.getElementById('iosApkOverlay').classList.remove('hidden');
+        return false;
+      }
+      return true;
+    }
+    function closeIosApkModal() {
+      document.getElementById('iosApkOverlay').classList.add('hidden');
     }
     function toLocalDatetimeValue(d) {
       const pad = (n) => String(n).padStart(2, '0');
@@ -1631,15 +1661,18 @@
     applyTheme();
 
     const isOnboarded = sGet('ny_onboarded') === '1' || sGet('ny_seen') === '1';
+    if (isIOS) {
+      document.getElementById('webChoiceCard').classList.add('featured');
+    }
     if (isOnboarded) {
       // Returning user OR installed PWA after onboarding -> go STRAIGHT to Dashboard!
       enterDashboard();
-    } else if (isStandalone || isIOS) {
-      // Installed Home Screen PWA or iPhone Safari -> never show APK gateway, start 2027 simulation!
+    } else if (isStandalone) {
+      // Installed Home Screen PWA -> never show APK gateway, start 2027 simulation directly!
       showOnly('introSection');
       setAct(0);
     } else {
-      // First visit on Android/Desktop browser -> clean APK vs Web App choice gateway!
+      // First visit in browser (Android, iPhone, Desktop) -> clean APK vs iPhone/Web choice gateway!
       showOnly('gatewaySection');
     }
   </script>

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'nefesplus-2027-v2';
+const CACHE_NAME = 'nefesplus-2027-v3';
 const PRECACHE = ['/', '/index.html', '/manifest.json', '/icon.png'];
 
 self.addEventListener('install', (e) => {
