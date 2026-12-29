@@ -132,6 +132,7 @@
       animation: crestPulse 2.8s ease-in-out infinite;
     }
     @keyframes crestPulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.04)} }
+    @keyframes spinSlow { from{transform:rotate(0deg)} to{transform:rotate(360deg)} }
     .crest-year { font-family: 'Rajdhani', sans-serif; font-size: 46px; font-weight: 800; line-height: 1; letter-spacing: 2px; }
     .act-pane { flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
     .act-body {
@@ -203,7 +204,7 @@
       padding-bottom: calc(74px + env(safe-area-inset-bottom));
     }
     #tab0 {
-      flex: 1; display: flex; flex-direction: column; justify-content: flex-start; gap: 8px;
+      flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
     }
     .top-bar {
       display: flex; align-items: center; justify-content: space-between;
@@ -254,8 +255,8 @@
 
     /* Hero Circular Dial Stage (1:1 Retina HD Canvas EclipseRingPainter!) */
     .hero-stage {
-      position: relative; width: 100%; max-width: 368px; height: min(312px, 42dvh); min-height: 272px;
-      margin: 0 auto; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+      position: relative; width: 100%; max-width: 372px; flex: 1; min-height: 278px; max-height: 368px;
+      margin: 0 auto; display: flex; align-items: center; justify-content: center;
     }
     canvas#heroDialCanvas {
       position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2;
@@ -379,12 +380,12 @@
     .progress-fill { height: 100%; border-radius: 4px; background: linear-gradient(90deg, var(--accent), var(--accent-soft)); transition: width .4s; }
 
     /* 2x2 Bento Stat Grid (Exact APK Tinted Borders & Monochrome Vector Icons!) */
-    .bento-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; flex-shrink: 0; }
+    .bento-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; flex-shrink: 0; margin-bottom: 4px; }
     .bento-card {
-      padding: 10px 11px 9px; border-radius: 16px;
-      background: rgba(15, 22, 34, 0.84);
+      padding: 12px 12px 11px; border-radius: 17px;
+      background: rgba(15, 22, 34, 0.86);
       border: 1px solid rgba(255,255,255,0.12);
-      display: flex; flex-direction: column; justify-content: space-between; min-height: 84px;
+      display: flex; flex-direction: column; justify-content: space-between; min-height: 98px;
     }
     .bento-card.c-money { border-color: rgba(16, 185, 129, 0.42); }
     .bento-card.c-life  { border-color: rgba(236, 72, 153, 0.42); }
@@ -568,9 +569,10 @@
       </div>
     </section>
 
-    <!-- ==================== 2. 4-SLIDE 2027 SIMULATION (ZERO GAPS, ZERO DOUBLE CONFIRM) ==================== -->
+    <!-- ==================== 2. LUXURY 4-SLIDE 2027 SIMULATION (APK PARITY!) ==================== -->
     <section id="introSection" class="intro-wrap hidden">
       <div class="top-progress">
+        <button id="introBackBtn" class="skip-btn" style="padding:4px 8px 4px 0;font-size:18px;line-height:1" onclick="prevAct()" aria-label="Geri">‹</button>
         <div class="bar active" id="bar0"></div>
         <div class="bar" id="bar1"></div>
         <div class="bar" id="bar2"></div>
@@ -578,23 +580,41 @@
         <button class="skip-btn" onclick="openOnboarding()">Geç</button>
       </div>
 
-      <!-- ACT 0: WELCOME -->
+      <!-- ACT 0: CINEMATIC 2027 CREST -->
       <div id="act0" class="act-pane">
         <div class="act-body">
-          <div class="crest">
-            <div style="font-size:24px">✨</div>
-            <div class="crest-year">2027</div>
+          <div style="position:relative;width:162px;height:162px;margin:0 auto 18px;display:flex;align-items:center;justify-content:center">
+            <div style="position:absolute;inset:0;border-radius:50%;border:1.5px dashed rgba(245,197,99,0.42);animation:spinSlow 26s linear infinite"></div>
+            <div style="position:absolute;inset:10px;border-radius:50%;background:radial-gradient(circle,rgba(245,197,99,0.24) 0%,rgba(217,155,38,0.06) 66%,transparent 100%);border:1.6px solid rgba(245,197,99,0.68);box-shadow:0 0 42px rgba(245,197,99,0.28);display:flex;flex-direction:column;align-items:center;justify-content:center">
+              <div style="font-size:11px;font-weight:900;letter-spacing:2.4px;color:var(--gold-soft);margin-bottom:2px">NEFES+</div>
+              <div style="font-family:'Rajdhani',sans-serif;font-size:52px;font-weight:800;line-height:0.95;letter-spacing:2px;background:linear-gradient(180deg,#FFFFFF 0%,#FFE59E 55%,#D99B26 100%);-webkit-background-clip:text;background-clip:text;color:transparent">2027</div>
+              <div style="font-size:10px;font-weight:800;letter-spacing:1.8px;color:rgba(255,255,255,0.65);margin-top:2px">YENİ BAŞLANGIÇ</div>
+            </div>
           </div>
-          <div style="text-align:center"><span class="gold-pill">🎁 YENİ YIL ÖZEL HEDİYESİ</span></div>
-          <h1 class="intro-h1">2026'nın dumanını<br/>geride bırakmaya hazır mısın?</h1>
-          <p class="intro-sub">Yeni bir yıl, tertemiz bir sayfa. Sadece 10 saniyede 2028'e kadar sigarayı bırakırsan neler kazanacağını ve devam edersen neler kaybedeceğini gör.</p>
+          <div style="text-align:center;margin-bottom:6px"><span class="gold-pill">🎁 YENİ YIL ÖZEL HEDİYESİ</span></div>
+          <h1 class="intro-h1" style="font-size:24px;margin:6px 0 10px">2026'nın dumanını<br/>geride bırakmaya hazır mısın?</h1>
+          <p class="intro-sub" style="margin-bottom:16px">Yeni bir yıl, tertemiz bir nefes. Sadece 10 saniyede 2028'e kadar sigarayı bırakırsan neler kazanacağını ve devam edersen neler kaybedeceğini keşfet.</p>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">
+            <div style="padding:10px 6px;border-radius:14px;background:rgba(245,197,99,0.07);border:1px solid rgba(245,197,99,0.24);text-align:center">
+              <div style="font-family:'Rajdhani',sans-serif;font-size:18px;font-weight:800;color:var(--gold-soft)">%100</div>
+              <div style="font-size:10px;color:var(--muted);font-weight:700">Ücretsiz</div>
+            </div>
+            <div style="padding:10px 6px;border-radius:14px;background:rgba(16,185,129,0.07);border:1px solid rgba(16,185,129,0.24);text-align:center">
+              <div style="font-family:'Rajdhani',sans-serif;font-size:18px;font-weight:800;color:var(--emerald)">0</div>
+              <div style="font-size:10px;color:var(--muted);font-weight:700">Reklam</div>
+            </div>
+            <div style="padding:10px 6px;border-radius:14px;background:rgba(14,165,233,0.07);border:1px solid rgba(14,165,233,0.24);text-align:center">
+              <div style="font-family:'Rajdhani',sans-serif;font-size:18px;font-weight:800;color:#38BDF8">100%</div>
+              <div style="font-size:10px;color:var(--muted);font-weight:700">Gizli & Yerel</div>
+            </div>
+          </div>
         </div>
         <div class="act-footer">
           <button class="btn-gold" onclick="setAct(1)">2028 Simülasyonunu Gör →</button>
         </div>
       </div>
 
-      <!-- ACT 1: TWO PATHS -->
+      <!-- ACT 1: TWO PATHS SIMULATOR -->
       <div id="act1" class="act-pane hidden">
         <div class="act-body">
           <div style="text-align:center;color:var(--gold);font-size:11px;font-weight:900;letter-spacing:1.4px">2027 → 2028 İKİ YOL</div>
@@ -615,15 +635,30 @@
             <div id="moneyReward" style="font-size:12px;font-weight:700;color:#fff">🎁 1 haftalık yurt dışı tatili veya yeni telefon</div>
           </div>
           <div class="impact-tile">
-            <div><div id="cigsTitle" style="font-size:12.5px;font-weight:800">İçilmeyecek Sigara</div><div id="cigsSub" style="font-size:11px;color:var(--muted)">146 g katrandan kurtuluş</div></div>
+            <div style="display:flex;align-items:center;gap:11px;min-width:0">
+              <div style="width:36px;height:36px;border-radius:11px;background:rgba(16,185,129,0.14);border:1px solid rgba(16,185,129,0.32);display:flex;align-items:center;justify-content:center;color:var(--emerald);flex-shrink:0">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><line x1="5.6" y1="5.6" x2="18.4" y2="18.4"/></svg>
+              </div>
+              <div><div id="cigsTitle" style="font-size:12.5px;font-weight:800">İçilmeyecek Sigara</div><div id="cigsSub" style="font-size:11px;color:var(--muted)">146 g katrandan kurtuluş</div></div>
+            </div>
             <div id="cigsVal" class="impact-val" style="color:var(--emerald)">7.300 Adet</div>
           </div>
           <div class="impact-tile">
-            <div><div id="lifeTitle" style="font-size:12.5px;font-weight:800">Kazanılan Sağlıklı Ömür</div><div style="font-size:11px;color:var(--muted)">1 yılda kalp krizi riski %50 azalır</div></div>
+            <div style="display:flex;align-items:center;gap:11px;min-width:0">
+              <div style="width:36px;height:36px;border-radius:11px;background:rgba(16,185,129,0.14);border:1px solid rgba(16,185,129,0.32);display:flex;align-items:center;justify-content:center;color:var(--emerald);flex-shrink:0">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+              </div>
+              <div><div id="lifeTitle" style="font-size:12.5px;font-weight:800">Kazanılan Sağlıklı Ömür</div><div style="font-size:11px;color:var(--muted)">1 yılda kalp krizi riski %50 azalır</div></div>
+            </div>
             <div id="lifeVal" class="impact-val" style="color:var(--emerald)">+55,8 Gün</div>
           </div>
           <div class="impact-tile" style="margin-bottom:0">
-            <div><div id="airTitle" style="font-size:12.5px;font-weight:800">Temiz Oksijen Kazancı</div><div style="font-size:11px;color:var(--muted)">Ciğerlerinin yenilenme gücü</div></div>
+            <div style="display:flex;align-items:center;gap:11px;min-width:0">
+              <div style="width:36px;height:36px;border-radius:11px;background:rgba(16,185,129,0.14);border:1px solid rgba(16,185,129,0.32);display:flex;align-items:center;justify-content:center;color:var(--emerald);flex-shrink:0">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2"/></svg>
+              </div>
+              <div><div id="airTitle" style="font-size:12.5px;font-weight:800">Temiz Oksijen Kazancı</div><div style="font-size:11px;color:var(--muted)">Ciğerlerinin yenilenme gücü</div></div>
+            </div>
             <div id="airVal" class="impact-val" style="color:var(--emerald)">3.650 L</div>
           </div>
         </div>
@@ -632,30 +667,50 @@
         </div>
       </div>
 
-      <!-- ACT 2: BIOLOGICAL MIRACLE -->
+      <!-- ACT 2: BIOLOGICAL MIRACLE (APK ICON CARDS) -->
       <div id="act2" class="act-pane hidden">
         <div class="act-body">
           <div style="text-align:center;color:var(--gold);font-size:11px;font-weight:900;letter-spacing:1.4px">BİYOLOJİK MUCİZE</div>
           <h1 class="intro-h1" style="font-size:21px;margin:4px 0 12px">Bıraktığın An Başlayan Değişim</h1>
-          <div class="bio-card">
-            <div style="font-size:10.5px;font-weight:900;color:#38BDF8;letter-spacing:1px">20 DAKİKA</div>
-            <div style="font-size:14px;font-weight:800;margin:2px 0">Kalp Atışın & Tansiyonun Normale Döner</div>
-            <div style="font-size:12px;color:var(--muted)">Bıraktığın ilk 20 dakikada vücudun kendini onarmaya başlar.</div>
+          <div class="bio-card" style="display:flex;align-items:center;gap:12px;border-color:rgba(56,189,248,0.28)">
+            <div style="width:40px;height:40px;border-radius:12px;background:rgba(56,189,248,0.14);display:flex;align-items:center;justify-content:center;color:#38BDF8;flex-shrink:0">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+            </div>
+            <div>
+              <div style="font-size:10px;font-weight:900;color:#38BDF8;letter-spacing:1px">20 DAKİKA</div>
+              <div style="font-size:13.5px;font-weight:800;margin:2px 0">Kalp Atışın & Tansiyonun Normale Döner</div>
+              <div style="font-size:11.5px;color:var(--muted)">Bıraktığın an vücudun kendini onarmaya başlar.</div>
+            </div>
           </div>
-          <div class="bio-card">
-            <div style="font-size:10.5px;font-weight:900;color:var(--emerald);letter-spacing:1px">24 SAAT</div>
-            <div style="font-size:14px;font-weight:800;margin:2px 0">Karbonmonoksit Tamamen Atılır</div>
-            <div style="font-size:12px;color:var(--muted)">Kanındaki oksijen seviyesi normale yükselir, enerjin artar.</div>
+          <div class="bio-card" style="display:flex;align-items:center;gap:12px;border-color:rgba(16,185,129,0.28)">
+            <div style="width:40px;height:40px;border-radius:12px;background:rgba(16,185,129,0.14);display:flex;align-items:center;justify-content:center;color:var(--emerald);flex-shrink:0">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2"/></svg>
+            </div>
+            <div>
+              <div style="font-size:10px;font-weight:900;color:var(--emerald);letter-spacing:1px">24 SAAT</div>
+              <div style="font-size:13.5px;font-weight:800;margin:2px 0">Karbonmonoksit Tamamen Atılır</div>
+              <div style="font-size:11.5px;color:var(--muted)">Kanındaki oksijen seviyesi normale yükselir, enerjin artar.</div>
+            </div>
           </div>
-          <div class="bio-card">
-            <div style="font-size:10.5px;font-weight:900;color:var(--gold);letter-spacing:1px">48 SAAT</div>
-            <div style="font-size:14px;font-weight:800;margin:2px 0">Tat ve Koku Duyun Yeniden Canlanır</div>
-            <div style="font-size:12px;color:var(--muted)">Yemeklerin gerçek tadını, sabah havasının kokusunu yeniden hissedersin.</div>
+          <div class="bio-card" style="display:flex;align-items:center;gap:12px;border-color:rgba(245,197,99,0.28)">
+            <div style="width:40px;height:40px;border-radius:12px;background:rgba(245,197,99,0.14);display:flex;align-items:center;justify-content:center;color:var(--gold);flex-shrink:0">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2L14.8 8.5L22 9.3L16.5 14L18.2 21L12 17.3L5.8 21L7.5 14L2 9.3L9.2 8.5L12 2Z"/></svg>
+            </div>
+            <div>
+              <div style="font-size:10px;font-weight:900;color:var(--gold);letter-spacing:1px">48 SAAT</div>
+              <div style="font-size:13.5px;font-weight:800;margin:2px 0">Tat ve Koku Duyun Yeniden Canlanır</div>
+              <div style="font-size:11.5px;color:var(--muted)">Yemeklerin gerçek tadını, sabah havasının kokusunu hissedersin.</div>
+            </div>
           </div>
-          <div class="bio-card" style="margin-bottom:0">
-            <div style="font-size:10.5px;font-weight:900;color:#A78BFA;letter-spacing:1px">72 SAAT</div>
-            <div style="font-size:14px;font-weight:800;margin:2px 0">Nefes Almak Belirgin Şekilde Kolaylaşır</div>
-            <div style="font-size:12px;color:var(--muted)">Bronşların gevşer, fiziksel nikotin bağımlılığı zirveyi aşar.</div>
+          <div class="bio-card" style="display:flex;align-items:center;gap:12px;border-color:rgba(167,139,250,0.28);margin-bottom:0">
+            <div style="width:40px;height:40px;border-radius:12px;background:rgba(167,139,250,0.14);display:flex;align-items:center;justify-content:center;color:#A78BFA;flex-shrink:0">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            </div>
+            <div>
+              <div style="font-size:10px;font-weight:900;color:#A78BFA;letter-spacing:1px">72 SAAT</div>
+              <div style="font-size:13.5px;font-weight:800;margin:2px 0">Nefes Almak Belirgin Şekilde Kolaylaşır</div>
+              <div style="font-size:11.5px;color:var(--muted)">Bronşların gevşer, fiziksel nikotin bağımlılığı zirveyi aşar.</div>
+            </div>
           </div>
         </div>
         <div class="act-footer">
@@ -663,24 +718,33 @@
         </div>
       </div>
 
-      <!-- ACT 3: 3 MYTHS + DIRECT SINGLE CTA (NO DOUBLE CONFIRM!) -->
+      <!-- ACT 3: 3 MYTHS + GIFT BANNER -->
       <div id="act3" class="act-pane hidden">
         <div class="act-body">
           <div style="text-align:center;color:var(--gold);font-size:11px;font-weight:900;letter-spacing:1.4px">GERÇEKLERLE YÜZLEŞ</div>
-          <h1 class="intro-h1" style="font-size:20px;margin:4px 0 10px">Sigarayla İlgili 3 Büyük Yanılgı</h1>
-          <div class="bio-card" style="border-color:rgba(245,197,99,0.26)">
-            <div style="font-size:13px;font-weight:800;color:var(--gold-soft)">❌ "Stresimi azaltıyor"</div>
-            <div style="font-size:11.5px;color:rgba(255,255,255,0.78);margin-top:3px;line-height:1.45">Sigara stresi azaltmaz; sadece bir önceki sigaranın yarattığı nikotin yoksunluğunu 20 dakikalığına susturur.</div>
+          <h1 class="intro-h1" style="font-size:20px;margin:4px 0 11px">Sigarayla İlgili 3 Büyük Yanılgı</h1>
+          <div class="bio-card" style="display:flex;align-items:flex-start;gap:11px;border-color:rgba(245,197,99,0.28)">
+            <div style="width:32px;height:32px;border-radius:10px;background:rgba(239,68,68,0.16);color:#F87171;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:14px;flex-shrink:0">1</div>
+            <div>
+              <div style="font-size:13px;font-weight:800;color:var(--gold-soft)">"Stresimi azaltıyor"</div>
+              <div style="font-size:11.5px;color:rgba(255,255,255,0.78);margin-top:3px;line-height:1.42">Sigara stresi azaltmaz; sadece bir önceki sigaranın yarattığı nikotin yoksunluğunu 20 dakikalığına susturur.</div>
+            </div>
           </div>
-          <div class="bio-card" style="border-color:rgba(245,197,99,0.26)">
-            <div style="font-size:13px;font-weight:800;color:var(--gold-soft)">❌ "Kriz anı hiç geçmeyecek"</div>
-            <div style="font-size:11.5px;color:rgba(255,255,255,0.78);margin-top:3px;line-height:1.45">Bilimsel gerçek: Bir nikotin krizi dalgası ortalama sadece <b>3 dakika</b> sürer. SOS nefes egzersiziyle kolayca aşarsın.</div>
+          <div class="bio-card" style="display:flex;align-items:flex-start;gap:11px;border-color:rgba(245,197,99,0.28)">
+            <div style="width:32px;height:32px;border-radius:10px;background:rgba(245,197,99,0.16);color:var(--gold);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:14px;flex-shrink:0">2</div>
+            <div>
+              <div style="font-size:13px;font-weight:800;color:var(--gold-soft)">"Kriz anı hiç geçmeyecek"</div>
+              <div style="font-size:11.5px;color:rgba(255,255,255,0.78);margin-top:3px;line-height:1.42">Bilimsel gerçek: Bir nikotin krizi dalgası ortalama sadece <b>3 dakika</b> sürer. SOS nefes egzersiziyle kolayca aşarsın.</div>
+            </div>
           </div>
-          <div class="bio-card" style="border-color:rgba(245,197,99,0.26)">
-            <div style="font-size:13px;font-weight:800;color:var(--gold-soft)">❌ "Artık benim için çok geç"</div>
-            <div style="font-size:11.5px;color:rgba(255,255,255,0.78);margin-top:3px;line-height:1.45">Kaç yıl içmiş olursan ol, bıraktığın ilk 1 yılda kalp krizi riskin %50 düşer. En doğru zaman tam da şimdi!</div>
+          <div class="bio-card" style="display:flex;align-items:flex-start;gap:11px;border-color:rgba(245,197,99,0.28)">
+            <div style="width:32px;height:32px;border-radius:10px;background:rgba(16,185,129,0.16);color:var(--emerald);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:14px;flex-shrink:0">3</div>
+            <div>
+              <div style="font-size:13px;font-weight:800;color:var(--gold-soft)">"Artık benim için çok geç"</div>
+              <div style="font-size:11.5px;color:rgba(255,255,255,0.78);margin-top:3px;line-height:1.42">Kaç yıl içmiş olursan ol, bıraktığın ilk 1 yılda kalp krizi riskin %50 düşer. En doğru zaman tam da şimdi!</div>
+            </div>
           </div>
-          <div style="padding:12px 14px;border-radius:15px;background:rgba(245,197,99,0.12);border:1px solid rgba(245,197,99,0.42);text-align:center;font-size:12.5px;line-height:1.5;color:#FFF6DE">
+          <div style="padding:12px 14px;border-radius:15px;background:linear-gradient(135deg,rgba(245,197,99,0.16),rgba(16,185,129,0.08));border:1px solid rgba(245,197,99,0.45);text-align:center;font-size:12.5px;line-height:1.48;color:#FFF6DE">
             🎁 2027'de aldığın bu kararla 2028'e <b>daha zengin, daha enerjik ve daha sağlıklı</b> girmeye hazırsın!
           </div>
         </div>
@@ -956,39 +1020,124 @@
     </nav>
   </div>
 
-  <!-- SLIDE-UP MENU & SETTINGS SHEET -->
+  <!-- SLIDE-UP MENU SHEET (EXACT APK TopDownMenuSheet REPLICA!) -->
   <div id="menuOverlay" class="overlay hidden" onclick="if(event.target===this)closeMenu()">
     <div class="sheet">
-      <div class="drag-bar"></div>
-      <div style="display:flex;align-items:center;gap:12px;padding:12px;border-radius:18px;background:rgba(var(--accent-rgb),0.10);border:1px solid rgba(var(--accent-rgb),0.32);margin-bottom:14px">
-        <div class="avatar-btn" style="width:50px;height:50px;font-size:19px;flex-shrink:0"><span id="menuInitial">K</span></div>
+      <div class="drag-bar" onclick="closeMenu()"></div>
+      <!-- Compact Horizontal Profile Glass Card (Exact APK Header!) -->
+      <div style="display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:20px;background:linear-gradient(135deg,rgba(255,255,255,0.06),rgba(255,255,255,0.02));border:1px solid rgba(255,255,255,0.10);margin-bottom:16px">
+        <div style="position:relative;width:54px;height:54px;flex-shrink:0" onclick="openEditProfile()">
+          <img src="/icon.png" alt="Nefes+" style="width:54px;height:54px;border-radius:50%;object-fit:cover;border:2px solid rgba(0,212,255,0.65);box-shadow:0 0 14px rgba(0,212,255,0.28)" />
+          <div style="position:absolute;right:-2px;bottom:-2px;width:20px;height:20px;border-radius:50%;background:#0B0E14;border:1px solid rgba(0,212,255,0.5);display:flex;align-items:center;justify-content:center;color:#00D4FF;font-size:10px">✎</div>
+        </div>
         <div style="min-width:0;flex:1">
-          <div id="menuUserName" style="font-size:17px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Kullanıcı</div>
-          <div id="menuRankText" style="font-size:11.5px;font-weight:800;color:var(--accent-soft);margin-top:3px">⚡ BAŞLANGIÇ</div>
+          <div id="menuUserName" style="font-size:18px;font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Kullanıcı</div>
+          <div onclick="closeMenu();switchTab(3)" style="display:inline-flex;align-items:center;gap:5px;margin-top:5px;padding:4px 10px;border-radius:12px;background:rgba(0,212,255,0.14);border:1px solid rgba(0,212,255,0.42);font-size:11px;font-weight:800;color:#38BDF8;cursor:pointer">
+            <span id="menuRankText">⚡ BAŞLANGIÇ</span><span>›</span>
+          </div>
         </div>
       </div>
 
-      <div style="font-size:10.5px;font-weight:800;color:var(--accent-soft);letter-spacing:1.4px;margin:0 0 6px 4px">GÖRÜNÜM & TEMA</div>
-      <div class="menu-group">
+      <!-- 1. SAYFALAR & GEZİNTİ -->
+      <div style="font-size:10.5px;font-weight:800;color:#8E9EB5;letter-spacing:1.4px;margin:0 0 7px 4px">SAYFALAR &amp; GEZİNTİ</div>
+      <div class="menu-group" style="background:rgba(255,255,255,0.03);border-color:rgba(255,255,255,0.09)">
+        <button class="menu-row" onclick="closeMenu();switchTab(0)">
+          <span style="display:flex;align-items:center;gap:12px"><svg width="18" height="18" viewBox="0 0 24 24" fill="#38BDF8"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/></svg>Ana Ekran</span>
+          <span style="color:rgba(255,255,255,0.32)">›</span>
+        </button>
+        <button class="menu-row" onclick="closeMenu();switchTab(1)">
+          <span style="display:flex;align-items:center;gap:12px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2.2"><rect x="3" y="5" width="18" height="14" rx="3"/><polyline points="6 12 9.5 12 11 9 13 15 14.5 12 18 12"/></svg>Biyolojik İyileşme</span>
+          <span style="color:rgba(255,255,255,0.32)">›</span>
+        </button>
+        <button class="menu-row" onclick="closeMenu();switchTab(2)">
+          <span style="display:flex;align-items:center;gap:12px"><svg width="18" height="18" viewBox="0 0 24 24" fill="#A78BFA"><rect x="4" y="11" width="4" height="9" rx="1.2"/><rect x="10" y="5" width="4" height="15" rx="1.2"/><rect x="16" y="8" width="4" height="12" rx="1.2"/></svg>Gelişmiş Analiz</span>
+          <span style="color:rgba(255,255,255,0.32)">›</span>
+        </button>
+        <button class="menu-row" onclick="closeMenu();switchTab(3)">
+          <span style="display:flex;align-items:center;gap:12px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F5C563" stroke-width="2.1"><circle cx="12" cy="9" r="6"/><path d="M8.5 14.5L7 22l5-2.5L17 22l-1.5-7.5"/></svg>Madalya Vitrini</span>
+          <span style="color:rgba(255,255,255,0.32)">›</span>
+        </button>
+      </div>
+
+      <!-- 2. HESAP YÖNETİMİ -->
+      <div style="font-size:10.5px;font-weight:800;color:#8E9EB5;letter-spacing:1.4px;margin:12px 0 7px 4px">HESAP YÖNETİMİ</div>
+      <div class="menu-group" style="background:rgba(255,255,255,0.03);border-color:rgba(255,255,255,0.09)">
+        <button class="menu-row" onclick="openEditProfile()">
+          <span style="display:flex;align-items:center;gap:12px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#38BDF8" stroke-width="2.1" stroke-linecap="round"><path d="M4 6h12M4 12h9M4 18h6"/><path d="M16 14l4 4m0-4l-4 4"/></svg>Bilgilerimi Düzenle</span>
+          <span style="color:rgba(255,255,255,0.32)">›</span>
+        </button>
+      </div>
+
+      <!-- 3. UYGULAMA & SİSTEM -->
+      <div style="font-size:10.5px;font-weight:800;color:#8E9EB5;letter-spacing:1.4px;margin:12px 0 7px 4px">UYGULAMA &amp; SİSTEM</div>
+      <div class="menu-group" style="background:rgba(255,255,255,0.03);border-color:rgba(255,255,255,0.09);margin-bottom:4px">
+        <button class="menu-row" onclick="openAppSettings()">
+          <span style="display:flex;align-items:center;gap:12px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#38BDF8" stroke-width="2.1" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"/><circle cx="9" cy="6" r="2" fill="#0A0E18"/><line x1="4" y1="12" x2="20" y2="12"/><circle cx="15" cy="12" r="2" fill="#0A0E18"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="10" cy="18" r="2" fill="#0A0E18"/></svg>Uygulama Ayarları</span>
+          <span style="color:rgba(255,255,255,0.32)">›</span>
+        </button>
+        <button class="menu-row" onclick="openGuideModal()">
+          <span style="display:flex;align-items:center;gap:12px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2.1" stroke-linecap="round"><path d="M2 5.5C2 4.7 2.7 4 3.5 4H9a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H3.5A1.5 1.5 0 0 1 2 16.5v-11z"/><path d="M22 5.5C22 4.7 21.3 4 20.5 4H15a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h6.5a1.5 1.5 0 0 0 1.5-1.5v-11z"/></svg>Uygulama Rehberi &amp; İpuçları</span>
+          <span style="color:rgba(255,255,255,0.32)">›</span>
+        </button>
+        <button class="menu-row" onclick="openAboutModal()">
+          <span style="display:flex;align-items:center;gap:12px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="2.1"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><circle cx="12" cy="8.5" r="0.8" fill="#94A3B8"/></svg>Hakkında</span>
+          <span style="color:rgba(255,255,255,0.32)">›</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- APP SETTINGS MODAL (Theme Mode + Replay Intro + Install) -->
+  <div id="settingsOverlay" class="overlay center hidden" onclick="if(event.target===this)closeAppSettings()">
+    <div class="dialog-card" style="text-align:left">
+      <div style="font-size:17px;font-weight:900;margin-bottom:14px;text-align:center">Uygulama Ayarları</div>
+      <div style="font-size:11px;font-weight:800;color:var(--gold);letter-spacing:1.2px;margin-bottom:6px">GÖRÜNÜM &amp; TEMA</div>
+      <div class="menu-group" style="margin-bottom:14px">
         <div class="theme-seg">
           <button id="tmAuto" class="theme-opt active" onclick="setThemeMode('auto')">Otomatik</button>
           <button id="tmGold" class="theme-opt" onclick="setThemeMode('midnight_gold')">✨ Yılbaşı</button>
           <button id="tmClassic" class="theme-opt" onclick="setThemeMode('classic')">Klasik</button>
         </div>
+        <div style="padding:0 12px 10px;font-size:11px;color:var(--muted)">
+          Otomatik modda 31 Ara 08:00 – 2 Oca 00:00 arası Yılbaşı teması, sonrasında dinamik süre renkleri açılır.
+        </div>
       </div>
-
-      <div style="font-size:10.5px;font-weight:800;color:var(--accent-soft);letter-spacing:1.4px;margin:0 0 6px 4px">HESAP & UYGULAMA</div>
-      <div class="menu-group">
-        <button class="menu-row" onclick="openEditProfile()"><span>✏️ Bilgilerimi Düzenle</span><span>›</span></button>
-        <button class="menu-row" onclick="replayIntro()"><span>✨ 2027 Simülasyonunu Tekrar İzle</span><span>›</span></button>
+      <div class="menu-group" style="margin-bottom:12px">
+        <button class="menu-row" onclick="closeAppSettings();replayIntro()"><span>✨ 2027 Simülasyonunu Tekrar İzle</span><span>›</span></button>
         <button id="pwaInstallRow" class="menu-row hidden" onclick="triggerPwaInstall()"><span>📲 Ana Ekrana Uygulama Olarak Ekle</span><span>›</span></button>
         <a id="menuApkRow" class="menu-row hidden" href="/apk" onclick="return handleApkClick(event)" style="text-decoration:none;color:var(--gold-soft)"><span>🤖 Android Tam Sürüm (APK) İndir</span><span>›</span></a>
       </div>
-
-      <div id="iosInstallHint" class="hidden" style="padding:12px 14px;border-radius:14px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.10);font-size:12px;color:rgba(255,255,255,0.82);line-height:1.45;margin-bottom:10px">
+      <div id="iosInstallHint" class="hidden" style="padding:10px 12px;border-radius:12px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.10);font-size:11.5px;color:rgba(255,255,255,0.82);line-height:1.45;margin-bottom:12px">
         <b>📱 iPhone Ana Ekrana Ekle:</b> Safari'de alttaki <b>Paylaş (⬆️)</b> simgesine dokun → <b>"Ana Ekrana Ekle"</b> seç.
       </div>
-      <button class="btn-outline" onclick="closeMenu()">Kapat</button>
+      <button class="btn-outline" onclick="closeAppSettings()">Tamam</button>
+    </div>
+  </div>
+
+  <!-- APP GUIDE MODAL -->
+  <div id="guideOverlay" class="overlay center hidden" onclick="if(event.target===this)closeGuideModal()">
+    <div class="dialog-card" style="text-align:left">
+      <div style="font-size:17px;font-weight:900;margin-bottom:12px;text-align:center">📖 Uygulama Rehberi</div>
+      <div style="font-size:12.5px;color:rgba(255,255,255,0.82);line-height:1.55;margin-bottom:14px">
+        <p style="margin:0 0 8px"><b>🎯 Ana Kadran (DETAY):</b> Ortadaki nefes madalyonuna dokunarak Yıl/Ay/Gün/Saat/Dakika/Saniye hassas sayacını açabilirsin.</p>
+        <p style="margin:0 0 8px"><b>🆘 SOS Butonu:</b> Kriz dalgası geldiğinde 4-4-4 nefes egzersiziyle sadece 3 dakikada krizi aşarsın.</p>
+        <p style="margin:0 0 8px"><b>❤️ Sağlık &amp; Analiz &amp; Ödüller:</b> Alt bardan biyolojik iyileşmeni, 2028 finansal tasarrufunu ve madalyalarını takip edebilirsin.</p>
+        <p style="margin:0"><b>✨ Yılbaşı Teması:</b> Ayarlar'dan istediğin zaman Midnight Gold Yılbaşı temasını kalıcı açabilirsin.</p>
+      </div>
+      <button class="btn-gold" onclick="closeGuideModal()">Anladım ✨</button>
+    </div>
+  </div>
+
+  <!-- ABOUT MODAL -->
+  <div id="aboutOverlay" class="overlay center hidden" onclick="if(event.target===this)closeAboutModal()">
+    <div class="dialog-card">
+      <img src="/icon.png" alt="Nefes+" style="width:64px;height:64px;border-radius:18px;border:1.5px solid rgba(245,197,99,0.5);margin-bottom:10px" />
+      <div style="font-size:19px;font-weight:900">Nefes+</div>
+      <div style="font-size:11.5px;color:var(--gold);font-weight:800;margin:3px 0 12px">2027 Yeni Yıl Hediyesi • v2027.1.1</div>
+      <p style="font-size:12.5px;color:rgba(255,255,255,0.78);line-height:1.55;margin:0 0 16px">
+        Dumansız ve daha sağlıklı bir gelecek için tamamen <b>ücretsiz, reklamsız ve üyeliksiz</b> olarak geliştirildi. Tüm verileriniz yalnızca kendi cihazınızda saklanır.
+      </p>
+      <button class="btn-outline" onclick="closeAboutModal()">Kapat</button>
     </div>
   </div>
 
@@ -1390,12 +1539,17 @@
       });
       document.getElementById('bottomBarShell').classList.toggle('hidden', id !== 'dashSection');
     }
+    let currentAct = 0;
     function setAct(i) {
+      currentAct = i;
+      const backBtn = document.getElementById('introBackBtn');
+      if (backBtn) backBtn.style.visibility = i > 0 ? 'visible' : 'hidden';
       for (let idx = 0; idx < 4; idx++) {
         document.getElementById('act' + idx).classList.toggle('hidden', idx !== i);
         document.getElementById('bar' + idx).classList.toggle('active', idx <= i);
       }
     }
+    function prevAct() { if (currentAct > 0) setAct(currentAct - 1); }
     function startWebAppFromGateway() { showOnly('introSection'); setAct(0); }
     function handleApkClick(e) {
       if (isIOS) {
@@ -1599,7 +1753,6 @@
 
       const initial = (name.trim()[0] || 'N').toUpperCase();
       document.getElementById('avatarInitial').textContent = initial;
-      document.getElementById('menuInitial').textContent = initial;
       document.getElementById('menuUserName').textContent = name;
       document.getElementById('menuRankText').textContent = getRank(days);
 
@@ -1723,11 +1876,21 @@
     }
 
     function openMenu() {
-      document.getElementById('menuApkRow').classList.toggle('hidden', isIOS);
-      document.getElementById('iosInstallHint').classList.toggle('hidden', !isIOS || isStandalone);
       document.getElementById('menuOverlay').classList.remove('hidden');
     }
     function closeMenu() { document.getElementById('menuOverlay').classList.add('hidden'); }
+
+    function openAppSettings() {
+      closeMenu();
+      document.getElementById('menuApkRow').classList.toggle('hidden', isIOS);
+      document.getElementById('iosInstallHint').classList.toggle('hidden', !isIOS || isStandalone);
+      document.getElementById('settingsOverlay').classList.remove('hidden');
+    }
+    function closeAppSettings() { document.getElementById('settingsOverlay').classList.add('hidden'); }
+    function openGuideModal() { closeMenu(); document.getElementById('guideOverlay').classList.remove('hidden'); }
+    function closeGuideModal() { document.getElementById('guideOverlay').classList.add('hidden'); }
+    function openAboutModal() { closeMenu(); document.getElementById('aboutOverlay').classList.remove('hidden'); }
+    function closeAboutModal() { document.getElementById('aboutOverlay').classList.add('hidden'); }
 
     function openEditProfile() {
       closeMenu();
