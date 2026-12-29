@@ -284,8 +284,24 @@
           window.location.href = '/apk';
         }
       });
+      // Purge any legacy root Service Worker & old HTML v1-v8 caches so /app/ (real Flutter app) is always served fresh
       if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.register('/sw.js').catch(function () {});
+        navigator.serviceWorker.getRegistrations().then(function (regs) {
+          regs.forEach(function (reg) {
+            if (reg.scope && !reg.scope.includes('/app/')) {
+              reg.unregister().catch(function () {});
+            }
+          });
+        }).catch(function () {});
+      }
+      if ('caches' in window) {
+        caches.keys().then(function (keys) {
+          keys.forEach(function (k) {
+            if (k.indexOf('nefesplus') === 0) {
+              caches.delete(k).catch(function () {});
+            }
+          });
+        }).catch(function () {});
       }
     })();
   </script>

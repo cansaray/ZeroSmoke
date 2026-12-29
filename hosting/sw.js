@@ -1,37 +1,24 @@
-const CACHE_NAME = 'nefesplus-gateway-v9';
-const ASSETS = ['/', '/index.html', '/manifest.json', '/icon.png'];
-
-self.addEventListener('install', (e) => {
-  e.waitUntil(
-    caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll(ASSETS))
-      .then(() => self.skipWaiting())
-  );
+// Self-destructing migration Service Worker (v10):
+// Purges all legacy HTML v1-v8 caches, unregisters itself, and refreshes clients onto the real Flutter Web App (/app/).
+self.addEventListener('install', () => {
+  self.skipWaiting();
 });
 
-self.addEventListener('activate', (e) => {
-  e.waitUntil(
-    caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
-      .then(() => self.clients.claim())
-  );
-});
-
-self.addEventListener('fetch', (e) => {
-  const url = new URL(e.request.url);
-  if (e.request.method !== 'GET') return;
-  // Let Flutter's own Service Worker handle /app/* and never intercept /apk redirects
-  if (url.pathname.startsWith('/app') || url.pathname.startsWith('/apk')) return;
-
-  e.respondWith(
-    fetch(e.request)
-      .then((res) => {
-        if (res && res.ok) {
-          const copy = res.clone();
-          caches.open(CACHE_NAME).then((c) => c.put(e.request, copy));
-        }
-        return res;
-      })
-      .catch(() => caches.match(e.request).then((cached) => cached || caches.match('/index.html')))
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    (async () => {
+      const keys = await caches.keys();
+      await Promise.all(keys.map((k) => caches.delete(k)));
+      await self.clients.claim();
+      const clients = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+      await self.registration.unregister();
+      for (const client of clients) {
+        try {
+          if (client.url && !client.url.includes('/app/')) {
+            await client.navigate(client.url);
+          }
+        } catch (_) {}
+      }
+    })()
   );
 });
