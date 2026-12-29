@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -13,19 +14,21 @@ import 'package:zero_smoke/features/dashboard/presentation/widgets/new_year_midn
 class _GiftCardTemplate {
   final String id;
   final String title;
+  final String subtitle;
   final String assetPath;
   final Color accentColor;
 
   const _GiftCardTemplate({
     required this.id,
     required this.title,
+    required this.subtitle,
     required this.assetPath,
     required this.accentColor,
   });
 }
 
 /// Hidden Developer Mode (5-tap unlock in AboutScreen) for 1-tap sharing of
-/// New Year 2027 greeting cards directly as clean images (user adds link manually).
+/// New Year 2027 greeting cards in their original full resolution.
 class DeveloperGiftSenderScreen extends StatefulWidget {
   const DeveloperGiftSenderScreen({super.key});
 
@@ -38,12 +41,14 @@ class _DeveloperGiftSenderScreenState extends State<DeveloperGiftSenderScreen> {
     _GiftCardTemplate(
       id: 'midnight_gold',
       title: 'Gece Altın',
+      subtitle: 'Logolu • 2027',
       assetPath: 'assets/images/gift_cards/card_midnight_gold_2027.jpg',
       accentColor: NewYear2027Service.champagneGold,
     ),
     _GiftCardTemplate(
       id: 'crimson_gold',
       title: 'Kırmızı Altın',
+      subtitle: 'Logolu • 2027',
       assetPath: 'assets/images/gift_cards/card_crimson_gold_2027.jpg',
       accentColor: Color(0xFFE11D48),
     ),
@@ -59,14 +64,20 @@ class _DeveloperGiftSenderScreenState extends State<DeveloperGiftSenderScreen> {
     setState(() => _sharingCardId = template.id);
     try {
       final ByteData data = await rootBundle.load(template.assetPath);
-      final Directory tempDir = await getTemporaryDirectory();
-      final File file = File('${tempDir.path}/nefesplus_2027_${template.id}.jpg');
-      await file.writeAsBytes(
-        data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes),
-        flush: true,
-      );
+      final Uint8List bytes =
+          data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes);
+      final String fileName = 'nefesplus_2027_${template.id}.jpg';
 
-      await Share.shareXFiles(<XFile>[XFile(file.path)]);
+      if (kIsWeb) {
+        await Share.shareXFiles(<XFile>[
+          XFile.fromData(bytes, name: fileName, mimeType: 'image/jpeg'),
+        ]);
+      } else {
+        final Directory tempDir = await getTemporaryDirectory();
+        final File file = File('${tempDir.path}/$fileName');
+        await file.writeAsBytes(bytes, flush: true);
+        await Share.shareXFiles(<XFile>[XFile(file.path)]);
+      }
 
       if (mounted) {
         setState(() => _sentCount++);
@@ -102,7 +113,7 @@ class _DeveloperGiftSenderScreenState extends State<DeveloperGiftSenderScreen> {
             const SizedBox(width: 8),
             Expanded(
               child: Text(
-                'Hediye Kartları',
+                'Yılbaşı Tebrik Kartları',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: GoogleFonts.plusJakartaSans(
@@ -138,122 +149,160 @@ class _DeveloperGiftSenderScreenState extends State<DeveloperGiftSenderScreen> {
         ],
       ),
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(18, 8, 18, 22),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
-              Text(
-                'Göndermek istediğin kartın üzerine dokun',
-                textAlign: TextAlign.center,
-                style: GoogleFonts.plusJakartaSans(
-                  fontSize: 13.5,
-                  fontWeight: FontWeight.w800,
-                  color: NewYear2027Service.champagneGold,
+              // Subtle Header Hint
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.04),
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
                 ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                'Kart birebir yüksek çözünürlüklü görsel olarak paylaşılır; linki WhatsApp açıklamasına ekleyebilirsin.',
-                textAlign: TextAlign.center,
-                style: GoogleFonts.plusJakartaSans(
-                  fontSize: 11.5,
-                  color: Colors.white60,
-                  height: 1.35,
+                child: Row(
+                  children: <Widget>[
+                    const Icon(
+                      Icons.touch_app_rounded,
+                      size: 16,
+                      color: NewYear2027Service.champagneGold,
+                    ),
+                    const SizedBox(width: 9),
+                    Expanded(
+                      child: Text(
+                        'Bir karta dokunun; tam boyutlu orijinal görsel doğrudan paylaşılır.',
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: Colors.white70,
+                          height: 1.35,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
               const SizedBox(height: 18),
 
-              // Two Full-Focus Tap-to-Share Cards
-              Expanded(
-                child: Row(
-                  children: List<Widget>.generate(_templates.length, (int i) {
-                    final _GiftCardTemplate t = _templates[i];
-                    final bool isBusy = _sharingCardId == t.id;
-                    return Expanded(
-                      child: Padding(
-                        padding: EdgeInsets.only(right: i == 0 ? 12 : 0),
-                        child: GestureDetector(
-                          onTap: () => _shareCardDirectly(t),
-                          child: Container(
-                            padding: const EdgeInsets.all(8),
-                            decoration: BoxDecoration(
-                              color: t.accentColor.withValues(alpha: 0.12),
-                              borderRadius: BorderRadius.circular(20),
-                              border: Border.all(
-                                color: t.accentColor.withValues(alpha: 0.55),
-                                width: 1.4,
-                              ),
-                              boxShadow: <BoxShadow>[
-                                BoxShadow(
-                                  color: t.accentColor.withValues(alpha: 0.18),
-                                  blurRadius: 16,
-                                ),
-                              ],
+              // Compact Equal Square Thumbnails (1:1) Side by Side
+              Row(
+                children: List<Widget>.generate(_templates.length, (int i) {
+                  final _GiftCardTemplate t = _templates[i];
+                  final bool isBusy = _sharingCardId == t.id;
+
+                  return Expanded(
+                    child: Padding(
+                      padding: EdgeInsets.only(
+                        right: i == 0 ? 7 : 0,
+                        left: i == 1 ? 7 : 0,
+                      ),
+                      child: GestureDetector(
+                        onTap: () => _shareCardDirectly(t),
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 180),
+                          padding: const EdgeInsets.all(10),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF101726),
+                            borderRadius: BorderRadius.circular(20),
+                            border: Border.all(
+                              color: t.accentColor.withValues(alpha: isBusy ? 0.85 : 0.42),
+                              width: 1.2,
                             ),
-                            child: Column(
-                              children: <Widget>[
-                                Expanded(
-                                  child: Stack(
-                                    fit: StackFit.expand,
-                                    children: <Widget>[
-                                      ClipRRect(
-                                        borderRadius: BorderRadius.circular(14),
-                                        child: Image.asset(
-                                          t.assetPath,
-                                          fit: BoxFit.cover,
-                                        ),
-                                      ),
-                                      if (isBusy)
-                                        Container(
-                                          decoration: BoxDecoration(
-                                            color: Colors.black.withValues(alpha: 0.55),
-                                            borderRadius: BorderRadius.circular(14),
-                                          ),
-                                          child: const Center(
-                                            child: CircularProgressIndicator(
-                                              strokeWidth: 2.5,
-                                              color: NewYear2027Service.champagneGold,
-                                            ),
-                                          ),
-                                        ),
-                                    ],
-                                  ),
-                                ),
-                                const SizedBox(height: 10),
-                                Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
+                            boxShadow: <BoxShadow>[
+                              BoxShadow(
+                                color: t.accentColor.withValues(alpha: 0.14),
+                                blurRadius: 16,
+                                offset: const Offset(0, 6),
+                              ),
+                            ],
+                          ),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: <Widget>[
+                              AspectRatio(
+                                aspectRatio: 1.0,
+                                child: Stack(
+                                  fit: StackFit.expand,
                                   children: <Widget>[
-                                    Icon(
-                                      Icons.send_rounded,
-                                      size: 14,
-                                      color: t.accentColor,
+                                    ClipRRect(
+                                      borderRadius: BorderRadius.circular(14),
+                                      child: Image.asset(
+                                        t.assetPath,
+                                        fit: BoxFit.cover,
+                                        alignment: const Alignment(0.0, -0.15),
+                                      ),
                                     ),
-                                    const SizedBox(width: 6),
-                                    Flexible(
-                                      child: Text(
-                                        t.title,
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: GoogleFonts.plusJakartaSans(
-                                          fontSize: 13,
-                                          fontWeight: FontWeight.w800,
-                                          color: Colors.white,
+                                    // Subtle top-right share pill icon
+                                    Positioned(
+                                      top: 8,
+                                      right: 8,
+                                      child: Container(
+                                        width: 28,
+                                        height: 28,
+                                        decoration: BoxDecoration(
+                                          color: const Color(0xFF070B14).withValues(alpha: 0.72),
+                                          shape: BoxShape.circle,
+                                          border: Border.all(
+                                            color: t.accentColor.withValues(alpha: 0.65),
+                                            width: 1,
+                                          ),
+                                        ),
+                                        child: Icon(
+                                          Icons.send_rounded,
+                                          size: 13,
+                                          color: t.accentColor,
                                         ),
                                       ),
                                     ),
+                                    if (isBusy)
+                                      Container(
+                                        decoration: BoxDecoration(
+                                          color: Colors.black.withValues(alpha: 0.55),
+                                          borderRadius: BorderRadius.circular(14),
+                                        ),
+                                        child: const Center(
+                                          child: CircularProgressIndicator(
+                                            strokeWidth: 2.4,
+                                            color: NewYear2027Service.champagneGold,
+                                          ),
+                                        ),
+                                      ),
                                   ],
                                 ),
-                              ],
-                            ),
+                              ),
+                              const SizedBox(height: 10),
+                              Text(
+                                t.title,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: GoogleFonts.plusJakartaSans(
+                                  fontSize: 13.5,
+                                  fontWeight: FontWeight.w800,
+                                  color: Colors.white,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                t.subtitle,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: GoogleFonts.plusJakartaSans(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w600,
+                                  color: t.accentColor.withValues(alpha: 0.85),
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       ),
-                    );
-                  }),
-                ),
+                    ),
+                  );
+                }),
               ),
-              const SizedBox(height: 18),
+              const SizedBox(height: 22),
 
               // Midnight 2027 Countdown & Celebration Preview Trigger
               Consumer(

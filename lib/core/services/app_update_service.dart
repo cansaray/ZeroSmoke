@@ -29,7 +29,7 @@ class AppUpdateService {
   AppUpdateService._();
 
   /// Keep in sync with GitHub Release tag whenever publishing a new release.
-  static const String currentReleaseTag = 'v2027.1.3';
+  static const String currentReleaseTag = 'v2027.1.4';
   static const String _latestReleaseApiUrl =
       'https://api.github.com/repos/cansaray/ZeroSmoke/releases/latest';
   static const String _fallbackApkUrl = 'https://nefesplus.web.app/apk';
