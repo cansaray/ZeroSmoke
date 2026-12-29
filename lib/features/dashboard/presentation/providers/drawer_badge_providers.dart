@@ -1,4 +1,5 @@
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -7,7 +8,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 class UnreadNotificationsNotifier extends Notifier<int> {
   @override
   int build() {
-    _initializeFcmListeners();
+    if (!kIsWeb) {
+      _initializeFcmListeners();
+    }
     return 0;
   }
 

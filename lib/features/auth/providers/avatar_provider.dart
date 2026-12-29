@@ -69,6 +69,7 @@ class AvatarNotifier extends StateNotifier<String?> {
   static const String _keyAvatar = 'user_avatar_path';
 
   Future<void> _loadAvatar() async {
+    if (kIsWeb) return;
     final SharedPreferences prefs = await SharedPreferences.getInstance();
     final String? path = prefs.getString(_keyAvatar);
     if (path != null && File(path).existsSync()) {

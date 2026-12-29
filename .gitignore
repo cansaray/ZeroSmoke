@@ -34,6 +34,7 @@ analysis.log
 analysis.txt
 coverage/
 .artifacts/
+hosting/app/
 android/key.properties
 *.jks
 *.keystore

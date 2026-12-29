@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -28,7 +29,7 @@ class AppUpdateService {
   AppUpdateService._();
 
   /// Keep in sync with GitHub Release tag whenever publishing a new release.
-  static const String currentReleaseTag = 'v2027.1.1';
+  static const String currentReleaseTag = 'v2027.1.2';
   static const String _latestReleaseApiUrl =
       'https://api.github.com/repos/cansaray/ZeroSmoke/releases/latest';
   static const String _fallbackApkUrl = 'https://nefesplus.web.app/apk';
@@ -130,6 +131,21 @@ class AppUpdateService {
     BuildContext context, {
     bool manual = false,
   }) async {
+    if (kIsWeb) {
+      if (manual && context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'Web sürümünüz her zaman en güncel haldedir! ($currentReleaseTag)',
+              style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w700),
+            ),
+            backgroundColor: const Color(0xFF10B981),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
+      return;
+    }
     if (!manual && _checkedThisSession) return;
     _checkedThisSession = true;
 

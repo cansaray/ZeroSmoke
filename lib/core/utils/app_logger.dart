@@ -32,7 +32,7 @@ class AppLogger {
       if (stackTrace != null) {
         debugPrint(stackTrace.toString());
       }
-    } else if (error != null) {
+    } else if (!kIsWeb && error != null) {
       try {
         unawaited(
           FirebaseCrashlytics.instance.recordError(

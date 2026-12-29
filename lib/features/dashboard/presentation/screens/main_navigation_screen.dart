@@ -1,4 +1,5 @@
 import 'dart:ui';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -671,7 +672,7 @@ class _MenuHeaderProfileWidget extends ConsumerWidget {
                     ],
                   ),
                   child: ClipOval(
-                    child: avatarPath != null && File(avatarPath).existsSync()
+                    child: !kIsWeb && avatarPath != null && File(avatarPath).existsSync()
                         ? Image.file(
                             File(avatarPath),
                             fit: BoxFit.cover,

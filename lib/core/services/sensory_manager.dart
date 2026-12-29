@@ -1,4 +1,5 @@
 import 'package:audioplayers/audioplayers.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:vibration/vibration.dart';
@@ -93,7 +94,7 @@ class SensoryManager {
           await HapticFeedback.heavyImpact();
           break;
         case SensoryHapticType.heartbeat:
-          if (await Vibration.hasVibrator()) {
+          if (!kIsWeb && await Vibration.hasVibrator()) {
             await Vibration.vibrate(
               pattern: <int>[0, 100, 200, 100, 500, 100, 200, 100],
               intensities: <int>[0, 255, 0, 255, 0, 255, 0, 255],
@@ -103,7 +104,7 @@ class SensoryManager {
           }
           break;
         case SensoryHapticType.heavyPattern:
-          if (await Vibration.hasVibrator()) {
+          if (!kIsWeb && await Vibration.hasVibrator()) {
             await Vibration.vibrate(
               pattern: <int>[0, 150, 100, 250, 100, 400],
               intensities: <int>[0, 255, 0, 255, 0, 255],

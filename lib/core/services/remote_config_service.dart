@@ -8,20 +8,28 @@ import '../models/seasonal_config.dart';
 final Provider<RemoteConfigService> remoteConfigServiceProvider = Provider<RemoteConfigService>((ProviderRef<RemoteConfigService> ref) => RemoteConfigService());
 
 class RemoteConfigService {
-  final FirebaseRemoteConfig _remoteConfig = FirebaseRemoteConfig.instance;
-
   static const String _kQuotesKey = 'motivation_quotes';
   static const String _kSeasonalConfigKey = 'seasonal_config';
 
-  Future<void> initialize() async {
+  FirebaseRemoteConfig? get _remoteConfig {
+    if (kIsWeb) return null;
     try {
-      await _remoteConfig.setConfigSettings(RemoteConfigSettings(
+      return FirebaseRemoteConfig.instance;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> initialize() async {
+    final FirebaseRemoteConfig? rc = _remoteConfig;
+    if (rc == null) return;
+    try {
+      await rc.setConfigSettings(RemoteConfigSettings(
         fetchTimeout: const Duration(minutes: 1),
         minimumFetchInterval: kDebugMode ? const Duration(minutes: 5) : const Duration(hours: 12),
       ));
 
-      // Set default values if needed
-      await _remoteConfig.setDefaults(<String, dynamic>{
+      await rc.setDefaults(<String, dynamic>{
         _kQuotesKey: '[]',
         _kSeasonalConfigKey: json.encode(<String, Object>{
           'theme_name': 'default',
@@ -36,8 +44,10 @@ class RemoteConfigService {
   }
 
   Future<bool> fetchAndActivate() async {
+    final FirebaseRemoteConfig? rc = _remoteConfig;
+    if (rc == null) return false;
     try {
-      return await _remoteConfig.fetchAndActivate();
+      return await rc.fetchAndActivate();
     } catch (e) {
       debugPrint('RemoteConfig fetch failed: $e');
       return false;
@@ -45,7 +55,9 @@ class RemoteConfigService {
   }
 
   List<Quote> getRemoteQuotes() {
-    final String quotesJson = _remoteConfig.getString(_kQuotesKey);
+    final FirebaseRemoteConfig? rc = _remoteConfig;
+    if (rc == null) return <Quote>[];
+    final String quotesJson = rc.getString(_kQuotesKey);
     if (quotesJson.isEmpty || quotesJson == '[]') return <Quote>[];
 
     try {
@@ -58,7 +70,9 @@ class RemoteConfigService {
   }
 
   SeasonalConfig getSeasonalConfig() {
-    final String configJson = _remoteConfig.getString(_kSeasonalConfigKey);
+    final FirebaseRemoteConfig? rc = _remoteConfig;
+    if (rc == null) return SeasonalConfig(themeName: 'default');
+    final String configJson = rc.getString(_kSeasonalConfigKey);
     try {
       final Map<String, dynamic> decoded = json.decode(configJson);
       return SeasonalConfig.fromJson(decoded);

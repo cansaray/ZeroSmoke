@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:math' as math;
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -27,6 +28,7 @@ class NotificationService {
   ];
 
   static Future<void> initialize() async {
+    if (kIsWeb) return;
     tz.initializeTimeZones();
 
     const AndroidInitializationSettings initializationSettingsAndroid =
@@ -46,6 +48,7 @@ class NotificationService {
   /// Requests Android 13+ notification permission politely when the user reaches the dashboard,
   /// so it never interrupts the splash, New Year 2027 intro, or onboarding flow.
   static Future<void> requestPermissionIfNeeded() async {
+    if (kIsWeb) return;
     final AndroidFlutterLocalNotificationsPlugin? androidImplementation =
         _notificationsPlugin.resolvePlatformSpecificImplementation<
             AndroidFlutterLocalNotificationsPlugin>();
@@ -175,6 +178,7 @@ class NotificationService {
 
   /// Schedules 4 quad-daily recurring mood check-in notifications with Quick Action Buttons
   static Future<void> scheduleDailyMoodNotifications() async {
+    if (kIsWeb) return;
     await cancelDailyMoodNotifications();
 
     const AndroidNotificationDetails androidDetails = AndroidNotificationDetails(
@@ -251,6 +255,7 @@ class NotificationService {
   /// Adaptive Quiet Hours Engine (Anti-Spam Logic)
   /// Suppresses the upcoming notification if the user logged their mood manually within an active window
   static Future<void> suppressUpcomingMoodReminderForSlot(DateTime moodLoggedTime) async {
+    if (kIsWeb) return;
     final List<TimeOfDay> customTimes = await loadCustomNotificationTimes();
 
     for (int i = 0; i < customTimes.length; i++) {
@@ -277,6 +282,7 @@ class NotificationService {
 
   /// Cancels all 4 scheduled quad-daily mood check-in notifications
   static Future<void> cancelDailyMoodNotifications() async {
+    if (kIsWeb) return;
     for (final int id in _moodNotificationIds) {
       await _notificationsPlugin.cancel(id);
     }
@@ -287,6 +293,7 @@ class NotificationService {
     required String title,
     required String body,
   }) async {
+    if (kIsWeb) return;
     const AndroidNotificationDetails androidPlatformChannelSpecifics =
         AndroidNotificationDetails(
       'milestone_channel',
@@ -376,6 +383,7 @@ class NotificationService {
 
   /// Cancels all scheduled proactive crisis-hour notifications
   static Future<void> cancelCrisisHourNotifications() async {
+    if (kIsWeb) return;
     for (final int id in _crisisNotificationIds) {
       await _notificationsPlugin.cancel(id);
     }
@@ -386,6 +394,7 @@ class NotificationService {
     List<String> selectedCrisisHours, {
     bool isTurkish = true,
   }) async {
+    if (kIsWeb) return;
     await cancelCrisisHourNotifications();
     if (selectedCrisisHours.isEmpty) return;
 
@@ -446,6 +455,7 @@ class NotificationService {
   /// Schedules a one-shot New Year's Eve notification at Dec 31, 2026 23:59:00
   /// inviting the user into the app for the live 10-second 2027 countdown & celebration.
   static Future<void> scheduleNewYear2027CountdownNotification() async {
+    if (kIsWeb) return;
     const int notificationId = 2027;
     final tz.TZDateTime now = tz.TZDateTime.now(tz.local);
     final tz.TZDateTime targetTime = tz.TZDateTime(tz.local, 2026, 12, 31, 23, 59);

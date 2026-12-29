@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'dart:async';
 import 'dart:io';
@@ -835,7 +836,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                               ? displayName.substring(0, 1).toUpperCase()
                               : 'N';
                           final bool hasAvatarFile =
-                              avatarPath != null && File(avatarPath).existsSync();
+                              !kIsWeb && avatarPath != null && File(avatarPath).existsSync();
 
                           return Tooltip(
                             message: ref.watch(localeProvider).languageCode == 'tr'

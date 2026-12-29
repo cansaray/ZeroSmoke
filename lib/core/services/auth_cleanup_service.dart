@@ -44,10 +44,7 @@ class AuthCleanupService {
           final PreferencesService prefs = ref.read(preferencesServiceProvider);
           await prefs.clearAll();
 
-          final isar = await ref.read(isarServiceProvider).db;
-          await isar.writeTxn(() async {
-            await isar.clear();
-          });
+          await ref.read(isarServiceProvider).clearAllData();
           ref.invalidate(dashboardNotifierProvider);
         }, 'Local Database & Preferences Wipe'),
       ]);

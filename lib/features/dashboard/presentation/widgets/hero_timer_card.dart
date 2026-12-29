@@ -436,6 +436,20 @@ class HeroTimerCard extends ConsumerWidget {
             child: Builder(
               builder: (BuildContext context) {
                 final bool isNewYear = NewYear2027Service.isNewYearWindow();
+                final bool bothVerticalUnits = showTopHour && showBottomMinute;
+                final bool anyVerticalUnit = showTopHour || showBottomMinute;
+                final double medallionSize = bothVerticalUnits
+                    ? 34.0
+                    : (anyVerticalUnit ? 40.0 : 48.0);
+                final double iconSize = bothVerticalUnits
+                    ? 18.0
+                    : (anyVerticalUnit ? 22.0 : 28.0);
+                final double detailGap = bothVerticalUnits
+                    ? 2.0
+                    : (anyVerticalUnit ? 3.0 : 5.0);
+                final double detailFontSize = bothVerticalUnits ? 7.2 : 8.5;
+                final double detailChevronSize = bothVerticalUnits ? 9.5 : 11.0;
+
                 final Widget centerEmblem = isNewYear
                     ? ShaderMask(
                         blendMode: BlendMode.srcIn,
@@ -452,19 +466,21 @@ class HeroTimerCard extends ConsumerWidget {
                         child: BreathingNefesIcon(
                           primaryColor: Colors.white,
                           seconds: seconds,
+                          size: iconSize,
                         ),
                       )
                     : BreathingNefesIcon(
                         primaryColor: primaryColor,
                         seconds: seconds,
+                        size: iconSize,
                       );
 
                 return Column(
                   mainAxisSize: MainAxisSize.min,
                   children: <Widget>[
                     Container(
-                      width: 52,
-                      height: 52,
+                      width: medallionSize,
+                      height: medallionSize,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         gradient: RadialGradient(
@@ -483,31 +499,31 @@ class HeroTimerCard extends ConsumerWidget {
                           BoxShadow(
                             color: (isNewYear ? NewYear2027Service.champagneGold : primaryColor)
                                 .withValues(alpha: 0.18),
-                            blurRadius: 14,
+                            blurRadius: bothVerticalUnits ? 10 : 14,
                           ),
                         ],
                       ),
                       child: Center(child: centerEmblem),
                     ),
-                    const SizedBox(height: 5),
+                    SizedBox(height: detailGap),
                     Row(
                       mainAxisSize: MainAxisSize.min,
                       children: <Widget>[
                         Text(
                           activeLang == 'tr' ? 'DETAY' : 'DETAILS',
                           style: GoogleFonts.plusJakartaSans(
-                            fontSize: 8.5,
+                            fontSize: detailFontSize,
                             fontWeight: FontWeight.w800,
                             color: (isNewYear
                                     ? const Color(0xFFFFE59E)
                                     : primaryColor)
                                 .withValues(alpha: 0.80),
-                            letterSpacing: 1.5,
+                            letterSpacing: bothVerticalUnits ? 1.1 : 1.5,
                           ),
                         ),
                         Icon(
                           Icons.chevron_right_rounded,
-                          size: 11,
+                          size: detailChevronSize,
                           color: (isNewYear
                                   ? const Color(0xFFFFE59E)
                                   : primaryColor)
@@ -550,7 +566,7 @@ class HeroTimerCard extends ConsumerWidget {
 
           if (showTopHour)
             Positioned(
-              top: 63.0,
+              top: 56.0,
               left: 0,
               right: 0,
               child: Column(
@@ -561,7 +577,7 @@ class HeroTimerCard extends ConsumerWidget {
                   Text(
                     hours.toString().padLeft(2, '0'),
                     style: GoogleFonts.rajdhani(
-                      fontSize: 32,
+                      fontSize: 28,
                       fontWeight: FontWeight.w800,
                       color: Colors.white,
                       height: 1.0,
@@ -577,7 +593,7 @@ class HeroTimerCard extends ConsumerWidget {
                   Text(
                     DynamicTranslations.get(activeLang, (hours == 0 || hours == 1) ? 'unit_hour' : 'unit_hour_plural'),
                     style: GoogleFonts.plusJakartaSans(
-                      fontSize: 10.5,
+                      fontSize: 10.0,
                       fontWeight: FontWeight.w900,
                       color: Colors.white.withValues(alpha: 0.5),
                       letterSpacing: 2.0,
@@ -589,7 +605,7 @@ class HeroTimerCard extends ConsumerWidget {
 
           if (showBottomMinute)
             Positioned(
-              bottom: 63.0,
+              bottom: 56.0,
               left: 0,
               right: 0,
               child: Column(
@@ -600,7 +616,7 @@ class HeroTimerCard extends ConsumerWidget {
                   Text(
                     minutes.toString().padLeft(2, '0'),
                     style: GoogleFonts.rajdhani(
-                      fontSize: 32,
+                      fontSize: 28,
                       fontWeight: FontWeight.w800,
                       color: Colors.white,
                       height: 1.0,
@@ -616,7 +632,7 @@ class HeroTimerCard extends ConsumerWidget {
                   Text(
                     DynamicTranslations.get(activeLang, (minutes == 0 || minutes == 1) ? 'unit_minute' : 'unit_minute_plural'),
                     style: GoogleFonts.plusJakartaSans(
-                      fontSize: 10.5,
+                      fontSize: 10.0,
                       fontWeight: FontWeight.w900,
                       color: Colors.white.withValues(alpha: 0.5),
                       letterSpacing: 2.0,

@@ -101,23 +101,29 @@ void main() {
     () async {
       WidgetsFlutterBinding.ensureInitialized();
 
-      // Lock app orientation strictly to Portrait mode (Portrait Up & Portrait Down)
-      await SystemChrome.setPreferredOrientations(<DeviceOrientation>[
-        DeviceOrientation.portraitUp,
-        DeviceOrientation.portraitDown,
-      ]);
+      // Lock app orientation strictly to Portrait mode on mobile devices
+      if (!kIsWeb) {
+        await SystemChrome.setPreferredOrientations(<DeviceOrientation>[
+          DeviceOrientation.portraitUp,
+          DeviceOrientation.portraitDown,
+        ]);
+      }
 
       // Automated Memory Cleanup Guard & Image Cache Boundaries (50 MB Max)
       MemoryCleanupGuard.instance.initialize();
-      HomeWidgetService.initialize();
+      if (!kIsWeb) {
+        HomeWidgetService.initialize();
+      }
 
       // Parallel Execution of Core Critical Startup Services
-      final List<dynamic> initResults = await Future.wait<dynamic>(<Future<dynamic>>[
-        Firebase.initializeApp(),
-        SharedPreferences.getInstance(),
-      ]);
-
-      final SharedPreferences prefs = initResults[1] as SharedPreferences;
+      if (!kIsWeb) {
+        try {
+          await Firebase.initializeApp();
+        } catch (e, stack) {
+          AppLogger.error('Firebase init failed', error: e, stackTrace: stack, tag: 'Startup');
+        }
+      }
+      final SharedPreferences prefs = await SharedPreferences.getInstance();
       const FlutterSecureStorage secureStorage = FlutterSecureStorage();
 
       final ProviderContainer container = ProviderContainer(
@@ -133,22 +139,29 @@ void main() {
         ],
       );
 
-      // Crashlytics Global Handlers
+      // Crashlytics Global Handlers (native only)
       FlutterError.onError = (FlutterErrorDetails errorDetails) {
         if (kDebugMode) {
           FlutterError.presentError(errorDetails);
         }
-        FirebaseCrashlytics.instance.recordFlutterFatalError(errorDetails);
+        if (!kIsWeb) {
+          FirebaseCrashlytics.instance.recordFlutterFatalError(errorDetails);
+        }
       };
       PlatformDispatcher.instance.onError = (Object error, StackTrace stack) {
-        FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
+        if (!kIsWeb) {
+          FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
+        }
         return true;
       };
 
-      FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
+      if (!kIsWeb) {
+        FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
+      }
 
-      // Lazy Date Formatting Initialization for Current System Locale
+      // Lazy Date Formatting Initialization for Turkish & Current System Locale
       final String activeLocale = Intl.getCurrentLocale();
+      unawaited(initializeDateFormatting('tr_TR'));
       unawaited(initializeDateFormatting(activeLocale));
 
       // Immediate Frame Render
@@ -172,16 +185,21 @@ void main() {
 
 Future<void> _initializeDeferredServices(ProviderContainer container) async {
   try {
-    await Future.wait<dynamic>(<Future<dynamic>>[
+    final List<Future<dynamic>> tasks = <Future<dynamic>>[
       NewYear2027Service.initThemeMode(),
-      container.read(remoteConfigServiceProvider).initialize(),
-      NotificationService.initialize().then((_) => NotificationService.scheduleNewYear2027CountdownNotification()),
       MotivationService.initialize(),
-      Workmanager().initialize(callbackDispatcher),
       CurrencyRateService.precacheOnAppLaunch(),
       CurrencyFormatter.initSymbol(),
       _precacheFonts(),
-    ]);
+    ];
+    if (!kIsWeb) {
+      tasks.addAll(<Future<dynamic>>[
+        container.read(remoteConfigServiceProvider).initialize(),
+        NotificationService.initialize().then((_) => NotificationService.scheduleNewYear2027CountdownNotification()),
+        Workmanager().initialize(callbackDispatcher),
+      ]);
+    }
+    await Future.wait<dynamic>(tasks);
   } catch (e, stack) {
     AppLogger.error('Deferred service initialization error', error: e, stackTrace: stack, tag: 'Startup');
   }

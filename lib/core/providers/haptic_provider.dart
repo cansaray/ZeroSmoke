@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:vibration/vibration.dart';
@@ -5,6 +6,15 @@ import 'package:vibration/vibration.dart';
 final hapticProvider = Provider((ref) => HapticManager());
 
 class HapticManager {
+  Future<bool> _canVibrate() async {
+    if (kIsWeb) return false;
+    try {
+      return await Vibration.hasVibrator();
+    } catch (_) {
+      return false;
+    }
+  }
+
   Future<void> light() async => HapticFeedback.lightImpact();
   Future<void> medium() async => HapticFeedback.mediumImpact();
   Future<void> heavy() async => HapticFeedback.heavyImpact();
@@ -12,7 +22,7 @@ class HapticManager {
   Future<void> vibrate() async => HapticFeedback.vibrate();
 
   Future<void> success() async {
-    if (await Vibration.hasVibrator()) {
+    if (await _canVibrate()) {
       Vibration.vibrate(pattern: [0, 50, 100, 50]);
     } else {
       medium();
@@ -20,7 +30,7 @@ class HapticManager {
   }
 
   Future<void> error() async {
-    if (await Vibration.hasVibrator()) {
+    if (await _canVibrate()) {
       Vibration.vibrate(pattern: [0, 50, 100, 50, 100, 50]);
     } else {
       heavy();
@@ -28,7 +38,7 @@ class HapticManager {
   }
   
   Future<void> heartbeat() async {
-    if (await Vibration.hasVibrator()) {
+    if (await _canVibrate()) {
       Vibration.vibrate(pattern: [0, 100, 200, 100], intensities: [0, 255, 0, 255]);
     } else {
       heavy();
@@ -36,7 +46,7 @@ class HapticManager {
   }
 
   Future<void> rhythmicPulse(int bpm) async {
-    if (await Vibration.hasVibrator()) {
+    if (await _canVibrate()) {
       final int period = (60000 / bpm).round();
       final int onTime = (period * 0.2).round();
       final int offTime = (period * 0.8).round();
@@ -52,7 +62,7 @@ class HapticManager {
 
   /// Kademeli Haptic Feedback: Kullanıcının sigarasız gün sayısına göre titreşim şiddeti ve deseni değişir.
   Future<void> levelUp(int days) async {
-    if (await Vibration.hasVibrator()) {
+    if (await _canVibrate()) {
       if (days >= 365) {
         // Altın Yıl: Görkemli ve uzun ritim
         Vibration.vibrate(pattern: [0, 100, 100, 100, 100, 300], intensities: [0, 128, 0, 180, 0, 255]);

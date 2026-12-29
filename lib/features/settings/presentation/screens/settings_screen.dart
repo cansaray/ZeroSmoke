@@ -1,6 +1,7 @@
 import 'dart:ui';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -820,7 +821,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       ),
                     ],
 
-                    if (FirebaseAuth.instance.currentUser != null) ...<Widget>[
+                    if (!kIsWeb && FirebaseAuth.instance.currentUser != null) ...<Widget>[
                       Divider(
                         color: Colors.white.withValues(alpha: 0.06),
                         height: 1,

@@ -17,7 +17,7 @@ class HomeWidgetService {
     required int hours,
     required PreferencesService prefService,
   }) async {
-    if (!prefService.liveWidgetsEnabled) return;
+    if (kIsWeb || !prefService.liveWidgetsEnabled) return;
 
     try {
       final String smokeTime = days > 0 ? "$days Gün $hours Saat" : "$hours Saat";

@@ -167,11 +167,13 @@ class _CenterWatermarkIconWidgetState extends State<CenterWatermarkIconWidget>
 class BreathingNefesIcon extends StatefulWidget {
   final Color primaryColor;
   final int seconds;
+  final double size;
 
   const BreathingNefesIcon({
     super.key,
     required this.primaryColor,
     this.seconds = 0,
+    this.size = 28.0,
   });
 
   @override
@@ -273,10 +275,10 @@ class _BreathingNefesIconState extends State<BreathingNefesIcon>
                   ],
                 ).createShader(bounds);
               },
-              child: const Icon(
+              child: Icon(
                 Icons.air_rounded,
                 color: Colors.white,
-                size: 48, // Logo boyutu biraz büyütüldü (42 -> 48)
+                size: widget.size,
               ),
             ),
           ),
