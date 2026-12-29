@@ -529,6 +529,52 @@
     }
     .prec-num { font-family: 'Rajdhani', sans-serif; font-size: 27px; font-weight: 800; color: var(--accent-soft); line-height: 1; }
     .prec-lbl { font-size: 9px; font-weight: 800; color: var(--muted); letter-spacing: 1px; margin-top: 3px; }
+
+    /* Custom 100% Turkish Midnight Gold Date & 24h Time Picker */
+    .dt-trigger {
+      width: 100%; padding: 12px 13px; border-radius: 13px; cursor: pointer;
+      border: 1px solid rgba(255,255,255,0.14); background: rgba(255,255,255,0.05);
+      color: #fff; font-family: inherit; font-size: 13.5px; font-weight: 700;
+      display: flex; align-items: center; justify-content: space-between; text-align: left;
+    }
+    .dt-trigger:active { border-color: var(--gold); }
+    .cal-head {
+      display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px;
+    }
+    .cal-nav {
+      width: 34px; height: 34px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(255,255,255,0.05); color: #fff; font-size: 18px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .cal-weekdays, .cal-days {
+      display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center;
+    }
+    .cal-weekdays span { font-size: 10px; font-weight: 800; color: var(--muted); padding-bottom: 4px; }
+    .cal-day {
+      height: 34px; border-radius: 10px; border: 1px solid transparent; background: transparent;
+      color: rgba(255,255,255,0.85); font-family: inherit; font-size: 12.5px; font-weight: 700;
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+    }
+    .cal-day.today { border-color: rgba(var(--accent-rgb), 0.45); color: var(--accent-soft); }
+    .cal-day.selected {
+      background: var(--gold); color: #090D16; font-weight: 900;
+      box-shadow: 0 0 12px rgba(245,197,99,0.45);
+    }
+    .cal-day.empty { pointer-events: none; }
+    .time-bar {
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+      margin: 14px 0 16px; padding: 10px 12px; border-radius: 14px;
+      background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.10);
+    }
+    .time-step {
+      width: 34px; height: 34px; border-radius: 10px; border: 1px solid rgba(245,197,99,0.32);
+      background: rgba(245,197,99,0.10); color: var(--gold-soft); font-size: 18px; font-weight: 800;
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+    }
+    .time-val {
+      font-family: 'Rajdhani', sans-serif; font-size: 30px; font-weight: 800;
+      min-width: 38px; text-align: center; color: #fff; font-variant-numeric: tabular-nums;
+    }
   </style>
 </head>
 <body>
@@ -784,7 +830,10 @@
             <button type="button" class="preset-btn" id="preMorning" onclick="setQuitPreset('morning')">Bugün Sabah</button>
             <button type="button" class="preset-btn" id="pre2027" onclick="setQuitPreset('ny2027')">✨ 2027 Başı</button>
           </div>
-          <input id="obQuitDate" type="datetime-local" class="input-field" />
+          <button type="button" class="dt-trigger" onclick="openTrDatePicker('onboarding')">
+            <span id="obQuitDateText">29 Aralık 2026 • 22:30</span>
+            <span style="color:var(--gold)">📅</span>
+          </button>
         </div>
 
         <div>
@@ -1160,11 +1209,49 @@
         </div>
       </div>
       <div style="margin-bottom:16px">
-        <label class="field-label" for="edQuitDate">Bırakma Tarihi & Saati</label>
-        <input id="edQuitDate" type="datetime-local" class="input-field" />
+        <label class="field-label">Bırakma Tarihi &amp; Saati</label>
+        <button type="button" class="dt-trigger" onclick="openTrDatePicker('edit')">
+          <span id="edQuitDateText">29 Aralık 2026 • 22:30</span>
+          <span style="color:var(--gold)">📅</span>
+        </button>
       </div>
       <button class="btn-gold" onclick="saveEditProfile()">Kaydet ✓</button>
       <button class="skip-btn" style="width:100%;margin-top:6px" onclick="closeEditProfile()">İptal</button>
+    </div>
+  </div>
+
+  <!-- CUSTOM 100% TURKISH DATE & 24-HOUR TIME PICKER MODAL -->
+  <div id="dtPickerOverlay" class="overlay center hidden" style="z-index:105" onclick="if(event.target===this)closeTrDatePicker()">
+    <div class="dialog-card">
+      <div style="font-size:11px;font-weight:900;letter-spacing:1.4px;color:var(--gold);margin-bottom:8px">TARİH VE SAAT SEÇ</div>
+      <div class="cal-head">
+        <button type="button" class="cal-nav" onclick="shiftCalMonth(-1)">‹</button>
+        <div id="calMonthLabel" style="font-size:15px;font-weight:900;color:#fff">Aralık 2026</div>
+        <button type="button" class="cal-nav" onclick="shiftCalMonth(1)">›</button>
+      </div>
+      <div class="cal-weekdays">
+        <span>Pzt</span><span>Sal</span><span>Çar</span><span>Per</span><span>Cum</span><span>Cmt</span><span>Paz</span>
+      </div>
+      <div id="calDaysGrid" class="cal-days"></div>
+
+      <div class="time-bar">
+        <div style="display:flex;align-items:center;gap:6px">
+          <button type="button" class="time-step" onclick="adjustPickerTime(-1,0)">−</button>
+          <div id="tpHour" class="time-val">22</div>
+          <button type="button" class="time-step" onclick="adjustPickerTime(1,0)">+</button>
+        </div>
+        <div style="font-family:'Rajdhani',sans-serif;font-size:28px;font-weight:800;color:var(--gold)">:</div>
+        <div style="display:flex;align-items:center;gap:6px">
+          <button type="button" class="time-step" onclick="adjustPickerTime(0,-5)">−</button>
+          <div id="tpMin" class="time-val">30</div>
+          <button type="button" class="time-step" onclick="adjustPickerTime(0,5)">+</button>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <button type="button" class="btn-outline" style="height:44px" onclick="closeTrDatePicker()">İptal</button>
+        <button type="button" class="btn-gold" style="height:44px" onclick="confirmTrDatePicker()">Onayla ✓</button>
+      </div>
     </div>
   </div>
 
@@ -1561,10 +1648,78 @@
     }
     function closeIosApkModal() { document.getElementById('iosApkOverlay').classList.add('hidden'); }
 
-    function toLocalDatetimeValue(d) {
+    const TR_MONTHS = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
+    let obSelectedDate = new Date();
+    let edSelectedDate = new Date();
+    let pickerTarget = 'onboarding';
+    let pickerViewYear = 2026, pickerViewMonth = 11;
+    let pickerDraft = new Date();
+
+    function formatTrDateTime(d) {
       const pad = (n) => String(n).padStart(2, '0');
-      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+      return `${d.getDate()} ${TR_MONTHS[d.getMonth()]} ${d.getFullYear()} • ${pad(d.getHours())}:${pad(d.getMinutes())}`;
     }
+
+    function openTrDatePicker(target) {
+      pickerTarget = target;
+      const base = target === 'edit' ? edSelectedDate : obSelectedDate;
+      pickerDraft = new Date(base.getTime());
+      pickerViewYear = pickerDraft.getFullYear();
+      pickerViewMonth = pickerDraft.getMonth();
+      renderTrCalendar();
+      document.getElementById('dtPickerOverlay').classList.remove('hidden');
+    }
+    function closeTrDatePicker() { document.getElementById('dtPickerOverlay').classList.add('hidden'); }
+    function shiftCalMonth(delta) {
+      pickerViewMonth += delta;
+      if (pickerViewMonth < 0) { pickerViewMonth = 11; pickerViewYear--; }
+      else if (pickerViewMonth > 11) { pickerViewMonth = 0; pickerViewYear++; }
+      renderTrCalendar();
+    }
+    function selectCalDay(day) {
+      pickerDraft.setFullYear(pickerViewYear, pickerViewMonth, day);
+      renderTrCalendar();
+    }
+    function adjustPickerTime(dh, dm) {
+      let h = (pickerDraft.getHours() + dh + 24) % 24;
+      let m = pickerDraft.getMinutes() + dm;
+      if (m >= 60) { m -= 60; h = (h + 1) % 24; }
+      if (m < 0) { m += 60; h = (h + 23) % 24; }
+      pickerDraft.setHours(h, m, 0, 0);
+      renderTrCalendar();
+    }
+    function renderTrCalendar() {
+      const pad = (n) => String(n).padStart(2, '0');
+      document.getElementById('calMonthLabel').textContent = `${TR_MONTHS[pickerViewMonth]} ${pickerViewYear}`;
+      document.getElementById('tpHour').textContent = pad(pickerDraft.getHours());
+      document.getElementById('tpMin').textContent = pad(pickerDraft.getMinutes());
+
+      const firstDay = new Date(pickerViewYear, pickerViewMonth, 1).getDay(); // 0=Sun..6=Sat
+      const mondayOffset = (firstDay + 6) % 7;
+      const daysInMonth = new Date(pickerViewYear, pickerViewMonth + 1, 0).getDate();
+      const today = new Date();
+      let html = '';
+      for (let i = 0; i < mondayOffset; i++) html += '<span class="cal-day empty"></span>';
+      for (let d = 1; d <= daysInMonth; d++) {
+        const isSel = pickerDraft.getFullYear() === pickerViewYear && pickerDraft.getMonth() === pickerViewMonth && pickerDraft.getDate() === d;
+        const isToday = today.getFullYear() === pickerViewYear && today.getMonth() === pickerViewMonth && today.getDate() === d;
+        const cls = 'cal-day' + (isSel ? ' selected' : (isToday ? ' today' : ''));
+        html += `<button type="button" class="${cls}" onclick="selectCalDay(${d})">${d}</button>`;
+      }
+      document.getElementById('calDaysGrid').innerHTML = html;
+    }
+    function confirmTrDatePicker() {
+      if (pickerTarget === 'edit') {
+        edSelectedDate = new Date(pickerDraft.getTime());
+        document.getElementById('edQuitDateText').textContent = formatTrDateTime(edSelectedDate);
+      } else {
+        obSelectedDate = new Date(pickerDraft.getTime());
+        document.getElementById('obQuitDateText').textContent = formatTrDateTime(obSelectedDate);
+        ['preNow', 'preMorning', 'pre2027'].forEach((id) => document.getElementById(id).classList.remove('active'));
+      }
+      closeTrDatePicker();
+    }
+
     function setQuitPreset(kind) {
       ['preNow', 'preMorning', 'pre2027'].forEach((id) => document.getElementById(id).classList.remove('active'));
       const d = new Date();
@@ -1575,7 +1730,8 @@
       } else {
         document.getElementById('preNow').classList.add('active');
       }
-      document.getElementById('obQuitDate').value = toLocalDatetimeValue(d);
+      obSelectedDate = d;
+      document.getElementById('obQuitDateText').textContent = formatTrDateTime(d);
     }
     function toggleChip(el) { el.classList.toggle('active'); }
 
@@ -1594,8 +1750,7 @@
       if (!name) { nameInput.focus(); nameInput.style.borderColor = '#EF4444'; return; }
       const daily = Math.max(1, Number(document.getElementById('obDaily').value) || 20);
       const price = Math.max(1, Number(document.getElementById('obPrice').value) || 130);
-      const rawDt = document.getElementById('obQuitDate').value;
-      const quitMs = rawDt ? new Date(rawDt).getTime() : Date.now();
+      const quitMs = obSelectedDate.getTime();
       sSet('ny_name', name);
       sSet('ny_daily', daily);
       sSet('ny_price', price);
@@ -1897,7 +2052,8 @@
       document.getElementById('edName').value = sGet('ny_name', '');
       document.getElementById('edDaily').value = sGet('ny_daily', '20');
       document.getElementById('edPrice').value = sGet('ny_price', '130');
-      document.getElementById('edQuitDate').value = toLocalDatetimeValue(new Date(Number(sGet('ny_quit', Date.now()))));
+      edSelectedDate = new Date(Number(sGet('ny_quit', Date.now())));
+      document.getElementById('edQuitDateText').textContent = formatTrDateTime(edSelectedDate);
       document.getElementById('editOverlay').classList.remove('hidden');
     }
     function closeEditProfile() { document.getElementById('editOverlay').classList.add('hidden'); }
@@ -1906,8 +2062,8 @@
       if (n) sSet('ny_name', n);
       sSet('ny_daily', Math.max(1, Number(document.getElementById('edDaily').value) || 20));
       sSet('ny_price', Math.max(1, Number(document.getElementById('edPrice').value) || 130));
-      const raw = document.getElementById('edQuitDate').value;
-      if (raw) { const ms = new Date(raw).getTime(); if (!isNaN(ms)) sSet('ny_quit', ms); }
+      const ms = edSelectedDate.getTime();
+      if (!isNaN(ms)) sSet('ny_quit', ms);
       closeEditProfile(); renderHeaderTitle(); updateDashboard();
     }
 
