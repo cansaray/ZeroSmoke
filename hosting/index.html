@@ -197,51 +197,51 @@
     }
     .preset-btn.active { border-color: var(--gold); background: rgba(245,197,99,0.18); color: var(--gold-soft); }
 
-    /* 4. EXACT FLUTTER-PARITY DASHBOARD (SINGLE-SCREEN, ZERO OVERLAP!) */
+    /* 4. EXACT FLUTTER-PARITY DASHBOARD (PIXEL-MATCHED TO ANDROID APK!) */
     .dash-wrap {
       flex: 1; display: flex; flex-direction: column;
       padding-bottom: calc(74px + env(safe-area-inset-bottom));
     }
     #tab0 {
-      flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 6px;
+      flex: 1; display: flex; flex-direction: column; justify-content: flex-start; gap: 8px;
     }
     .top-bar {
       display: flex; align-items: center; justify-content: space-between;
       height: 44px; flex-shrink: 0;
     }
     .avatar-btn {
-      position: relative; width: 40px; height: 40px; border-radius: 50%;
-      background: radial-gradient(circle at 30% 25%, rgba(var(--accent-rgb), 0.30), rgba(19,27,38,0.92));
+      position: relative; width: 42px; height: 42px; border-radius: 50%;
+      background: radial-gradient(circle at 30% 25%, rgba(var(--accent-rgb), 0.34), rgba(16,20,30,0.92));
       border: 1.5px solid rgba(var(--accent-rgb), 0.58); color: #fff;
       font-size: 16px; font-weight: 800; display: flex; align-items: center; justify-content: center;
-      cursor: pointer; box-shadow: 0 0 14px rgba(var(--accent-rgb), 0.28);
+      cursor: pointer; box-shadow: 0 0 18px rgba(var(--accent-rgb), 0.32);
     }
     .mood-dot {
       position: absolute; right: -1px; bottom: -1px; width: 12px; height: 12px;
       border-radius: 50%; background: var(--gold); border: 2px solid #070B14;
-      box-shadow: 0 0 6px rgba(245,197,99,0.8);
+      box-shadow: 0 0 6px rgba(245,197,99,0.85);
     }
     .top-title {
-      flex: 1; text-align: center; font-size: 18px; font-weight: 800; color: #fff;
+      flex: 1; text-align: center; font-size: 18.5px; font-weight: 800; color: #fff;
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 8px;
     }
     .top-title.festive {
       color: var(--gold-soft); text-shadow: 0 0 12px rgba(245,197,99,0.48);
     }
     .menu-btn {
-      width: 40px; height: 40px; border-radius: 50%; cursor: pointer;
+      width: 42px; height: 42px; border-radius: 50%; cursor: pointer;
       background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.14);
       color: #fff; display: flex; align-items: center; justify-content: center;
     }
     body.ny-theme .menu-btn {
       background: rgba(245,197,99,0.10); border-color: rgba(245,197,99,0.45);
-      color: var(--gold); box-shadow: 0 0 10px rgba(245,197,99,0.18);
+      color: var(--gold); box-shadow: 0 0 12px rgba(245,197,99,0.20);
     }
 
     /* Embedded 2027 Countdown */
     .ny-countdown-row {
       display: flex; align-items: center; justify-content: center; gap: 7px;
-      margin: 0 0 2px; flex-shrink: 0;
+      margin: -2px 0 0; flex-shrink: 0;
     }
     .ny-cd-label {
       font-family: 'Cinzel', serif; font-weight: 700; letter-spacing: 2px;
@@ -252,113 +252,114 @@
       color: var(--gold); text-shadow: 0 0 12px rgba(245,197,99,0.45);
     }
 
-    /* Hero Circular Dial Stage (Matches APK Screenshots 6 & 7!) */
+    /* Hero Circular Dial Stage (Pixel-Matched Large Commanding APK Proportions!) */
     .hero-stage {
-      position: relative; width: 100%; max-width: 344px; height: min(252px, 35dvh); min-height: 222px;
+      position: relative; width: 100%; max-width: 368px; height: min(312px, 42dvh); min-height: 268px;
       margin: 0 auto; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
     }
     .orbit-svg {
-      position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none;
+      position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible;
     }
     .corner-orb {
-      position: absolute; width: 56px; display: flex; flex-direction: column;
+      position: absolute; width: 62px; display: flex; flex-direction: column;
       align-items: center; cursor: pointer; z-index: 4;
     }
-    .corner-orb.tl { top: 4px; left: 4px; }
-    .corner-orb.tr { top: 4px; right: 4px; }
-    .corner-orb.bl { bottom: 2px; left: 4px; }
-    .corner-orb.br { bottom: 2px; right: 4px; }
+    .corner-orb.tl { top: 8px; left: 4px; }
+    .corner-orb.tr { top: 8px; right: 4px; }
+    .corner-orb.bl { bottom: 6px; left: 4px; }
+    .corner-orb.br { bottom: 6px; right: 4px; }
     .orb-ring {
-      position: relative; width: 44px; height: 44px; display: flex;
-      align-items: center; justify-content: center;
-      border-radius: 50%;
-      box-shadow: 0 0 18px rgba(var(--accent-rgb), 0.28);
+      position: relative; width: 50px; height: 50px; display: flex;
+      align-items: center; justify-content: center; border-radius: 50%;
+      background: radial-gradient(circle, rgba(var(--accent-rgb), 0.24) 0%, rgba(var(--accent-rgb), 0.05) 55%, transparent 72%);
+      box-shadow: 0 0 24px rgba(var(--accent-rgb), 0.34);
     }
     .orb-ring svg.orb-track { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
     .orb-icon {
-      width: 28px; height: 28px; border-radius: 50%;
-      background: rgba(12, 17, 28, 0.92); border: 1px solid rgba(var(--accent-rgb), 0.45);
+      width: 32px; height: 32px; border-radius: 50%;
+      background: rgba(11, 15, 24, 0.90); border: 1.2px solid rgba(var(--accent-rgb), 0.55);
       display: flex; align-items: center; justify-content: center; color: var(--accent);
+      box-shadow: inset 0 0 8px rgba(var(--accent-rgb), 0.20);
     }
     .orb-pct {
-      margin-top: 2px; padding: 1px 7px; border-radius: 999px;
-      background: rgba(16,22,34,0.88); border: 1px solid rgba(var(--accent-rgb), 0.40);
-      font-family: 'Rajdhani', sans-serif; font-size: 10.5px; font-weight: 800; color: var(--accent-soft);
+      margin-top: 3px; padding: 1px 8px; border-radius: 999px;
+      background: rgba(16,22,34,0.92); border: 1px solid rgba(var(--accent-rgb), 0.45);
+      font-family: 'Rajdhani', sans-serif; font-size: 11px; font-weight: 800; color: var(--accent-soft);
     }
 
-    /* Dial Inner Content */
+    /* Dial Inner Content (Bold Digits Straddling the Ring Edges — Exact APK Look!) */
     .dial-inner {
-      position: relative; z-index: 3; width: 204px; height: 204px;
-      display: flex; align-items: center; justify-content: center; gap: 3px; cursor: pointer;
+      position: relative; z-index: 3; width: 292px; height: 220px;
+      display: grid; grid-template-columns: 1fr 74px 1fr; align-items: center; cursor: pointer;
     }
-    .dial-left { display: flex; align-items: center; justify-content: flex-end; flex: 1; }
+    .dial-left { display: flex; align-items: center; justify-content: center; padding-right: 4px; }
     .apex-wrap { position: relative; display: inline-flex; align-items: center; }
     .apex-num {
-      font-family: 'Rajdhani', sans-serif; font-size: 64px; font-weight: 800;
-      line-height: 0.9; letter-spacing: -2px; color: #FFFFFF;
-      filter: drop-shadow(0 0 14px rgba(var(--accent-rgb), 0.42));
+      font-family: 'Rajdhani', sans-serif; font-size: 86px; font-weight: 800;
+      line-height: 0.85; letter-spacing: -2.5px; color: #FFFFFF;
+      filter: drop-shadow(0 0 18px rgba(var(--accent-rgb), 0.48));
     }
     body.ny-theme .apex-num {
       background: linear-gradient(180deg, #FFFFFF 0%, #EAF6FF 30%, #FFE59E 60%, #F5C563 100%);
       -webkit-background-clip: text; background-clip: text; color: transparent;
-      filter: drop-shadow(0 2px 14px rgba(245,197,99,0.48));
+      filter: drop-shadow(0 2px 16px rgba(245,197,99,0.52));
     }
     .santa-hat-svg {
-      display: none; position: absolute; top: -18px; right: -10px; width: 35px; height: 29px;
+      display: none; position: absolute; top: -20px; right: -12px; width: 42px; height: 34px;
       transform: rotate(16deg); pointer-events: none;
-      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.55));
+      filter: drop-shadow(0 3px 5px rgba(0,0,0,0.55));
     }
     body.ny-theme .santa-hat-svg { display: block; }
     .apex-unit {
       writing-mode: vertical-rl; transform: rotate(180deg);
-      font-size: 10.5px; font-weight: 900; letter-spacing: 1.8px;
-      color: rgba(255,255,255,0.72); margin-left: 2px;
+      font-size: 13.5px; font-weight: 900; letter-spacing: 2.2px;
+      color: rgba(255,255,255,0.72); margin-left: 3px;
     }
-    body.ny-theme .apex-unit { color: rgba(255,229,158,0.84); }
+    body.ny-theme .apex-unit { color: rgba(255,229,158,0.86); }
 
     .dial-center-medallion {
-      display: flex; flex-direction: column; align-items: center; margin: 0 3px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
     }
     .medallion-circle {
-      width: 44px; height: 44px; border-radius: 50%;
-      background: radial-gradient(circle, rgba(var(--accent-rgb), 0.22), rgba(255,255,255,0.03));
-      border: 1px solid rgba(var(--accent-rgb), 0.45);
-      box-shadow: 0 0 16px rgba(var(--accent-rgb), 0.28);
+      width: 56px; height: 56px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(var(--accent-rgb), 0.28) 0%, rgba(18,24,38,0.55) 68%, rgba(255,255,255,0.04) 100%);
+      border: 1.2px solid rgba(var(--accent-rgb), 0.48);
+      box-shadow: 0 0 24px rgba(var(--accent-rgb), 0.36);
       display: flex; align-items: center; justify-content: center;
-      color: var(--accent);
       animation: breatheMedallion 3.6s ease-in-out infinite;
     }
     @keyframes breatheMedallion { 0%,100%{transform:scale(1)} 50%{transform:scale(1.06)} }
     .medallion-label {
-      margin-top: 4px; font-size: 7.5px; font-weight: 800; letter-spacing: 1.4px;
+      margin-top: 6px; font-size: 8.5px; font-weight: 800; letter-spacing: 1.6px;
       color: var(--accent-soft);
     }
 
-    .dial-right { display: flex; flex-direction: column; align-items: center; min-width: 52px; }
+    .dial-right { display: flex; flex-direction: column; align-items: center; justify-content: center; padding-left: 6px; }
     .sec-num {
-      font-family: 'Rajdhani', sans-serif; font-size: 44px; font-weight: 800; line-height: 0.92;
-      color: rgba(255,255,255,0.92); font-variant-numeric: tabular-nums;
+      font-family: 'Rajdhani', sans-serif; font-size: 62px; font-weight: 800; line-height: 0.88;
+      letter-spacing: -1.5px; color: rgba(255,255,255,0.92); font-variant-numeric: tabular-nums;
+      filter: drop-shadow(0 0 12px rgba(var(--accent-rgb), 0.28));
     }
     body.ny-theme .sec-num {
       background: linear-gradient(180deg, #FFFFFF 0%, #EAF6FF 35%, #F5C563 100%);
       -webkit-background-clip: text; background-clip: text; color: transparent;
     }
     .sec-label {
-      font-size: 8px; font-weight: 800; letter-spacing: 1.4px;
-      color: var(--accent); margin-top: 2px;
+      font-size: 9.5px; font-weight: 800; letter-spacing: 1.8px;
+      color: var(--accent); margin-top: 3px;
     }
 
     .dial-ten-sec { display: flex; flex-direction: column; align-items: center; justify-content: center; }
     .dial-ten-num {
-      font-family: 'Rajdhani', sans-serif; font-size: 88px; font-weight: 800; line-height: 0.9;
+      font-family: 'Rajdhani', sans-serif; font-size: 96px; font-weight: 800; line-height: 0.9;
       color: var(--gold-soft); text-shadow: 0 0 28px rgba(245,197,99,0.75);
     }
 
     /* Next Milestone Strip */
     .milestone-strip {
-      padding: 9px 12px; border-radius: 15px; flex-shrink: 0;
-      background: rgba(16, 22, 34, 0.78);
-      border: 1px solid rgba(var(--accent-rgb), 0.30);
+      padding: 10px 13px; border-radius: 16px; flex-shrink: 0;
+      background: rgba(16, 22, 34, 0.82);
+      border: 1px solid rgba(var(--accent-rgb), 0.32);
       display: flex; align-items: center; gap: 10px; cursor: pointer;
     }
     .ms-icon-box {
@@ -759,38 +760,65 @@
 
       <!-- TAB 0: HOME DASHBOARD -->
       <div id="tab0">
-        <!-- Hero Dial + 4 Corner Satellite Health Orbits -->
+        <!-- Hero Dial + 4 Corner Satellite Health Orbits (Pixel-Matched APK Bezel & Glow!) -->
         <div class="hero-stage">
-          <svg class="orbit-svg" viewBox="0 0 344 252" aria-hidden="true">
+          <svg class="orbit-svg" viewBox="0 0 368 312" aria-hidden="true">
             <defs>
-              <filter id="ringGlow" x="-25%" y="-25%" width="150%" height="150%">
-                <feGaussianBlur stdDeviation="3.2" result="blur"/>
+              <filter id="ringGlow" x="-30%" y="-30%" width="160%" height="160%">
+                <feGaussianBlur stdDeviation="3.8" result="blur"/>
                 <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
               </filter>
+              <radialGradient id="dialBackGlow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="var(--accent)" stop-opacity="0.10"/>
+                <stop offset="68%" stop-color="var(--accent)" stop-opacity="0.06"/>
+                <stop offset="100%" stop-color="var(--accent)" stop-opacity="0"/>
+              </radialGradient>
+              <linearGradient id="windClassicGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="var(--accent)"/>
+                <stop offset="65%" stop-color="var(--accent)"/>
+                <stop offset="100%" stop-color="#38BDF8"/>
+              </linearGradient>
+              <linearGradient id="windNyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#FFFFFF"/>
+                <stop offset="40%" stop-color="#EAF6FF"/>
+                <stop offset="100%" stop-color="#F5C563"/>
+              </linearGradient>
             </defs>
+            <!-- Ambient Radial Backlight -->
+            <circle cx="184" cy="156" r="146" fill="url(#dialBackGlow)"/>
+            <!-- 4 Diagonal Satellite Connector Rays -->
+            <g id="connectorLines" stroke="rgba(239,68,68,0.28)" stroke-width="1" stroke-dasharray="3 4">
+              <line x1="76" y1="62" x2="104" y2="86"/>
+              <line x1="292" y1="62" x2="264" y2="86"/>
+              <line x1="76" y1="250" x2="104" y2="226"/>
+              <line x1="292" y1="250" x2="264" y2="226"/>
+            </g>
             <!-- Outer Dotted Orbit Ring -->
-            <circle id="heroDottedRing" cx="172" cy="126" r="108" fill="none" stroke="rgba(239,68,68,0.34)" stroke-width="2.8" stroke-dasharray="1.8 10" stroke-linecap="round"/>
-            <!-- Outer Hairline Rim -->
-            <circle id="heroRimRing" cx="172" cy="126" r="100" fill="none" stroke="rgba(239,68,68,0.22)" stroke-width="1"/>
-            <!-- Base Dark Dial & Track -->
-            <circle cx="172" cy="126" r="93" fill="rgba(9,14,24,0.78)" stroke="rgba(255,255,255,0.08)" stroke-width="4.5"/>
-            <!-- Glowing Active Ring -->
-            <circle id="heroGlowRing" cx="172" cy="126" r="93" fill="none" stroke="#EF4444" stroke-width="2" opacity="0.55" filter="url(#ringGlow)"/>
-            <!-- Clockwise Progress Arc -->
-            <circle id="heroProgressArc" cx="172" cy="126" r="93" fill="none" stroke="#EF4444" stroke-width="4.8" stroke-linecap="round"
-                    stroke-dasharray="584.34" stroke-dashoffset="290" transform="rotate(-90 172 126)" filter="url(#ringGlow)"/>
-            <!-- Orbiting Glowing Comet Dot -->
-            <circle id="orbitDot" cx="172" cy="18" r="3.6" fill="#FFFFFF" filter="url(#ringGlow)"/>
-            <!-- Top 12 o'clock Tick Marker -->
-            <line id="heroTopTick" x1="172" y1="27" x2="172" y2="39" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/>
+            <circle id="heroDottedRing" cx="184" cy="156" r="126" fill="none" stroke="rgba(239,68,68,0.44)" stroke-width="3.2" stroke-dasharray="1.5 11.7" stroke-linecap="round"/>
+            <!-- Notched Watch-Bezel Tick Track (60 fine ticks!) -->
+            <circle cx="184" cy="156" r="115" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="9"/>
+            <circle cx="184" cy="156" r="115" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="7.5" stroke-dasharray="1.4 10.64"/>
+            <!-- Outer Rim Hairline -->
+            <circle id="heroRimRing" cx="184" cy="156" r="120" fill="none" stroke="rgba(239,68,68,0.34)" stroke-width="1.2"/>
+            <!-- Base Dark Dial Face -->
+            <circle cx="184" cy="156" r="108" fill="rgba(10,14,24,0.86)" stroke="rgba(255,255,255,0.07)" stroke-width="2"/>
+            <!-- Glowing Inner Accent Ring -->
+            <circle id="heroGlowRing" cx="184" cy="156" r="108" fill="none" stroke="#EF4444" stroke-width="2.6" opacity="0.88" filter="url(#ringGlow)"/>
+            <!-- Clockwise Active Progress Arc on Bezel Track -->
+            <circle id="heroProgressArc" cx="184" cy="156" r="115" fill="none" stroke="#EF4444" stroke-width="6.5" stroke-linecap="butt"
+                    stroke-dasharray="722.57" stroke-dashoffset="700" transform="rotate(-90 184 156)" filter="url(#ringGlow)"/>
+            <!-- Top 12 o'clock Glowing Marker Tick -->
+            <line id="heroTopTick" x1="184" y1="34" x2="184" y2="50" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round"/>
+            <!-- Orbiting Bright Comet Dot -->
+            <circle id="orbitDot" cx="184" cy="30" r="4.2" fill="#FFFFFF" filter="url(#ringGlow)"/>
           </svg>
 
-          <!-- 4 Corner Satellite Health Orbits (Crisp Monochrome Vector SVGs!) -->
+          <!-- 4 Corner Satellite Health Orbits -->
           <div class="corner-orb tl" onclick="switchTab(1)">
             <div class="orb-ring">
-              <svg class="orb-track" viewBox="0 0 44 44"><circle cx="22" cy="22" r="19" fill="none" stroke="rgba(255,255,255,0.10)" stroke-width="2.8"/><circle id="orbArc0" cx="22" cy="22" r="19" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" stroke-dasharray="119.38" stroke-dashoffset="119.38"/></svg>
+              <svg class="orb-track" viewBox="0 0 50 50"><circle cx="25" cy="25" r="21.5" fill="none" stroke="rgba(255,255,255,0.10)" stroke-width="2.8"/><circle id="orbArc0" cx="25" cy="25" r="21.5" fill="none" stroke="var(--accent)" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="135.09" stroke-dashoffset="135.09"/></svg>
               <div class="orb-icon">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78L12 21.23l8.84-8.84a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78L12 21.23l8.84-8.84a5.5 5.5 0 0 0 0-7.78z"/></svg>
               </div>
             </div>
             <div class="orb-pct" id="orbPct0">%0</div>
@@ -798,9 +826,9 @@
 
           <div class="corner-orb tr" onclick="switchTab(1)">
             <div class="orb-ring">
-              <svg class="orb-track" viewBox="0 0 44 44"><circle cx="22" cy="22" r="19" fill="none" stroke="rgba(255,255,255,0.10)" stroke-width="2.8"/><circle id="orbArc1" cx="22" cy="22" r="19" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" stroke-dasharray="119.38" stroke-dashoffset="119.38"/></svg>
+              <svg class="orb-track" viewBox="0 0 50 50"><circle cx="25" cy="25" r="21.5" fill="none" stroke="rgba(255,255,255,0.10)" stroke-width="2.8"/><circle id="orbArc1" cx="25" cy="25" r="21.5" fill="none" stroke="var(--accent)" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="135.09" stroke-dashoffset="135.09"/></svg>
               <div class="orb-icon">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg>
               </div>
             </div>
             <div class="orb-pct" id="orbPct1">%0</div>
@@ -808,9 +836,9 @@
 
           <div class="corner-orb bl" onclick="switchTab(1)">
             <div class="orb-ring">
-              <svg class="orb-track" viewBox="0 0 44 44"><circle cx="22" cy="22" r="19" fill="none" stroke="rgba(255,255,255,0.10)" stroke-width="2.8"/><circle id="orbArc2" cx="22" cy="22" r="19" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" stroke-dasharray="119.38" stroke-dashoffset="119.38"/></svg>
+              <svg class="orb-track" viewBox="0 0 50 50"><circle cx="25" cy="25" r="21.5" fill="none" stroke="rgba(255,255,255,0.10)" stroke-width="2.8"/><circle id="orbArc2" cx="25" cy="25" r="21.5" fill="none" stroke="var(--accent)" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="135.09" stroke-dashoffset="135.09"/></svg>
               <div class="orb-icon">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 18 13.5 8.5 8.5 13.5 1 6"/><polyline points="17 18 23 18 23 12"/></svg>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 18 13.5 8.5 8.5 13.5 1 6"/><polyline points="17 18 23 18 23 12"/></svg>
               </div>
             </div>
             <div class="orb-pct" id="orbPct2">%0</div>
@@ -818,9 +846,9 @@
 
           <div class="corner-orb br" onclick="switchTab(1)">
             <div class="orb-ring">
-              <svg class="orb-track" viewBox="0 0 44 44"><circle cx="22" cy="22" r="19" fill="none" stroke="rgba(255,255,255,0.10)" stroke-width="2.8"/><circle id="orbArc3" cx="22" cy="22" r="19" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" stroke-dasharray="119.38" stroke-dashoffset="119.38"/></svg>
+              <svg class="orb-track" viewBox="0 0 50 50"><circle cx="25" cy="25" r="21.5" fill="none" stroke="rgba(255,255,255,0.10)" stroke-width="2.8"/><circle id="orbArc3" cx="25" cy="25" r="21.5" fill="none" stroke="var(--accent)" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="135.09" stroke-dashoffset="135.09"/></svg>
               <div class="orb-icon">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2"/></svg>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2"/></svg>
               </div>
             </div>
             <div class="orb-pct" id="orbPct3">%0</div>
@@ -843,7 +871,7 @@
 
             <div class="dial-center-medallion">
               <div class="medallion-circle">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                <svg id="centerWindSvg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="url(#windClassicGrad)" stroke-width="2.4" stroke-linecap="round">
                   <path d="M3 8h11a2.5 2.5 0 1 0-2.5-2.5"/>
                   <path d="M3 12h15a2.5 2.5 0 1 1-2.5 2.5"/>
                   <path d="M3 16h8a2.5 2.5 0 1 1-2.5 2.5"/>
@@ -1132,10 +1160,14 @@
       const rim = document.getElementById('heroRimRing');
       const glow = document.getElementById('heroGlowRing');
       const arc = document.getElementById('heroProgressArc');
-      if (dotted) dotted.setAttribute('stroke', `rgba(${pal.rgb}, 0.36)`);
-      if (rim) rim.setAttribute('stroke', `rgba(${pal.rgb}, 0.24)`);
+      const rays = document.getElementById('connectorLines');
+      const windSvg = document.getElementById('centerWindSvg');
+      if (dotted) dotted.setAttribute('stroke', `rgba(${pal.rgb}, 0.44)`);
+      if (rim) rim.setAttribute('stroke', `rgba(${pal.rgb}, 0.34)`);
       if (glow) glow.setAttribute('stroke', pal.hex);
       if (arc) arc.setAttribute('stroke', pal.hex);
+      if (rays) rays.setAttribute('stroke', `rgba(${pal.rgb}, 0.28)`);
+      if (windSvg) windSvg.setAttribute('stroke', ny ? 'url(#windNyGrad)' : 'url(#windClassicGrad)');
 
       const mode = sGet('ny_theme_mode', 'auto');
       document.getElementById('tmAuto').classList.toggle('active', mode === 'auto');
@@ -1460,13 +1492,13 @@
       document.getElementById('apexUnit').textContent = apexUnit;
       document.getElementById('secNum').textContent = String(secs).padStart(2, '0');
 
-      // Clockwise Progress Ring + Orbiting Bright Dot (60-sec cycle)
-      const circ = 584.34;
+      // Clockwise Progress Ring + Orbiting Bright Comet Dot (60-sec sweep)
+      const circ = 722.57;
       const frac = secs / 60;
       document.getElementById('heroProgressArc').setAttribute('stroke-dashoffset', String(circ * (1 - Math.max(0.02, frac))));
       const angle = (frac * Math.PI * 2) - (Math.PI / 2);
-      const dotX = 172 + 108 * Math.cos(angle);
-      const dotY = 126 + 108 * Math.sin(angle);
+      const dotX = 184 + 126 * Math.cos(angle);
+      const dotY = 156 + 126 * Math.sin(angle);
       const dot = document.getElementById('orbitDot');
       dot.setAttribute('cx', dotX.toFixed(1));
       dot.setAttribute('cy', dotY.toFixed(1));
@@ -1486,7 +1518,7 @@
       activeFour.forEach((m, idx) => {
         const p = Math.min(1, totalSec / m.sec);
         const arc = document.getElementById('orbArc' + idx);
-        if (arc) arc.setAttribute('stroke-dashoffset', String(119.38 * (1 - Math.max(0.02, p))));
+        if (arc) arc.setAttribute('stroke-dashoffset', String(135.09 * (1 - Math.max(0.02, p))));
         document.getElementById('orbPct' + idx).textContent = '%' + Math.floor(p * 100);
       });
 
