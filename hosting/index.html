@@ -43,14 +43,14 @@
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
       margin: 0; padding: 0; min-height: 100%;
-      background: radial-gradient(circle at 50% 0%, #151D2F 0%, #0A101D 48%, #070B14 100%);
+      background: linear-gradient(180deg, #162233 0%, #0C1422 36%, #070B14 100%);
       color: var(--text);
       font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
       overflow-x: hidden;
       overscroll-behavior-y: none;
     }
     body.ny-theme {
-      background: radial-gradient(circle at 50% 0%, #1A2136 0%, #0E1525 46%, #070B14 100%);
+      background: radial-gradient(circle at 50% 0%, #1B233A 0%, #0E1525 44%, #070B14 100%);
     }
     canvas#snowCanvas {
       position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1;
@@ -252,38 +252,42 @@
       color: var(--gold); text-shadow: 0 0 12px rgba(245,197,99,0.45);
     }
 
-    /* Hero Circular Dial Stage (Pixel-Matched Large Commanding APK Proportions!) */
+    /* Hero Circular Dial Stage (1:1 Retina HD Canvas EclipseRingPainter!) */
     .hero-stage {
-      position: relative; width: 100%; max-width: 368px; height: min(312px, 42dvh); min-height: 268px;
+      position: relative; width: 100%; max-width: 368px; height: min(312px, 42dvh); min-height: 272px;
       margin: 0 auto; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
     }
-    .orbit-svg {
-      position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible;
+    canvas#heroDialCanvas {
+      position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2;
     }
     .corner-orb {
-      position: absolute; width: 62px; display: flex; flex-direction: column;
+      position: absolute; width: 64px; display: flex; flex-direction: column;
       align-items: center; cursor: pointer; z-index: 4;
     }
-    .corner-orb.tl { top: 8px; left: 4px; }
-    .corner-orb.tr { top: 8px; right: 4px; }
-    .corner-orb.bl { bottom: 6px; left: 4px; }
-    .corner-orb.br { bottom: 6px; right: 4px; }
+    .corner-orb.tl { top: 6px; left: 4px; }
+    .corner-orb.tr { top: 6px; right: 4px; }
+    .corner-orb.bl { bottom: 4px; left: 4px; }
+    .corner-orb.br { bottom: 4px; right: 4px; }
     .orb-ring {
-      position: relative; width: 50px; height: 50px; display: flex;
+      position: relative; width: 52px; height: 52px; display: flex;
       align-items: center; justify-content: center; border-radius: 50%;
-      background: radial-gradient(circle, rgba(var(--accent-rgb), 0.24) 0%, rgba(var(--accent-rgb), 0.05) 55%, transparent 72%);
-      box-shadow: 0 0 24px rgba(var(--accent-rgb), 0.34);
+      background: radial-gradient(circle, rgba(var(--accent-rgb), 0.22) 0%, rgba(var(--accent-rgb), 0.06) 52%, transparent 74%);
+      box-shadow: 0 0 22px rgba(var(--accent-rgb), 0.26);
+    }
+    .orb-ring::before {
+      content: ''; position: absolute; inset: -3px; border-radius: 50%;
+      border: 1.5px dotted rgba(var(--accent-rgb), 0.34); pointer-events: none;
     }
     .orb-ring svg.orb-track { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
     .orb-icon {
       width: 32px; height: 32px; border-radius: 50%;
-      background: rgba(11, 15, 24, 0.90); border: 1.2px solid rgba(var(--accent-rgb), 0.55);
+      background: rgba(11, 16, 26, 0.88); border: 1.2px solid rgba(var(--accent-rgb), 0.55);
       display: flex; align-items: center; justify-content: center; color: var(--accent);
-      box-shadow: inset 0 0 8px rgba(var(--accent-rgb), 0.20);
+      box-shadow: inset 0 0 8px rgba(var(--accent-rgb), 0.22);
     }
     .orb-pct {
       margin-top: 3px; padding: 1px 8px; border-radius: 999px;
-      background: rgba(16,22,34,0.92); border: 1px solid rgba(var(--accent-rgb), 0.45);
+      background: rgba(14,20,32,0.88); border: 1px solid rgba(var(--accent-rgb), 0.42);
       font-family: 'Rajdhani', sans-serif; font-size: 11px; font-weight: 800; color: var(--accent-soft);
     }
 
@@ -760,19 +764,11 @@
 
       <!-- TAB 0: HOME DASHBOARD -->
       <div id="tab0">
-        <!-- Hero Dial + 4 Corner Satellite Health Orbits (Pixel-Matched APK Bezel & Glow!) -->
-        <div class="hero-stage">
-          <svg class="orbit-svg" viewBox="0 0 368 312" aria-hidden="true">
+        <!-- Hero Dial + 4 Corner Satellite Health Orbits (1:1 Retina HD Canvas EclipseRingPainter!) -->
+        <div class="hero-stage" id="heroStage">
+          <canvas id="heroDialCanvas"></canvas>
+          <svg width="0" height="0" style="position:absolute" aria-hidden="true">
             <defs>
-              <filter id="ringGlow" x="-30%" y="-30%" width="160%" height="160%">
-                <feGaussianBlur stdDeviation="3.8" result="blur"/>
-                <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
-              </filter>
-              <radialGradient id="dialBackGlow" cx="50%" cy="50%" r="50%">
-                <stop offset="0%" stop-color="var(--accent)" stop-opacity="0.10"/>
-                <stop offset="68%" stop-color="var(--accent)" stop-opacity="0.06"/>
-                <stop offset="100%" stop-color="var(--accent)" stop-opacity="0"/>
-              </radialGradient>
               <linearGradient id="windClassicGrad" x1="0%" y1="0%" x2="100%" y2="0%">
                 <stop offset="0%" stop-color="var(--accent)"/>
                 <stop offset="65%" stop-color="var(--accent)"/>
@@ -784,33 +780,6 @@
                 <stop offset="100%" stop-color="#F5C563"/>
               </linearGradient>
             </defs>
-            <!-- Ambient Radial Backlight -->
-            <circle cx="184" cy="156" r="146" fill="url(#dialBackGlow)"/>
-            <!-- 4 Diagonal Satellite Connector Rays -->
-            <g id="connectorLines" stroke="rgba(239,68,68,0.28)" stroke-width="1" stroke-dasharray="3 4">
-              <line x1="76" y1="62" x2="104" y2="86"/>
-              <line x1="292" y1="62" x2="264" y2="86"/>
-              <line x1="76" y1="250" x2="104" y2="226"/>
-              <line x1="292" y1="250" x2="264" y2="226"/>
-            </g>
-            <!-- Outer Dotted Orbit Ring -->
-            <circle id="heroDottedRing" cx="184" cy="156" r="126" fill="none" stroke="rgba(239,68,68,0.44)" stroke-width="3.2" stroke-dasharray="1.5 11.7" stroke-linecap="round"/>
-            <!-- Notched Watch-Bezel Tick Track (60 fine ticks!) -->
-            <circle cx="184" cy="156" r="115" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="9"/>
-            <circle cx="184" cy="156" r="115" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="7.5" stroke-dasharray="1.4 10.64"/>
-            <!-- Outer Rim Hairline -->
-            <circle id="heroRimRing" cx="184" cy="156" r="120" fill="none" stroke="rgba(239,68,68,0.34)" stroke-width="1.2"/>
-            <!-- Base Dark Dial Face -->
-            <circle cx="184" cy="156" r="108" fill="rgba(10,14,24,0.86)" stroke="rgba(255,255,255,0.07)" stroke-width="2"/>
-            <!-- Glowing Inner Accent Ring -->
-            <circle id="heroGlowRing" cx="184" cy="156" r="108" fill="none" stroke="#EF4444" stroke-width="2.6" opacity="0.88" filter="url(#ringGlow)"/>
-            <!-- Clockwise Active Progress Arc on Bezel Track -->
-            <circle id="heroProgressArc" cx="184" cy="156" r="115" fill="none" stroke="#EF4444" stroke-width="6.5" stroke-linecap="butt"
-                    stroke-dasharray="722.57" stroke-dashoffset="700" transform="rotate(-90 184 156)" filter="url(#ringGlow)"/>
-            <!-- Top 12 o'clock Glowing Marker Tick -->
-            <line id="heroTopTick" x1="184" y1="34" x2="184" y2="50" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round"/>
-            <!-- Orbiting Bright Comet Dot -->
-            <circle id="orbitDot" cx="184" cy="30" r="4.2" fill="#FFFFFF" filter="url(#ringGlow)"/>
           </svg>
 
           <!-- 4 Corner Satellite Health Orbits -->
@@ -1156,18 +1125,9 @@
       root.setProperty('--accent-rgb', pal.rgb);
       root.setProperty('--accent-soft', pal.soft);
 
-      const dotted = document.getElementById('heroDottedRing');
-      const rim = document.getElementById('heroRimRing');
-      const glow = document.getElementById('heroGlowRing');
-      const arc = document.getElementById('heroProgressArc');
-      const rays = document.getElementById('connectorLines');
       const windSvg = document.getElementById('centerWindSvg');
-      if (dotted) dotted.setAttribute('stroke', `rgba(${pal.rgb}, 0.44)`);
-      if (rim) rim.setAttribute('stroke', `rgba(${pal.rgb}, 0.34)`);
-      if (glow) glow.setAttribute('stroke', pal.hex);
-      if (arc) arc.setAttribute('stroke', pal.hex);
-      if (rays) rays.setAttribute('stroke', `rgba(${pal.rgb}, 0.28)`);
       if (windSvg) windSvg.setAttribute('stroke', ny ? 'url(#windNyGrad)' : 'url(#windClassicGrad)');
+      window.__activePalette = pal;
 
       const mode = sGet('ny_theme_mode', 'auto');
       document.getElementById('tmAuto').classList.toggle('active', mode === 'auto');
@@ -1175,6 +1135,166 @@
       document.getElementById('tmClassic').classList.toggle('active', mode === 'classic');
     }
     function setThemeMode(m) { sSet('ny_theme_mode', m); updateDashboard(); }
+
+    // 1:1 Retina HD Canvas Port of Flutter's EclipseRingPainter + SatelliteOrbitPainter!
+    function drawHeroDialCanvas(progressValue, currentSecond, pal) {
+      const canvas = document.getElementById('heroDialCanvas');
+      const stage = document.getElementById('heroStage');
+      if (!canvas || !stage) return;
+      const rect = stage.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 3);
+      const targetW = Math.round(rect.width * dpr);
+      const targetH = Math.round(rect.height * dpr);
+      if (canvas.width !== targetW || canvas.height !== targetH) {
+        canvas.width = targetW;
+        canvas.height = targetH;
+      }
+
+      const ctx = canvas.getContext('2d');
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, rect.width, rect.height);
+
+      const cx = rect.width / 2;
+      const cy = rect.height / 2;
+      const radius = Math.min(rect.width, rect.height) * 0.44;
+      const startAngle = -Math.PI / 2;
+      const clampedProgress = Math.max(0.015, Math.min(1, progressValue));
+      const sweepAngle = 2 * Math.PI * clampedProgress;
+
+      // 0. Subtle atmospheric radial backlight behind dial
+      const bgGlow = ctx.createRadialGradient(cx, cy, radius * 0.35, cx, cy, radius * 1.25);
+      bgGlow.addColorStop(0, `rgba(${pal.rgb}, 0.08)`);
+      bgGlow.addColorStop(0.65, `rgba(${pal.rgb}, 0.05)`);
+      bgGlow.addColorStop(1, `rgba(${pal.rgb}, 0)`);
+      ctx.fillStyle = bgGlow;
+      ctx.beginPath(); ctx.arc(cx, cy, radius * 1.25, 0, Math.PI * 2); ctx.fill();
+
+      // 0.5 Satellite Orbit Diagonal Rays & Glowing Intersection Beads (exact SatelliteOrbitPainter)
+      const diagAngles = [-Math.PI * 0.75, -Math.PI * 0.25, Math.PI * 0.75, Math.PI * 0.25];
+      for (const ang of diagAngles) {
+        const r1 = radius * 0.96;
+        const r2 = radius * 1.26;
+        ctx.save();
+        ctx.setLineDash([3, 4]);
+        ctx.strokeStyle = `rgba(${pal.rgb}, 0.26)`;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(cx + r1 * Math.cos(ang), cy + r1 * Math.sin(ang));
+        ctx.lineTo(cx + r2 * Math.cos(ang), cy + r2 * Math.sin(ang));
+        ctx.stroke();
+        ctx.restore();
+
+        // Glowing bead where ray meets outer ring
+        const bx = cx + radius * Math.cos(ang);
+        const by = cy + radius * Math.sin(ang);
+        ctx.save();
+        ctx.shadowColor = pal.hex;
+        ctx.shadowBlur = 8;
+        ctx.fillStyle = pal.hex;
+        ctx.beginPath(); ctx.arc(bx, by, 3.0, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+
+      // 1. Inner Circle Background & Razor-Thin Glow Border (exact EclipseRingPainter)
+      const innerRadius = radius * 0.82;
+      ctx.fillStyle = 'rgba(13, 19, 30, 0.88)';
+      ctx.beginPath(); ctx.arc(cx, cy, innerRadius, 0, Math.PI * 2); ctx.fill();
+
+      ctx.save();
+      ctx.shadowColor = pal.hex;
+      ctx.shadowBlur = 10;
+      ctx.strokeStyle = `rgba(${pal.rgb}, 0.50)`;
+      ctx.lineWidth = 3.2;
+      ctx.beginPath(); ctx.arc(cx, cy, innerRadius, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+
+      ctx.strokeStyle = pal.hex;
+      ctx.lineWidth = 1.3;
+      ctx.beginPath(); ctx.arc(cx, cy, innerRadius, 0, Math.PI * 2); ctx.stroke();
+
+      // 2. Middle 36-Segment Precision Progress Ring (exact EclipseRingPainter)
+      const midRadius = radius * 0.90;
+      const midStroke = 7.0;
+      const totalSegments = 36;
+      const gapAngle = (Math.PI / 180) * 2.5;
+      const segAngle = (2 * Math.PI / totalSegments) - gapAngle;
+
+      ctx.lineWidth = midStroke;
+      ctx.lineCap = 'butt';
+      for (let i = 0; i < totalSegments; i++) {
+        const sAng = startAngle + i * (segAngle + gapAngle);
+        const isLit = clampedProgress > 0 && (i === 0 || sAng < startAngle + sweepAngle - segAngle / 2);
+        ctx.save();
+        if (isLit) {
+          ctx.strokeStyle = pal.hex;
+          ctx.shadowColor = pal.hex;
+          ctx.shadowBlur = 6;
+        } else {
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.10)';
+        }
+        ctx.beginPath();
+        ctx.arc(cx, cy, midRadius, sAng, sAng + segAngle);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Concentric Hairline Grid Rings hugging the 36-segment bezel
+      ctx.strokeStyle = 'rgba(30, 41, 59, 0.78)';
+      ctx.lineWidth = 0.9;
+      ctx.beginPath(); ctx.arc(cx, cy, midRadius - midStroke / 2, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(cx, cy, midRadius + midStroke / 2, 0, Math.PI * 2); ctx.stroke();
+
+      // Crisp Glowing White Pointer Tick at active progress tip (near 12 o'clock)
+      const tipAngle = startAngle + sweepAngle;
+      ctx.save();
+      ctx.shadowColor = '#FFFFFF';
+      ctx.shadowBlur = 8;
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.lineWidth = 2.4;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(cx + (midRadius - 6.5) * Math.cos(tipAngle), cy + (midRadius - 6.5) * Math.sin(tipAngle));
+      ctx.lineTo(cx + (midRadius + 6.5) * Math.cos(tipAngle), cy + (midRadius + 6.5) * Math.sin(tipAngle));
+      ctx.stroke();
+      ctx.restore();
+
+      // 3. Outer 60-Second Individual Dots (exact clockwise lighting + glowing white active second!)
+      const outerDotR = radius;
+      const totalDots = 60;
+      const activeSec = ((currentSecond % 60) + 60) % 60;
+
+      for (let i = 0; i < totalDots; i++) {
+        const ang = startAngle + i * (2 * Math.PI / totalDots);
+        const dx = cx + outerDotR * Math.cos(ang);
+        const dy = cy + outerDotR * Math.sin(ang);
+        const isCurrent = i === activeSec;
+        const isPast = i < activeSec;
+        const isMajor = i % 5 === 0;
+
+        if (isCurrent) {
+          ctx.save();
+          ctx.shadowColor = pal.hex;
+          ctx.shadowBlur = 12;
+          ctx.fillStyle = `rgba(${pal.rgb}, 0.92)`;
+          ctx.beginPath(); ctx.arc(dx, dy, isMajor ? 5.6 : 4.8, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+
+          ctx.fillStyle = '#FFFFFF';
+          ctx.beginPath(); ctx.arc(dx, dy, isMajor ? 3.5 : 3.0, 0, Math.PI * 2); ctx.fill();
+        } else if (isPast) {
+          ctx.fillStyle = `rgba(${pal.rgb}, ${isMajor ? 0.95 : 0.72})`;
+          ctx.beginPath(); ctx.arc(dx, dy, isMajor ? 2.6 : 1.85, 0, Math.PI * 2); ctx.fill();
+        } else {
+          ctx.fillStyle = isMajor ? 'rgba(255, 255, 255, 0.28)' : 'rgba(255, 255, 255, 0.14)';
+          ctx.beginPath(); ctx.arc(dx, dy, isMajor ? 2.2 : 1.35, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+
+      ctx.restore();
+    }
 
     // Realistic 6-Branch Snowfall Canvas
     const snowC = document.getElementById('snowCanvas');
@@ -1492,27 +1612,7 @@
       document.getElementById('apexUnit').textContent = apexUnit;
       document.getElementById('secNum').textContent = String(secs).padStart(2, '0');
 
-      // Clockwise Progress Ring + Orbiting Bright Comet Dot (60-sec sweep)
-      const circ = 722.57;
-      const frac = secs / 60;
-      document.getElementById('heroProgressArc').setAttribute('stroke-dashoffset', String(circ * (1 - Math.max(0.02, frac))));
-      const angle = (frac * Math.PI * 2) - (Math.PI / 2);
-      const dotX = 184 + 126 * Math.cos(angle);
-      const dotY = 156 + 126 * Math.sin(angle);
-      const dot = document.getElementById('orbitDot');
-      dot.setAttribute('cx', dotX.toFixed(1));
-      dot.setAttribute('cy', dotY.toFixed(1));
-
-      if (!document.getElementById('precOverlay').classList.contains('hidden')) {
-        document.getElementById('pY').textContent = years;
-        document.getElementById('pMo').textContent = months;
-        document.getElementById('pD').textContent = remDays;
-        document.getElementById('pH').textContent = String(hours).padStart(2, '0');
-        document.getElementById('pMi').textContent = String(mins).padStart(2, '0');
-        document.getElementById('pS').textContent = String(secs).padStart(2, '0');
-      }
-
-      // 4 Dynamic Corner Orbits + Next Milestone Strip
+      // 4 Dynamic Corner Orbits + Next Milestone Strip + Retina HD Canvas Dial!
       const uncompleted = milestones.filter((m) => totalSec < m.sec);
       const activeFour = uncompleted.length >= 4 ? uncompleted.slice(0, 4) : milestones.slice(-4);
       activeFour.forEach((m, idx) => {
@@ -1527,6 +1627,18 @@
       document.getElementById('msTitle').textContent = nextMs.title;
       document.getElementById('msMeta').textContent = `${formatRemain(nextMs.sec - totalSec)}  %${Math.floor(nextP * 100)}`;
       document.getElementById('msFill').style.width = Math.max(3, Math.round(nextP * 100)) + '%';
+
+      // Draw exact 1:1 EclipseRingPainter on Retina HD Canvas (progress = next milestone progress!)
+      drawHeroDialCanvas(nextP, secs, window.__activePalette || getSmokeFreePalette(totalSec));
+
+      if (!document.getElementById('precOverlay').classList.contains('hidden')) {
+        document.getElementById('pY').textContent = years;
+        document.getElementById('pMo').textContent = months;
+        document.getElementById('pD').textContent = remDays;
+        document.getElementById('pH').textContent = String(hours).padStart(2, '0');
+        document.getElementById('pMi').textContent = String(mins).padStart(2, '0');
+        document.getElementById('pS').textContent = String(secs).padStart(2, '0');
+      }
 
       // Bento Stats
       const money = (totalSec / 86400) * (daily / 20) * price;
